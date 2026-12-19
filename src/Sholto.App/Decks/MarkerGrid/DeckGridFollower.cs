@@ -7,16 +7,16 @@ using Sholto.Data;
 namespace Sholto.App.Decks.MarkerGrid;
 
 /// <summary>See <see cref="IDeckGridFollower"/>. On a deck's <c>GridAdjusted</c>, with a catalogued track loaded: one
-/// remap of the track's markers through <see cref="IMarkerGridMapper"/>, then a reload of the memory points, the hot
+/// remap of the track's markers through <see cref="IMarkerGridMapping"/>, then a reload of the memory points, the hot
 /// cues and the cue point, in that order. Each adjustment's work is queued behind the previous one's, so quick nudges
 /// apply in the order made; failures are logged, never thrown.</summary>
 public sealed class DeckGridFollower(
-    IDecks decks, ILibrarySession library, IMarkerGridMapper mapper, IDeckMemory memory, IDeckHotCues hotCues,
+    IDecks decks, ILibrarySession library, IMarkerGridMapping mapping, IDeckMemory memory, IDeckHotCues hotCues,
     IDeckCuePoint cuePoint, IAppThread appThread, ILog log) : IDeckGridFollower
 {
     private readonly IDecks _decks = decks;
     private readonly ILibrarySession _library = library;
-    private readonly IMarkerGridMapper _mapper = mapper;
+    private readonly IMarkerGridMapping _mapping = mapping;
     private readonly IDeckMemory _memory = memory;
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IDeckCuePoint _cuePoint = cuePoint;
@@ -47,7 +47,7 @@ public sealed class DeckGridFollower(
         await previous;   // never faults: every link catches
         try
         {
-            await store.RemapAsync(trackId, sec => _mapper.Map(sec, before, after));
+            await store.RemapAsync(trackId, sec => _mapping.Map(sec, before, after));
             await ReloadAsync(deck, trackId, () => _memory.ReloadAsync(deck));
             await ReloadAsync(deck, trackId, () => _hotCues.ReloadAsync(deck));
             await ReloadAsync(deck, trackId, () => _cuePoint.ReloadAsync(deck));
