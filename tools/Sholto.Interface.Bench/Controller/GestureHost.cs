@@ -44,6 +44,7 @@ public sealed class GestureHost(ScriptedControlSurface surface, ManualFrameClock
         performance.Tick.Start();
         performance.PhaseMeter.Start();
         performance.VocalClash.Start();
+        performance.Transition.Start();
     }
 
     /// <summary>Feed one <see cref="ControllerEvent"/> in as if it came from
