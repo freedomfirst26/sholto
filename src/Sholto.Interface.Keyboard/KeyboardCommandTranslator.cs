@@ -2,8 +2,10 @@ using Sholto.Data;
 
 namespace Sholto.Interface.Keyboard;
 
-/// <summary>P plays or pauses, 1 and 2 load the highlighted track, M drops a marker, G opens the grid
-/// editor, C toggles the deck's headphone cue, Ctrl+Z undoes the last load. Each command is stamped with the key it came from.</summary>
+/// <summary>P plays or pauses, 1 and 2 load the highlighted track, M is MEMORY (saves the running loop as a
+/// saved loop, else a memory cue at the playhead), I / O are LOOP IN / LOOP OUT, L reloops, [ / ] are CUE/LOOP
+/// CALL back / forward, Backspace deletes the called memory point, G opens the grid editor, C toggles the
+/// deck's headphone cue, Ctrl+Z undoes the last load. Each command is stamped with the key it came from.</summary>
 internal sealed class KeyboardCommandTranslator(ICommandSender sender) : IKeyboardCommandTranslator
 {
     private readonly ICommandSender _sender = sender;
@@ -19,6 +21,12 @@ internal sealed class KeyboardCommandTranslator(ICommandSender sender) : IKeyboa
             case KeyboardGestureIds.GridEditOpen: _sender.Send(new OpenGridEditor(origin)); break;
             case KeyboardGestureIds.HeadphoneCueToggle: _sender.Send(new ToggleHeadphoneCue(g.Deck, origin)); break;
             case KeyboardGestureIds.LoadUndo: _sender.Send(new UndoLastLoad(origin)); break;
+            case KeyboardGestureIds.LoopIn: _sender.Send(new PressLoopIn(g.Deck, origin)); break;
+            case KeyboardGestureIds.LoopOut: _sender.Send(new PressLoopOut(g.Deck, origin)); break;
+            case KeyboardGestureIds.Reloop: _sender.Send(new Reloop(g.Deck, origin)); break;
+            case KeyboardGestureIds.CueLoopCallPrevious: _sender.Send(new PressCueLoopCall(g.Deck, CallDirection.Previous, origin)); break;
+            case KeyboardGestureIds.CueLoopCallNext: _sender.Send(new PressCueLoopCall(g.Deck, CallDirection.Next, origin)); break;
+            case KeyboardGestureIds.DeleteCalledMemory: _sender.Send(new DeleteCalledMemory(g.Deck, origin)); break;
         }
     }
 }
