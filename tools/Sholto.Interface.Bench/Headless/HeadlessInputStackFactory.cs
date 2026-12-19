@@ -58,7 +58,7 @@ public sealed class HeadlessInputStackFactory(
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
-        var feedback = new ControllerFeedback(gestures.Surface, _subscriber);
+        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, gestures.Clock);
         feedback.Subscribe();
 
         _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();

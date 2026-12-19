@@ -426,8 +426,15 @@ public class GestureRecognizerTests
         Feed(new ControllerEvent.StemSolo(0, 1));
         Feed(new ControllerEvent.StemSolo(0, 2));
         Feed(new ControllerEvent.BeatLoopToggle(0, 4));
-        Feed(new ControllerEvent.BeatLoopHalve(0));
-        Feed(new ControllerEvent.BeatLoopDouble(0));
+        Feed(new ControllerEvent.Reloop(0));
+        Feed(new ControllerEvent.LoopIn(0));
+        Feed(new ControllerEvent.LoopOut(0));
+        Feed(new ControllerEvent.LoopAdjust(0, LoopEdge.In));
+        Feed(new ControllerEvent.LoopAdjust(0, LoopEdge.Out));
+        Feed(new ControllerEvent.CueLoopCall(0, CallDirection.Previous));
+        Feed(new ControllerEvent.CueLoopCall(0, CallDirection.Next));
+        Feed(new ControllerEvent.MemoryDelete(0));
+        Feed(new ControllerEvent.MemorySave(0));
         Feed(new ControllerEvent.NudgeGrid(-1, -1));
         Feed(new ControllerEvent.NudgeGrid(-1, +1));
         Feed(new ControllerEvent.BrowseRotated(1));
