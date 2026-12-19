@@ -71,13 +71,13 @@ No .NET needed — the download is self-contained. If the music drops out when y
 computer is busy, the installer will offer to add you to the PipeWire real-time group
 (then log out and back in); see [docs/install.md](docs/install.md).
 
-**GPU pack (optional, NVIDIA only):** the installer offers a download of about 2.1 GB (CUDA and cuDNN) that makes stem separation and beat finding much faster. Without it everything still works on the processor. Stems run natively (htdemucs through ONNX Runtime); Meta's weights are downloaded the first time you split a track.
+**GPU pack (optional, NVIDIA only):** on a PC with an NVIDIA card (driver 580 or newer) the installer also downloads about 2.1 GB (CUDA and cuDNN; skip it with `--no-gpu`) that makes stem separation and beat finding much faster. Without it everything still works on the processor. Stems run natively (htdemucs through ONNX Runtime); Meta's weights are downloaded the first time you split a track.
 
 **Or build from source:**
 
 ```bash
 git clone https://github.com/freedomfirst26/sholto.git
-cd Sholto
+cd sholto
 bash install.sh
 dotnet run -c Release --project src/Sholto.Host
 ```
