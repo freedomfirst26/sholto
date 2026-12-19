@@ -171,6 +171,11 @@ public interface IDeckSession : IDeckPorts
 
     void SetCrossfadeGain(float gain);
 
+    /// <summary>Automation gain 0..1 (default 1), multiplied into the mixer volume on top of the DJ's
+    /// channel x crossfade gain. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or
+    /// <see cref="IsMuted"/>, and raises no change.</summary>
+    double AutomationGain { get; set; }
+
     bool CueActive { get; set; }
 
     bool EchoActive { get; set; }
