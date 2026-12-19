@@ -461,15 +461,23 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target == "SearchRowList")
         {
-            // A real click on the Track List key of search row <index> (counted among the rows on screen), as a
-            // person adds a song from search to the Track List.
+            // A real click on the Track List key of search row <index> (counted from the top of the list): the
+            // pointer moves onto the row first, as a person's does, since only the highlighted row shows its keys.
             Dispatcher.UIThread.RunJobs();
             var overlay = _window.GetVisualDescendants().OfType<Sholto.Interface.MainUI.Views.SearchOverlay>().First();
-            var button = overlay.GetVisualDescendants().OfType<Button>()
-                    .Where(b => b.Classes.Contains("loadkey") && b.Classes.Contains("list") && b.IsEffectivelyVisible)
+            var key = overlay.GetVisualDescendants().OfType<Button>()
+                    .Where(b => b.Classes.Contains("loadkey") && b.Classes.Contains("list"))
                     .ElementAtOrDefault(index)
-                ?? throw new InvalidOperationException($"No visible Track List key on search row {index}.");
-            var at = button.TranslatePoint(new Avalonia.Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException($"No Track List key on search row {index}.");
+            var row = key.GetVisualAncestors().OfType<ListBoxItem>().FirstOrDefault()
+                ?? throw new InvalidOperationException($"Search row {index} is not in a list.");
+            var rowAt = row.TranslatePoint(new Avalonia.Point(row.Bounds.Width / 3, row.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The search row is not in the window's visual tree.");
+            _window.MouseMove(rowAt);
+            Settle();
+            if (!key.IsEffectivelyVisible)
+                throw new InvalidOperationException($"Search row {index} shows no Track List key under the pointer.");
+            var at = key.TranslatePoint(new Avalonia.Point(key.Bounds.Width / 2, key.Bounds.Height / 2), _window)
                 ?? throw new InvalidOperationException("The Track List key is not in the window's visual tree.");
             _window.MouseMove(at);
             _window.MouseDown(at, MouseButton.Left);

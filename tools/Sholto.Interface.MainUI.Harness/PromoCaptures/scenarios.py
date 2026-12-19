@@ -56,10 +56,12 @@ def load(deck, artist, vocals=False):
     return [{"action": "click", "target": "TrackList", "index": idx(artist)}, {"action": "key", "key": f"D{deck}"},
             step, {"action": "play", "deck": deck}]
 
-def session(x=16 * BAR, y=16 * BAR, vocals=False, theme=HERO):
+def session(x=16 * BAR, y=16 * BAR, vocals=False, theme=HERO, database=False):
     """Both decks playing: deck 1 has run x + y seconds, deck 2 y seconds. x a whole number of bars (+ under 40 ms)
     puts the downbeats together and the magnet locks; anything else leaves them that far apart."""
-    a = library(theme) + load(1, DECK1[0], vocals) + [{"action": "wait", "seconds": x}]
+    # database: the demo library database is up before the decks load, so they read and keep hot cues.
+    a = library(theme) + ([{"action": "database"}] if database else [])
+    a += load(1, DECK1[0], vocals) + [{"action": "wait", "seconds": x}]
     a += load(2, DECK2[0], vocals) + [{"action": "wait", "seconds": y}]
     # Park the library highlight on a row away from the two deck tracks, as the doc scenarios do.
     a += [{"action": "click", "target": "TrackList", "index": 7}]
@@ -217,6 +219,8 @@ write("c11-track-list", session(x=16 * BAR + 0.03) + [{"action": "database"}, {"
                                                        {"action": "wait", "seconds": FRAME}], c)
 
 # C12 cues/record: four hot cues set on deck 1 (HOT CUE pads 1-4, one per beat), a 1-bar loop, then the mix recording.
+# Known gap: in the harness the pad presses and the loop toggle reach the App (HotCuePad / BeatLoopToggle are
+# recognised) but no cue marker or loop shows, even with the database attached first; only the recording shows.
 c = Clip("c12-cues-record")
 def c12(i):
     s = []
