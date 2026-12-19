@@ -29,15 +29,19 @@ namespace Sholto.Interface.MainUI.Controls;
 public sealed class MinimapControl : Control
 {
     private const double MarkerHalfWidth = 4;
-    private const double MarkerHeight = 5.2;
+    private const double MarkerHeight = MemoryMarkMetrics.MinimapCueHeight;
     private const double HotCueHalfWidth = 3;
     private const double HotCueHeight = 4;
-    private const double SavedLoopBarHeight = 3;
+    private const double SavedLoopBarHeight = MemoryMarkMetrics.MinimapLoopBarHeight;
     private const double InactiveLoopAlpha = 0.5;
 
     // Avalonia constructs this control from XAML with no constructor arguments
     // (see WaveformControl's matching field doc) — instance fields, not static type-name calls.
     private readonly IMinimapGeometry _geometry = new MinimapGeometry();
+    // Forced field initialisers (XAML-created control): finding the memory glyph under the mouse, and the click/drag state.
+    private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new MinimapGeometry());
+    private readonly MemoryPointerGesture _gesture = new();
+    private Avalonia.Input.Cursor? _handCursor;
 
     /// <summary>The sections in bars; with <see cref="BarPeriodSec"/> they place the blocks on the strip.</summary>
     public static readonly StyledProperty<IReadOnlyList<DeckSection>?> SectionsProperty =
@@ -154,9 +158,8 @@ public sealed class MinimapControl : Control
 
     public MinimapControl()
     {
-        // Display-only: transport is controller-only, so clicks fall through
-        // and no hand cursor appears over the strip.
-        IsHitTestVisible = false;
+        // Transport stays controller-only: only presses on a memory cue's triangle or a saved loop's bar are taken
+        // (click = call, drag = move, right-click = menu); every other press falls through, unhandled.
         // The baked picture is already one pixel per device pixel; never smooth it.
         RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
         using (var ctx = _markerShape.Open())
@@ -403,7 +406,7 @@ public sealed class MinimapControl : Control
 
             if (_cueBrushes.Length > 0)
             {
-                if (MemoryPoints is { Length: > 0 } points)
+                if (_gesture.WithPreview(MemoryPoints) is { Length: > 0 } points)
                 {
                     foreach (var point in points)
                     {
@@ -439,6 +442,80 @@ public sealed class MinimapControl : Control
         double devLeft = Math.Round(px * _wantedScale) - 1;
         context.FillRectangle(_playheadHalo, new Rect((devLeft - 1) / _wantedScale, 0, 4 / _wantedScale, h));
         context.FillRectangle(_playhead, new Rect(devLeft / _wantedScale, 0, 2 / _wantedScale, h));
+    }
+
+    /// <summary>A memory cue's triangle or a saved loop's bar was clicked: call it.</summary>
+    public event Action<int>? MemoryPointClicked
+    {
+        add => _gesture.Clicked += value;
+        remove => _gesture.Clicked -= value;
+    }
+
+    /// <summary>A memory cue's triangle or a saved loop's bar was dragged and let go: the point's id, its new start and
+    /// end (null for a memory cue) in track seconds, and whether to snap (false while Alt is held).</summary>
+    public event Action<int, double, double?, bool>? MemoryPointDragged
+    {
+        add => _gesture.Dragged += value;
+        remove => _gesture.Dragged -= value;
+    }
+
+    /// <summary>A memory cue's triangle or a saved loop's bar was right-clicked: open its menu.</summary>
+    public event Action<int>? MemoryPointContextRequested
+    {
+        add => _gesture.ContextRequested += value;
+        remove => _gesture.ContextRequested -= value;
+    }
+
+    private double SecondsAt(double x) => Bounds.Width <= 0 ? 0 : Math.Clamp(x / Bounds.Width, 0, 1) * _trackSecs;
+
+    private MemoryHit HitAt(Point pos) =>
+        _hitTester.Minimap(_gesture.WithPreview(MemoryPoints), _trackSecs, Bounds.Width, Bounds.Height, pos.X, pos.Y);
+
+    protected override void OnPointerPressed(Avalonia.Input.PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        var current = e.GetCurrentPoint(this);
+        bool right = current.Properties.IsRightButtonPressed;
+        if (!right && !current.Properties.IsLeftButtonPressed) return;
+        // Shift-click belongs to the phrase transitions.
+        if ((e.KeyModifiers & Avalonia.Input.KeyModifiers.Shift) != 0) return;
+        var pos = current.Position;
+        if (!_gesture.Press(HitAt(pos), MemoryPoints, pos.X, SecondsAt(pos.X), right)) return;
+        e.Handled = true;
+        if (_gesture.IsActive) e.Pointer.Capture(this);
+    }
+
+    protected override void OnPointerMoved(Avalonia.Input.PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var pos = e.GetPosition(this);
+        if (_gesture.IsActive)
+        {
+            _gesture.Move(pos.X, SecondsAt(pos.X));
+            if (_gesture.Preview is not null) InvalidateVisual();
+            e.Handled = true;
+            return;
+        }
+        Cursor = HitAt(pos).IsHit ? _handCursor ??= new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) : null;
+    }
+
+    protected override void OnPointerReleased(Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (!_gesture.IsActive) return;
+        var pos = e.GetPosition(this);
+        _gesture.Release(pos.X, SecondsAt(pos.X), snap: (e.KeyModifiers & Avalonia.Input.KeyModifiers.Alt) == 0);
+        e.Pointer.Capture(null);
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerCaptureLost(Avalonia.Input.PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (!_gesture.IsActive) return;
+        _gesture.Cancel();
+        InvalidateVisual();
     }
 
     /// <summary>The coming mix: a bracket from the phrase line to the window's end (a tint, both edges, and a bar along
