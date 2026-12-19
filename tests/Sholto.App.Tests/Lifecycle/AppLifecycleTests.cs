@@ -64,6 +64,7 @@ public class AppLifecycleTests
             return rig.MemoryPoints.Calls.Count == 1;
         });
         Assert.Equal(["add 0"], rig.MemoryPoints.Calls);
+        Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);   // saved positions follow grid adjustments
     }
 
     [Fact]
@@ -86,6 +87,7 @@ public class AppLifecycleTests
         await rig.OnAppThreadAsync(() => rig.DeckMemory.Save(0));
         Assert.Empty(rig.DeckMemory.PointsOf(0));
         Assert.Empty(rig.MemoryPoints.Calls);
+        Assert.Null(rig.GridFollower.Attached);
     }
 
     [Fact]

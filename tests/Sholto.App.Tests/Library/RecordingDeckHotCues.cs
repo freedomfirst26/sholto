@@ -17,4 +17,10 @@ internal sealed class RecordingDeckHotCues : IDeckHotCues
     }
 
     public void Delete(int deck, int pad) => Calls.Add($"delete {deck} {pad}");
+
+    public Task ReloadAsync(int deck)
+    {
+        Calls.Add($"reload {deck}");
+        return Task.CompletedTask;
+    }
 }

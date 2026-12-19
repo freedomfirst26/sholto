@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
              xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
+             xmlns:views="using:Sholto.Interface.MainUI.Views"
              x:Class="Sholto.Interface.MainUI.Views.DeckView"
              x:Name="Root"
              guide:GuideTarget.Id="deck">
@@ -441,6 +442,37 @@
                     </Button>
                 </StackPanel>
             </Border>
+
+            <!-- Memory chip, bottom right over the waveform: how many memory cues (pin) and saved loops (loop) the
+                 track has; click opens the memory panel. -->
+            <Button x:Name="MemoryChip"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,18"
+                    Padding="8,3" CornerRadius="11" BorderThickness="1"
+                    Background="{DynamicResource SholtoSurfaceRaised}"
+                    BorderBrush="{DynamicResource SholtoBorder}"
+                    IsVisible="{Binding IsLoaded}"
+                    Click="OnMemoryChipClick"
+                    ToolTip.Tip="Memory cues and saved loops">
+                <StackPanel Orientation="Horizontal" Spacing="5" DataContext="{Binding MemoryPanel}">
+                    <PathIcon Data="{StaticResource MemoryPinIcon}" Width="12" Height="12" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <TextBlock Text="{Binding CueCount}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <PathIcon Data="{StaticResource MemoryLoopIcon}" Width="13" Height="13" Margin="4,0,0,0" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <TextBlock Text="{Binding LoopCount}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                </StackPanel>
+            </Button>
+
+            <!-- Click-away backdrop for the memory panel, as for the tune editor. -->
+            <Border Background="Transparent"
+                    IsVisible="{Binding MemoryPanel.IsOpen}"
+                    PointerPressed="OnMemoryBackdropPressed"/>
+
+            <!-- Memory panel: slides in from the left over the disc, like the tune editor. -->
+            <views:MemoryPanel x:Name="MemoryPanelView"
+                               DataContext="{Binding MemoryPanel}"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"
+                               Margin="14,0,0,0"/>
         </Panel>
 
         <!-- Held-effect icons: one per effect while it is on (the pad is held), top right over the waveform. -->

@@ -3,6 +3,7 @@ using Sholto.App.ExternalTools;
 using Sholto.App.Storage;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
 using Sholto.App.Lifecycle.Folders;
@@ -39,6 +40,7 @@ public sealed class AppLifecycle(
     IDeckMemory memory,
     IDeckHotCues hotCues,
     IDeckCuePoint cuePoint,
+    IDeckGridFollower gridFollower,
     ISettingsRestorer settings,
     ITrackListPersistence trackListPersistence,
     ILibraryFolders folders,
@@ -54,6 +56,7 @@ public sealed class AppLifecycle(
     private readonly IDeckMemory _memory = memory;
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IDeckCuePoint _cuePoint = cuePoint;
+    private readonly IDeckGridFollower _gridFollower = gridFollower;
     private readonly ISettingsRestorer _settings = settings;
     private readonly ITrackListPersistence _trackListPersistence = trackListPersistence;
     private readonly ILibraryFolders _folders = folders;
@@ -127,6 +130,7 @@ public sealed class AppLifecycle(
             _memory.Attach(database.MemoryPoints);
             _hotCues.Attach(database.HotCues);
             _cuePoint.Attach(database.CuePoints);
+            _gridFollower.Attach(database.MarkerGrid);
         });
 
         var bpms = new Dictionary<string, double>(await database.BasicAnalyses.GetDetectedBpmsAsync());
