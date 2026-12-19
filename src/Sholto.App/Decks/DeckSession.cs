@@ -48,6 +48,7 @@ public sealed class DeckSession : IDeckSession
         _tempoControl = tempoControl;
         _tempoControl.Changed += Raise;
         _tempoControl.BpmMultiplierChosen += OnBpmMultiplierChosen;
+        _tempoControl.KeyLockChosen += OnKeyLockChosen;
         _playPhase = playPhase;
         _playPhase.Changed += Raise;
         _analysisEvents = analysisEvents;
@@ -75,8 +76,11 @@ public sealed class DeckSession : IDeckSession
     public event Action<DeckChange>? Changed;
     public event Action<DeckLoadState>? LoadStateChanged;
     public event Action<string, double>? BpmMultiplierChosen;
+    public event Action<bool>? KeyLockChosen;
 
     private void Raise(DeckChange change) => Changed?.Invoke(change);
+
+    private void OnKeyLockChosen(bool on) => KeyLockChosen?.Invoke(on);
 
     private void OnBpmMultiplierChosen(double multiplier)
     {
@@ -349,6 +353,15 @@ public sealed class DeckSession : IDeckSession
     public void SetTempoRange(double range) => _tempoControl.SetTempoRange(range);
 
     public void CycleTempoRange() => _tempoControl.CycleTempoRange();
+
+    // ---- Key lock ------------------------------------------------------------------------------
+    public bool KeyLock => _tempoControl.KeyLock;
+
+    public void SetKeyLock(bool on) => _tempoControl.SetKeyLock(on);
+
+    public void ToggleKeyLock() => _tempoControl.ToggleKeyLock();
+
+    public void RestoreKeyLock(bool on) => _tempoControl.RestoreKeyLock(on);
 
     // ---- Grid edit, tune editor ----------------------------------------------------------------
     public bool GridEditActive => _tuneEditor.GridEditActive;

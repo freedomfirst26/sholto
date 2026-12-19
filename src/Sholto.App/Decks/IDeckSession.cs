@@ -29,6 +29,10 @@ public interface IDeckSession : IDeckPorts
     /// Not raised for a multiplier restored from disk by a load.</summary>
     event Action<string, double>? BpmMultiplierChosen;
 
+    /// <summary>The user turned this deck's Key lock on or off, with the new value; not raised by
+    /// <see cref="RestoreKeyLock"/>. The lifecycle remembers it per deck.</summary>
+    event Action<bool>? KeyLockChosen;
+
     // ---- Load ---------------------------------------------------------------------------------
     Track? LoadedTrack { get; }
     DeckLoadState LoadState { get; }
@@ -128,6 +132,20 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>Cycle the pitch-fader range: 6 % -> 10 % -> 16 % -> WIDE -> 6 %.</summary>
     void CycleTempoRange();
+
+    // ---- Key lock -----------------------------------------------------------------------------
+
+    /// <summary>Key lock: tempo changes keep the track in its key. Raises <see cref="DeckChange.KeyLock"/>.</summary>
+    bool KeyLock { get; }
+
+    /// <summary>The user sets Key lock; raises <see cref="KeyLockChosen"/> when it changes.</summary>
+    void SetKeyLock(bool on);
+
+    /// <summary>The user flips Key lock; raises <see cref="KeyLockChosen"/>.</summary>
+    void ToggleKeyLock();
+
+    /// <summary>Key lock from disk: changes the deck, never raises <see cref="KeyLockChosen"/>.</summary>
+    void RestoreKeyLock(bool on);
 
     // ---- Grid, tune editor --------------------------------------------------------------------
     bool GridEditActive { get; }
