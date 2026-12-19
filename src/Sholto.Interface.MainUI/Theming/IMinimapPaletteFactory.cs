@@ -6,5 +6,5 @@ namespace Sholto.Interface.MainUI.Theming;
 public interface IMinimapPaletteFactory
 {
     MinimapPalette FromTheme(Color bgDeep, Color primary, Color accent, Color mint,
-        Color textBright, Color border);
+        Color textBright, Color border, Color transition);
 }
