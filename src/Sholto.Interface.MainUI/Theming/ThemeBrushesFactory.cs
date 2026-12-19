@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.Theming;
 
@@ -68,6 +69,10 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoStemDrums"]        = Solid(theme.Stems.Drums);
         resources["SholtoStemVocals"]       = Solid(theme.Stems.Vocals);
         resources["SholtoStemInstrumental"] = Solid(theme.Stems.Instrumental);
+
+        // Cue colours (memory cues, saved loops, hot cues): SholtoCuePink … SholtoCuePurple, one per CueColour.
+        foreach (var colour in Enum.GetValues<CueColour>())
+            resources["SholtoCue" + colour] = Solid(theme.Waveform.Cues[(int)colour]);
 
         // Status. Tint alphas are the ones the status pill used before theming.
         resources["SholtoStatusOk"]        = Solid(theme.Status.Ok);
