@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sholto.TestSupport.Logging\Sholto.TestSupport.Logging.csproj" />
+    <ProjectReference Include="..\Sholto.TestSupport\Sholto.TestSupport.csproj" />
     <ProjectReference Include="..\..\tools\Sholto.Interface.Bench\Sholto.Interface.Bench.csproj" />
   </ItemGroup>
 

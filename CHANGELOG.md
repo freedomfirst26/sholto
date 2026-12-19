@@ -34,6 +34,7 @@ changed at the decks, not which class moved.
 
 ### Housekeeping
 
+- **The website has new pages for DJs coming from rekordbox, DDJ-FLX4 owners on Linux and anyone after stems on Linux, plus a fair Sholto and Mixxx comparison.** Links to the site now show a picture card when shared.
 - **One installer, `sholto-setup`, now sets Sholto up on Linux.** It installs the tools Sholto needs; run it again any time to re-check them.
 - Groundwork so Sholto could run on other systems later; Linux is the only supported system.
 - A developer test tool can play a tone on one output channel at a time, to check which socket each channel reaches.
