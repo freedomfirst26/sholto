@@ -125,6 +125,9 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         // First-run guide: the ring and pointer round a target, and the dim over the rest.
         resources["SholtoGuidePointer"]   = Solid(theme.Guide.Pointer);
         resources["SholtoGuideSpotlight"] = Solid(theme.Guide.Spotlight);
+
+        // Phrase transitions: the chip, windows and countdowns (the theme's "transition", else its primary).
+        resources["SholtoTransition"] = Solid(theme.Transition);
         return resources;
     }
 }
