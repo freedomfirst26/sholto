@@ -18,6 +18,7 @@ using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Host;
 
@@ -117,7 +118,7 @@ public sealed class LiveEntities(
         // it commands and queries.
         var rows = new LibraryRowsViewModel(_subscriber, new TrackRowFactory(l.Theme));
         var deckViewModels = new DeckViewModelFactory(_subscriber, _sender, l.Theme, l.Features, l.DeckView, l.WaveformStyle,
-            new NoPeaksFactory(), new DiscBloomFactory(_clock), _clock);
+            new NoPeaksFactory(), new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
@@ -149,7 +150,7 @@ public sealed class LiveEntities(
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
-            new TrackListViewModel(_sender, _subscriber), l.DropoutDisplay,
+            new TrackListViewModel(_sender, _subscriber), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tutorial: tour).Create();
     }
 
