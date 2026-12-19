@@ -5,7 +5,7 @@ namespace Sholto.Interface.Keyboard;
 /// <summary>Only keys with a DDJ-FLX4 equivalent (or that act on a deck like one) are gestures;
 /// everything else a key does is UI chrome and stays in <c>MainWindow</c>. Shift picks deck 2 for the
 /// per-deck keys. T (queue a phrase transition) is a gesture only without Ctrl or Alt, so the search
-/// overlay's Ctrl+T stays with the UI. The loop and memory keys (I, O, L, [, ], Backspace) are gestures only without Ctrl or
+/// overlay's Ctrl+T stays with the UI; K (Key lock) likewise only without Ctrl or Alt. The loop and memory keys (I, O, L, [, ], Backspace) are gestures only without Ctrl or
 /// Alt, so chords such as the search overlay's Ctrl+L stay with the UI.</summary>
 internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
 {
@@ -18,6 +18,9 @@ internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
         if (key.Key == Key.T)
             return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
                 ? new KeyboardGesture(KeyboardGestureIds.PlayQueue, shiftDeck, "key.t") : null;
+        if (key.Key == Key.K)
+            return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
+                ? new KeyboardGesture(KeyboardGestureIds.KeyLockToggle, shiftDeck, "key.k") : null;
         if (LoopOrMemory(key.Key, shiftDeck) is { } loop)
             return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0 ? loop : null;
         return key.Key switch
