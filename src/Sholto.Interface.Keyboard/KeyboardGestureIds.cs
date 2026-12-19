@@ -1,11 +1,12 @@
 namespace Sholto.Interface.Keyboard;
 
 /// <summary>The keyboard's gestures. Play, load and the loop and memory keys share their ids with the
-/// controller's PLAY, LOAD, LOOP IN / OUT, Shift + 4 BEAT/EXIT (reloop) and CUE/LOOP CALL buttons (the guide
+/// controller's PLAY, SHIFT + PLAY (queue a phrase transition), LOAD, LOOP IN / OUT, Shift + 4 BEAT/EXIT (reloop) and CUE/LOOP CALL buttons (the guide
 /// describes them by id); the others exist only on the keyboard.</summary>
 internal static class KeyboardGestureIds
 {
     public const string PlayPress = "play.press";
+    public const string PlayQueue = "play.queue";
     public const string LoadPress = "load.press";
     public const string MarkerAdd = "marker.add";
     public const string GridEditOpen = "gridedit.open";

@@ -226,4 +226,15 @@ public class FaceplateDocTests
             dir = dir.Parent;
         return dir?.FullName ?? throw new InvalidOperationException("Sholto.slnx not found above the test binary.");
     }
+
+    [Fact]
+    public void The_loop_section_has_in_and_out_and_relabelled_cue_loop_call()
+    {
+        var doc = Flx4();
+        Assert.Equal("IN", doc.Controls.Single(c => c.Id == "deck.loop.in").Label);
+        Assert.Equal("OUT", doc.Controls.Single(c => c.Id == "deck.loop.out").Label);
+        Assert.Equal("CUE/LOOP CALL \u25c0", doc.Controls.Single(c => c.Id == "deck.beatloop.halve").Label);
+        Assert.Equal("CUE/LOOP CALL \u25b6", doc.Controls.Single(c => c.Id == "deck.beatloop.double").Label);
+        Assert.Contains(doc.Controls.Single(c => c.Id == "deck.beatloop.toggle").Gestures, g => g.Id == "beatloop.shift");
+    }
 }
