@@ -114,6 +114,25 @@ Tracks without markers or without a cached analysis are listed as skipped. The y
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
 - `just test-fast` runs every test project except the slow Golden and BeatTracking ones, and leaves out tests tagged `[Trait("Category", "Timing")]` (they assert wall-clock time, so CI runs them alone in their own step).
 
+## Testing the installer
+
+`sholto-setup` and `get-sholto.sh` each take one switch so the whole install can run against a local copy of a
+release instead of GitHub:
+
+- `SHOLTO_SETUP_URL` (get-sholto.sh): where to fetch `sholto-setup` from, instead of the latest release. `curl`
+  takes `file:///...` too. It is also how to try a release candidate through the one-liner, since
+  `releases/latest` skips prereleases: `SHOLTO_SETUP_URL=https://github.com/freedomfirst26/sholto/releases/download/<rc>/sholto-setup-linux-x64`.
+- `SHOLTO_RELEASES_API` (sholto-setup): the base URL of GitHub's releases API to ask instead of
+  `https://api.github.com/repos/freedomfirst26/sholto/releases`. sholto-setup asks `<base>/latest` (or
+  `<base>/tags/<tag>` with `--tag`) and reads `tag_name` and the `sholto-linux-x64.tar.gz` asset's
+  `browser_download_url` from the JSON.
+
+A static file server is enough: put the tarball built as `release.yml` builds it under `download/<tag>/`, and a
+`releases/latest` file holding `{"tag_name":"<tag>","assets":[{"name":"sholto-linux-x64.tar.gz","browser_download_url":"http://127.0.0.1:8765/download/<tag>/sholto-linux-x64.tar.gz"}]}`,
+then serve the folder with `python3 -m http.server 8765 --bind 127.0.0.1` and run
+`cat get-sholto.sh | HOME=/tmp/fresh SHOLTO_SETUP_URL=file:///.../sholto-setup-linux-x64 SHOLTO_RELEASES_API=http://127.0.0.1:8765/releases bash -s -- --no-run`.
+The Linux run of this, step by step, is in `docs/plans/csharp-installer/e2e-linux.md`.
+
 ## Audio priority and timing (Linux and Windows)
 
 Glitches under CPU load come from who gets the CPU, not from how much mixing there is. Sholto ranks its threads:

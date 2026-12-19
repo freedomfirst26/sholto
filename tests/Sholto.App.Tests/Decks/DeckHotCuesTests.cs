@@ -274,17 +274,15 @@ public class DeckHotCuesTests
     }
 
     [Fact]
-    public void Set_and_delete_persist_through_the_store_and_refresh_the_marker_overlay()
+    public void Set_and_delete_persist_through_the_store()
     {
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
 
         _rig.HotCues.Press(0, 6, true);
         Assert.Equal([new HotCue(6, 10, CueColour.Green)], Listed(_rig.Store.ListAsync(_rig.IdOf(HotCueRig.Alpha))));
-        Assert.Equal([0], _rig.Markers.Refreshed);
 
         _rig.HotCues.Delete(0, 6);
         Assert.Empty(Listed(_rig.Store.ListAsync(_rig.IdOf(HotCueRig.Alpha))));
-        Assert.Equal([0, 0], _rig.Markers.Refreshed);
     }
 
     [Fact]

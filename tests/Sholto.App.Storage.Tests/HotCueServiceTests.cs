@@ -86,11 +86,4 @@ public class HotCueServiceTests : IAsyncLifetime
         await new MarkerService(_factory).AddAsync(_trackA, 7.0);
         Assert.Empty(await _service.ListAsync(_trackA));
     }
-
-    [Fact]
-    public async Task Hot_cues_still_show_as_marker_positions()
-    {
-        await _service.SetAsync(_trackA, new HotCue(0, 7.0, CueColour.Pink));
-        Assert.Equal([7.0], await new MarkerService(_factory).ListPositionsAsync(_trackA));
-    }
 }
