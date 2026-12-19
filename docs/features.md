@@ -3,6 +3,14 @@
 The full feature list. For what each part of the screen means, see
 [the guide](README.md).
 
+## The tour
+
+- **A tour at first start.** The first time Sholto starts, once your folders and sound output are set, it offers a short tour of the essentials (about five minutes). An amber ring and pointer show each part of the real screen; where a move is safe, you try it and the tour moves on by itself. **Not now** means it is never offered by itself again.
+- **F1, or Settings ▸ Tour…** opens the tour's menu at any time. On a card, **Enter** goes on, **Backspace** goes back and **Esc** (or the ×) pauses where you are; F1 brings it back.
+- **Eleven chapters, replay any of them.** The menu lists every chapter (the screen, your library, search, crates and tags, load and play, the waveform, the tempo tuner, stems, mixing, settings, your controller) with a mark for the essential ones and for which you have done. Resume where you stopped, or play any chapter again. The controller chapter opens the controller guide and lights each real button as you press it.
+
+![The tour pointing at the Track List's column headings, with its card below explaining how to sort](../pictures/tour-library.webp)
+
 ## Your library
 - Finds every track in your music folder — **mp3, FLAC, WAV, AIFF, and M4A/AAC** — and reads the artist, title, and other tags automatically.
 - Shows everything in a sortable list: **Artist · Track · BPM · Key · Time**.
@@ -45,11 +53,11 @@ More: [library.md](library.md).
 - **Automatic beat and tempo detection** — Sholto finds the BPM and marks the downbeats so your beatgrid lines up.
 - **Key detection** — every track gets its musical key (with the Camelot code) so you can mix in harmony.
 - **Beats found inside Sholto** — no extra program to install: the beat and bar finder (the Beat This! model, MIT-licensed) is built in.
-- **Stem separation** — splits a track into its parts (vocals, drums, bass, and the rest) so you can drop out the vocal or bring back the beat, live. It is built in: the first time, Sholto downloads Meta's separation weights (84 MB); on a PC with an NVIDIA card and the optional GPU pack it takes seconds, otherwise a minute or two.
+- **Stem separation** — splits a track into its parts (vocals, drums, bass, and the rest) so you can drop out the vocal or bring back the beat, live. It is built in: the first time, Sholto downloads Meta's separation weights (84 MB); on a PC with an NVIDIA card and the optional GPU pack it takes seconds, otherwise a minute or two. Control the stems two ways: press the **SAMPLER** pads to switch each stem on and off (or solo one), or hold **SHIFT** and turn the EQ knobs to fade them.
 - A small progress bar shows a track being analysed, and a check mark when it's ready.
 - **A system report when something is missing** — if a helper Sholto uses for beats, stems or M4A/AAC playback isn't installed, a small amber dot appears at the top right. Click it for a report: a headline says at a glance whether everything is fine, and each feature shows an icon and **Ready**, **Fallback** or **Not available**. Each fix comes with the exact command and a **Copy** button; restart Sholto after installing.
 
-  ![The system report: an amber "Running with gaps" headline, beats ready on a fallback with an optional install command, stem separation not available with ./install.sh, and M4A / AAC ready](../pictures/system-report.webp)
+  ![The system report: an amber "Running with gaps" headline, beats, BPM and key ready, stem separation not available with "To fix: run this in the Sholto folder." and ./sholto-setup, and M4A / AAC playback ready](../pictures/system-report.webp)
 
 ## Playing and mixing
 - **Two decks** you can play, scrub, and mix independently.
@@ -61,7 +69,7 @@ More: [library.md](library.md).
 - **Phase meter** — a strip between the decks with a beat counter per deck and a gauge of how far apart their beats are, in milliseconds, so you can see whether two tracks are really in time. The chain icon beside it closes on a green disc when the decks are locked. More: [deck.md](deck.md#phase-meter).
 - Pick which speakers or headphones Sholto plays to (it asks on first start, or **Settings ▸ Output device…**), and it remembers your choice. Your connected controller is listed first, as "Controller (<card name>)", so you can send the master mix back to it after picking speakers.
 - Sholto shows its icon in the system tray; click it to bring the window back.
-- **Resources dot** — next to the setup dot at the top right, a chip icon and dot show how hard your computer is working. Green is fine; amber when the CPU has been above 70% for a few seconds or free memory is under 20%; red above 90% or under 10%. Hover it for the numbers. Click it to open the system report, which also shows CPU and memory and, on a PC with an NVIDIA card, the card's name, how busy it is, its video memory and whether stems run on the GPU or the CPU. It also shows how close the audio came to dropping out since the sound card opened: how long the audio took to fill each buffer (typical, 99th percentile and worst) against the 20 ms it has, how many buffers took longer, and how often the audio woke up late. Close and reopen the report to refresh the numbers. Linux only for now.
+- **Resources dot** — next to the setup dot at the top right, a chip icon and dot show how hard your computer is working. Green is fine; amber when the CPU has been above 70% for a few seconds or free memory is under 20%; red above 90% or under 10%. Hover it for the numbers. Click it to open the system report, which also shows CPU and memory and, on a PC with an NVIDIA card, the card's name, how busy it is, its video memory and whether stems run on the GPU or the CPU. It also shows how close the audio came to dropping out since the sound card opened: how long the audio took to fill each buffer (typical, 99th percentile and worst) against the 20 ms it has, how many buffers took longer, and how often the audio woke up late. Close and reopen the report to refresh the numbers. On Linux and Windows.
 - **Dropout light** — beside the resources dot, a small bolt that is grey while the sound is clean and flashes red whenever the audio tears (a crackle or dropout). A number beside it counts the tears in the last minute, and hover gives the time of the last one. On Linux it also reads PipeWire's missed-cycle counter, which catches dropouts Sholto itself cannot see.
 - **Record your mix** — click the round record button at the top right, left of the controller dot, and Sholto records everything you play to a WAV file in your computer's Music folder (not your library folder), named by the date and time. The dot turns red and the time recorded so far counts up beside it; click again to stop, and a message names the saved file (or says what went wrong).
 
@@ -129,5 +137,6 @@ device's button layout in one place.
 - **C** — send Deck 1 to your headphones (cue), or take it off again; hold **Shift** for Deck 2. Same as the controller's headphone buttons.
 - **Esc** — close the tuner.
 - **F11** — toggle fullscreen.
+- **F1** — open the tour's menu, or pause the tour while it plays.
 
 The full table, with the Shift variants, is in [the guide](README.md#keyboard-at-a-glance).
