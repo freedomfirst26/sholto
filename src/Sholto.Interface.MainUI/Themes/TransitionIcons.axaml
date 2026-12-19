@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Phrase transitions' pictures, 24x24, filled, geometry only (the colour is SholtoTransition or a deck colour).
+         Every stage has its own shape; words only in tooltips. F0 = even-odd, so an inner ring punches a hole. -->
+
+    <!-- Queued: a clock face, its hands at three o'clock. -->
+    <StreamGeometry x:Key="TransitionClockIcon">F0 M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4Z M11,5.5 H13 V11 H17 V13 H11Z</StreamGeometry>
+    <!-- Mixing: two channel sliders, one cap high and one low, so they cross over. -->
+    <StreamGeometry x:Key="TransitionMixIcon">M6.25,2 H7.75 V22 H6.25Z M3.5,5 H10.5 V9 H3.5Z M16.25,2 H17.75 V22 H16.25Z M13.5,15 H20.5 V19 H13.5Z</StreamGeometry>
+    <!-- The editor: a pencil, point down-left. -->
+    <StreamGeometry x:Key="TransitionPencilIcon">F0 M2.5,21.5 L4,15.5 L15,4.5 L19.5,9 L8.5,20Z M16.5,3 L18.5,1 L23,5.5 L21,7.5Z</StreamGeometry>
+    <!-- Blend: two ramps crossing, one fading out as the other fades in. -->
+    <StreamGeometry x:Key="TransitionBlendIcon">M2,18 L22,4 V7.5 L2,21.5Z M2,2.5 L22,16.5 V20 L2,6Z</StreamGeometry>
+    <!-- Cut: a vertical split, one block either side of the line. -->
+    <StreamGeometry x:Key="TransitionCutIcon">M2,6 H9.5 V18 H2Z M14.5,6 H22 V18 H14.5Z M11.25,2 H12.75 V22 H11.25Z</StreamGeometry>
+    <!-- Refused: a slashed circle. -->
+    <StreamGeometry x:Key="TransitionRefusedIcon">F0 M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4Z M7.2,5.64 L18.36,16.8 L16.8,18.36 L5.64,7.2Z</StreamGeometry>
+</ResourceDictionary>
