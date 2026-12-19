@@ -36,7 +36,8 @@ public sealed record SholtoTheme(
     KnobPalette Knob,        // Settings knobs (value arc from "knob.arc", the rest from the core colours)
     LoadPalette Load,        // load destinations: deck 1, deck 2, Track List
     Color EffectChipBg,      // backing chip behind the held-effect icons and length text (alpha included)
-    GuidePalette Guide       // first-run guide: ring/pointer and spotlight dim (alpha included)
+    GuidePalette Guide,      // first-run guide: ring/pointer and spotlight dim (alpha included)
+    Color Transition         // phrase transitions: chip, windows, countdowns ("transition", else primary)
 )
 {
     /// <summary>True for a theme loaded from the user themes folder (not one of the bundled themes).</summary>
