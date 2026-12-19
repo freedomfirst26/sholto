@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stems;
 using Sholto.Interface.MainUI.Models;
 using Sholto.App.Audio;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Dsp;
 using Sholto.App.ExternalTools;
 using Sholto.App.Library;
@@ -33,6 +34,8 @@ public sealed class SholtoStackFactory(
     ISholtoStorage storage,
     IAppThread appThread,
     IOptions<LoopOptions> loopOptions,
+    IOptions<VarispeedOptions> varispeedOptions,
+    IOptions<KeyLockOptions> keyLockOptions,
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
@@ -49,6 +52,8 @@ public sealed class SholtoStackFactory(
     private readonly ISholtoStorage _storage = storage;
     private readonly IAppThread _appThread = appThread;
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
+    private readonly IOptions<VarispeedOptions> _varispeedOptions = varispeedOptions;
+    private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
     private readonly ILogFactory _logs = logs;
     private readonly ILog _log = logs.Create("Tools");
 
@@ -130,9 +135,12 @@ public sealed class SholtoStackFactory(
             // inside Deck/DeckFactory. See DeckEffectFactory's doc:
             // a 4th effect is one more entry in that list, no change here.
             new DeckEffectFactory(new TempoMath()).DeckChain,
-            new PlaybackProviderFactory(_loopOptions),
+            // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
+            new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
+                new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
             _appThread,
             _loopOptions,
+            _keyLockOptions,
             _logs);
 
         // Pass 1 chunk 7: the rest of the world-touching statics, composed once
