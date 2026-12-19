@@ -18,7 +18,7 @@ public class LoopCommandHandlersTests
     {
         var rig1 = new DeckSessionRig(new LoopingPorts(new ScriptedPorts(new TestDeckFactory().Create()), _looping1));
         var rig2 = new DeckSessionRig(new LoopingPorts(new ScriptedPorts(new TestDeckFactory().Create()), _looping2));
-        _handlers = new LoopCommandHandlers(new DeckPair(rig1.Session, rig2.Session), new RecordingDeckMarkers());
+        _handlers = new LoopCommandHandlers(new DeckPair(rig1.Session, rig2.Session));
     }
 
     [Fact]

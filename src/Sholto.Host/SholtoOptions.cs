@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.VocalClash;
 using Sholto.App.Transitions;
 using Sholto.App.SystemResources;
@@ -66,6 +67,9 @@ public sealed class SholtoOptions
 
     /// <summary>Manual LOOP IN / LOOP OUT: quantize, the shortest loop, the edge adjust step.</summary>
     public IOptions<ManualLoopOptions> ManualLoop { get; }
+
+    /// <summary>Memory cues and saved loops: quantize, default colours, how close counts as "here".</summary>
+    public IOptions<MemoryCueOptions> MemoryCue { get; }
     public IOptions<BeatJumpOptions> BeatJump { get; }
     public IOptions<GlanceViewOptions> GlanceView { get; }
     public IOptions<DeckViewOptions> DeckView { get; }
@@ -127,6 +131,7 @@ public sealed class SholtoOptions
         Load = Options.Create(new LoadOptions());
         HotCue = Options.Create(new HotCueOptions());
         ManualLoop = Options.Create(new ManualLoopOptions());
+        MemoryCue = Options.Create(new MemoryCueOptions());
         BeatJump = Options.Create(new BeatJumpOptions());
         // One tempo for "no analysed BPM": the platter's and the LOAD TO slot's agree.
         GlanceView = Options.Create(new GlanceViewOptions

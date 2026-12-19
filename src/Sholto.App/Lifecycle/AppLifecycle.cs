@@ -3,6 +3,7 @@ using Sholto.App.ExternalTools;
 using Sholto.App.Storage;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
 using Sholto.App.Lifecycle.Folders;
 
@@ -35,7 +36,7 @@ namespace Sholto.App.Lifecycle;
 public sealed class AppLifecycle(
     ILibraryDatabase database,
     ILibrarySession library,
-    IDeckMarkers markers,
+    IDeckMemory memory,
     IDeckHotCues hotCues,
     IDeckCuePoint cuePoint,
     ISettingsRestorer settings,
@@ -50,7 +51,7 @@ public sealed class AppLifecycle(
 {
     private readonly ILibraryDatabase _database = database;
     private readonly ILibrarySession _library = library;
-    private readonly IDeckMarkers _markers = markers;
+    private readonly IDeckMemory _memory = memory;
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IDeckCuePoint _cuePoint = cuePoint;
     private readonly ISettingsRestorer _settings = settings;
@@ -123,7 +124,7 @@ public sealed class AppLifecycle(
         await _appThread.InvokeAsync(() =>
         {
             _library.AttachServices(database.Tags, database.Crates);
-            _markers.Attach(database.Markers);
+            _memory.Attach(database.MemoryPoints);
             _hotCues.Attach(database.HotCues);
             _cuePoint.Attach(database.CuePoints);
         });
