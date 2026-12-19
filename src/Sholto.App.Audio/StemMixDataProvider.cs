@@ -61,6 +61,11 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     private float _speed = 1f;
     public void SetSpeed(float speed) => Volatile.Write(ref _speed, speed);
 
+    // Key lock flag (1 = on), set lock-free from any thread. Stored only: the
+    // audio thread does not read it yet.
+    private int _keyLock;
+    public void SetKeyLock(bool on) => Volatile.Write(ref _keyLock, on ? 1 : 0);
+
     // Fastest read speed either way (VarispeedOptions.MaxSpeed), read once in the
     // constructor; a requested speed beyond it is clamped once per buffer.
     private readonly float _maxSpeed;
