@@ -138,9 +138,9 @@ public sealed class MainViewModel :
 
     public Task OpenCratePickerAsync(TrackRow row) => _trackActions.OpenCratePickerAsync(row);
 
-    /// <summary>A marker was dropped on a deck (M key; Shift = Deck 2): confirm it with a toast.</summary>
+    /// <summary>MEMORY saved a point on a deck (M key; Shift = Deck 2): confirm it with a toast, naming a saved loop or a memory cue.</summary>
     void IEventHandler<MarkerAdded>.Handle(in MarkerAdded e) =>
-        _toast.Show($"Marker · Deck {e.Deck + 1} · {TimeSpan.FromSeconds(e.Seconds):m\\:ss}");
+        _toast.Show($"{(e.IsLoop ? "Saved loop" : "Memory cue")} · Deck {e.Deck + 1} · {TimeSpan.FromSeconds(e.Seconds):m\\:ss}");
 
     /// <summary>A track went into a crate (from the crate picker): confirm it with a toast.</summary>
     void IEventHandler<TrackAddedToCrate>.Handle(in TrackAddedToCrate e) => _toast.Show($"Added to {e.CrateName}");

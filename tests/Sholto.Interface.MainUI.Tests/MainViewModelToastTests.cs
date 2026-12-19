@@ -29,11 +29,19 @@ public class MainViewModelToastTests
     }
 
     [Fact]
-    public void A_marker_shows_a_toast_with_the_deck_and_time()
+    public void A_saved_loop_shows_its_own_toast()
+    {
+        rig.Bus.Publish(new MarkerAdded(1, 65.0, IsLoop: true));
+
+        Assert.Equal("Saved loop · Deck 2 · 1:05", rig.Vm.Toast);
+    }
+
+    [Fact]
+    public void A_memory_cue_shows_a_toast_with_the_deck_and_time()
     {
         rig.Bus.Publish(new MarkerAdded(0, 5.0));
 
-        Assert.Equal("Marker · Deck 1 · 0:05", rig.Vm.Toast);
+        Assert.Equal("Memory cue · Deck 1 · 0:05", rig.Vm.Toast);
         Assert.True(rig.Vm.HasToast);
         Assert.Contains(nameof(MainViewModel.HasToast), rig.Changed);
     }
@@ -43,7 +51,7 @@ public class MainViewModelToastTests
     {
         rig.Bus.Publish(new MarkerAdded(1, 83.0));
 
-        Assert.Equal("Marker · Deck 2 · 1:23", rig.Vm.Toast);
+        Assert.Equal("Memory cue · Deck 2 · 1:23", rig.Vm.Toast);
     }
 
     [Fact]
