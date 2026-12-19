@@ -13,6 +13,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
 using Sholto.App.Analysis.Harmony;
 using Sholto.Interface.MainUI.Harness.Showcase;
+using Sholto.Interface.MainUI.Harness.State;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
@@ -42,6 +43,7 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// <param name="keys">Handed to each driver, for Camelot codes.</param>
 /// <param name="publisher">Handed to each driver, for "controller" steps.</param>
 /// <param name="demoLibrary">Handed to each driver, for "scan" and "database" steps.</param>
+/// <param name="transition">Handed to each driver: the last phrase-transition state, for the "state" block.</param>
 public sealed class UiHost(
     IBenchAppFactory appFactory,
     IDeckAdvance deckAdvance,
@@ -58,7 +60,8 @@ public sealed class UiHost(
     IShowcaseAnalysisFactory showcase,
     IKeyFactory keys,
     IEventPublisher publisher,
-    IDemoLibrary demoLibrary) : IUiHost
+    IDemoLibrary demoLibrary,
+    TransitionWatch transition) : IUiHost
 {
     private readonly IBenchAppFactory _appFactory = appFactory;
     private readonly IDeckAdvance _deckAdvance = deckAdvance;
@@ -76,6 +79,7 @@ public sealed class UiHost(
     private readonly IKeyFactory _keys = keys;
     private readonly IEventPublisher _publisher = publisher;
     private readonly IDemoLibrary _demoLibrary = demoLibrary;
+    private readonly TransitionWatch _transition = transition;
 
     public (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(Scenario scenario)
     {
@@ -111,7 +115,7 @@ public sealed class UiHost(
         gestures.Start(stack.Performance);
 
         var driver = new UiScenarioDriver(app.Window, app.Vm, gestures, app.Core, [app.Deck1, app.Deck2],
-            _gestureFactory, _snapshot, _diff, _showcase, _keys, _publisher, app.UiClock, _demoLibrary);
+            _gestureFactory, _snapshot, _diff, _showcase, _keys, _publisher, app.UiClock, _demoLibrary, _transition);
         return (app, driver);
     }
 }
