@@ -12,11 +12,11 @@ namespace Sholto.Interface.MainUI.Controls;
 /// cached per render thread, so a steady frame allocates nothing once warm.</summary>
 internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
 {
-    private const float BracketTop = 6f;      // below the beat ticks (0-5 px)
-    private const float BracketH = 7f;
-    private const float FlagTop = 16f;
-    private const float FlagW = 13f;
-    private const float FlagH = 11f;
+    private const float BracketTop = MemoryMarkMetrics.BracketTop;
+    private const float BracketH = MemoryMarkMetrics.BracketHeight;
+    private const float FlagTop = MemoryMarkMetrics.FlagTop;
+    private const float FlagW = MemoryMarkMetrics.FlagWidth;
+    private const float FlagH = MemoryMarkMetrics.FlagHeight;
     private const float FlagNotch = 4f;
     private const float NameGap = 3f;
     private const float NameSize = 11f;
@@ -26,8 +26,8 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
     private const float TabTextSize = 10f;
     private const float PendingTabW = 16f;
     private const float PendingTabH = 12f;
-    private const float HandleW = 6f;
-    private const float HandleH = 22f;
+    private const float HandleW = MemoryMarkMetrics.HandleWidth;
+    private const float HandleH = MemoryMarkMetrics.HandleHeight;
     private const float LineW = 2f;
     private const float LineEdgeW = 4f;
     private const float StarOuter = 5f;
