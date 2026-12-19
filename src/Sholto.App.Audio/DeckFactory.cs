@@ -7,6 +7,7 @@ using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.Data;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
@@ -48,6 +49,7 @@ public sealed class DeckFactory(
     IPlaybackProviderFactory playbackProviders,
     IAppThread appThread,
     IOptions<LoopOptions> loopOptions,
+    IOptions<KeyLockOptions> keyLockOptions,
     ILogFactory logs) : IDeckFactory
 {
     private readonly IAudioFileDecoder _decoder = decoder;
@@ -66,10 +68,11 @@ public sealed class DeckFactory(
     private readonly IPlaybackProviderFactory _playbackProviders = playbackProviders;
     private readonly IAppThread _appThread = appThread;
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
+    private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
     private readonly ILogFactory _logs = logs;
 
     private readonly IDeckScratchFactory _scratches = new DeckScratchFactory();
     private readonly IStemsStatusFactory _stemsStatus = new StemsStatusFactory();
 
-    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _scratches, _stemsStatus, _logs.Create("Deck")));
+    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _logs.Create("Deck")));
 }
