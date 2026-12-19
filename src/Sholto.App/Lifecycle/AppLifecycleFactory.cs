@@ -81,7 +81,7 @@ public sealed class AppLifecycleFactory(
             _database, core.Library, _trackListPreference, _legacyShortlistPreference, core.TrackList, _trackListCodec, _appThread,
             _logs.Create("TrackList"), _logs.Create("Shortlist"));
         return new AppLifecycle(
-            _database, core.Library, core.Memory, core.HotCues, core.CuePoint,
+            _database, core.Library, core.Memory, core.HotCues, core.CuePoint, core.GridFollower,
             new SettingsRestorer(
                 _database, _themePreference, _waveformStylePreference, _backspinTimePreference, _backspinDistancePreference,
                 core.BackspinFeel, _appThread, _publisher, _logs),

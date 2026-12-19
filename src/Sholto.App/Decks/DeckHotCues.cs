@@ -99,6 +99,8 @@ public sealed class DeckHotCues(
         _previewSec[deck] = cue.PositionSec;
     }
 
+    public Task ReloadAsync(int deck) => (uint)deck < 2 ? LoadForDeckAsync(deck) : Task.CompletedTask;
+
     private void Release(int deck, int pad, IDeckSession session)
     {
         if (_previewPad[deck] != pad) return;

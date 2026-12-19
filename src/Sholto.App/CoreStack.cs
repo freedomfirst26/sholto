@@ -1,5 +1,6 @@
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Glance;
 using Sholto.App.Library;
@@ -10,7 +11,7 @@ using Sholto.App.Performance;
 namespace Sholto.App;
 
 /// <summary>The headless application core, built together over the two deck sessions: the decks, the
-/// play/brake requests, the mixer, the library, the deck memory cues and saved loops, deck hot cues, the deck cue points, the track loader and the backspin release setting, the search pick, the Track List, the whole-library analysis, the manual loop and the active saved loop. No Avalonia types,
+/// play/brake requests, the mixer, the library, the deck memory cues and saved loops, deck hot cues, the deck cue points, the track loader and the backspin release setting, the search pick, the Track List, the whole-library analysis, the manual loop, the active saved loop and the grid follower that moves saved positions with the beatgrid. No Avalonia types,
 /// no dispatcher: interfaces and the composition root take what they need from it.</summary>
 public sealed class CoreStack(
     IDecks decks,
@@ -26,7 +27,8 @@ public sealed class CoreStack(
     ITrackList trackList,
     LibraryAnalysisHandler libraryAnalysis,
     IManualLoopControl manualLoop,
-    IActiveLoopArming activeLoop)
+    IActiveLoopArming activeLoop,
+    IDeckGridFollower gridFollower)
 {
     public IDecks Decks { get; } = decks;
     public IPlaybackRequests Playback { get; } = playback;
@@ -47,4 +49,7 @@ public sealed class CoreStack(
 
     /// <summary>Engages a track's active saved loop when playback reaches it.</summary>
     public IActiveLoopArming ActiveLoop { get; } = activeLoop;
+
+    /// <summary>Moves every saved position of a track with the beatgrid when the DJ adjusts it.</summary>
+    public IDeckGridFollower GridFollower { get; } = gridFollower;
 }

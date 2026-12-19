@@ -90,6 +90,8 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
         return true;
     }
 
+    public Task ReloadAsync(int deck) => (uint)deck < Decks ? LoadForDeckAsync(deck) : Task.CompletedTask;
+
     public void OnFrame(DateTime now)
     {
         for (var deck = 0; deck < Decks; deck++) Refresh(deck, _decks.DeckFor(deck), now);
