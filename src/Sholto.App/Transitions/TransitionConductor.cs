@@ -19,8 +19,9 @@ public sealed class TransitionConductor : ITransitionConductor
 {
     private const int Order = 5;
 
-    // A bar read from a sample position carries float noise; a deck on bar 16 can read 15.9999999.
-    private const double BarEpsilon = 1e-6;
+    // A bar read from a whole-sample position is off by up to half a sample (about 5e-6 bar at 124 BPM), so a
+    // deck placed on bar 16 can read 15.99999. Comparisons give way by this much: far above that, far below a frame.
+    private const double BarEpsilon = 1e-4;
 
     // A whole-bar seek has landed once the deck moved at least this share of the seek.
     private const double SeekLandedShare = 0.5;
