@@ -22,7 +22,8 @@ public sealed record MinimapPalette(
     Color Verse,
     Color Chorus,
     Color Bridge,
-    Color Outro)
+    Color Outro,
+    Color Transition)   // phrase transition: the box round the coming mix (the theme's "transition", else primary)
 {
     /// <summary>The colour of a section kind; a neutral <see cref="DeckSectionKind.Section"/> takes the label
     /// colour, which the minimap bakes as a quiet tint.</summary>
