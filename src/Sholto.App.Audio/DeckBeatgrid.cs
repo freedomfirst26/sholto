@@ -80,6 +80,8 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     public bool IsGridNudged { get; private set; }
     /// <inheritdoc/>
     public event Action<bool>? GridNudgedChanged;
+    /// <inheritdoc/>
+    public event Action<Beatgrid, Beatgrid>? GridAdjusted;
     private void SetGridNudged(bool v)
     {
         if (IsGridNudged == v) return;
@@ -219,10 +221,12 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         double detectedBpm = _detected.Bpm;
         double current = EffectiveBpm;
         double next = Math.Clamp(current + deltaBpm, 20.0, 400.0);
+        var before = _effective;
         // Snapping back to exactly the detected BPM clears the override (null).
         _bpmOverride = Math.Abs(next - detectedBpm) < 1e-6 ? null : next;
         RegenerateGrid();
         AfterAdjustment();
+        RaiseGridAdjusted(before);
         _log.Info($"BPM {(_bpmOverride is null ? "→ detected" : $"override → {_bpmOverride:F2}")} (Δ{deltaBpm:+0.00;-0.00})");
     }
 
@@ -234,10 +238,12 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         double bpm = EffectiveBpm;
         if (bpm <= 0) return;
         double delta = beats * 60.0 / bpm;
+        var before = _effective;
         _shiftLoop(delta);
         _offsetSec += delta;
         RegenerateGrid();
         AfterAdjustment();
+        RaiseGridAdjusted(before);
         _log.Info($"grid offset {beats:+#;-#;0} beat ({_offsetSec*1000:+0.0;-0.0} ms total)");
     }
 
@@ -245,10 +251,12 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     public void NudgeGridFine(double seconds)
     {
         if (_detectedBasic is null || seconds == 0.0) return;
+        var before = _effective;
         _shiftLoop(seconds);
         _offsetSec += seconds;
         RegenerateGrid();
         AfterAdjustment();
+        RaiseGridAdjusted(before);
         _log.Info($"grid offset fine ({_offsetSec*1000:+0.0;-0.0} ms total)");
     }
 
@@ -271,16 +279,19 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         double newBeatPeriod = (span / bars) / beatsPerBar;
         double newBpm = Math.Clamp(60.0 / newBeatPeriod, 20.0, 400.0);
 
+        var before = _effective;
         _bpmOverride = Math.Abs(newBpm - detectedBpm) < 1e-6 ? null : newBpm;
         _offsetSec = tA - _detected.AnchorSec;   // make tA a downbeat
         RegenerateGrid();
         AfterAdjustment();
+        RaiseGridAdjusted(before);
         _log.Info($"two-point grid: {bars} bar(s) in {span:F3}s → {newBpm:F3} BPM, anchor {tA:F3}s");
     }
 
     /// <inheritdoc/>
     public void ResetGrid()
     {
+        var before = _effective;
         _bpmOverride = null;
         _offsetSec = 0.0;
         RegenerateGrid();
@@ -288,7 +299,17 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         string? path = _currentFilePath();
         if (path is not null)
             _ = _gridStore.PutAsync(path, null, 0.0, BeatgridAnalyzer.GridVersion);
+        RaiseGridAdjusted(before);
         _log.Info("grid reset to detected");
+    }
+
+    /// <summary>Tell <see cref="GridAdjusted"/> listeners the DJ moved the grid from <paramref name="before"/>, when the
+    /// effective grid really changed. Only the DJ's own adjustments call this; loading and analysis never do.</summary>
+    private void RaiseGridAdjusted(Beatgrid before)
+    {
+        var after = _effective;
+        if (before == after) return;
+        GridAdjusted?.Invoke(before, after);
     }
 
     /// <summary>Mark nudged + persist the (override, offset) pair. Clears the
