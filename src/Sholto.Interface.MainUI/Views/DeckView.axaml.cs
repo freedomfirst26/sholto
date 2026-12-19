@@ -42,6 +42,12 @@ public partial class DeckView : UserControl
         }
     }
 
+    /// <summary>The lock beside the key chip: flip the deck's Key lock.</summary>
+    private void OnKeyLockClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is DeckViewModel vm) vm.ToggleKeyLock();
+    }
+
     /// <summary>The memory chip: open or close the memory panel.</summary>
     private void OnMemoryChipClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {

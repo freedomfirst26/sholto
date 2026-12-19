@@ -11,7 +11,7 @@ public class ViewTargetsTests
     [Theory]
     [InlineData("DeckView.axaml", new[]
     {
-        "deck", "deck.title", "deck.key", "deck.disc", "deck.bpm", "deck.stems", "deck.stemStatus",
+        "deck", "deck.title", "deck.key", "deck.keylock", "deck.disc", "deck.bpm", "deck.stems", "deck.stemStatus",
         "deck.effects", "deck.waveform", "deck.minimap", "deck.tuner",
     })]
     [InlineData("SearchOverlay.axaml", new[] { "search.query", "search.results", "search.slots", "search.rail" })]
