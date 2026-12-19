@@ -23,4 +23,7 @@ public interface IDeckHotCues
 
     /// <summary>Delete the cue on a pad; nothing happens when it is empty.</summary>
     void Delete(int deck, int pad);
+
+    /// <summary>Re-read the deck's hot cues from the store and publish them (after the grid moved them).</summary>
+    Task ReloadAsync(int deck);
 }

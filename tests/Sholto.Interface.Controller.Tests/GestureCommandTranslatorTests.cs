@@ -63,6 +63,7 @@ public class GestureCommandTranslatorTests
             [GestureIds.PadBeatJumpHalve] = new ControllerEvent.BeatJumpPad(0, 6, -128, true),
             [GestureIds.PadBeatJumpDouble] = new ControllerEvent.BeatJumpPad(0, 7, 128, true),
             [GestureIds.PadStemSoloDrums] = new ControllerEvent.StemSolo(0, 0),
+            [GestureIds.PadKeyLockToggle] = new ControllerEvent.KeyShiftPad(0, 0, true),
             [GestureIds.BeatLoopToggle] = new ControllerEvent.BeatLoopToggle(0, 4),
             [GestureIds.Reloop] = new ControllerEvent.Reloop(0),
             [GestureIds.LoopIn] = new ControllerEvent.LoopIn(0),

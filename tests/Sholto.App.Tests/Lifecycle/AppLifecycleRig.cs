@@ -1,3 +1,4 @@
+using Sholto.App.Decks.MemoryCues;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
@@ -62,9 +63,9 @@ internal sealed class AppLifecycleRig
         Tags = new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>());
         Stack = databaseAvailable
             ? new DatabaseStack(
-                Tags, Library.Crates, Markers, new FakeHotCueStore(), new FakeCuePointStore(), Library.Catalog, Settings, Library.Multipliers,
+                Tags, Library.Crates, new FakeHotCueStore(), new FakeCuePointStore(), Library.Catalog, Settings, Library.Multipliers,
                 new FakeBasicAnalysisStore(new Dictionary<string, double>()), new NullKeyAnalysisStore(),
-                new FakeGridAdjustmentStore(), new FakeMemoryPointStore(), new FakeMarkerGridStore())
+                new FakeGridAdjustmentStore(), MemoryPoints, new FakeMarkerGridStore())
             : null;
         Database = new FakeLibraryDatabase(Stack, gated);
         ThemePreference = new SettingPreference(Database, SettingsKeys.Theme);
@@ -81,7 +82,8 @@ internal sealed class AppLifecycleRig
         Library.Bus.Subscribe(BackspinDistanceAnnounced);
         BackspinFeel = new BackspinFeel(Library.Bus);
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
-        DeckMarkers = new DeckMarkers(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Library.Bus);
+        DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Library.Bus,
+            new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), Logs.Create("Memory"));
         var folderOptions = Options.Create(new AnalysisFolderOptions());
         Folders = new LibraryFolders(
             MusicDirPreference, AnalysisDirPreference, AnalysisFolder, new SemaphoreStemGate(),
@@ -89,7 +91,7 @@ internal sealed class AppLifecycleRig
             Library.Library, Database, appThread, Library.Bus, musicDirOverride, analysisDirOverride,
             Directory.CreateTempSubdirectory("sholto-legacy-").FullName, Logs.Create("Library"), Logs.Create("Folders"));
         Lifecycle = new AppLifecycle(
-            Database, Library.Library, DeckMarkers, new NullDeckHotCues(), new NullDeckCuePoint(),
+            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower,
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
@@ -112,7 +114,8 @@ internal sealed class AppLifecycleRig
     /// <summary>Every line the lifecycle's parts wrote.</summary>
     public RecordingLogFactory Logs { get; } = new();
     public FakeTagService Tags { get; }
-    public FakeMarkerService Markers { get; } = new();
+    public FakeMemoryPointStore MemoryPoints { get; } = new();
+    public RecordingGridFollower GridFollower { get; } = new();
     public FakeSettingsStore Settings { get; } = new();
     public DatabaseStack? Stack { get; }
     public FakeLibraryDatabase Database { get; }
@@ -130,7 +133,7 @@ internal sealed class AppLifecycleRig
     public BackspinFeel BackspinFeel { get; }
     public FakeAudioOutputEnumerator Enumerator { get; }
     public RecordingAudioOutput Audio { get; } = new();
-    public DeckMarkers DeckMarkers { get; }
+    public DeckMemory DeckMemory { get; }
     public AnalysisFolder AnalysisFolder { get; } = new();
     public LibraryFolders Folders { get; }
     public AppLifecycle Lifecycle { get; }

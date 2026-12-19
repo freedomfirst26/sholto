@@ -15,7 +15,6 @@ namespace Sholto.App.Storage;
 public sealed class DatabaseStack(
     ITagService tags,
     ICrateService crates,
-    IMarkerService markers,
     IHotCueStore hotCues,
     ICuePointStore cuePoints,
     ITrackCatalog tracks,
@@ -29,7 +28,6 @@ public sealed class DatabaseStack(
 {
     public ITagService Tags { get; } = tags;
     public ICrateService Crates { get; } = crates;
-    public IMarkerService Markers { get; } = markers;
     public IHotCueStore HotCues { get; } = hotCues;
     public ICuePointStore CuePoints { get; } = cuePoints;
     public ITrackCatalog Tracks { get; } = tracks;

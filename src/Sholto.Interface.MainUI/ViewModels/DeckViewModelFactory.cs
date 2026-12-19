@@ -44,5 +44,6 @@ public sealed class DeckViewModelFactory(
             new DeckGridFitDisplay(_deckView.Value.ShowGridFit, new GridFitMarkFactory(), _deckView.Value.GridFitMarkThresholdMs),
             _clock, _deckView.Value.BeatFxLabelLingerSeconds,
             _waveformStyle.DeckDevicePixelsPerDetailColumn, _waveformStyle.DeckMinifyAboveColumnsPerDevicePixel,
-            _transitionWindows, _rideAlong);
+            _transitionWindows, _rideAlong,
+            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)));
 }

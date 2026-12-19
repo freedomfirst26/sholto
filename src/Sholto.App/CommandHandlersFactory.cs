@@ -3,6 +3,7 @@ using Sholto.Data;
 using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Glance;
 using Sholto.App.Lifecycle;
 using Sholto.App.Library;
@@ -65,12 +66,11 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<DoubleBeatJump>(pads);
         registry.Register<SoloStem>(pads);
 
-        var loops = new LoopCommandHandlers(core.Decks, core.Markers);
+        var loops = new LoopCommandHandlers(core.Decks);
         registry.Register<ToggleBeatLoop>(loops);
         registry.Register<HalveLoop>(loops);
         registry.Register<DoubleLoop>(loops);
         registry.Register<NudgeGrid>(loops);
-        registry.Register<AddMarker>(loops);
         registry.Register<OpenGridEditor>(loops);
 
         // Manual LOOP IN / LOOP OUT, RELOOP, the IN / OUT ADJUST toggle and a dragged loop edge.
@@ -80,6 +80,16 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<Reloop>(manualLoop);
         registry.Register<ToggleLoopAdjust>(manualLoop);
         registry.Register<MoveLoopEdge>(manualLoop);
+
+        // MEMORY, CUE/LOOP CALL (halve / double a running loop, else call a memory point), DELETE, and the screen's
+        // call, edit and delete of one memory cue or saved loop.
+        var memory = new MemoryCommandHandlers(core.Decks, core.Memory);
+        registry.Register<AddMarker>(memory);
+        registry.Register<PressCueLoopCall>(memory);
+        registry.Register<DeleteCalledMemory>(memory);
+        registry.Register<CallMemoryPoint>(memory);
+        registry.Register<UpdateMemoryPoint>(memory);
+        registry.Register<DeleteMemoryPoint>(memory);
 
         var browse = new BrowseCommandHandlers(core.Library);
         registry.Register<RotateBrowse>(browse);

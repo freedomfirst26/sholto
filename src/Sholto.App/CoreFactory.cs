@@ -12,6 +12,8 @@ using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MarkerGrid;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -36,8 +38,11 @@ public sealed class CoreFactory(
     ILogFactory logs,
     BatchScheduling? batchScheduling = null,
     IPlaybackActivityReporter? playbackReporter = null,
-    IOptions<ManualLoopOptions>? manualLoopOptions = null) : ICoreFactory
+    IOptions<ManualLoopOptions>? manualLoopOptions = null,
+    IOptions<MemoryCueOptions>? memoryCueOptions = null) : ICoreFactory
 {
+    // MEMORY, CUE/LOOP CALL and DELETE; null takes MemoryCueOptions' defaults.
+    private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions ?? Options.Create(new MemoryCueOptions());
     // LOOP IN / OUT and the edge adjust; null takes ManualLoopOptions' defaults.
     private readonly IOptions<ManualLoopOptions> _manualLoopOptions = manualLoopOptions ?? Options.Create(new ManualLoopOptions());
     private readonly BatchScheduling? _batchScheduling = batchScheduling;
@@ -72,9 +77,14 @@ public sealed class CoreFactory(
         var library = new LibrarySession(
             _trackScanner, _keyStore, _stemPresence, decks, catalog, wiring, seeds, _appThread, _publisher,
             _logs.Create("Library"), _logs.Create("Tags"));
-        var markers = new DeckMarkers(decks, library, _appThread, _publisher);
-        var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, markers, _hotCueOptions, _logs.Create("HotCue"));
+        var snap = new BeatSnap();
+        var savedLoopBeats = new SavedLoopBeats();
+        var memory = new DeckMemory(decks, library, _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, _logs.Create("Memory"));
+        var activeLoop = new ActiveLoopArming(decks, memory, savedLoopBeats, _frameClock);
+        var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, _hotCueOptions, _logs.Create("HotCue"));
         var cuePoint = new DeckCuePoint(decks, library, _appThread, _publisher, _frameClock, _cuePointOptions, _logs.Create("CuePoint"));
+        var gridFollower = new DeckGridFollower(
+            decks, library, new MarkerGridMapping(), memory, hotCues, cuePoint, _appThread, _logs.Create("MarkerGrid"));
         var searchPick = new SearchPick(library);
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,
@@ -82,9 +92,9 @@ public sealed class CoreFactory(
         var libraryAnalysis = new LibraryAnalysisHandler(catalog,
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
             _logs.Create("LibraryAnalysis"));
-        var manualLoop = new ManualLoopControl(decks, new BeatSnap(), _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
-        return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, markers, hotCues, cuePoint, loader,
+        var manualLoop = new ManualLoopControl(decks, snap, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
+        return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis,
-            manualLoop);
+            manualLoop, activeLoop, gridFollower);
     }
 }

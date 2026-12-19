@@ -18,4 +18,7 @@ public interface IDeckCuePoint
     /// <summary>PLAY was pressed on the deck. While a CUE preview is in progress this ends the preview without stopping it:
     /// the deck keeps playing and CUE's release no longer pauses. Returns true when it did, so PLAY does nothing else.</summary>
     bool LatchPreview(int deck);
+
+    /// <summary>Re-read the deck's cue point from the store (after the grid moved it); the marker and light follow on the next frame.</summary>
+    Task ReloadAsync(int deck);
 }

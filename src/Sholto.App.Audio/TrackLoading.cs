@@ -82,6 +82,8 @@ internal sealed class TrackLoading : ITrackLoading
     private readonly Action<IReadOnlyList<SoundModifier>> _attachModifiers;
     private readonly Action _reapplyGain;
     private readonly Func<float> _playbackSpeed;
+    // Whether the provider should play key-locked: the deck's Key lock, off while a scratch is in flight.
+    private readonly Func<bool> _keyLock;
     private readonly Action _resetScratching;
     private readonly ILog _log;
 
@@ -95,6 +97,7 @@ internal sealed class TrackLoading : ITrackLoading
         Action<IReadOnlyList<SoundModifier>> attachModifiers,
         Action reapplyGain,
         Func<float> playbackSpeed,
+        Func<bool> keyLock,
         Action resetScratching,
         ILog log)
     {
@@ -107,6 +110,7 @@ internal sealed class TrackLoading : ITrackLoading
         _attachModifiers = attachModifiers;
         _reapplyGain = reapplyGain;
         _playbackSpeed = playbackSpeed;
+        _keyLock = keyLock;
         _resetScratching = resetScratching;
         _log = log;
 
@@ -253,6 +257,7 @@ internal sealed class TrackLoading : ITrackLoading
             var samples = _decoder.Decode(filePath);
             var resampled = _providers.Scratch(samples, AudioFileDecoder.TargetSampleRate);
             resampled.SetSpeed(_playbackSpeed());
+            resampled.SetKeyLock(_keyLock());
             _scratchProvider = resampled;
             playable = resampled;
             _currentDataProvider = resampled;
@@ -315,6 +320,7 @@ internal sealed class TrackLoading : ITrackLoading
         // Speed is owned by the provider (see ApplyPlaybackSpeed / ScratchRate),
         // never by SoundFlow.SoundPlayer.PlaybackSpeed (WSOLA, chops the UI).
         provider.SetSpeed(_playbackSpeed());
+        provider.SetKeyLock(_keyLock());
         _log.Info($"loaded {stereoSamples.Length} samples @ {sampleRate}Hz; engine={_format.SampleRate}Hz {_format.Channels}ch {_format.Format}");
 
         // Analysis runs off-thread; deck plays immediately, beat grid appears when
@@ -403,6 +409,7 @@ internal sealed class TrackLoading : ITrackLoading
         _deckMixer.AddComponent(_player);
         // Speed is owned by the provider, not the SoundPlayer (see ApplyPlaybackSpeed).
         provider.SetSpeed(_playbackSpeed());
+        provider.SetKeyLock(_keyLock());
         _player.Volume = 1.0f; // unity — master gain applied downstream by the router (pre-fader cue tap)
         _reapplyGain();
         _player.Seek(TimeSpan.FromSeconds(Math.Max(0, posSeconds)));
