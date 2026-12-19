@@ -38,7 +38,7 @@ public sealed class InputLatencyBenchmark(IHeadlessHost host) : IInputLatencyBen
         var jog = Measure("jog turn: controller -> Send -> handler -> accumulate (+ flush per 100)", JogBurst);
 
         var bus = new DataBus(new BenchHandlerFailureSink());
-        var feedback = new ControllerFeedback(new ScriptedControlSurface(), bus);
+        var feedback = new ControllerFeedback(new ScriptedControlSurface(), bus, new ManualFrameClock());
         feedback.Subscribe();
 
         void LedBurst(int count)
