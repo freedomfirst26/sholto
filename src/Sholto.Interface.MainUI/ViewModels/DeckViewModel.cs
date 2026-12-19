@@ -59,6 +59,7 @@ public sealed class DeckViewModel :
     private readonly IDeckGridFitDisplay _gridFit;
     private readonly ITransitionWindowFactory _transitionWindows;
     private readonly IRideAlongProjector _rideAlong;
+    private readonly MemoryPanelViewModel _memoryPanel;
 
     // Property names announced together, in the order the bindings are told.
     private readonly string[] _contentNames =
@@ -146,8 +147,13 @@ public sealed class DeckViewModel :
         IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
         IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
-        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong)
+        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel)
     {
+        _memoryPanel = memoryPanel;
+        _memoryPanel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MemoryPanelViewModel.IsOpen)) Notify(nameof(IsMemoryPanelOpen));
+        };
         _transitionWindows = transitionWindows;
         _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
@@ -201,6 +207,26 @@ public sealed class DeckViewModel :
     public void NudgeGrid(int beats) => _editor.NudgeGrid(beats);
     public void ResetToAnalysis() => _editor.ResetToAnalysis();
     public void ClickGrid(double seconds) => _editor.ClickGrid(seconds);
+
+    // ---- Memory panel and mouse editing (see MemoryPanelViewModel) ------------------------------
+    /// <summary>The memory panel over the disc and the chip that opens it.</summary>
+    public MemoryPanelViewModel MemoryPanel => _memoryPanel;
+
+    public bool IsMemoryPanelOpen => _memoryPanel.IsOpen;
+
+    /// <summary>The memory chip: open the panel, or close it.</summary>
+    public void ToggleMemoryPanel() => _memoryPanel.Toggle();
+
+    public void CloseMemoryPanel() => _memoryPanel.Close();
+
+    /// <summary>A flag, bracket, triangle or bar clicked on the waveform or minimap: call that point.</summary>
+    public void ClickMemoryPoint(int id) => _memoryPanel.Call(id);
+
+    /// <summary>A flag or bracket dragged and let go: move the point.</summary>
+    public void DragMemoryPoint(int id, double startSec, double? endSec, bool snap) => _memoryPanel.Move(id, startSec, endSec, snap);
+
+    /// <summary>A running-loop handle dragged: move that edge of the running loop.</summary>
+    public void DragLoopEdge(LoopEdge edge, double sec) => _memoryPanel.MoveLoopEdge(edge, sec);
 
     // ---- Events: the App tells us -------------------------------------------------------------
     /// <summary>The hot path (once per frame per deck): compare, store, notify only what moved.</summary>
@@ -287,6 +313,7 @@ public sealed class DeckViewModel :
         }
         _sectionMap.Apply(e);
         foreach (var name in _sectionNames) Notify(name);
+        _memoryPanel.SetGrid(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
         UpdateGridFit();
         UpdateTransitionWindow();
         UpdateRideAlong();
@@ -364,6 +391,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _memoryPoints = e.Points;
         Notify(nameof(MemoryPoints));
+        _memoryPanel.SetPoints(e.Points);
         UpdateRunningSavedLoop();
     }
 
@@ -400,6 +428,7 @@ public sealed class DeckViewModel :
         }
         if (id == _runningSavedLoopId) return;
         _runningSavedLoopId = id;
+        _memoryPanel.SetRunning(id);
         Notify(nameof(RunningSavedLoopId));
     }
 
