@@ -28,6 +28,24 @@ public class GestureRecognizerTests
     }
 
     [Fact]
+    public void Shift_play_is_a_per_deck_queue_gesture()
+    {
+        var (_, go) = New();
+        var g = go(new ControllerEvent.ShiftPlayPressed(1));
+        Assert.Equal(GestureIds.PlayQueue, g!.Value.Id);
+        Assert.Equal(1, g.Value.Deck);
+    }
+
+    [Fact]
+    public void Plain_play_with_that_decks_shift_held_is_a_queue_gesture()
+    {
+        var (_, go) = New();
+        go(new ControllerEvent.DeckShift(0, Pressed: true));
+        Assert.Equal(GestureIds.PlayQueue, go(new ControllerEvent.PlayPressed(0))!.Value.Id);
+        Assert.Equal(GestureIds.PlayPress, go(new ControllerEvent.PlayPressed(1))!.Value.Id);
+    }
+
+    [Fact]
     public void Shift_is_tracked_and_reported_as_its_own_gesture()
     {
         var (r, go) = New();
@@ -371,6 +389,7 @@ public class GestureRecognizerTests
         }
 
         Feed(new ControllerEvent.PlayPressed(0));
+        Feed(new ControllerEvent.ShiftPlayPressed(0));
         Feed(new ControllerEvent.TransportCuePressed(0, false));
         Feed(new ControllerEvent.TransportCuePressed(0, true));
         Feed(new ControllerEvent.CueToggle(0));

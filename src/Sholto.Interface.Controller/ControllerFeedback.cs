@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller;
@@ -6,7 +7,8 @@ namespace Sholto.Interface.Controller;
 /// <summary>Maps App state events to the controller's LEDs, and keeps the last value of each so the
 /// lights can be repainted. Which LED shows what lives here: play state is the PLAY LED (solid
 /// while playing, blinking with the end-of-track flash), IN and OUT are lit while a loop is engaged, the
-/// track-loaded light follows the deck holding a track, each channel meter follows the deck's post-fader level, the cue buttons light with headphone/master
+/// PLAY on the deck queued for a phrase transition blinks with the transition's
+/// blink phase until the line (then returns to the deck's play state), the track-loaded light follows the deck holding a track, each channel meter follows the deck's post-fader level, the cue buttons light with headphone/master
 /// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), and the pad page lights its page light and puts the hardware into the same pad mode. Pad
 /// lights are on/off only (the cue colours are shown on screen). Each page's pads: HOT CUE lights each
 /// pad with a saved cue; PAD FX1 pad 1 is the echo (lit while on) and pad 2 the roll (always lit);
@@ -19,7 +21,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
       IEventHandler<DeckCueLightChanged>, IEventHandler<DeckLoopChanged>, IEventHandler<DeckContentChanged>,
-      IEventHandler<DeckLevelChanged>
+      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>
 {
     private const int Decks = 2;
     private const int PadsPerPage = 8;
@@ -45,6 +47,9 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private readonly bool[] _transportCue = new bool[Decks];
     private readonly PadPage[] _padPage = [PadPage.HotCue, PadPage.HotCue];
     private bool _masterCue;
+    // The deck whose PLAY blinks because it is queued for a phrase transition (-1 = none), and the blink phase.
+    private int _queuedDeck = -1;
+    private bool _queueFlashOn;
     private bool _inspecting;
     private readonly List<IDisposable> _subscriptions = [];
 
@@ -63,6 +68,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Add(_subscriber.Subscribe<DeckLoopChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckContentChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckLevelChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
         // Nothing publishes the pads that are always lit, so paint them here (and again on a reconnect,
         // which resubscribes).
         for (var deck = 0; deck < Decks; deck++) PaintStaticPads(deck);
@@ -74,7 +80,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     {
         for (var deck = 0; deck < Decks; deck++)
         {
-            _surface.SetPlayLight(deck, _play[deck]);
+            _surface.SetPlayLight(deck, PlayLight(deck));
             _surface.SetBeatSyncLight(deck, _play[deck]);
             _surface.SetLoopLights(deck, _loop[deck]);
             _surface.SetTrackLoadedLight(deck, _loaded[deck]);
@@ -108,8 +114,20 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             PlayPhase.Ending => e.EndFlashOn,
             _ => false,
         };
-        _surface.SetPlayLight(e.Deck, _play[e.Deck]);
+        _surface.SetPlayLight(e.Deck, PlayLight(e.Deck));
         _surface.SetBeatSyncLight(e.Deck, _play[e.Deck]);
+    }
+
+    /// <summary>While a deck is queued (Armed, or PreRoll before the line) its PLAY blinks with
+    /// <see cref="TransitionChanged.FlashOn"/>; any other stage hands PLAY back to the deck's play state.</summary>
+    public void Handle(in TransitionChanged e)
+    {
+        var queued = (e.Stage is TransitionStage.Armed or TransitionStage.PreRoll) && InRange(e.ToDeck) ? e.ToDeck : -1;
+        var previous = _queuedDeck;
+        _queuedDeck = queued;
+        _queueFlashOn = e.FlashOn;
+        if (previous >= 0 && previous != queued) _surface.SetPlayLight(previous, _play[previous]);
+        if (queued >= 0) _surface.SetPlayLight(queued, _queueFlashOn);
     }
 
     public void Handle(in DeckLoopChanged e)
@@ -233,6 +251,9 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         foreach (var s in _subscriptions) s.Dispose();
         _subscriptions.Clear();
     }
+
+    /// <summary>PLAY's light: the queue blink on the queued deck, else the deck's play state.</summary>
+    private bool PlayLight(int deck) => deck == _queuedDeck ? _queueFlashOn : _play[deck];
 
     private bool InRange(int deck) => deck is >= 0 and < Decks;
 }

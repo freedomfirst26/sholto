@@ -86,7 +86,7 @@
           "id": "shift.hold",
           "verb": "hold",
           "layer": "plain",
-          "result": "Unlocks the alternate job of the [[deck.jog]], the transport [[deck.cue.transport]] button, [[deck.sync]] and the [[mixer.eq.hi]], [[mixer.eq.mid]] and [[mixer.eq.low]] knobs (stem levels) on this deck. On its own it does nothing."
+          "result": "Unlocks the alternate job of the [[deck.jog]], the [[deck.play]] and transport [[deck.cue.transport]] buttons, [[deck.sync]] and the [[mixer.eq.hi]], [[mixer.eq.mid]] and [[mixer.eq.low]] knobs (stem levels) on this deck. On its own it does nothing."
         }
       ]
     },
@@ -94,13 +94,22 @@
       "id": "deck.play",
       "label": "PLAY / PAUSE",
       "scope": "per-deck",
-      "summary": "Starts and stops this deck. Its light is on while the deck plays, and blinks in the last stretch of the track.",
+      "summary": "Starts and stops this deck. Its light is on while the deck plays, blinks in the last stretch of the track, and blinks while the deck is queued to come in on the next phrase.",
       "gestures": [
         {
           "id": "play.press",
           "verb": "press",
           "layer": "plain",
           "result": "Starts playback if the deck is paused, or pauses it if it is playing."
+        },
+        {
+          "id": "play.queue",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "Queues this paused deck to come in on the playing deck's next phrase line, in time and in tempo. Its PLAY light blinks while it waits. Press again to cancel."
         }
       ]
     },

@@ -10,6 +10,10 @@ public abstract record ControllerEvent
     /// so callers can implement long-press behaviour (e.g. hold to re-analyze).</summary>
     public record BrowseReleased : ControllerEvent;
     public record PlayPressed(int Deck) : ControllerEvent;
+    /// <summary>Shift + PLAY on a deck (press edge only). The firmware remaps the chord to its own note, like
+    /// Shift + CUE, so it arrives as its own event. Queues the deck to come in on the playing deck's next phrase
+    /// line, or cancels it when it is already queued.</summary>
+    public record ShiftPlayPressed(int Deck) : ControllerEvent;
     /// <summary>The "LOAD" button for a specific deck (0=Deck 1, 1=Deck 2).</summary>
     public record LoadToDeck(int Deck) : ControllerEvent;
     /// <summary>Headphone-CUE press from the wire. The App owns the cue state and flips it.</summary>
