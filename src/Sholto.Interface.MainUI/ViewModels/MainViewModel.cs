@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
+using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -404,8 +405,10 @@ public sealed class MainViewModel :
                          ISystemReportCoordinator systemReport,
                          IFaceplateGuideCoordinator faceplate,
                          IPhaseMeterViewModel phaseMeter,
-                         IVocalClashViewModel vocalClash)
+                         IVocalClashViewModel vocalClash,
+                         ITransitionChipViewModel transitionChip)
     {
+        TransitionChip = transitionChip;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -632,6 +635,9 @@ public sealed class MainViewModel :
 
     /// <summary>The vocal-clash badge in the sync strip, right of the offset text.</summary>
     public IVocalClashViewModel VocalClash { get; }
+
+    /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
+    public ITransitionChipViewModel TransitionChip { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>
