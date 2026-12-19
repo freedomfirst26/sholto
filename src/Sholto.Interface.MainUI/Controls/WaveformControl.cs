@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
+using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
@@ -21,6 +22,8 @@ public sealed class WaveformControl : Control
     // Render-thread paint cache, one per control (see WaveformPaints).
     private readonly WaveformPaints _paints = new();
     private readonly WaveformClashPainter _clashPainter;
+    // Forced field initialiser: XAML constructs this control, so it has no constructor parameters.
+    private readonly WaveformTransitionPainter _transitionPainter = new();
 
     // Forced: a XAML-created control has no constructor parameters; the painter shares this control's paint cache.
     public WaveformControl() => _clashPainter = new WaveformClashPainter(_paints);
@@ -81,6 +84,11 @@ public sealed class WaveformControl : Control
     /// <summary>Both decks' audible vocals overlap right now: draws the pulsing frame.</summary>
     public static readonly StyledProperty<bool> ClashNowProperty =
         AvaloniaProperty.Register<WaveformControl, bool>(nameof(ClashNow));
+
+    /// <summary>The phrase transition as this deck sees it (line, window, countdown), drawn over the clash layer in the
+    /// theme's transition colour; null draws nothing.</summary>
+    public static readonly StyledProperty<WaveformTransitionWindow?> TransitionWindowProperty =
+        AvaloniaProperty.Register<WaveformControl, WaveformTransitionWindow?>(nameof(TransitionWindow));
 
     public static readonly StyledProperty<double[]?> BeatTimesProperty =
         AvaloniaProperty.Register<WaveformControl, double[]?>(nameof(BeatTimes));
@@ -220,6 +228,7 @@ public sealed class WaveformControl : Control
         AffectsRender<WaveformControl>(GridFitMarksProperty);
         AffectsRender<WaveformControl>(ClashSpansProperty);
         AffectsRender<WaveformControl>(ClashNowProperty);
+        AffectsRender<WaveformControl>(TransitionWindowProperty);
         // Beatgrid is drawn live (not baked), so it doesn't need a rebake — just
         // an invalidate so the next frame picks up the new ticks.
         AffectsRender<WaveformControl>(GridPeaksProperty);
@@ -311,6 +320,12 @@ public sealed class WaveformControl : Control
     {
         get => GetValue(ClashNowProperty);
         set => SetValue(ClashNowProperty, value);
+    }
+
+    public WaveformTransitionWindow? TransitionWindow
+    {
+        get => GetValue(TransitionWindowProperty);
+        set => SetValue(TransitionWindowProperty, value);
     }
 
     public (double Start, double End)[]? GridFitMarks
@@ -505,7 +520,8 @@ public sealed class WaveformControl : Control
         context.Custom(new WaveformBlitOperation(_paints, _snap, new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
             _clashPainter, new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
             _memoryPainter, new WaveformMemoryLayer(MemoryPoints, HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
-                _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge)));
+                _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge),
+            _transitionPainter, new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor)));
 
         // Grid-edit mode: red border tint so the user knows clicks set anchors.
         if (GridEditMode)
