@@ -22,6 +22,7 @@ changed at the decks, not which class moved.
 ### Fixed
 
 - **The tempo fader's centre click now plays at exactly the track's own speed** (it ran 0.05 % fast).
+- **The installer no longer ends on "Done" when it could not install ffmpeg.** It now ends by saying the tools are not ready and to run it again once the problem is fixed.
 
 ### Housekeeping
 
