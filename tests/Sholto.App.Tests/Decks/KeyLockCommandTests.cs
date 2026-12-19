@@ -33,6 +33,18 @@ public class KeyLockCommandTests
     }
 
     [Fact]
+    public void A_fresh_deck_starts_key_locked_and_replays_it()
+    {
+        var rig = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()));
+        var handler = new RecordingHandler<DeckKeyLockChanged>();
+
+        rig.Bus.Subscribe(handler);
+
+        Assert.True(rig.Session.KeyLock);
+        Assert.Equal([new DeckKeyLockChanged(0, true)], handler.Received);
+    }
+
+    [Fact]
     public void A_late_subscriber_is_replayed_the_key_lock()
     {
         var handler = new RecordingHandler<DeckKeyLockChanged>();
