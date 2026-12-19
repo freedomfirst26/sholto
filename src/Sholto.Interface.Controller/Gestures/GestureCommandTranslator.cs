@@ -161,11 +161,32 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                     _sender.Send(new ToggleBeatLoop(deck, ((ControllerEvent.BeatLoopToggle)g.Source).Bars,
                         By("deck.beatloop.toggle", g.Id, deck)));
                 break;
-            case GestureIds.BeatLoopHalve:
-                _sender.Send(new HalveLoop(deck, By("deck.beatloop.halve", g.Id, deck)));
+            case GestureIds.Reloop:
+                _sender.Send(new Reloop(deck, By("deck.beatloop.toggle", g.Id, deck)));
                 break;
-            case GestureIds.BeatLoopDouble:
-                _sender.Send(new DoubleLoop(deck, By("deck.beatloop.double", g.Id, deck)));
+            case GestureIds.LoopIn:
+                _sender.Send(new PressLoopIn(deck, By("deck.loop.in", g.Id, deck)));
+                break;
+            case GestureIds.LoopOut:
+                _sender.Send(new PressLoopOut(deck, By("deck.loop.out", g.Id, deck)));
+                break;
+            case GestureIds.LoopInAdjust:
+                _sender.Send(new ToggleLoopAdjust(deck, LoopEdge.In, By("deck.loop.in", g.Id, deck)));
+                break;
+            case GestureIds.LoopOutAdjust:
+                _sender.Send(new ToggleLoopAdjust(deck, LoopEdge.Out, By("deck.loop.out", g.Id, deck)));
+                break;
+            case GestureIds.CueLoopCallPrev:
+                _sender.Send(new PressCueLoopCall(deck, CallDirection.Previous, By("deck.beatloop.halve", g.Id, deck)));
+                break;
+            case GestureIds.CueLoopCallNext:
+                _sender.Send(new PressCueLoopCall(deck, CallDirection.Next, By("deck.beatloop.double", g.Id, deck)));
+                break;
+            case GestureIds.MemoryDelete:
+                _sender.Send(new DeleteCalledMemory(deck, By("deck.beatloop.halve", g.Id, deck)));
+                break;
+            case GestureIds.MemorySave:
+                _sender.Send(new AddMarker(deck, By("deck.beatloop.double", g.Id, deck)));
                 break;
             case GestureIds.GridNudgeBack:
             case GestureIds.GridNudgeForward:

@@ -103,7 +103,13 @@ public class FaceplateViewModelTests
         var vm = New();
         vm.Select("deck.shift", deck: 0);
 
-        Assert.Equal(8, vm.Rows.Count);
+        Assert.Equal(13, vm.Rows.Count);
+        // The loop section's five Shift chords: IN / OUT ADJUST, RELOOP, DELETE and MEMORY.
+        Assert.Contains(vm.Rows, r => r.GestureId == "loop.in.shift" && r.OwnerControlId == "deck.loop.in");
+        Assert.Contains(vm.Rows, r => r.GestureId == "loop.out.shift" && r.OwnerControlId == "deck.loop.out");
+        Assert.Contains(vm.Rows, r => r.GestureId == "beatloop.shift" && r.OwnerControlId == "deck.beatloop.toggle");
+        Assert.Contains(vm.Rows, r => r.GestureId == "cueloopcall.prev.shift" && r.OwnerControlId == "deck.beatloop.halve");
+        Assert.Contains(vm.Rows, r => r.GestureId == "cueloopcall.next.shift" && r.OwnerControlId == "deck.beatloop.double");
         foreach (var eq in new[] { "mixer.eq.hi", "mixer.eq.mid", "mixer.eq.low" })
             Assert.Contains(vm.Rows, r => r.GestureId == "eq.stemlevel.turn" && r.OwnerControlId == eq);
         Assert.Contains(vm.Rows, r => r.GestureId == JogTopShiftTurn && r.OwnerControlId == "deck.jog");

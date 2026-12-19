@@ -174,20 +174,32 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                     return new ControllerEvent.PadPageSelected(deck, (PadPage)page);
         }
 
-        // Beat-loop trio: 4 BEAT / EXIT, ½×, 2×. Deck0Channel = deck 0,
-        // Deck1Channel = deck 1 on the FLX-4 (confirmed via raw MIDI capture).
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopToggleNote)
-            return new ControllerEvent.BeatLoopToggle(Deck: 0, Bars: _o.BeatLoopToggleBars);
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopHalveNote)
-            return new ControllerEvent.BeatLoopHalve(Deck: 0);
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopDoubleNote)
-            return new ControllerEvent.BeatLoopDouble(Deck: 0);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopToggleNote)
-            return new ControllerEvent.BeatLoopToggle(Deck: 1, Bars: _o.BeatLoopToggleBars);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopHalveNote)
-            return new ControllerEvent.BeatLoopHalve(Deck: 1);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopDoubleNote)
-            return new ControllerEvent.BeatLoopDouble(Deck: 1);
+        // The loop section: IN, OUT, 4 BEAT / EXIT and CUE/LOOP CALL ◀ ▶, and their Shift chords (each its own
+        // note). Deck0Channel = deck 0, Deck1Channel = deck 1 on the FLX-4 (confirmed via raw MIDI capture).
+        if (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel)
+        {
+            int deck = msg.Channel == _o.Deck0Channel ? 0 : 1;
+            if (msg.Key == _o.BeatLoopToggleNote)
+                return new ControllerEvent.BeatLoopToggle(deck, Bars: _o.BeatLoopToggleBars);
+            if (msg.Key == _o.BeatLoopHalveNote)
+                return new ControllerEvent.CueLoopCall(deck, CallDirection.Previous);
+            if (msg.Key == _o.BeatLoopDoubleNote)
+                return new ControllerEvent.CueLoopCall(deck, CallDirection.Next);
+            if (msg.Key == _o.LoopInNote)
+                return new ControllerEvent.LoopIn(deck);
+            if (msg.Key == _o.LoopOutNote)
+                return new ControllerEvent.LoopOut(deck);
+            if (msg.Key == _o.LoopInAdjustNote)
+                return new ControllerEvent.LoopAdjust(deck, LoopEdge.In);
+            if (msg.Key == _o.LoopOutAdjustNote)
+                return new ControllerEvent.LoopAdjust(deck, LoopEdge.Out);
+            if (msg.Key == _o.ReloopNote)
+                return new ControllerEvent.Reloop(deck);
+            if (msg.Key == _o.MemoryDeleteNote)
+                return new ControllerEvent.MemoryDelete(deck);
+            if (msg.Key == _o.MemorySaveNote)
+                return new ControllerEvent.MemorySave(deck);
+        }
 
         // Beatgrid nudge: dedicated FLX-4 buttons (captured via MIDI dump).
         // NudgeGridBackNote = nudge back 1 beat, NudgeGridForwardNote = nudge

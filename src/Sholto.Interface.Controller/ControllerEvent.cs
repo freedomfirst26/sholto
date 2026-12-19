@@ -56,11 +56,28 @@ public abstract record ControllerEvent
     /// useful scale for DJing.</summary>
     public record BeatLoopToggle(int Deck, int Bars) : ControllerEvent;
 
-    /// <summary>FLX-4 ½× button. Halves the active loop's length (loop-in stays).</summary>
-    public record BeatLoopHalve(int Deck) : ControllerEvent;
+    /// <summary>FLX-4 CUE/LOOP CALL ◀ (<see cref="CallDirection.Previous"/>) or ▶ (<see cref="CallDirection.Next"/>).
+    /// With a loop running the App halves / doubles it; otherwise it jumps to the previous / next memory point.</summary>
+    public record CueLoopCall(int Deck, CallDirection Direction) : ControllerEvent;
 
-    /// <summary>FLX-4 2× button. Doubles the active loop's length, clamped to track end.</summary>
-    public record BeatLoopDouble(int Deck) : ControllerEvent;
+    /// <summary>FLX-4 LOOP IN: sets the loop-in point (or moves the running loop's in edge).</summary>
+    public record LoopIn(int Deck) : ControllerEvent;
+
+    /// <summary>FLX-4 LOOP OUT: engages the loop from the pending loop-in (or moves the running loop's out edge).</summary>
+    public record LoopOut(int Deck) : ControllerEvent;
+
+    /// <summary>Shift + IN (IN ADJUST) or Shift + OUT (OUT ADJUST): the firmware sends each chord as its own note.
+    /// Toggles jog adjustment of that loop edge.</summary>
+    public record LoopAdjust(int Deck, LoopEdge Edge) : ControllerEvent;
+
+    /// <summary>Shift + 4 BEAT / EXIT (RELOOP), its own note on the wire.</summary>
+    public record Reloop(int Deck) : ControllerEvent;
+
+    /// <summary>Shift + CUE/LOOP CALL ◀ (DELETE), its own note on the wire.</summary>
+    public record MemoryDelete(int Deck) : ControllerEvent;
+
+    /// <summary>Shift + CUE/LOOP CALL ▶ (MEMORY), its own note on the wire.</summary>
+    public record MemorySave(int Deck) : ControllerEvent;
 
     /// <summary>Nudge the beatgrid (downbeats) by ±N beats. If a loop is active
     /// on the target deck, it moves by the same offset so the listener can tune
