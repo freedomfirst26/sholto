@@ -20,6 +20,9 @@ public class CommandHandlersFactoryTests
         registry.Register<SyncDeck>(new Sholto.App.Performance.SyncCommandHandler(new F9FakeMagnetSnap()));
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
+        // Key lock's commands exist before their handlers (plan Task 2 vs Task 5); remove once the factory registers them.
+        registry.Register<SetKeyLock>(new PendingKeyLockHandler());
+        registry.Register<ToggleKeyLock>(new PendingKeyLockHandler());
         return (registry, bus);
     }
 
@@ -42,7 +45,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(81, commands.Count);
+        Assert.Equal(83, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 
