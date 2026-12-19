@@ -141,8 +141,9 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 
         // The press-only pads. Each page has its own note range on the same pad channel, so the pages
         // need no tracking here: BEAT JUMP pads jump by their beats, SAMPLER pads 1-3 mute and 5-7 solo
-        // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats. The KEYBOARD, PAD FX2
-        // and KEY SHIFT pads have no job: they fall through to null and send nothing.
+        // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats, KEY SHIFT pads report
+        // their press (the recognizer gives pad 1 the Key lock toggle; the rest mean nothing). The KEYBOARD
+        // and PAD FX2 pads have no job: they fall through to null and send nothing.
         // (HOT CUE and the PAD FX1 echo and roll pads are matched above,
         // since they need both edges.) The Controller tracks the active page only to know
         // which pad LEDs to repaint on a page switch (see Controller.SetPadPage).
@@ -165,6 +166,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             int loopPad = msg.Key - _o.PadBeatLoopNoteBase;
             if ((uint)loopPad < PadsPerPage && loopPad < _o.BeatLoopPadBeats.Length)
                 return new ControllerEvent.BeatLoopPad(deck, loopPad, _o.BeatLoopPadBeats[loopPad]);
+
+            int keyShiftPad = msg.Key - _o.PadKeyShiftNoteBase;
+            if ((uint)keyShiftPad < PadsPerPage)
+                return new ControllerEvent.KeyShiftPad(deck, keyShiftPad, Pressed: true);
         }
 
         // The four pad-mode buttons, alone or with Shift (the firmware sends the chord as its own note) —

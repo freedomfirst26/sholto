@@ -48,6 +48,7 @@ internal static class GestureIds
     public const string PadStemSoloDrums     = "pad.sampler.solo.drums";
     public const string PadStemSoloVocals    = "pad.sampler.solo.vocals";
     public const string PadStemSoloInstrumental = "pad.sampler.solo.instrumental";
+    public const string PadKeyLockToggle     = "pad.keyshift.keylock";
     public const string PadModeHotCue        = "padmode.hotcue.press";
     public const string PadModePadFx1        = "padmode.padfx1.press";
     public const string PadModeBeatJump      = "padmode.beatjump.press";

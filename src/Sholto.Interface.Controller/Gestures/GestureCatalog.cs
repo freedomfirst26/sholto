@@ -17,6 +17,7 @@ internal sealed class GestureCatalog : IGestureCatalog
         GestureIds.PadBeatJump, GestureIds.PadBeatJumpHalve, GestureIds.PadBeatJumpDouble,
         GestureIds.PadStemVocals, GestureIds.PadStemInstrumental, GestureIds.PadStemDrums,
         GestureIds.PadStemSoloVocals, GestureIds.PadStemSoloInstrumental, GestureIds.PadStemSoloDrums,
+        GestureIds.PadKeyLockToggle,
         GestureIds.PadModeHotCue, GestureIds.PadModePadFx1, GestureIds.PadModeBeatJump, GestureIds.PadModeSampler,
         GestureIds.BeatLoopToggle, GestureIds.Reloop, GestureIds.LoopIn, GestureIds.LoopOut,
         GestureIds.LoopInAdjust, GestureIds.LoopOutAdjust, GestureIds.CueLoopCallPrev, GestureIds.CueLoopCallNext,
