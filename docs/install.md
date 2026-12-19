@@ -9,7 +9,7 @@ controllers are on the way.
 - [Run it](#run-it) — how to start Sholto after it is installed.
 
 On both systems one program, **`sholto-setup`**, does the installing: it downloads Sholto, installs the
-tools it needs, offers the GPU pack, adds Sholto to your app menu and checks it all works. It comes in
+tools it needs, installs the GPU pack on a PC with an NVIDIA card, adds Sholto to your app menu and checks it all works. It comes in
 every download, next to the `Sholto` program.
 
 ## Linux
@@ -24,8 +24,9 @@ curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-shol
 
 That fetches `sholto-setup`, which downloads the latest release into `~/sholto`, installs the runtime
 tools it needs (ffmpeg and a couple of system libraries — it will ask for your password once), adds
-Sholto to your app menu, and launches it. Run the same command again later to update.
-Set `SHOLTO_DIR=/somewhere` to install elsewhere, or add `--no-run` to install
+Sholto to your app menu, and launches it. Run the same command again later to update; if you already have
+the latest release it only re-checks the app-menu entry. It will not replace Sholto while Sholto is open:
+close it first. Set `SHOLTO_DIR=/somewhere` to install elsewhere, or add `--no-run` to install
 without launching:
 
 ```bash
@@ -66,10 +67,12 @@ Run `./sholto-setup` again any time to re-check the tools. Its options:
 
 | Command | What it does |
 |---|---|
-| `./sholto-setup` | Installs the runtime tools and offers the GPU pack for the Sholto in this folder. |
+| `./sholto-setup` | Installs the runtime tools, and the GPU pack if it finds an NVIDIA driver 580 or newer, for the Sholto in this folder. |
 | `./sholto-setup verify` | Runs the checks for real and says what is broken (see [Checking they actually work](#checking-they-actually-work)). |
 | `./sholto-setup install` | Downloads the latest release into `~/sholto` (or `$SHOLTO_DIR`), installs the tools, adds the app-menu entry and starts Sholto. Add `--tag vX.Y.Z` for a particular release. |
+| `./sholto-setup check-pins` | Downloads every GPU pack file and checks it against its pinned checksum; installs nothing. |
 | `--no-gpu` | Skips the GPU pack. |
+| `--no-stems` | With `verify`: broken stem separation is reported but does not count as a failure. |
 | `--yes` | Never asks a question (and never runs `sudo` for the real-time group; it prints the command instead). |
 | `--no-run` | Installs without starting Sholto. |
 | `--dir PATH` | Uses that folder instead of `~/sholto`; the `SHOLTO_DIR` variable does the same. |
@@ -91,7 +94,7 @@ separator), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.
 
 ```bash
 git clone https://github.com/freedomfirst26/sholto.git
-cd Sholto
+cd sholto
 bash install.sh
 dotnet run -c Release --project src/Sholto.Host
 ```
@@ -184,8 +187,9 @@ on Windows (through `winget`). On another Linux distro, install the equivalents:
 - **The GPU pack** — on a PC with an NVIDIA graphics card (driver 580 or newer), about 2 GB
   of NVIDIA's CUDA libraries that make stem separation several times faster than on the
   processor. It also speeds up beat detection about 15x. Without it Sholto still separates stems
-  and finds beats, on the processor. `sholto-setup` offers it, checks every file it downloads, and
-  leaves a pack you already have alone if a download fails; `--no-gpu` skips it.
+  and finds beats, on the processor. `sholto-setup` installs it by itself when it finds an NVIDIA driver 580
+  or newer (it does not ask), into `~/.local/share/sholto/gpu`; it checks every file it downloads, and leaves
+  a pack you already have alone if a download fails. `--no-gpu` skips it.
 
 **Stem separation is built in** — no extra program to install. The first time Sholto separates a
 track it downloads Meta's htdemucs weights (84 MB) from Meta's own server and prepares them on

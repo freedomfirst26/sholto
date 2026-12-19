@@ -88,7 +88,10 @@ public sealed class SetupFlow(
     public async Task<int> DepsAsync(SetupRequest request, CancellationToken ct)
     {
         _console.Heading("Sholto — runtime dependencies");
-        return await ToolsAsync(request, ct) ? SetupExitCodes.Ok : SetupExitCodes.Failed;
+        if (await ToolsAsync(request, ct)) return SetupExitCodes.Ok;
+
+        _console.Warn("Sholto's runtime tools are not ready (see above). Fix the problem, then run this again.");
+        return SetupExitCodes.Failed;
     }
 
     public Task<int> VerifyAsync(SetupRequest request, string appDir, CancellationToken ct)
@@ -119,13 +122,13 @@ public sealed class SetupFlow(
         await _pins.CheckAsync(os, ct) ? SetupExitCodes.Ok : SetupExitCodes.Failed;
 
     /// <summary>The deps step without its heading: runtime tools, then the GPU pack (any outcome is fine), then the
-    /// real-time offer. True when the runtime tools succeeded.</summary>
+    /// real-time offer. True when the runtime tools succeeded; "Done." only then, so a failed run never ends on a tick.</summary>
     private async Task<bool> ToolsAsync(SetupRequest request, CancellationToken ct)
     {
         var ready = _runtime.Install();
         await _gpu.InstallAsync(request.NoGpu, ct);
         _realtime.Offer();
-        _console.Ok("Done.");
+        if (ready) _console.Ok("Done.");
         return ready;
     }
 

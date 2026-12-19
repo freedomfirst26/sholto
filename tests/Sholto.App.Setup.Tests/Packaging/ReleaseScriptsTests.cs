@@ -45,6 +45,12 @@ public sealed class ReleaseScriptsTests
     }
 
     [Fact]
+    public void The_bootstrap_can_fetch_the_installer_from_elsewhere_for_a_test_or_an_RC()
+    {
+        Assert.Contains("url=\"${SHOLTO_SETUP_URL:-https://", Read("get-sholto.sh"));
+    }
+
+    [Fact]
     public void The_bootstrap_stays_a_bootstrap()
     {
         var script = Read("get-sholto.sh");
