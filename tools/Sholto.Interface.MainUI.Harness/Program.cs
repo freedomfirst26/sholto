@@ -16,6 +16,7 @@ using Sholto.Interface.Controller;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
+using Sholto.Interface.MainUI.Harness.State;
 using Sholto.App.Analysis.Harmony;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.Controller.Gestures;
@@ -85,7 +86,8 @@ internal static class Program
             new ShowcaseAnalysisFactory(new DemoWaveformFactory()),
             new KeyFactory(),
             bus,
-            demoLibrary);
+            demoLibrary,
+            new TransitionWatch(bus));
 
         return new HarnessCli(new ScenarioFactory(), uiHost).Run(args);
     }
