@@ -24,10 +24,18 @@ public sealed class UiStateSnapshot
 
     public IReadOnlyList<DeckStateSnapshot> Decks { get; init; } = [];
 
+    /// <summary>The phrase transition: stage, decks, bars, and each deck's fractional bar.</summary>
+    public TransitionStateSnapshot Transition { get; init; } = new();
+
+    /// <summary>The transition after each step that changed its stage: the bars and error when it happened.</summary>
+    public IReadOnlyList<TransitionStateSnapshot> TransitionTimeline { get; init; } = [];
+
     public UiStateSnapshot() { }
 
-    /// <summary>Snapshots <paramref name="vm"/> and the concrete <paramref name="decks"/> as they are right now.</summary>
-    public UiStateSnapshot(MainViewModel vm, IReadOnlyList<Deck> decks)
+    /// <summary>Snapshots <paramref name="vm"/>, the concrete <paramref name="decks"/> and the phrase
+    /// <paramref name="transition"/> as they are right now, with the transition's <paramref name="timeline"/>.</summary>
+    public UiStateSnapshot(MainViewModel vm, IReadOnlyList<Deck> decks, TransitionStateSnapshot transition,
+        IReadOnlyList<TransitionStateSnapshot> timeline)
     {
         SelectedTrackIndex = vm.SelectedTrackIndex;
         TracksCount = vm.Tracks.Count;
@@ -36,5 +44,7 @@ public sealed class UiStateSnapshot
         TutorialStepId = vm.Tutorial?.CurrentStep?.Id;
         TutorialShowing = vm.Tutorial?.IsShowing ?? false;
         Decks = [.. decks.Select(d => new DeckStateSnapshot(d))];
+        Transition = transition;
+        TransitionTimeline = timeline;
     }
 }

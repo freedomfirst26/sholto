@@ -66,6 +66,7 @@ More: [library.md](library.md).
 - **Headphone cue** — pre-listen a track in your headphones while the crowd still hears the other deck.
 - **Beat loops** — set a loop on the beat and halve or double its length on the fly.
 - **Magnalock** (magnetic beat-snap) — when both decks are playing and the beats drift close together, the jog wheel gently "holds" on the beat and both waveforms glow green; let go and the deck locks to the other one's grid. No button to arm — it just happens. More: [deck.md](deck.md#magnalock).
+- **Phrase-queued start** — with one deck playing, press **SHIFT + PLAY** on the paused deck (or **T** for Deck 1, **Shift + T** for Deck 2) and it comes in exactly on the playing deck's next phrase line, at the same tempo and on the right bar. It starts silently two bars early so it is already in time, then opens up on the line at your own fader. A small clock between the decks counts down the bars (the last bar in beats), and a line marks the moment on both waveforms and overviews; until then the paused deck's waveform scrolls along to show what will come in. Press the same keys again to cancel. A press in the last bar before a phrase line goes to the line after, so it never lands late.
 - **Phase meter** — a strip between the decks with a beat counter per deck and a gauge of how far apart their beats are, in milliseconds, so you can see whether two tracks are really in time. The chain icon beside it closes on a green disc when the decks are locked. More: [deck.md](deck.md#phase-meter).
 - Pick which speakers or headphones Sholto plays to (it asks on first start, or **Settings ▸ Output device…**), and it remembers your choice. Your connected controller is listed first, as "Controller (<card name>)", so you can send the master mix back to it after picking speakers.
 - Sholto shows its icon in the system tray; click it to bring the window back.
@@ -98,6 +99,8 @@ left uncoloured, so you can see at a glance what's live.
 Close the guide (Esc, or its × button) and it shrinks into the controller icon, which pulses so you know where to reopen it; with your desktop's animations off it just fades.
 
 **The CUE button.** The big CUE next to PLAY works like Rekordbox. Paused away from the deck's cue point, press it to set the cue point right there (snapped to the nearest beat). Paused on the cue point, hold it to play from there; let go and the deck jumps back and pauses (press **PLAY** while holding to keep playing). While playing, press it to jump back to the cue point and pause. Until you set one, the cue point is the track's first downbeat. It is saved with the track, shows as an orange marker on the waveform and the overview, and the button blinks when the deck is paused away from the cue point and lights when it is on it. **SHIFT** + CUE still restarts the track from the beginning. The HOT CUE pads are separate and untouched.
+
+**SHIFT + PLAY.** On the paused deck, while the other deck plays, it queues that deck to start on the playing deck's next phrase, in time (the countdown shows between the decks and on both waveforms, and the PLAY button blinks). Press it again to cancel.
 
 **The pad pages.** The HOT CUE, PAD FX1, BEAT JUMP and SAMPLER buttons switch a deck's eight pads between four jobs. Hold **SHIFT** while you press one of those buttons to reach its second page: BEAT LOOP behind BEAT JUMP, and three pages Sholto leaves dark. The pads on the real controller are simply lit or unlit; any colours show on screen only.
 
@@ -132,6 +135,7 @@ device's button layout in one place.
 - **1 / 2** — load the highlighted track onto Deck 1 or Deck 2.
 - **Enter** — open the actions menu for the highlighted track (add it to a crate, or tag it).
 - **P** — play / pause Deck 1; hold **Shift** for Deck 2.
+- **T** — bring Deck 1 in on the playing deck's next phrase; hold **Shift** for Deck 2. Press again to cancel.
 - **G** — open the beatgrid / tempo tuner on the playing deck; then **↑ / ↓** change the tempo and **← / →** nudge the grid.
 - **M** — drop a marker on the playing deck.
 - **C** — send Deck 1 to your headphones (cue), or take it off again; hold **Shift** for Deck 2. Same as the controller's headphone buttons.
