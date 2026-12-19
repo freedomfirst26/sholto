@@ -62,7 +62,7 @@ public class KeyboardInputTests
     }
 
     [Fact]
-    public void M_adds_a_marker_and_G_opens_the_grid_editor()
+    public void M_saves_a_memory_point_and_G_opens_the_grid_editor()
     {
         _keyboard.Press(Key.M, KeyModifiers.Shift);
         _keyboard.Press(Key.G);
@@ -85,6 +85,40 @@ public class KeyboardInputTests
     }
 
     [Fact]
+    public void The_loop_keys_send_loop_in_out_and_reloop_on_the_shift_chosen_deck()
+    {
+        var args = _keyboard.Press(Key.I);
+        _keyboard.Press(Key.O, KeyModifiers.Shift);
+        _keyboard.Press(Key.L);
+
+        Assert.Equal(new PressLoopIn(0, new Origin(InterfaceIds.Keyboard, "key.i", "loop.in", 0)), _sender.Sent[0]);
+        Assert.Equal(new PressLoopOut(1, new Origin(InterfaceIds.Keyboard, "key.o", "loop.out", 1)), _sender.Sent[1]);
+        Assert.Equal(new Reloop(0, new Origin(InterfaceIds.Keyboard, "key.l", "beatloop.shift", 0)), _sender.Sent[2]);
+        Assert.True(args.Handled);
+    }
+
+    [Fact]
+    public void The_bracket_keys_call_memory_points_and_backspace_deletes_the_called_one()
+    {
+        _keyboard.Press(Key.OemOpenBrackets);
+        _keyboard.Press(Key.OemCloseBrackets, KeyModifiers.Shift);
+        var args = _keyboard.Press(Key.Back, KeyModifiers.Shift);
+
+        Assert.Equal(new PressCueLoopCall(0, CallDirection.Previous, new Origin(InterfaceIds.Keyboard, "key.[", "cueloopcall.prev", 0)), _sender.Sent[0]);
+        Assert.Equal(new PressCueLoopCall(1, CallDirection.Next, new Origin(InterfaceIds.Keyboard, "key.]", "cueloopcall.next", 1)), _sender.Sent[1]);
+        Assert.Equal(new DeleteCalledMemory(1, new Origin(InterfaceIds.Keyboard, "key.backspace", "cueloopcall.prev.shift", 1)), _sender.Sent[2]);
+        Assert.True(args.Handled);
+    }
+
+    [Fact]
+    public void Ctrl_L_sends_nothing_and_stays_unhandled_for_the_search_overlay()
+    {
+        var args = _keyboard.Press(Key.L, KeyModifiers.Control);
+        Assert.Empty(_sender.Sent);
+        Assert.False(args.Handled);
+    }
+
+    [Fact]
     public void A_key_that_is_not_a_gesture_sends_nothing_and_stays_unhandled_so_typing_in_search_works()
     {
         var args = _keyboard.Press(Key.A);
@@ -97,9 +131,9 @@ public class KeyboardInputTests
     public void Every_recognised_key_is_sent_and_handled_whatever_the_apps_mode()
     {
         // The keyboard has no notion of Inspect: the App's gate decides whether the command runs.
-        foreach (var key in new[] { Key.P, Key.D1, Key.D2, Key.M, Key.G })
+        foreach (var key in new[] { Key.P, Key.D1, Key.D2, Key.M, Key.G, Key.I, Key.O, Key.L, Key.OemOpenBrackets, Key.OemCloseBrackets, Key.Back })
             Assert.True(_keyboard.Press(key).Handled, key.ToString());
 
-        Assert.Equal(5, _sender.Sent.Count);
+        Assert.Equal(11, _sender.Sent.Count);
     }
 }
