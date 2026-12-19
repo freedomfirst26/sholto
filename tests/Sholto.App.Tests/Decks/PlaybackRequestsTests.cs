@@ -17,6 +17,7 @@ public class PlaybackRequestsTests
         public void Attach(IHotCueStore store) { }
         public void Press(int deck, int pad, bool pressed) { }
         public void Delete(int deck, int pad) { }
+        public Task ReloadAsync(int deck) => Task.CompletedTask;
 
         public bool LatchPreview(int deck)
         {
