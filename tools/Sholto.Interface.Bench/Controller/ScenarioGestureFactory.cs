@@ -35,8 +35,9 @@ public sealed class ScenarioGestureFactory : IScenarioGestureFactory
             "StemToggle" => new ControllerEvent.StemToggle(Deck0(a), a.Group ?? 0),
             "TempoMoved" => new ControllerEvent.TempoMoved(Deck0(a), RequireValue(a)),
             "BeatLoopToggle" => new ControllerEvent.BeatLoopToggle(Deck0(a), a.Bars ?? 4),
-            "BeatLoopHalve" => new ControllerEvent.BeatLoopHalve(Deck0(a)),
-            "BeatLoopDouble" => new ControllerEvent.BeatLoopDouble(Deck0(a)),
+            // CUE/LOOP CALL ◀ / ▶: halve / double a running loop (the old names keep scenarios working).
+            "BeatLoopHalve" => new ControllerEvent.CueLoopCall(Deck0(a), CallDirection.Previous),
+            "BeatLoopDouble" => new ControllerEvent.CueLoopCall(Deck0(a), CallDirection.Next),
             "NudgeGrid" => new ControllerEvent.NudgeGrid(a.Deck is { } d ? d - 1 : -1, a.Delta ?? 1),
             "DeckShift" => new ControllerEvent.DeckShift(Deck0(a), a.On ?? true),
             "BeatSyncPressed" => new ControllerEvent.BeatSyncPressed(Deck0(a)),
