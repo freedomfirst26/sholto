@@ -80,6 +80,16 @@ public sealed class MinimapControl : Control
     public static readonly StyledProperty<double?> LoopEndSecProperty =
         AvaloniaProperty.Register<MinimapControl, double?>(nameof(LoopEndSec));
 
+    /// <summary>The phrase line of a queued or running transition, in this deck's seconds; with
+    /// <see cref="TransitionEndSec"/> it draws a bracket in the transition colour (a line when the two are equal). Null
+    /// draws nothing.</summary>
+    public static readonly StyledProperty<double?> TransitionLineSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double?>(nameof(TransitionLineSec));
+
+    /// <summary>The end of the transition window in this deck's seconds; null or not after the line draws only the line.</summary>
+    public static readonly StyledProperty<double?> TransitionEndSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double?>(nameof(TransitionEndSec));
+
     public static readonly StyledProperty<MinimapPalette?> PaletteProperty =
         AvaloniaProperty.Register<MinimapControl, MinimapPalette?>(nameof(Palette));
 
@@ -99,6 +109,8 @@ public sealed class MinimapControl : Control
     private readonly SolidColorBrush _cuePoint = new();
     private readonly SolidColorBrush _loopFill = new();
     private readonly SolidColorBrush _loopEdge = new();
+    private readonly SolidColorBrush _transitionFill = new();
+    private readonly SolidColorBrush _transitionEdge = new();
     private readonly StreamGeometry _markerShape = new();
     private readonly StreamGeometry _hotCueShape = new();
     // One brush per cue colour (index = CueColour), full and dimmed, retoned when the waveform palette changes.
@@ -128,7 +140,8 @@ public sealed class MinimapControl : Control
     static MinimapControl()
     {
         AffectsRender<MinimapControl>(PlayPositionProperty, MemoryPointsProperty, HotCuesProperty, CuePointSecProperty,
-            LoopStartSecProperty, LoopEndSecProperty, PaletteProperty, WaveformPaletteProperty);
+            LoopStartSecProperty, LoopEndSecProperty, TransitionLineSecProperty, TransitionEndSecProperty,
+            PaletteProperty, WaveformPaletteProperty);
         PeaksProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.OnPeaksChanged());
         SectionsProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
         PhraseGridProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
@@ -173,6 +186,8 @@ public sealed class MinimapControl : Control
     public double? CuePointSec { get => GetValue(CuePointSecProperty); set => SetValue(CuePointSecProperty, value); }
     public double? LoopStartSec { get => GetValue(LoopStartSecProperty); set => SetValue(LoopStartSecProperty, value); }
     public double? LoopEndSec { get => GetValue(LoopEndSecProperty); set => SetValue(LoopEndSecProperty, value); }
+    public double? TransitionLineSec { get => GetValue(TransitionLineSecProperty); set => SetValue(TransitionLineSecProperty, value); }
+    public double? TransitionEndSec { get => GetValue(TransitionEndSecProperty); set => SetValue(TransitionEndSecProperty, value); }
     public MinimapPalette? Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
     public WaveformPalette? WaveformPalette { get => GetValue(WaveformPaletteProperty); set => SetValue(WaveformPaletteProperty, value); }
     public IWaveformStyleStrategy? StyleStrategy { get => GetValue(StyleStrategyProperty); set => SetValue(StyleStrategyProperty, value); }
@@ -223,6 +238,8 @@ public sealed class MinimapControl : Control
             _played.Color = WithAlpha(p.Backdrop, 0.55);
             _playhead.Color = p.Playhead;
             _playheadHalo.Color = WithAlpha(p.Backdrop, 1);
+            _transitionFill.Color = WithAlpha(p.Transition, 0.25);
+            _transitionEdge.Color = WithAlpha(p.Transition, 1);
         }
         Invalidate();
     }
@@ -415,10 +432,31 @@ public sealed class MinimapControl : Control
             }
         }
 
+        DrawTransition(context, w, h);
+
         // Snap to whole device pixels (the bake is drawn 1:1 in device pixels, so a DIP-rounded line blurs
         // at fractional render scales): a 4 px backdrop halo under a 2 px playhead, 1 px outline each side.
         double devLeft = Math.Round(px * _wantedScale) - 1;
         context.FillRectangle(_playheadHalo, new Rect((devLeft - 1) / _wantedScale, 0, 4 / _wantedScale, h));
         context.FillRectangle(_playhead, new Rect(devLeft / _wantedScale, 0, 2 / _wantedScale, h));
+    }
+
+    /// <summary>The coming mix: a bracket from the phrase line to the window's end (a tint, both edges, and a bar along
+    /// the top and the bottom), or a single 2-DIP line when the window has no length.</summary>
+    private void DrawTransition(DrawingContext context, double w, double h)
+    {
+        if (TransitionLineSec is not double lineSec || _trackSecs <= 0) return;
+        const double Edge = 2;
+        if (TransitionEndSec is double endSec && _geometry.Region(lineSec, endSec, _trackSecs, w) is { } box)
+        {
+            context.FillRectangle(_transitionFill, new Rect(box.Left, 0, box.Width, h));
+            context.FillRectangle(_transitionEdge, new Rect(box.Left, 0, box.Width, Edge));
+            context.FillRectangle(_transitionEdge, new Rect(box.Left, h - Edge, box.Width, Edge));
+            context.FillRectangle(_transitionEdge, new Rect(box.Left, 0, Edge, h));
+            context.FillRectangle(_transitionEdge, new Rect(Math.Max(box.Left, box.Right - Edge), 0, Edge, h));
+            return;
+        }
+        double x = _geometry.XOfSeconds(lineSec, _trackSecs, w);
+        context.FillRectangle(_transitionEdge, new Rect(x - Edge / 2, 0, Edge, h));
     }
 }
