@@ -99,7 +99,9 @@ bash tools/Sholto.Interface.MainUI.Harness/PromoCaptures/capture.sh /tmp/promo  
 bash tools/Sholto.Interface.MainUI.Harness/PromoCaptures/capture.sh /tmp/promo /tmp/promo/out 1 c03-magnalock  # one clip at 1x
 ```
 
-It also needs `fonts-noto-core` (the harness draws text in the system sans). Each clip gets a
+Its scenarios set `"deckClock": true`, so the magnet's and the jog's clock moves with the decks
+(1/30 s a frame) rather than wall time, and shoot each 2x frame twice, since about one 2x frame
+in four renders at 1x. It also needs `fonts-noto-core` (the harness draws text in the system sans). Each clip gets a
 contact sheet (`cNN-name-sheet.jpg`); look at every one before using a clip.
 
 ## Checking the phrase markers against your own labels
