@@ -42,7 +42,8 @@ public sealed class DeckViewModel :
     IEventHandler<HeadphoneCueChanged>,
     IEventHandler<VocalClashSpansChanged>,
     IEventHandler<VocalClashWarning>,
-    IEventHandler<TransitionChanged>
+    IEventHandler<TransitionChanged>,
+    IEventHandler<DeckKeyLockChanged>
 {
     private readonly int _deck;
     // One PropertyChangedEventArgs per property name, so the per-frame notifications allocate nothing.
@@ -60,6 +61,7 @@ public sealed class DeckViewModel :
     private readonly ITransitionWindowFactory _transitionWindows;
     private readonly IRideAlongProjector _rideAlong;
     private readonly MemoryPanelViewModel _memoryPanel;
+    private readonly IDeckKeyLockCommands _keyLock;
 
     // Property names announced together, in the order the bindings are told.
     private readonly string[] _contentNames =
@@ -126,6 +128,8 @@ public sealed class DeckViewModel :
     private double _peerSeconds;
     private double? _rideAlongPosition;
 
+    private bool _keyLockOn;
+
     private bool _cueActive;
     private bool _echoActive;
     private bool _rollActive;
@@ -147,8 +151,10 @@ public sealed class DeckViewModel :
         IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
         IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
-        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel)
+        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
+        IDeckKeyLockCommands keyLock)
     {
+        _keyLock = keyLock;
         _memoryPanel = memoryPanel;
         _memoryPanel.PropertyChanged += (_, e) =>
         {
@@ -196,6 +202,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<VocalClashSpansChanged>(this);
         subscriber.Subscribe<VocalClashWarning>(this);
         subscriber.Subscribe<TransitionChanged>(this);
+        subscriber.Subscribe<DeckKeyLockChanged>(this);
     }
 
     // ---- Actions: each one is a command (sent by the tune-editor commands) ----------------------
@@ -207,6 +214,9 @@ public sealed class DeckViewModel :
     public void NudgeGrid(int beats) => _editor.NudgeGrid(beats);
     public void ResetToAnalysis() => _editor.ResetToAnalysis();
     public void ClickGrid(double seconds) => _editor.ClickGrid(seconds);
+
+    /// <summary>The lock beside the key chip: flip this deck's Key lock.</summary>
+    public void ToggleKeyLock() => _keyLock.ToggleKeyLock();
 
     // ---- Memory panel and mouse editing (see MemoryPanelViewModel) ------------------------------
     /// <summary>The memory panel over the disc and the chip that opens it.</summary>
@@ -354,6 +364,14 @@ public sealed class DeckViewModel :
 
     private void UpdateGridFit() =>
         _gridFit.Update(_display.RawBeatTimes, _sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec, _sectionMap.TotalBars);
+
+    void IEventHandler<DeckKeyLockChanged>.Handle(in DeckKeyLockChanged e)
+    {
+        if (e.Deck != _deck || e.On == _keyLockOn) return;
+        _keyLockOn = e.On;
+        Notify(nameof(KeyLockOn));
+        Notify(nameof(KeyLockTip));
+    }
 
     void IEventHandler<DeckTempoChanged>.Handle(in DeckTempoChanged e)
     {
@@ -677,6 +695,11 @@ public sealed class DeckViewModel :
         _ => "",
     };
     public bool HasKey => _display.HasKey;
+
+    /// <summary>The deck's Key lock, as the App last said: the tempo changes the speed only, the key stays.</summary>
+    public bool KeyLockOn => _keyLockOn;
+
+    public string KeyLockTip => _keyLockOn ? "Key lock: on" : "Key lock: off";
     public string Camelot => _display.Camelot;
     public Avalonia.Media.IBrush KeyBrush => _display.KeyBrush;
 

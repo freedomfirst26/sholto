@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Key lock on: a closed padlock, 24x24, filled (body with a keyhole, shackle down into the body). -->
+    <StreamGeometry x:Key="KeyLockOnGlyph">M 7 10 V 7 C 7 4.24 9.24 2 12 2 C 14.76 2 17 4.24 17 7 V 10 H 18 C 19.1 10 20 10.9 20 12 V 20 C 20 21.1 19.1 22 18 22 H 6 C 4.9 22 4 21.1 4 20 V 12 C 4 10.9 4.9 10 6 10 Z M 9 10 H 15 V 7 C 15 5.34 13.66 4 12 4 C 10.34 4 9 5.34 9 7 Z M 12 13.5 C 11.17 13.5 10.5 14.17 10.5 15 C 10.5 15.56 10.8 16.04 11.25 16.3 V 18.5 H 12.75 V 16.3 C 13.2 16.04 13.5 15.56 13.5 15 C 13.5 14.17 12.83 13.5 12 13.5 Z</StreamGeometry>
+    <!-- Key lock off: the same padlock with the shackle lifted open on the right, 24x24, filled. -->
+    <StreamGeometry x:Key="KeyLockOffGlyph">M 7 10 V 6 C 7 3.24 9.24 1 12 1 C 14.42 1 16.44 2.72 16.9 5 H 14.83 C 14.42 3.83 13.31 3 12 3 C 10.34 3 9 4.34 9 6 V 10 H 18 C 19.1 10 20 10.9 20 12 V 20 C 20 21.1 19.1 22 18 22 H 6 C 4.9 22 4 21.1 4 20 V 12 C 4 10.9 4.9 10 6 10 Z M 12 13.5 C 11.17 13.5 10.5 14.17 10.5 15 C 10.5 15.56 10.8 16.04 11.25 16.3 V 18.5 H 12.75 V 16.3 C 13.2 16.04 13.5 15.56 13.5 15 C 13.5 14.17 12.83 13.5 12 13.5 Z</StreamGeometry>
+</ResourceDictionary>

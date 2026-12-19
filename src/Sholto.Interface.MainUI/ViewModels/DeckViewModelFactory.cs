@@ -45,5 +45,6 @@ public sealed class DeckViewModelFactory(
             _clock, _deckView.Value.BeatFxLabelLingerSeconds,
             _waveformStyle.DeckDevicePixelsPerDetailColumn, _waveformStyle.DeckMinifyAboveColumnsPerDevicePixel,
             _transitionWindows, _rideAlong,
-            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)));
+            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)),
+            new DeckKeyLockCommands(deck, _sender));
 }
