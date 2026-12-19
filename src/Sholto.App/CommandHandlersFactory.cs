@@ -37,6 +37,11 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<ToggleMasterCue>(transport);
         registry.Register<CycleTempoRange>(transport);
 
+        // Key lock on, off or flipped per deck; the lifecycle remembers it.
+        var keyLock = new KeyLockCommandHandlers(core.Decks);
+        registry.Register<SetKeyLock>(keyLock);
+        registry.Register<ToggleKeyLock>(keyLock);
+
         // Record the master output to a WAV file, and stop.
         registry.Register<ToggleMixRecording>(_mixRecording);
 

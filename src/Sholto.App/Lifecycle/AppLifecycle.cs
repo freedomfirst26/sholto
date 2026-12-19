@@ -21,7 +21,8 @@ namespace Sholto.App.Lifecycle;
 /// <item>P4 BPM, multiplier and key seeding, and multiplier persistence, happen only on success.</item>
 /// <item>P5 the theme restore waits for <c>Opened</c>; null means no restore and no persistence. The waveform
 /// style restore and the backspin time and distance restores follow the same rule; a backspin choice made
-/// before the database opens is held and saved once it does, and wins over the saved value.</item>
+/// before the database opens is held and saved once it does, and wins over the saved value. Each deck's Key
+/// lock follows the same rule.</item>
 /// <item>P6 the folders wait for <c>Opened</c>; with no database nothing is persisted and the scan runs
 /// with no stores.</item>
 /// <item>P7 audio lists the output devices BEFORE it awaits the database.</item>
@@ -32,7 +33,7 @@ namespace Sholto.App.Lifecycle;
 /// </list>
 /// Everything that touches the library, the bus or the decks hops onto the app thread first; the sequence
 /// itself runs on the thread pool, as it did. The theme, waveform style and backspin restore live in
-/// <see cref="ISettingsRestorer"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
+/// <see cref="ISettingsRestorer"/>, each deck's Key lock in <see cref="IKeyLockSettings"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
 /// folders in <see cref="ILibraryFolders"/> and the audio device in <see cref="IOutputDeviceChooser"/>.</summary>
 public sealed class AppLifecycle(
     ILibraryDatabase database,
@@ -42,6 +43,7 @@ public sealed class AppLifecycle(
     IDeckCuePoint cuePoint,
     IDeckGridFollower gridFollower,
     ISettingsRestorer settings,
+    IKeyLockSettings keyLock,
     ITrackListPersistence trackListPersistence,
     ILibraryFolders folders,
     IOutputDeviceChooser outputDevice,
@@ -58,6 +60,7 @@ public sealed class AppLifecycle(
     private readonly IDeckCuePoint _cuePoint = cuePoint;
     private readonly IDeckGridFollower _gridFollower = gridFollower;
     private readonly ISettingsRestorer _settings = settings;
+    private readonly IKeyLockSettings _keyLock = keyLock;
     private readonly ITrackListPersistence _trackListPersistence = trackListPersistence;
     private readonly ILibraryFolders _folders = folders;
     private readonly IOutputDeviceChooser _outputDevice = outputDevice;
@@ -84,6 +87,9 @@ public sealed class AppLifecycle(
         // Restore the theme, waveform style and backspin feel; each restore runs on its own task so it
         // doesn't block the folders resolution below.
         _settings.Start();
+
+        // Restore each deck's Key lock; a later choice is saved once that is done.
+        _keyLock.Start();
 
         // Restore the Track List; a later change is saved once that is done.
         _trackListPersistence.Start();
