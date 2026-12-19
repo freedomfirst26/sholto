@@ -7,8 +7,9 @@ namespace Sholto.Interface.Controller.Tests;
 
 /// <summary>The DDJ-FLX4's four Shift pages: Shift + HOT CUE = KEYBOARD (0x69), Shift + PAD FX1 = PAD FX2
 /// (0x6B), Shift + BEAT JUMP = BEAT LOOP (0x6D), Shift + SAMPLER = KEY SHIFT (0x6F), each on the deck's own
-/// channel. BEAT LOOP pads (0x60-0x67) loop 1/4 to 32 beats; the other three pages' pads (0x40, 0x50, 0x70)
-/// do nothing and stay dark.</summary>
+/// channel. BEAT LOOP pads (0x60-0x67) loop 1/4 to 32 beats; KEY SHIFT pad 1 (0x70) toggles Key lock
+/// (<see cref="KeyLockPadTests"/>); the KEYBOARD and PAD FX2 pads (0x40, 0x50) and KEY SHIFT pads 2-8 do
+/// nothing and stay dark.</summary>
 public class DdjFlx4ShiftPageTests
 {
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -116,12 +117,11 @@ public class DdjFlx4ShiftPageTests
         Assert.Equal("deck.beatloop.toggle", loop.Origin.ControlId);
     }
 
-    // ---- J3: KEYBOARD, PAD FX2 and KEY SHIFT pads do nothing ---------------------------------
+    // ---- J3: KEYBOARD and PAD FX2 pads do nothing; KEY SHIFT pads 2-8 send no command -------
 
     [Theory]
     [InlineData(0x40)]   // KEYBOARD
     [InlineData(0x50)]   // PAD FX2
-    [InlineData(0x70)]   // KEY SHIFT
     public void Pads_of_the_pages_with_no_job_send_no_command_on_either_edge_with_or_without_shift(int noteBase)
     {
         foreach (var channel in new[] { 8, 9, 10, 11 })
@@ -134,6 +134,17 @@ public class DdjFlx4ShiftPageTests
     }
 
     [Fact]
+    public void Key_shift_pads_two_to_eight_send_no_command_on_either_edge_with_or_without_shift()
+    {
+        foreach (var channel in new[] { 8, 9, 10, 11 })
+            for (var note = 0x71; note < 0x78; note++)
+            {
+                Assert.Empty(Send(channel, note));
+                Assert.Empty(Send(channel, note, down: false));
+            }
+    }
+
+    [Fact]
     public void Feedback_lights_every_beat_loop_pad_and_darkens_every_pad_of_the_pages_with_no_job()
     {
         var surface = new RecordingControlSurface();
@@ -141,7 +152,7 @@ public class DdjFlx4ShiftPageTests
             foreach (var page in new[] { PadPage.Keyboard, PadPage.PadFx2, PadPage.KeyShift })
                 for (var pad = 0; pad < 8; pad++)
                     surface.SetPadLight(deck, page, pad, PadLight.On);   // whatever was there before
-        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()));
+        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()), new ManualFrameClock(T0));
 
         feedback.Subscribe();
 
@@ -186,7 +197,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new Controller(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var live = new ControllerFeedback(controller, bus);
+        using var live = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
         live.Subscribe();
         bus.Publish(new PadPageChanged(0, PadPage.HotCue));
         midi.Sent.Clear();
@@ -211,7 +222,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new Controller(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(controller, bus);
+        using var feedback = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
         feedback.Subscribe();
         midi.Sent.Clear();
 

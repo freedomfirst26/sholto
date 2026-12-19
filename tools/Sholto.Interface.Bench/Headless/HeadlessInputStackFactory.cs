@@ -2,6 +2,8 @@ using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Lifecycle;
 using Sholto.App.Performance;
+using Sholto.App.Transitions;
+using Sholto.Data.Transitions;
 using Sholto.App.VocalClash;
 using Sholto.Data;
 using Sholto.Interface.Bench.Controller;
@@ -45,7 +47,9 @@ public sealed class HeadlessInputStackFactory(
     public PerformanceStack Build(CoreStack core, GestureHost gestures, IAppThread appThread)
     {
         var cueRouting = new CueRouting(core.Decks, _masterCueOutput, _publisher);
-        var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()), gestures.Clock);
+        var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()),
+            Options.Create(new TransitionOptions()), gestures.Clock,
+            core.ManualLoop);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
         // handlers are registered through the same gate the app uses.
@@ -53,11 +57,12 @@ public sealed class HeadlessInputStackFactory(
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle);
+        gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
-        var feedback = new ControllerFeedback(gestures.Surface, _subscriber);
+        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, gestures.Clock);
         feedback.Subscribe();
 
         _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();

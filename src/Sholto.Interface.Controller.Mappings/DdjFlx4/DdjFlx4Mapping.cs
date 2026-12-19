@@ -113,6 +113,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.PlayPressed(Deck: 0);
         if (msg.Channel == _o.Deck1Channel && msg.Key == _o.PlayNote)
             return new ControllerEvent.PlayPressed(Deck: 1);
+        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.ShiftPlayNote)
+            return new ControllerEvent.ShiftPlayPressed(Deck: 0);
+        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.ShiftPlayNote)
+            return new ControllerEvent.ShiftPlayPressed(Deck: 1);
 
         // (The CUE transport button is matched above, with both edges. CueNote below is the unrelated headphone-cue toggle.)
 
@@ -137,8 +141,9 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 
         // The press-only pads. Each page has its own note range on the same pad channel, so the pages
         // need no tracking here: BEAT JUMP pads jump by their beats, SAMPLER pads 1-3 mute and 5-7 solo
-        // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats. The KEYBOARD, PAD FX2
-        // and KEY SHIFT pads have no job: they fall through to null and send nothing.
+        // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats, KEY SHIFT pads report
+        // their press (the recognizer gives pad 1 the Key lock toggle; the rest mean nothing). The KEYBOARD
+        // and PAD FX2 pads have no job: they fall through to null and send nothing.
         // (HOT CUE and the PAD FX1 echo and roll pads are matched above,
         // since they need both edges.) The Controller tracks the active page only to know
         // which pad LEDs to repaint on a page switch (see Controller.SetPadPage).
@@ -161,6 +166,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             int loopPad = msg.Key - _o.PadBeatLoopNoteBase;
             if ((uint)loopPad < PadsPerPage && loopPad < _o.BeatLoopPadBeats.Length)
                 return new ControllerEvent.BeatLoopPad(deck, loopPad, _o.BeatLoopPadBeats[loopPad]);
+
+            int keyShiftPad = msg.Key - _o.PadKeyShiftNoteBase;
+            if ((uint)keyShiftPad < PadsPerPage)
+                return new ControllerEvent.KeyShiftPad(deck, keyShiftPad, Pressed: true);
         }
 
         // The four pad-mode buttons, alone or with Shift (the firmware sends the chord as its own note) —
@@ -174,20 +183,32 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                     return new ControllerEvent.PadPageSelected(deck, (PadPage)page);
         }
 
-        // Beat-loop trio: 4 BEAT / EXIT, ½×, 2×. Deck0Channel = deck 0,
-        // Deck1Channel = deck 1 on the FLX-4 (confirmed via raw MIDI capture).
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopToggleNote)
-            return new ControllerEvent.BeatLoopToggle(Deck: 0, Bars: _o.BeatLoopToggleBars);
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopHalveNote)
-            return new ControllerEvent.BeatLoopHalve(Deck: 0);
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopDoubleNote)
-            return new ControllerEvent.BeatLoopDouble(Deck: 0);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopToggleNote)
-            return new ControllerEvent.BeatLoopToggle(Deck: 1, Bars: _o.BeatLoopToggleBars);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopHalveNote)
-            return new ControllerEvent.BeatLoopHalve(Deck: 1);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopDoubleNote)
-            return new ControllerEvent.BeatLoopDouble(Deck: 1);
+        // The loop section: IN, OUT, 4 BEAT / EXIT and CUE/LOOP CALL ◀ ▶, and their Shift chords (each its own
+        // note). Deck0Channel = deck 0, Deck1Channel = deck 1 on the FLX-4 (confirmed via raw MIDI capture).
+        if (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel)
+        {
+            int deck = msg.Channel == _o.Deck0Channel ? 0 : 1;
+            if (msg.Key == _o.BeatLoopToggleNote)
+                return new ControllerEvent.BeatLoopToggle(deck, Bars: _o.BeatLoopToggleBars);
+            if (msg.Key == _o.BeatLoopHalveNote)
+                return new ControllerEvent.CueLoopCall(deck, CallDirection.Previous);
+            if (msg.Key == _o.BeatLoopDoubleNote)
+                return new ControllerEvent.CueLoopCall(deck, CallDirection.Next);
+            if (msg.Key == _o.LoopInNote)
+                return new ControllerEvent.LoopIn(deck);
+            if (msg.Key == _o.LoopOutNote)
+                return new ControllerEvent.LoopOut(deck);
+            if (msg.Key == _o.LoopInAdjustNote)
+                return new ControllerEvent.LoopAdjust(deck, LoopEdge.In);
+            if (msg.Key == _o.LoopOutAdjustNote)
+                return new ControllerEvent.LoopAdjust(deck, LoopEdge.Out);
+            if (msg.Key == _o.ReloopNote)
+                return new ControllerEvent.Reloop(deck);
+            if (msg.Key == _o.MemoryDeleteNote)
+                return new ControllerEvent.MemoryDelete(deck);
+            if (msg.Key == _o.MemorySaveNote)
+                return new ControllerEvent.MemorySave(deck);
+        }
 
         // Beatgrid nudge: dedicated FLX-4 buttons (captured via MIDI dump).
         // NudgeGridBackNote = nudge back 1 beat, NudgeGridForwardNote = nudge
@@ -233,9 +254,14 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // Per-deck tempo fader: 14-bit, MSB only (LSB ignored; 128 steps is
         // plenty for pitch fader resolution). Pioneer convention: top of the
         // fader sends MSB = 0 (slow / negative pitch), bottom sends MSB = 127
-        // (fast / positive pitch). Centre detent ≈ 64.
+        // (fast / positive pitch). The centre detent sends 64, which maps
+        // piecewise to exactly 0.5 (1.0x): 0..64 over 128 steps, 64..127 over
+        // 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays monotonic.
         if (msg.Control == _o.TempoControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
-            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
+        {
+            double position = msg.Value <= 64 ? msg.Value / 128.0 : 0.5 + (msg.Value - 64) / 126.0;
+            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, position);
+        }
 
         // Per-deck COLOR / FILTER knob (14-bit, MSB only here — LSB is
         // ignored, 128 steps is plenty for a one-knob filter sweep). Both

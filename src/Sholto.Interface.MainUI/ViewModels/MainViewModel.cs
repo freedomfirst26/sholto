@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
+using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -137,9 +138,9 @@ public sealed class MainViewModel :
 
     public Task OpenCratePickerAsync(TrackRow row) => _trackActions.OpenCratePickerAsync(row);
 
-    /// <summary>A marker was dropped on a deck (M key; Shift = Deck 2): confirm it with a toast.</summary>
+    /// <summary>MEMORY saved a point on a deck (M key; Shift = Deck 2): confirm it with a toast, naming a saved loop or a memory cue.</summary>
     void IEventHandler<MarkerAdded>.Handle(in MarkerAdded e) =>
-        _toast.Show($"Marker · Deck {e.Deck + 1} · {TimeSpan.FromSeconds(e.Seconds):m\\:ss}");
+        _toast.Show($"{(e.IsLoop ? "Saved loop" : "Memory cue")} · Deck {e.Deck + 1} · {TimeSpan.FromSeconds(e.Seconds):m\\:ss}");
 
     /// <summary>A track went into a crate (from the crate picker): confirm it with a toast.</summary>
     void IEventHandler<TrackAddedToCrate>.Handle(in TrackAddedToCrate e) => _toast.Show($"Added to {e.CrateName}");
@@ -404,8 +405,10 @@ public sealed class MainViewModel :
                          ISystemReportCoordinator systemReport,
                          IFaceplateGuideCoordinator faceplate,
                          IPhaseMeterViewModel phaseMeter,
-                         IVocalClashViewModel vocalClash)
+                         IVocalClashViewModel vocalClash,
+                         ITransitionChipViewModel transitionChip)
     {
+        TransitionChip = transitionChip;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -632,6 +635,9 @@ public sealed class MainViewModel :
 
     /// <summary>The vocal-clash badge in the sync strip, right of the offset text.</summary>
     public IVocalClashViewModel VocalClash { get; }
+
+    /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
+    public ITransitionChipViewModel TransitionChip { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>

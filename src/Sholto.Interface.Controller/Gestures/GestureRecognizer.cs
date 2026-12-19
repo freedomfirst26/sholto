@@ -26,6 +26,8 @@ internal sealed class GestureRecognizer : IGestureRecognizer
     /// as on Rekordbox's FLX4 layout.</summary>
     private const int BeatJumpHalvePad = 6;
     private const int BeatJumpDoublePad = 7;
+    /// <summary>The KEY SHIFT pad (0-based) that toggles Key lock: pad 1.</summary>
+    private const int KeyLockPad = 0;
 
     private readonly bool[] _shiftHeld = new bool[2];
     private readonly bool[] _platterTouched = new bool[2];
@@ -67,7 +69,12 @@ internal sealed class GestureRecognizer : IGestureRecognizer
 
             // ---- transport
             case ControllerEvent.PlayPressed p:
-                return new Gesture(GestureIds.PlayPress, p.Deck, evt);
+                // The firmware sends Shift + PLAY on its own note (ShiftPlayPressed); the held-state check is the
+                // fallback for a firmware that sends the plain note instead, as for Shift + CUE.
+                return new Gesture(IsShiftHeld(p.Deck) ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
+
+            case ControllerEvent.ShiftPlayPressed sp:
+                return new Gesture(GestureIds.PlayQueue, sp.Deck, evt);
 
             case ControllerEvent.TransportCuePressed { Pressed: false } cueRelease:
                 return new Gesture(GestureIds.CueTransportPlain, cueRelease.Deck, evt);
@@ -138,6 +145,10 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                     _ => GestureIds.PadStemSoloInstrumental,
                 }, ss.Deck, evt);
 
+            // KEY SHIFT page: only pad 1 has a job (Key lock), and only its press.
+            case ControllerEvent.KeyShiftPad ks:
+                return ks.Pad == KeyLockPad && ks.Pressed ? new Gesture(GestureIds.PadKeyLockToggle, ks.Deck, evt) : null;
+
             case ControllerEvent.EchoHold eh:
                 return new Gesture(GestureIds.PadEcho, eh.Deck, evt);
 
@@ -156,10 +167,23 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             // A BEAT LOOP pad does what the 4 BEAT button does, at the pad's own length.
             case ControllerEvent.BeatLoopPad lp:
                 return new Gesture(GestureIds.BeatLoopToggle, lp.Deck, evt);
-            case ControllerEvent.BeatLoopHalve bh:
-                return new Gesture(GestureIds.BeatLoopHalve, bh.Deck, evt);
-            case ControllerEvent.BeatLoopDouble bd:
-                return new Gesture(GestureIds.BeatLoopDouble, bd.Deck, evt);
+            // The loop section's Shift chords arrive on their own notes, so the event already says which it is.
+            case ControllerEvent.Reloop rl:
+                return new Gesture(GestureIds.Reloop, rl.Deck, evt);
+            case ControllerEvent.LoopIn li:
+                return new Gesture(GestureIds.LoopIn, li.Deck, evt);
+            case ControllerEvent.LoopOut lo:
+                return new Gesture(GestureIds.LoopOut, lo.Deck, evt);
+            case ControllerEvent.LoopAdjust la:
+                return new Gesture(la.Edge == LoopEdge.Out ? GestureIds.LoopOutAdjust : GestureIds.LoopInAdjust, la.Deck, evt);
+            case ControllerEvent.CueLoopCall cc:
+                return new Gesture(
+                    cc.Direction == CallDirection.Previous ? GestureIds.CueLoopCallPrev : GestureIds.CueLoopCallNext,
+                    cc.Deck, evt);
+            case ControllerEvent.MemoryDelete md:
+                return new Gesture(GestureIds.MemoryDelete, md.Deck, evt);
+            case ControllerEvent.MemorySave ms:
+                return new Gesture(GestureIds.MemorySave, ms.Deck, evt);
 
             case ControllerEvent.NudgeGrid n:
                 // The shared BEAT arrows: with a Shift held they nudge the grid; plain, they

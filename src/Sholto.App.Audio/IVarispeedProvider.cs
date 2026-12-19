@@ -17,4 +17,11 @@ public interface IVarispeedProvider
     /// from the UI/MIDI thread at any rate.
     /// </summary>
     void SetSpeed(float speed);
+
+    /// <summary>
+    /// Turn Key lock on or off: when on, a speed other than unity keeps the
+    /// track's key (time-stretched) instead of shifting pitch like vinyl.
+    /// Lock-free and safe from any thread, like <see cref="SetSpeed"/>.
+    /// </summary>
+    void SetKeyLock(bool on);
 }

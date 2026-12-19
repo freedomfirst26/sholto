@@ -17,6 +17,7 @@ public class WaveformPaletteTests
     private static readonly Color Mint       = Color.Parse("#34F0C6");
     private static readonly Color TextBright = Color.Parse("#EEEAFF");
     private static readonly Color TextMuted  = Color.Parse("#8B7FB8");
+    private static readonly Color Transition = Color.Parse("#00FFCC");
 
     [Fact]
     public void Derive_UsesThreeBandScheme_ForEveryPreset()
@@ -25,7 +26,7 @@ public class WaveformPaletteTests
         // the derived default must preserve that so no theme changes look.
         foreach (WaveformPreset p in Enum.GetValues<WaveformPreset>())
         {
-            var w = _palettes.FromTheme(p, BgDeep, Accent, Mint, TextBright, TextMuted);
+            var w = _palettes.FromTheme(p, BgDeep, Accent, Mint, TextBright, TextMuted, Transition);
             Assert.Equal(Color.Parse("#2A7FFF"), w.Low);
             Assert.Equal(Color.Parse("#FF8C1A"), w.Mid);
         }
@@ -34,8 +35,8 @@ public class WaveformPaletteTests
     [Fact]
     public void Derive_TakesDownbeatFromPreset()
     {
-        var hot   = _palettes.FromTheme(WaveformPreset.Hot,   BgDeep, Accent, Mint, TextBright, TextMuted);
-        var bands = _palettes.FromTheme(WaveformPreset.Bands, BgDeep, Accent, Mint, TextBright, TextMuted);
+        var hot   = _palettes.FromTheme(WaveformPreset.Hot,   BgDeep, Accent, Mint, TextBright, TextMuted, Transition);
+        var bands = _palettes.FromTheme(WaveformPreset.Bands, BgDeep, Accent, Mint, TextBright, TextMuted, Transition);
         Assert.Equal(Color.FromArgb(0xC8, 0xFF, 0xD6, 0x3D), hot.Downbeat);
         Assert.Equal(Color.FromArgb(0xD8, 0xE6, 0xF0, 0xFF), bands.Downbeat);
     }
@@ -43,7 +44,7 @@ public class WaveformPaletteTests
     [Fact]
     public void Derive_CoreColoursComeFromTheme()
     {
-        var w = _palettes.FromTheme(WaveformPreset.Bands, BgDeep, Accent, Mint, TextBright, TextMuted);
+        var w = _palettes.FromTheme(WaveformPreset.Bands, BgDeep, Accent, Mint, TextBright, TextMuted, Transition);
         Assert.Equal(Color.Parse("#111111"), w.Background);                       // fixed bake background (unchanged)
         Assert.Equal(Color.FromArgb(0xFF, Mint.R, Mint.G, Mint.B), w.Playhead);
         Assert.Equal(Color.FromArgb(0xFF, Mint.R, Mint.G, Mint.B), w.Gain);

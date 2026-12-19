@@ -8,10 +8,11 @@ public class ControllerFeedbackTests
 {
     private readonly RecordingControlSurface _surface = new();
     private readonly DataBus _bus = new(new ThrowingFailureSink());
+    private readonly ManualFrameClock _clock = new(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
     private ControllerFeedback Make()
     {
-        var feedback = new ControllerFeedback(_surface, _bus);
+        var feedback = new ControllerFeedback(_surface, _bus, _clock);
         feedback.Subscribe();
         return feedback;
     }
@@ -51,6 +52,101 @@ public class ControllerFeedbackTests
         Assert.True(_surface.Loaded[0]);
         _bus.Publish(new DeckLoopChanged(1, false, 0, 0));
         Assert.False(_surface.Loop[1]);
+    }
+
+    [Fact]
+    public void PendingInBlinksInLed()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        Assert.True(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopIn[1]);
+    }
+
+    [Fact]
+    public void AdjustOutBlinksOutLedKeepsInLit()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopChanged(1, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(1, null, LoopEdge.Out));
+        Assert.True(_surface.LoopIn[1]);
+        Assert.True(_surface.LoopOut[1]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.True(_surface.LoopIn[1]);
+        Assert.False(_surface.LoopOut[1]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopOut[1]);
+    }
+
+    [Fact]
+    public void AdjustInBlinksInLedKeepsOutLit()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.In));
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.True(_surface.LoopOut[0]);
+    }
+
+    [Fact]
+    public void A_loop_engaging_over_a_pending_in_lights_both_steadily()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        _bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.None));
+        for (var i = 0; i < 4; i++)
+        {
+            _clock.Advance(TimeSpan.FromMilliseconds(450));
+            _clock.Tick();
+            Assert.True(_surface.LoopIn[0]);
+            Assert.True(_surface.LoopOut[0]);
+        }
+    }
+
+    [Fact]
+    public void The_loop_ending_stops_an_adjust_blink_and_darkens_both()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.Out));
+        _bus.Publish(new DeckLoopChanged(0, false, 0, 0));
+        var writes = _surface.Writes;
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+        Assert.Equal(writes, _surface.Writes);
+    }
+
+    [Fact]
+    public void A_steady_blink_writes_only_on_a_phase_change()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        var writes = _surface.Writes;
+        for (var i = 0; i < 10; i++)
+        {
+            _clock.Advance(TimeSpan.FromMilliseconds(16));
+            _clock.Tick();
+        }
+        Assert.Equal(writes, _surface.Writes);
     }
 
     [Fact]

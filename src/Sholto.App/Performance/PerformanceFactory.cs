@@ -1,19 +1,23 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
+using Sholto.App.Transitions;
 using Sholto.App.VocalClash;
 
 namespace Sholto.App.Performance;
 
 /// <summary>Builds the performance buckets: one <see cref="JogRecency"/> shared by the jog paths (writer)
-/// and the scrub flag and magnet (reader).</summary>
+/// and the scrub flag, magnet and transition conductor (readers).</summary>
 public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publisher) : IPerformanceFactory
 {
     private readonly ILogFactory _logs = logs;
     private readonly IEventPublisher _publisher = publisher;
 
     public PerformanceStack Build(IDecks decks, IPlaybackRequests playback,
-        IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions, IFrameClock clock)
+        IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions,
+        IOptions<TransitionOptions> transitionOptions, IFrameClock clock,
+        IManualLoopControl manualLoop)
     {
         var recency = new JogRecency(clock, scratchOptions);
         var seek = new JogSeek(decks, recency);
@@ -21,11 +25,15 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
         var positions = new BeatPositionReader();
         var barPhase = new BarPhaseError();
         var magnet = new MagnetSnap(decks, recency, positions, clock, magnetismOptions, _logs.Create("Magnet"), barPhase);
-        var platter = new Platter(decks, scratch, seek, recency, scratchOptions);
+        var platter = new Platter(decks, scratch, seek, recency, scratchOptions, manualLoop);
         var tick = new PerformanceTick(clock, decks, magnet, seek, scratch);
         var phaseMeter = new PhaseMeter(clock, decks, positions, recency, _publisher, barPhase, magnet);
         var vocalClash = new VocalClashMonitor(clock, decks, new DeckVocalSnapshotReader(vocalClashOptions),
             new VocalClashForecaster(vocalClashOptions), _publisher, vocalClashOptions);
-        return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash);
+        var bars = new DeckBars(decks);
+        var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks), transitionOptions);
+        var transition = new TransitionConductor(decks, bars, plans, new GateAutomation(decks), magnet, recency, clock,
+            _publisher, transitionOptions);
+        return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition);
     }
 }

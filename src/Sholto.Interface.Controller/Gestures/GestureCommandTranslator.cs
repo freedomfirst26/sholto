@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.Controller.Gestures;
 
@@ -29,6 +30,9 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
         {
             case GestureIds.PlayPress:
                 _sender.Send(new TogglePlay(deck, By("deck.play", g.Id, deck)));
+                break;
+            case GestureIds.PlayQueue:
+                _sender.Send(new QueueTransition(deck, By("deck.play", g.Id, deck)));
                 break;
             case GestureIds.CueTransportPlain:
                 _sender.Send(new PressCue(deck, ((ControllerEvent.TransportCuePressed)g.Source).Pressed,
@@ -133,6 +137,10 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                 var group = ((ControllerEvent.StemToggle)g.Source).Group;
                 _sender.Send(new ToggleStem(deck, group, By(group switch { 1 => "deck.pad.1", 2 => "deck.pad.2", _ => "deck.pad.3" }, g.Id, deck)));
                 break;
+            case GestureIds.PadKeyLockToggle:
+                var keyLock = (ControllerEvent.KeyShiftPad)g.Source;
+                _sender.Send(new ToggleKeyLock(deck, By(PadControl(keyLock.Pad), g.Id, deck)));
+                break;
             case GestureIds.PadEcho:
                 _sender.Send(new HoldEcho(deck, ((ControllerEvent.EchoHold)g.Source).Pressed, By("deck.pad.1", g.Id, deck)));
                 break;
@@ -161,11 +169,32 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                     _sender.Send(new ToggleBeatLoop(deck, ((ControllerEvent.BeatLoopToggle)g.Source).Bars,
                         By("deck.beatloop.toggle", g.Id, deck)));
                 break;
-            case GestureIds.BeatLoopHalve:
-                _sender.Send(new HalveLoop(deck, By("deck.beatloop.halve", g.Id, deck)));
+            case GestureIds.Reloop:
+                _sender.Send(new Reloop(deck, By("deck.beatloop.toggle", g.Id, deck)));
                 break;
-            case GestureIds.BeatLoopDouble:
-                _sender.Send(new DoubleLoop(deck, By("deck.beatloop.double", g.Id, deck)));
+            case GestureIds.LoopIn:
+                _sender.Send(new PressLoopIn(deck, By("deck.loop.in", g.Id, deck)));
+                break;
+            case GestureIds.LoopOut:
+                _sender.Send(new PressLoopOut(deck, By("deck.loop.out", g.Id, deck)));
+                break;
+            case GestureIds.LoopInAdjust:
+                _sender.Send(new ToggleLoopAdjust(deck, LoopEdge.In, By("deck.loop.in", g.Id, deck)));
+                break;
+            case GestureIds.LoopOutAdjust:
+                _sender.Send(new ToggleLoopAdjust(deck, LoopEdge.Out, By("deck.loop.out", g.Id, deck)));
+                break;
+            case GestureIds.CueLoopCallPrev:
+                _sender.Send(new PressCueLoopCall(deck, CallDirection.Previous, By("deck.beatloop.halve", g.Id, deck)));
+                break;
+            case GestureIds.CueLoopCallNext:
+                _sender.Send(new PressCueLoopCall(deck, CallDirection.Next, By("deck.beatloop.double", g.Id, deck)));
+                break;
+            case GestureIds.MemoryDelete:
+                _sender.Send(new DeleteCalledMemory(deck, By("deck.beatloop.halve", g.Id, deck)));
+                break;
+            case GestureIds.MemorySave:
+                _sender.Send(new AddMarker(deck, By("deck.beatloop.double", g.Id, deck)));
                 break;
             case GestureIds.GridNudgeBack:
             case GestureIds.GridNudgeForward:

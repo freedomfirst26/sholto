@@ -18,6 +18,7 @@
     "gridFitMark": "#FFC107",
     "vocalClash": "#FF2D2D"
   },
+  "cues": { "pink": "#FF4FA3", "red": "#E62828", "orange": "#FF8C2A", "yellow": "#FFD63D", "green": "#34F06F", "aqua": "#2BD9C9", "blue": "#3D8BFF", "purple": "#9A6BFF" },
   "stems": { "drums": "#3D8BFF", "vocals": "#34F06F", "instrumental": "#FF4E5E", "chipText": "#000000" },
   "status": { "ok": "#3DDC84", "warn": "#FFC107", "error": "#FF5252", "attention": "#E8A33D" },
   "camelotPalette": { "keyChipText": "#FFFFFF" },

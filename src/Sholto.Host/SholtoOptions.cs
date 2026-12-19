@@ -5,7 +5,9 @@ using Sholto.App.Audio.Scheduling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
 using Sholto.App.VocalClash;
+using Sholto.App.Transitions;
 using Sholto.App.SystemResources;
 using Microsoft.Extensions.Options;
 using Sholto.App.ExternalTools;
@@ -45,6 +47,9 @@ public sealed class SholtoOptions
 
     /// <summary>Thresholds of the vocal-clash warning.</summary>
     public IOptions<VocalClashOptions> VocalClash { get; }
+
+    /// <summary>Timing of the phrase transition (SHIFT + PLAY).</summary>
+    public IOptions<TransitionOptions> Transition { get; }
     public IOptions<GlanceOptions> Glance { get; }
     public IOptions<WaveformBandOptions> WaveformBands { get; }
     public IOptions<WaveformDetailOptions> WaveformDetail { get; }
@@ -58,6 +63,9 @@ public sealed class SholtoOptions
     public IOptions<RenderingOptions> Rendering { get; }
     public IOptions<LoadOptions> Load { get; }
     public IOptions<HotCueOptions> HotCue { get; }
+
+    /// <summary>Manual LOOP IN / LOOP OUT: quantize, the shortest loop, the edge adjust step.</summary>
+    public IOptions<ManualLoopOptions> ManualLoop { get; }
     public IOptions<BeatJumpOptions> BeatJump { get; }
     public IOptions<GlanceViewOptions> GlanceView { get; }
     public IOptions<DeckViewOptions> DeckView { get; }
@@ -108,6 +116,7 @@ public sealed class SholtoOptions
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
+        Transition = Options.Create(new TransitionOptions());
         Glance = Options.Create(new GlanceOptions());
         WaveformBands = Options.Create(new WaveformBandOptions());
         WaveformDetail = Options.Create(new WaveformDetailOptions());
@@ -117,6 +126,7 @@ public sealed class SholtoOptions
         Rendering = Options.Create(new RenderingOptions());
         Load = Options.Create(new LoadOptions());
         HotCue = Options.Create(new HotCueOptions());
+        ManualLoop = Options.Create(new ManualLoopOptions());
         BeatJump = Options.Create(new BeatJumpOptions());
         // One tempo for "no analysed BPM": the platter's and the LOAD TO slot's agree.
         GlanceView = Options.Create(new GlanceViewOptions

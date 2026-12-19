@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Controller.Gestures;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -30,6 +31,7 @@ public class GestureCommandTranslatorTests
         var events = new Dictionary<string, ControllerEvent>
         {
             [GestureIds.PlayPress] = new ControllerEvent.PlayPressed(0),
+            [GestureIds.PlayQueue] = new ControllerEvent.ShiftPlayPressed(0),
             [GestureIds.CueTransportPlain] = new ControllerEvent.TransportCuePressed(0, false),
             [GestureIds.CueTransportRestart] = new ControllerEvent.TransportCuePressed(0, true),
             [GestureIds.CueHeadphoneToggle] = new ControllerEvent.CueToggle(0),
@@ -61,9 +63,17 @@ public class GestureCommandTranslatorTests
             [GestureIds.PadBeatJumpHalve] = new ControllerEvent.BeatJumpPad(0, 6, -128, true),
             [GestureIds.PadBeatJumpDouble] = new ControllerEvent.BeatJumpPad(0, 7, 128, true),
             [GestureIds.PadStemSoloDrums] = new ControllerEvent.StemSolo(0, 0),
+            [GestureIds.PadKeyLockToggle] = new ControllerEvent.KeyShiftPad(0, 0, true),
             [GestureIds.BeatLoopToggle] = new ControllerEvent.BeatLoopToggle(0, 4),
-            [GestureIds.BeatLoopHalve] = new ControllerEvent.BeatLoopHalve(0),
-            [GestureIds.BeatLoopDouble] = new ControllerEvent.BeatLoopDouble(0),
+            [GestureIds.Reloop] = new ControllerEvent.Reloop(0),
+            [GestureIds.LoopIn] = new ControllerEvent.LoopIn(0),
+            [GestureIds.LoopOut] = new ControllerEvent.LoopOut(0),
+            [GestureIds.LoopInAdjust] = new ControllerEvent.LoopAdjust(0, LoopEdge.In),
+            [GestureIds.LoopOutAdjust] = new ControllerEvent.LoopAdjust(0, LoopEdge.Out),
+            [GestureIds.CueLoopCallPrev] = new ControllerEvent.CueLoopCall(0, CallDirection.Previous),
+            [GestureIds.CueLoopCallNext] = new ControllerEvent.CueLoopCall(0, CallDirection.Next),
+            [GestureIds.MemoryDelete] = new ControllerEvent.MemoryDelete(0),
+            [GestureIds.MemorySave] = new ControllerEvent.MemorySave(0),
             [GestureIds.GridNudgeBack] = new ControllerEvent.NudgeGrid(-1, -1),
             [GestureIds.GridNudgeForward] = new ControllerEvent.NudgeGrid(-1, 1),
             [GestureIds.BeatFxShorter] = new ControllerEvent.NudgeGrid(-1, -1),
@@ -88,6 +98,14 @@ public class GestureCommandTranslatorTests
             Assert.Equal(InterfaceIds.Controller, ((IHasOrigin)sent!).Origin.InterfaceId);
             Assert.Equal(id, ((IHasOrigin)sent).Origin.GestureName);
         }
+    }
+
+    [Fact]
+    public void Play_queue_sends_QueueTransition()
+    {
+        var sent = Assert.IsType<QueueTransition>(Run(new ControllerEvent.ShiftPlayPressed(1)));
+        Assert.Equal(1, sent.ToDeck);
+        Assert.Equal(new Origin(InterfaceIds.Controller, "deck.play", GestureIds.PlayQueue, 1), sent.Origin);
     }
 
     [Fact]

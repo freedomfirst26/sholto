@@ -28,4 +28,14 @@ public class SholtoOptionsTests
     [Fact]
     public void The_folders_panel_estimates_175_mebibytes_of_stems_per_track() =>
         Assert.Equal(175L * 1024 * 1024, new SholtoOptions(new RecordingLogFactory()).FoldersPanel.Value.StemBytesPerTrackEstimate);
+
+    [Fact]
+    public void The_manual_loop_options_are_registered_at_their_defaults()
+    {
+        var options = new SholtoOptions(new RecordingLogFactory()).ManualLoop.Value;
+
+        Assert.True(options.SnapToBeat);
+        Assert.Equal(0.010, options.MinLengthSec);
+        Assert.Equal(0.002, options.AdjustSecsPerTick);
+    }
 }

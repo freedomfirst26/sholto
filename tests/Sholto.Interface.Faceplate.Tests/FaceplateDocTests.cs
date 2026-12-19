@@ -169,14 +169,27 @@ public class FaceplateDocTests
     [Theory]
     [InlineData("hotcue", "KEYBOARD")]
     [InlineData("padfx1", "PAD FX2")]
-    [InlineData("sampler", "KEY SHIFT")]
-    public void The_three_dark_shift_pages_are_named_on_their_mode_buttons(string page, string shiftPage)
+    public void The_dark_shift_pages_are_named_on_their_mode_buttons(string page, string shiftPage)
     {
         var press = Flx4().Controls.Single(c => c.Id == $"deck.padmode.{page}")
                           .Gestures.Single(g => g.Id == $"padmode.{page}.press");
         Assert.Contains("[[deck.shift]]", press.Result);
         Assert.Contains($"{shiftPage} page", press.Result);
         Assert.Contains("dark", press.Result);
+    }
+
+    [Fact]
+    public void Shift_sampler_names_the_key_shift_page_and_its_key_lock_pad()
+    {
+        var doc = Flx4();
+        var press = doc.Controls.Single(c => c.Id == "deck.padmode.sampler")
+                       .Gestures.Single(g => g.Id == "padmode.sampler.press");
+        Assert.Contains("KEY SHIFT page", press.Result);
+        Assert.Contains("pad 1 turns Key lock on and off", press.Result);
+        Assert.Contains(doc.Layers, l => l.Id == "page.keyshift" && l.Modifier == "deck.padmode.sampler");
+        var keyLock = doc.Controls.Single(c => c.Id == "deck.pad.1").Gestures.Single(g => g.Id == "pad.keyshift.keylock");
+        Assert.Equal("page.keyshift", keyLock.Layer);
+        Assert.Contains("Key lock", keyLock.Result);
     }
 
     [Fact]
@@ -225,5 +238,16 @@ public class FaceplateDocTests
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Sholto.slnx")))
             dir = dir.Parent;
         return dir?.FullName ?? throw new InvalidOperationException("Sholto.slnx not found above the test binary.");
+    }
+
+    [Fact]
+    public void The_loop_section_has_in_and_out_and_relabelled_cue_loop_call()
+    {
+        var doc = Flx4();
+        Assert.Equal("IN", doc.Controls.Single(c => c.Id == "deck.loop.in").Label);
+        Assert.Equal("OUT", doc.Controls.Single(c => c.Id == "deck.loop.out").Label);
+        Assert.Equal("CUE/LOOP CALL \u25c0", doc.Controls.Single(c => c.Id == "deck.beatloop.halve").Label);
+        Assert.Equal("CUE/LOOP CALL \u25b6", doc.Controls.Single(c => c.Id == "deck.beatloop.double").Label);
+        Assert.Contains(doc.Controls.Single(c => c.Id == "deck.beatloop.toggle").Gestures, g => g.Id == "beatloop.shift");
     }
 }

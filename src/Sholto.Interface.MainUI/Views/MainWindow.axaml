@@ -589,6 +589,7 @@
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
         <Border x:Name="SyncStrip" guide:GuideTarget.Id="sync.strip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
                 BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
+            <Panel>
             <Grid ColumnDefinitions="*,360,*" IsVisible="{Binding PhaseMeter.ShowMeter}">
                 <Border Grid.Column="0" Width="22" Height="22"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
@@ -733,6 +734,14 @@
                     </Border>
                 </StackPanel>
             </Grid>
+            <!-- The phrase-transition countdown chip, right-aligned in column 2. Its own grid with the same columns, so it
+                 shows while a deck is queued even when the phase meter is hidden (only one deck plays then); the chip
+                 hides itself when nothing is queued. -->
+            <Grid ColumnDefinitions="*,360,*">
+                <v:TransitionChip x:Name="TransitionChip" Grid.Column="2" DataContext="{Binding TransitionChip}"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+            </Grid>
+            </Panel>
         </Border>
 
     </Grid>

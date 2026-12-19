@@ -186,14 +186,78 @@ public class DeckViewModelTests
     }
 
     [Fact]
-    public void Markers_are_the_seconds_the_App_published()
+    public void Memory_points_are_the_ones_the_App_published()
     {
-        var markers = new[] { 1.5, 30.0 };
+        var points = new[] { new MemoryPoint(1, 1.5, null, CueColour.Red, "Drop", false), new MemoryPoint(2, 30.0, 34.0, CueColour.Orange, null, true) };
 
-        rig.Bus.Publish(new DeckMarkersChanged(0, markers));
+        rig.Bus.Publish(new DeckMemoryChanged(0, points));
 
-        Assert.Same(markers, rig.Deck.MarkerSecs);
-        Assert.Contains(nameof(DeckViewModel.MarkerSecs), rig.Changed);
+        Assert.Same(points, rig.Deck.MemoryPoints);
+        Assert.Contains(nameof(DeckViewModel.MemoryPoints), rig.Changed);
+    }
+
+    [Fact]
+    public void Hot_cues_are_the_ones_the_App_published()
+    {
+        var cues = new[] { new HotCue(0, 4.0, CueColour.Pink), new HotCue(3, 12.0, CueColour.Green) };
+
+        rig.Bus.Publish(new DeckHotCuesChanged(0, cues));
+
+        Assert.Same(cues, rig.Deck.HotCues);
+        Assert.Contains(nameof(DeckViewModel.HotCues), rig.Changed);
+    }
+
+    [Fact]
+    public void The_pending_loop_in_comes_from_the_loop_edit_state()
+    {
+        rig.Bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        Assert.Equal(10.0, rig.Deck.PendingLoopInSec);
+        Assert.Contains(nameof(DeckViewModel.PendingLoopInSec), rig.Changed);
+
+        rig.Bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.None));
+        Assert.Null(rig.Deck.PendingLoopInSec);
+    }
+
+    [Fact]
+    public void The_running_saved_loop_is_the_one_whose_bounds_match_the_running_loop_to_a_millisecond()
+    {
+        rig.Bus.Publish(new DeckMemoryChanged(0, [new MemoryPoint(7, 10.0, 12.0, CueColour.Orange, null, false), new MemoryPoint(8, 20.0, 24.0, CueColour.Aqua, null, true)]));
+        Assert.Null(rig.Deck.RunningSavedLoopId);
+
+        rig.Bus.Publish(new DeckLoopChanged(0, true, 20.0005, 23.9995));
+        Assert.Equal(8, rig.Deck.RunningSavedLoopId);
+        Assert.Contains(nameof(DeckViewModel.RunningSavedLoopId), rig.Changed);
+
+        rig.Bus.Publish(new DeckLoopChanged(0, true, 20.0, 24.002));
+        Assert.Null(rig.Deck.RunningSavedLoopId);
+
+        rig.Bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        Assert.Equal(7, rig.Deck.RunningSavedLoopId);
+
+        rig.Bus.Publish(new DeckLoopChanged(0, false, 0, 0));
+        Assert.Null(rig.Deck.RunningSavedLoopId);
+    }
+
+    [Fact]
+    public void A_saved_loop_published_after_the_loop_engaged_is_found_running()
+    {
+        rig.Bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+
+        rig.Bus.Publish(new DeckMemoryChanged(0, [new MemoryPoint(3, 10.0, 12.0, CueColour.Orange, null, false)]));
+
+        Assert.Equal(3, rig.Deck.RunningSavedLoopId);
+    }
+
+    [Fact]
+    public void Memory_hot_cues_and_loop_edits_for_the_other_deck_are_ignored()
+    {
+        rig.Bus.Publish(new DeckMemoryChanged(1, [new MemoryPoint(1, 1.0, null, CueColour.Red, null, false)]));
+        rig.Bus.Publish(new DeckHotCuesChanged(1, [new HotCue(0, 1.0, CueColour.Pink)]));
+        rig.Bus.Publish(new DeckLoopEditChanged(1, 5.0, LoopEdge.None));
+
+        Assert.Empty(rig.Deck.MemoryPoints);
+        Assert.Empty(rig.Deck.HotCues);
+        Assert.Null(rig.Deck.PendingLoopInSec);
     }
 
     [Fact]
@@ -324,7 +388,9 @@ public class DeckViewModelTests
         rig.Bus.Publish(new DeckTempoChanged(1, 128.0, 1.0, 128.0, 1.0, 0.06, false, false));
         rig.Bus.Publish(new DeckLoopChanged(1, true, 4.0, 8.0));
         rig.Bus.Publish(new DeckEditChanged(1, true, false, false));
-        rig.Bus.Publish(new DeckMarkersChanged(1, [2.0]));
+        rig.Bus.Publish(new DeckMemoryChanged(1, [new MemoryPoint(5, 4.0, 8.0, CueColour.Orange, null, false)]));
+        rig.Bus.Publish(new DeckHotCuesChanged(1, [new HotCue(2, 6.0, CueColour.Blue)]));
+        rig.Bus.Publish(new DeckLoopEditChanged(1, 3.0, LoopEdge.None));
         rig.Bus.Publish(new DeckMixChanged(1, true, 0.7, 0.7, false));
         rig.Bus.Publish(new DeckPlayStateChanged(1, PlayPhase.Playing, false));
         rig.Bus.Publish(new StemMuteChanged(1, 2, true));
@@ -339,7 +405,10 @@ public class DeckViewModelTests
         Assert.Equal("128.0 BPM", late.BpmDisplay);
         Assert.True(late.IsLooping);
         Assert.True(late.EditOpen);
-        Assert.Equal(new[] { 2.0 }, late.MarkerSecs);
+        Assert.Equal(5, Assert.Single(late.MemoryPoints).Id);
+        Assert.Equal(5, late.RunningSavedLoopId);
+        Assert.Equal(2, Assert.Single(late.HotCues).Pad);
+        Assert.Equal(3.0, late.PendingLoopInSec);
         Assert.Equal(0.7, late.ChannelGain);
         Assert.True(late.IsPlaying);
         Assert.False(late.InstrumentalActive);

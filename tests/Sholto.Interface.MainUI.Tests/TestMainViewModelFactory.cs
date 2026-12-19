@@ -20,6 +20,7 @@ using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -56,7 +57,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
         var rows = new LibraryRowsViewModel(bus, new TrackRowFactory(themes.Context));
         var deckViewModels = new DeckViewModelFactory(
             bus, bus, themes.Context, Options.Create(new FeatureOptions()), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(),
-            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock());
+            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var clocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
@@ -90,7 +91,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus), tutorial: _tutorial).Create();
+            new TrackListViewModel(bus, bus), new TransitionChipViewModelFactory(bus), tutorial: _tutorial).Create();
         return new TestApp(vm, core, bus);
     }
 }
