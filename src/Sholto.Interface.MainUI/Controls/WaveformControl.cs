@@ -24,6 +24,8 @@ public sealed class WaveformControl : Control
 
     // Forced: a XAML-created control has no constructor parameters; the painter shares this control's paint cache.
     public WaveformControl() => _clashPainter = new WaveformClashPainter(_paints);
+    // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
+    private readonly IWaveformMemoryPainter _memoryPainter = new WaveformMemoryPainter();
     // Whole-device-pixel scroll snapping, so the baked body does not flicker as it scrolls (see the class).
     private readonly WaveformScrollSnap _snap = new();
 
@@ -49,10 +51,23 @@ public sealed class WaveformControl : Control
     public static readonly StyledProperty<bool> VocalsActiveProperty =
         AvaloniaProperty.Register<WaveformControl, bool>(nameof(VocalsActive), true);
 
-    /// <summary>Marker positions (seconds) to flag on the waveform — saved cue points
-    /// (Rekordbox-style memory cues). Drawn as thin vertical lines with a top flag.</summary>
-    public static readonly StyledProperty<double[]?> MarkerSecsProperty =
-        AvaloniaProperty.Register<WaveformControl, double[]?>(nameof(MarkerSecs));
+    /// <summary>The deck's memory cues and saved loops, sorted by start. A memory cue is a line and a flag in its
+    /// colour, its name beside the flag; a saved loop a bracket bar along the top (outlined when inactive, filled
+    /// with a star when active).</summary>
+    public static readonly StyledProperty<MemoryPoint[]?> MemoryPointsProperty =
+        AvaloniaProperty.Register<WaveformControl, MemoryPoint[]?>(nameof(MemoryPoints));
+
+    /// <summary>The deck's hot cues, each a line and a numbered tab in its colour.</summary>
+    public static readonly StyledProperty<HotCue[]?> HotCuesProperty =
+        AvaloniaProperty.Register<WaveformControl, HotCue[]?>(nameof(HotCues));
+
+    /// <summary>The pending loop-in in seconds (IN pressed, OUT not yet), a dashed line with an arrow tab; null draws nothing.</summary>
+    public static readonly StyledProperty<double?> PendingLoopInSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double?>(nameof(PendingLoopInSec));
+
+    /// <summary>The id of the saved loop that is the running loop now, drawn at full strength; null when none.</summary>
+    public static readonly StyledProperty<int?> RunningSavedLoopIdProperty =
+        AvaloniaProperty.Register<WaveformControl, int?>(nameof(RunningSavedLoopId));
 
     /// <summary>The deck's cue point in seconds (the transport CUE button's), drawn as an orange line with a flag;
     /// null draws nothing.</summary>
@@ -197,7 +212,10 @@ public sealed class WaveformControl : Control
         // invalidate so the next frame paints the green rectangles.
         VocalRegionsProperty.Changed.AddClassHandler<WaveformControl>((c, _) => c.OnVocalRegionsChanged());
         AffectsRender<WaveformControl>(VocalsActiveProperty);
-        AffectsRender<WaveformControl>(MarkerSecsProperty);
+        AffectsRender<WaveformControl>(MemoryPointsProperty);
+        AffectsRender<WaveformControl>(HotCuesProperty);
+        AffectsRender<WaveformControl>(PendingLoopInSecProperty);
+        AffectsRender<WaveformControl>(RunningSavedLoopIdProperty);
         AffectsRender<WaveformControl>(CuePointSecProperty);
         AffectsRender<WaveformControl>(GridFitMarksProperty);
         AffectsRender<WaveformControl>(ClashSpansProperty);
@@ -247,10 +265,28 @@ public sealed class WaveformControl : Control
         set => SetValue(VocalsActiveProperty, value);
     }
 
-    public double[]? MarkerSecs
+    public MemoryPoint[]? MemoryPoints
     {
-        get => GetValue(MarkerSecsProperty);
-        set => SetValue(MarkerSecsProperty, value);
+        get => GetValue(MemoryPointsProperty);
+        set => SetValue(MemoryPointsProperty, value);
+    }
+
+    public HotCue[]? HotCues
+    {
+        get => GetValue(HotCuesProperty);
+        set => SetValue(HotCuesProperty, value);
+    }
+
+    public double? PendingLoopInSec
+    {
+        get => GetValue(PendingLoopInSecProperty);
+        set => SetValue(PendingLoopInSecProperty, value);
+    }
+
+    public int? RunningSavedLoopId
+    {
+        get => GetValue(RunningSavedLoopIdProperty);
+        set => SetValue(RunningSavedLoopIdProperty, value);
     }
 
     public double? CuePointSec
@@ -466,8 +502,10 @@ public sealed class WaveformControl : Control
         var gainColor     = _paletteSync.ToSk(p.Gain);
         var loopColor     = _paletteSync.LoopColour(p, IsGridNudged);
         var live = _paletteSync.LiveColours(p);
-        context.Custom(new WaveformBlitOperation(_paints, _snap, new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, MarkerSecs, bgColor, live, CuePointSec, GridFitMarks,
-            _clashPainter, new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0)));
+        context.Custom(new WaveformBlitOperation(_paints, _snap, new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
+            _clashPainter, new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
+            _memoryPainter, new WaveformMemoryLayer(MemoryPoints, HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
+                _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge)));
 
         // Grid-edit mode: red border tint so the user knows clicks set anchors.
         if (GridEditMode)
