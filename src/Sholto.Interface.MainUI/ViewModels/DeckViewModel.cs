@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Sholto.Data;
+using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.Controls;
+using Sholto.Interface.MainUI.Controls.PhraseTransitions;
+using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -36,7 +39,8 @@ public sealed class DeckViewModel :
     IEventHandler<BeatFxLengthChanged>,
     IEventHandler<HeadphoneCueChanged>,
     IEventHandler<VocalClashSpansChanged>,
-    IEventHandler<VocalClashWarning>
+    IEventHandler<VocalClashWarning>,
+    IEventHandler<TransitionChanged>
 {
     private readonly int _deck;
     // One PropertyChangedEventArgs per property name, so the per-frame notifications allocate nothing.
@@ -51,6 +55,8 @@ public sealed class DeckViewModel :
     private readonly IDeckAnalysisDisplay _display;
     private readonly IDeckSectionMap _sectionMap;
     private readonly IDeckGridFitDisplay _gridFit;
+    private readonly ITransitionWindowFactory _transitionWindows;
+    private readonly IRideAlongProjector _rideAlong;
 
     // Property names announced together, in the order the bindings are told.
     private readonly string[] _contentNames =
@@ -104,6 +110,14 @@ public sealed class DeckViewModel :
 
     private DeckMixChanged _mix;
 
+    // The phrase transition: the App's last word, this deck's window from it, and the other deck's bar grid and
+    // playhead for the ride-along (the incoming deck's picture follows the outgoing one while queued).
+    private TransitionChanged _transition;
+    private WaveformTransitionWindow? _transitionWindow;
+    private DeckBarClock _peerClock;
+    private double _peerSeconds;
+    private double? _rideAlongPosition;
+
     private bool _cueActive;
     private bool _echoActive;
     private bool _rollActive;
@@ -124,8 +138,11 @@ public sealed class DeckViewModel :
         int deck, IEventSubscriber subscriber, IDiscBloomFactory bloomFactory,
         IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
-        IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel)
+        IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
+        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong)
     {
+        _transitionWindows = transitionWindows;
+        _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
         MinifyAboveColumnsPerDevicePixel = minifyAboveColumnsPerDevicePixel;
         _clock = clock;
@@ -163,6 +180,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<DeckFrame>(this);
         subscriber.Subscribe<VocalClashSpansChanged>(this);
         subscriber.Subscribe<VocalClashWarning>(this);
+        subscriber.Subscribe<TransitionChanged>(this);
     }
 
     // ---- Actions: each one is a command (sent by the tune-editor commands) ----------------------
@@ -179,7 +197,12 @@ public sealed class DeckViewModel :
     /// <summary>The hot path (once per frame per deck): compare, store, notify only what moved.</summary>
     void IEventHandler<DeckFrame>.Handle(in DeckFrame e)
     {
-        if (e.Deck != _deck) return;
+        if (e.Deck != _deck)
+        {
+            _peerSeconds = e.PlaybackSeconds;
+            UpdateRideAlong();
+            return;
+        }
 
         RefreshBeatFxLabel();
         if (e.PlaybackSpeed != _playbackSpeed)
@@ -242,14 +265,55 @@ public sealed class DeckViewModel :
         Notify(nameof(CanPlay));
         foreach (var name in _contentNames) Notify(name);
         UpdateGridFit();
+        UpdateRideAlong();
     }
 
     void IEventHandler<DeckSectionsChanged>.Handle(in DeckSectionsChanged e)
     {
-        if (e.Deck != _deck) return;
+        if (e.Deck != _deck)
+        {
+            _peerClock = new DeckBarClock(e.FirstDownbeatSec, e.BarPeriodSec);
+            UpdateRideAlong();
+            return;
+        }
         _sectionMap.Apply(e);
         foreach (var name in _sectionNames) Notify(name);
         UpdateGridFit();
+        UpdateTransitionWindow();
+        UpdateRideAlong();
+    }
+
+    void IEventHandler<TransitionChanged>.Handle(in TransitionChanged e)
+    {
+        _transition = e;
+        UpdateTransitionWindow();
+        UpdateRideAlong();
+    }
+
+    private DeckBarClock OwnClock => new(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
+
+    private void UpdateTransitionWindow()
+    {
+        var window = _transitionWindows.Create(_transition, _deck, OwnClock);
+        if (Equals(window, _transitionWindow)) return;
+        _transitionWindow = window;
+        Notify(nameof(TransitionWindow));
+        Notify(nameof(TransitionLineSec));
+        Notify(nameof(TransitionEndSec));
+    }
+
+    /// <summary>The ride-along: only while this deck is the paused incoming deck of an Armed transition. Changes the
+    /// displayed playhead, never the deck's real position. Allocates nothing (it runs on the other deck's frames).</summary>
+    private void UpdateRideAlong()
+    {
+        double? position = null;
+        double duration = _loadedTrack?.Duration.TotalSeconds ?? 0;
+        if (!IsPlaying && duration > 0
+            && _rideAlong.Project(_transition, _deck, _peerSeconds, OwnClock, _peerClock) is double sec)
+            position = Math.Clamp(sec / duration, 0, 1);
+        if (position == _rideAlongPosition) return;
+        _rideAlongPosition = position;
+        Notify(nameof(PlayPosition));
     }
 
     private void UpdateGridFit() =>
@@ -331,6 +395,7 @@ public sealed class DeckViewModel :
         if (wasPlaying != IsPlaying) Notify(nameof(IsPlaying));
         if (stateChanged) Notify(nameof(PlayState));
         Notify(nameof(DiscRingOpacity));
+        UpdateRideAlong();
     }
 
     void IEventHandler<StemMuteChanged>.Handle(in StemMuteChanged e)
@@ -478,8 +543,9 @@ public sealed class DeckViewModel :
     public double DiscRingOpacity =>
         _playState == PlayPhase.Ending ? (_endFlashOn ? 1.0 : 0.35) : 1.0;
 
-    /// <summary>Playhead as a fraction of the track, 0 to 1.</summary>
-    public double PlayPosition => _playPosition;
+    /// <summary>Playhead as a fraction of the track, 0 to 1. While this deck is the paused incoming deck of a queued
+    /// phrase transition it is the ride-along's position instead (picture only: the deck has not moved).</summary>
+    public double PlayPosition => _rideAlongPosition ?? _playPosition;
 
     public Avalonia.Media.IBrush DiscRingBrush => _ring.Brush;
 
@@ -557,6 +623,16 @@ public sealed class DeckViewModel :
 
     /// <summary>Both audible vocals overlap right now: the waveform shows the pulsing frame.</summary>
     public bool ClashNow => _clashNow;
+
+    // ---- Phrase transition (see ITransitionWindowFactory) ---------------------------------------
+    /// <summary>This deck's phrase-transition window on the waveform; null with none queued or running.</summary>
+    public WaveformTransitionWindow? TransitionWindow => _transitionWindow;
+
+    /// <summary>The phrase line in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    public double? TransitionLineSec => _transitionWindow?.LineSec;
+
+    /// <summary>The window's end in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    public double? TransitionEndSec => _transitionWindow?.EndSec;
 
     // ---- Song sections (see IDeckSectionMap) --------------------------------------------------
     public IReadOnlyList<DeckSection> Sections => _sectionMap.Sections;

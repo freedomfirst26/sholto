@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
+using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -8,7 +9,7 @@ using Sholto.Interface.MainUI.ViewModels.Glance;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, track-actions, system-report and faceplate-guide collaborators and hands them in through the
+/// toast, record-button, track-actions, system-report, faceplate-guide and transition-chip collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     IThemeViewModel themes, IOverlayViewModelFactory overlays, ILibraryRowsViewModel rows, ICommandSender sender,
@@ -17,6 +18,7 @@ public sealed class MainViewModelFactory(
     IWaveformStyleViewModel waveformStyle, ILayoutWizardViewModel layoutWizard, ISettingsViewModel settings,
     IFoldersViewModel folders,
     ISystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, ITrackListViewModel trackList,
+    ITransitionChipViewModelFactory transitionChip,
     IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
     ITutorialViewModelFactory? tutorial = null)
     : IMainViewModelFactory
@@ -41,6 +43,7 @@ public sealed class MainViewModelFactory(
     private readonly ISystemReportViewModel _systemReport = systemReport;
     private readonly ICollapseToIconSequence _faceplateDock = faceplateDock;
     private readonly ITrackListViewModel _trackList = trackList;
+    private readonly ITransitionChipViewModelFactory _transitionChip = transitionChip;
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
 
@@ -60,7 +63,8 @@ public sealed class MainViewModelFactory(
             new SystemReportCoordinator(_systemReport),
             faceplate,
             new PhaseMeterViewModel(_subscriber),
-            new VocalClashViewModel(_subscriber))
+            new VocalClashViewModel(_subscriber),
+            _transitionChip.Create())
         {
             SearchColumns = _searchColumns,
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, new FaceplateStepDriverFactory())),
