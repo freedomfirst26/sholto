@@ -233,9 +233,14 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // Per-deck tempo fader: 14-bit, MSB only (LSB ignored; 128 steps is
         // plenty for pitch fader resolution). Pioneer convention: top of the
         // fader sends MSB = 0 (slow / negative pitch), bottom sends MSB = 127
-        // (fast / positive pitch). Centre detent ≈ 64.
+        // (fast / positive pitch). The centre detent sends 64, which maps
+        // piecewise to exactly 0.5 (1.0x): 0..64 over 128 steps, 64..127 over
+        // 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays monotonic.
         if (msg.Control == _o.TempoControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
-            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
+        {
+            double position = msg.Value <= 64 ? msg.Value / 128.0 : 0.5 + (msg.Value - 64) / 126.0;
+            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, position);
+        }
 
         // Per-deck COLOR / FILTER knob (14-bit, MSB only here — LSB is
         // ignored, 128 steps is plenty for a one-knob filter sweep). Both

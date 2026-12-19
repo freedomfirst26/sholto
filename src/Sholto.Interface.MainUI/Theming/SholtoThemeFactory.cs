@@ -1,5 +1,7 @@
+using System.Linq;
 using System.Text.Json;
 using Avalonia.Media;
+using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.Theming;
 
@@ -74,6 +76,9 @@ namespace Sholto.Interface.MainUI.Theming;
 ///     "gridFitMark": "#RRGGBB",      // debug: the mark under a bar whose beats sit off the grid (default: defaults.json)
 ///     "vocalClash":  "#RRGGBB"       // the vocal-clash warning: hatch, edge bars, flag, frame (default: defaults.json)
 ///   },
+///   "cues":      { "pink", "red", "orange", "yellow",            // OPTIONAL, each key optional: the eight cue
+///                  "green", "aqua", "blue", "purple" },          //   colours (memory cues, saved loops, hot cues),
+///                                                                //   WaveformPalette.Cues (default: defaults.json)
 ///   "stems":     { "drums", "vocals", "instrumental" },          // OPTIONAL, each key optional
 ///   "status":    { "ok", "warn", "error", "attention" },         // OPTIONAL
 ///   "mute":      "#RRGGBB",                                      // OPTIONAL
@@ -283,6 +288,9 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
             ThreeBandHigh:   Get("threeBandHigh",   d.ThreeBandHigh),
             CuePoint:      Get("cuePoint",      d.CuePoint),
             GridFitMark:   Get("gridFitMark",   d.GridFitMark),
-            VocalClash:    Get("vocalClash",    d.VocalClash));
+            VocalClash:    Get("vocalClash",    d.VocalClash),
+            Cues:          Enum.GetValues<CueColour>()
+                .Select(c => Lookup(root, "cues", _waveformPalettes.CueKey(c), d.Cues[(int)c]))
+                .ToArray());
     }
 }
