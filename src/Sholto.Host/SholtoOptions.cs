@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.App.VocalClash;
+using Sholto.App.Transitions;
 using Sholto.App.SystemResources;
 using Microsoft.Extensions.Options;
 using Sholto.App.ExternalTools;
@@ -45,6 +46,9 @@ public sealed class SholtoOptions
 
     /// <summary>Thresholds of the vocal-clash warning.</summary>
     public IOptions<VocalClashOptions> VocalClash { get; }
+
+    /// <summary>Timing of the phrase transition (SHIFT + PLAY).</summary>
+    public IOptions<TransitionOptions> Transition { get; }
     public IOptions<GlanceOptions> Glance { get; }
     public IOptions<WaveformBandOptions> WaveformBands { get; }
     public IOptions<WaveformDetailOptions> WaveformDetail { get; }
@@ -108,6 +112,7 @@ public sealed class SholtoOptions
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
+        Transition = Options.Create(new TransitionOptions());
         Glance = Options.Create(new GlanceOptions());
         WaveformBands = Options.Create(new WaveformBandOptions());
         WaveformDetail = Options.Create(new WaveformDetailOptions());
