@@ -85,6 +85,7 @@ public sealed class AppLifecycleFactory(
             new SettingsRestorer(
                 _database, _themePreference, _waveformStylePreference, _backspinTimePreference, _backspinDistancePreference,
                 core.BackspinFeel, _appThread, _publisher, _logs),
+            new KeyLockSettings(_database, core.Decks, _appThread, _logs),
             trackListPersistence,
             new LibraryFolders(
                 _musicDirPreference, _analysisDirPreference, _analysisFolder, _stemGate, _stemMover, _folderCheck,
