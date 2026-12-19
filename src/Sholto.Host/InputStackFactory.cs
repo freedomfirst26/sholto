@@ -3,6 +3,8 @@ using Sholto.Interface.Controller;
 using Sholto.App;
 using Sholto.App.Lifecycle;
 using Sholto.App.Performance;
+using Sholto.App.Transitions;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.Controller.Gestures;
 
@@ -40,7 +42,8 @@ public sealed class InputStackFactory(
         // Cue, master cue and pad page live here, in the App; the command handlers tell it and the
         // controller adapter follows its events.
         var cueRouting = new CueRouting(core.Decks, masterCueOutput, _publisher);
-        var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash, clock,
+        var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash,
+            options.Transition, clock,
             core.ManualLoop);
 
         // Inspect mode is App state. Every command handler is registered through the gate, so while
@@ -52,6 +55,8 @@ public sealed class InputStackFactory(
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, lifecycle);
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
         gatedRegistry.Register<SyncDeck>(new SyncCommandHandler(performance.Magnet));
+        // SHIFT + PLAY / T: queue the paused deck onto the playing deck's next phrase line, or cancel it.
+        gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.

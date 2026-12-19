@@ -197,6 +197,7 @@ public sealed class SholtoStartup : IApplicationStartup
         inputStack.Performance.Tick.Start();
         inputStack.Performance.PhaseMeter.Start();
         inputStack.Performance.VocalClash.Start();
+        inputStack.Performance.Transition.Start();
 
         // SHOLTO_DEBUG_STATS=1 → top-right CPU/RAM readout, sampled once per second.
         _processStats = _stack.ProcessStats;
