@@ -84,6 +84,17 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
+## The website
+
+`site/` is the static site that `pages.yml` publishes to https://freedomfirst26.github.io/sholto/
+on each full release: the home page plus four search landing pages (`rekordbox-linux.html`,
+`ddj-flx4-linux.html`, `linux-dj-stems.html`, `sholto-vs-mixxx.html`), `sitemap.xml` and
+`robots.txt`. Every page carries Open Graph and Twitter card tags pointing at
+`assets/social-card.jpg`, the 1200×630 link-preview card. To make the card again (after a
+theme change, say): `node tools/site-card/render.js`. Before publishing, run
+`python3 site/check.py`: it checks every page's links, weight budgets, social tags and the
+sitemap. Add a new page to `sitemap.xml`, or the checker fails.
+
 ## Checking the phrase markers against your own labels
 
 The song-section markers on the minimap come from `PhraseSectionAnalyzer`. To measure how often they land where a DJ would put them, label some tracks by hand and let the Bench tool score the analyser against your labels. It reads the library file read-only, so the app can stay open.
