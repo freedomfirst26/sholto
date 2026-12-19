@@ -2,8 +2,9 @@
 # Sholto: fetch the installer, sholto-setup, and run it. Everything else is in sholto-setup (the same C# on Windows).
 #   curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
 # Options pass through: ... | bash -s -- --no-run. SHOLTO_DIR=/path installs somewhere other than ~/sholto.
+# SHOLTO_SETUP_URL fetches sholto-setup from elsewhere (a release candidate's asset, or file:// for a local test).
 set -euo pipefail
-url="https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-setup-linux-x64"
+url="${SHOLTO_SETUP_URL:-https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-setup-linux-x64}"
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/sholto"   # not /tmp: it can be mounted noexec
 mkdir -p "$dir"
 curl -fL --progress-bar -o "$dir/sholto-setup" "$url"
