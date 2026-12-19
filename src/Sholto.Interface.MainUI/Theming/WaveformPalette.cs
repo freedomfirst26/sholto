@@ -14,6 +14,7 @@ namespace Sholto.Interface.MainUI.Theming;
 /// <see cref="Cues"/> holds the eight cue colours (memory cues, saved loops, hot cues), indexed by
 /// <c>(int)</c><see cref="Sholto.Data.CueColour"/>; they come from the theme's top-level "cues" group, else
 /// <c>defaults.json</c> <c>cues.*</c>.
+/// <see cref="Transition"/> is the theme's top-level "transition" colour, else its primary (no defaults.json entry).
 /// </summary>
 public sealed record WaveformPalette(
     Color Background,   // baked image background
@@ -41,4 +42,5 @@ public sealed record WaveformPalette(
     Color CuePoint,     // the transport CUE button's cue point marker
     Color GridFitMark,  // debug: the mark under a bar whose beats sit off the grid
     Color VocalClash,   // vocal-clash warning: hatch, edge bars, flag and frame where both decks' vocals overlap
+    Color Transition,   // phrase transition: the window and countdown (the theme's "transition", else primary)
     IReadOnlyList<Color> Cues); // the eight cue colours, index = (int)CueColour: pink, red, orange, yellow, green, aqua, blue, purple
