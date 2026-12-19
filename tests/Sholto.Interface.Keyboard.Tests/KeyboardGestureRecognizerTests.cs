@@ -28,6 +28,28 @@ public class KeyboardGestureRecognizerTests
     }
 
     [Fact]
+    public void T_queues_deck_one()
+    {
+        var g = Recognize(Key.T)!.Value;
+        Assert.Equal(("play.queue", 0, "key.t"), (g.Id, g.Deck, g.ControlId));
+    }
+
+    [Fact]
+    public void Shift_T_queues_deck_two()
+    {
+        var g = Recognize(Key.T, KeyModifiers.Shift)!.Value;
+        Assert.Equal(("play.queue", 1, "key.t"), (g.Id, g.Deck, g.ControlId));
+    }
+
+    [Theory]
+    [InlineData(KeyModifiers.Control)]
+    [InlineData(KeyModifiers.Alt)]
+    [InlineData(KeyModifiers.Control | KeyModifiers.Shift)]
+    public void Ctrl_T_is_not_a_queue(KeyModifiers modifiers) =>
+        // Ctrl+T is the search overlay's; Ctrl or Alt with T is never a deck gesture.
+        Assert.Null(Recognize(Key.T, modifiers));
+
+    [Fact]
     public void M_saves_a_memory_point_on_the_shift_chosen_deck_and_G_opens_the_grid_editor_with_no_deck()
     {
         Assert.Equal(("marker.add", 0), (Recognize(Key.M)!.Value.Id, Recognize(Key.M)!.Value.Deck));
