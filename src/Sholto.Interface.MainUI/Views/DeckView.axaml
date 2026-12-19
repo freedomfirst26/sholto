@@ -29,6 +29,7 @@
                                       GridFitMarks="{Binding GridFitMarks}"
                                       ClashSpans="{Binding ClashSpans}"
                                       ClashNow="{Binding ClashNow}"
+                                      TransitionWindow="{Binding TransitionWindow}"
                                       PlayPosition="{Binding PlayPosition}"
                                       PlaybackSpeed="{Binding PlaybackSpeed}"
                                       DevicePixelsPerDetailColumn="{Binding DevicePixelsPerDetailColumn}"
@@ -500,6 +501,8 @@
                                      CuePointSec="{Binding CuePointSec}"
                                      LoopStartSec="{Binding LoopStartSec}"
                                      LoopEndSec="{Binding LoopEndSec}"
+                                     TransitionLineSec="{Binding TransitionLineSec}"
+                                     TransitionEndSec="{Binding TransitionEndSec}"
                                      Palette="{DynamicResource SholtoMinimapPalette}"
                                      WaveformPalette="{DynamicResource SholtoWaveformPalette}"
                                      StyleStrategy="{DynamicResource SholtoWaveformStyle}"/>

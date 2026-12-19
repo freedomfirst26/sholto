@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.Controller.Gestures;
 
@@ -29,6 +30,9 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
         {
             case GestureIds.PlayPress:
                 _sender.Send(new TogglePlay(deck, By("deck.play", g.Id, deck)));
+                break;
+            case GestureIds.PlayQueue:
+                _sender.Send(new QueueTransition(deck, By("deck.play", g.Id, deck)));
                 break;
             case GestureIds.CueTransportPlain:
                 _sender.Send(new PressCue(deck, ((ControllerEvent.TransportCuePressed)g.Source).Pressed,

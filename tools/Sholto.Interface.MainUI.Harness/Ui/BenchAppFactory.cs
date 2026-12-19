@@ -17,6 +17,7 @@ using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
@@ -55,7 +56,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
         var rows = new LibraryRowsViewModel(subscriber, new TrackRowFactory(themeContext));
         var deckViewModels = new DeckViewModelFactory(
             subscriber, sender, themeContext, options.Feature, options.DeckView, options.WaveformStyle, new NoPeaksFactory(),
-            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock());
+            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         // Glance re-ranks and counts down on this clock; the scenario driver ticks it while a step settles.
@@ -96,7 +97,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber), tutorial: tour).Create();
+            new TrackListViewModel(sender, subscriber), new TransitionChipViewModelFactory(subscriber), tutorial: tour).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), sender, subscriber).Create(device);

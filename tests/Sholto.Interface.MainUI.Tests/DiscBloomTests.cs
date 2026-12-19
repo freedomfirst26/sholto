@@ -9,6 +9,7 @@ using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -26,7 +27,7 @@ public class DiscBloomTests
     {
         AvaloniaTestApp.EnsureStarted();
         _deck = new DeckViewModelFactory(_bus, _bus, new ThemeStackFactory(new RecordingLogFactory()).Build().Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(_clock), _clock).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
     }
 
     private void Load(float[] low, float[] mid, float[] high)
