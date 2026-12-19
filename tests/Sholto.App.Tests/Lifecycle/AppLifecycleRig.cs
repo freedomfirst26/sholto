@@ -64,7 +64,7 @@ internal sealed class AppLifecycleRig
             ? new DatabaseStack(
                 Tags, Library.Crates, Markers, new FakeHotCueStore(), new FakeCuePointStore(), Library.Catalog, Settings, Library.Multipliers,
                 new FakeBasicAnalysisStore(new Dictionary<string, double>()), new NullKeyAnalysisStore(),
-                new FakeGridAdjustmentStore())
+                new FakeGridAdjustmentStore(), new FakeMemoryPointStore(), new FakeMarkerGridStore())
             : null;
         Database = new FakeLibraryDatabase(Stack, gated);
         ThemePreference = new SettingPreference(Database, SettingsKeys.Theme);
