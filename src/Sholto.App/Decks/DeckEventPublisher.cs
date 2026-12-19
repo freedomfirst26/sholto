@@ -7,7 +7,7 @@ using Sholto.Data;
 namespace Sholto.App.Decks;
 
 /// <summary>Turns one deck session's <see cref="IDeckSession.Changed"/> into the state events an interface
-/// follows: content (<see cref="DeckContentChanged"/>), tempo, loop, editing,
+/// follows: content (<see cref="DeckContentChanged"/>), tempo, Key lock, loop, editing,
 /// markers, volume and the per-frame <see cref="DeckFrame"/>. The session already publishes the transport
 /// phase, the stem mutes and the echo itself; cue routing publishes the headphone cue. Everything here runs
 /// on the app thread (the session raises <c>Changed</c> there), and the per-frame path allocates nothing:
@@ -28,6 +28,7 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
         PublishEdit();
         PublishMarkers();
         PublishMix();
+        PublishKeyLock();
         PublishFrame();
         _session.Changed += OnChanged;
     }
@@ -83,6 +84,9 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
             case DeckChange.ChannelGain:
             case DeckChange.Volume:
                 PublishMix();
+                break;
+            case DeckChange.KeyLock:
+                PublishKeyLock();
                 break;
         }
     }
@@ -147,6 +151,8 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
             _session.Index, _session.EditOpen, _session.GridEditActive, _session.Beatgrid.IsGridNudged));
 
     private void PublishMarkers() => _publisher.Publish(new DeckMarkersChanged(_session.Index, _session.MarkerSecs));
+
+    private void PublishKeyLock() => _publisher.Publish(new DeckKeyLockChanged(_session.Index, _session.KeyLock));
 
     private void PublishMix() =>
         _publisher.Publish(new DeckMixChanged(
