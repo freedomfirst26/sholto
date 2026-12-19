@@ -61,7 +61,7 @@ public sealed class InputStackFactory(
         // the adapter's subscribe replays a full picture), cue routing publishes its own, and the
         // controller adapter maps them all to LEDs.
         cueRouting.Start();
-        var feedback = new ControllerFeedback(surface, _subscriber);
+        var feedback = new ControllerFeedback(surface, _subscriber, clock);
         feedback.Subscribe();
 
         // Both input interfaces always send commands on the one bus; the gate above decides what happens

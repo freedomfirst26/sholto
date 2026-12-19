@@ -5,7 +5,8 @@ namespace Sholto.Interface.Controller;
 
 /// <summary>Maps App state events to the controller's LEDs, and keeps the last value of each so the
 /// lights can be repainted. Which LED shows what lives here: play state is the PLAY LED (solid
-/// while playing, blinking with the end-of-track flash), IN and OUT are lit while a loop is engaged, the
+/// while playing, blinking with the end-of-track flash), IN and OUT are lit while a loop is engaged (IN blinks
+/// alone while a loop-in is pending, and the edge being adjusted with the jog blinks while the other stays lit), the
 /// track-loaded light follows the deck holding a track, each channel meter follows the deck's post-fader level, the cue buttons light with headphone/master
 /// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), and the pad page lights its page light and puts the hardware into the same pad mode. Pad
 /// lights are on/off only (the cue colours are shown on screen). Each page's pads: HOT CUE lights each
@@ -13,8 +14,8 @@ namespace Sholto.Interface.Controller;
 /// BEAT JUMP and BEAT LOOP pads are all lit; SAMPLER pads 1-3 are lit while their stem is audible and
 /// pads 5-7 while it is the only audible one; KEYBOARD, PAD FX2 and KEY SHIFT pads have no job and stay
 /// dark.</summary>
-public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber subscriber)
-    : IControllerFeedback,
+public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber subscriber, IFrameClock clock)
+    : IControllerFeedback, IFrameTickHandler, IEventHandler<DeckLoopEditChanged>,
       IEventHandler<DeckPlayStateChanged>, IEventHandler<StemMuteChanged>, IEventHandler<EchoChanged>,
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
@@ -30,13 +31,27 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private const int CrushPad = 2;
     private const int TransPad = 3;
     private const int SoloPadBase = 4;   // pads 5-7 solo vocals / instrumental / drums
+    /// <summary>Half of a loop LED's blink period: the end-of-track PLAY flash's rhythm (400 ms lit, 400 ms dark),
+    /// timed on the same frame clock.</summary>
+    private const double BlinkHalfPeriodMs = 400;
+    /// <summary>Interface order on the frame clock (the App core is 0..99).</summary>
+    private const int FrameOrder = 100;
     // Stem index (0 drums, 1 vocals, 2 instrumental) -> its pad offset: pad 1 is vocals, 2 instrumental, 3 drums.
     private int PadOfStem(int stem) => (stem + 2) % Stems;
 
     private readonly IControlSurface _surface = surface;
     private readonly IEventSubscriber _subscriber = subscriber;
+    private readonly IFrameClock _clock = clock;
     private readonly bool[] _play = new bool[Decks];
     private readonly bool[] _loop = new bool[Decks];
+    private readonly bool[] _loopInPending = new bool[Decks];
+    private readonly LoopEdge[] _adjusting = new LoopEdge[Decks];
+    // What the loop LEDs show now, and when the current blink began (its phase counts from there, lit first).
+    private readonly bool[] _loopInLit = new bool[Decks];
+    private readonly bool[] _loopOutLit = new bool[Decks];
+    private readonly bool[] _blinking = new bool[Decks];
+    private readonly DateTime[] _blinkSince = new DateTime[Decks];
+    private bool _clockSubscribed;
     private readonly bool[] _loaded = new bool[Decks];
     private readonly bool[,] _stemLit = new bool[Decks, StemMuteChanged.StemsPerDeck];
     private readonly bool[] _echo = new bool[Decks];
@@ -61,11 +76,18 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Add(_subscriber.Subscribe<DeckHotCuesChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckCueLightChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckLoopChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckLoopEditChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckContentChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckLevelChanged>(this));
         // Nothing publishes the pads that are always lit, so paint them here (and again on a reconnect,
         // which resubscribes).
         for (var deck = 0; deck < Decks; deck++) PaintStaticPads(deck);
+        // The clock has no unsubscribe, so join it once; a reconnect's resubscribe keeps the same tick.
+        if (!_clockSubscribed)
+        {
+            _clockSubscribed = true;
+            _clock.Subscribe(this, FrameOrder);
+        }
     }
 
     public void Resubscribe() => Subscribe();
@@ -76,7 +98,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         {
             _surface.SetPlayLight(deck, _play[deck]);
             _surface.SetBeatSyncLight(deck, _play[deck]);
-            _surface.SetLoopLights(deck, _loop[deck]);
+            _surface.SetLoopLights(deck, _loopInLit[deck], _loopOutLit[deck]);
             _surface.SetTrackLoadedLight(deck, _loaded[deck]);
             PaintHotCuePads(deck);
             PaintEchoPad(deck);
@@ -116,7 +138,24 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     {
         if (!InRange(e.Deck)) return;
         _loop[e.Deck] = e.Active;
-        _surface.SetLoopLights(e.Deck, e.Active);
+        PaintLoopLights(e.Deck, restartBlink: false, onlyIfChanged: false);
+    }
+
+    public void Handle(in DeckLoopEditChanged e)
+    {
+        if (!InRange(e.Deck)) return;
+        _loopInPending[e.Deck] = e.PendingInSec is not null;
+        _adjusting[e.Deck] = e.Adjusting;
+        // A new pending IN (or an IN moved) and a new adjust edge start their blink lit, so the press shows.
+        PaintLoopLights(e.Deck, restartBlink: true, onlyIfChanged: false);
+    }
+
+    /// <summary>Advance the loop LEDs' blink. Writes only when a blinking LED changes phase.</summary>
+    public void OnFrame(DateTime now)
+    {
+        if (_subscriptions.Count == 0) return;   // disposed: the clock cannot be left, so stop writing instead
+        for (var deck = 0; deck < Decks; deck++)
+            if (_blinking[deck]) PaintLoopLights(deck, restartBlink: false, onlyIfChanged: true);
     }
 
     public void Handle(in DeckContentChanged e)
@@ -183,6 +222,31 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     }
 
     public void Dispose() => Unsubscribe();
+
+    /// <summary>The loop LEDs: a running loop lights IN and OUT, except that the edge being adjusted with the jog
+    /// blinks; with no loop, a pending loop-in blinks IN and OUT stays dark; otherwise both are dark.</summary>
+    private void PaintLoopLights(int deck, bool restartBlink, bool onlyIfChanged)
+    {
+        var adjusting = _loop[deck] ? _adjusting[deck] : LoopEdge.None;
+        var inBlinks = _loop[deck] ? adjusting == LoopEdge.In : _loopInPending[deck];
+        var outBlinks = adjusting == LoopEdge.Out;
+        var blinking = inBlinks || outBlinks;
+        if (blinking && (restartBlink || !_blinking[deck])) _blinkSince[deck] = _clock.Now;
+        _blinking[deck] = blinking;
+        var phase = blinking && BlinkOn(deck);
+        var inLit = inBlinks ? phase : _loop[deck];
+        var outLit = outBlinks ? phase : _loop[deck];
+        if (onlyIfChanged && inLit == _loopInLit[deck] && outLit == _loopOutLit[deck]) return;
+        _loopInLit[deck] = inLit;
+        _loopOutLit[deck] = outLit;
+        _surface.SetLoopLights(deck, inLit, outLit);
+    }
+
+    private bool BlinkOn(int deck)
+    {
+        var elapsedMs = Math.Max(0, (_clock.Now - _blinkSince[deck]).TotalMilliseconds);
+        return ((long)(elapsedMs / BlinkHalfPeriodMs) & 1L) == 0;
+    }
 
     private void PaintHotCuePads(int deck)
     {
