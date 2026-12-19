@@ -84,3 +84,9 @@ save(crop(load("system-report"),(280,113,920,787),2),"system-report")
 # margin round both, 2x. Measured from the harness shot (window coordinates): the ring runs the full width from y 38
 # to 84, the card from y 113 to 266. Re-measure when the layout or the card changes.
 save(crop(load("tour-library"),(0,38-24,1200,266+24),2),"tour-library")
+# Key lock: each deck's title, key chip and lock, deck 1 (Key lock off, open padlock) above deck 2 (on, closed padlock
+# in the accent), 2x. Window coordinates measured from the harness shot: the deck 1 key chip is centred on y 498, deck 2's on
+# y 814 (each crop takes the title above it). Re-measure when the deck layout changes.
+k=load("key-lock"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
+c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
+save(c,"key-lock")
