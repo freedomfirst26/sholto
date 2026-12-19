@@ -8,6 +8,7 @@ using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -31,7 +32,7 @@ public class LibraryAnalysisMenuTests
         var rows = new LibraryRowsViewModel(_bus, new TrackRowFactory(themes.Context));
         var clock = new FakeFrameClock();
         var decks = new DeckViewModelFactory(_bus, _bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock());
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1 = decks.Create(0);
         var deck2 = decks.Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
@@ -60,7 +61,8 @@ public class LibraryAnalysisMenuTests
             new FaceplateGuideCoordinator(new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()), new AlwaysHintPolicy())),
             new PhaseMeterViewModel(_bus),
-            new VocalClashViewModel(_bus));
+            new VocalClashViewModel(_bus),
+            new TransitionChipViewModel(_bus));
     }
 
     [Fact]

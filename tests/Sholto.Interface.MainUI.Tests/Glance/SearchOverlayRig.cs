@@ -13,6 +13,7 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;
 
@@ -31,9 +32,9 @@ internal sealed class SearchOverlayRig
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
         var appThread = new ImmediateAppThread();
         var deck1 = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var deck2 = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock()).Create(1);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
         var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
         var overlays = new OverlayViewModelFactory(new TagRecency(), bus, bus, bus, appThread);
@@ -61,7 +62,7 @@ internal sealed class SearchOverlayRig
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus)).Create();
+            new TrackListViewModel(bus, bus), new TransitionChipViewModelFactory(bus)).Create();
         // The overlay draws from the theme's brushes, which the real window publishes to its resources.
         var window = new Window { Width = 1100, Height = 760 };
         window.Resources.MergedDictionaries.Add(new ThemeBrushesFactory().Create(themes.Catalog.All[0]));

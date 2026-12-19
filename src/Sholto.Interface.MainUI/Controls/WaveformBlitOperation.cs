@@ -34,17 +34,18 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
     private readonly SKColor _loopColor;
     private readonly (double Start, double End)[]? _vocalRegions;
     private readonly bool _vocalsActive;
-    private readonly double[]? _markerSecs;
     private readonly SKColor _bgColor;
     private readonly WaveformLiveColours _live;
     private readonly double? _cuePointSec;
     private readonly (double Start, double End)[]? _gridFitMarks;
     private readonly WaveformClashPainter _clashPainter;
     private readonly WaveformClashLayer _clash;
+    private readonly IWaveformMemoryPainter _memoryPainter;
+    private readonly WaveformMemoryLayer _memory;
     private readonly WaveformTransitionPainter _transitionPainter;
     private readonly WaveformTransitionLayer _transition;
 
-    public WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, Rect bounds, WaveformBake? bake, WaveformPeaks? peaks, WaveformPeaks? gridPeaks, double playPosition, double peaksPerPixel, double minifyAboveColsPerDevicePx, double gain, bool gainKnown, double magneticGlowSec, bool isScrubbing, double[]? beats, double[]? downbeats, double? loopStartSec, double? loopEndSec, SKColor downbeatColor, SKColor gainColor, SKColor loopColor, (double Start, double End)[]? vocalRegions, bool vocalsActive, double[]? markerSecs, SKColor bgColor, WaveformLiveColours live, double? cuePointSec, (double Start, double End)[]? gridFitMarks, WaveformClashPainter clashPainter, WaveformClashLayer clash, WaveformTransitionPainter transitionPainter, WaveformTransitionLayer transition)
+    public WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, Rect bounds, WaveformBake? bake, WaveformPeaks? peaks, WaveformPeaks? gridPeaks, double playPosition, double peaksPerPixel, double minifyAboveColsPerDevicePx, double gain, bool gainKnown, double magneticGlowSec, bool isScrubbing, double[]? beats, double[]? downbeats, double? loopStartSec, double? loopEndSec, SKColor downbeatColor, SKColor gainColor, SKColor loopColor, (double Start, double End)[]? vocalRegions, bool vocalsActive, SKColor bgColor, WaveformLiveColours live, double? cuePointSec, (double Start, double End)[]? gridFitMarks, WaveformClashPainter clashPainter, WaveformClashLayer clash, IWaveformMemoryPainter memoryPainter, WaveformMemoryLayer memory, WaveformTransitionPainter transitionPainter, WaveformTransitionLayer transition)
     {
         _paints = paints;
         _snap = snap;
@@ -69,13 +70,14 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         _loopColor = loopColor;
         _vocalRegions = vocalRegions;
         _vocalsActive = vocalsActive;
-        _markerSecs = markerSecs;
         _bgColor = bgColor;
         _live = live;
         _cuePointSec = cuePointSec;
         _gridFitMarks = gridFitMarks;
         _clashPainter = clashPainter;
         _clash = clash;
+        _memoryPainter = memoryPainter;
+        _memory = memory;
         _transitionPainter = transitionPainter;
         _transition = transition;
     }
@@ -194,19 +196,6 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
             }
         }
 
-        // Phrase transition: the line, the window's tint and the countdown, over the clash layer, same mapping.
-        if (_transition.Window is not null)
-        {
-            var tref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
-            if (tref is not null)
-            {
-                double tspp = tref.SecondsPerPeak;
-                _transitionPainter.Draw(canvas, _transition, dstW, dstH,
-                    playPosition * tref.Min.Length * tspp, 1.0 / (tspp * _peaksPerPixel));
-            }
-        }
-
         // Debug grid-fit marks: a thin bar on the bottom edge under each bar whose beats sit off the grid.
         // Same time→screen mapping as the vocal blocks, so each mark stays locked to its bar at any tempo.
         if (_gridFitMarks is { Length: > 0 })
@@ -264,6 +253,28 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
                 if (xStart >= 0)     canvas.DrawLine(xStart, 0, xStart, dstH, _paints.Loop);
                 if (xEnd   <= dstW)  canvas.DrawLine(xEnd,   0, xEnd,   dstH, _paints.Loop);
                 _paints.Loop.Style = SKPaintStyle.Fill; // restore for next frame
+            }
+        }
+
+        // Memory cues, saved loops, hot cues, the pending loop-in and the running loop's handles: drawn before the
+        // playhead so no flag or name paints over it; the same time→screen mapping as the loop band above.
+        if (loopTimeRef is not null)
+        {
+            double mSpp = loopTimeRef.SecondsPerPeak;
+            _memoryPainter.Draw(canvas, _memory, dstW, dstH, playPosition * loopTimeRef.Min.Length * mSpp, 1.0 / (mSpp * _peaksPerPixel));
+        }
+
+        // Phrase transition: the line, the window's tint and the countdown, over the clash layer and above the memory glyphs (the
+        // saved-loops plan's rule), under the playhead; same mapping.
+        if (_transition.Window is not null)
+        {
+            var tref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
+                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
+            if (tref is not null)
+            {
+                double tspp = tref.SecondsPerPeak;
+                _transitionPainter.Draw(canvas, _transition, dstW, dstH,
+                    playPosition * tref.Min.Length * tspp, 1.0 / (tspp * _peaksPerPixel));
             }
         }
 
@@ -347,32 +358,6 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
                 float x = (float)((beatCol - refCenterPeak) / _peaksPerPixel) + dstW / 2f;
                 if (x >= -2 && x < dstW + 2)
                     canvas.DrawLine(x, 0, x, 5, _paints.BeatTick);
-            }
-        }
-
-        // Saved markers (memory cues) — amber vertical line + a small top flag,
-        // using the same time→screen mapping as the grid so they track playback.
-        if (_markerSecs is { Length: > 0 } && refSecondsPerPeak is double mkSpp)
-        {
-            var mk = _paints.Marker;
-            // Hot pink — deliberately unlike the yellow downbeats and green vocal
-            // lane so a saved cue jumps out. Dark contrast edge + a chunky top flag.
-            var pink = _live.Marker;
-            var edge = _live.Edge;
-            foreach (var t in _markerSecs)
-            {
-                float beatCol = (float)(t / mkSpp);
-                float x = (float)((beatCol - refCenterPeak) / _peaksPerPixel) + dstW / 2f;
-                if (x < -8 || x >= dstW + 8) continue;
-                // 1px dark outline for contrast against bright waveforms.
-                mk.Style = SKPaintStyle.Stroke; mk.StrokeWidth = 5; mk.Color = edge;
-                canvas.DrawLine(x, 0, x, dstH, mk);
-                mk.StrokeWidth = 3; mk.Color = pink;
-                canvas.DrawLine(x, 0, x, dstH, mk);
-                // Chunky top flag so it's spottable at a glance.
-                mk.Style = SKPaintStyle.Fill;
-                mk.Color = edge; canvas.DrawRect(x - 7, 0, 15, 13, mk);
-                mk.Color = pink; canvas.DrawRect(x - 6, 0, 13, 11, mk);
             }
         }
 
