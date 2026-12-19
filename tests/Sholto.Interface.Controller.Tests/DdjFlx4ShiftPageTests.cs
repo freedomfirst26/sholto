@@ -141,7 +141,7 @@ public class DdjFlx4ShiftPageTests
             foreach (var page in new[] { PadPage.Keyboard, PadPage.PadFx2, PadPage.KeyShift })
                 for (var pad = 0; pad < 8; pad++)
                     surface.SetPadLight(deck, page, pad, PadLight.On);   // whatever was there before
-        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()));
+        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()), new ManualFrameClock(T0));
 
         feedback.Subscribe();
 
@@ -186,7 +186,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new Controller(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var live = new ControllerFeedback(controller, bus);
+        using var live = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
         live.Subscribe();
         bus.Publish(new PadPageChanged(0, PadPage.HotCue));
         midi.Sent.Clear();
@@ -211,7 +211,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new Controller(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(controller, bus);
+        using var feedback = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
         feedback.Subscribe();
         midi.Sent.Clear();
 

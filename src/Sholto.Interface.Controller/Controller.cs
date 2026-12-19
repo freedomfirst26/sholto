@@ -148,10 +148,10 @@ public sealed class Controller : IControlSurface
         (deck == 0 ? Deck1BeatSync : Deck2BeatSync).SetLit(on);
 
     /// <summary>Output command from the App (via ControllerFeedback): drive a deck's loop IN and OUT LEDs.</summary>
-    public void SetLoopLights(int deck, bool on)
+    public void SetLoopLights(int deck, bool inOn, bool outOn)
     {
-        (deck == 0 ? Deck1LoopIn : Deck2LoopIn).SetLit(on);
-        (deck == 0 ? Deck1LoopOut : Deck2LoopOut).SetLit(on);
+        (deck == 0 ? Deck1LoopIn : Deck2LoopIn).SetLit(inOn);
+        (deck == 0 ? Deck1LoopOut : Deck2LoopOut).SetLit(outOn);
     }
 
     /// <summary>Output command from the App (via ControllerFeedback): drive a deck's track-loaded light.</summary>
