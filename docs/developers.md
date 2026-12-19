@@ -114,6 +114,28 @@ Tracks without markers or without a cached analysis are listed as skipped. The y
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
 - `just test-fast` runs every test project except the slow Golden and BeatTracking ones, and leaves out tests tagged `[Trait("Category", "Timing")]` (they assert wall-clock time, so CI runs them alone in their own step).
 
+## Testing the installer
+
+`sholto-setup install` and `get-sholto.sh` can run against a local release instead of GitHub, so the whole install
+flow is testable before a tag exists. Two variables, both unset in normal use:
+
+- `SHOLTO_SETUP_URL` (get-sholto.sh): where to fetch `sholto-setup`. Any URL curl takes, `file://` included; also
+  the RC's own asset (`https://github.com/freedomfirst26/sholto/releases/download/<rc>/sholto-setup-linux-x64`).
+- `SHOLTO_RELEASES_API` (sholto-setup): replaces `https://api.github.com/repos/freedomfirst26/sholto/releases`. The
+  installer asks `<api>/latest` (or `<api>/tags/<tag>` with `--tag`) and expects GitHub's JSON shape:
+  `{"tag_name":"v1.0.0","assets":[{"name":"sholto-linux-x64.tar.gz","browser_download_url":"http://…"}]}`.
+
+Build the archive with the publish and Package steps of `.github/workflows/release.yml`, put the JSON at
+`<root>/releases/latest` and the archive where its URL points, serve `<root>` with `python3 -m http.server 8765
+--bind 127.0.0.1`, then from an empty home:
+
+```bash
+HOME=/tmp/clean SHOLTO_SETUP_URL=file:///path/to/sholto-setup SHOLTO_RELEASES_API=http://127.0.0.1:8765/releases \
+  bash get-sholto.sh --no-run
+```
+
+The last full run, step by step: `docs/plans/csharp-installer/e2e-linux.md`.
+
 ## Audio priority and timing (Linux and Windows)
 
 Glitches under CPU load come from who gets the CPU, not from how much mixing there is. Sholto ranks its threads:

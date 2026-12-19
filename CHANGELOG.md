@@ -18,6 +18,10 @@ changed at the decks, not which class moved.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
 - **The installer retries a dropped download and leaves your old GPU pack alone if one fails.** It checks every GPU pack file before using it, so a broken download never leaves a half-installed pack behind.
 
+### Fixed
+
+- **The installer no longer updates a running Sholto when your `sholto` folder is a link to another drive.** It already refused to update while Sholto was open; now it notices through a linked folder too. Close Sholto and run it again.
+
 ### Housekeeping
 
 - **One installer, `sholto-setup`, now sets Sholto up on Linux.** It installs the tools Sholto needs; run it again any time to re-check them.

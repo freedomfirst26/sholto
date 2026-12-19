@@ -1,4 +1,6 @@
 using Sholto.App.Setup.Releases;
+using Sholto.App.Setup.Tests.Fakes;
+using Sholto.TestSupport.Platform;
 
 namespace Sholto.App.Setup.Tests.Releases;
 
@@ -45,6 +47,25 @@ public sealed class RunningAppGuardTests
     public void No_sholto_is_not_running()
     {
         Assert.False(new RunningAppGuard(new FixedProcessList(), windows: false).IsRunningFrom(Layout));
+    }
+
+    [LinuxOnlyFact("symbolic links to folders need no privilege on Linux only")]
+    public void A_sholto_running_through_a_linked_install_folder_is_running()
+    {
+        // ~/sholto as a link to a folder on another drive: the process reports the link's target.
+        using var temp = new TempFolder();
+        var real = Directory.CreateDirectory(Path.Combine(temp.Path, "data", "sholto")).FullName;
+        var link = Path.Combine(temp.Path, "home", "sholto");
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        Directory.CreateSymbolicLink(link, real);
+        var layout = new InstallLayout(link, link, Path.Combine(link, ".version"), Path.Combine(link, "Sholto"),
+            Path.Combine(link, "sholto-setup"), ReplaceWholeAppDir: false);
+
+        var guard = new RunningAppGuard(new FixedProcessList(Path.Combine(real, "Sholto")), windows: false);
+
+        Assert.True(guard.IsRunningFrom(layout));
+        Assert.False(new RunningAppGuard(new FixedProcessList(Path.Combine(temp.Path, "data", "Sholto")), windows: false)
+            .IsRunningFrom(layout));
     }
 
     [Fact]

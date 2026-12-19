@@ -25,12 +25,16 @@ curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-shol
 That fetches `sholto-setup`, which downloads the latest release into `~/sholto`, installs the runtime
 tools it needs (ffmpeg and a couple of system libraries — it will ask for your password once), adds
 Sholto to your app menu, and launches it. Run the same command again later to update.
-Set `SHOLTO_DIR=/somewhere` to install elsewhere, or add `--no-run` to install
-without launching:
+To install somewhere else, put `SHOLTO_DIR` in front of `bash` (after the `|`, not in front of
+`curl`); add `--no-run` to install without launching:
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | SHOLTO_DIR=~/Music/sholto bash
 curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash -s -- --no-run
 ```
+
+An update replaces Sholto's own files and leaves anything else you put in the folder alone. It
+refuses to run while Sholto is open: close Sholto first.
 
 Prefer to see what you're running first? Download the script, read it (it is a few lines that fetch
 `sholto-setup` and start it), then `bash get-sholto.sh`.
@@ -72,6 +76,7 @@ Run `./sholto-setup` again any time to re-check the tools. Its options:
 | `--no-gpu` | Skips the GPU pack. |
 | `--yes` | Never asks a question (and never runs `sudo` for the real-time group; it prints the command instead). |
 | `--no-run` | Installs without starting Sholto. |
+| `--no-stems` | With `verify`: a broken stem separator is reported but does not count as a failure. |
 | `--dir PATH` | Uses that folder instead of `~/sholto`; the `SHOLTO_DIR` variable does the same. |
 
 **Real-time audio (Linux).** For the music to hold up while the computer is busy, PipeWire's
@@ -91,7 +96,7 @@ separator), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.
 
 ```bash
 git clone https://github.com/freedomfirst26/sholto.git
-cd Sholto
+cd sholto
 bash install.sh
 dotnet run -c Release --project src/Sholto.Host
 ```
