@@ -3,7 +3,7 @@ namespace Sholto.App.Decks;
 /// <summary>One deck's tempo: the half/double BPM multiplier, the tempo fader and its range, and whether the
 /// magnet snap retuned it. Raises <see cref="Changed"/> with <see cref="DeckChange.BpmMultiplier"/>,
 /// <see cref="DeckChange.Tempo"/>, <see cref="DeckChange.TempoRange"/> or
-/// <see cref="DeckChange.MagnetAdjusted"/>.</summary>
+/// <see cref="DeckChange.MagnetAdjusted"/> or <see cref="DeckChange.KeyLock"/>.</summary>
 public interface IDeckTempoControl
 {
     event Action<DeckChange>? Changed;
@@ -11,6 +11,10 @@ public interface IDeckTempoControl
     /// <summary>Raised when the user chose a multiplier (toggle, halve, double, reset), with the new value,
     /// so the owner can persist it. Not raised by <see cref="RestoreMultiplier"/>.</summary>
     event Action<double>? BpmMultiplierChosen;
+
+    /// <summary>Raised when the user turned Key lock on or off (set or toggle), with the new value, so the owner
+    /// can remember it for this deck. Not raised by <see cref="RestoreKeyLock"/> or when nothing changed.</summary>
+    event Action<bool>? KeyLockChosen;
 
     double SourceBpm { get; }
 
@@ -45,4 +49,19 @@ public interface IDeckTempoControl
     void SetTempoPosition(double pos);
     void SetTempoRange(double range);
     void CycleTempoRange();
+
+    /// <summary>Key lock: when on, the tempo fader, sync and the half/double BPM change speed without changing
+    /// the key. Read straight from the deck's tempo model, so the deck's own default shows.</summary>
+    bool KeyLock { get; }
+
+    /// <summary>The user turns Key lock on or off. Raises <see cref="DeckChange.KeyLock"/> and
+    /// <see cref="KeyLockChosen"/> only when the value changes.</summary>
+    void SetKeyLock(bool on);
+
+    /// <summary>The user flips Key lock. Always a change, so always raises both.</summary>
+    void ToggleKeyLock();
+
+    /// <summary>Apply a Key lock state that came from disk, not the user: raises <see cref="DeckChange.KeyLock"/>
+    /// when the value changes, never <see cref="KeyLockChosen"/>.</summary>
+    void RestoreKeyLock(bool on);
 }
