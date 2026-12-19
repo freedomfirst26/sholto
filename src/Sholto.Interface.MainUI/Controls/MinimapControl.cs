@@ -30,6 +30,10 @@ public sealed class MinimapControl : Control
 {
     private const double MarkerHalfWidth = 4;
     private const double MarkerHeight = 5.2;
+    private const double HotCueHalfWidth = 3;
+    private const double HotCueHeight = 4;
+    private const double SavedLoopBarHeight = 3;
+    private const double InactiveLoopAlpha = 0.5;
 
     // Avalonia constructs this control from XAML with no constructor arguments
     // (see WaveformControl's matching field doc) — instance fields, not static type-name calls.
@@ -57,9 +61,14 @@ public sealed class MinimapControl : Control
     public static readonly StyledProperty<double> PlayPositionProperty =
         AvaloniaProperty.Register<MinimapControl, double>(nameof(PlayPosition));
 
-    /// <summary>Cue positions in seconds, drawn as small down-triangles on the top edge.</summary>
-    public static readonly StyledProperty<double[]?> MarkerSecsProperty =
-        AvaloniaProperty.Register<MinimapControl, double[]?>(nameof(MarkerSecs));
+    /// <summary>The deck's memory cues and saved loops: each memory cue a small down-triangle in its colour on
+    /// the top edge, each saved loop a bar in its colour on the bottom edge (dim unless it is the active loop).</summary>
+    public static readonly StyledProperty<MemoryPoint[]?> MemoryPointsProperty =
+        AvaloniaProperty.Register<MinimapControl, MemoryPoint[]?>(nameof(MemoryPoints));
+
+    /// <summary>The deck's hot cues, each a small up-triangle in its colour on the bottom edge.</summary>
+    public static readonly StyledProperty<HotCue[]?> HotCuesProperty =
+        AvaloniaProperty.Register<MinimapControl, HotCue[]?>(nameof(HotCues));
 
     /// <summary>The deck's cue point in seconds (the transport CUE button's), drawn as a flag in the cue-point colour; null draws nothing.</summary>
     public static readonly StyledProperty<double?> CuePointSecProperty =
@@ -70,6 +79,16 @@ public sealed class MinimapControl : Control
 
     public static readonly StyledProperty<double?> LoopEndSecProperty =
         AvaloniaProperty.Register<MinimapControl, double?>(nameof(LoopEndSec));
+
+    /// <summary>The phrase line of a queued or running transition, in this deck's seconds; with
+    /// <see cref="TransitionEndSec"/> it draws a bracket in the transition colour (a line when the two are equal). Null
+    /// draws nothing.</summary>
+    public static readonly StyledProperty<double?> TransitionLineSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double?>(nameof(TransitionLineSec));
+
+    /// <summary>The end of the transition window in this deck's seconds; null or not after the line draws only the line.</summary>
+    public static readonly StyledProperty<double?> TransitionEndSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double?>(nameof(TransitionEndSec));
 
     public static readonly StyledProperty<MinimapPalette?> PaletteProperty =
         AvaloniaProperty.Register<MinimapControl, MinimapPalette?>(nameof(Palette));
@@ -87,11 +106,16 @@ public sealed class MinimapControl : Control
     private readonly SolidColorBrush _played = new();
     private readonly SolidColorBrush _playhead = new();
     private readonly SolidColorBrush _playheadHalo = new();
-    private readonly SolidColorBrush _marker = new();
     private readonly SolidColorBrush _cuePoint = new();
     private readonly SolidColorBrush _loopFill = new();
     private readonly SolidColorBrush _loopEdge = new();
+    private readonly SolidColorBrush _transitionFill = new();
+    private readonly SolidColorBrush _transitionEdge = new();
     private readonly StreamGeometry _markerShape = new();
+    private readonly StreamGeometry _hotCueShape = new();
+    // One brush per cue colour (index = CueColour), full and dimmed, retoned when the waveform palette changes.
+    private SolidColorBrush[] _cueBrushes = [];
+    private SolidColorBrush[] _dimCueBrushes = [];
 
     // The picture on screen, and what the strip's size and scale are now. Bakes run off the UI thread, so
     // the picture can trail the request: until a new one lands the last one is drawn, stretched to fit.
@@ -115,8 +139,9 @@ public sealed class MinimapControl : Control
 
     static MinimapControl()
     {
-        AffectsRender<MinimapControl>(PlayPositionProperty, MarkerSecsProperty, CuePointSecProperty,
-            LoopStartSecProperty, LoopEndSecProperty, PaletteProperty, WaveformPaletteProperty);
+        AffectsRender<MinimapControl>(PlayPositionProperty, MemoryPointsProperty, HotCuesProperty, CuePointSecProperty,
+            LoopStartSecProperty, LoopEndSecProperty, TransitionLineSecProperty, TransitionEndSecProperty,
+            PaletteProperty, WaveformPaletteProperty);
         PeaksProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.OnPeaksChanged());
         SectionsProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
         PhraseGridProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
@@ -141,6 +166,13 @@ public sealed class MinimapControl : Control
             ctx.LineTo(new Point(0, MarkerHeight));
             ctx.EndFigure(true);
         }
+        using (var ctx = _hotCueShape.Open())
+        {
+            ctx.BeginFigure(new Point(-HotCueHalfWidth, 0), true);
+            ctx.LineTo(new Point(HotCueHalfWidth, 0));
+            ctx.LineTo(new Point(0, -HotCueHeight));
+            ctx.EndFigure(true);
+        }
     }
 
     public IReadOnlyList<DeckSection>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
@@ -149,10 +181,13 @@ public sealed class MinimapControl : Control
     public double BarPeriodSec { get => GetValue(BarPeriodSecProperty); set => SetValue(BarPeriodSecProperty, value); }
     public WaveformPeaks? Peaks { get => GetValue(PeaksProperty); set => SetValue(PeaksProperty, value); }
     public double PlayPosition { get => GetValue(PlayPositionProperty); set => SetValue(PlayPositionProperty, value); }
-    public double[]? MarkerSecs { get => GetValue(MarkerSecsProperty); set => SetValue(MarkerSecsProperty, value); }
+    public MemoryPoint[]? MemoryPoints { get => GetValue(MemoryPointsProperty); set => SetValue(MemoryPointsProperty, value); }
+    public HotCue[]? HotCues { get => GetValue(HotCuesProperty); set => SetValue(HotCuesProperty, value); }
     public double? CuePointSec { get => GetValue(CuePointSecProperty); set => SetValue(CuePointSecProperty, value); }
     public double? LoopStartSec { get => GetValue(LoopStartSecProperty); set => SetValue(LoopStartSecProperty, value); }
     public double? LoopEndSec { get => GetValue(LoopEndSecProperty); set => SetValue(LoopEndSecProperty, value); }
+    public double? TransitionLineSec { get => GetValue(TransitionLineSecProperty); set => SetValue(TransitionLineSecProperty, value); }
+    public double? TransitionEndSec { get => GetValue(TransitionEndSecProperty); set => SetValue(TransitionEndSecProperty, value); }
     public MinimapPalette? Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
     public WaveformPalette? WaveformPalette { get => GetValue(WaveformPaletteProperty); set => SetValue(WaveformPaletteProperty, value); }
     public IWaveformStyleStrategy? StyleStrategy { get => GetValue(StyleStrategyProperty); set => SetValue(StyleStrategyProperty, value); }
@@ -203,6 +238,8 @@ public sealed class MinimapControl : Control
             _played.Color = WithAlpha(p.Backdrop, 0.55);
             _playhead.Color = p.Playhead;
             _playheadHalo.Color = WithAlpha(p.Backdrop, 1);
+            _transitionFill.Color = WithAlpha(p.Transition, 0.25);
+            _transitionEdge.Color = WithAlpha(p.Transition, 1);
         }
         Invalidate();
     }
@@ -213,7 +250,17 @@ public sealed class MinimapControl : Control
     {
         if (WaveformPalette is { } w)
         {
-            _marker.Color = WithAlpha(w.Marker, 1);
+            if (_cueBrushes.Length != w.Cues.Count)
+            {
+                _cueBrushes = new SolidColorBrush[w.Cues.Count];
+                _dimCueBrushes = new SolidColorBrush[w.Cues.Count];
+                for (int i = 0; i < w.Cues.Count; i++) { _cueBrushes[i] = new SolidColorBrush(); _dimCueBrushes[i] = new SolidColorBrush(); }
+            }
+            for (int i = 0; i < w.Cues.Count; i++)
+            {
+                _cueBrushes[i].Color = WithAlpha(w.Cues[i], 1);
+                _dimCueBrushes[i].Color = WithAlpha(w.Cues[i], InactiveLoopAlpha);
+            }
             _cuePoint.Color = WithAlpha(w.CuePoint, 1);
             _loopFill.Color = WithAlpha(w.Loop, 0.3);
             _loopEdge.Color = WithAlpha(w.Loop, 1);
@@ -222,6 +269,12 @@ public sealed class MinimapControl : Control
             || !style.BakesSameColours(_bakedWaveformPalette, WaveformPalette))
             _dirty = true;
         InvalidateVisual();
+    }
+
+    private SolidColorBrush CueBrush(CueColour colour, bool dim)
+    {
+        var brushes = dim ? _dimCueBrushes : _cueBrushes;
+        return brushes[Math.Clamp((int)colour, 0, brushes.Length - 1)];
     }
 
     private Color WithAlpha(Color c, double alpha) => Color.FromArgb((byte)Math.Round(alpha * 255), c.R, c.G, c.B);
@@ -348,21 +401,62 @@ public sealed class MinimapControl : Control
                     context.DrawGeometry(_cuePoint, null, _markerShape);
             }
 
-            if (MarkerSecs is { Length: > 0 } markers)
+            if (_cueBrushes.Length > 0)
             {
-                for (int i = 0; i < markers.Length; i++)
+                if (MemoryPoints is { Length: > 0 } points)
                 {
-                    double mx = _geometry.XOfSeconds(markers[i], _trackSecs, w);
-                    using (context.PushTransform(Matrix.CreateTranslation(mx, 0)))
-                        context.DrawGeometry(_marker, null, _markerShape);
+                    foreach (var point in points)
+                    {
+                        if (point.EndSec is double end)
+                        {
+                            if (_geometry.Region(point.StartSec, end, _trackSecs, w) is { } bar)
+                                context.FillRectangle(CueBrush(point.Colour, dim: !point.IsActiveLoop),
+                                    new Rect(bar.Left, h - SavedLoopBarHeight, Math.Max(1, bar.Width), SavedLoopBarHeight));
+                            continue;
+                        }
+                        double mx = _geometry.XOfSeconds(point.StartSec, _trackSecs, w);
+                        using (context.PushTransform(Matrix.CreateTranslation(mx, 0)))
+                            context.DrawGeometry(CueBrush(point.Colour, dim: false), null, _markerShape);
+                    }
+                }
+
+                if (HotCues is { Length: > 0 } cues)
+                {
+                    foreach (var cue in cues)
+                    {
+                        double hx = _geometry.XOfSeconds(cue.PositionSec, _trackSecs, w);
+                        using (context.PushTransform(Matrix.CreateTranslation(hx, h - SavedLoopBarHeight)))
+                            context.DrawGeometry(CueBrush(cue.Colour, dim: false), null, _hotCueShape);
+                    }
                 }
             }
         }
+
+        DrawTransition(context, w, h);
 
         // Snap to whole device pixels (the bake is drawn 1:1 in device pixels, so a DIP-rounded line blurs
         // at fractional render scales): a 4 px backdrop halo under a 2 px playhead, 1 px outline each side.
         double devLeft = Math.Round(px * _wantedScale) - 1;
         context.FillRectangle(_playheadHalo, new Rect((devLeft - 1) / _wantedScale, 0, 4 / _wantedScale, h));
         context.FillRectangle(_playhead, new Rect(devLeft / _wantedScale, 0, 2 / _wantedScale, h));
+    }
+
+    /// <summary>The coming mix: a bracket from the phrase line to the window's end (a tint, both edges, and a bar along
+    /// the top and the bottom), or a single 2-DIP line when the window has no length.</summary>
+    private void DrawTransition(DrawingContext context, double w, double h)
+    {
+        if (TransitionLineSec is not double lineSec || _trackSecs <= 0) return;
+        const double Edge = 2;
+        if (TransitionEndSec is double endSec && _geometry.Region(lineSec, endSec, _trackSecs, w) is { } box)
+        {
+            context.FillRectangle(_transitionFill, new Rect(box.Left, 0, box.Width, h));
+            context.FillRectangle(_transitionEdge, new Rect(box.Left, 0, box.Width, Edge));
+            context.FillRectangle(_transitionEdge, new Rect(box.Left, h - Edge, box.Width, Edge));
+            context.FillRectangle(_transitionEdge, new Rect(box.Left, 0, Edge, h));
+            context.FillRectangle(_transitionEdge, new Rect(Math.Max(box.Left, box.Right - Edge), 0, Edge, h));
+            return;
+        }
+        double x = _geometry.XOfSeconds(lineSec, _trackSecs, w);
+        context.FillRectangle(_transitionEdge, new Rect(x - Edge / 2, 0, Edge, h));
     }
 }

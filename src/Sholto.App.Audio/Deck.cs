@@ -91,6 +91,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             beatgrids: beatgrids,
             log: log);
         _grid.GridNudgedChanged += v => GridNudgedChanged?.Invoke(v);
+        _grid.GridAdjusted += (before, after) => GridAdjusted?.Invoke(before, after);
 
         // DeckTempo is a pure model — it only computes PlaybackSpeed and
         // announces changes. Arbitration (who wins the shared
@@ -184,6 +185,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     public bool IsGridNudged => _grid.IsGridNudged;
     public event Action<bool>? GridNudgedChanged;
 
+    /// <summary>The DJ adjusted the grid (before, after). See <see cref="IDeckBeatgrid.GridAdjusted"/>.</summary>
+    public event Action<Beatgrid, Beatgrid>? GridAdjusted;
+
     /// <summary>
     /// Shared reporter — receives waveform / beats / stems progress events.
     /// Constructor-injected, same reasoning as <see cref="AnalysisProvider"/>.
@@ -244,6 +248,14 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <summary>Live playback-speed multiplier (1.0 = unity), already factoring in
     /// both the fader's ±range shift and the BPM-click override.</summary>
     public float PlaybackSpeed => _pitch.PlaybackSpeed;
+
+    /// <summary>Key lock: change the tempo without changing the key. Stored on the tempo model only;
+    /// the providers do not act on it yet.</summary>
+    public bool KeyLock
+    {
+        get => _pitch.KeyLock;
+        set => _pitch.KeyLock = value;
+    }
 
     // — Mixer / output — extracted to DeckMixer (see field doc
     // above). Deck keeps only the thin pass-through surface below.
@@ -404,6 +416,14 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
 
     /// <summary>Exit the active loop. See <see cref="DeckLooping.ExitLoop"/>.</summary>
     public void ExitLoop() => _loops.ExitLoop();
+
+    /// <summary>Engage a loop between two track times. See <see cref="DeckLooping.EngageLoop"/>.</summary>
+    public void EngageLoop(double startSec, double endSec, double? lengthBeats) =>
+        _loops.EngageLoop(startSec, endSec, lengthBeats);
+
+    /// <summary>Move both edges of the running loop. See <see cref="DeckLooping.ResizeLoop"/>.</summary>
+    public void ResizeLoop(double startSec, double endSec, double? lengthBeats) =>
+        _loops.ResizeLoop(startSec, endSec, lengthBeats);
 
     // — Beatgrid adjustment model — extracted to DeckBeatgrid (see field
     // doc above and DeckBeatgrid.cs's header for the full model). DeckBeatgrid

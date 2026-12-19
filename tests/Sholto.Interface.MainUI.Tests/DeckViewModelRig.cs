@@ -8,6 +8,7 @@ using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -32,7 +33,7 @@ internal sealed class DeckViewModelRig
     public DeckViewModel NewDeck(int index, IThemeContext? theme = null) =>
         new DeckViewModelFactory(Bus, Bus, theme ?? new ThemeStackFactory(new RecordingLogFactory()).Build().Context,
             Options.Create(new FeatureOptions { ShowSectionMap = false }), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()),
-            new NoPeaksFactory(), new DiscBloomFactory(Clock), Clock).Create(index);
+            new NoPeaksFactory(), new DiscBloomFactory(Clock), Clock, new TransitionWindowFactory(), new RideAlongProjector()).Create(index);
 
     public DeckAnalysis AnalysisWithBasic(double bpm = 128.0) => new(
         new WaveformPeaks(Min: [-0.5f], Max: [0.5f], Low: [0.1f], Mid: [0.2f], High: [0.3f], SamplesPerPeak: 1024, SampleRate: 48000),

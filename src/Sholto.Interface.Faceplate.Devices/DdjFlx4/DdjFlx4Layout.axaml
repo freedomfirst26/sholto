@@ -21,12 +21,11 @@
        the dead one — clicking the word SHIFT did nothing at all.
 
        A legend that names a control's SHIFT function (TEMPO RANGE under BEAT SYNC,
-       DEL under CUE/LOOP CALL) still points at the button it sits on: that button
+       DEL under CUE/LOOP CALL, IN ADJ under IN) still points at the button it sits on: that button
        is where the reader would look for it, and the panel lists shift gestures
        alongside plain ones.
 
        Legends deliberately left inert, because they name nothing the guide holds:
-         IN ADJ, OUT ADJ         the loop IN and OUT buttons carry no Id at all
          LOOP                    a shared header straddling the gap between
                                  CUE/LOOP CALL's two arrows, aligned with neither
 
@@ -100,7 +99,7 @@
     <TextBlock Canvas.Left="128.0" Canvas.Top="258.6" Width="60.0" TextAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Flx4LabelInk}" IsHitTestVisible="False" Text="IN"/>
     <Ellipse Canvas.Left="132.0" Canvas.Top="280.0" Width="52.0" Height="52.0" Fill="{StaticResource Flx4Shadow}" Opacity="0.5" IsHitTestVisible="False"/>
     <Ellipse Canvas.Left="133.0" Canvas.Top="278.0" Width="50.0" Height="50.0" Fill="{StaticResource Flx4Tone15161A}" IsHitTestVisible="False"/>
-    <Ellipse Canvas.Left="136.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
+    <Ellipse fp:DeviceLayout.Id="deck.loop.in" fp:DeviceLayout.Deck="0" Canvas.Left="136.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
       <Ellipse.Fill>
         <RadialGradientBrush GradientOrigin="34%,26%" Center="50%,46%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0.0" Color="{StaticResource Flx4ToneFFD3A0Color}"/>
@@ -118,12 +117,12 @@
         </LinearGradientBrush>
       </Ellipse.Fill>
     </Ellipse>
-    <Border Canvas.Left="131.0" Canvas.Top="336.5" Width="54.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}" IsHitTestVisible="False"/>
+    <Border fp:DeviceLayout.HitFor="deck.loop.in" fp:DeviceLayout.Deck="0" Canvas.Left="131.0" Canvas.Top="336.5" Width="54.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}"/>
     <TextBlock Canvas.Left="131.0" Canvas.Top="337.8" Width="54.0" TextAlignment="Center" FontSize="10" FontWeight="Normal" Foreground="{StaticResource Flx4AccentInk}" IsHitTestVisible="False" Text="IN ADJ"/>
     <TextBlock Canvas.Left="213.0" Canvas.Top="258.6" Width="60.0" TextAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Flx4LabelInk}" IsHitTestVisible="False" Text="OUT"/>
     <Ellipse Canvas.Left="217.0" Canvas.Top="280.0" Width="52.0" Height="52.0" Fill="{StaticResource Flx4Shadow}" Opacity="0.5" IsHitTestVisible="False"/>
     <Ellipse Canvas.Left="218.0" Canvas.Top="278.0" Width="50.0" Height="50.0" Fill="{StaticResource Flx4Tone15161A}" IsHitTestVisible="False"/>
-    <Ellipse Canvas.Left="221.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
+    <Ellipse fp:DeviceLayout.Id="deck.loop.out" fp:DeviceLayout.Deck="0" Canvas.Left="221.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
       <Ellipse.Fill>
         <RadialGradientBrush GradientOrigin="34%,26%" Center="50%,46%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0.0" Color="{StaticResource Flx4ToneFFD3A0Color}"/>
@@ -141,7 +140,7 @@
         </LinearGradientBrush>
       </Ellipse.Fill>
     </Ellipse>
-    <Border Canvas.Left="213.0" Canvas.Top="336.5" Width="60.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}" IsHitTestVisible="False"/>
+    <Border fp:DeviceLayout.HitFor="deck.loop.out" fp:DeviceLayout.Deck="0" Canvas.Left="213.0" Canvas.Top="336.5" Width="60.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}"/>
     <TextBlock Canvas.Left="213.0" Canvas.Top="337.8" Width="60.0" TextAlignment="Center" FontSize="10" FontWeight="Normal" Foreground="{StaticResource Flx4AccentInk}" IsHitTestVisible="False" Text="OUT ADJ"/>
     <TextBlock Canvas.Left="263.0" Canvas.Top="258.6" Width="130.0" TextAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Flx4LabelInk}" IsHitTestVisible="False" Text="4 BEAT/EXIT"/>
     <Ellipse Canvas.Left="309.0" Canvas.Top="288.0" Width="38.0" Height="38.0" Fill="{StaticResource Flx4Shadow}" Opacity="0.55" IsHitTestVisible="False"/>
@@ -802,7 +801,7 @@
     <TextBlock Canvas.Left="1202.0" Canvas.Top="258.6" Width="60.0" TextAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Flx4LabelInk}" IsHitTestVisible="False" Text="IN"/>
     <Ellipse Canvas.Left="1206.0" Canvas.Top="280.0" Width="52.0" Height="52.0" Fill="{StaticResource Flx4Shadow}" Opacity="0.5" IsHitTestVisible="False"/>
     <Ellipse Canvas.Left="1207.0" Canvas.Top="278.0" Width="50.0" Height="50.0" Fill="{StaticResource Flx4Tone15161A}" IsHitTestVisible="False"/>
-    <Ellipse Canvas.Left="1210.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
+    <Ellipse fp:DeviceLayout.Id="deck.loop.in" fp:DeviceLayout.Deck="1" Canvas.Left="1210.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
       <Ellipse.Fill>
         <RadialGradientBrush GradientOrigin="34%,26%" Center="50%,46%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0.0" Color="{StaticResource Flx4ToneFFD3A0Color}"/>
@@ -820,12 +819,12 @@
         </LinearGradientBrush>
       </Ellipse.Fill>
     </Ellipse>
-    <Border Canvas.Left="1205.0" Canvas.Top="336.5" Width="54.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}" IsHitTestVisible="False"/>
+    <Border fp:DeviceLayout.HitFor="deck.loop.in" fp:DeviceLayout.Deck="1" Canvas.Left="1205.0" Canvas.Top="336.5" Width="54.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}"/>
     <TextBlock Canvas.Left="1205.0" Canvas.Top="337.8" Width="54.0" TextAlignment="Center" FontSize="10" FontWeight="Normal" Foreground="{StaticResource Flx4AccentInk}" IsHitTestVisible="False" Text="IN ADJ"/>
     <TextBlock Canvas.Left="1287.0" Canvas.Top="258.6" Width="60.0" TextAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Flx4LabelInk}" IsHitTestVisible="False" Text="OUT"/>
     <Ellipse Canvas.Left="1291.0" Canvas.Top="280.0" Width="52.0" Height="52.0" Fill="{StaticResource Flx4Shadow}" Opacity="0.5" IsHitTestVisible="False"/>
     <Ellipse Canvas.Left="1292.0" Canvas.Top="278.0" Width="50.0" Height="50.0" Fill="{StaticResource Flx4Tone15161A}" IsHitTestVisible="False"/>
-    <Ellipse Canvas.Left="1295.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
+    <Ellipse fp:DeviceLayout.Id="deck.loop.out" fp:DeviceLayout.Deck="1" Canvas.Left="1295.0" Canvas.Top="281.0" Width="44.0" Height="44.0">
       <Ellipse.Fill>
         <RadialGradientBrush GradientOrigin="34%,26%" Center="50%,46%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0.0" Color="{StaticResource Flx4ToneFFD3A0Color}"/>
@@ -843,7 +842,7 @@
         </LinearGradientBrush>
       </Ellipse.Fill>
     </Ellipse>
-    <Border Canvas.Left="1287.0" Canvas.Top="336.5" Width="60.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}" IsHitTestVisible="False"/>
+    <Border fp:DeviceLayout.HitFor="deck.loop.out" fp:DeviceLayout.Deck="1" Canvas.Left="1287.0" Canvas.Top="336.5" Width="60.0" Height="17.0" CornerRadius="2" BorderBrush="{StaticResource Flx4ToneB0762F}" BorderThickness="1" Background="{StaticResource Flx4LegendFill}"/>
     <TextBlock Canvas.Left="1287.0" Canvas.Top="337.8" Width="60.0" TextAlignment="Center" FontSize="10" FontWeight="Normal" Foreground="{StaticResource Flx4AccentInk}" IsHitTestVisible="False" Text="OUT ADJ"/>
     <TextBlock Canvas.Left="1337.0" Canvas.Top="258.6" Width="130.0" TextAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Flx4LabelInk}" IsHitTestVisible="False" Text="4 BEAT/EXIT"/>
     <Ellipse Canvas.Left="1383.0" Canvas.Top="288.0" Width="38.0" Height="38.0" Fill="{StaticResource Flx4Shadow}" Opacity="0.55" IsHitTestVisible="False"/>

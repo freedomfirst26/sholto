@@ -34,6 +34,11 @@
       "id": "page.beatloop",
       "name": "BEAT LOOP page",
       "modifier": "deck.padmode.beatjump"
+    },
+    {
+      "id": "page.keyshift",
+      "name": "KEY SHIFT page",
+      "modifier": "deck.padmode.sampler"
     }
   ],
   "controls": [
@@ -86,7 +91,7 @@
           "id": "shift.hold",
           "verb": "hold",
           "layer": "plain",
-          "result": "Unlocks the alternate job of the [[deck.jog]], the transport [[deck.cue.transport]] button, [[deck.sync]] and the [[mixer.eq.hi]], [[mixer.eq.mid]] and [[mixer.eq.low]] knobs (stem levels) on this deck. On its own it does nothing."
+          "result": "Unlocks the alternate job of the [[deck.jog]], the [[deck.play]] and transport [[deck.cue.transport]] buttons, [[deck.sync]] and the [[mixer.eq.hi]], [[mixer.eq.mid]] and [[mixer.eq.low]] knobs (stem levels) on this deck. On its own it does nothing."
         }
       ]
     },
@@ -94,13 +99,22 @@
       "id": "deck.play",
       "label": "PLAY / PAUSE",
       "scope": "per-deck",
-      "summary": "Starts and stops this deck. Its light is on while the deck plays, and blinks in the last stretch of the track.",
+      "summary": "Starts and stops this deck. Its light is on while the deck plays, blinks in the last stretch of the track, and blinks while the deck is queued to come in on the next phrase.",
       "gestures": [
         {
           "id": "play.press",
           "verb": "press",
           "layer": "plain",
           "result": "Starts playback if the deck is paused, or pauses it if it is playing."
+        },
+        {
+          "id": "play.queue",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "Queues this paused deck to come in on the playing deck's next phrase line, in time and in tempo. Its PLAY light blinks while it waits. Press again to cancel."
         }
       ]
     },
@@ -230,7 +244,7 @@
           "id": "padmode.sampler.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Switches this deck's pads to the SAMPLER page. On this page, pads 1-3 mute the vocals, instrumental and drums and pads 5-7 solo them; pads 4 and 8 do nothing. With [[deck.shift]] held, it switches to the KEY SHIFT page instead, which Sholto leaves dark: its pads do nothing."
+          "result": "Switches this deck's pads to the SAMPLER page. On this page, pads 1-3 mute the vocals, instrumental and drums and pads 5-7 solo them; pads 4 and 8 do nothing. With [[deck.shift]] held, it switches to the KEY SHIFT page instead, where pad 1 turns Key lock on and off; the other pads do nothing."
         }
       ]
     },
@@ -238,7 +252,7 @@
       "id": "deck.pad.1",
       "label": "Pad 1",
       "scope": "per-deck",
-      "summary": "The first performance pad. What it does depends on the pad page: a hot cue, Echo, a beat jump, a stem mute or a loop.",
+      "summary": "The first performance pad. What it does depends on the pad page: a hot cue, Echo, a beat jump, a stem mute, a loop or Key lock.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -290,6 +304,12 @@
           "verb": "press",
           "layer": "page.beatloop",
           "result": "Starts a 1/4-beat loop, snapped to the beat. While a loop of another length is running, it changes that loop to this length from the same start; while a loop of this length is running, it ends it. You reach the BEAT LOOP page with [[deck.shift]] + [[deck.padmode.beatjump]]. All eight pads stay lit."
+        },
+        {
+          "id": "pad.keyshift.keylock",
+          "verb": "press",
+          "layer": "page.keyshift",
+          "result": "Turns Key lock on or off for this deck. With Key lock on, moving the tempo keeps the track in its key. The pad is lit while Key lock is on. You reach the KEY SHIFT page with [[deck.shift]] + [[deck.padmode.sampler]]."
         }
       ]
     },
@@ -671,6 +691,52 @@
       ]
     },
     {
+      "id": "deck.loop.in",
+      "label": "IN",
+      "scope": "per-deck",
+      "summary": "Sets where a manual loop starts, or moves the start of the loop that is running.",
+      "gestures": [
+        {
+          "id": "loop.in",
+          "verb": "press",
+          "layer": "plain",
+          "result": "Marks the start of a loop here, snapped to the nearest beat; the button blinks while it waits for OUT. Press again to move the start. While a loop is running, moves its start to here instead (never shorter than a sliver)."
+        },
+        {
+          "id": "loop.in.shift",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "IN ADJUST: while a loop is running, the jog wheel now moves the loop's start a little at a time, without snapping or scratching, and IN blinks. Press again (or let the loop end) to stop; [[deck.shift]] + [[deck.loop.out]] switches to the end."
+        }
+      ]
+    },
+    {
+      "id": "deck.loop.out",
+      "label": "OUT",
+      "scope": "per-deck",
+      "summary": "Closes a manual loop and starts it, or moves the end of the loop that is running.",
+      "gestures": [
+        {
+          "id": "loop.out",
+          "verb": "press",
+          "layer": "plain",
+          "result": "After [[deck.loop.in]], starts looping from that start to here, snapped to the nearest beat (at least one beat long). If the end lands just behind where you are, the deck jumps back so the loop still loops. While a loop is running, moves its end to here instead. With no start set and no loop, does nothing."
+        },
+        {
+          "id": "loop.out.shift",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "OUT ADJUST: while a loop is running, the jog wheel now moves the loop's end a little at a time, without snapping or scratching, and OUT blinks. Press again (or let the loop end) to stop; [[deck.shift]] + [[deck.loop.in]] switches to the start."
+        }
+      ]
+    },
+    {
       "id": "deck.beatloop.toggle",
       "label": "4 BEAT / EXIT",
       "scope": "per-deck",
@@ -681,34 +747,61 @@
           "verb": "press",
           "layer": "plain",
           "result": "Starts a loop from here, sized to a musical phrase. Press again to release it and carry on playing normally."
+        },
+        {
+          "id": "beatloop.shift",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "RELOOP: with no loop running, brings back the last loop you played on this track and jumps to its start. With a loop running, jumps back to its start."
         }
       ]
     },
     {
       "id": "deck.beatloop.halve",
-      "label": "1/2X",
+      "label": "CUE/LOOP CALL \u25c0",
       "scope": "per-deck",
-      "summary": "Halves the current loop while one is running.",
+      "summary": "Halves a running loop, or steps back to the previous memory cue or saved loop.",
       "gestures": [
         {
-          "id": "beatloop.halve",
+          "id": "cueloopcall.prev",
           "verb": "press",
           "layer": "plain",
-          "result": "Halves the length of the loop that is currently running."
+          "result": "While a loop is running, halves its length. Otherwise jumps back to the previous memory cue or saved loop on this track (a saved loop starts looping). A playing deck keeps playing; a paused one stays paused. Nothing before the first one."
+        },
+        {
+          "id": "cueloopcall.prev.shift",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "DELETE: removes the saved loop that is running, or else the memory cue or saved loop you last called, or else the one right where you are. Otherwise does nothing."
         }
       ]
     },
     {
       "id": "deck.beatloop.double",
-      "label": "2X",
+      "label": "CUE/LOOP CALL \u25b6",
       "scope": "per-deck",
-      "summary": "Doubles the current loop while one is running.",
+      "summary": "Doubles a running loop, or steps on to the next memory cue or saved loop.",
       "gestures": [
         {
-          "id": "beatloop.double",
+          "id": "cueloopcall.next",
           "verb": "press",
           "layer": "plain",
-          "result": "Doubles the length of the loop that is currently running."
+          "result": "While a loop is running, doubles its length. Otherwise jumps on to the next memory cue or saved loop on this track (a saved loop starts looping). A playing deck keeps playing; a paused one stays paused. Nothing after the last one."
+        },
+        {
+          "id": "cueloopcall.next.shift",
+          "verb": "press",
+          "layer": "shift",
+          "with": [
+            "deck.shift"
+          ],
+          "result": "MEMORY: while a loop is running, saves it to the track as a saved loop; otherwise saves a memory cue here, snapped to the nearest beat. They stay with the track for next time."
         }
       ]
     },

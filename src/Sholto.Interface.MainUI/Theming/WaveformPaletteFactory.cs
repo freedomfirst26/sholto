@@ -1,10 +1,12 @@
+using System.Linq;
 using Avalonia.Media;
+using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.Theming;
 
 /// <summary>Computes a full <see cref="WaveformPalette"/> from a theme's already-parsed
 /// core colours; used for any key (or the whole "waveform" section) a theme's JSON omits.
-/// Non-derivable colours come from <see cref="IThemeDefaults"/> (<c>waveform.*</c>).</summary>
+/// Non-derivable colours come from <see cref="IThemeDefaults"/> (<c>waveform.*</c>, and <c>cues.*</c> for the cue colours).</summary>
 public sealed class WaveformPaletteFactory(IWaveformPresets presets, IThemeDefaults defaults) : IWaveformPaletteFactory
 {
     private readonly IWaveformPresets _presets = presets;
@@ -15,8 +17,15 @@ public sealed class WaveformPaletteFactory(IWaveformPresets presets, IThemeDefau
     /// <summary>A missing defaults.json entry shows as magenta rather than a silent literal.</summary>
     private Color Default(string key) => _defaults.TryGetColor("waveform." + key, out var c) ? c : Colors.Magenta;
 
+    /// <summary>The JSON key of a cue colour: its <see cref="CueColour"/> name in camelCase ("red", "aqua").</summary>
+    public string CueKey(CueColour colour)
+    {
+        var name = colour.ToString();
+        return char.ToLowerInvariant(name[0]) + name[1..];
+    }
+
     public WaveformPalette FromTheme(WaveformPreset preset, Color bgDeep, Color accent,
-        Color mint, Color textBright, Color textMuted)
+        Color mint, Color textBright, Color textMuted, Color transition)
     {
         var (lo, mid, _) = _presets.ThreeBand;
         return new WaveformPalette(
@@ -44,6 +53,10 @@ public sealed class WaveformPaletteFactory(IWaveformPresets presets, IThemeDefau
             ThreeBandHigh:   Default("threeBandHigh"),
             CuePoint:      Default("cuePoint"),
             GridFitMark:   Default("gridFitMark"),
-            VocalClash:    Default("vocalClash"));
+            VocalClash:    Default("vocalClash"),
+            Transition:    transition,
+            Cues:          Enum.GetValues<CueColour>()
+                .Select(c => _defaults.TryGetColor("cues." + CueKey(c), out var cue) ? cue : Colors.Magenta)
+                .ToArray());
     }
 }

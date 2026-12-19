@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.Theming;
 
@@ -69,6 +70,10 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoStemVocals"]       = Solid(theme.Stems.Vocals);
         resources["SholtoStemInstrumental"] = Solid(theme.Stems.Instrumental);
 
+        // Cue colours (memory cues, saved loops, hot cues): SholtoCuePink … SholtoCuePurple, one per CueColour.
+        foreach (var colour in Enum.GetValues<CueColour>())
+            resources["SholtoCue" + colour] = Solid(theme.Waveform.Cues[(int)colour]);
+
         // Status. Tint alphas are the ones the status pill used before theming.
         resources["SholtoStatusOk"]        = Solid(theme.Status.Ok);
         resources["SholtoStatusWarn"]      = Solid(theme.Status.Warn);
@@ -120,6 +125,9 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         // First-run guide: the ring and pointer round a target, and the dim over the rest.
         resources["SholtoGuidePointer"]   = Solid(theme.Guide.Pointer);
         resources["SholtoGuideSpotlight"] = Solid(theme.Guide.Spotlight);
+
+        // Phrase transitions: the chip, windows and countdowns (the theme's "transition", else its primary).
+        resources["SholtoTransition"] = Solid(theme.Transition);
         return resources;
     }
 }
