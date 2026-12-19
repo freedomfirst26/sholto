@@ -103,4 +103,28 @@ public interface IDeckLooping
     /// <summary>Exit the active loop; playback continues forward from the
     /// current cursor. No-op if not looping.</summary>
     void ExitLoop();
+
+    /// <summary>Engage a loop from <paramref name="startSec"/> to <paramref name="endSec"/> (track seconds), as a
+    /// manual LOOP IN / LOOP OUT or a called saved loop does. Replaces any running loop; never toggles it off. The end
+    /// is clamped to the end of the track. Refused (a warning in the log, nothing changes) without stems, with a
+    /// negative start, or when the loop would be shorter than the shortest loop the wrap can play.
+    /// <see cref="ActiveLoopBeats"/> becomes <paramref name="lengthBeats"/> (null when the length in beats is not
+    /// known).</summary>
+    void EngageLoop(double startSec, double endSec, double? lengthBeats);
+
+    /// <summary>Move both edges of the running loop to <paramref name="startSec"/> and <paramref name="endSec"/>
+    /// (track seconds), as moving a loop edge does. No-op with no loop running; the same refusals as
+    /// <see cref="EngageLoop"/>. A wrap held off by a scratch stays held off.</summary>
+    void ResizeLoop(double startSec, double endSec, double? lengthBeats);
+
+    /// <summary>The running loop's start in track seconds, or null with no loop.
+    /// <para>Built from <see cref="ActiveLoop"/> so every implementation gets it unchanged.</para></summary>
+    double? ActiveLoopStartSec => ActiveLoop is { } region ? InterleavedSampleToSeconds(region.StartSample) : null;
+
+    /// <summary>The running loop's end in track seconds, or null with no loop.
+    /// <para>Built from <see cref="ActiveLoop"/> so every implementation gets it unchanged.</para></summary>
+    double? ActiveLoopEndSec => ActiveLoop is { } region ? InterleavedSampleToSeconds(region.EndSample) : null;
+
+    /// <summary>Interleaved stereo samples to track seconds, the conversion the loop events use.</summary>
+    private double InterleavedSampleToSeconds(long sample) => sample / 2.0 / AudioFileDecoder.TargetSampleRate;
 }
