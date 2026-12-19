@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Options;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Lifecycle;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
@@ -191,49 +193,50 @@ public class FactPublishingTests
 
     // ---- Marker added ---------------------------------------------------------------------------
 
-    private async Task<(LibrarySessionRig Rig, DeckMarkers Markers)> NewMarkersAsync(bool attach)
+    private async Task<(LibrarySessionRig Rig, DeckMemory Memory)> NewMemoryAsync(bool attach)
     {
         var rig = new LibrarySessionRig();
         await rig.Library.ScanAsync("/music", rig.Stack());   // gives every track a catalog id
-        var markers = new DeckMarkers(new DeckPair(rig.Deck1, rig.Deck2), rig.Library, new ImmediateAppThread(), rig.Bus);
-        if (attach) markers.Attach(new FakeMarkerService());
-        return (rig, markers);
+        var memory = new DeckMemory(new DeckPair(rig.Deck1, rig.Deck2), rig.Library, new ImmediateAppThread(), rig.Bus,
+            new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), new RecordingLogFactory().Create("Memory"));
+        if (attach) memory.Attach(new FakeMemoryPointStore());
+        return (rig, memory);
     }
 
     [Fact]
-    public async Task Adding_a_marker_publishes_MarkerAdded_with_the_deck_and_position()
+    public async Task Saving_a_memory_cue_publishes_MarkerAdded_with_the_deck_and_position()
     {
-        var (rig, markers) = await NewMarkersAsync(attach: true);
+        var (rig, memory) = await NewMemoryAsync(attach: true);
         rig.Deck1.LoadTrack(LibrarySessionRig.Alpha, LibrarySessionRig.Alpha.FilePath, [], bpmMultiplier: 1.0);
         var added = new RecordingHandler<MarkerAdded>();
         rig.Bus.Subscribe(added);
 
-        await markers.AddAsync(0);
+        memory.Save(0);
 
         Assert.Equal([new MarkerAdded(0, rig.Deck1.PlaybackSeconds)], added.Received);
     }
 
     [Fact]
-    public async Task Adding_a_marker_on_a_deck_with_no_track_publishes_nothing()
+    public async Task Saving_on_a_deck_with_no_track_publishes_nothing()
     {
-        var (rig, markers) = await NewMarkersAsync(attach: true);
+        var (rig, memory) = await NewMemoryAsync(attach: true);
         var added = new RecordingHandler<MarkerAdded>();
         rig.Bus.Subscribe(added);
 
-        await markers.AddAsync(1);
+        memory.Save(1);
 
         Assert.Empty(added.Received);
     }
 
     [Fact]
-    public async Task Adding_a_marker_without_the_marker_service_publishes_nothing()
+    public async Task Saving_without_the_memory_store_publishes_nothing()
     {
-        var (rig, markers) = await NewMarkersAsync(attach: false);
+        var (rig, memory) = await NewMemoryAsync(attach: false);
         rig.Deck1.LoadTrack(LibrarySessionRig.Alpha, LibrarySessionRig.Alpha.FilePath, [], bpmMultiplier: 1.0);
         var added = new RecordingHandler<MarkerAdded>();
         rig.Bus.Subscribe(added);
 
-        await markers.AddAsync(0);
+        memory.Save(0);
 
         Assert.Empty(added.Received);
     }
