@@ -16,11 +16,12 @@ public sealed class SetupCliFactory : ISetupCliFactory
 {
     private const string SholtoDirVariable = "SHOLTO_DIR";
     private const string CiVariable = "CI";
+    private const string ReleasesApiVariable = "SHOLTO_RELEASES_API";
 
     public ISetupCli Create()
     {
         var windows = OperatingSystem.IsWindows();
-        var options = new SetupOptions();
+        var options = new SetupOptionsFactory().Create(Environment.GetEnvironmentVariable(ReleasesApiVariable));
         var layouts = new InstallLayoutFactory(options, windows,
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify),
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify));

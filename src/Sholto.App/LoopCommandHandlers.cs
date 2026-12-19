@@ -3,18 +3,16 @@ using Sholto.App.Decks;
 
 namespace Sholto.App;
 
-/// <summary>Executes the loop and grid commands: beat loop toggle/halve/double, grid nudge, markers and
-/// the grid editor. Depends only on <see cref="IDecks"/> and <see cref="IDeckMarkers"/>, so it is testable with a fake deck.</summary>
-public sealed class LoopCommandHandlers(IDecks decks, IDeckMarkers markers) :
+/// <summary>Executes the loop and grid commands: beat loop toggle/halve/double, grid nudge and the grid editor.
+/// Depends only on <see cref="IDecks"/>, so it is testable with a fake deck.</summary>
+public sealed class LoopCommandHandlers(IDecks decks) :
     ICommandHandler<ToggleBeatLoop>,
     ICommandHandler<HalveLoop>,
     ICommandHandler<DoubleLoop>,
     ICommandHandler<NudgeGrid>,
-    ICommandHandler<AddMarker>,
     ICommandHandler<OpenGridEditor>
 {
     private readonly IDecks _decks = decks;
-    private readonly IDeckMarkers _markers = markers;
 
     /// <summary>The 4 BEAT button (whole bars) toggles its loop: it engages one, or exits the loop running.
     /// A BEAT LOOP pad (1/4 to 32 beats) engages its loop, exits a running loop of its length, and resizes
@@ -41,8 +39,6 @@ public sealed class LoopCommandHandlers(IDecks decks, IDeckMarkers markers) :
                    : 0;
         _decks.DeckFor(target).Beatgrid.NudgeGrid(command.Beats);
     }
-
-    public void Handle(in AddMarker command) => _ = _markers.AddAsync(command.Deck);
 
     public void Handle(in OpenGridEditor command) => GridEditTarget()?.OpenEdit();
 

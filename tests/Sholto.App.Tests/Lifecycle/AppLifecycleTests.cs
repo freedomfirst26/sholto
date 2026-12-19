@@ -57,10 +57,13 @@ public class AppLifecycleTests
         await rig.OnAppThreadAsync(() => rig.Library.Deck1.LoadTrack(alpha, alpha.FilePath, [], bpmMultiplier: 1.0));
         await rig.OnAppThreadAsync(() => rig.Library.Deck1.HalveBpm());
         Assert.Equal(new[] { (alpha.FilePath, 0.5) }, rig.Library.Multipliers.Puts);
-        var marked = new List<(int Deck, double Secs)>();
-        rig.DeckMarkers.MarkerAdded += (deck, secs) => marked.Add((deck, secs));
-        await rig.DeckMarkers.AddAsync(0);
-        Assert.Single(marked);
+        // MEMORY works once the deck's saved points were read; a save on a point already saved is refused.
+        await Eventually(() =>
+        {
+            rig.OnAppThreadAsync(() => rig.DeckMemory.Save(0)).GetAwaiter().GetResult();
+            return rig.MemoryPoints.Calls.Count == 1;
+        });
+        Assert.Equal(["add 0"], rig.MemoryPoints.Calls);
     }
 
     [Fact]
@@ -80,10 +83,9 @@ public class AppLifecycleTests
         await rig.OnAppThreadAsync(() => rig.Library.Deck1.HalveBpm());
         Assert.Empty(rig.Library.Multipliers.Puts);
         Assert.Equal(0.5, rig.Library.Library.GetBpmMultiplierFor(alpha.FilePath));
-        var marked = 0;
-        rig.DeckMarkers.MarkerAdded += (_, _) => marked++;
-        await rig.DeckMarkers.AddAsync(0);
-        Assert.Equal(0, marked);
+        await rig.OnAppThreadAsync(() => rig.DeckMemory.Save(0));
+        Assert.Empty(rig.DeckMemory.PointsOf(0));
+        Assert.Empty(rig.MemoryPoints.Calls);
     }
 
     [Fact]

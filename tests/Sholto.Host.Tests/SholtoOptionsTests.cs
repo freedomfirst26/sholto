@@ -1,3 +1,4 @@
+using Sholto.Data;
 namespace Sholto.Host.Tests;
 
 /// <summary>The Host-level option defaults keep the values they had before they became options.</summary>
@@ -37,5 +38,16 @@ public class SholtoOptionsTests
         Assert.True(options.SnapToBeat);
         Assert.Equal(0.010, options.MinLengthSec);
         Assert.Equal(0.002, options.AdjustSecsPerTick);
+    }
+
+    [Fact]
+    public void The_memory_cue_options_are_registered_at_their_defaults()
+    {
+        var options = new SholtoOptions(new RecordingLogFactory()).MemoryCue.Value;
+
+        Assert.True(options.SnapToBeat);
+        Assert.Equal(CueColour.Red, options.DefaultCueColour);
+        Assert.Equal(CueColour.Orange, options.DefaultLoopColour);
+        Assert.Equal(0.05, options.CallToleranceSec);
     }
 }

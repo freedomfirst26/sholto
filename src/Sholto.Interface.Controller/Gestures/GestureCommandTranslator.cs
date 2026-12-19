@@ -137,6 +137,10 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                 var group = ((ControllerEvent.StemToggle)g.Source).Group;
                 _sender.Send(new ToggleStem(deck, group, By(group switch { 1 => "deck.pad.1", 2 => "deck.pad.2", _ => "deck.pad.3" }, g.Id, deck)));
                 break;
+            case GestureIds.PadKeyLockToggle:
+                var keyLock = (ControllerEvent.KeyShiftPad)g.Source;
+                _sender.Send(new ToggleKeyLock(deck, By(PadControl(keyLock.Pad), g.Id, deck)));
+                break;
             case GestureIds.PadEcho:
                 _sender.Send(new HoldEcho(deck, ((ControllerEvent.EchoHold)g.Source).Pressed, By("deck.pad.1", g.Id, deck)));
                 break;
