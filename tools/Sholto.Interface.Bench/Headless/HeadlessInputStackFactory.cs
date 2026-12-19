@@ -45,7 +45,8 @@ public sealed class HeadlessInputStackFactory(
     public PerformanceStack Build(CoreStack core, GestureHost gestures, IAppThread appThread)
     {
         var cueRouting = new CueRouting(core.Decks, _masterCueOutput, _publisher);
-        var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()), gestures.Clock);
+        var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()), gestures.Clock,
+            core.ManualLoop);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
         // handlers are registered through the same gate the app uses.
@@ -57,7 +58,7 @@ public sealed class HeadlessInputStackFactory(
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
-        var feedback = new ControllerFeedback(gestures.Surface, _subscriber);
+        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, gestures.Clock);
         feedback.Subscribe();
 
         _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();

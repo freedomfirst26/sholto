@@ -1,5 +1,6 @@
 using Avalonia.Input;
 using Sholto.Data;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.Keyboard.Tests;
 
@@ -29,6 +30,19 @@ public class KeyboardInputTests
         var play = Assert.IsType<TogglePlay>(Assert.Single(_sender.Sent));
         Assert.Equal(1, play.Deck);
         Assert.Equal(1, play.Origin.Deck);
+    }
+
+    [Theory]
+    [InlineData(KeyModifiers.None, 0)]
+    [InlineData(KeyModifiers.Shift, 1)]
+    public void Play_queue_sends_QueueTransition(KeyModifiers modifiers, int deck)
+    {
+        var args = _keyboard.Press(Key.T, modifiers);
+
+        var queue = Assert.IsType<QueueTransition>(Assert.Single(_sender.Sent));
+        Assert.Equal(deck, queue.ToDeck);
+        Assert.Equal(new Origin(InterfaceIds.Keyboard, "key.t", "play.queue", deck), queue.Origin);
+        Assert.True(args.Handled);
     }
 
     [Fact]
