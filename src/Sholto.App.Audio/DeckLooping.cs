@@ -248,6 +248,60 @@ internal sealed class DeckLooping(
         LoopChanged?.Invoke(null);
     }
 
+    /// <inheritdoc/>
+    public void EngageLoop(double startSec, double endSec, double? lengthBeats)
+    {
+        var stemProvider = _stemProvider();
+        if (stemProvider is null) { _log.Warn("loop: stems not loaded — ignored"); return; }
+        if (TryRegion(startSec, endSec, "engage") is not { } region) return;
+
+        // Tail before region, as EnableBeatLoop: the audio thread never sees a loop without its tail.
+        stemProvider.BuildLoopTail(region.EndSample);
+        _activeLoop = region;
+        _activeLoopBeats = lengthBeats;
+        if (!_wrapSuspended) stemProvider.SetLoop(region);
+        _log.Info($"loop ON [manual]: {startSec:F3}s → {region.EndSample / 2.0 / AudioFileDecoder.TargetSampleRate:F3}s" +
+                  (lengthBeats is { } beats ? $", {beats:0.###} beats" : ""));
+        LoopChanged?.Invoke(region);
+    }
+
+    /// <inheritdoc/>
+    public void ResizeLoop(double startSec, double endSec, double? lengthBeats)
+    {
+        var stemProvider = _stemProvider();
+        if (_activeLoop is null || stemProvider is null) return;
+        if (TryRegion(startSec, endSec, "resize") is not { } region) return;
+
+        stemProvider.BuildLoopTail(region.EndSample);
+        _activeLoop = region;
+        _activeLoopBeats = lengthBeats;
+        // A scratch holding the wrap off keeps holding it off; its release puts the new region in.
+        if (!_wrapSuspended) stemProvider.SetLoop(region);
+        _log.Info($"loop resized: now {region.LengthSamples} samples");
+        LoopChanged?.Invoke(region);
+    }
+
+    /// <summary>The loop region for track seconds <paramref name="startSec"/>–<paramref name="endSec"/>, the end
+    /// clamped to the track's end; null (and a warning) for a negative start or a loop under the shortest length.</summary>
+    private LoopRegion? TryRegion(double startSec, double endSec, string what)
+    {
+        if (!double.IsFinite(startSec) || !double.IsFinite(endSec) || startSec < 0)
+        {
+            _log.Warn($"loop {what}: {startSec:F3}s → {endSec:F3}s is not inside the track — ignored");
+            return null;
+        }
+        long inSample = SecondsToInterleavedSample(startSec);
+        long outSample = SecondsToInterleavedSample(endSec);
+        long maxSample = _sampleCount() * 2;
+        if (outSample > maxSample) outSample = maxSample;
+        if (outSample - inSample < MinLoopLengthSamples)
+        {
+            _log.Warn($"loop {what}: range too small — ignored");
+            return null;
+        }
+        return new LoopRegion(inSample, outSample);
+    }
+
     /// <summary>A platter scratch or backspin overrides the loop wrap while it lasts: <paramref name="suspended"/>
     /// true stops the provider wrapping (the loop stays active and shown). On release (false) the wrap returns if the
     /// playhead is still inside the loop; if the scratch left it, the loop is exited rather than yanking playback back.</summary>
