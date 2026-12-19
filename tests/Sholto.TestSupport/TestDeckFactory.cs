@@ -10,6 +10,7 @@ using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.Data;
 
 namespace Sholto.TestSupport;
@@ -18,9 +19,24 @@ namespace Sholto.TestSupport;
 /// SholtoStackFactory wires it, except that every collaborator that would reach a
 /// subprocess, the database or a basic-analysis run is its inert stand-in
 /// (<see cref="NullExternalTool"/>, the Null* stores, an analysis provider that throws).
-/// The tests using it never load a track, so none of those is reached.</summary>
+/// The tests using it never run analysis, so none of those is reached. A test that loads a
+/// track (attached to an engine) can hand in its own <see cref="IPlaybackProviderFactory"/> to
+/// see the providers the deck builds.</summary>
 internal sealed class TestDeckFactory : IDeckFactory
 {
+    private readonly IPlaybackProviderFactory _providers;
+
+    /// <summary>Decks whose providers are the real ones at default options.</summary>
+    public TestDeckFactory()
+        : this(new PlaybackProviderFactory(Options.Create(new LoopOptions())))
+    {
+    }
+
+    public TestDeckFactory(IPlaybackProviderFactory providers)
+    {
+        _providers = providers;
+    }
+
     public IDeckPorts Create()
     {
         var decoder = new AudioFileDecoder([]);
@@ -37,8 +53,9 @@ internal sealed class TestDeckFactory : IDeckFactory
             new AnalysisProvider((_, _) =>
                 throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
             new NullKeyAnalysisStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
-            new DeckEffectFactory(new TempoMath()).Chain, new PlaybackProviderFactory(Options.Create(new LoopOptions())),
-            new ImmediateAppThread(), Options.Create(new LoopOptions()), new RecordingLogFactory());
+            new DeckEffectFactory(new TempoMath()).Chain, _providers,
+            new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
+            new RecordingLogFactory());
         return decks.Create();
     }
 }
