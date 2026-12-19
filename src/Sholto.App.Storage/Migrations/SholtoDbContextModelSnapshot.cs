@@ -143,6 +143,12 @@ namespace Sholto.App.Storage.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("EndSecs")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("IsActiveLoop")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("TEXT");

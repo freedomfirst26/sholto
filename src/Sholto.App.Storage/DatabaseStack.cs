@@ -23,7 +23,9 @@ public sealed class DatabaseStack(
     ITempoMultiplierStore tempoMultipliers,
     IBasicAnalysisStore basicAnalyses,
     IKeyAnalysisStore keyAnalyses,
-    IGridAdjustmentStore gridAdjustments)
+    IGridAdjustmentStore gridAdjustments,
+    IMemoryPointStore memoryPoints,
+    IMarkerGridStore markerGrid)
 {
     public ITagService Tags { get; } = tags;
     public ICrateService Crates { get; } = crates;
@@ -36,4 +38,8 @@ public sealed class DatabaseStack(
     public IBasicAnalysisStore BasicAnalyses { get; } = basicAnalyses;
     public IKeyAnalysisStore KeyAnalyses { get; } = keyAnalyses;
     public IGridAdjustmentStore GridAdjustments { get; } = gridAdjustments;
+    /// <summary>The memory cues and saved loops per track.</summary>
+    public IMemoryPointStore MemoryPoints { get; } = memoryPoints;
+    /// <summary>Moves every saved position of a track when the DJ adjusts its beatgrid.</summary>
+    public IMarkerGridStore MarkerGrid { get; } = markerGrid;
 }
