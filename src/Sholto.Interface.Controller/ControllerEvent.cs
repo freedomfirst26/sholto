@@ -158,4 +158,8 @@ public abstract record ControllerEvent
     /// <summary>BEAT LOOP page pad press (<paramref name="Pad"/> 0-7): engage a loop of
     /// <paramref name="Beats"/> beats (1/4 to 32), or exit the loop that is running.</summary>
     public record BeatLoopPad(int Deck, int Pad, double Beats) : ControllerEvent;
+
+    /// <summary>KEY SHIFT page pad press (<paramref name="Pad"/> 0-7). Pad 0 (pad 1) toggles the deck's Key lock;
+    /// the others mean nothing. Press edge only, so <paramref name="Pressed"/> is true from the FLX4.</summary>
+    public record KeyShiftPad(int Deck, int Pad, bool Pressed) : ControllerEvent;
 }
