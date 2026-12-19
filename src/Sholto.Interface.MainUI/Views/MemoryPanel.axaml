@@ -131,7 +131,7 @@
                                                      FontSize="13" MinHeight="24" Padding="4,1" MaxLength="64"
                                                      KeyDown="OnNameKeyDown" LostFocus="OnNameLostFocus"/>
                                         </Panel>
-                                        <Border Grid.Column="4" Classes="count" IsVisible="{Binding HasLength}" Margin="4,0" ToolTip.Tip="Loop length in beats">
+                                        <Border Grid.Column="4" Classes="count" IsVisible="{Binding HasLength}" Margin="4,0" VerticalAlignment="Center" ToolTip.Tip="Loop length in beats">
                                             <TextBlock Text="{Binding LengthDisplay}" FontSize="12" FontWeight="Bold"
                                                        Foreground="{DynamicResource SholtoTextBright}"/>
                                         </Border>
