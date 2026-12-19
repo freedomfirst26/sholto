@@ -20,6 +20,7 @@ using MusicalKey = Sholto.App.Analysis.Harmony.Key;
 using IKeyFactory = Sholto.App.Analysis.Harmony.IKeyFactory;
 using Sholto.Interface.MainUI.Harness.Appearance;
 using Sholto.Interface.MainUI.Harness.Showcase;
+using Sholto.Interface.MainUI.Harness.State;
 using Sholto.Interface.MainUI.Tutorial;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
@@ -53,9 +54,10 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// <param name="publisher">The bus a "controller" step announces the controller's connection on.</param>
 /// <param name="uiClock">The clock the view models' per-frame work runs on, ticked while a step settles.</param>
 /// <param name="demoLibrary">The real library database the "scan" and "database" steps use, filled with made-up crates and tags.</param>
+/// <param name="transition">The last phrase-transition state the App published, for the "state" block and the step diffs.</param>
 public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, GestureHost gestureHost, CoreStack core, IReadOnlyList<Deck> decks,
     IScenarioGestureFactory gestureFactory, ICoreSnapshot snapshot, IStateDiff diff, IShowcaseAnalysisFactory showcase,
-    IKeyFactory keys, IEventPublisher publisher, ManualFrameClock uiClock, IDemoLibrary demoLibrary)
+    IKeyFactory keys, IEventPublisher publisher, ManualFrameClock uiClock, IDemoLibrary demoLibrary, TransitionWatch transition)
 {
     /// <summary>How long a screenshot lets background work (preview bakes, posted analysis events) land
     /// before it captures, ticking the performance clock so the decks' play positions are current.</summary>
@@ -83,6 +85,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     private readonly IEventPublisher _publisher = publisher;
     private readonly ManualFrameClock _uiClock = uiClock;
     private readonly IDemoLibrary _demoLibrary = demoLibrary;
+    private readonly TransitionWatch _transition = transition;
 
     /// <summary>The concrete Deck1 and Deck2 (index 0 and 1) this driver snapshots.</summary>
     public IReadOnlyList<Deck> Decks { get; } = decks;
@@ -91,7 +94,26 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     public List<GestureOutcome> GestureOutcomes { get; } = [];
     public List<AppearanceCapture> Captures { get; } = [];
 
+    /// <summary>Where the phrase transition stands now, with each deck's fractional bar.</summary>
+    public TransitionStateSnapshot Transition() => new(_transition.Latest, _transition.Stages, _core.Decks);
+
+    /// <summary>The transition as it stood after each step that changed its stage, so the decks' bars and the
+    /// incoming error are read on the frame the stage changed (the line, for Done), not only at the end.</summary>
+    public List<TransitionStateSnapshot> TransitionTimeline { get; } = [];
+
     public void Handle(ScenarioAction a)
+    {
+        Run(a);
+        if (_transition.Stages.Count != _timelineStages)
+        {
+            _timelineStages = _transition.Stages.Count;
+            TransitionTimeline.Add(Transition());
+        }
+    }
+
+    private int _timelineStages;
+
+    private void Run(ScenarioAction a)
     {
         switch (a.Action)
         {
@@ -315,6 +337,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         fields["Tutorial.StepId"] = _vm.Tutorial?.CurrentStep?.Id;
         fields["Tutorial.IsShowing"] = _vm.Tutorial?.IsShowing ?? false;
         fields["Tutorial.MenuOpen"] = _vm.Tutorial?.Menu.IsOpen ?? false;
+        var transition = _transition.Latest;
+        fields["Transition.Stage"] = transition?.Stage.ToString();
+        fields["Transition.ToDeck"] = transition?.ToDeck;
+        fields["Transition.FromBar"] = transition?.FromBar;
+        fields["Transition.ToBar"] = transition?.ToBar;
         return fields;
     }
 

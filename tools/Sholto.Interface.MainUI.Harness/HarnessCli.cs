@@ -84,7 +84,7 @@ internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHos
 
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            state = new UiStateSnapshot(vm, driver.Decks),
+            state = new UiStateSnapshot(vm, driver.Decks, driver.Transition(), driver.TransitionTimeline),
             interactions = driver.Outcomes,
             gestures = driver.GestureOutcomes,
             screenshots = driver.Captures,
