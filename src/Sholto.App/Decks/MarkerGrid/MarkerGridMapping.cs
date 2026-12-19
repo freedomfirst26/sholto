@@ -2,10 +2,10 @@ using Sholto.App.Analysis.Analyzers.Beats;
 
 namespace Sholto.App.Decks.MarkerGrid;
 
-/// <summary>See <see cref="IMarkerGridMapper"/>. The position's nearest old beat is found, then the new beat nearest
+/// <summary>See <see cref="IMarkerGridMapping"/>. The position's nearest old beat is found, then the new beat nearest
 /// that old beat's time: so the grid moving by less than half a beat carries the position along, and a whole-beat move
 /// finds the same audio again.</summary>
-public sealed class MarkerGridMapper : IMarkerGridMapper
+public sealed class MarkerGridMapping : IMarkerGridMapping
 {
     public double Map(double sec, Beatgrid before, Beatgrid after)
     {

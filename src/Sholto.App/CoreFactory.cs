@@ -84,7 +84,7 @@ public sealed class CoreFactory(
         var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, _hotCueOptions, _logs.Create("HotCue"));
         var cuePoint = new DeckCuePoint(decks, library, _appThread, _publisher, _frameClock, _cuePointOptions, _logs.Create("CuePoint"));
         var gridFollower = new DeckGridFollower(
-            decks, library, new MarkerGridMapper(), memory, hotCues, cuePoint, _appThread, _logs.Create("MarkerGrid"));
+            decks, library, new MarkerGridMapping(), memory, hotCues, cuePoint, _appThread, _logs.Create("MarkerGrid"));
         var searchPick = new SearchPick(library);
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,

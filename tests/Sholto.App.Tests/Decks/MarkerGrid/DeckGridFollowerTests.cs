@@ -50,7 +50,7 @@ public class DeckGridFollowerTests
             new FakeTrackCatalog(), new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
             new FakeBasicAnalysisStore(new Dictionary<string, double>()), new FakeTempoMultiplierStore())).GetAwaiter().GetResult();
         _follower = new DeckGridFollower(
-            decks, _library, new MarkerGridMapper(), new LoggingMemory(_log), new LoggingHotCues(_log), new LoggingCuePoint(_log),
+            decks, _library, new MarkerGridMapping(), new LoggingMemory(_log), new LoggingHotCues(_log), new LoggingCuePoint(_log),
             new ImmediateAppThread(), _logs.Create("MarkerGrid"));
     }
 
