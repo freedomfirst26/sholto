@@ -28,6 +28,7 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
 
     public event Action<DeckChange>? Changed;
     public event Action<double>? BpmMultiplierChosen;
+    public event Action<bool>? KeyLockChosen;
 
     public double PhysicalTempoPosition => _lastPhysicalPosition;
 
@@ -199,5 +200,29 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         double next = _tempoRangeStops[(idx + 1) % _tempoRangeStops.Length];
         SetTempoRange(next);
         _log.Info($"tempo range -> {(next >= 0.99 ? "WIDE" : $"+-{next * 100:F0}%")}");
+    }
+
+    // ---- Key lock ------------------------------------------------------------------------------
+
+    public bool KeyLock => _tempo.KeyLock;
+
+    public void SetKeyLock(bool on)
+    {
+        if (!ApplyKeyLock(on)) return;
+        _log.Info($"key lock -> {(on ? "on" : "off")}");
+        KeyLockChosen?.Invoke(on);
+    }
+
+    public void ToggleKeyLock() => SetKeyLock(!_tempo.KeyLock);
+
+    public void RestoreKeyLock(bool on) => ApplyKeyLock(on);
+
+    /// <summary>Writes the tempo model and raises <see cref="DeckChange.KeyLock"/>; false when it was already so.</summary>
+    private bool ApplyKeyLock(bool on)
+    {
+        if (_tempo.KeyLock == on) return false;
+        _tempo.KeyLock = on;
+        Changed?.Invoke(DeckChange.KeyLock);
+        return true;
     }
 }
