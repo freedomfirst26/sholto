@@ -43,7 +43,7 @@ internal sealed class HotCueRig
             new FakeTrackCatalog(), new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
             new FakeBasicAnalysisStore(new Dictionary<string, double>()), new FakeTempoMultiplierStore())).GetAwaiter().GetResult();
         CuePoint = new DeckCuePoint(decks, Library, new ImmediateAppThread(), Bus, Clock, Options.Create(new CuePointOptions()), Logs.Create("CuePoint"));
-        HotCues = new DeckHotCues(decks, Library, new ImmediateAppThread(), Bus, Markers, Options.Create(options ?? new HotCueOptions()), Logs.Create("HotCue"));
+        HotCues = new DeckHotCues(decks, Library, new ImmediateAppThread(), Bus, Options.Create(options ?? new HotCueOptions()), Logs.Create("HotCue"));
     }
 
     public IDeckSession Deck1 { get; }
@@ -53,7 +53,6 @@ internal sealed class HotCueRig
     public RecordingLogFactory Logs { get; } = new();
     public LibrarySession Library { get; }
     public FakeHotCueStore Store { get; } = new();
-    public RecordingDeckMarkers Markers { get; } = new();
     public DeckHotCues HotCues { get; }
     public ManualFrameClock Clock { get; } = new(new DateTime(2026, 12, 17, 0, 0, 0, DateTimeKind.Utc));
     public FakeCuePointStore CueStore { get; } = new();

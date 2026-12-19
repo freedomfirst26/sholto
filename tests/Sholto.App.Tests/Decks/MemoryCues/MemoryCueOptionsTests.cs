@@ -1,0 +1,19 @@
+using Sholto.App.Decks.MemoryCues;
+using Sholto.Data;
+
+namespace Sholto.App.Tests;
+
+/// <summary>The memory cue options keep their documented defaults.</summary>
+public class MemoryCueOptionsTests
+{
+    [Fact]
+    public void MemoryCueOptionsDefaults()
+    {
+        var options = new MemoryCueOptions();
+
+        Assert.True(options.SnapToBeat);
+        Assert.Equal(CueColour.Red, options.DefaultCueColour);
+        Assert.Equal(CueColour.Orange, options.DefaultLoopColour);
+        Assert.Equal(0.05, options.CallToleranceSec);
+    }
+}

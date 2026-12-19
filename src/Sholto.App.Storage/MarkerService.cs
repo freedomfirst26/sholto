@@ -9,7 +9,7 @@ namespace Sholto.App.Storage;
 /// cross-deck <see cref="MarkerLink"/>s, plus the grid remap that moves every marker of a track.
 /// Short-lived contexts per call.</summary>
 internal sealed class MarkerService(IDbContextFactory<SholtoDbContext> factory)
-    : IMarkerService, IMemoryPointStore, IMarkerGridStore
+    : IMemoryPointStore, IMarkerGridStore
 {
     private readonly IDbContextFactory<SholtoDbContext> _factory = factory;
 
@@ -39,21 +39,6 @@ internal sealed class MarkerService(IDbContextFactory<SholtoDbContext> factory)
             .AsNoTracking()
             .Where(m => m.TrackId == trackId)
             .OrderBy(m => m.PositionSecs)
-            .ToListAsync();
-    }
-
-    Task<int> IMarkerService.AddAsync(Guid trackId, double positionSec) =>
-        AddAsync(trackId, positionSec, MarkerKind.Memory, null);
-
-    /// <summary>Marker positions in seconds on a track, earliest first.</summary>
-    public async Task<IReadOnlyList<double>> ListPositionsAsync(Guid trackId)
-    {
-        await using var db = _factory.CreateDbContext();
-        return await db.Markers
-            .AsNoTracking()
-            .Where(m => m.TrackId == trackId && m.Kind != MarkerKind.Cue)   // the cue point has its own marker
-            .OrderBy(m => m.PositionSecs)
-            .Select(m => m.PositionSecs)
             .ToListAsync();
     }
 

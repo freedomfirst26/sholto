@@ -23,7 +23,6 @@ public sealed class DatabaseStackFactory(IKeyFactory keyFactory, ILogFactory log
         return new DatabaseStack(
             tags: new TagService(contexts, new TagNameNormalizer()),
             crates: new CrateService(contexts),
-            markers: markers,
             hotCues: new HotCueService(contexts),
             cuePoints: new CuePointService(contexts),
             tracks: new SqliteTrackCatalog(contexts),

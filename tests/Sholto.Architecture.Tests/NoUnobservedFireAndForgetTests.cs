@@ -9,7 +9,6 @@ public sealed class NoUnobservedFireAndForgetTests
     private static readonly string[] Allowed =
     [
         "CratePickerViewModel.RefreshAsync",
-        "DeckMarkers.LoadForDeckAsync",
         "LibrarySession.FileIntoAllTracksAsync",
         "MidiManager.SuperviseAsync",
         "OutputDeviceChooser.ChangeOutputDeviceAsync",
