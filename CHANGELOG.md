@@ -11,6 +11,7 @@ changed at the decks, not which class moved.
 
 - **A guided tour.** The first time Sholto starts it offers a short tour: an amber pointer shows each part of the screen, you try the moves, and the controller chapter lights the real buttons as you press them. Press F1, or pick Settings ▸ Tour…, to pause, resume or replay any chapter.
 - **The system report now shows how close the audio came to dropping out.** Click the status dot after a set: it lists how long the audio callbacks took (typical, 99th percentile, worst) against the 20 ms deadline, how many went over it, and how often the audio woke up late.
+- **Key lock on your DDJ-FLX4.** Hold SHIFT and press SAMPLER to reach the KEY SHIFT page: pad 1 turns Key lock on or off for that deck and stays lit while it is on.
 
 ### Improved
 
