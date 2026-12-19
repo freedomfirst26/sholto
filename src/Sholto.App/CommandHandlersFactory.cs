@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.App;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
 using Sholto.App.Glance;
 using Sholto.App.Lifecycle;
 using Sholto.App.Library;
@@ -71,6 +72,14 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<NudgeGrid>(loops);
         registry.Register<AddMarker>(loops);
         registry.Register<OpenGridEditor>(loops);
+
+        // Manual LOOP IN / LOOP OUT, RELOOP, the IN / OUT ADJUST toggle and a dragged loop edge.
+        var manualLoop = new ManualLoopCommandHandlers(core.ManualLoop);
+        registry.Register<PressLoopIn>(manualLoop);
+        registry.Register<PressLoopOut>(manualLoop);
+        registry.Register<Reloop>(manualLoop);
+        registry.Register<ToggleLoopAdjust>(manualLoop);
+        registry.Register<MoveLoopEdge>(manualLoop);
 
         var browse = new BrowseCommandHandlers(core.Library);
         registry.Register<RotateBrowse>(browse);
