@@ -1,0 +1,31 @@
+using Sholto.Data;
+using Sholto.Data.Transitions;
+
+namespace Sholto.Interface.MainUI.Harness.State;
+
+/// <summary>Remembers the last <see cref="TransitionChanged"/> the App published, and the stages it passed through, so a harness run can report
+/// where the phrase transition stands when the scenario ends. A state event, so a late subscriber still gets it.</summary>
+public sealed class TransitionWatch : IEventHandler<TransitionChanged>
+{
+    private readonly IDisposable _subscription;
+
+    /// <summary>Subscribes to <paramref name="subscriber"/> at once.</summary>
+    public TransitionWatch(IEventSubscriber subscriber)
+    {
+        _subscription = subscriber.Subscribe(this);
+    }
+
+    /// <summary>The last transition state published, or null before the App published any.</summary>
+    public TransitionChanged? Latest { get; private set; }
+
+    /// <summary>Every stage the transition went through, in order, one entry per change of stage.</summary>
+    public IReadOnlyList<TransitionStage> Stages => _stages;
+
+    private readonly List<TransitionStage> _stages = [];
+
+    public void Handle(in TransitionChanged e)
+    {
+        if (Latest?.Stage != e.Stage) _stages.Add(e.Stage);
+        Latest = e;
+    }
+}
