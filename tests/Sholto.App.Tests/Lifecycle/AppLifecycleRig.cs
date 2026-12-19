@@ -95,6 +95,7 @@ internal sealed class AppLifecycleRig
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
+            new KeyLockSettings(Database, new DeckPair(Library.Deck1, Library.Deck2), appThread, Logs),
             new TrackListPersistence(
                 Database, Library.Library, TrackListPreference, LegacyShortlistPreference, TrackList, Codec, appThread,
                 Logs.Create("TrackList"), Logs.Create("Shortlist")),
