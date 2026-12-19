@@ -27,6 +27,10 @@ internal sealed class DeckTempo : IDeckTempo
     /// the live varispeed provider, skipping while a scratch is in flight).</summary>
     public event Action<float>? PlaybackSpeedChanged;
 
+    /// <summary>Raised when <see cref="KeyLock"/> changes, carrying the new value; setting the value it
+    /// already has raises nothing.</summary>
+    public event Action<bool>? KeyLockChanged;
+
     private double _tempoRange = 0.06;          // ±6% default
     private double _tempoPosition = 0.5;        // centred = unity speed
     private double _bpmMultiplier = 1.0;        // ½ / ×2 audio multiplier from BPM click
@@ -65,6 +69,20 @@ internal sealed class DeckTempo : IDeckTempo
 
     /// <inheritdoc/>
     public float PlaybackSpeed { get; private set; } = 1.0f;
+
+    private bool _keyLock;
+
+    /// <inheritdoc/>
+    public bool KeyLock
+    {
+        get => _keyLock;
+        set
+        {
+            if (_keyLock == value) return;
+            _keyLock = value;
+            KeyLockChanged?.Invoke(value);
+        }
+    }
 
     private void RecomputePlaybackSpeed()
     {
