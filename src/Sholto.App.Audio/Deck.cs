@@ -245,6 +245,14 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// both the fader's ±range shift and the BPM-click override.</summary>
     public float PlaybackSpeed => _pitch.PlaybackSpeed;
 
+    /// <summary>Key lock: change the tempo without changing the key. Stored on the tempo model only;
+    /// the providers do not act on it yet.</summary>
+    public bool KeyLock
+    {
+        get => _pitch.KeyLock;
+        set => _pitch.KeyLock = value;
+    }
+
     // — Mixer / output — extracted to DeckMixer (see field doc
     // above). Deck keeps only the thin pass-through surface below.
 
