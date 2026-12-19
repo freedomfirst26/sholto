@@ -25,7 +25,7 @@ public sealed class WaveformPaletteFactory(IWaveformPresets presets, IThemeDefau
     }
 
     public WaveformPalette FromTheme(WaveformPreset preset, Color bgDeep, Color accent,
-        Color mint, Color textBright, Color textMuted)
+        Color mint, Color textBright, Color textMuted, Color transition)
     {
         var (lo, mid, _) = _presets.ThreeBand;
         return new WaveformPalette(
@@ -54,6 +54,7 @@ public sealed class WaveformPaletteFactory(IWaveformPresets presets, IThemeDefau
             CuePoint:      Default("cuePoint"),
             GridFitMark:   Default("gridFitMark"),
             VocalClash:    Default("vocalClash"),
+            Transition:    transition,
             Cues:          Enum.GetValues<CueColour>()
                 .Select(c => _defaults.TryGetColor("cues." + CueKey(c), out var cue) ? cue : Colors.Magenta)
                 .ToArray());
