@@ -11,6 +11,7 @@ using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -32,9 +33,9 @@ internal sealed class MainViewModelRig
         var rows = new LibraryRowsViewModel(Bus, new TrackRowFactory(themes.Context));
         var clock = new FakeFrameClock();
         var deck1 = new DeckViewModelFactory(Bus, Bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var deck2 = new DeckViewModelFactory(Bus, Bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock()).Create(1);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
         var glance = new GlanceViewModelFactory(Bus, Bus, Bus, appThread, clock, rows, recency,
             new GlanceHeaderViewModel(clocks, clock, Bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
@@ -65,7 +66,7 @@ internal sealed class MainViewModelRig
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(Bus, Bus)).Create();
+            new TrackListViewModel(Bus, Bus), new TransitionChipViewModelFactory(Bus)).Create();
         Vm.PropertyChanged += (_, e) => Changed.Add(e.PropertyName);
 
         // The search overlay and overlay factory ask these once the database is attached.
