@@ -17,7 +17,7 @@ public sealed class MinimapPaletteFactory : IMinimapPaletteFactory
     private Color WithAlpha(Color c, byte a) => Color.FromArgb(a, c.R, c.G, c.B);
 
     public MinimapPalette FromTheme(Color bgDeep, Color primary, Color accent, Color mint,
-        Color textBright, Color border)
+        Color textBright, Color border, Color transition)
     {
         var backdrop  = bgDeep;
         var playhead  = mint;
@@ -33,6 +33,6 @@ public sealed class MinimapPaletteFactory : IMinimapPaletteFactory
         var outro     = Blend(border, bgDeep, 0.50);
 
         return new MinimapPalette(backdrop, playhead, label, divider,
-            intro, buildUp, drop, breakdown, verse, chorus, bridge, outro);
+            intro, buildUp, drop, breakdown, verse, chorus, bridge, outro, transition);
     }
 }

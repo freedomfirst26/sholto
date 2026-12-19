@@ -35,6 +35,8 @@ public class CommandHandlersFactoryTests
         registry.Register<CallMemoryPoint>(pendingSavedLoops);
         registry.Register<UpdateMemoryPoint>(pendingSavedLoops);
         registry.Register<DeleteMemoryPoint>(pendingSavedLoops);
+        // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
+        registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
         return (registry, bus);
     }
 
@@ -57,7 +59,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(93, commands.Count);
+        Assert.Equal(94, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 
