@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Controller.Gestures;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -30,6 +31,7 @@ public class GestureCommandTranslatorTests
         var events = new Dictionary<string, ControllerEvent>
         {
             [GestureIds.PlayPress] = new ControllerEvent.PlayPressed(0),
+            [GestureIds.PlayQueue] = new ControllerEvent.ShiftPlayPressed(0),
             [GestureIds.CueTransportPlain] = new ControllerEvent.TransportCuePressed(0, false),
             [GestureIds.CueTransportRestart] = new ControllerEvent.TransportCuePressed(0, true),
             [GestureIds.CueHeadphoneToggle] = new ControllerEvent.CueToggle(0),
@@ -88,6 +90,14 @@ public class GestureCommandTranslatorTests
             Assert.Equal(InterfaceIds.Controller, ((IHasOrigin)sent!).Origin.InterfaceId);
             Assert.Equal(id, ((IHasOrigin)sent).Origin.GestureName);
         }
+    }
+
+    [Fact]
+    public void Play_queue_sends_QueueTransition()
+    {
+        var sent = Assert.IsType<QueueTransition>(Run(new ControllerEvent.ShiftPlayPressed(1)));
+        Assert.Equal(1, sent.ToDeck);
+        Assert.Equal(new Origin(InterfaceIds.Controller, "deck.play", GestureIds.PlayQueue, 1), sent.Origin);
     }
 
     [Fact]

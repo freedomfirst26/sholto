@@ -98,15 +98,16 @@ public class FaceplateViewModelTests
     public void Clicking_a_control_lists_every_gesture_it_is_involved_in_not_only_its_own()
     {
         // SHIFT owns only "hold" (its headline). The shift chords all belong to
-        // OTHER controls (the jog, transport CUE, BEAT SYNC, the EQ knobs) and only name SHIFT as a
+        // OTHER controls (the jog, PLAY, transport CUE, BEAT SYNC, the EQ knobs) and only name SHIFT as a
         // partner — this is the involvement lookup the redesign exists for.
         var vm = New();
         vm.Select("deck.shift", deck: 0);
 
-        Assert.Equal(8, vm.Rows.Count);
+        Assert.Equal(9, vm.Rows.Count);
         foreach (var eq in new[] { "mixer.eq.hi", "mixer.eq.mid", "mixer.eq.low" })
             Assert.Contains(vm.Rows, r => r.GestureId == "eq.stemlevel.turn" && r.OwnerControlId == eq);
         Assert.Contains(vm.Rows, r => r.GestureId == JogTopShiftTurn && r.OwnerControlId == "deck.jog");
+        Assert.Contains(vm.Rows, r => r.GestureId == "play.queue" && r.OwnerControlId == "deck.play");
         Assert.Contains(vm.Rows, r => r.GestureId == CueTransportRestart && r.OwnerControlId == "deck.cue.transport");
         Assert.Contains(vm.Rows, r => r.GestureId == SyncCycleTempoRange && r.OwnerControlId == "deck.sync");
         Assert.Contains(vm.Rows, r => r.GestureId == "gridnudge.back" && r.OwnerControlId == "beat.nudge.back");

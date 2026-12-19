@@ -8,6 +8,7 @@ internal static class GestureIds
 {
     // Transport
     public const string PlayPress            = "play.press";
+    public const string PlayQueue            = "play.queue";
     public const string CueTransportPlain    = "cue.transport.press";
     public const string CueTransportRestart  = "cue.transport.shift";
     public const string CueHeadphoneToggle   = "cue.headphone.press";

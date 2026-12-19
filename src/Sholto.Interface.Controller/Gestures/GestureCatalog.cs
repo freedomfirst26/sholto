@@ -7,7 +7,7 @@ internal sealed class GestureCatalog : IGestureCatalog
 {
     public IReadOnlyList<string> All { get; } =
     [
-        GestureIds.PlayPress, GestureIds.CueTransportPlain, GestureIds.CueTransportRestart,
+        GestureIds.PlayPress, GestureIds.PlayQueue, GestureIds.CueTransportPlain, GestureIds.CueTransportRestart,
         GestureIds.CueHeadphoneToggle, GestureIds.MasterCueToggle, GestureIds.SyncPress,
         GestureIds.SyncCycleTempoRange, GestureIds.LoadPress, GestureIds.JogTopTurn,
         GestureIds.JogTopShiftTurn, GestureIds.JogTopTouch, GestureIds.JogRingTurn,
