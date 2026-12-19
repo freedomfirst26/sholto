@@ -30,6 +30,10 @@ public sealed class MinimapControl : Control
 {
     private const double MarkerHalfWidth = 4;
     private const double MarkerHeight = 5.2;
+    private const double HotCueHalfWidth = 3;
+    private const double HotCueHeight = 4;
+    private const double SavedLoopBarHeight = 3;
+    private const double InactiveLoopAlpha = 0.5;
 
     // Avalonia constructs this control from XAML with no constructor arguments
     // (see WaveformControl's matching field doc) — instance fields, not static type-name calls.
@@ -57,9 +61,14 @@ public sealed class MinimapControl : Control
     public static readonly StyledProperty<double> PlayPositionProperty =
         AvaloniaProperty.Register<MinimapControl, double>(nameof(PlayPosition));
 
-    /// <summary>Cue positions in seconds, drawn as small down-triangles on the top edge.</summary>
-    public static readonly StyledProperty<double[]?> MarkerSecsProperty =
-        AvaloniaProperty.Register<MinimapControl, double[]?>(nameof(MarkerSecs));
+    /// <summary>The deck's memory cues and saved loops: each memory cue a small down-triangle in its colour on
+    /// the top edge, each saved loop a bar in its colour on the bottom edge (dim unless it is the active loop).</summary>
+    public static readonly StyledProperty<MemoryPoint[]?> MemoryPointsProperty =
+        AvaloniaProperty.Register<MinimapControl, MemoryPoint[]?>(nameof(MemoryPoints));
+
+    /// <summary>The deck's hot cues, each a small up-triangle in its colour on the bottom edge.</summary>
+    public static readonly StyledProperty<HotCue[]?> HotCuesProperty =
+        AvaloniaProperty.Register<MinimapControl, HotCue[]?>(nameof(HotCues));
 
     /// <summary>The deck's cue point in seconds (the transport CUE button's), drawn as a flag in the cue-point colour; null draws nothing.</summary>
     public static readonly StyledProperty<double?> CuePointSecProperty =
@@ -87,11 +96,14 @@ public sealed class MinimapControl : Control
     private readonly SolidColorBrush _played = new();
     private readonly SolidColorBrush _playhead = new();
     private readonly SolidColorBrush _playheadHalo = new();
-    private readonly SolidColorBrush _marker = new();
     private readonly SolidColorBrush _cuePoint = new();
     private readonly SolidColorBrush _loopFill = new();
     private readonly SolidColorBrush _loopEdge = new();
     private readonly StreamGeometry _markerShape = new();
+    private readonly StreamGeometry _hotCueShape = new();
+    // One brush per cue colour (index = CueColour), full and dimmed, retoned when the waveform palette changes.
+    private SolidColorBrush[] _cueBrushes = [];
+    private SolidColorBrush[] _dimCueBrushes = [];
 
     // The picture on screen, and what the strip's size and scale are now. Bakes run off the UI thread, so
     // the picture can trail the request: until a new one lands the last one is drawn, stretched to fit.
@@ -115,7 +127,7 @@ public sealed class MinimapControl : Control
 
     static MinimapControl()
     {
-        AffectsRender<MinimapControl>(PlayPositionProperty, MarkerSecsProperty, CuePointSecProperty,
+        AffectsRender<MinimapControl>(PlayPositionProperty, MemoryPointsProperty, HotCuesProperty, CuePointSecProperty,
             LoopStartSecProperty, LoopEndSecProperty, PaletteProperty, WaveformPaletteProperty);
         PeaksProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.OnPeaksChanged());
         SectionsProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
@@ -141,6 +153,13 @@ public sealed class MinimapControl : Control
             ctx.LineTo(new Point(0, MarkerHeight));
             ctx.EndFigure(true);
         }
+        using (var ctx = _hotCueShape.Open())
+        {
+            ctx.BeginFigure(new Point(-HotCueHalfWidth, 0), true);
+            ctx.LineTo(new Point(HotCueHalfWidth, 0));
+            ctx.LineTo(new Point(0, -HotCueHeight));
+            ctx.EndFigure(true);
+        }
     }
 
     public IReadOnlyList<DeckSection>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
@@ -149,7 +168,8 @@ public sealed class MinimapControl : Control
     public double BarPeriodSec { get => GetValue(BarPeriodSecProperty); set => SetValue(BarPeriodSecProperty, value); }
     public WaveformPeaks? Peaks { get => GetValue(PeaksProperty); set => SetValue(PeaksProperty, value); }
     public double PlayPosition { get => GetValue(PlayPositionProperty); set => SetValue(PlayPositionProperty, value); }
-    public double[]? MarkerSecs { get => GetValue(MarkerSecsProperty); set => SetValue(MarkerSecsProperty, value); }
+    public MemoryPoint[]? MemoryPoints { get => GetValue(MemoryPointsProperty); set => SetValue(MemoryPointsProperty, value); }
+    public HotCue[]? HotCues { get => GetValue(HotCuesProperty); set => SetValue(HotCuesProperty, value); }
     public double? CuePointSec { get => GetValue(CuePointSecProperty); set => SetValue(CuePointSecProperty, value); }
     public double? LoopStartSec { get => GetValue(LoopStartSecProperty); set => SetValue(LoopStartSecProperty, value); }
     public double? LoopEndSec { get => GetValue(LoopEndSecProperty); set => SetValue(LoopEndSecProperty, value); }
@@ -213,7 +233,17 @@ public sealed class MinimapControl : Control
     {
         if (WaveformPalette is { } w)
         {
-            _marker.Color = WithAlpha(w.Marker, 1);
+            if (_cueBrushes.Length != w.Cues.Count)
+            {
+                _cueBrushes = new SolidColorBrush[w.Cues.Count];
+                _dimCueBrushes = new SolidColorBrush[w.Cues.Count];
+                for (int i = 0; i < w.Cues.Count; i++) { _cueBrushes[i] = new SolidColorBrush(); _dimCueBrushes[i] = new SolidColorBrush(); }
+            }
+            for (int i = 0; i < w.Cues.Count; i++)
+            {
+                _cueBrushes[i].Color = WithAlpha(w.Cues[i], 1);
+                _dimCueBrushes[i].Color = WithAlpha(w.Cues[i], InactiveLoopAlpha);
+            }
             _cuePoint.Color = WithAlpha(w.CuePoint, 1);
             _loopFill.Color = WithAlpha(w.Loop, 0.3);
             _loopEdge.Color = WithAlpha(w.Loop, 1);
@@ -222,6 +252,12 @@ public sealed class MinimapControl : Control
             || !style.BakesSameColours(_bakedWaveformPalette, WaveformPalette))
             _dirty = true;
         InvalidateVisual();
+    }
+
+    private SolidColorBrush CueBrush(CueColour colour, bool dim)
+    {
+        var brushes = dim ? _dimCueBrushes : _cueBrushes;
+        return brushes[Math.Clamp((int)colour, 0, brushes.Length - 1)];
     }
 
     private Color WithAlpha(Color c, double alpha) => Color.FromArgb((byte)Math.Round(alpha * 255), c.R, c.G, c.B);
@@ -348,13 +384,33 @@ public sealed class MinimapControl : Control
                     context.DrawGeometry(_cuePoint, null, _markerShape);
             }
 
-            if (MarkerSecs is { Length: > 0 } markers)
+            if (_cueBrushes.Length > 0)
             {
-                for (int i = 0; i < markers.Length; i++)
+                if (MemoryPoints is { Length: > 0 } points)
                 {
-                    double mx = _geometry.XOfSeconds(markers[i], _trackSecs, w);
-                    using (context.PushTransform(Matrix.CreateTranslation(mx, 0)))
-                        context.DrawGeometry(_marker, null, _markerShape);
+                    foreach (var point in points)
+                    {
+                        if (point.EndSec is double end)
+                        {
+                            if (_geometry.Region(point.StartSec, end, _trackSecs, w) is { } bar)
+                                context.FillRectangle(CueBrush(point.Colour, dim: !point.IsActiveLoop),
+                                    new Rect(bar.Left, h - SavedLoopBarHeight, Math.Max(1, bar.Width), SavedLoopBarHeight));
+                            continue;
+                        }
+                        double mx = _geometry.XOfSeconds(point.StartSec, _trackSecs, w);
+                        using (context.PushTransform(Matrix.CreateTranslation(mx, 0)))
+                            context.DrawGeometry(CueBrush(point.Colour, dim: false), null, _markerShape);
+                    }
+                }
+
+                if (HotCues is { Length: > 0 } cues)
+                {
+                    foreach (var cue in cues)
+                    {
+                        double hx = _geometry.XOfSeconds(cue.PositionSec, _trackSecs, w);
+                        using (context.PushTransform(Matrix.CreateTranslation(hx, h - SavedLoopBarHeight)))
+                            context.DrawGeometry(CueBrush(cue.Colour, dim: false), null, _hotCueShape);
+                    }
                 }
             }
         }
