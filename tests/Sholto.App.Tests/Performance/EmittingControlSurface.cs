@@ -22,7 +22,7 @@ internal sealed class EmittingControlSurface : IControlSurface
 
     public void SetPlayLight(int deck, bool on) { }
     public void SetBeatSyncLight(int deck, bool on) { }
-    public void SetLoopLights(int deck, bool on) { }
+    public void SetLoopLights(int deck, bool inOn, bool outOn) { }
     public void SetTrackLoadedLight(int deck, bool on) { }
     public void SetLevelMeter(int deck, double level) { }
     public void SetPadLight(int deck, PadPage page, int pad, PadLight light) { }
