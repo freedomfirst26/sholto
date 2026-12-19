@@ -62,6 +62,10 @@ write("tryon",a)
 # magnet: deck1 = x+y, deck2 = y; x = whole bars + 40 ms
 a=base(x_sec=1.875*40+0.04, y_sec=70, theme=hero)+[shot("magnet",3)]
 write("magnet",a)
+# Key lock: both decks loaded with a key; K turns deck 1's Key lock off (it starts on), deck 2 keeps it on. 2x,
+# cropped by compose.py to the two key chips and their locks.
+a=base(theme=hero)+[{"action":"key","key":"K"},{"action":"wait","seconds":0.6},shot("key-lock")]
+write("key-lock",a)
 # Glance LOAD TO slots: one deck playing with the other empty (the target), then the playing deck as the
 # target (caution), 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)

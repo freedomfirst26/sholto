@@ -304,16 +304,39 @@
                          same hue shows here and in the library row. Hidden until
                          KeyAnalysis lands. Dark text on the saturated chip stays
                          legible across the whole 24-key palette. -->
-                    <Border CornerRadius="6" Padding="8,2"
-                            Background="{Binding KeyBrush}"
-                            HorizontalAlignment="Left"
-                            Margin="0,4,0,0"
-                            guide:GuideTarget.Id="deck.key"
-                            IsVisible="{Binding HasKey}">
-                        <TextBlock Text="{Binding Camelot}"
-                                   FontSize="13" FontWeight="Bold"
-                                   Foreground="{DynamicResource SholtoKeyChipForeground}"/>
-                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="6"
+                                HorizontalAlignment="Left"
+                                Margin="0,4,0,0">
+                        <Border CornerRadius="6" Padding="8,2"
+                                Background="{Binding KeyBrush}"
+                                guide:GuideTarget.Id="deck.key"
+                                IsVisible="{Binding HasKey}">
+                            <TextBlock Text="{Binding Camelot}"
+                                       FontSize="13" FontWeight="Bold"
+                                       Foreground="{DynamicResource SholtoKeyChipForeground}"/>
+                        </Border>
+                        <!-- Key lock, beside the key chip: a closed padlock in the accent while on, an open one
+                             muted while off. Shown whenever a track is loaded, even before the key lands. Click
+                             (or K / Shift + K) flips it; the App answers with DeckKeyLockChanged. -->
+                        <Button x:Name="KeyLockButton"
+                                guide:GuideTarget.Id="deck.keylock"
+                                IsVisible="{Binding IsLoaded}"
+                                Click="OnKeyLockClick"
+                                ToolTip.Tip="{Binding KeyLockTip}"
+                                MinHeight="21" Width="21" Padding="2"
+                                CornerRadius="6" BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                            <Viewbox Stretch="Uniform">
+                                <Panel Width="24" Height="24">
+                                    <Path Fill="{DynamicResource SholtoAccent}" Data="{StaticResource KeyLockOnGlyph}"
+                                          IsVisible="{Binding KeyLockOn}"/>
+                                    <Path Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource KeyLockOffGlyph}"
+                                          IsVisible="{Binding !KeyLockOn}"/>
+                                </Panel>
+                            </Viewbox>
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </StackPanel>
 
