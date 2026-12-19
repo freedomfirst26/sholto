@@ -54,4 +54,6 @@ public enum DeckChange
     ChannelGain,
     /// <summary>The combined output gain changed (channel fader or crossfader).</summary>
     Volume,
+    /// <summary>Key lock turned on or off.</summary>
+    KeyLock,
 }

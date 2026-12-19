@@ -7,7 +7,7 @@ namespace Sholto.Interface.Keyboard;
 /// cancels), 1 and 2 load the highlighted track, M is MEMORY (saves the running loop as a
 /// saved loop, else a memory cue at the playhead), I / O are LOOP IN / LOOP OUT, L reloops, [ / ] are CUE/LOOP
 /// CALL back / forward, Backspace deletes the called memory point, G opens the grid editor, C toggles the
-/// deck's headphone cue, Ctrl+Z undoes the last load. Each command is stamped with the key it came from.</summary>
+/// deck's headphone cue, K toggles the deck's Key lock, Ctrl+Z undoes the last load. Each command is stamped with the key it came from.</summary>
 internal sealed class KeyboardCommandTranslator(ICommandSender sender) : IKeyboardCommandTranslator
 {
     private readonly ICommandSender _sender = sender;
@@ -30,6 +30,7 @@ internal sealed class KeyboardCommandTranslator(ICommandSender sender) : IKeyboa
             case KeyboardGestureIds.CueLoopCallPrevious: _sender.Send(new PressCueLoopCall(g.Deck, CallDirection.Previous, origin)); break;
             case KeyboardGestureIds.CueLoopCallNext: _sender.Send(new PressCueLoopCall(g.Deck, CallDirection.Next, origin)); break;
             case KeyboardGestureIds.DeleteCalledMemory: _sender.Send(new DeleteCalledMemory(g.Deck, origin)); break;
+            case KeyboardGestureIds.KeyLockToggle: _sender.Send(new ToggleKeyLock(g.Deck, origin)); break;
         }
     }
 }
