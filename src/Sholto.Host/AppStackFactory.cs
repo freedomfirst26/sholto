@@ -84,6 +84,8 @@ public sealed class AppStackFactory : IAppStackFactory
             new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs),
             appThread,
             options.Loop,
+            options.Varispeed,
+            options.KeyLock,
             backgroundWork,
             batchContext,
             backgroundCommands,

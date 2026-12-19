@@ -7,6 +7,7 @@ using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.Data;
 using SoundFlow.Abstracts;
 using SoundFlow.Enums;
@@ -67,11 +68,12 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IPlaybackProviderFactory playbackProviders,
         IAppThread appThread,
         IOptions<LoopOptions> loopOptions,
+        IOptions<KeyLockOptions> keyLockOptions,
         IDeckScratchFactory scratches,
         IStemsStatusFactory stemsStatus,
         ILog log)
     {
-        _pitch = new DeckTempo();
+        _pitch = new DeckTempo { KeyLock = keyLockOptions.Value.OnByDefault };
         _loops = new DeckLooping(
             stemProvider: () => Loading.StemProvider,
             analysis: () => Loading.Analysis,
@@ -111,12 +113,19 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             isPlaying: () => Loading.IsPlaying,
             playbackSpeed: () => _pitch.PlaybackSpeed,
             positionFrames: () => PositionFrames,
-            loopWrapSuspended: _loops.SetWrapSuspended);
+            loopWrapSuspended: _loops.SetWrapSuspended,
+            keyLock: () => _pitch.KeyLock);
 
         _pitch.PlaybackSpeedChanged += speed =>
         {
             if (!_scratch.IsScratching) VarispeedProvider?.SetSpeed(speed);
             _mixer.OnPlaybackSpeedChanged(speed);
+        };
+        // Key lock is arbitrated the same way: a scratch plays as vinyl, and
+        // DeckScratch hands the deck's Key lock back on release.
+        _pitch.KeyLockChanged += on =>
+        {
+            if (!_scratch.IsScratching) VarispeedProvider?.SetKeyLock(on);
         };
         // Echo tempo-tracking's other half: BPM can land seconds after the
         // echo is switched on (analysis is async), so also re-derive on every
@@ -166,6 +175,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             attachModifiers: _mixer.AttachModifiers,
             reapplyGain: _mixer.ReapplyGain,
             playbackSpeed: () => _pitch.PlaybackSpeed,
+            keyLock: () => _pitch.KeyLock && !_scratch.IsScratching,
             resetScratching: _scratch.ResetForNewTrack,
             log: log);
         _loading.AnalysisUpdated += () => AnalysisUpdated?.Invoke();
@@ -205,6 +215,13 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <see cref="LoadStreaming"/>, or null if nothing has been loaded yet.
     /// Exposed read-only for state snapshots (e.g. Sholto.Interface.Bench).</summary>
     internal string? CurrentFilePath => _loading.CurrentFilePath;
+
+    /// <summary>The provider currently backing the player, for tests that check what the deck pushed to it.</summary>
+    internal IVarispeedProvider? CurrentVarispeedProvider => VarispeedProvider;
+
+    /// <summary>Hand the deck its separated stems as if the stem stage had just finished (tests and Bench).
+    /// See <see cref="TrackLoading.SwitchToStemMode"/>.</summary>
+    internal void SwitchToStemMode(StemSamples stemSamples) => _loading.SwitchToStemMode(stemSamples);
 
     /// <summary>Whichever varispeed-capable provider currently backs the
     /// SoundPlayer, or null on the streaming (ChunkedDataProvider) path where
@@ -249,8 +266,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// both the fader's ±range shift and the BPM-click override.</summary>
     public float PlaybackSpeed => _pitch.PlaybackSpeed;
 
-    /// <summary>Key lock: change the tempo without changing the key. Stored on the tempo model only;
-    /// the providers do not act on it yet.</summary>
+    /// <summary>Key lock: change the tempo without changing the key. Starts at
+    /// <see cref="KeyLockOptions.OnByDefault"/>; pushed to the provider unless a scratch is in flight
+    /// (a scratch plays as vinyl and hands it back on release).</summary>
     public bool KeyLock
     {
         get => _pitch.KeyLock;

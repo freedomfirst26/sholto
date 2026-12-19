@@ -13,6 +13,7 @@ using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Audio;
+using Sholto.App.Audio.TimeStretch;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 
@@ -48,7 +49,10 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
 {
     private readonly ILogFactory _logs = logs;
     private readonly BeatgridFactory _beatgrids = new();
+    // Providers stretch at the default KeyLockOptions (each gets its own stretcher), and every deck
+    // starts with Key lock at its default (on), as SholtoOptions registers it.
     private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()));
+    private readonly IOptions<KeyLockOptions> _keyLock = Options.Create(new KeyLockOptions());
 
     // The same effect chain the real app composes (SholtoStackFactory), built here
     // so Bench renders through identical EQ -> filter -> echo -> beat-repeat.
@@ -96,6 +100,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         playbackProviders: _playbackProviders,
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),
+        keyLockOptions: _keyLock,
         scratches: new DeckScratchFactory(),
         stemsStatus: new StemsStatusFactory(),
         log: _logs.Create("Deck"));
