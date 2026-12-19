@@ -10,6 +10,9 @@ public interface IDeckViewModel : INotifyPropertyChanged
     bool IsLoaded { get; }
     bool EditOpen { get; }
     void CloseEditor();
+    /// <summary>The memory panel over the disc is open (Esc closes it).</summary>
+    bool IsMemoryPanelOpen { get; }
+    void CloseMemoryPanel();
     void NudgeGrid(int beats);
     void NudgeGridFine(double seconds);
     void AdjustBpm(double delta);

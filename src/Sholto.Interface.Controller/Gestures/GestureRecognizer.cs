@@ -26,6 +26,8 @@ internal sealed class GestureRecognizer : IGestureRecognizer
     /// as on Rekordbox's FLX4 layout.</summary>
     private const int BeatJumpHalvePad = 6;
     private const int BeatJumpDoublePad = 7;
+    /// <summary>The KEY SHIFT pad (0-based) that toggles Key lock: pad 1.</summary>
+    private const int KeyLockPad = 0;
 
     private readonly bool[] _shiftHeld = new bool[2];
     private readonly bool[] _platterTouched = new bool[2];
@@ -142,6 +144,10 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                     1 => GestureIds.PadStemSoloVocals,
                     _ => GestureIds.PadStemSoloInstrumental,
                 }, ss.Deck, evt);
+
+            // KEY SHIFT page: only pad 1 has a job (Key lock), and only its press.
+            case ControllerEvent.KeyShiftPad ks:
+                return ks.Pad == KeyLockPad && ks.Pressed ? new Gesture(GestureIds.PadKeyLockToggle, ks.Deck, evt) : null;
 
             case ControllerEvent.EchoHold eh:
                 return new Gesture(GestureIds.PadEcho, eh.Deck, evt);

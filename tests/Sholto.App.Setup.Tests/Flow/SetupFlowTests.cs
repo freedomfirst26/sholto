@@ -169,6 +169,21 @@ public sealed class SetupFlowTests : IDisposable
         Assert.Equal("ok: Done.", _console.Lines[^1]);
     }
 
+    [Fact]
+    public async Task Failed_tools_never_end_on_done()
+    {
+        _steps.RuntimeReady = false;
+
+        await _flow.DepsAsync(Request(SetupVerb.Deps), CancellationToken.None);
+        Assert.DoesNotContain("ok: Done.", _console.Lines);
+        Assert.StartsWith("warn: Sholto's runtime tools are not ready", _console.Lines[^1], StringComparison.Ordinal);
+
+        var from = _console.Lines.Count;
+        await _flow.InstallAsync(Request(), CancellationToken.None);
+        Assert.DoesNotContain("ok: Done.", _console.Lines.Skip(from));
+        Assert.StartsWith("warn: Sholto is installed, but its tools are not ready", _console.Lines[^1], StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true, GpuPackOutcome.Failed, SetupExitCodes.Ok)]
     [InlineData(true, GpuPackOutcome.Skipped, SetupExitCodes.Ok)]

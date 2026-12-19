@@ -72,7 +72,7 @@ public sealed class GpuPinChecker(
                 return false;
             }
 
-            _console.Ok($"{download.Name}: ok, {count} libraries");
+            _console.Ok($"{download.Name}: ok, {count} {(count == 1 ? "library" : "libraries")}");
             return true;
         }
         finally

@@ -8,7 +8,7 @@ namespace Sholto.App.Decks;
 /// <summary>See <see cref="IDeckHotCues"/>.</summary>
 public sealed class DeckHotCues(
     IDecks decks, ILibrarySession library, IAppThread appThread, IEventPublisher publisher,
-    IDeckMarkers markers, IOptions<HotCueOptions> options, ILog log) : IDeckHotCues
+    IOptions<HotCueOptions> options, ILog log) : IDeckHotCues
 {
     private const int PadCount = 8;
 
@@ -16,7 +16,6 @@ public sealed class DeckHotCues(
     private readonly ILibrarySession _library = library;
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;
-    private readonly IDeckMarkers _markers = markers;
     private readonly HotCueOptions _options = options.Value;
     private readonly ILog _log = log;
     private readonly HotCue?[][] _cues = [new HotCue?[PadCount], new HotCue?[PadCount]];
@@ -65,7 +64,7 @@ public sealed class DeckHotCues(
         var trackId = TrackIdOf(session);
         _cues[deck][pad] = null;
         Publish(deck);
-        if (trackId != Guid.Empty) Persist(deck, "delete", () => store.DeleteAsync(trackId, pad));
+        if (trackId != Guid.Empty) Persist("delete", () => store.DeleteAsync(trackId, pad));
     }
 
     private void Set(int deck, int pad, IDeckSession session)
@@ -76,7 +75,7 @@ public sealed class DeckHotCues(
         var cue = new HotCue(pad, PositionToSave(session), _options.DefaultColour);
         _cues[deck][pad] = cue;
         Publish(deck);
-        Persist(deck, "save", () => store.SetAsync(trackId, cue));
+        Persist("save", () => store.SetAsync(trackId, cue));
     }
 
     private double PositionToSave(IDeckSession session)
@@ -99,6 +98,8 @@ public sealed class DeckHotCues(
         _previewPad[deck] = pad;
         _previewSec[deck] = cue.PositionSec;
     }
+
+    public Task ReloadAsync(int deck) => (uint)deck < 2 ? LoadForDeckAsync(deck) : Task.CompletedTask;
 
     private void Release(int deck, int pad, IDeckSession session)
     {
@@ -158,9 +159,9 @@ public sealed class DeckHotCues(
     }
 
     /// <summary>Queues a store write behind every earlier one, so writes reach the store in the order they were made.</summary>
-    private void Persist(int deck, string op, Func<Task> write) => _writes = ChainAsync(_writes, deck, op, write);
+    private void Persist(string op, Func<Task> write) => _writes = ChainAsync(_writes, op, write);
 
-    private async Task ChainAsync(Task previous, int deck, string op, Func<Task> write)
+    private async Task ChainAsync(Task previous, string op, Func<Task> write)
     {
         await previous;   // never faults: every link catches
         try
@@ -170,15 +171,6 @@ public sealed class DeckHotCues(
         catch (Exception ex)
         {
             _log.Error($"{op} failed: {ex.Message}");
-            return;
-        }
-        try
-        {
-            await _markers.RefreshAsync(deck);
-        }
-        catch (Exception ex)
-        {
-            _log.Error($"refresh failed: {ex.Message}");
         }
     }
 

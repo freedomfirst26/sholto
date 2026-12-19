@@ -2,10 +2,12 @@ using Sholto.App.Audio;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Scheduling;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.VocalClash;
 using Sholto.App.Transitions;
 using Sholto.App.SystemResources;
@@ -66,6 +68,9 @@ public sealed class SholtoOptions
 
     /// <summary>Manual LOOP IN / LOOP OUT: quantize, the shortest loop, the edge adjust step.</summary>
     public IOptions<ManualLoopOptions> ManualLoop { get; }
+
+    /// <summary>Memory cues and saved loops: quantize, default colours, how close counts as "here".</summary>
+    public IOptions<MemoryCueOptions> MemoryCue { get; }
     public IOptions<BeatJumpOptions> BeatJump { get; }
     public IOptions<GlanceViewOptions> GlanceView { get; }
     public IOptions<DeckViewOptions> DeckView { get; }
@@ -91,6 +96,9 @@ public sealed class SholtoOptions
     public IOptions<ComplementOptions> Complement { get; }
     public IOptions<MixRecordingOptions> MixRecording { get; }
     public IOptions<VarispeedOptions> Varispeed { get; }
+
+    /// <summary>Key lock: the stretcher's grain and search, the speeds it stretches between, on by default.</summary>
+    public IOptions<KeyLockOptions> KeyLock { get; }
     public IOptions<ResourceOptions> Resources { get; }
 
     /// <summary>How audio dropouts are detected and merged.</summary>
@@ -127,6 +135,7 @@ public sealed class SholtoOptions
         Load = Options.Create(new LoadOptions());
         HotCue = Options.Create(new HotCueOptions());
         ManualLoop = Options.Create(new ManualLoopOptions());
+        MemoryCue = Options.Create(new MemoryCueOptions());
         BeatJump = Options.Create(new BeatJumpOptions());
         // One tempo for "no analysed BPM": the platter's and the LOAD TO slot's agree.
         GlanceView = Options.Create(new GlanceViewOptions
@@ -151,6 +160,7 @@ public sealed class SholtoOptions
         Complement = Options.Create(new ComplementOptions());
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());
+        KeyLock = Options.Create(new KeyLockOptions());
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());

@@ -12,6 +12,8 @@ changed at the decks, not which class moved.
 - **Bring the next track in on the phrase.** Press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
 - **A guided tour.** The first time Sholto starts it offers a short tour: an amber pointer shows each part of the screen, you try the moves, and the controller chapter lights the real buttons as you press them. Press F1, or pick Settings ▸ Tour…, to pause, resume or replay any chapter.
 - **The system report now shows how close the audio came to dropping out.** Click the status dot after a set: it lists how long the audio callbacks took (typical, 99th percentile, worst) against the 20 ms deadline, how many went over it, and how often the audio woke up late.
+- **Key lock on your DDJ-FLX4.** Hold SHIFT and press SAMPLER to reach the KEY SHIFT page: pad 1 turns Key lock on or off for that deck and stays lit while it is on.
+- **Key lock.** Move the tempo and the track keeps its key: a vocal sped up 8 % no longer sounds higher. Both decks start with it on; scratches, backspins and brakes still sound like vinyl, and at the track's own speed nothing changes.
 
 ### Improved
 
@@ -22,6 +24,7 @@ changed at the decks, not which class moved.
 ### Fixed
 
 - **The tempo fader's centre click now plays at exactly the track's own speed** (it ran 0.05 % fast).
+- **The installer no longer ends on "Done" when it could not install ffmpeg.** It now ends by saying the tools are not ready and to run it again once the problem is fixed.
 
 ### Housekeeping
 

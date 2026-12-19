@@ -56,6 +56,18 @@ public sealed class GpuPinCheckerTests
     }
 
     [Fact]
+    public async Task A_wheel_with_one_library_says_library()
+    {
+        ServeAll(GpuPackOs.Linux);
+        var runtime = _manifest.Linux.Wheels[0];
+        _downloader.Serve(runtime.Url, ("nvidia/cuda_runtime/lib/libcudart.so.13", "one"));
+
+        Assert.True(await Checker().CheckAsync(GpuPackOs.Linux, CancellationToken.None));
+
+        Assert.Contains($"ok: {runtime.Name}: ok, 1 library", _console.Lines);
+    }
+
+    [Fact]
     public async Task One_mismatch_fails_and_names_the_file_but_checks_the_rest()
     {
         ServeAll(GpuPackOs.Linux);
