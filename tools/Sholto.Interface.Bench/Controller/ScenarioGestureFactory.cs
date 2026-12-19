@@ -23,6 +23,7 @@ public sealed class ScenarioGestureFactory : IScenarioGestureFactory
         return evt switch
         {
             "PlayPressed" => new ControllerEvent.PlayPressed(Deck0(a)),
+            "ShiftPlayPressed" => new ControllerEvent.ShiftPlayPressed(Deck0(a)),
             "LoadToDeck" => new ControllerEvent.LoadToDeck(Deck0(a)),
             "CueToggle" => new ControllerEvent.CueToggle(Deck0(a)),
             "MasterCuePressed" => new ControllerEvent.MasterCuePressed(),

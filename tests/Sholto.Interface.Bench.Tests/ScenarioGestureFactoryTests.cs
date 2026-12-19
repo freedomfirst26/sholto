@@ -65,6 +65,14 @@ public sealed class ScenarioGestureFactoryTests
     }
 
     [Fact]
+    public void ShiftPlayPressed_Deck1_MapsToZeroIndexedDeckZero()
+    {
+        var evt = Assert.IsType<ControllerEvent.ShiftPlayPressed>(
+            _factory.Create(Gesture("ShiftPlayPressed", deck: 1)));
+        Assert.Equal(0, evt.Deck);
+    }
+
+    [Fact]
     public void CueToggle_Deck1_MapsToZeroIndexedDeckZero()
     {
         var evt = Assert.IsType<ControllerEvent.CueToggle>(

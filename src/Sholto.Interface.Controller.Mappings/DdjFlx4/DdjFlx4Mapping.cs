@@ -113,6 +113,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.PlayPressed(Deck: 0);
         if (msg.Channel == _o.Deck1Channel && msg.Key == _o.PlayNote)
             return new ControllerEvent.PlayPressed(Deck: 1);
+        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.ShiftPlayNote)
+            return new ControllerEvent.ShiftPlayPressed(Deck: 0);
+        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.ShiftPlayNote)
+            return new ControllerEvent.ShiftPlayPressed(Deck: 1);
 
         // (The CUE transport button is matched above, with both edges. CueNote below is the unrelated headphone-cue toggle.)
 
