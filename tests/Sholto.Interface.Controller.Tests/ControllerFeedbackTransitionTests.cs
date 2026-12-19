@@ -9,10 +9,11 @@ public class ControllerFeedbackTransitionTests
 {
     private readonly RecordingControlSurface _surface = new();
     private readonly DataBus _bus = new(new ThrowingFailureSink());
+    private readonly ManualFrameClock _clock = new(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
     private ControllerFeedback Make()
     {
-        var feedback = new ControllerFeedback(_surface, _bus);
+        var feedback = new ControllerFeedback(_surface, _bus, _clock);
         feedback.Subscribe();
         return feedback;
     }

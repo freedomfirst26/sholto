@@ -55,8 +55,15 @@ internal static class GestureIds
 
     // Loops and grid
     public const string BeatLoopToggle       = "beatloop.toggle";
-    public const string BeatLoopHalve        = "beatloop.halve";
-    public const string BeatLoopDouble       = "beatloop.double";
+    public const string Reloop               = "beatloop.shift";
+    public const string LoopIn               = "loop.in";
+    public const string LoopOut              = "loop.out";
+    public const string LoopInAdjust         = "loop.in.shift";
+    public const string LoopOutAdjust        = "loop.out.shift";
+    public const string CueLoopCallPrev      = "cueloopcall.prev";
+    public const string CueLoopCallNext      = "cueloopcall.next";
+    public const string MemoryDelete         = "cueloopcall.prev.shift";
+    public const string MemorySave           = "cueloopcall.next.shift";
     public const string GridNudgeBack        = "gridnudge.back";
     public const string GridNudgeForward     = "gridnudge.forward";
     public const string BeatFxShorter        = "beatfx.shorter";

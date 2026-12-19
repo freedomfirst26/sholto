@@ -40,8 +40,9 @@ public interface IControlSurface : IDisposable
     /// <summary>Output command from the App (via ControllerFeedback): drive a deck's BEAT SYNC LED.</summary>
     void SetBeatSyncLight(int deck, bool on);
 
-    /// <summary>Output command from the App (via ControllerFeedback): drive a deck's loop IN and OUT LEDs together.</summary>
-    void SetLoopLights(int deck, bool on);
+    /// <summary>Output command from the App (via ControllerFeedback): drive a deck's loop IN and OUT LEDs. A blinking
+    /// LED is driven by ControllerFeedback alternating these values on the frame clock.</summary>
+    void SetLoopLights(int deck, bool inOn, bool outOn);
 
     /// <summary>Output command from the App (via ControllerFeedback): drive a deck's track-loaded light.</summary>
     void SetTrackLoadedLight(int deck, bool on);
