@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
 using Sholto.App.VocalClash;
 
 namespace Sholto.App.Performance;
@@ -13,7 +14,8 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
     private readonly IEventPublisher _publisher = publisher;
 
     public PerformanceStack Build(IDecks decks, IPlaybackRequests playback,
-        IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions, IFrameClock clock)
+        IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions, IFrameClock clock,
+        IManualLoopControl manualLoop)
     {
         var recency = new JogRecency(clock, scratchOptions);
         var seek = new JogSeek(decks, recency);
@@ -21,7 +23,7 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
         var positions = new BeatPositionReader();
         var barPhase = new BarPhaseError();
         var magnet = new MagnetSnap(decks, recency, positions, clock, magnetismOptions, _logs.Create("Magnet"), barPhase);
-        var platter = new Platter(decks, scratch, seek, recency, scratchOptions);
+        var platter = new Platter(decks, scratch, seek, recency, scratchOptions, manualLoop);
         var tick = new PerformanceTick(clock, decks, magnet, seek, scratch);
         var phaseMeter = new PhaseMeter(clock, decks, positions, recency, _publisher, barPhase, magnet);
         var vocalClash = new VocalClashMonitor(clock, decks, new DeckVocalSnapshotReader(vocalClashOptions),
