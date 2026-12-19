@@ -8,6 +8,7 @@ public sealed class DeckScratchFactory : IDeckScratchFactory
         Func<bool> isPlaying,
         Func<float> playbackSpeed,
         Func<long> positionFrames,
-        Action<bool> loopWrapSuspended) =>
-        new DeckScratch(varispeed, player, isPlaying, playbackSpeed, positionFrames, loopWrapSuspended);
+        Action<bool> loopWrapSuspended,
+        Func<bool> keyLock) =>
+        new DeckScratch(varispeed, player, isPlaying, playbackSpeed, positionFrames, loopWrapSuspended, keyLock);
 }

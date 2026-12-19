@@ -3,7 +3,8 @@ namespace Sholto.App.Audio;
 /// <summary>
 /// A deck's platter scratch: owns the two scratch flags and drives the shared
 /// <see cref="IVarispeedProvider"/> from platter velocity. Deck arbitrates tempo
-/// against it through <see cref="IsScratching"/>. Runs on the app thread; no
+/// against it through <see cref="IsScratching"/>. A scratch always sounds like vinyl: the provider's Key lock is
+/// switched off on grab and handed back (<c>keyLock</c>) on release. Runs on the app thread; no
 /// locks, and the accessor delegates are built once by Deck.
 /// </summary>
 internal sealed class DeckScratch(
@@ -12,7 +13,8 @@ internal sealed class DeckScratch(
     Func<bool> isPlaying,
     Func<float> playbackSpeed,
     Func<long> positionFrames,
-    Action<bool> loopWrapSuspended) : IDeckScratchControl
+    Action<bool> loopWrapSuspended,
+    Func<bool> keyLock) : IDeckScratchControl
 {
     private readonly Func<IVarispeedProvider?> _varispeed = varispeed;
     private readonly Func<SoundFlow.Components.SoundPlayer?> _player = player;
@@ -21,6 +23,8 @@ internal sealed class DeckScratch(
     private readonly Func<long> _positionFrames = positionFrames;
     // A scratch overrides an active loop's wrap while it lasts (true on grab, false once the deck is handed back).
     private readonly Action<bool> _loopWrapSuspended = loopWrapSuspended;
+    // The deck's own Key lock, handed back to the provider on release.
+    private readonly Func<bool> _keyLock = keyLock;
 
     // While active, the deck's effective playback rate is driven directly by
     // Orchestrator (platter velocity, signed, any magnitude) instead of by
@@ -66,6 +70,8 @@ internal sealed class DeckScratch(
             _wasPlayingBeforeScratch = _isPlaying();
             _loopWrapSuspended(true);
             if (!_wasPlayingBeforeScratch) player.Play();
+            // Scratches, backspins and brakes are vinyl, whatever Key lock says.
+            vp.SetKeyLock(false);
         }
         vp.SetSpeed((float)rate);
     }
@@ -78,7 +84,9 @@ internal sealed class DeckScratch(
     {
         if (!_scratching) return;
         _scratching = false;
-        _varispeed()?.SetSpeed(_playbackSpeed());
+        var vp = _varispeed();
+        vp?.SetSpeed(_playbackSpeed());
+        vp?.SetKeyLock(_keyLock());
         // Resync the SoundPlayer's INTERNAL clock to where the scratch actually
         // left the provider. The player's _rawSamplePosition only advances by
         // frames rendered in real time — a scratch moves the provider's cursor
