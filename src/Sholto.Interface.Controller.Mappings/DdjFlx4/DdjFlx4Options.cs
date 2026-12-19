@@ -40,6 +40,9 @@ public sealed class DdjFlx4Options
 
     // --- Notes: transport --------------------------------------------------------
     public int PlayNote { get; set; } = 0x0B;
+    /// <summary>Shift + PLAY — the firmware remaps the chord to its own note, like Shift + CUE (Mixxx's DDJ-FLX4
+    /// value; not yet captured on this unit, desk check D0). Queues a phrase transition.</summary>
+    public int ShiftPlayNote { get; set; } = 0x47;
     /// <summary>CUE transport button above PLAY (per deck channel). Plain press is
     /// unmapped; Shift + CUE restarts the track from the start.</summary>
     public int TransportCueNote { get; set; } = 0x0C;

@@ -67,7 +67,12 @@ internal sealed class GestureRecognizer : IGestureRecognizer
 
             // ---- transport
             case ControllerEvent.PlayPressed p:
-                return new Gesture(GestureIds.PlayPress, p.Deck, evt);
+                // The firmware sends Shift + PLAY on its own note (ShiftPlayPressed); the held-state check is the
+                // fallback for a firmware that sends the plain note instead, as for Shift + CUE.
+                return new Gesture(IsShiftHeld(p.Deck) ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
+
+            case ControllerEvent.ShiftPlayPressed sp:
+                return new Gesture(GestureIds.PlayQueue, sp.Deck, evt);
 
             case ControllerEvent.TransportCuePressed { Pressed: false } cueRelease:
                 return new Gesture(GestureIds.CueTransportPlain, cueRelease.Deck, evt);
