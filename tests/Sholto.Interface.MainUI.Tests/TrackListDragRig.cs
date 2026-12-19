@@ -14,6 +14,7 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
+using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -57,7 +58,7 @@ internal sealed class TrackListDragRig
         var rows = new LibraryRowsViewModel(bus, new TrackRowFactory(themes.Context));
         var clock = new FakeFrameClock();
         var deckViewModels = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions()), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()),
-            new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock());
+            new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1 = deckViewModels.Create(0);
         var deck2 = deckViewModels.Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
@@ -90,7 +91,7 @@ internal sealed class TrackListDragRig
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(sender, bus)).Create();
+            new TrackListViewModel(sender, bus), new TransitionChipViewModelFactory(bus)).Create();
 
         // The App side: the library scanned, then the real Track List holding the three songs in order.
         await library.Library.ScanAsync("/music", library.Stack());
