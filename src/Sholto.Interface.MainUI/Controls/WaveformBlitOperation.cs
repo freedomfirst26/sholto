@@ -3,6 +3,7 @@ using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using SkiaSharp;
 
@@ -40,8 +41,10 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
     private readonly (double Start, double End)[]? _gridFitMarks;
     private readonly WaveformClashPainter _clashPainter;
     private readonly WaveformClashLayer _clash;
+    private readonly WaveformTransitionPainter _transitionPainter;
+    private readonly WaveformTransitionLayer _transition;
 
-    public WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, Rect bounds, WaveformBake? bake, WaveformPeaks? peaks, WaveformPeaks? gridPeaks, double playPosition, double peaksPerPixel, double minifyAboveColsPerDevicePx, double gain, bool gainKnown, double magneticGlowSec, bool isScrubbing, double[]? beats, double[]? downbeats, double? loopStartSec, double? loopEndSec, SKColor downbeatColor, SKColor gainColor, SKColor loopColor, (double Start, double End)[]? vocalRegions, bool vocalsActive, double[]? markerSecs, SKColor bgColor, WaveformLiveColours live, double? cuePointSec, (double Start, double End)[]? gridFitMarks, WaveformClashPainter clashPainter, WaveformClashLayer clash)
+    public WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, Rect bounds, WaveformBake? bake, WaveformPeaks? peaks, WaveformPeaks? gridPeaks, double playPosition, double peaksPerPixel, double minifyAboveColsPerDevicePx, double gain, bool gainKnown, double magneticGlowSec, bool isScrubbing, double[]? beats, double[]? downbeats, double? loopStartSec, double? loopEndSec, SKColor downbeatColor, SKColor gainColor, SKColor loopColor, (double Start, double End)[]? vocalRegions, bool vocalsActive, double[]? markerSecs, SKColor bgColor, WaveformLiveColours live, double? cuePointSec, (double Start, double End)[]? gridFitMarks, WaveformClashPainter clashPainter, WaveformClashLayer clash, WaveformTransitionPainter transitionPainter, WaveformTransitionLayer transition)
     {
         _paints = paints;
         _snap = snap;
@@ -73,6 +76,8 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         _gridFitMarks = gridFitMarks;
         _clashPainter = clashPainter;
         _clash = clash;
+        _transitionPainter = transitionPainter;
+        _transition = transition;
     }
 
     public Rect Bounds { get; }
@@ -186,6 +191,19 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
                 double cspp = cref.SecondsPerPeak;
                 _clashPainter.Draw(canvas, _clash, _vocalRegions, dstW, dstH,
                     playPosition * cref.Min.Length * cspp, 1.0 / (cspp * _peaksPerPixel));
+            }
+        }
+
+        // Phrase transition: the line, the window's tint and the countdown, over the clash layer, same mapping.
+        if (_transition.Window is not null)
+        {
+            var tref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
+                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
+            if (tref is not null)
+            {
+                double tspp = tref.SecondsPerPeak;
+                _transitionPainter.Draw(canvas, _transition, dstW, dstH,
+                    playPosition * tref.Min.Length * tspp, 1.0 / (tspp * _peaksPerPixel));
             }
         }
 
