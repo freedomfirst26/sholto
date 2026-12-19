@@ -4,10 +4,13 @@
 Usage:  python3 site/check.py [site_dir]      (default: the directory holding this file)
 Exit code 0 = all checks pass, 1 = any failure.
 
+Every *.html page at the top of the site dir is checked on its own (checks
+1-5 below, each page against its own budgets), then the site as a whole (6-7).
+
 Checks
 ------
 1. Links: every local src, srcset candidate, poster, href and <source src> in
-   index.html (plus url(...) in linked local CSS) must resolve to an existing
+   the page (plus url(...) in linked local CSS) must resolve to an existing
    file under the site dir. Ignored: http(s)://, //host, mailto:, tel:, data:,
    javascript:. Query/fragment are stripped; a leading "/" means site root.
 2. Anchors: every href="#x" must match an id="x" (or name="x") in the page.
@@ -38,6 +41,16 @@ Checks
      still  (.webp without ANIM, .png, .jpg/.jpeg, .avif, .svg, .ico)
                                       <= 120 KB
    Other types (css, js, fonts, pdf...) have no per-asset budget.
+   Links to other pages (.html, .xml, .txt) are checked for existence (1) but
+   are not assets of this page, so they count toward no weight.
+6. Social preview: every page has a canonical link, og:title, og:description,
+   og:url, og:image, twitter:card = summary_large_image and twitter:image.
+   Absolute URLs under SITE_BASE (canonical, og:url, og:image, twitter:image)
+   must map to a file under the site dir; og:url must equal the canonical.
+   The og:image must be a .jpg/.jpeg/.png (webp cards are not shown
+   everywhere) and within the still budget.
+7. Sitemap: if sitemap.xml exists, every <loc> under SITE_BASE maps to a file,
+   and every page is listed in it.
 
 Sizes are raw bytes on disk (not gzipped); KB = 1024 bytes.
 """
@@ -55,6 +68,9 @@ VIDEO_EXT = {".mp4", ".webm", ".mov"}
 STILL_EXT = {".png", ".jpg", ".jpeg", ".avif", ".svg", ".ico", ".webp"}
 IGNORED = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)  # any scheme or //host
 LOCAL_SCHEMES_OK = ()  # no scheme counts as local
+SITE_BASE = "https://freedomfirst26.github.io/sholto/"   # where pages.yml publishes site/
+PAGE_EXT = {".html", ".xml", ".txt"}
+SOCIAL_META = ("og:title", "og:description", "og:url", "og:image", "twitter:card", "twitter:image")
 
 
 class Page(HTMLParser):
@@ -73,6 +89,8 @@ class Page(HTMLParser):
         self.video = None       # dict(first_source=bool) while inside <video>
         self.picture = None     # group id while inside <picture>
         self._gid = 0
+        self.meta = {}          # og:* / twitter:* / description -> content
+        self.canonical = None
 
     VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
             "meta", "source", "track", "wbr", "param"}
@@ -96,6 +114,14 @@ class Page(HTMLParser):
         a = dict(attrs)
         if tag not in self.VOID:
             self.stack.append(tag)
+        if tag == "meta":
+            key = a.get("property") or a.get("name")
+            if key:
+                self.meta[key] = (a.get("content") or "").strip()
+            return
+        if tag == "link" and (a.get("rel") or "").lower() == "canonical":
+            self.canonical = (a.get("href") or "").strip()
+            return
         for k in ("id", "name"):
             if a.get(k):
                 self.ids.add(a[k])
@@ -181,15 +207,93 @@ def fmt(n):
     return f"{n / KB:8.1f} KB"
 
 
+def site_file(root, url):
+    """Map an absolute URL under SITE_BASE to a local path (a trailing / means index.html)."""
+    rel = unquote(urlsplit(url[len(SITE_BASE):]).path)
+    if rel == "" or rel.endswith("/"):
+        rel += "index.html"
+    return root / rel
+
+
+def check_social(root, name, page):
+    failures = []
+    if not page.canonical:
+        failures.append(f"{name}: no <link rel=\"canonical\">")
+    for key in SOCIAL_META:
+        if not page.meta.get(key):
+            failures.append(f"{name}: missing <meta> {key}")
+    if page.meta.get("twitter:card") not in (None, "", "summary_large_image"):
+        failures.append(f"{name}: twitter:card should be summary_large_image")
+    if page.canonical and page.meta.get("og:url") and page.canonical != page.meta["og:url"]:
+        failures.append(f"{name}: og:url differs from the canonical link")
+    for label, url in (("canonical", page.canonical), ("og:url", page.meta.get("og:url")),
+                       ("og:image", page.meta.get("og:image")),
+                       ("twitter:image", page.meta.get("twitter:image"))):
+        if not url:
+            continue
+        if not url.startswith(SITE_BASE):
+            failures.append(f"{name}: {label} is not under {SITE_BASE}: {url}")
+            continue
+        p = site_file(root, url)
+        if not p.is_file():
+            failures.append(f"{name}: {label} -> {url} has no file at {p.relative_to(root)}")
+        elif label == "canonical" and p.resolve() != (root / name).resolve():
+            failures.append(f"{name}: canonical points at another page: {url}")
+        elif label.endswith("image"):
+            if p.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+                failures.append(f"{name}: {label} should be .jpg or .png, not {p.suffix}")
+            if p.stat().st_size > STILL_BUDGET:
+                failures.append(f"{name}: {label} is {p.stat().st_size / KB:.1f} KB (still limit {STILL_BUDGET // KB} KB)")
+    return failures
+
+
+def check_sitemap(root, pages):
+    sm = root / "sitemap.xml"
+    if not sm.is_file():
+        return []
+    failures = []
+    listed = set()
+    for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sm.read_text(encoding="utf-8")):
+        if not loc.startswith(SITE_BASE):
+            failures.append(f"sitemap.xml: <loc> not under {SITE_BASE}: {loc}")
+            continue
+        p = site_file(root, loc)
+        if not p.is_file():
+            failures.append(f"sitemap.xml: <loc> {loc} has no file")
+        else:
+            listed.add(p.resolve())
+    for page in pages:
+        if page.resolve() not in listed:
+            failures.append(f"sitemap.xml: {page.name} is not listed")
+    return failures
+
+
 def main(argv):
     root = Path(argv[1] if len(argv) > 1 else Path(__file__).parent).resolve()
     index = root / "index.html"
     if not index.is_file():
         print(f"FAIL: {index} not found")
         return 1
+    pages = [index] + sorted(p for p in root.glob("*.html") if p.name != "index.html")
+    failures = []
+    for page in pages:
+        failures += check_page(root, page)
+        print()
+    failures += check_sitemap(root, pages)
+    if failures:
+        print(f"FAIL ({len(failures)}):")
+        for f in failures:
+            print("  - " + f)
+        return 1
+    print("PASS")
+    return 0
+
+
+def check_page(root, index):
+    name = index.name
     page = Page()
     page.feed(index.read_text(encoding="utf-8", errors="replace"))
-    failures = []
+    failures = check_social(root, name, page)
 
     # collect refs; follow url(...) in local CSS
     refs = list(page.refs)
@@ -223,16 +327,16 @@ def main(argv):
         if not p.exists():
             missing.append((url, tag, attr))
             continue
-        if p.is_dir():
+        if p.is_dir() or (tag == "a" and p.suffix.lower() in PAGE_EXT):
             continue
         p = p.resolve()
         files[p] = files.get(p, False) or first
 
     for url, tag, attr in missing:
-        failures.append(f"broken link: <{tag} {attr}> -> {url}")
+        failures.append(f"{name}: broken link: <{tag} {attr}> -> {url}")
     for a in page.anchors:
         if a not in page.ids:
-            failures.append(f"bad anchor: href=\"#{a}\" has no matching id")
+            failures.append(f"{name}: bad anchor: href=\"#{a}\" has no matching id")
 
     index_r = index.resolve()
     files.pop(index_r, None)
@@ -256,15 +360,15 @@ def main(argv):
     first_total = html_size + sum(r[2] for r in rows if r[0] in ("css", "js") or r[4])
     total = html_size + sum(r[2] for r in rows)
 
-    print(f"Site: {root}")
+    print(f"Page: {root / name}")
     print(f"{'file':44} {'kind':6} {'size':>11} {'budget':>10}  fv  status")
     print("-" * 86)
-    print(f"{'index.html':44} {'html':6} {fmt(html_size)} {'':>10}  yes")
+    print(f"{name[:44]:44} {'html':6} {fmt(html_size)} {'':>10}  yes")
     for kind, rel, size, budget, first in rows:
         status = "ok"
         if budget is not None and size > budget:
             status = "OVER"
-            failures.append(f"over budget: {rel} is {size / KB:.1f} KB ({kind} limit {budget // KB} KB)")
+            failures.append(f"{name}: over budget: {rel} is {size / KB:.1f} KB ({kind} limit {budget // KB} KB)")
         fv = "yes" if (first or kind in ("css", "js")) else ""
         print(f"{rel[:44]:44} {kind:6} {fmt(size)} {(str(budget // KB) + ' KB') if budget else '-':>10}  {fv:3} {status}")
     for url, tag, attr in missing:
@@ -275,17 +379,10 @@ def main(argv):
     print(f"First view: {fmt(first_total)} / {FIRST_VIEW_BUDGET // KB} KB  {'ok' if fv_ok else 'OVER'}")
     print(f"Total page: {fmt(total)} / {TOTAL_BUDGET // KB} KB  {'ok' if tot_ok else 'OVER'}")
     if not fv_ok:
-        failures.append(f"first-view weight {first_total / KB:.1f} KB > {FIRST_VIEW_BUDGET // KB} KB")
+        failures.append(f"{name}: first-view weight {first_total / KB:.1f} KB > {FIRST_VIEW_BUDGET // KB} KB")
     if not tot_ok:
-        failures.append(f"total weight {total / KB:.1f} KB > {TOTAL_BUDGET // KB} KB")
-
-    if failures:
-        print(f"\nFAIL ({len(failures)}):")
-        for f in failures:
-            print("  - " + f)
-        return 1
-    print("\nPASS")
-    return 0
+        failures.append(f"{name}: total weight {total / KB:.1f} KB > {TOTAL_BUDGET // KB} KB")
+    return failures
 
 
 if __name__ == "__main__":
