@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Avalonia.Media;
 
 namespace Sholto.Interface.MainUI.Theming;
@@ -10,6 +11,9 @@ namespace Sholto.Interface.MainUI.Theming;
 /// carry the same alphas the control used to hard-code.
 /// High, Vocal, VocalInactive, SnapGlow, GridEdit, Edge, RgbLow/RgbMid/RgbHigh, ThreeBandLow/LowMid/Mid/High, CuePoint, GridFitMark and VocalClash default to the values in
 /// <c>defaults.json</c> (base colours; alphas the control applies stay in code).
+/// <see cref="Cues"/> holds the eight cue colours (memory cues, saved loops, hot cues), indexed by
+/// <c>(int)</c><see cref="Sholto.Data.CueColour"/>; they come from the theme's top-level "cues" group, else
+/// <c>defaults.json</c> <c>cues.*</c>.
 /// </summary>
 public sealed record WaveformPalette(
     Color Background,   // baked image background
@@ -36,4 +40,5 @@ public sealed record WaveformPalette(
     Color ThreeBandHigh,   // 3-BAND style: highs (white)
     Color CuePoint,     // the transport CUE button's cue point marker
     Color GridFitMark,  // debug: the mark under a bar whose beats sit off the grid
-    Color VocalClash);  // vocal-clash warning: hatch, edge bars, flag and frame where both decks' vocals overlap
+    Color VocalClash,   // vocal-clash warning: hatch, edge bars, flag and frame where both decks' vocals overlap
+    IReadOnlyList<Color> Cues); // the eight cue colours, index = (int)CueColour: pink, red, orange, yellow, green, aqua, blue, purple
