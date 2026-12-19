@@ -4,7 +4,8 @@ namespace Sholto.Interface.Keyboard;
 
 /// <summary>Only keys with a DDJ-FLX4 equivalent (or that act on a deck like one) are gestures;
 /// everything else a key does is UI chrome and stays in <c>MainWindow</c>. Shift picks deck 2 for the
-/// per-deck keys.</summary>
+/// per-deck keys. The loop and memory keys (I, O, L, [, ], Backspace) are gestures only without Ctrl or
+/// Alt, so chords such as the search overlay's Ctrl+L stay with the UI.</summary>
 internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
 {
     public KeyboardGesture? Recognize(KeyboardEvent key)
@@ -13,6 +14,8 @@ internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
         var shift = (key.Modifiers & KeyModifiers.Shift) != 0;
         if (key.Key == Key.Z) return ctrl && !shift ? new KeyboardGesture(KeyboardGestureIds.LoadUndo, -1, "key.ctrl+z") : null;
         var shiftDeck = shift ? 1 : 0;
+        if (LoopOrMemory(key.Key, shiftDeck) is { } loop)
+            return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0 ? loop : null;
         return key.Key switch
         {
             Key.D1 or Key.NumPad1 => new KeyboardGesture(KeyboardGestureIds.LoadPress, 0, "key.1"),
@@ -24,4 +27,15 @@ internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
             _ => null,
         };
     }
+
+    private KeyboardGesture? LoopOrMemory(Key key, int deck) => key switch
+    {
+        Key.I => new KeyboardGesture(KeyboardGestureIds.LoopIn, deck, "key.i"),
+        Key.O => new KeyboardGesture(KeyboardGestureIds.LoopOut, deck, "key.o"),
+        Key.L => new KeyboardGesture(KeyboardGestureIds.Reloop, deck, "key.l"),
+        Key.OemOpenBrackets => new KeyboardGesture(KeyboardGestureIds.CueLoopCallPrevious, deck, "key.["),
+        Key.OemCloseBrackets => new KeyboardGesture(KeyboardGestureIds.CueLoopCallNext, deck, "key.]"),
+        Key.Back => new KeyboardGesture(KeyboardGestureIds.DeleteCalledMemory, deck, "key.backspace"),
+        _ => null,
+    };
 }
