@@ -14,15 +14,15 @@ namespace Sholto.Interface.Controller;
 /// lights are on/off only (the cue colours are shown on screen). Each page's pads: HOT CUE lights each
 /// pad with a saved cue; PAD FX1 pad 1 is the echo (lit while on) and pad 2 the roll (always lit);
 /// BEAT JUMP and BEAT LOOP pads are all lit; SAMPLER pads 1-3 are lit while their stem is audible and
-/// pads 5-7 while it is the only audible one; KEYBOARD, PAD FX2 and KEY SHIFT pads have no job and stay
-/// dark.</summary>
+/// pads 5-7 while it is the only audible one; KEY SHIFT pad 1 is lit while the deck's Key lock is on and
+/// pads 2-8 stay dark; KEYBOARD and PAD FX2 pads have no job and stay dark.</summary>
 public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber subscriber, IFrameClock clock)
     : IControllerFeedback, IFrameTickHandler, IEventHandler<DeckLoopEditChanged>,
       IEventHandler<DeckPlayStateChanged>, IEventHandler<StemMuteChanged>, IEventHandler<EchoChanged>,
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
       IEventHandler<DeckCueLightChanged>, IEventHandler<DeckLoopChanged>, IEventHandler<DeckContentChanged>,
-      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>
+      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>
 {
     private const int Decks = 2;
     private const int PadsPerPage = 8;
@@ -33,6 +33,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private const int CrushPad = 2;
     private const int TransPad = 3;
     private const int SoloPadBase = 4;   // pads 5-7 solo vocals / instrumental / drums
+    private const int KeyLockPad = 0;    // KEY SHIFT pad 1
     /// <summary>Half of a loop LED's blink period: the end-of-track PLAY flash's rhythm (400 ms lit, 400 ms dark),
     /// timed on the same frame clock.</summary>
     private const double BlinkHalfPeriodMs = 400;
@@ -57,6 +58,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private readonly bool[] _loaded = new bool[Decks];
     private readonly bool[,] _stemLit = new bool[Decks, StemMuteChanged.StemsPerDeck];
     private readonly bool[] _echo = new bool[Decks];
+    private readonly bool[] _keyLock = new bool[Decks];
     private readonly PadLight[,] _hotCueLight = new PadLight[Decks, PadsPerPage];
     private readonly bool[] _headphoneCue = new bool[Decks];
     private readonly bool[] _transportCue = new bool[Decks];
@@ -85,9 +87,14 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Add(_subscriber.Subscribe<DeckContentChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckLevelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckKeyLockChanged>(this));
         // Nothing publishes the pads that are always lit, so paint them here (and again on a reconnect,
         // which resubscribes).
-        for (var deck = 0; deck < Decks; deck++) PaintStaticPads(deck);
+        for (var deck = 0; deck < Decks; deck++)
+        {
+            PaintStaticPads(deck);
+            PaintKeyLockPad(deck);
+        }
         // The clock has no unsubscribe, so join it once; a reconnect's resubscribe keeps the same tick.
         if (!_clockSubscribed)
         {
@@ -110,6 +117,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             PaintEchoPad(deck);
             PaintSamplerPads(deck);
             PaintStaticPads(deck);
+            PaintKeyLockPad(deck);
             _surface.SetHeadphoneCueLight(deck, _headphoneCue[deck]);
             _surface.SetTransportCueLight(deck, _transportCue[deck]);
             _surface.SetPadPage(deck, _padPage[deck]);
@@ -203,6 +211,13 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         PaintEchoPad(e.Deck);
     }
 
+    public void Handle(in DeckKeyLockChanged e)
+    {
+        if (!InRange(e.Deck)) return;
+        _keyLock[e.Deck] = e.On;
+        PaintKeyLockPad(e.Deck);
+    }
+
     public void Handle(in DeckHotCuesChanged e)
     {
         if (!InRange(e.Deck)) return;
@@ -275,6 +290,9 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private void PaintEchoPad(int deck) =>
         _surface.SetPadLight(deck, PadPage.PadFx1, EchoPad, _echo[deck] ? PadLight.On : PadLight.Off);
 
+    private void PaintKeyLockPad(int deck) =>
+        _surface.SetPadLight(deck, PadPage.KeyShift, KeyLockPad, _keyLock[deck] ? PadLight.On : PadLight.Off);
+
     /// <summary>Pads 1-3 are lit while their stem is audible, pads 5-7 while it is the only audible one,
     /// pads 4 and 8 stay dark.</summary>
     private void PaintSamplerPads(int deck)
@@ -294,7 +312,8 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     }
 
     /// <summary>The pads no event drives: the roll, crush and trans pads are always lit, and so is every BEAT JUMP and BEAT LOOP
-    /// pad; every pad of the pages with no job (KEYBOARD, PAD FX2, KEY SHIFT) is dark.</summary>
+    /// pad; every pad of the pages with no job (KEYBOARD, PAD FX2) is dark, and so are KEY SHIFT pads 2-8
+    /// (pad 1 follows Key lock, see <see cref="PaintKeyLockPad"/>).</summary>
     private void PaintStaticPads(int deck)
     {
         _surface.SetPadLight(deck, PadPage.PadFx1, RollPad, PadLight.On);
@@ -306,7 +325,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             _surface.SetPadLight(deck, PadPage.BeatLoop, pad, PadLight.On);
             _surface.SetPadLight(deck, PadPage.Keyboard, pad, PadLight.Off);
             _surface.SetPadLight(deck, PadPage.PadFx2, pad, PadLight.Off);
-            _surface.SetPadLight(deck, PadPage.KeyShift, pad, PadLight.Off);
+            if (pad != KeyLockPad) _surface.SetPadLight(deck, PadPage.KeyShift, pad, PadLight.Off);
         }
     }
 

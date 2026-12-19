@@ -34,6 +34,11 @@
       "id": "page.beatloop",
       "name": "BEAT LOOP page",
       "modifier": "deck.padmode.beatjump"
+    },
+    {
+      "id": "page.keyshift",
+      "name": "KEY SHIFT page",
+      "modifier": "deck.padmode.sampler"
     }
   ],
   "controls": [
@@ -239,7 +244,7 @@
           "id": "padmode.sampler.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Switches this deck's pads to the SAMPLER page. On this page, pads 1-3 mute the vocals, instrumental and drums and pads 5-7 solo them; pads 4 and 8 do nothing. With [[deck.shift]] held, it switches to the KEY SHIFT page instead, which Sholto leaves dark: its pads do nothing."
+          "result": "Switches this deck's pads to the SAMPLER page. On this page, pads 1-3 mute the vocals, instrumental and drums and pads 5-7 solo them; pads 4 and 8 do nothing. With [[deck.shift]] held, it switches to the KEY SHIFT page instead, where pad 1 turns Key lock on and off; the other pads do nothing."
         }
       ]
     },
@@ -247,7 +252,7 @@
       "id": "deck.pad.1",
       "label": "Pad 1",
       "scope": "per-deck",
-      "summary": "The first performance pad. What it does depends on the pad page: a hot cue, Echo, a beat jump, a stem mute or a loop.",
+      "summary": "The first performance pad. What it does depends on the pad page: a hot cue, Echo, a beat jump, a stem mute, a loop or Key lock.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -299,6 +304,12 @@
           "verb": "press",
           "layer": "page.beatloop",
           "result": "Starts a 1/4-beat loop, snapped to the beat. While a loop of another length is running, it changes that loop to this length from the same start; while a loop of this length is running, it ends it. You reach the BEAT LOOP page with [[deck.shift]] + [[deck.padmode.beatjump]]. All eight pads stay lit."
+        },
+        {
+          "id": "pad.keyshift.keylock",
+          "verb": "press",
+          "layer": "page.keyshift",
+          "result": "Turns Key lock on or off for this deck. With Key lock on, moving the tempo keeps the track in its key. The pad is lit while Key lock is on. You reach the KEY SHIFT page with [[deck.shift]] + [[deck.padmode.sampler]]."
         }
       ]
     },
