@@ -90,8 +90,11 @@ namespace Sholto.Interface.MainUI.Theming;
 ///                                                                //   pointer, and its dim (#AARRGGBB)
 ///   "effectChipBg": "#AARRGGBB",                                  // OPTIONAL (held-effect chip)
 ///   "scrim": "#AARRGGBB", "shadow": "#AARRGGBB", "iconPlate": "#RRGGBB",  // OPTIONAL
-///   "knob":      { "arc" }                                       // OPTIONAL: a settings knob's value arc
+///   "knob":      { "arc" },                                      // OPTIONAL: a settings knob's value arc
 ///                                                                //   (default: defaults.json, green)
+///   "transition": "#RRGGBB"                                      // OPTIONAL: phrase transitions (chip, windows,
+///                                                                //   countdowns, minimap box); no defaults.json
+///                                                                //   entry: a theme without it uses "primary"
 /// }
 /// </code>
 /// Lookup order for every colour key: this theme's JSON, then <c>Themes/defaults.json</c>
@@ -135,13 +138,14 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
         var mintColor       = ParseColor(root.GetProperty("mint").GetString()!);
         var textBrightColor = ParseColor(root.GetProperty("textBright").GetString()!);
         var borderColor     = ParseColor(root.GetProperty("border").GetString()!);
+        var transitionColor = Lookup(root, "", "transition", primaryColor);
         var minimap = ParseMinimapPalette(root, bgDeepColor, primaryColor, accentColor, mintColor,
-            textBrightColor, borderColor);
+            textBrightColor, borderColor, transitionColor);
 
         var textMutedColor = ParseColor(root.GetProperty("textMuted").GetString()!);
         var preset   = ParsePreset(root.GetProperty("waveformPalette").GetString()!);
         var waveform = ParseWaveformPalette(root, preset, bgDeepColor, accentColor, mintColor,
-                                            textBrightColor, textMutedColor);
+                                            textBrightColor, textMutedColor, transitionColor);
 
         return new SholtoTheme(
             Name:            root.GetProperty("name").GetString() ?? "Unnamed",
@@ -203,7 +207,8 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
                 Deck2:     Lookup(root, "load", "deck2"),
                 TrackList: Lookup(root, "load", "trackList")),
             EffectChipBg:    Lookup(root, "", "effectChipBg"),
-            Guide:           new GuidePalette(Lookup(root, "guide", "pointer"), Lookup(root, "guide", "spotlight")));
+            Guide:           new GuidePalette(Lookup(root, "guide", "pointer"), Lookup(root, "guide", "spotlight")),
+            Transition:      transitionColor);
     }
 
     /// <summary>Theme JSON (<paramref name="section"/> object, or the root when empty) →
@@ -225,9 +230,9 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
     /// key within it, is optional — anything missing is derived from the theme's
     /// core colours so themes never need editing to add minimap support.</summary>
     private MinimapPalette ParseMinimapPalette(JsonElement root, Color bgDeep, Color primary,
-        Color accent, Color mint, Color textBright, Color border)
+        Color accent, Color mint, Color textBright, Color border, Color transition)
     {
-        var derived = _minimapPalettes.FromTheme(bgDeep, primary, accent, mint, textBright, border);
+        var derived = _minimapPalettes.FromTheme(bgDeep, primary, accent, mint, textBright, border, transition);
 
         Color Get(string key, Color fallback) => Lookup(root, "minimap", key, fallback);
 
@@ -243,7 +248,8 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
             Verse:     Get("verse",     derived.Verse),
             Chorus:    Get("chorus",    derived.Chorus),
             Bridge:    Get("bridge",    derived.Bridge),
-            Outro:     Get("outro",     derived.Outro));
+            Outro:     Get("outro",     derived.Outro),
+            Transition: derived.Transition);
     }
 
     private IBrush Brush(JsonElement el, string name) =>
@@ -257,9 +263,9 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
     /// <summary>Creates the optional "waveform" section. The section and every key in
     /// it are optional; anything missing comes from <see cref="IWaveformPaletteFactory"/>.</summary>
     private WaveformPalette ParseWaveformPalette(JsonElement root, WaveformPreset preset,
-        Color bgDeep, Color accent, Color mint, Color textBright, Color textMuted)
+        Color bgDeep, Color accent, Color mint, Color textBright, Color textMuted, Color transition)
     {
-        var d = _waveformPalettes.FromTheme(preset, bgDeep, accent, mint, textBright, textMuted);
+        var d = _waveformPalettes.FromTheme(preset, bgDeep, accent, mint, textBright, textMuted, transition);
 
         Color Get(string key, Color fallback) => Lookup(root, "waveform", key, fallback);
 
@@ -289,6 +295,7 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
             CuePoint:      Get("cuePoint",      d.CuePoint),
             GridFitMark:   Get("gridFitMark",   d.GridFitMark),
             VocalClash:    Get("vocalClash",    d.VocalClash),
+            Transition:    d.Transition,
             Cues:          Enum.GetValues<CueColour>()
                 .Select(c => Lookup(root, "cues", _waveformPalettes.CueKey(c), d.Cues[(int)c]))
                 .ToArray());
