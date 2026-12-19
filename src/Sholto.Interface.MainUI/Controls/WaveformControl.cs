@@ -519,7 +519,7 @@ public sealed class WaveformControl : Control
         var live = _paletteSync.LiveColours(p);
         context.Custom(new WaveformBlitOperation(_paints, _snap, new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
             _clashPainter, new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
-            _memoryPainter, new WaveformMemoryLayer(MemoryPoints, HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
+            _memoryPainter, new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge),
             _transitionPainter, new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor)));
 
@@ -533,14 +533,137 @@ public sealed class WaveformControl : Control
 
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
     private readonly IWaveformPointerHandler _pointer = new WaveformPointerHandler();
+    // Forced field initialisers (XAML-created control): finding the mark under the mouse, and the click/drag state.
+    private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new Minimap.MinimapGeometry());
+    private readonly MemoryPointerGesture _gesture = new();
+    private Avalonia.Input.Cursor? _handCursor;
+    private Avalonia.Input.Cursor? _resizeCursor;
+
+    /// <summary>A memory cue's flag or a saved loop's bracket was clicked (pressed and let go without dragging): call it.</summary>
+    public event Action<int>? MemoryPointClicked
+    {
+        add => _gesture.Clicked += value;
+        remove => _gesture.Clicked -= value;
+    }
+
+    /// <summary>A memory cue's flag, or a saved loop's bracket or one of its ends, was dragged and let go: the point's
+    /// id, its new start and end (null for a memory cue) in track seconds, and whether to snap (false while Alt is held).</summary>
+    public event Action<int, double, double?, bool>? MemoryPointDragged
+    {
+        add => _gesture.Dragged += value;
+        remove => _gesture.Dragged -= value;
+    }
+
+    /// <summary>A running-loop handle is being dragged: the edge and where it is now, in track seconds.</summary>
+    public event Action<LoopEdge, double>? LoopEdgeDragged
+    {
+        add => _gesture.LoopEdgeDragged += value;
+        remove => _gesture.LoopEdgeDragged -= value;
+    }
+
+    /// <summary>A memory cue's flag or a saved loop's bracket was right-clicked: open its menu.</summary>
+    public event Action<int>? MemoryPointContextRequested
+    {
+        add => _gesture.ContextRequested += value;
+        remove => _gesture.ContextRequested -= value;
+    }
 
     protected override void OnPointerPressed(Avalonia.Input.PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!GridEditMode) return;
+        if (GridEditMode)
+        {
+            // Grid-edit mode keeps every click for the two-point grid.
+            if (!_pointer.TryAnchorSeconds(e.GetPosition(this).X, Bounds.Width, PlayPosition, PeaksPerPixel(), GridPeaks, Peaks, out var seconds)) return;
+            GridAnchorClicked?.Invoke(seconds);
+            e.Handled = true;
+            return;
+        }
 
-        if (!_pointer.TryAnchorSeconds(e.GetPosition(this).X, Bounds.Width, PlayPosition, PeaksPerPixel(), GridPeaks, Peaks, out var seconds)) return;
-        GridAnchorClicked?.Invoke(seconds);
+        var current = e.GetCurrentPoint(this);
+        bool right = current.Properties.IsRightButtonPressed;
+        if (!right && !current.Properties.IsLeftButtonPressed) return;
+        if (!TryScreenMapping(out var centreSec, out var pxPerSec)) return;
+        var pos = current.Position;
+        var hit = HitAt(pos, centreSec, pxPerSec);
+        if (!_gesture.Press(hit, MemoryPoints, pos.X, SecondsAt(pos.X, centreSec, pxPerSec), right)) return;
         e.Handled = true;
+        if (_gesture.IsActive) e.Pointer.Capture(this);
+    }
+
+    protected override void OnPointerMoved(Avalonia.Input.PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (GridEditMode || !TryScreenMapping(out var centreSec, out var pxPerSec)) return;
+        var pos = e.GetPosition(this);
+        if (_gesture.IsActive)
+        {
+            _gesture.Move(pos.X, SecondsAt(pos.X, centreSec, pxPerSec));
+            if (_gesture.Preview is not null) InvalidateVisual();
+            e.Handled = true;
+            return;
+        }
+        Cursor = HitAt(pos, centreSec, pxPerSec).Kind switch
+        {
+            MemoryHitKind.None => null,
+            MemoryHitKind.LoopHandle or MemoryHitKind.SavedLoopStart or MemoryHitKind.SavedLoopEnd =>
+                _resizeCursor ??= new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.SizeWestEast),
+            _ => _handCursor ??= new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
+        };
+    }
+
+    protected override void OnPointerReleased(Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (!_gesture.IsActive) return;
+        var pos = e.GetPosition(this);
+        if (TryScreenMapping(out var centreSec, out var pxPerSec))
+            _gesture.Release(pos.X, SecondsAt(pos.X, centreSec, pxPerSec), snap: (e.KeyModifiers & Avalonia.Input.KeyModifiers.Alt) == 0);
+        else
+            _gesture.Cancel();
+        e.Pointer.Capture(null);
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerCaptureLost(Avalonia.Input.PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (!_gesture.IsActive) return;
+        _gesture.Cancel();
+        InvalidateVisual();
+    }
+
+    /// <summary>The time→screen mapping the overlays are drawn with (see <see cref="WaveformBlitOperation"/>): the
+    /// track second at the centre and pixels per second. False before any peaks.</summary>
+    private bool TryScreenMapping(out double centreSec, out double pxPerSec)
+    {
+        centreSec = 0;
+        pxPerSec = 0;
+        var reference = GridPeaks is { Min.Length: > 0 } ? GridPeaks : Peaks is { Min.Length: > 0 } ? Peaks : null;
+        if (reference is null || Bounds.Width <= 0) return false;
+        double spp = reference.SecondsPerPeak;
+        double ppp = PeaksPerPixel();
+        centreSec = PlayPosition * reference.Min.Length * spp;
+        pxPerSec = 1.0 / (spp * (ppp > 0.001 ? ppp : 1.0));
+        return pxPerSec > 0 && double.IsFinite(pxPerSec);
+    }
+
+    private double SecondsAt(double x, double centreSec, double pxPerSec) => centreSec + (x - Bounds.Width / 2) / pxPerSec;
+
+    private double XOf(double sec, double centreSec, double pxPerSec) => (sec - centreSec) * pxPerSec + Bounds.Width / 2;
+
+    private MemoryHit HitAt(Point pos, double centreSec, double pxPerSec)
+    {
+        var width = (float)Bounds.Width;
+        var marks = _memoryPainter.Layout(new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), null, null, null, null, RunningSavedLoopId,
+            [], default, default, default), width, centreSec, pxPerSec);
+        double? loopIn = null, loopOut = null;
+        if (LoopStartSec is double ls && LoopEndSec is double le && le > ls)
+        {
+            loopIn = XOf(ls, centreSec, pxPerSec);
+            loopOut = XOf(le, centreSec, pxPerSec);
+        }
+        return _hitTester.Waveform(marks, loopIn, loopOut, pos.X, pos.Y, Bounds.Height);
     }
 }

@@ -10,4 +10,5 @@ internal sealed class NullDeckHotCues : IDeckHotCues
     public void Press(int deck, int pad, bool pressed) { }
     public bool LatchPreview(int deck) => false;
     public void Delete(int deck, int pad) { }
+    public Task ReloadAsync(int deck) => Task.CompletedTask;
 }
