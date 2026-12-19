@@ -156,10 +156,23 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             // A BEAT LOOP pad does what the 4 BEAT button does, at the pad's own length.
             case ControllerEvent.BeatLoopPad lp:
                 return new Gesture(GestureIds.BeatLoopToggle, lp.Deck, evt);
-            case ControllerEvent.BeatLoopHalve bh:
-                return new Gesture(GestureIds.BeatLoopHalve, bh.Deck, evt);
-            case ControllerEvent.BeatLoopDouble bd:
-                return new Gesture(GestureIds.BeatLoopDouble, bd.Deck, evt);
+            // The loop section's Shift chords arrive on their own notes, so the event already says which it is.
+            case ControllerEvent.Reloop rl:
+                return new Gesture(GestureIds.Reloop, rl.Deck, evt);
+            case ControllerEvent.LoopIn li:
+                return new Gesture(GestureIds.LoopIn, li.Deck, evt);
+            case ControllerEvent.LoopOut lo:
+                return new Gesture(GestureIds.LoopOut, lo.Deck, evt);
+            case ControllerEvent.LoopAdjust la:
+                return new Gesture(la.Edge == LoopEdge.Out ? GestureIds.LoopOutAdjust : GestureIds.LoopInAdjust, la.Deck, evt);
+            case ControllerEvent.CueLoopCall cc:
+                return new Gesture(
+                    cc.Direction == CallDirection.Previous ? GestureIds.CueLoopCallPrev : GestureIds.CueLoopCallNext,
+                    cc.Deck, evt);
+            case ControllerEvent.MemoryDelete md:
+                return new Gesture(GestureIds.MemoryDelete, md.Deck, evt);
+            case ControllerEvent.MemorySave ms:
+                return new Gesture(GestureIds.MemorySave, ms.Deck, evt);
 
             case ControllerEvent.NudgeGrid n:
                 // The shared BEAT arrows: with a Shift held they nudge the grid; plain, they
