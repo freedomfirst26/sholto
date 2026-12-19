@@ -228,3 +228,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 footer a{color:var(--muted)}
 footer .s{font-size:26px}
+
+/* ---------- landing pages (rekordbox-linux, ddj-flx4-linux, linux-dj-stems, sholto-vs-mixxx) ---------- */
+.lp .hero{padding-block:44px 28px}
+.lp .hero h1{font-size:clamp(36px,5vw,56px)}
+.lp .hero .shot{margin:0}
+.lp article.feat h2{font-size:clamp(26px,3.2vw,34px)}
+.lp .note{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:6px;padding:14px 16px;margin:8px 0 0;max-width:820px}
+.lp .note p:last-child{margin-bottom:0}
+.lp ul.plain{margin:0 0 12px;padding-left:20px;max-width:62ch}
+.lp ul.plain li{margin-bottom:6px}
+.cmp{width:100%;max-width:900px;border-collapse:collapse;font-size:15px;margin:8px 0 12px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}
+.cmp thead th{font:700 14px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cmp tbody th{font-weight:600;color:var(--bright);width:28%}
+.cmp td{color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.related{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

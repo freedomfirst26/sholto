@@ -1,0 +1,7 @@
+# robots.txt is only read at a host root. On freedomfirst26.github.io/sholto/ crawlers do not
+# fetch this file, so submit sitemap.xml in Search Console instead. It takes effect if the site
+# ever moves to its own domain.
+User-agent: *
+Allow: /
+
+Sitemap: https://freedomfirst26.github.io/sholto/sitemap.xml
