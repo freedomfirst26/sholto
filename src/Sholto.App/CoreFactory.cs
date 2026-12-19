@@ -11,6 +11,7 @@ using Sholto.App.Glance;
 using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -34,8 +35,11 @@ public sealed class CoreFactory(
     IOptions<HotCueOptions> hotCueOptions,
     ILogFactory logs,
     BatchScheduling? batchScheduling = null,
-    IPlaybackActivityReporter? playbackReporter = null) : ICoreFactory
+    IPlaybackActivityReporter? playbackReporter = null,
+    IOptions<ManualLoopOptions>? manualLoopOptions = null) : ICoreFactory
 {
+    // LOOP IN / OUT and the edge adjust; null takes ManualLoopOptions' defaults.
+    private readonly IOptions<ManualLoopOptions> _manualLoopOptions = manualLoopOptions ?? Options.Create(new ManualLoopOptions());
     private readonly BatchScheduling? _batchScheduling = batchScheduling;
     private readonly IPlaybackActivityReporter? _playbackReporter = playbackReporter;
     private readonly ITrackScanner _trackScanner = trackScanner;
@@ -78,7 +82,9 @@ public sealed class CoreFactory(
         var libraryAnalysis = new LibraryAnalysisHandler(catalog,
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
             _logs.Create("LibraryAnalysis"));
+        var manualLoop = new ManualLoopControl(decks, new BeatSnap(), _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, markers, hotCues, cuePoint, loader,
-            new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis);
+            new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis,
+            manualLoop);
     }
 }
