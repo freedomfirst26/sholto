@@ -2,6 +2,7 @@ using Sholto.App.Audio;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Scheduling;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
 using Sholto.App.Decks;
@@ -95,6 +96,9 @@ public sealed class SholtoOptions
     public IOptions<ComplementOptions> Complement { get; }
     public IOptions<MixRecordingOptions> MixRecording { get; }
     public IOptions<VarispeedOptions> Varispeed { get; }
+
+    /// <summary>Key lock: the stretcher's grain and search, the speeds it stretches between, on by default.</summary>
+    public IOptions<KeyLockOptions> KeyLock { get; }
     public IOptions<ResourceOptions> Resources { get; }
 
     /// <summary>How audio dropouts are detected and merged.</summary>
@@ -156,6 +160,7 @@ public sealed class SholtoOptions
         Complement = Options.Create(new ComplementOptions());
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());
+        KeyLock = Options.Create(new KeyLockOptions());
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());

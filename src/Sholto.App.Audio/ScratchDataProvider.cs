@@ -1,5 +1,6 @@
 using System.Threading;
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.TimeStretch;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
 using SoundFlow.Metadata.Models;
@@ -43,10 +44,27 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     private float _speed = 1f;
     public void SetSpeed(float speed) => Volatile.Write(ref _speed, speed);
 
-    // Key lock flag (1 = on), set lock-free from any thread. Stored only: the
-    // audio thread does not read it yet.
+    // Key lock flag (1 = on), set lock-free from any thread; the audio thread
+    // reads it once per buffer.
     private int _keyLock;
     public void SetKeyLock(bool on) => Volatile.Write(ref _keyLock, on ? 1 : 0);
+
+    /// <summary>The Key lock last asked for through <see cref="SetKeyLock"/> (what the deck wants, not
+    /// whether this buffer stretched).</summary>
+    internal bool KeyLockRequested => Volatile.Read(ref _keyLock) != 0;
+
+    /// <summary>The speed last asked for through <see cref="SetSpeed"/>, before the top-speed clamp.</summary>
+    internal float RequestedSpeed => Volatile.Read(ref _speed);
+
+    // Key lock: the stretcher (one per provider), the track as its grain source
+    // (nulled on Dispose with the buffer), and the speed range it stretches in
+    // (KeyLockOptions.MinSpeed / MaxSpeed, read once here). _lastStretched is
+    // whether the previous buffer took the stretched path; audio-thread only.
+    private readonly IKeyLockStretcher _stretcher;
+    private StereoBufferGrainSource? _grainSource;
+    private readonly double _keyLockMinSpeed;
+    private readonly double _keyLockMaxSpeed;
+    private bool _lastStretched;
 
     // Fastest read speed either way (VarispeedOptions.MaxSpeed), read once in the
     // constructor; a requested speed beyond it is clamped once per buffer.
@@ -70,13 +88,25 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     {
     }
 
+    /// <summary>Provider with its own Key lock stretcher at the default <see cref="KeyLockOptions"/>.</summary>
     public ScratchDataProvider(float[] stereoSamples, int sampleRate, IOptions<VarispeedOptions> varispeedOptions)
+        : this(stereoSamples, sampleRate, varispeedOptions,
+            new KeyLockStretcher(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()))
+    {
+    }
+
+    public ScratchDataProvider(float[] stereoSamples, int sampleRate, IOptions<VarispeedOptions> varispeedOptions,
+        IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions)
     {
         if (stereoSamples is null) throw new ArgumentNullException(nameof(stereoSamples));
         _buffer = stereoSamples;
         _length = stereoSamples.Length;
         SampleRate = sampleRate;
         _maxSpeed = (float)Math.Abs(varispeedOptions.Value.MaxSpeed);
+        _stretcher = stretcher;
+        _grainSource = new StereoBufferGrainSource(stereoSamples);
+        _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
+        _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
     }
 
     // — ISoundDataProvider —
@@ -107,7 +137,8 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         // this is the only place a Seek reaches _position, and it runs on the
         // audio thread, so _position has a single writer.
         long pendingSeek = Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
-        if (pendingSeek != NoPendingSeek)
+        bool seeked = pendingSeek != NoPendingSeek;
+        if (seeked)
         {
             Volatile.Write(ref _position, (double)pendingSeek);
             Volatile.Write(ref _fadeRemaining, FadeFrames);
@@ -119,14 +150,44 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         float startSpeed = float.IsNaN(_lastSpeed) ? speed : _lastSpeed;
         _lastSpeed = speed;
         var samples = _buffer;
-        if (samples is null) return 0;
+        var grains = _grainSource;
+        if (samples is null || grains is null) return 0;
+
+        // Key lock: stretch whenever it is on, the speed is off unity and both
+        // ends of this buffer's ramp are inside the stretch range. A seek or a
+        // change of path forgets the stretcher's last grain and declicks.
+        bool stretched = Volatile.Read(ref _keyLock) != 0
+            && !(startSpeed == 1f && speed == 1f)
+            && InKeyLockRange(startSpeed) && InKeyLockRange(speed);
+        if (seeked || stretched != _lastStretched)
+        {
+            _stretcher.Reset();
+            Volatile.Write(ref _fadeRemaining, FadeFrames);
+            _lastStretched = stretched;
+        }
 
         int outFrames = buffer.Length / 2;
         int maxSrcFrame = (_length / 2) - 2; // room for [n] and [n+1] interpolation
         double srcFrame = Volatile.Read(ref _position) / 2.0;
         int written;
 
-        if (startSpeed != speed || Math.Abs(speed) > 1f)
+        if (stretched)
+        {
+            // Pitch held, tempo moved: grains read near a playhead that advances
+            // by exactly the speed per frame (see KeyLockStretcher).
+            written = _stretcher.Render(grains, buffer[..(outFrames * 2)], ref srcFrame, startSpeed, speed);
+        }
+        else if (startSpeed == 1f && speed == 1f)
+        {
+            // Steady unity: snap to the frame and copy, so playback after any
+            // excursion off 1x is bit-exact again (same fast path as the stem mix).
+            int ipos = (int)Volatile.Read(ref _position) & ~1;
+            int frames = Math.Clamp((_length - ipos) / 2, 0, outFrames);
+            samples.AsSpan(ipos, frames * 2).CopyTo(buffer);
+            srcFrame = (ipos / 2) + frames;
+            written = frames;
+        }
+        else if (startSpeed != speed || Math.Abs(speed) > 1f)
         {
             // Speed changing this buffer, or faster than 1x: ramped, box-filtered read.
             written = ReadRamped(buffer, outFrames, startSpeed, speed, samples, maxSrcFrame, ref srcFrame);
@@ -256,6 +317,8 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         outBuf[o + 1] = ra + frac * (rb - ra);
     }
 
+    private bool InKeyLockRange(float speed) => speed >= _keyLockMinSpeed && speed <= _keyLockMaxSpeed;
+
     public void Seek(int offset)
     {
         var clamped = Math.Clamp(offset, 0, _length);
@@ -293,5 +356,6 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     {
         IsDisposed = true;
         Volatile.Write(ref _buffer, null);
+        Volatile.Write(ref _grainSource, null);
     }
 }

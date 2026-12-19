@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Threading;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.TimeStretch;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
 using SoundFlow.Metadata.Models;
@@ -61,10 +62,28 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     private float _speed = 1f;
     public void SetSpeed(float speed) => Volatile.Write(ref _speed, speed);
 
-    // Key lock flag (1 = on), set lock-free from any thread. Stored only: the
-    // audio thread does not read it yet.
+    // Key lock flag (1 = on), set lock-free from any thread; the audio thread
+    // reads it once per buffer.
     private int _keyLock;
     public void SetKeyLock(bool on) => Volatile.Write(ref _keyLock, on ? 1 : 0);
+
+    /// <summary>The Key lock last asked for through <see cref="SetKeyLock"/> (what the deck wants, not
+    /// whether this buffer stretched).</summary>
+    internal bool KeyLockRequested => Volatile.Read(ref _keyLock) != 0;
+
+    /// <summary>The speed last asked for through <see cref="SetSpeed"/>, before the top-speed clamp.</summary>
+    internal float RequestedSpeed => Volatile.Read(ref _speed);
+
+    // Key lock: the stretcher (one per provider), the gain-weighted stem sum as
+    // its grain source (stretched once, not once per stem; nulled on Dispose with
+    // the stems), and the speed range it stretches in (KeyLockOptions.MinSpeed /
+    // MaxSpeed, read once here). _lastStretched is whether the previous buffer
+    // took the stretched path; audio-thread only.
+    private readonly IKeyLockStretcher _stretcher;
+    private StemMixGrainSource? _grainSource;
+    private readonly double _keyLockMinSpeed;
+    private readonly double _keyLockMaxSpeed;
+    private bool _lastStretched;
 
     // Fastest read speed either way (VarispeedOptions.MaxSpeed), read once in the
     // constructor; a requested speed beyond it is clamped once per buffer.
@@ -139,8 +158,16 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     {
     }
 
+    /// <summary>Provider with its own Key lock stretcher at the default <see cref="KeyLockOptions"/>.</summary>
     public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
         IOptions<VarispeedOptions> varispeedOptions)
+        : this(stems, sampleRate, loopOptions, varispeedOptions,
+            new KeyLockStretcher(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()))
+    {
+    }
+
+    public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
+        IOptions<VarispeedOptions> varispeedOptions, IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions)
     {
         if (stems is null || stems.Drums is null || stems.Vocals is null || stems.Bass is null || stems.Other is null)
             throw new ArgumentNullException();
@@ -152,6 +179,10 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         // 48 frames per ms at 48 kHz.
         _loopFadeFrames = Math.Clamp((int)(loopOptions.Value.FadeMs * 48 + 1e-6), 24, 4800);
         _maxSpeed = (float)Math.Abs(varispeedOptions.Value.MaxSpeed);
+        _stretcher = stretcher;
+        _grainSource = new StemMixGrainSource(stems.Drums, stems.Vocals, stems.Bass, stems.Other);
+        _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
+        _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
     }
 
     /// <summary>Set a stem's gain (0 = mute, 1 = unity). Lock-free.</summary>
@@ -194,7 +225,8 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         // this is the only place a Seek reaches _position, and it runs on the
         // audio thread, so _position has a single writer.
         long pendingSeek = Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
-        if (pendingSeek != NoPendingSeek)
+        bool seeked = pendingSeek != NoPendingSeek;
+        if (seeked)
         {
             Volatile.Write(ref _position, (double)pendingSeek);
             _fadeIn.Arm();
@@ -221,10 +253,33 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
 
         // Dispose may have nulled _stems out from under us between buffers.
         var stems = _stems;
-        if (stems is null) return 0;
+        var grains = _grainSource;
+        if (stems is null || grains is null) return 0;
+
+        // Key lock: stretch whenever it is on, the speed is off unity and both
+        // ends of this buffer's ramp are inside the stretch range. A seek or a
+        // change of path forgets the stretcher's last grain and declicks.
+        bool stretched = Volatile.Read(ref _keyLock) != 0
+            && !(startSpeed == 1f && speed == 1f)
+            && InKeyLockRange(startSpeed) && InKeyLockRange(speed);
+        if (seeked || stretched != _lastStretched)
+        {
+            _stretcher.Reset();
+            _fadeIn.Arm();
+            _lastStretched = stretched;
+        }
 
         int outFrames = buffer.Length / 2;
         int written = 0;
+
+        if (stretched)
+        {
+            written = ReadStretched(buffer, outFrames, startSpeed, speed, g0, g1, g2, g3, grains,
+                looping, loopStartSnap, loopEndSnap);
+            if (written == 0) EndOfStreamReached?.Invoke(this, EventArgs.Empty);
+            _fadeIn.Apply(buffer[..(written * 2)]);
+            return written * 2;
+        }
 
         // Chunked outer loop: each iteration fills up to the next "must stop"
         // boundary — either the loop-end (if looping) or end-of-track — then
@@ -281,6 +336,44 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         _fadeIn.Apply(buffer[..producedSamples]);
         return producedSamples;
     }
+
+    /// <summary>The Key lock path: the stretcher renders the gain-weighted stem sum. When the buffer starts
+    /// inside the loop, grains read through it (<see cref="StemMixGrainSource"/> maps past loop-out back to
+    /// loop-in and crossfades the seam), and the playhead wraps by whole periods after each render; the vinyl
+    /// path's wrap crossfade tail is not used here. Returns frames written.</summary>
+    private int ReadStretched(Span<float> buffer, int outFrames, float startSpeed, float speed,
+        float g0, float g1, float g2, float g3, StemMixGrainSource grains,
+        bool looping, long loopStart, long loopEnd)
+    {
+        double pos = Volatile.Read(ref _position);
+        bool inLoop = looping && pos >= loopStart && pos < loopEnd;
+        grains.SetMix(g0, g1, g2, g3, inLoop, loopStart / 2, loopEnd / 2, _loopFadeFrames);
+
+        double srcFrame = pos / 2.0;
+        double loopEndFrame = loopEnd / 2.0;
+        double periodFrames = (loopEnd - loopStart) / 2.0;
+        int written = 0;
+        while (written < outFrames)
+        {
+            // Resume the buffer's ramp where the last render left it.
+            float from = startSpeed + (speed - startSpeed) * (written / (float)outFrames);
+            int produced = _stretcher.Render(grains, buffer.Slice(written * 2, (outFrames - written) * 2),
+                ref srcFrame, from, speed);
+            written += produced;
+
+            bool wrapped = false;
+            while (inLoop && srcFrame >= loopEndFrame)
+            {
+                srcFrame -= periodFrames;
+                wrapped = true;
+            }
+            if (produced == 0 && !wrapped) break;
+        }
+        Volatile.Write(ref _position, srcFrame * 2.0);
+        return written;
+    }
+
+    private bool InKeyLockRange(float speed) => speed >= _keyLockMinSpeed && speed <= _keyLockMaxSpeed;
 
     /// <summary>Fill up to <paramref name="maxFrames"/> output frames, stopping
     /// at end-of-track or — when looping — at loop-out. Returns frames written.
@@ -551,6 +644,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         // audio thread won't NRE if it's still running when Dispose fires.
         // Volatile to publish the null reliably across threads.
         Volatile.Write(ref _stems, null);
+        Volatile.Write(ref _grainSource, null);
         Volatile.Write(ref _loopTail, null);
     }
 }
