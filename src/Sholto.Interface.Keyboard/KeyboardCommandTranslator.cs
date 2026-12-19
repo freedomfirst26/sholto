@@ -1,8 +1,10 @@
 using Sholto.Data;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.Keyboard;
 
-/// <summary>P plays or pauses, 1 and 2 load the highlighted track, M is MEMORY (saves the running loop as a
+/// <summary>P plays or pauses, T queues the deck to come in on the other deck's next phrase line (again
+/// cancels), 1 and 2 load the highlighted track, M is MEMORY (saves the running loop as a
 /// saved loop, else a memory cue at the playhead), I / O are LOOP IN / LOOP OUT, L reloops, [ / ] are CUE/LOOP
 /// CALL back / forward, Backspace deletes the called memory point, G opens the grid editor, C toggles the
 /// deck's headphone cue, Ctrl+Z undoes the last load. Each command is stamped with the key it came from.</summary>
@@ -16,6 +18,7 @@ internal sealed class KeyboardCommandTranslator(ICommandSender sender) : IKeyboa
         switch (g.Id)
         {
             case KeyboardGestureIds.PlayPress: _sender.Send(new TogglePlay(g.Deck, origin)); break;
+            case KeyboardGestureIds.PlayQueue: _sender.Send(new QueueTransition(g.Deck, origin)); break;
             case KeyboardGestureIds.LoadPress: _sender.Send(new LoadSelectedIntoDeck(g.Deck, origin)); break;
             case KeyboardGestureIds.MarkerAdd: _sender.Send(new AddMarker(g.Deck, origin)); break;
             case KeyboardGestureIds.GridEditOpen: _sender.Send(new OpenGridEditor(origin)); break;

@@ -455,6 +455,12 @@ public sealed class DeckSession : IDeckSession
 
     public void SetCrossfadeGain(float gain) => _gain.SetCrossfadeGain(gain);
 
+    public double AutomationGain
+    {
+        get => _gain.AutomationGain;
+        set => _gain.AutomationGain = value;
+    }
+
     /// <summary>Headphone cue (PFL) membership: the deck is summed into the ch3-4 headphone mix at full
     /// level, pre-fader. The Deck is the source of truth: the setter flows to it, it raises CueChanged and
     /// we re-raise.</summary>
