@@ -11,7 +11,7 @@ using Sholto.App.Performance;
 namespace Sholto.App;
 
 /// <summary>The headless application core, built together over the two deck sessions: the decks, the
-/// play/brake requests, the mixer, the library, the deck memory cues and saved loops, deck hot cues, the deck cue points, the track loader and the backspin release setting, the search pick, the Track List, the whole-library analysis, the manual loop, the active saved loop and the grid follower that moves saved positions with the beatgrid. No Avalonia types,
+/// play/brake requests, the mixer, the library, the deck memory cues and saved loops, deck hot cues, the deck cue points, the track loader and the backspin release setting, the search pick, the Track List, the whole-library analysis, the manual loop, the active saved loop, the grid follower that moves saved positions with the beatgrid and auto gain. No Avalonia types,
 /// no dispatcher: interfaces and the composition root take what they need from it.</summary>
 public sealed class CoreStack(
     IDecks decks,
@@ -28,7 +28,8 @@ public sealed class CoreStack(
     LibraryAnalysisHandler libraryAnalysis,
     IManualLoopControl manualLoop,
     IActiveLoopArming activeLoop,
-    IDeckGridFollower gridFollower)
+    IDeckGridFollower gridFollower,
+    IDeckAutoGain autoGain)
 {
     public IDecks Decks { get; } = decks;
     public IPlaybackRequests Playback { get; } = playback;
@@ -52,4 +53,7 @@ public sealed class CoreStack(
 
     /// <summary>Moves every saved position of a track with the beatgrid when the DJ adjusts it.</summary>
     public IDeckGridFollower GridFollower { get; } = gridFollower;
+
+    /// <summary>Levels each deck by its track's measured loudness, under TRIM (Settings ▸ Auto gain).</summary>
+    public IDeckAutoGain AutoGain { get; } = autoGain;
 }

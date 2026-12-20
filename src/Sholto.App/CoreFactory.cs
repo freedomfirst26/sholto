@@ -39,8 +39,11 @@ public sealed class CoreFactory(
     BatchScheduling? batchScheduling = null,
     IPlaybackActivityReporter? playbackReporter = null,
     IOptions<ManualLoopOptions>? manualLoopOptions = null,
-    IOptions<MemoryCueOptions>? memoryCueOptions = null) : ICoreFactory
+    IOptions<MemoryCueOptions>? memoryCueOptions = null,
+    IOptions<AutoGainOptions>? autoGainOptions = null) : ICoreFactory
 {
+    // Auto gain's target and limits; null takes AutoGainOptions' defaults.
+    private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions ?? Options.Create(new AutoGainOptions());
     // MEMORY, CUE/LOOP CALL and DELETE; null takes MemoryCueOptions' defaults.
     private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions ?? Options.Create(new MemoryCueOptions());
     // LOOP IN / OUT and the edge adjust; null takes ManualLoopOptions' defaults.
@@ -92,9 +95,11 @@ public sealed class CoreFactory(
         var libraryAnalysis = new LibraryAnalysisHandler(catalog,
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
             _logs.Create("LibraryAnalysis"));
+        var autoGain = new DeckAutoGain(decks, new AutoGainLevel(_autoGainOptions), _publisher, _autoGainOptions);
+        autoGain.Start();
         var manualLoop = new ManualLoopControl(decks, snap, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis,
-            manualLoop, activeLoop, gridFollower);
+            manualLoop, activeLoop, gridFollower, autoGain);
     }
 }

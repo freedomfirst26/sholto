@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
+using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
@@ -8,7 +9,7 @@ using Sholto.App.Analysis.Scheduling;
 namespace Sholto.App.Analysis.Stages;
 
 /// <summary>
-/// Computes a <see cref="BasicAnalysis"/> from a decoded track: waveform peaks plus
+/// Computes a <see cref="BasicAnalysis"/> from a decoded track: waveform peaks, integrated loudness, plus
 /// BPM/beats/downbeats from the beat analyser, synthesized into a
 /// constant-spacing beatgrid. Was previously a static factory method on
 /// <see cref="BasicAnalysis"/> itself; split out so the four collaborators below
@@ -20,6 +21,7 @@ public sealed class BasicAnalysisStage(
     IWaveformDetailAnalyzer detailAnalyzer,
     IBeatgridAnalyzer beatgridAnalyzer,
     IAnalysisReporter reporter,
+    ILoudnessAnalyzer loudnessAnalyzer,
     IBackgroundWork? background = null) : IBasicAnalysisStage
 {
     // The peaks are CPU work that must yield to the audio thread: idle threads, not the shared pool.
@@ -29,6 +31,7 @@ public sealed class BasicAnalysisStage(
     private readonly IWaveformDetailAnalyzer _detailAnalyzer = detailAnalyzer;
     private readonly IBeatgridAnalyzer _beatgridAnalyzer = beatgridAnalyzer;
     private readonly IAnalysisReporter _reporter = reporter;
+    private readonly ILoudnessAnalyzer _loudnessAnalyzer = loudnessAnalyzer;
 
     public bool IsAvailable => true;
 
@@ -81,6 +84,13 @@ public sealed class BasicAnalysisStage(
             }
         }, ct);
 
+        // Loudness (~50 ms) runs beside both; auto gain reads it. A failure only costs auto gain, never the analysis.
+        var loudnessTask = _background.RunAsync(() =>
+        {
+            try { return _loudnessAnalyzer.Measure(stereoSamples, channels, sampleRate); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { return null; }
+        }, ct);
+
         // Only the beat step and the grid are inside this try, so a catch here always means Beats failed.
         // Peaks failures are reported as Waveform by the lambda above and surface at the await below.
         double bpm;
@@ -122,6 +132,10 @@ public sealed class BasicAnalysisStage(
             throw;
         }
 
-        return new BasicAnalysis(await peaksTask, bpm, beats, downbeats, rawBeats, rawDownbeats, health);
+        var peaks = await peaksTask;
+        double? loudness;
+        try { loudness = await loudnessTask; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { loudness = null; }
+        return new BasicAnalysis(peaks, bpm, beats, downbeats, rawBeats, rawDownbeats, health, loudness);
     }
 }
