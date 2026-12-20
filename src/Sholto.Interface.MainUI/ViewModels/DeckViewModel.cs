@@ -53,6 +53,7 @@ public sealed class DeckViewModel :
     private readonly IDiscBloom _bloom;
     private readonly IDeckTuneEditorCommands _editor;
     private readonly IDeckChipLevels _chips;
+    private readonly IDeckStemBands _stemBands;
     private readonly IDeckRingColour _ring;
     private readonly IDeckTempoDisplay _tempo;
     private readonly IDeckAnalysisDisplay _display;
@@ -68,7 +69,8 @@ public sealed class DeckViewModel :
     [
         nameof(Analysis), nameof(Peaks), nameof(GridPeaks), nameof(VocalRegions), nameof(BeatTimes),
         nameof(DownbeatTimes), nameof(HasAnalysis), nameof(HasStems), nameof(ShowStemsStatus), nameof(StemsQueued), nameof(StemsSeparating),
-        nameof(StemsLoading), nameof(StemsFailed), nameof(StemsNotInstalled), nameof(StemsStatusText), nameof(StemsStatusTip), nameof(Camelot), nameof(HasKey), nameof(KeyBrush)
+        nameof(StemsLoading), nameof(StemsFailed), nameof(StemsNotInstalled), nameof(StemsStatusText), nameof(StemsStatusTip), nameof(Camelot), nameof(HasKey), nameof(KeyBrush),
+        nameof(LowBandDown), nameof(MidBandDown), nameof(HighBandDown), nameof(StemBandsTip)
     ];
     private readonly string[] _sectionNames =
     [
@@ -82,6 +84,7 @@ public sealed class DeckViewModel :
         nameof(WasMagnetAdjusted), nameof(ShowOriginalBpm), nameof(TempoRangeDisplay)
     ];
     private readonly string[] _mixNames = [nameof(ChannelGain), nameof(GainKnown), nameof(EffectiveGain), nameof(IsMuted)];
+    private readonly string[] _stemBandNames = [nameof(LowBandDown), nameof(MidBandDown), nameof(HighBandDown), nameof(StemBandsTip)];
     private readonly string[] _stemActiveNames = [nameof(DrumsActive), nameof(VocalsActive), nameof(InstrumentalActive)];
     private readonly string[] _stemOpacityNames =
         [nameof(DrumsChipOpacity), nameof(VocalsChipOpacity), nameof(InstrumentalChipOpacity)];
@@ -148,7 +151,7 @@ public sealed class DeckViewModel :
 
     public DeckViewModel(
         int deck, IEventSubscriber subscriber, IDiscBloomFactory bloomFactory,
-        IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckRingColour ring,
+        IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckStemBands stemBands, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
         IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
         ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
@@ -170,6 +173,7 @@ public sealed class DeckViewModel :
         _bloom = bloomFactory.Create();
         _editor = editor;
         _chips = chips;
+        _stemBands = stemBands;
         _ring = ring;
         _tempo = tempo;
         _display = display;
@@ -494,7 +498,9 @@ public sealed class DeckViewModel :
 
     void IEventHandler<StemMuteChanged>.Handle(in StemMuteChanged e)
     {
-        if (e.Deck != _deck || !_chips.SetActive(e.Stem, !e.Muted)) return;
+        if (e.Deck != _deck) return;
+        if (_stemBands.SetMuted(e.Stem, e.Muted)) NotifyStemBands();
+        if (!_chips.SetActive(e.Stem, !e.Muted)) return;
         Notify(_stemActiveNames[e.Stem]);
         Notify(_stemOpacityNames[e.Stem]);
     }
@@ -503,7 +509,14 @@ public sealed class DeckViewModel :
     // already drops sub-0.0001 changes before publishing).
     void IEventHandler<StemLevelChanged>.Handle(in StemLevelChanged e)
     {
-        if (e.Deck == _deck && _chips.SetLevel(e.Stem, e.Level)) Notify(_stemOpacityNames[e.Stem]);
+        if (e.Deck != _deck) return;
+        if (_stemBands.SetLevel(e.Stem, e.Level)) NotifyStemBands();
+        if (_chips.SetLevel(e.Stem, e.Level)) Notify(_stemOpacityNames[e.Stem]);
+    }
+
+    private void NotifyStemBands()
+    {
+        foreach (var name in _stemBandNames) Notify(name);
     }
 
     void IEventHandler<EchoChanged>.Handle(in EchoChanged e)
@@ -820,6 +833,19 @@ public sealed class DeckViewModel :
     public double VocalsChipOpacity => _chips.VocalsChipOpacity;
     public double InstrumentalChipOpacity => _chips.InstrumentalChipOpacity;
     public double StemChipMinOpacity => _chips.MinOpacity;
+
+    /// <summary>The disc's bass glow is greyed: the drums stem (SHIFT + LOW) is muted or turned down.</summary>
+    // Only once the stems are in: before that a stem's state changes nothing you hear, as the hidden stem chips say.
+    public bool LowBandDown => HasStems && _stemBands.LowDown;
+
+    /// <summary>The disc's mid glow is greyed: the instrumental stem (SHIFT + MID) is muted or turned down.</summary>
+    public bool MidBandDown => HasStems && _stemBands.MidDown;
+
+    /// <summary>The disc's high glow is greyed: the vocals stem (SHIFT + HI) is muted or turned down.</summary>
+    public bool HighBandDown => HasStems && _stemBands.HighDown;
+
+    /// <summary>The disc's tooltip naming each greyed band and its stem; null while no band is greyed.</summary>
+    public string? StemBandsTip => HasStems ? _stemBands.Tip : null;
 
     // ---- Performance flags --------------------------------------------------------------------
     /// <summary>True while the user is actively turning the jog wheel on this deck. Drives the full-height

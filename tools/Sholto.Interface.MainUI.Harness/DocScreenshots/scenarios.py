@@ -66,6 +66,15 @@ write("magnet",a)
 # cropped by compose.py to the two key chips and their locks.
 a=base(theme=hero)+[{"action":"key","key":"K"},{"action":"wait","seconds":0.6},shot("key-lock")]
 write("key-lock",a)
+# Stem down greys its band on the disc: deck 1 SHIFT + LOW turned to silence (drums: the bass glow), deck 2's vocals
+# muted from the SAMPLER pad (the high glow). One shot before, one after, then the drums back up.
+a=base(theme=hero)+[{"action":"wait","seconds":0.6},shot("stem-bands-up")]
+a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gesture","event":"EqMoved","deck":1,"band":"Low","value":0.0},
+    {"action":"gesture","event":"DeckShift","deck":1,"on":False},{"action":"gesture","event":"StemToggle","deck":2,"group":1},
+    {"action":"wait","seconds":0.6},shot("stem-bands-down")]
+a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gesture","event":"EqMoved","deck":1,"band":"Low","value":0.5},
+    {"action":"gesture","event":"DeckShift","deck":1,"on":False},{"action":"wait","seconds":0.6},shot("stem-bands-back")]
+write("stem-bands",a)
 # Memory cues and saved loops: deck 1 paused (P), then the "MemoryDemo" click target publishes its made-up memory
 # (three memory cues, one named; two saved loops, one active; two hot cues; a running loop that is a saved loop) and
 # opens the memory panel over the disc. 2x, cropped by compose.py to deck 1.
