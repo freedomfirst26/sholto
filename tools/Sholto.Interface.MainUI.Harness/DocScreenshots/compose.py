@@ -123,3 +123,6 @@ save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")
 # measured from the harness shot: the strip runs from x 0 to 380 in the sync strip, y 583 to 617. Re-measure when the
 # layout changes.
 save(crop(load("beat-fx"),(0,583,380,617),2),"beat-fx")
+# Import from rekordbox: the modal in its Finished state (summary chips, the songs not in the music folder), 2x. Window
+# coordinates measured from the harness shot: the panel runs x 301-899, y 316-584. Re-measure when the modal changes.
+save(crop(load("rekordbox-import"),(290,305,910,595),2),"rekordbox-import")
