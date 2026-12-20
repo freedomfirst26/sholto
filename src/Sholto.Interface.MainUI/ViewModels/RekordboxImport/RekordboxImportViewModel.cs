@@ -38,10 +38,10 @@ public sealed class RekordboxImportViewModel : IRekordboxImportViewModel, IEvent
 
     /// <summary>A new run begins after nothing, Idle or an ending; a phase within a run (or Writing progress) does not
     /// reopen a modal the DJ closed.</summary>
-    private static bool StartsRun(RekordboxImportChanged? previous) =>
+    private bool StartsRun(RekordboxImportChanged? previous) =>
         previous?.Phase is null or RekordboxImportPhase.Idle or RekordboxImportPhase.Finished or RekordboxImportPhase.Failed;
 
-    private static IReadOnlyList<RekordboxImportStat> StatsOf(RekordboxImportReport r) =>
+    private IReadOnlyList<RekordboxImportStat> StatsOf(RekordboxImportReport r) =>
     [
         new("RekordboxFoundGlyph", "Songs found", r.SongsMatched),
         new("RekordboxNotFoundGlyph", "Songs not found", r.NotFound.Length),
@@ -53,13 +53,13 @@ public sealed class RekordboxImportViewModel : IRekordboxImportViewModel, IEvent
         new("RatingStarGlyph", "Ratings", r.RatingsSet),
     ];
 
-    private static string ToastOf(RekordboxImportReport r)
+    private string ToastOf(RekordboxImportReport r)
     {
         var playlists = r.CratesCreated + r.CratesUpdated;
         return $"rekordbox: {Count(r.SongsMatched, "song")} · {Count(playlists, "playlist")}";
     }
 
-    private static string Count(int n, string noun) =>
+    private string Count(int n, string noun) =>
         $"{n.ToString("N0", CultureInfo.InvariantCulture)} {(n == 1 ? noun : noun + "s")}";
 
     public bool IsOpen
