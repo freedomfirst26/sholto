@@ -100,7 +100,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
                 backgroundCommands,
                 batchPauser,
                 platform.Confiner),
-            new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, backgroundWork, logs),
+            new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, options.VocalRegion, backgroundWork, logs),
             beatTracking.Analyzer,
             new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs),
             appThread,

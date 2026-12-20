@@ -632,6 +632,24 @@ public sealed class WaveformControl : Control
         remove => _gesture.ContextRequested -= value;
     }
 
+    /// <summary>The waveform was right-clicked away from any memory point: the green vocal bar under the pointer, or null
+    /// when the click was not on a bar. The view opens the vocal menu.</summary>
+    public event Action<VocalRegion?>? VocalMenuRequested;
+
+    /// <summary>The vocal bar drawn under the pointer, if any: within the lane around the waveform's centre line.</summary>
+    private VocalRegion? VocalBarAt(Point pos, double centreSec, double pxPerSec)
+    {
+        if (VocalRegions is not { Count: > 0 } regions) return null;
+        if (Math.Abs(pos.Y - Bounds.Height / 2) > VocalBarHitHalfHeight) return null;
+        double sec = SecondsAt(pos.X, centreSec, pxPerSec);
+        foreach (var r in regions)
+            if (sec >= r.StartSec && sec <= r.EndSec) return r;
+        return null;
+    }
+
+    /// <summary>How far above and below the centre line a right-click still counts as on a vocal bar, in pixels.</summary>
+    private const double VocalBarHitHalfHeight = 12;
+
     protected override void OnPointerPressed(Avalonia.Input.PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -650,7 +668,15 @@ public sealed class WaveformControl : Control
         if (!TryScreenMapping(out var centreSec, out var pxPerSec)) return;
         var pos = current.Position;
         var hit = HitAt(pos, centreSec, pxPerSec);
-        if (!_gesture.Press(hit, MemoryPoints, pos.X, SecondsAt(pos.X, centreSec, pxPerSec), right)) return;
+        if (!_gesture.Press(hit, MemoryPoints, pos.X, SecondsAt(pos.X, centreSec, pxPerSec), right))
+        {
+            if (right && VocalRegions is not null)
+            {
+                VocalMenuRequested?.Invoke(VocalBarAt(pos, centreSec, pxPerSec));
+                e.Handled = true;
+            }
+            return;
+        }
         e.Handled = true;
         if (_gesture.IsActive) e.Pointer.Capture(this);
     }

@@ -12,18 +12,17 @@ using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;
 
-/// <summary>Settings ▸ Analyse whole library / Cancel library analysis: the menu sends the commands with a
-/// menu origin, the App's progress shows as a toast while it runs and a summary toast at the end, and the
-/// cancel entry is enabled only while it runs. Also Settings ▸ Auto gain, the menu's other App-backed entry.</summary>
+/// <summary>The Track List analysis' progress shows as a toast while it runs and a summary toast at the end. Also
+/// Settings ▸ Auto gain, the menu's App-backed entry.</summary>
 [Collection(MainViewModelCollection.Name)]
-public class LibraryAnalysisMenuTests
+public class MainViewModelMenuTests
 {
     private readonly DataBus _bus = new(new ThrowingFailureSink());
     private readonly FakeSender _sender = new();
     private readonly FakeToast _toast = new();
     private readonly MainViewModel _vm;
 
-    public LibraryAnalysisMenuTests()
+    public MainViewModelMenuTests()
     {
         AvaloniaTestApp.EnsureStarted();
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
@@ -69,55 +68,31 @@ public class LibraryAnalysisMenuTests
     }
 
     [Fact]
-    public void The_menu_entry_sends_analyse_library_from_the_menu()
-    {
-        _vm.RequestAnalyzeLibrary();
-
-        var sent = Assert.IsType<AnalyzeLibrary>(Assert.Single(_sender.Sent));
-        Assert.Equal(InterfaceIds.MainUI, sent.Origin.InterfaceId);
-        Assert.Equal("menu", sent.Origin.ControlId);
-    }
-
-    [Fact]
-    public void The_cancel_entry_sends_cancel_library_analysis_from_the_menu()
-    {
-        _vm.RequestCancelLibraryAnalysis();
-
-        var sent = Assert.IsType<CancelLibraryAnalysis>(Assert.Single(_sender.Sent));
-        Assert.Equal(InterfaceIds.MainUI, sent.Origin.InterfaceId);
-        Assert.Equal("menu", sent.Origin.ControlId);
-    }
-
-    [Fact]
     public void Each_progress_event_shows_the_count_as_a_toast_and_the_last_a_summary()
     {
-        _bus.Publish(new LibraryAnalysisProgressChanged(0, 340, 0, true));
-        _bus.Publish(new LibraryAnalysisProgressChanged(12, 340, 0, true));
-        _bus.Publish(new LibraryAnalysisProgressChanged(338, 340, 2, false));
+        _bus.Publish(new TrackListAnalysisProgressChanged(0, 340, 0, true));
+        _bus.Publish(new TrackListAnalysisProgressChanged(12, 340, 0, true));
+        _bus.Publish(new TrackListAnalysisProgressChanged(338, 340, 2, false));
 
         Assert.Equal(
-            ["Analysing library 0 of 340", "Analysing library 12 of 340", "Library analysis finished · 338 of 340 analysed · 2 failed"],
+            ["Analysing Track List 0 of 340", "Analysing Track List 12 of 340", "Track List analysis finished · 338 of 340 analysed · 2 failed"],
             _toast.Shown);
     }
 
     [Fact]
     public void A_cancelled_run_reads_stopped_in_its_summary()
     {
-        _bus.Publish(new LibraryAnalysisProgressChanged(12, 340, 0, false));
+        _bus.Publish(new TrackListAnalysisProgressChanged(12, 340, 0, false));
 
-        Assert.Equal("Library analysis stopped · 12 of 340 analysed", _toast.Shown[^1]);
+        Assert.Equal("Track List analysis stopped · 12 of 340 analysed", _toast.Shown[^1]);
     }
 
     [Fact]
-    public void Cancel_is_enabled_only_while_a_library_analysis_runs()
+    public void An_empty_run_says_there_was_nothing_to_analyse()
     {
-        Assert.False(_vm.IsLibraryAnalysisRunning);
+        _bus.Publish(new TrackListAnalysisProgressChanged(0, 0, 0, false));
 
-        _bus.Publish(new LibraryAnalysisProgressChanged(0, 3, 0, true));
-        Assert.True(_vm.IsLibraryAnalysisRunning);
-
-        _bus.Publish(new LibraryAnalysisProgressChanged(3, 3, 0, false));
-        Assert.False(_vm.IsLibraryAnalysisRunning);
+        Assert.Equal("Track List analysis: nothing to analyse", _toast.Shown[^1]);
     }
 
     [Fact]

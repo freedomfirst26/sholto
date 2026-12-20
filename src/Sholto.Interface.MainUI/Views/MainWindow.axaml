@@ -218,9 +218,6 @@
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
                 <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
-                <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
-                <MenuItem Header="Cancel library analysis" Click="OnCancelLibraryAnalysisClick"
-                          IsEnabled="{Binding IsLibraryAnalysisRunning}"/>
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
                 <MenuItem Header="Auto gain" ToggleType="CheckBox"
                           IsChecked="{Binding IsAutoGainOn, Mode=TwoWay}"/>

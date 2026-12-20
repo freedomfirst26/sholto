@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Harmony;
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.BatchAnalysis;
 
@@ -78,6 +79,28 @@ public class BatchAnalyzerTests
         Assert.True(_keyStore.Has(keyMissing));
         Assert.Equal([BatchTrackState.Started, BatchTrackState.Finished], log.StatesFor(keyMissing));
         Assert.Equal([BatchTrackState.Started, BatchTrackState.Finished], log.StatesFor(fresh));
+    }
+
+    [Fact]
+    public async Task A_finished_track_reports_its_bpm_and_key_and_a_skipped_one_reports_neither()
+    {
+        const string stored = "/music/stored.mp3", fresh = "/music/fresh.mp3";
+        _basicStore.Store(stored);
+        _keyStore.Store(stored);
+        var provider = new GatedAnalysisProvider();
+        provider.Release(10);
+        var log = new ProgressLog();
+        var key = new Key(9, false);
+
+        await Analyzer(provider, new GatedKeyAnalyzer { Result = key }, maxParallel: 1)
+            .RunAsync([stored, fresh], log, CancellationToken.None).WaitAsync(Timeout);
+
+        var finished = log.For(fresh)[1];
+        Assert.Equal(120, finished.Bpm);
+        Assert.Equal(key, finished.Key);
+        var skipped = log.For(stored)[1];
+        Assert.Null(skipped.Bpm);
+        Assert.Null(skipped.Key);
     }
 
     [Fact]

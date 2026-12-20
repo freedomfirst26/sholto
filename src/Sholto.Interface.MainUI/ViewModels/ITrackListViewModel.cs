@@ -40,6 +40,21 @@ public interface ITrackListViewModel : INotifyPropertyChanged
     /// <summary>Close the name box without saving.</summary>
     void CancelSaveAsCrate();
 
+    /// <summary>True while a Track List analysis runs: the analyse button is a stop button with a progress ring.</summary>
+    bool IsAnalysing { get; }
+
+    /// <summary>How far round the ring is, 0 to 360 degrees: songs ended (done or failed) over the songs in the run.</summary>
+    double AnalyseSweepAngle { get; }
+
+    /// <summary>"12/340" while analysing, otherwise empty.</summary>
+    string AnalyseCountText { get; }
+
+    /// <summary>The analyse button's hover title: what a click does now.</summary>
+    string AnalyseTip { get; }
+
+    /// <summary>The analyse button was clicked: start the analysis, or stop it while one runs.</summary>
+    void ToggleAnalyse();
+
     /// <summary>Remove the songs only the chip's source brought.</summary>
     void RemoveSource(string sourceKey);
 

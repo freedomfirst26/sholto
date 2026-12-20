@@ -3,6 +3,7 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
@@ -63,6 +64,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IAnalysisReporter reporter,
         IAnalysisProvider analysisProvider,
         IKeyAnalysisStore keyStore,
+        IVocalRegionEditStore vocalEdits,
         IGridAdjustmentStore gridStore,
         IKeyAnalyzer keyAnalyzer,
         IBeatgridFactory beatgrids,
@@ -151,6 +153,8 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         _analysisRun = new TrackAnalysisRun(
             analysisProvider: analysisProvider,
             keyStore: keyStore,
+            vocalEdits: vocalEdits,
+            vocalEditApplier: new VocalRegionEditApplier(),
             keyAnalyzer: keyAnalyzer,
             stems: stemStage,
             reporter: reporter,
@@ -400,6 +404,12 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// effect. Unmuting then brings the stem back at the stored level. See
     /// <see cref="StemControl.SetStemGroupLevel"/>.</summary>
     public void SetStemGroupLevel(int group, double level) => _stems.SetStemGroupLevel(group, level);
+
+    /// <inheritdoc/>
+    public void EraseVocalRegion(double startSec, double endSec) => _analysisRun.EraseVocalRegion(startSec, endSec);
+
+    /// <inheritdoc/>
+    public void RestoreVocalRegions() => _analysisRun.RestoreVocalRegions();
 
     // — Mixer / output (continued) — MasterGain / CueActive / CueChanged /
     // ToggleCue, extracted to DeckMixer (see field doc above). Deck

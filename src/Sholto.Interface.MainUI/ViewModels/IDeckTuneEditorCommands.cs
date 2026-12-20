@@ -23,4 +23,10 @@ public interface IDeckTuneEditorCommands
 
     /// <summary>A waveform click while the grid-edit mode is on.</summary>
     void ClickGrid(double seconds);
+
+    /// <summary>"Not vocals" on the green bar spanning these track seconds.</summary>
+    void EraseVocalRegion(double startSec, double endSec);
+
+    /// <summary>"Restore detected vocals": forget the hand-erased bars.</summary>
+    void RestoreVocalRegions();
 }

@@ -15,7 +15,7 @@ public class ViewTargetsTests
         "deck.effects", "deck.waveform", "deck.minimap", "deck.tuner",
     })]
     [InlineData("SearchOverlay.axaml", new[] { "search.query", "search.results", "search.slots", "search.rail" })]
-    [InlineData("TrackListHeader.axaml", new[] { "library.saveAsCrate" })]
+    [InlineData("TrackListHeader.axaml", new[] { "library.saveAsCrate", "library.analyseTrackList" })]
     [InlineData("TrackListEmpty.axaml", new[] { "library.list" })]
     public void Each_view_carries_its_guide_targets(string view, string[] expected)
     {
