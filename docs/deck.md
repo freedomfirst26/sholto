@@ -281,7 +281,7 @@ When both decks are playing, both analysed, and their tempos are within 4%, a gr
 Magnalock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
 close, both waveforms glow green on the beat and the wheel gently holds. Let go
 and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — it
-just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause, loop or beat-jump one deck. It does not snap while either deck is looping. While you're turning the wheel the glow becomes a full-height
+just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause or beat-jump one deck. It does not snap while either deck is looping. A lock made before a loop stays on through it: the looping deck keeps the other's tempo, and a nudge with the jog wheel inside the loop stays where you put it. When the loop ends, the lock keeps the decks that far apart instead of pulling them back. While you're turning the wheel the glow becomes a full-height
 green line on both decks, so you can see the two line up.
 
 Once it has snapped (or you press **BEAT SYNC**), the chain closes on a green disc: the
