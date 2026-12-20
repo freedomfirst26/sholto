@@ -88,6 +88,66 @@ public sealed class TutorialViewModelTests
     }
 
     [Fact]
+    public void Back_onto_a_step_whose_target_is_missing_keeps_going_back()
+    {
+        var rig = new TutorialRig();
+        rig.Tour.StartChapter("e");
+        rig.Tour.Next();
+        rig.Tour.Next();
+
+        rig.Tour.Back();
+        rig.Tour.TargetMissing();
+
+        Assert.Equal("e.1", rig.Tour.CurrentStep?.Id);
+    }
+
+    [Fact]
+    public void Back_with_no_earlier_step_on_screen_stays_put_and_cannot_go_back()
+    {
+        var rig = new TutorialRig();
+        rig.Tour.StartChapter("e");
+        rig.Tour.Next();
+        rig.Tour.Next();
+
+        rig.Tour.Back();
+        rig.Tour.TargetMissing();
+        rig.Tour.TargetMissing();
+
+        Assert.Equal("e.3", rig.Tour.CurrentStep?.Id);
+        Assert.True(rig.Tour.IsShowing);
+        Assert.False(rig.Tour.CanGoBack);
+    }
+
+    [Fact]
+    public void A_missing_target_after_Next_still_skips_forward()
+    {
+        var rig = new TutorialRig();
+        rig.Tour.StartChapter("e");
+        rig.Tour.Next();
+        rig.Tour.Back();
+        rig.Tour.Next();
+
+        rig.Tour.TargetMissing();
+
+        Assert.Equal("e.3", rig.Tour.CurrentStep?.Id);
+    }
+
+    [Fact]
+    public void CanGoBack_is_false_on_a_chapters_first_step_and_in_a_detour()
+    {
+        var rig = new TutorialRig();
+        rig.Tour.StartChapter("e");
+        Assert.False(rig.Tour.CanGoBack);
+        rig.Tour.Next();
+        Assert.True(rig.Tour.CanGoBack);
+
+        rig.Tour.StartChapter("c");
+
+        Assert.Equal("load.pick", rig.Tour.CurrentStep?.Id);
+        Assert.False(rig.Tour.CanGoBack);
+    }
+
+    [Fact]
     public void Pause_hides_and_keeps_the_step()
     {
         var rig = new TutorialRig();

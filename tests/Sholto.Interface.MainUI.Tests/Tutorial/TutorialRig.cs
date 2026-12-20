@@ -11,7 +11,7 @@ namespace Sholto.Interface.MainUI.Tests.Tutorial;
 /// sender, an asker that answers a chosen progress, a real bus for events, and a hand-driven clock.
 /// <para>Script: <c>a</c> (essential: <c>a.1</c>, <c>a.2</c> read); <c>b</c> (essential: <c>load.pick</c> deckLoaded 0,
 /// then <c>b.read</c>); <c>c</c> (optional, needs Deck 1 loaded: <c>c.1</c>); <c>d</c> (essential: <c>d.play</c>,
-/// controlPressed <c>deck.play</c> on deck 0).</para></summary>
+/// controlPressed <c>deck.play</c> on deck 0); <c>e</c> (optional: <c>e.1</c>, <c>e.2</c>, <c>e.3</c> read).</para></summary>
 internal sealed class TutorialRig
 {
     public static readonly DateTime Start = new(2026, 12, 19, 12, 0, 0, DateTimeKind.Utc);
@@ -64,6 +64,7 @@ internal sealed class TutorialRig
             Step("load.pick", "b", TutorialAdvance.DeckLoaded, 0, null), Read("b.read", "b")),
         Chapter("c", false, TutorialNeed.DeckLoaded, Read("c.1", "c")),
         Chapter("d", true, TutorialNeed.None, Step("d.play", "d", TutorialAdvance.ControlPressed, 0, "deck.play")),
+        Chapter("e", false, TutorialNeed.None, Read("e.1", "e"), Read("e.2", "e"), Read("e.3", "e")),
     ]);
 
     private static TutorialChapter Chapter(string id, bool essential, TutorialNeed need, params TutorialStep[] steps) =>
