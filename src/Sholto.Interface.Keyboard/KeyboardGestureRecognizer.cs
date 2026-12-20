@@ -9,8 +9,11 @@ namespace Sholto.Interface.Keyboard;
 /// Alt, so chords such as the search overlay's Ctrl+L stay with the UI. The Beat FX keys (F on/off, E / R effect,
 /// , / . beats, - / = level, V channel) act on the one Beat FX unit (deck -1): gestures only without Ctrl or Alt, and
 /// Shift is ignored.</summary>
-internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
+internal sealed class KeyboardGestureRecognizer(bool phraseTransitions) : IKeyboardGestureRecognizer
 {
+    /// <summary>False: T is not a gesture (it was unmapped before phrase transitions existed).</summary>
+    private readonly bool _phraseTransitions = phraseTransitions;
+
     public KeyboardGesture? Recognize(KeyboardEvent key)
     {
         var ctrl = (key.Modifiers & KeyModifiers.Control) != 0;
@@ -18,7 +21,7 @@ internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
         if (key.Key == Key.Z) return ctrl && !shift ? new KeyboardGesture(KeyboardGestureIds.LoadUndo, -1, "key.ctrl+z") : null;
         var shiftDeck = shift ? 1 : 0;
         if (key.Key == Key.T)
-            return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
+            return _phraseTransitions && (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
                 ? new KeyboardGesture(KeyboardGestureIds.PlayQueue, shiftDeck, "key.t") : null;
         if (key.Key == Key.K)
             return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
