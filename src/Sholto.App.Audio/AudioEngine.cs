@@ -43,6 +43,8 @@ public sealed class AudioEngine : IAudioOutput
     // MASTER CUE state, kept here so it survives a device switch (which builds a
     // fresh router) — passed into the new router's constructor in Start.
     private bool _masterCueActive;
+    // Headphones MIX knob gains, kept for the same reason. Until the knob is first turned the phones carry the cue side only.
+    private HeadphoneMixGains _headphoneMix = new(1f, 0f);
     // Set while the controller is open AND its master bus has been PipeWire-routed
     // to a separate speaker sink (see Start/ApplyPipeWireMasterRoute). Used by
     // Stop() to relink master back onto the controller before the device closes.
@@ -158,7 +160,7 @@ public sealed class AudioEngine : IAudioOutput
         // One router is the device's source: it pulls each deck's post-EQ stereo
         // and composes master (ch1-2) + PFL cue (ch3-4). Decks are NOT added to
         // the mixer directly (that would sum them to stereo and double-process).
-        _router = _cueRouterFactory.Create(_engine, deviceFormat, _decks, _masterCueActive, _masterTap);
+        _router = _cueRouterFactory.Create(_engine, deviceFormat, _decks, _masterCueActive, _masterTap, _headphoneMix);
         _playbackDevice.MasterMixer.AddComponent(_router);
         _playbackDevice.Start();
         _running = true;
@@ -240,6 +242,14 @@ public sealed class AudioEngine : IAudioOutput
         _masterCueActive = on;
         if (_router is not null) _router.MasterCueActive = on;
         _log.Info($"master cue {(on ? "ON" : "off")}");
+    }
+
+    /// <summary>Headphones MIX knob — the gains on the cue side and the master mix in the headphone bus (ch3-4). Remembered here
+    /// so it survives a device switch, and forwarded to the live router so a turn takes effect on the next buffer.</summary>
+    public void SetHeadphoneMix(HeadphoneMixGains gains)
+    {
+        _headphoneMix = gains;
+        if (_router is not null) _router.HeadphoneMix = gains;
     }
 
     /// <summary>Finds the controller's sound card among playback devices (matched by

@@ -11,6 +11,7 @@ public sealed class TransportCommandHandlers(IDecks decks, IPlaybackRequests pla
     ICommandHandler<RestartTrack>,
     ICommandHandler<ToggleHeadphoneCue>,
     ICommandHandler<ToggleMasterCue>,
+    ICommandHandler<SetHeadphoneMix>,
     ICommandHandler<CycleTempoRange>
 {
     private readonly IDecks _decks = decks;
@@ -27,6 +28,8 @@ public sealed class TransportCommandHandlers(IDecks decks, IPlaybackRequests pla
     public void Handle(in ToggleHeadphoneCue command) => _cueRouting.ToggleHeadphoneCue(command.Deck);
 
     public void Handle(in ToggleMasterCue command) => _cueRouting.ToggleMasterCue();
+
+    public void Handle(in SetHeadphoneMix command) => _cueRouting.SetHeadphoneMix(command.Position);
 
     public void Handle(in CycleTempoRange command) => _decks.DeckFor(command.Deck).CycleTempoRange();
 }

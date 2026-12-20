@@ -277,6 +277,8 @@ public class GestureRecognizerTests
         Assert.Equal(GestureIds.TempoMove,  go(new ControllerEvent.TempoMoved(1, 0.5))!.Value.Id);
         Assert.Equal(GestureIds.FilterTurn, go(new ControllerEvent.FilterMoved(0, 0.3))!.Value.Id);
         Assert.Equal(GestureIds.CrossfaderMove, go(new ControllerEvent.CrossfaderMoved(0.1))!.Value.Id);
+        Assert.Equal(GestureIds.HeadphoneMixTurn, go(new ControllerEvent.HeadphoneMixMoved(0.1))!.Value.Id);
+        Assert.Equal(-1, go(new ControllerEvent.HeadphoneMixMoved(0.1))!.Value.Deck);
         Assert.Equal(GestureIds.BrowseTurn, go(new ControllerEvent.BrowseRotated(-2))!.Value.Id);
     }
 
@@ -406,6 +408,7 @@ public class GestureRecognizerTests
         Feed(new ControllerEvent.ChannelVolumeMoved(0, 0.5));
         Feed(new ControllerEvent.TempoMoved(0, 0.5));
         Feed(new ControllerEvent.CrossfaderMoved(0.5));
+        Feed(new ControllerEvent.HeadphoneMixMoved(0.5));
         Feed(new ControllerEvent.StemToggle(0, 0));
         Feed(new ControllerEvent.StemToggle(0, 1));
         Feed(new ControllerEvent.StemToggle(0, 2));
