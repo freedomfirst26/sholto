@@ -11,6 +11,7 @@ public class BeatFxLengthsTests
     private static readonly Origin ArrowOrigin = new(InterfaceIds.Bench, "test", "beat.arrow");
 
     private readonly FakeEffects _effects = new();
+    private readonly Sholto.App.BeatFx.BeatArrowFocus _focus = new();
     private readonly DeckSessionRig _rig;
     private readonly BeatFxLengths _lengths;
     private readonly RecordingHandler<BeatFxLengthChanged> _events = new();
@@ -19,7 +20,7 @@ public class BeatFxLengthsTests
     {
         _rig = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create(), effects: _effects));
         var pair = new DeckPair(_rig.Session, _rig.Session);
-        _lengths = new BeatFxLengths(pair, _rig.Bus);
+        _lengths = new BeatFxLengths(pair, _rig.Bus, _focus);
         _rig.Bus.Subscribe(_events);
     }
 
@@ -72,7 +73,9 @@ public class BeatFxLengthsTests
     [Fact]
     public void The_arrows_command_halves_or_doubles_through_the_handler()
     {
-        var handler = new BeatFxCommandHandlers(_lengths);
+        var unit = new Sholto.App.BeatFx.BeatFxUnit(new DeckPair(_rig.Session, _rig.Session), _rig.Bus, new Sholto.App.Audio.BeatFx.BeatFxCatalog(),
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions()), _focus);
+        var handler = new BeatFxCommandHandlers(_lengths, unit, _focus);
         _lengths.Select(0, "roll");
 
         handler.Handle(new ChangeBeatFxLength(-1, -1, ArrowOrigin));
