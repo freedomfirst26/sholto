@@ -90,15 +90,9 @@ public sealed class SholtoStackFactory(
         };
         var flacStrategy = new FlacDecodeStrategy(deckFormat);
         var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext, _confiner);
-        var decoder = new AudioFileDecoder(
-        [
-            // MP3: ffmpeg decodes a 3:45 file in ~0.6 s vs NLayer's ~2.2 s; NLayer
-            // stays as the fallback when ffmpeg is missing or fails.
-            new FallbackDecodeStrategy(ffmpegStrategy, new Mp3DecodeStrategy(naudioDecoding)),
-            flacStrategy,
-            new WavDecodeStrategy(naudioDecoding),
-            ffmpegStrategy,
-        ]);
+        // ffmpeg first for MP3, WAV/AIFF and FLAC (stems included), in-process decoders as
+        // fallbacks; see AudioDecoderFactory for the lineup and why.
+        var decoder = new AudioDecoderFactory().Create(ffmpegStrategy, flacStrategy, naudioDecoding);
 
         // Stems: the raw step (runs stem worker unconditionally) and the cache
         // (pure filesystem query, same StemWorkspaceFor) are separate

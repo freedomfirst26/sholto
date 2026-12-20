@@ -1,0 +1,57 @@
+using System.Numerics;
+using Sholto.App.Analysis.Stems;
+
+namespace Sholto.App.Audio;
+
+/// <summary>
+/// Makes separated stems mixture-consistent: rewrites the "other" stem as
+/// <c>mixture - drums - vocals - bass</c>, so the four stems at unity sum back to the
+/// original track (to float rounding, under -120 dB) instead of to the separation
+/// model's estimate of it.
+///
+/// <para>The separation model's error (its HF loss, smearing, bleed it could not place)
+/// moves into "other". Muting drums, vocals or bass still removes exactly that stem's
+/// estimate; only "other" carries the residual. Without this, stem mode played the
+/// model's resynthesis of the whole track the moment stems landed, audibly duller
+/// than the original even with every stem up.</para>
+///
+/// <para>The subtraction uses the same float order as
+/// <see cref="StemMixDataProvider"/>'s unity sum, <c>((drums + vocals) + bass) + other</c>,
+/// so the round trip error is one rounding of each add. Frames past the end of the
+/// mixture count as silence; frames past the shortest stem are not touched (the
+/// provider never plays them). The "other" buffer is rewritten in place: it is a fresh
+/// decode owned by this load, and no extra track-length buffer is allocated.</para>
+/// </summary>
+public sealed class StemMixtureBalancer
+{
+    /// <summary>Rewrites <paramref name="stems"/>' Other buffer in place and returns the same
+    /// <see cref="StemSamples"/>. A null or empty mixture leaves the stems untouched (a load path
+    /// that never held the whole track in memory).</summary>
+    public StemSamples Balance(StemSamples stems, float[]? mixture)
+    {
+        if (mixture is null || mixture.Length == 0) return stems;
+
+        var d = stems.Drums;
+        var v = stems.Vocals;
+        var b = stems.Bass;
+        var o = stems.Other;
+        int length = Math.Min(Math.Min(d.Length, v.Length), Math.Min(b.Length, o.Length));
+        int withMixture = Math.Min(length, mixture.Length);
+
+        int width = Vector<float>.Count;
+        int vectorEnd = withMixture - withMixture % width;
+        int i = 0;
+        for (; i < vectorEnd; i += width)
+        {
+            var sum = new Vector<float>(d, i) + new Vector<float>(v, i) + new Vector<float>(b, i);
+            (new Vector<float>(mixture, i) - sum).CopyTo(o, i);
+        }
+        for (; i < withMixture; i++)
+            o[i] = mixture[i] - (d[i] + v[i] + b[i]);
+        // Past the mixture's end the original is silent: cancel the other three stems there too.
+        for (; i < length; i++)
+            o[i] = 0f - (d[i] + v[i] + b[i]);
+
+        return stems;
+    }
+}

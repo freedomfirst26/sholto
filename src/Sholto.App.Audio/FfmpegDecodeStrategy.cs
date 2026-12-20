@@ -5,8 +5,8 @@ using Sholto.App.Analysis.Scheduling;
 
 namespace Sholto.App.Audio;
 
-/// <summary>M4A/AAC (and, as a faster alternative to NLayer, MP3 — see
-/// <see cref="FallbackDecodeStrategy"/>) via an external ffmpeg process. No in-process decoder in the
+/// <summary>M4A/AAC, and the preferred decoder for MP3, WAV/AIFF and FLAC (the in-process
+/// decoders stay as fallbacks — see <see cref="AudioDecoderFactory"/>), via an external ffmpeg process. No in-process decoder in the
 /// current dependency set handles AAC on Linux: NAudio's AAC path needs
 /// MediaFoundation (Windows-only), and SoundFlow/miniaudio has no AAC decoder either.
 /// ffmpeg is already a required runtime dependency (installed by sholto-setup), so this shells out to it rather than pulling in a new library —
@@ -36,7 +36,7 @@ public sealed class FfmpegDecodeStrategy(
     private readonly string _ffmpegPath = ffmpegPath;
 
     public bool CanDecode(string extension) =>
-        extension is ".m4a" or ".aac" or ".mp4" or ".mp3";
+        extension is ".m4a" or ".aac" or ".mp4" or ".mp3" or ".wav" or ".aiff" or ".aif" or ".flac";
 
     public float[] Decode(string filePath)
     {
