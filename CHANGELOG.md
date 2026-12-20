@@ -17,6 +17,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
 - A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
 - **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
 - Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
