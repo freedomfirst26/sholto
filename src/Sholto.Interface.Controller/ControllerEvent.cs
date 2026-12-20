@@ -120,13 +120,13 @@ public abstract record ControllerEvent
     /// Orchestrator.</summary>
     public record EchoHold(int Deck, bool Pressed) : ControllerEvent;
 
-    /// <summary>PAD FX1 page, pad 2 — beat-repeat / roll, held rather than
+    /// <summary>PAD FX1 page, pad 3 — beat-repeat / roll, held rather than
     /// toggled: engaged while the pad is down, released the instant it comes
     /// up (both edges matter, like <see cref="EchoHold"/>). Passes
     /// straight through the Controller to the Orchestrator.</summary>
     public record RollHold(int Deck, bool Pressed) : ControllerEvent;
 
-    /// <summary>PAD FX1 page, pad 3 — the bitcrusher, held like <see cref="RollHold"/>: engaged while the pad is
+    /// <summary>PAD FX1 page, pad 2 — the bitcrusher, held like <see cref="RollHold"/>: engaged while the pad is
     /// down, released the instant it comes up (both edges matter). Passes straight through the Controller to the
     /// Orchestrator.</summary>
     public record CrushHold(int Deck, bool Pressed) : ControllerEvent;
