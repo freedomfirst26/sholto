@@ -216,7 +216,7 @@
           "id": "padmode.padfx1.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Switches this deck's pads to the PAD FX1 page. On this page, [[deck.pad.1]] is Echo, [[deck.pad.2]] is Roll, [[deck.pad.3]] is Crush and [[deck.pad.4]] is Trans, each while you hold it; pads 5-8 do nothing. With [[deck.shift]] held, it switches to the PAD FX2 page instead, which Sholto leaves dark: its pads do nothing."
+          "result": "Switches this deck's pads to the PAD FX1 page. On this page, [[deck.pad.1]] is Echo, [[deck.pad.2]] is Crush, [[deck.pad.3]] is Roll and [[deck.pad.4]] is Trans, each while you hold it; pads 5-8 do nothing. With [[deck.shift]] held, it switches to the PAD FX2 page instead, which Sholto leaves dark: its pads do nothing."
         }
       ]
     },
@@ -317,7 +317,7 @@
       "id": "deck.pad.2",
       "label": "Pad 2",
       "scope": "per-deck",
-      "summary": "The second performance pad. What it does depends on the pad page: a hot cue, Roll, a beat jump, a stem mute or a loop.",
+      "summary": "The second performance pad. What it does depends on the pad page: a hot cue, Crush, a beat jump, a stem mute or a loop.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -338,13 +338,13 @@
           "result": "While [[deck.shift]] is held, deletes the hot cue saved on this pad."
         },
         {
-          "id": "pad.padfx1.roll",
+          "id": "pad.padfx1.crush",
           "verb": "press and hold",
           "layer": "page.padfx1",
           "with": [
             "deck.padmode.padfx1"
           ],
-          "result": "Repeats a short beat-synced slice of this deck for as long as you hold it. Let go and the track comes back in where it would have been \u2014 it kept playing underneath. Always lit."
+          "result": "Crushes this deck into gritty lo-fi, a bitcrusher that drops the bit depth and the sample rate together, for as long as you hold the pad. Let go and the track comes straight back clean. Always lit."
         },
         {
           "id": "pad.beatjump.press",
@@ -376,7 +376,7 @@
       "id": "deck.pad.3",
       "label": "Pad 3",
       "scope": "per-deck",
-      "summary": "The third performance pad. What it does depends on the pad page: a hot cue, Crush, a beat jump, a stem mute or a loop.",
+      "summary": "The third performance pad. What it does depends on the pad page: a hot cue, Roll, a beat jump, a stem mute or a loop.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -397,13 +397,13 @@
           "result": "While [[deck.shift]] is held, deletes the hot cue saved on this pad."
         },
         {
-          "id": "pad.padfx1.crush",
+          "id": "pad.padfx1.roll",
           "verb": "press and hold",
           "layer": "page.padfx1",
           "with": [
             "deck.padmode.padfx1"
           ],
-          "result": "Crushes this deck into gritty lo-fi, a bitcrusher that drops the bit depth and the sample rate together, for as long as you hold the pad. Let go and the track comes straight back clean. Always lit."
+          "result": "Repeats a short beat-synced slice of this deck for as long as you hold it. Let go and the track comes back in where it would have been \u2014 it kept playing underneath. Always lit."
         },
         {
           "id": "pad.beatjump.press",

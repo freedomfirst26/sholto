@@ -149,10 +149,10 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                 _sender.Send(new HoldEcho(deck, ((ControllerEvent.EchoHold)g.Source).Pressed, By("deck.pad.1", g.Id, deck)));
                 break;
             case GestureIds.PadRoll:
-                _sender.Send(new HoldRoll(deck, ((ControllerEvent.RollHold)g.Source).Pressed, By("deck.pad.2", g.Id, deck)));
+                _sender.Send(new HoldRoll(deck, ((ControllerEvent.RollHold)g.Source).Pressed, By("deck.pad.3", g.Id, deck)));
                 break;
             case GestureIds.PadCrush:
-                _sender.Send(new HoldCrush(deck, ((ControllerEvent.CrushHold)g.Source).Pressed, By("deck.pad.3", g.Id, deck)));
+                _sender.Send(new HoldCrush(deck, ((ControllerEvent.CrushHold)g.Source).Pressed, By("deck.pad.2", g.Id, deck)));
                 break;
             case GestureIds.PadTrans:
                 _sender.Send(new HoldTrans(deck, ((ControllerEvent.TransHold)g.Source).Pressed, By("deck.pad.4", g.Id, deck)));

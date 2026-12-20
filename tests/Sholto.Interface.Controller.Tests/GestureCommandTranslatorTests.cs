@@ -256,7 +256,7 @@ public class GestureCommandTranslatorTests
     public void Crush_carries_both_edges()
     {
         var press = Assert.IsType<HoldCrush>(Run(new ControllerEvent.CrushHold(1, true)));
-        Assert.Equal((1, true, "pad.padfx1.crush", "deck.pad.3"), (press.Deck, press.Pressed, press.Origin.GestureName, press.Origin.ControlId));
+        Assert.Equal((1, true, "pad.padfx1.crush", "deck.pad.2"), (press.Deck, press.Pressed, press.Origin.GestureName, press.Origin.ControlId));
         Assert.False(Assert.IsType<HoldCrush>(Run(new ControllerEvent.CrushHold(1, false))).Pressed);
     }
 
