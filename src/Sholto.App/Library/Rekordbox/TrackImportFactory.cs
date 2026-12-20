@@ -38,7 +38,7 @@ public sealed class TrackImportFactory(
                     cuePoint ??= mark.StartSec;
                     break;
                 case RekordboxMarkType.Cue or RekordboxMarkType.Loop when mark.Num is >= FirstPad and <= LastPad:
-                    hotCues.Add(new HotCue(mark.Num, mark.StartSec, ColourOf(mark) ?? _hotCueColour));
+                    hotCues.Add(new HotCue(mark.Num, mark.StartSec, ColourOf(mark) ?? _hotCueColour, mark.Name));
                     break;
                 case RekordboxMarkType.Cue when mark.Num == MemoryNum:
                     points.Add(new ImportedPoint(mark.StartSec, null, ColourOf(mark) ?? _memoryCueColour, mark.Name));

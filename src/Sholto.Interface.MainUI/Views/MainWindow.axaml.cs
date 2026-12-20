@@ -155,6 +155,15 @@ public partial class MainWindow : Window, IKeyboard
             return;
         }
 
+        // Esc slides an open cue panel back.
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && (vm.CuePane1?.IsOpen == true || vm.CuePane2?.IsOpen == true))
+        {
+            vm.CuePane1?.Close();
+            vm.CuePane2?.Close();
+            e.Handled = true;
+            return;
+        }
+
         // The tour comes before everything but F11, and steps aside while any modal is open so the modal keeps its
         // keys. F1 always reaches it; a read step also takes Enter, Backspace and Esc; every other key passes on.
         if (vm.Tutorial is { } tour && !vm.IsGuideBlocked && tour.HandleKey(e.Key, e.KeyModifiers))

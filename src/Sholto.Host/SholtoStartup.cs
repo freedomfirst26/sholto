@@ -1,3 +1,4 @@
+using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using Sholto.Data;
@@ -119,7 +120,9 @@ public sealed class SholtoStartup : IApplicationStartup
             new SettingSearchColumnStore(_stack.LibraryDatabase),
             _options.PhaseMeterDisplay,
             _options.Toast,
-            new SettingAutoGainChipStore(_stack.LibraryDatabase, _options.AutoGain)));
+            new SettingAutoGainChipStore(_stack.LibraryDatabase, _options.AutoGain),
+            new SettingCuePaneStore(_stack.LibraryDatabase),
+            _options.CuePane));
 
         var vm = _entities.CreateApplication();
         // The database opens after the first paint (see InitializeServices), so read the saved theme now,

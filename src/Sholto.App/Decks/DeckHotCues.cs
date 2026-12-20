@@ -65,6 +65,38 @@ public sealed class DeckHotCues(
         _cues[deck][pad] = null;
         Publish(deck);
         if (trackId != Guid.Empty) Persist("delete", () => store.DeleteAsync(trackId, pad));
+        MirrorToOtherDeck(deck, trackId);
+    }
+
+    public void SetAtPlayhead(int deck, int pad)
+    {
+        if (_store is null || (uint)pad >= PadCount || (uint)deck >= 2) return;
+        var session = _decks.DeckFor(deck);
+        if (!session.IsLoaded || !_cuesLoaded[deck] || _cues[deck][pad] is not null) return;
+        Set(deck, pad, session);
+    }
+
+    public void Update(int deck, int pad, CueColour colour, string? name)
+    {
+        var store = _store;
+        if (store is null || (uint)pad >= PadCount || (uint)deck >= 2 || _cues[deck][pad] is not { } old) return;
+        var trackId = TrackIdOf(_decks.DeckFor(deck));
+        var cue = old with { Colour = colour, Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim() };
+        _cues[deck][pad] = cue;
+        Publish(deck);
+        if (trackId != Guid.Empty) Persist("update", () => store.SetAsync(trackId, cue));
+        MirrorToOtherDeck(deck, trackId);
+    }
+
+    /// <summary>The other deck holds the same track: it takes this deck's cues, so neither list goes stale and an
+    /// empty-looking pad there can never overwrite a saved cue.</summary>
+    private void MirrorToOtherDeck(int deck, Guid trackId)
+    {
+        if (trackId == Guid.Empty) return;
+        var other = 1 - deck;
+        if (!_cuesLoaded[other] || TrackIdOf(_decks.DeckFor(other)) != trackId) return;
+        Array.Copy(_cues[deck], _cues[other], PadCount);
+        Publish(other);
     }
 
     private void Set(int deck, int pad, IDeckSession session)
@@ -76,6 +108,7 @@ public sealed class DeckHotCues(
         _cues[deck][pad] = cue;
         Publish(deck);
         Persist("save", () => store.SetAsync(trackId, cue));
+        MirrorToOtherDeck(deck, trackId);
     }
 
     private double PositionToSave(IDeckSession session)

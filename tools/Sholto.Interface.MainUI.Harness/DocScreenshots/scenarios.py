@@ -104,6 +104,10 @@ write("vocal-clash-unknown",clash_decks(vocals2=False)+[shot("clash-unknown")])
 a=base(x_sec=40, y_sec=5, theme=hero)+[{"action":"key","key":"P"},{"action":"wait","seconds":1.0},{"action":"click","target":"MemoryDemo"},
     {"action":"wait","seconds":0.6},shot("memory")]
 write("memory",a)
+# Cue panels: both decks playing, then the "CuePanelsDemo" click target publishes made-up hot cues and memory cues and
+# slides both panels out over the right of their decks. 2x, cropped by compose.py to the two decks.
+a=base(x_sec=40, y_sec=5, theme=hero)[:-1]+[{"action":"click","target":"CuePanelsDemo"},{"action":"wait","seconds":0.6},shot("cue-pane")]
+write("cue-pane",a)
 # Glance LOAD TO slots: one deck playing with the other empty (the target), then the playing deck as the
 # target (caution), 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
