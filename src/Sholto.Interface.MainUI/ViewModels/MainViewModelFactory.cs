@@ -23,7 +23,8 @@ public sealed class MainViewModelFactory(
     ITransitionChipViewModelFactory transitionChip,
     IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
     ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null,
-    IOptions<ToastOptions>? toast = null, IFolderOpener? folderOpener = null)
+    IOptions<ToastOptions>? toast = null, IFolderOpener? folderOpener = null,
+    IAutoGainChipStore? autoGainChip = null)
     : IMainViewModelFactory
 {
     private readonly IOptions<ToastOptions> _toast = toast ?? Options.Create(new ToastOptions());
@@ -52,6 +53,7 @@ public sealed class MainViewModelFactory(
     private readonly ITransitionChipViewModelFactory _transitionChip = transitionChip;
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
+    private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -74,6 +76,7 @@ public sealed class MainViewModelFactory(
             _transitionChip.Create())
         {
             SearchColumns = _searchColumns,
+            AutoGainChipStore = _autoGainChip,
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, new FaceplateStepDriverFactory())),
         };
     }

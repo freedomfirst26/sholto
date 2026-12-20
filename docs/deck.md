@@ -207,12 +207,16 @@ down so every track plays at the same level.
 - Until the loudness of a new track is known (a track being analysed for the
   first time takes a few seconds), the deck plays it as mastered.
 
-**On screen:** a small chip beside the key and Key lock padlock, with a level
-icon and the gain in dB, for example **−3.5 dB** for a loud master turned down or
-**+4.0 dB** for a quiet one turned up. Hover it for the track's measured loudness.
-The chip is hidden while auto gain is off or the loudness isn't known yet.
+**On screen:** the chip is hidden by default, to keep the decks calm. Hover a
+deck's track title for the gain, for example **Auto gain +4.0 dB**. To see it
+all the time, tick **Settings ▸ Show auto gain on the decks**: a small chip
+appears beside the key and Key lock padlock, with a level icon and the gain in
+dB, for example **−3.5 dB** for a loud master turned down or **+4.0 dB** for a
+quiet one turned up; hover the chip for the track's measured loudness. Auto gain
+works the same either way. The chip is also hidden while auto gain is off or the
+loudness isn't known yet.
 
-![Two decks with auto gain: a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
+![With Show auto gain on: two decks, a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
 
 ## Echo
 
