@@ -33,8 +33,11 @@ public sealed class ViewModelStack(
     ILibrarySearch librarySearch,
     ICoreFactory coreFactory,
     ISearchColumnStore searchColumns,
-    IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay)
+    IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
+    IOptions<ToastOptions> toast)
 {
+    /// <summary>How long the main window's toast stays up.</summary>
+    public IOptions<ToastOptions> Toast { get; } = toast;
     public IOptions<FeatureOptions> Features { get; } = features;
     public IOptions<DeckViewOptions> DeckView { get; } = deckView;
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; } = dropoutDisplay;

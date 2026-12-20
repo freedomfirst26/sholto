@@ -31,6 +31,15 @@ public class SholtoOptionsTests
         Assert.Equal(175L * 1024 * 1024, new SholtoOptions(new RecordingLogFactory()).FoldersPanel.Value.StemBytesPerTrackEstimate);
 
     [Fact]
+    public void The_toast_options_are_registered_at_their_defaults()
+    {
+        var options = new SholtoOptions(new RecordingLogFactory()).Toast.Value;
+
+        Assert.Equal(1800, options.BriefMilliseconds);
+        Assert.Equal(6000, options.ActionMilliseconds);
+    }
+
+    [Fact]
     public void The_manual_loop_options_are_registered_at_their_defaults()
     {
         var options = new SholtoOptions(new RecordingLogFactory()).ManualLoop.Value;

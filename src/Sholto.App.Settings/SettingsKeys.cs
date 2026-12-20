@@ -39,4 +39,6 @@ public sealed class SettingsKeys
     public const string KeyLockDeckPrefix = "key_lock_deck:";
     // Auto gain (loudness levelling of both decks): "1" on or "0" off; absent = AutoGainOptions.OnByDefault (on).
     public const string AutoGain = "auto_gain";
+    // The folder mix recordings are written to, as a full path; absent or empty = the default (the OS Music folder).
+    public const string MixRecordingFolder = "mix_recording_folder";
 }
