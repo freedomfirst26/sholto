@@ -118,7 +118,8 @@ public sealed class SholtoStartup : IApplicationStartup
             _coreFactory,
             new SettingSearchColumnStore(_stack.LibraryDatabase),
             _options.PhaseMeterDisplay,
-            _options.Toast));
+            _options.Toast,
+            new SettingAutoGainChipStore(_stack.LibraryDatabase, _options.AutoGain)));
 
         var vm = _entities.CreateApplication();
         // The database opens after the first paint (see InitializeServices), so read the saved theme now,

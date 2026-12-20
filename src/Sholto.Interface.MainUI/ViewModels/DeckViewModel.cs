@@ -388,6 +388,7 @@ public sealed class DeckViewModel :
         Notify(nameof(HasAutoGain));
         Notify(nameof(AutoGainText));
         Notify(nameof(AutoGainTip));
+        Notify(nameof(AutoGainHover));
     }
 
     void IEventHandler<DeckTempoChanged>.Handle(in DeckTempoChanged e)
@@ -741,7 +742,24 @@ public sealed class DeckViewModel :
     private DeckAutoGainChanged? _autoGain;
 
     /// <summary>Auto gain is levelling this deck's track: the chip beside the key shows it.</summary>
-    public bool HasAutoGain => _autoGain is { Applied: true };
+    public bool HasAutoGain => _showAutoGainChip && _autoGain is { Applied: true };
+
+    private bool _showAutoGainChip;
+    /// <summary>The DJ's choice (Settings ▸ Show auto gain on the decks): whether the chip is drawn at all. Off, it takes
+    /// no space; <see cref="AutoGainHover"/> still names the gain.</summary>
+    public bool ShowAutoGainChip
+    {
+        get => _showAutoGainChip;
+        set
+        {
+            if (_showAutoGainChip == value) return;
+            _showAutoGainChip = value;
+            Notify(nameof(HasAutoGain));
+        }
+    }
+
+    /// <summary>"Auto gain +4.0 dB", the hover text of the title area whether or not the chip shows; null while no gain is applied.</summary>
+    public string? AutoGainHover => _autoGain is { Applied: true } g ? "Auto gain " + FormatDb(g.GainDb) + " dB" : null;
 
     /// <summary>The levelling in force, in dB with a sign ("−3.5 dB", "+2.0 dB").</summary>
     public string AutoGainText => _autoGain is { Applied: true } g ? FormatDb(g.GainDb) + " dB" : "";
