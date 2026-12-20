@@ -178,6 +178,37 @@ height, so you can see the level without looking down. And when a deck ends up
 completely silent — fader down, or the crossfader all the way to the other side
 — the whole deck panel washes red.
 
+## Auto gain
+
+Some tracks are mastered loud and some quiet: without help you ride TRIM on every
+new track so the drop doesn't jump out (or vanish). Auto gain does that for you.
+While Sholto analyses a track it measures how loud it really is over the whole
+song (its integrated loudness, in LUFS, the way radio and streaming services
+measure it, ignoring silence and quiet breaks), and each deck is turned up or
+down so every track plays at the same level.
+
+- **It levels to -10 LUFS.** That is about how loud dance music is mastered
+  today, so a typical club track moves only a few dB and the decks sound about as
+  loud as before; older or quieter tracks come up to meet them. A track is turned
+  up by at most 9 dB and down by at most 12 dB.
+- **TRIM still works.** Auto gain sits under the TRIM knob: with TRIM in the
+  middle the track plays at the levelled loudness, and turning TRIM moves it from
+  there, just as before.
+- **It is on from the start** and Sholto remembers your choice. Switch it off or
+  on with **Settings ▸ Auto gain**: both decks change at once, and with it off
+  every track plays at its mastered level.
+- **Tracks analysed before this version** are measured the next time you load
+  them, in a fraction of a second, without analysing the beats again.
+- Until the loudness of a new track is known (a track being analysed for the
+  first time takes a few seconds), the deck plays it as mastered.
+
+**On screen:** a small chip beside the key and Key lock padlock, with a level
+icon and the gain in dB, for example **−3.5 dB** for a loud master turned down or
+**+4.0 dB** for a quiet one turned up. Hover it for the track's measured loudness.
+The chip is hidden while auto gain is off or the loudness isn't known yet.
+
+![Two decks with auto gain: a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
+
 ## Echo
 
 A half-beat echo locked to the track's tempo, triggered from the controller —

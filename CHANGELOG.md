@@ -17,6 +17,7 @@ changed at the decks, not which class moved.
 - **Memory cues.** Save as many cue points on a track as you like with SHIFT + CUE/LOOP CALL ▶ (or M), each in one of eight colours and with an optional name. CUE/LOOP CALL ◀ ▶ (or [ and ]) jump to the previous and next one; SHIFT + CUE/LOOP CALL ◀ (or Backspace) deletes the one you are on. Your old markers show up as red memory cues.
 - **Saved loops.** Press MEMORY while a loop is running and it is saved with the track, ready to call back later. Star one saved loop per track as the active loop and it switches on by itself when the track plays into it.
 - **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
+- **Auto gain.** Every track now plays at the same loudness: Sholto measures how loud each track really is while it analyses it and turns loud masters down and quiet ones up, so you no longer ride TRIM on each new track (TRIM still works on top). A chip beside the key shows how much each deck is turned up or down. It is on from the start; switch it off with Settings ▸ Auto gain.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
 
 ### Improved
