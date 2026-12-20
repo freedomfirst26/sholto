@@ -27,7 +27,7 @@ public sealed class ScratchProbeTestFactory
             appThread, new RecordingLogFactory());
         var hosts = new HeadlessHostFactory(new BenchDeck(deckFactory), deckFactory, decoder, new DeckAdvance(deckFactory),
             appThread, new EqualPowerCrossfade(), new RecordingLogFactory());
-        return new ScratchProbe(hosts, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions())), deckFactory,
+        return new ScratchProbe(hosts, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())), deckFactory,
             new PositionRamp(), Options.Create(new ScratchOptions()), Options.Create(new ScratchProbeOptions()));
     }
 }

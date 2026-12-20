@@ -22,7 +22,7 @@ public class HeadphoneMixTests
     private readonly MiniAudioEngine _engine = new();
     private readonly AudioFormat _stereo = new() { SampleRate = SampleRate, Channels = 2, Format = SampleFormat.F32 };
     private readonly AudioFormat _device = new() { SampleRate = SampleRate, Channels = 4, Format = SampleFormat.F32 };
-    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new Sholto.App.Audio.Tests.Recording.TransparentStaging().Options));
     private readonly ICrossfadeCurve _curve = new EqualPowerCrossfade();
     private readonly ToneLevel _level = new();
 
@@ -33,10 +33,9 @@ public class HeadphoneMixTests
         return new HeadphoneMixGains(cue, master);
     }
 
-    /// <summary>The router's own component volume at unity, so the tones come out at the level they went in.</summary>
+    /// <summary>The router as built (its own pan stage is exactly unity); kept as one place to adjust a rendered router.</summary>
     private CueOutputRouter Unity(CueOutputRouter router)
     {
-        router.Volume = Sholto.App.Audio.Tests.Recording.UnityGain.CentrePanVolume;
         return router;
     }
 

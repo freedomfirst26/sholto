@@ -27,16 +27,17 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
 {
     /// <summary>Builds the chain, handing the shared <paramref name="tempoMath"/>
     /// to the tempo-synced effects (echo, beat-repeat) at their construction.</summary>
-    public DeckEffectFactory(ITempoMath tempoMath, IOptions<TrimOptions>? trimOptions = null)
+    public DeckEffectFactory(ITempoMath tempoMath, IOptions<TrimOptions>? trimOptions = null, IOptions<EffectDriveOptions>? driveOptions = null)
     {
         var trim = trimOptions?.Value ?? new TrimOptions();
+        float driveReference = (float)(driveOptions?.Value ?? new EffectDriveOptions()).InputReference;
         Chain =
         [
             (engine, format) => new BiquadEq3Band(engine, format, new EffectOutputStage(format)),
-            (engine, format) => new DjFilter(engine, format, new EffectOutputStage(format)),
+            (engine, format) => new DjFilter(engine, format, new EffectOutputStage(format), driveReference),
             (engine, format) => new EchoEffect(engine, format, tempoMath, new EffectOutputStage(format)),
             (engine, format) => new BeatRepeatEffect(engine, format, tempoMath, new EffectOutputStage(format)),
-            (engine, format) => new CrushEffect(engine, format, new EffectOutputStage(format)),
+            (engine, format) => new CrushEffect(engine, format, new EffectOutputStage(format), driveReference),
             (engine, format) => new TransEffect(engine, format, new EffectOutputStage(format)),
         ];
         DeckChain =

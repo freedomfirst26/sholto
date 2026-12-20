@@ -50,6 +50,10 @@ public sealed class CrushEffect : DeckEffect
     // Same for the knob: a float one-pole stalls ~1e-4 short of its target; 1e-3 of the knob is under 0.02 bit.
     private const float AmountSnapEpsilon = 1e-3f;
 
+    // The quantiser's level reference (EffectDriveOptions): the bit grid was voiced on a signal 3 dB below today's unity-gain
+    // chain, so the input is scaled by this onto the grid and back, and each bit setting crushes as it did.
+    private readonly float _reference;
+
     private readonly float _gainAlpha;
     private readonly float _amountAlpha;
 
@@ -66,10 +70,13 @@ public sealed class CrushEffect : DeckEffect
     /// <summary>Knob position a fresh effect starts at: about 5.5 bits and an 8x hold.</summary>
     public const float DefaultAmount = 0.5f;
 
-    internal CrushEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage)
+    /// <param name="inputReference">Linear level the bit grid is referenced to (<see cref="EffectDriveOptions.InputReference"/>);
+    /// 1 quantises the signal as it arrives.</param>
+    internal CrushEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
         : base(outputStage)
     {
         _ = engine;  // base is parameterless; param kept for API parity with the other modifiers
+        _reference = inputReference;
         _paramTable =
         [
             new(0, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
@@ -143,7 +150,7 @@ public sealed class CrushEffect : DeckEffect
             {
                 phase -= 1f;
                 if (phase >= 1f) phase = 0f;
-                float half = MathF.Pow(2f, BitsFor(amount) - 1f);
+                float half = MathF.Pow(2f, BitsFor(amount) - 1f) * _reference;
                 for (int ch = 0; ch < chCount; ch++)
                     _held[ch] = MathF.Floor(buffer[baseIdx + ch] * half + 0.5f) / half;
             }
@@ -179,7 +186,7 @@ public sealed class CrushEffect : DeckEffect
         {
             phase -= 1f;
             if (phase >= 1f) phase = 0f;
-            float half = MathF.Pow(2f, BitsFor(_amount) - 1f);
+            float half = MathF.Pow(2f, BitsFor(_amount) - 1f) * _reference;
             _held[channel] = MathF.Floor(sample * half + 0.5f) / half;
         }
         _samplePhase[channel] = phase;

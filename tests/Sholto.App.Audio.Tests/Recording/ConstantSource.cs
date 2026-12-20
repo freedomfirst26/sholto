@@ -16,7 +16,7 @@ internal sealed class ConstantSource : SoundComponent, IMixSource
         _level = level;
         MasterGain = masterGain;
         CueActive = cueActive;
-        Volume = UnityGain.CentrePanVolume;
+        this.UseUnityGain();
     }
 
     public override string Name { get; set; } = "ConstantSource";

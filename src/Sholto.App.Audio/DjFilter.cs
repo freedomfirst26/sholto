@@ -70,6 +70,10 @@ public sealed class DjFilter : DeckEffect
     // audible crunch on hot signal, transparent on quiet sections.
     private const float Drive = 2.0f;
 
+    // Drive as applied: Drive x the input reference (EffectDriveOptions). The knee was voiced on a signal 3 dB below today's
+    // unity-gain chain, so scaling by the reference puts it at the same point in the music: the filter sounds as it did.
+    private readonly float _drive;
+
     private readonly int _channels;
     private readonly int _sampleRate;
 
@@ -101,10 +105,13 @@ public sealed class DjFilter : DeckEffect
     private readonly float[] _ic1eq;
     private readonly float[] _ic2eq;
 
-    internal DjFilter(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage)
+    /// <param name="inputReference">Linear level the drive is referenced to (<see cref="EffectDriveOptions.InputReference"/>);
+    /// 1 runs <see cref="Drive"/> unscaled.</param>
+    internal DjFilter(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
         : base(outputStage)
     {
         _ = engine;
+        _drive = Drive * inputReference;
         _bypass = new(0f, 0f, 0f, 0f, 0f, FilterMode.Bypass);
         _coeffs = _bypass;
         _paramTable =
@@ -165,7 +172,8 @@ public sealed class DjFilter : DeckEffect
         // Hoist coefficients into locals so the JIT keeps them in registers
         // across the inner loop.
         float k = c.K, a1 = c.A1, a2 = c.A2, a3 = c.A3;
-        float invDrive = 1f / Drive;
+        float drive = _drive;
+        float invDrive = 1f / drive;
 
         for (int i = 0; i < frames; i++)
         {
@@ -187,7 +195,7 @@ public sealed class DjFilter : DeckEffect
                 // peak softly and adds odd-order harmonics. Drive scaling
                 // puts the knee at audible signal levels; the /Drive
                 // restores unity gain in the small-signal region.
-                v1 = MathF.Tanh(v1 * Drive) * invDrive;
+                v1 = MathF.Tanh(v1 * drive) * invDrive;
 
                 _ic1eq[ch] = 2f * v1 - ic1;
                 _ic2eq[ch] = 2f * v2 - ic2;
@@ -209,7 +217,7 @@ public sealed class DjFilter : DeckEffect
         float v3 = sample - ic2;
         float v1 = c.A1 * ic1 + c.A2 * v3;
         float v2 = ic2 + c.A2 * ic1 + c.A3 * v3;
-        v1 = MathF.Tanh(v1 * Drive) / Drive;
+        v1 = MathF.Tanh(v1 * _drive) / _drive;
         _ic1eq[channel] = 2f * v1 - ic1;
         _ic2eq[channel] = 2f * v2 - ic2;
         return c.Mode == FilterMode.LowPass ? v2 : (sample - c.K * v1 - v2);
