@@ -88,6 +88,12 @@ public sealed class HeadlessHost(
 
     public HeadlessSession Open() => OpenCore(_gestureHostFactory.Create()).Session;
 
+    public HeadlessRender OpenRender()
+    {
+        var (headless, session) = OpenCore(_gestureHostFactory.CreateForRender());
+        return new HeadlessRender(session, headless.Engine);
+    }
+
     private (HeadlessCore Core, HeadlessSession Session) OpenCore(GestureHost gestures)
     {
         var headless = _coreFactory.Build();

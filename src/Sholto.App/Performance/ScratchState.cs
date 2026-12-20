@@ -9,6 +9,8 @@ public sealed class ScratchState
     public bool Active;
     /// <summary>Sum of (tick delta x secsPerTick) since the last frame's flush; cleared every frame.</summary>
     public double TickAccum;
+    /// <summary>The recent jog messages with their arrival times: the platter's speed is measured from their timing.</summary>
+    public readonly PlatterTickWindow Ticks = new();
     /// <summary>Smoothed signed track-seconds-per-second: what is actually pushed to the deck's ScratchRate.</summary>
     public double Velocity;
     /// <summary>Time of the most recent platter tick.</summary>

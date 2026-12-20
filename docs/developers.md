@@ -120,6 +120,17 @@ It rebuilds each track's grid the way a deck does (cached analysis plus any save
 
 Tracks without markers or without a cached analysis are listed as skipped. The yardsticks (tolerances, the warning distance) are in `PhraseMetricsOptions`. The analyser itself is untouched: the command only watches it through `IPhraseSectionObserver`, which the app never sets.
 
+## Measuring how smoothly the jog wheel scrubs
+
+`ScratchProbe` (`tools/Sholto.Interface.Bench/Scratch/`) winds deck 1's top platter through the real DDJ-FLX4 path on a
+headless core (jog messages → gesture recognizer → `Platter` → `ScratchEngine` → deck → provider) and pulls the master
+through the real output router, with jog messages, 60 Hz frames and audio callbacks interleaved on one timeline. The
+deck plays a straight-line ramp, so every output sample is the source frame the needle was on; the probe reports the
+mean speed, the flutter (spread of the 1 ms speeds), milliseconds moving the wrong way or stalled, the largest jump
+and, after a hold, how fast a stopped hand stops the audio. A `ScratchProbeCase` sets the rate and direction, stems,
+Key lock, playing or paused, message spacing, delivery jitter, re-grips, touch-sensor flicker and side-ring winds.
+`ScratchWindSmoothnessTests` (Bench.Tests) pins the results.
+
 ## Running tests
 
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
