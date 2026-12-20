@@ -161,6 +161,14 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                     Dispatcher.UIThread.RunJobs();
                 }));
                 break;
+            case "analysing":
+                // A Track List analysis part-way through, announced as the App would: the button turns into its stop ring.
+                Outcomes.Add(Track("analysing", $"analysing {a.Done}/{a.Total}", () =>
+                {
+                    _publisher.Publish(new TrackListAnalysisProgressChanged(a.Done!.Value, a.Total!.Value, 0, true));
+                    Dispatcher.UIThread.RunJobs();
+                }));
+                break;
             case "database":
                 // The library database is "up": the demo crates and tags are filed through the real services, which
                 // are attached to the library (it announces the database), so Glance asks them for its rail and chips.

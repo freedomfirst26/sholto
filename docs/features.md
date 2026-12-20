@@ -18,7 +18,10 @@ The full feature list. For what each part of the screen means, see
 - Shows everything in a sortable list: **Artist · Track · BPM · Key · Time**.
 - Analyses each track once and remembers the result, so it's instant every time after.
 - **Your library is backed up before every upgrade** — when a new version of Sholto needs to upgrade your library, it first saves a full copy beside the original (`library.db.bak-…`), keeping the last three.
-- **Analyse your whole library in one go** — Settings ▸ Analyse whole library… works out the beats and key of every song not analysed yet, a couple at a time in the background, with a running count and a summary at the end. Settings ▸ Cancel library analysis stops it. Stems are still made when you load a track.
+- **Analyse the Track List in one go** — the waveform-bars button beside Save as crate works out the beats and key of every song in the Track List not analysed yet, a couple at a time in the background. A ring and a count ("12/340") show progress, BPM and key fill in on each row as it finishes, and the same button stops it. It waits while a deck is playing. To analyse your whole library, load the All Tracks crate into the Track List first. Stems are still made when you load a track.
+
+  ![The Track List strip while it analyses: the stop button in its progress ring, and the count](../pictures/tracklist-analyse.webp)
+  *Analysing the Track List: the button becomes a stop button with a progress ring.*
 - **Choose where the stems go** — Settings ▸ Folders… shows two rows, **Music folder** and **Analysis folder**, each with its own **Change…** button. The stems (about 175 MB per track) go in the analysis folder, so you can put them on a bigger drive; a new install suggests a **Sholto Analysis** folder next to your music. Change it later and Sholto moves the stems already made, with progress, so nothing is analysed again. If a drive isn't connected at start, Sholto asks instead of writing somewhere else.
 
   ![The Folders panel: the Music folder and Analysis folder rows, each with a Change… button](../pictures/folders-panel.webp)

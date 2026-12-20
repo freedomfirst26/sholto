@@ -108,7 +108,7 @@ public sealed class ExternalToolRunner(
         // Confined before it is tracked, so a pause that arrives while the tool starts finds its job; declared first,
         // so it is released after the tracking.
         using var confinement = _confiner.Confine(proc);
-        // Inside a whole-library analysis the process is frozen while a deck plays; a deck's own track is not.
+        // Inside a Track List analysis the process is frozen while a deck plays; a deck's own track is not.
         using var tracking = _pauser?.Track(proc.Id);
 
         proc.BeginOutputReadLine();

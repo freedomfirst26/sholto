@@ -74,6 +74,11 @@ public sealed class ScenarioAction
     /// <summary>click: which row of Target to click (0-based). Defaults to 0.</summary>
     public int? Index { get; init; }
 
+    /// <summary>analysing: songs ended so far, and songs in the run (ui-only): announces a Track List analysis in progress.</summary>
+    public int? Done { get; init; }
+
+    public int? Total { get; init; }
+
     /// <summary>screenshot: PNG output path. Also usable as a mid-scenario
     /// screenshot step from the ui host, not just the standalone subcommand.</summary>
     public string? Out { get; init; }

@@ -109,7 +109,7 @@ Each line: step id · target (`GuideTarget.Id`, deck) · advance · what the car
 - `mixing.mute` · `deck`, 1 · next · A deck turned all the way down washes red.
 
 **10. Settings and help** (`settings`, optional)
-- `settings.menu` · `topbar.settings` · next · Theme, Folders, Output device, Analyse whole library, Layout Wizard, Tour.
+- `settings.menu` · `topbar.settings` · next · Theme, Folders, Output device, Layout Wizard, Tour.
 - `settings.record` · `topbar.record` · next · Record your mix to a WAV in your Music folder.
 - `settings.health` · `topbar.health` · next · Amber dot: a helper is missing. Click it for the system report.
 - `settings.resources` · `topbar.resources` · next · How hard your computer is working.
