@@ -72,6 +72,30 @@
                 <Button Name="SaveAsCrateConfirm" Content="Save" Click="OnSaveAsCrateConfirm" Padding="8,2" FontSize="12"/>
                 <Button Name="SaveAsCrateCancel" Content="Cancel" Click="OnSaveAsCrateCancel" Padding="8,2" FontSize="12"/>
             </StackPanel>
+            <!-- Analyse: beats and key of the songs here that are not analysed yet. Idle it is a waveform-bars icon;
+                 while it runs it is a stop button in a progress ring, with "done/total" beside it. -->
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Name="AnalyseTrackListButton" guide:GuideTarget.Id="library.analyseTrackList" Click="OnAnalyseClick"
+                        Padding="6,2" MinHeight="0" ToolTip.Tip="{Binding AnalyseTip}"
+                        AutomationProperties.Name="{Binding AnalyseTip}">
+                    <Viewbox Width="18" Height="18" Stretch="Uniform">
+                        <Panel Width="24" Height="24">
+                            <Path Name="AnalyseIdleGlyph" Data="{StaticResource AnalyseTrackListGlyph}"
+                                  Stroke="{DynamicResource SholtoTextBright}" StrokeThickness="2.2"
+                                  StrokeLineCap="Round" IsVisible="{Binding !IsAnalysing}"/>
+                            <Panel Name="AnalyseRunningGlyph" IsVisible="{Binding IsAnalysing}">
+                                <Ellipse Width="22" Height="22" Stroke="{DynamicResource SholtoBorder}" StrokeThickness="2"/>
+                                <Arc Width="22" Height="22" StartAngle="-90" SweepAngle="{Binding AnalyseSweepAngle}"
+                                     Stroke="{DynamicResource SholtoAccent}" StrokeThickness="2" StrokeLineCap="Round"/>
+                                <Path Name="AnalyseStopGlyph" Data="{StaticResource AnalyseStopGlyph}"
+                                      Fill="{DynamicResource SholtoAccent}"/>
+                            </Panel>
+                        </Panel>
+                    </Viewbox>
+                </Button>
+                <TextBlock Name="AnalyseCountText" Text="{Binding AnalyseCountText}" IsVisible="{Binding IsAnalysing}"
+                           Foreground="{DynamicResource SholtoTextMuted}" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
         </StackPanel>
     </Border>
 </UserControl>

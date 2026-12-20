@@ -143,6 +143,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             case "screenshot":
                 Captures.Add(Screenshot(a.Out!, a.Scale ?? 1, a.Seconds is { } settle ? (int)(settle * 1000) : SettleMs));
                 break;
+            case "frametime":
+                FrameTime(a.Index ?? 60);
+                break;
             case "analyse":
                 Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Lufs)));
                 break;
@@ -158,6 +161,14 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 Outcomes.Add(Track("dropout", "dropout", () =>
                 {
                     _publisher.Publish(new AudioDropout(DateTimeOffset.UtcNow, DropoutSource.StreamXrun, TimeSpan.FromMilliseconds(500)));
+                    Dispatcher.UIThread.RunJobs();
+                }));
+                break;
+            case "analysing":
+                // A Track List analysis part-way through, announced as the App would: the button turns into its stop ring.
+                Outcomes.Add(Track("analysing", $"analysing {a.Done}/{a.Total}", () =>
+                {
+                    _publisher.Publish(new TrackListAnalysisProgressChanged(a.Done!.Value, a.Total!.Value, 0, true));
                     Dispatcher.UIThread.RunJobs();
                 }));
                 break;
@@ -409,9 +420,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>Clicks the centre of row <paramref name="index"/> of the named
     /// control. "TrackList" (the library <see cref="ListBox"/>, named in
     /// MainWindow.axaml) is a real click; "LayoutWizard" / "Settings" do what Settings ▸ Layout Wizard… / Settings… do;
-    /// "TourHelp" clicks the top bar's "?" (the tour's menu); "RecordingFolder" opens Settings over a made-up chosen
-    /// recording folder; "MixSaved" shows the toast of a recording that just stopped;
-    /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders
+    /// "TourHelp" clicks the top bar's "?" (the tour's menu); "MixSaved" shows the toast of a recording that just stopped;
+    /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders and a made-up chosen recording folder
     /// (headless menus do not open as popups). The vocabulary stays honest about what this
     /// harness can actually reach today rather than pretending to be general.</summary>
     private void ClickTarget(string target, int index)
@@ -430,15 +440,6 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Dispatcher.UIThread.RunJobs();
             return;
         }
-        if (target == "RecordingFolder")
-        {
-            // Settings ▸ Recording folder…: the Settings panel with a chosen recording folder (the harness has no App
-            // to answer, so the App's state is published here). A made-up demo path, never a real one.
-            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music/Sholto mixes", false));
-            _vm.OpenSettings();
-            Dispatcher.UIThread.RunJobs();
-            return;
-        }
         if (target == "MixSaved")
         {
             // The toast when a recording stops: the saved file's full path and the click that opens its folder.
@@ -449,7 +450,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (target == "Folders")
         {
             // The question the App puts for Settings ▸ Folders… (the harness runs no lifecycle, so it is shown
-            // directly): made-up folders, both there, 5 GB of stems analysed.
+            // directly): made-up folders, both there, 5 GB of stems analysed, and a chosen recording folder (the harness
+            // has no App to answer, so its state is published here). Made-up demo paths, never real ones.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music/Sholto mixes", false));
             _vm.Folders.Show(new FoldersNeeded(FoldersReason.Change,
                 new FolderRow("/media/Data/Music", FolderRowState.Ok, null),
                 new FolderRow("/media/Data/Sholto Analysis", FolderRowState.Ok, null),
@@ -765,6 +768,25 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         {
             if (scale != 1) SetRenderScaling(1);
         }
+    }
+
+    /// <summary>Renders <paramref name="frames"/> full frames of the window as it stands and writes the mean and worst
+    /// time per frame to stderr: the cost of whatever is on screen (a modal's blur, say), measured on the real
+    /// renderer. Headless software rendering, so read it as a before/after comparison, not an absolute.</summary>
+    private void FrameTime(int frames)
+    {
+        Settle(SettleMs);
+        using (_window.CaptureRenderedFrame()) { }   // warm-up: first frame builds caches
+        var times = new List<double>(frames);
+        for (var i = 0; i < frames; i++)
+        {
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            _window.InvalidateVisual();
+            using var frame = _window.CaptureRenderedFrame();
+            times.Add(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
+        times.Sort();
+        Console.Error.WriteLine($"frametime frames={frames} mean={times.Average():F2}ms median={times[frames / 2]:F2}ms max={times[^1]:F2}ms");
     }
 
     /// <summary>Avalonia.Headless fixes a window's render scaling at 1 and has no option for it, so this

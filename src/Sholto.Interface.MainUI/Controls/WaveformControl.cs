@@ -31,10 +31,14 @@ public sealed class WaveformControl : Control
     public WaveformControl()
     {
         _clashPainter = new WaveformClashPainter(_paints);
-        _blit = new WaveformBlitOperation(_paints, _snap, _clashPainter, _memoryPainter, _transitionPainter, new WaveformBeatGridLayout());
+        _blit = new WaveformBlitOperation(_paints, _snap, _clashPainter, _memoryPainter, _transitionPainter, new WaveformBeatGridLayout(),
+            _clock, new PlayheadExtrapolator(_extrapolation.MaxExtrapolationSec, _extrapolation.JumpSec, _clock.Frequency));
     }
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
     private readonly IWaveformMemoryPainter _memoryPainter = new WaveformMemoryPainter();
+    // Forced field initialisers (XAML-created control): the draw-time clock and the extrapolation tuning at its defaults.
+    private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
+    private readonly PlayheadExtrapolationOptions _extrapolation = new();
     // Whole-device-pixel scroll snapping, so the baked body does not flicker as it scrolls (see the class).
     private readonly WaveformScrollSnap _snap = new();
 
@@ -211,6 +215,7 @@ public sealed class WaveformControl : Control
     {
         AffectsRender<WaveformControl>(GridEditModeProperty);
         AffectsRender<WaveformControl>(PlayPositionProperty);
+        IsAdvancingProperty.Changed.AddClassHandler<WaveformControl>((w, _) => w.StartFrameLoop());
         AffectsRender<WaveformControl>(PlaybackSpeedProperty);
         AffectsRender<WaveformControl>(DevicePixelsPerDetailColumnProperty);
         AffectsRender<WaveformControl>(MinifyAboveColumnsPerDevicePixelProperty);
@@ -344,6 +349,55 @@ public sealed class WaveformControl : Control
     {
         get => GetValue(DownbeatTimesProperty);
         set => SetValue(DownbeatTimesProperty, value);
+    }
+
+    public static readonly StyledProperty<long> AnchorTicksProperty =
+        AvaloniaProperty.Register<WaveformControl, long>(nameof(AnchorTicks));
+
+    public static readonly StyledProperty<bool> IsAdvancingProperty =
+        AvaloniaProperty.Register<WaveformControl, bool>(nameof(IsAdvancing));
+
+    public static readonly StyledProperty<double> PlayRatePerSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double>(nameof(PlayRatePerSec));
+
+    /// <summary>Monotonic ticks at which <see cref="PlayPosition"/> was true (the audio callback's stamp).</summary>
+    public long AnchorTicks
+    {
+        get => GetValue(AnchorTicksProperty);
+        set => SetValue(AnchorTicksProperty, value);
+    }
+
+    /// <summary>The playhead moves on its own: the control then redraws every frame, extrapolating the position to the draw instant.</summary>
+    public bool IsAdvancing
+    {
+        get => GetValue(IsAdvancingProperty);
+        set => SetValue(IsAdvancingProperty, value);
+    }
+
+    /// <summary>Position growth per second while advancing.</summary>
+    public double PlayRatePerSec
+    {
+        get => GetValue(PlayRatePerSecProperty);
+        set => SetValue(PlayRatePerSecProperty, value);
+    }
+
+    private bool _frameLoopRunning;
+
+    /// <summary>Asks for a redraw on every display frame for as long as the deck advances, so the extrapolated playhead is drawn at
+    /// every frame, not only when a position update arrives. Stops by itself when paused or detached.</summary>
+    private void StartFrameLoop()
+    {
+        if (_frameLoopRunning || !IsAdvancing || _scalingTopLevel is null) return;
+        _frameLoopRunning = true;
+        _scalingTopLevel.RequestAnimationFrame(OnAnimationFrame);
+    }
+
+    private void OnAnimationFrame(TimeSpan _)
+    {
+        _frameLoopRunning = false;
+        if (!IsAdvancing || _scalingTopLevel is null) return;
+        InvalidateVisual();
+        StartFrameLoop();
     }
 
     public double PlayPosition
@@ -501,12 +555,14 @@ public sealed class WaveformControl : Control
         base.OnAttachedToVisualTree(e);
         _scalingTopLevel = TopLevel.GetTopLevel(this);
         if (_scalingTopLevel is not null) _scalingTopLevel.ScalingChanged += OnScalingChanged;
+        StartFrameLoop();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         if (_scalingTopLevel is not null) _scalingTopLevel.ScalingChanged -= OnScalingChanged;
         _scalingTopLevel = null;
+        _frameLoopRunning = false;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -527,7 +583,8 @@ public sealed class WaveformControl : Control
             new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
             new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge),
-            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor)));
+            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor),
+            AnchorTicks, IsAdvancing, PlayRatePerSec));
         context.Custom(_blit);
 
         // Grid-edit mode: red border tint so the user knows clicks set anchors.
@@ -575,6 +632,24 @@ public sealed class WaveformControl : Control
         remove => _gesture.ContextRequested -= value;
     }
 
+    /// <summary>The waveform was right-clicked away from any memory point: the green vocal bar under the pointer, or null
+    /// when the click was not on a bar. The view opens the vocal menu.</summary>
+    public event Action<VocalRegion?>? VocalMenuRequested;
+
+    /// <summary>The vocal bar drawn under the pointer, if any: within the lane around the waveform's centre line.</summary>
+    private VocalRegion? VocalBarAt(Point pos, double centreSec, double pxPerSec)
+    {
+        if (VocalRegions is not { Count: > 0 } regions) return null;
+        if (Math.Abs(pos.Y - Bounds.Height / 2) > VocalBarHitHalfHeight) return null;
+        double sec = SecondsAt(pos.X, centreSec, pxPerSec);
+        foreach (var r in regions)
+            if (sec >= r.StartSec && sec <= r.EndSec) return r;
+        return null;
+    }
+
+    /// <summary>How far above and below the centre line a right-click still counts as on a vocal bar, in pixels.</summary>
+    private const double VocalBarHitHalfHeight = 12;
+
     protected override void OnPointerPressed(Avalonia.Input.PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -593,7 +668,15 @@ public sealed class WaveformControl : Control
         if (!TryScreenMapping(out var centreSec, out var pxPerSec)) return;
         var pos = current.Position;
         var hit = HitAt(pos, centreSec, pxPerSec);
-        if (!_gesture.Press(hit, MemoryPoints, pos.X, SecondsAt(pos.X, centreSec, pxPerSec), right)) return;
+        if (!_gesture.Press(hit, MemoryPoints, pos.X, SecondsAt(pos.X, centreSec, pxPerSec), right))
+        {
+            if (right && VocalRegions is not null)
+            {
+                VocalMenuRequested?.Invoke(VocalBarAt(pos, centreSec, pxPerSec));
+                e.Handled = true;
+            }
+            return;
+        }
         e.Handled = true;
         if (_gesture.IsActive) e.Pointer.Capture(this);
     }

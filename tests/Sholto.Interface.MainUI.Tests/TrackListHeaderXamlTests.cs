@@ -24,6 +24,42 @@ public class TrackListHeaderXamlTests
     }
 
     [Fact]
+    public void The_analyse_button_sits_right_of_Save_as_crate_with_its_guide_id()
+    {
+        var header = new TrackListHeader();
+        var save = header.FindControl<Button>("SaveAsCrateButton")!;
+        var panel = header.FindControl<StackPanel>("SaveAsCratePanel")!;
+        var analyse = header.FindControl<Button>("AnalyseTrackListButton")!;
+
+        var strip = (StackPanel)save.Parent!;
+        Assert.Same(strip, analyse.Parent!.Parent);
+        Assert.True(strip.Children.IndexOf((Control)analyse.Parent!) > strip.Children.IndexOf(panel));
+        Assert.True(strip.Children.IndexOf(panel) > strip.Children.IndexOf(save));
+        Assert.Equal("library.analyseTrackList", Sholto.Interface.MainUI.Controls.Guide.GuideTarget.GetId(analyse));
+    }
+
+    [Fact]
+    public void The_stop_glyph_and_count_show_only_while_analysing()
+    {
+        var bus = new DataBus(new ThrowingFailureSink());
+        var vm = new TrackListViewModel(bus, bus, new RatingClickConfirm(bus, new FakeFrameClock(), Microsoft.Extensions.Options.Options.Create(new RatingClickOptions())));
+        var header = new TrackListHeader { DataContext = vm };
+        var idle = header.FindControl<Control>("AnalyseIdleGlyph")!;
+        var running = header.FindControl<Control>("AnalyseRunningGlyph")!;
+        var count = header.FindControl<TextBlock>("AnalyseCountText")!;
+        Assert.True(idle.IsVisible);
+        Assert.False(running.IsVisible);
+        Assert.False(count.IsVisible);
+
+        bus.Publish(new TrackListAnalysisProgressChanged(3, 10, 0, true));
+
+        Assert.False(idle.IsVisible);
+        Assert.True(running.IsVisible);
+        Assert.True(count.IsVisible);
+        Assert.Equal("3/10", count.Text);
+    }
+
+    [Fact]
     public void The_header_has_no_TRACK_LIST_label()
     {
         var header = new TrackListHeader();

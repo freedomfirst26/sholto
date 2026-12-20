@@ -42,6 +42,7 @@ public sealed class DeckFactory(
     IAnalysisReporter reporter,
     IAnalysisProvider analysisProvider,
     IKeyAnalysisStore keyStore,
+    IVocalRegionEditStore vocalEdits,
     IGridAdjustmentStore gridStore,
     IKeyAnalyzer keyAnalyzer,
     IBeatgridFactory beatgrids,
@@ -57,6 +58,7 @@ public sealed class DeckFactory(
     private readonly IAnalysisReporter _reporter = reporter;
     private readonly IAnalysisProvider _analysisProvider = analysisProvider;
     private readonly IKeyAnalysisStore _keyStore = keyStore;
+    private readonly IVocalRegionEditStore _vocalEdits = vocalEdits;
     private readonly IGridAdjustmentStore _gridStore = gridStore;
     private readonly IKeyAnalyzer _keyAnalyzer = keyAnalyzer;
     private readonly IBeatgridFactory _beatgrids = beatgrids;
@@ -74,5 +76,5 @@ public sealed class DeckFactory(
     private readonly IDeckScratchFactory _scratches = new DeckScratchFactory();
     private readonly IStemsStatusFactory _stemsStatus = new StemsStatusFactory();
 
-    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _logs.Create("Deck")));
+    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _vocalEdits, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _logs.Create("Deck")));
 }

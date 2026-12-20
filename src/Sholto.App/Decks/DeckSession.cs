@@ -27,6 +27,7 @@ public sealed class DeckSession : IDeckSession
     private readonly IAppThread _appThread;
     private readonly IEventPublisher _publisher;
     private readonly ILog _log;
+    private readonly IAudioCallbackStamp? _callbackStamp;
 
     private Track? _loadedTrack;
     private DeckLoadState _loadState = DeckLoadState.Idle;
@@ -36,8 +37,9 @@ public sealed class DeckSession : IDeckSession
     private double _magneticGlowSec = -1;
 
     public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents,
-        IAppThread appThread, IEventPublisher publisher, ILog log)
+        IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp? callbackStamp = null)
     {
+        _callbackStamp = callbackStamp;
         Index = index;
         _ports = ports;
         _gain = gain;
@@ -282,8 +284,39 @@ public sealed class DeckSession : IDeckSession
         // end-flash track reality. Skipped mid-scratch: the Deck force-starts a paused track while the
         // platter is held and restores the real state on release.
         if (!IsScratching) IsPlaying = Loading.IsPlaying;
-        PlayPosition = Playhead.PlayPosition;
+        PublishAnchoredPosition();
         _playPhase.UpdateFlash();
+    }
+
+    public long AnchorTicks { get; private set; }
+
+    public bool IsAdvancing => _hasAnchor && Loading.IsPlaying && !IsScrubbing && !IsScratching;
+
+    private bool _hasAnchor;
+
+    public double PlayRatePerSec { get; private set; }
+
+    /// <summary>Reads the position together with the moment the audio callback made it true (seqlock: the stamp's sequence must be
+    /// even and unchanged around the read; otherwise the last good anchor is kept and the position is not updated this tick), then
+    /// sets the anchor fields before the position, so the frame the position change publishes carries them. Allocates nothing.</summary>
+    private void PublishAnchoredPosition()
+    {
+        var stamp = _callbackStamp;
+        if (stamp is null)
+        {
+            _hasAnchor = false;
+            PlayPosition = Playhead.PlayPosition;
+            return;
+        }
+        long before = stamp.Sequence;
+        long ticks = stamp.Ticks;
+        double position = Playhead.PlayPosition;
+        if ((before & 1) != 0 || before != stamp.Sequence) return;
+        double trackSeconds = Playhead.TrackSeconds;
+        AnchorTicks = ticks;
+        PlayRatePerSec = trackSeconds > 0 ? Tempo.PlaybackSpeed / trackSeconds : 0;
+        _hasAnchor = ticks != 0 && PlayRatePerSec > 0;
+        PlayPosition = position;
     }
 
     private void PublishEcho() => _publisher.Publish(new EchoChanged(Index, Effects.EchoActive));

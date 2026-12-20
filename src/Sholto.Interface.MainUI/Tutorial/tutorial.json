@@ -184,7 +184,7 @@
     "steps": [
       { "id": "settings.menu", "target": "topbar.settings",
         "title": "Settings",
-        "body": "Theme, Folders, Output device, Analyse whole library, Layout Wizard and this tour live here." },
+        "body": "Theme, Folders, Output device, Layout Wizard and this tour live here." },
       { "id": "settings.record", "target": "topbar.record",
         "title": "Record your mix",
         "body": "Records your mix to a WAV file in your Music folder." },

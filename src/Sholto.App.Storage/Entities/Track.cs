@@ -20,5 +20,6 @@ internal sealed class Track
 
     public ICollection<TrackTag> TrackTags { get; set; } = new List<TrackTag>();
     public ICollection<CrateTrack> CrateTracks { get; set; } = new List<CrateTrack>();
+    public ICollection<VocalRegionEdit> VocalRegionEdits { get; set; } = new List<VocalRegionEdit>();
     public ICollection<Marker> Markers { get; set; } = new List<Marker>();
 }

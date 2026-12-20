@@ -74,6 +74,45 @@ public class TrackListViewModelTests
     }
 
     [Fact]
+    public void The_analyse_button_sends_analyse_from_the_track_list_and_then_stop_while_it_runs()
+    {
+        var starts = Record<AnalyzeTrackList>();
+        var stops = Record<CancelTrackListAnalysis>();
+
+        _vm.ToggleAnalyse();
+        Assert.Equal(new Origin(InterfaceIds.MainUI, "track-list", "analyse"), Assert.Single(starts.Received).Origin);
+        Assert.Empty(stops.Received);
+
+        _bus.Publish(new TrackListAnalysisProgressChanged(0, 4, 0, true));
+        _vm.ToggleAnalyse();
+
+        Assert.Single(starts.Received);
+        Assert.Equal(new Origin(InterfaceIds.MainUI, "track-list", "stop"), Assert.Single(stops.Received).Origin);
+    }
+
+    [Fact]
+    public void The_analyse_state_ring_count_and_tip_follow_the_progress_events()
+    {
+        Assert.False(_vm.IsAnalysing);
+        Assert.Equal("", _vm.AnalyseCountText);
+        Assert.Equal("Analyse the beats and key of the songs in this list", _vm.AnalyseTip);
+
+        _bus.Publish(new TrackListAnalysisProgressChanged(8, 20, 2, true));
+
+        Assert.True(_vm.IsAnalysing);
+        Assert.Equal("10/20", _vm.AnalyseCountText);
+        Assert.Equal(180, _vm.AnalyseSweepAngle, 3);
+        Assert.Equal("Stop analysing", _vm.AnalyseTip);
+
+        _bus.Publish(new TrackListAnalysisProgressChanged(18, 20, 2, false));
+
+        Assert.False(_vm.IsAnalysing);
+        Assert.Equal("", _vm.AnalyseCountText);
+        Assert.Equal(0, _vm.AnalyseSweepAngle);
+        Assert.Equal("Analyse the beats and key of the songs in this list", _vm.AnalyseTip);
+    }
+
+    [Fact]
     public void A_new_view_model_is_empty()
     {
         Assert.True(_vm.IsEmpty);

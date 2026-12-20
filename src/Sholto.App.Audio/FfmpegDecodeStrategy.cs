@@ -25,7 +25,7 @@ public sealed class FfmpegDecodeStrategy(
     IBatchRunContext? batch = null,
     IProcessConfiner? confiner = null) : IAudioDecodeStrategy
 {
-    // A decode inside a whole-library analysis runs at idle priority. A decode for a track the DJ is loading does not:
+    // A decode inside a Track List analysis runs at idle priority. A decode for a track the DJ is loading does not:
     // they are waiting on it.
     private readonly IBackgroundCommandFactory? _background = background;
     private readonly IBatchRunContext? _batch = batch;

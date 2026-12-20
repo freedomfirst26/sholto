@@ -163,6 +163,10 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SortTrackList>(core.TrackList);
         registry.Register<ClearTrackList>(core.TrackList);
 
+        var vocalRegions = new DeckVocalRegionCommandHandlers(core.Decks);
+        registry.Register<EraseVocalRegion>(vocalRegions);
+        registry.Register<RestoreVocalRegions>(vocalRegions);
+
         var tuning = new DeckTuningCommandHandlers(core.Decks);
         registry.Register<ChangeBpmMultiplier>(tuning);
         registry.Register<ResetDeckToAnalysis>(tuning);
@@ -186,9 +190,9 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         // Auto gain on or off (Settings ▸ Auto gain); the lifecycle saves it.
         registry.Register<SetAutoGain>(core.AutoGain);
         registry.Register<ReanalyzeSelected>(core.Loader);
-        // Settings ▸ Analyse whole library, and its cancel.
-        registry.Register<AnalyzeLibrary>(core.LibraryAnalysis);
-        registry.Register<CancelLibraryAnalysis>(core.LibraryAnalysis);
+        // Track List ▸ Analyse, and its stop.
+        registry.Register<AnalyzeTrackList>(core.TrackListAnalysis);
+        registry.Register<CancelTrackListAnalysis>(core.TrackListAnalysis);
         // Settings ▸ Import rekordbox library…
         registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
 

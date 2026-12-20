@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <summary>The Track List strip and its reorder drag. It subscribes to <see cref="TrackListChanged"/> (the App
 /// replays the current list to a late subscriber) and sends the remove and move commands. Events arrive on the
 /// UI thread, so state is set directly.</summary>
-public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<TrackListChanged>
+public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<TrackListChanged>, IEventHandler<TrackListAnalysisProgressChanged>
 {
     private readonly ICommandSender _sender;
     private IReadOnlyList<TrackListSourceChip> _sources = [];
@@ -23,6 +23,9 @@ public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<Trac
     private readonly IRatingClickConfirm _ratings;
     private bool _isNamingCrate;
     private string _crateName = "";
+    private bool _isAnalysing;
+    private double _analyseSweep;
+    private string _analyseCount = "";
 
     public TrackListViewModel(ICommandSender sender, IEventSubscriber subscriber, IRatingClickConfirm ratings, TimeProvider? time = null)
     {
@@ -30,6 +33,7 @@ public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<Trac
         _ratings = ratings;
         _time = time ?? TimeProvider.System;
         subscriber.Subscribe<TrackListChanged>(this);
+        subscriber.Subscribe<TrackListAnalysisProgressChanged>(this);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -38,6 +42,28 @@ public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<Trac
     public int Count => _count;
     public string CountText => _count == 1 ? "1 song" : $"{_count} songs";
     public bool IsEmpty => _count == 0;
+    public bool IsAnalysing => _isAnalysing;
+    public double AnalyseSweepAngle => _analyseSweep;
+    public string AnalyseCountText => _analyseCount;
+    public string AnalyseTip => _isAnalysing ? "Stop analysing" : "Analyse the beats and key of the songs in this list";
+
+    public void ToggleAnalyse()
+    {
+        if (_isAnalysing) _sender.Send(new CancelTrackListAnalysis(Ui("track-list", "stop")));
+        else _sender.Send(new AnalyzeTrackList(Ui("track-list", "analyse")));
+    }
+
+    public void Handle(in TrackListAnalysisProgressChanged e)
+    {
+        _isAnalysing = e.Running;
+        var ended = e.Done + e.Failed;
+        _analyseSweep = e.Running && e.Total > 0 ? Math.Clamp(360.0 * ended / e.Total, 0, 359.9) : 0;
+        _analyseCount = e.Running ? $"{ended}/{e.Total}" : "";
+        Notify(nameof(IsAnalysing));
+        Notify(nameof(AnalyseSweepAngle));
+        Notify(nameof(AnalyseCountText));
+        Notify(nameof(AnalyseTip));
+    }
     public bool ShowCountText => _count > 0 && _sources.Count > 1;
     public TrackListSortColumn SortColumn => _sortColumn;
     public bool SortAscending => _sortAscending;
