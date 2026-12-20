@@ -66,9 +66,10 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
         // The rail's crates and tags come from the demo database (a "database" step fills it), and
         // SHOLTO_HARNESS_SLOWRANK (ms) holds each ranking back so the slow indicator can be shot.
         _ = int.TryParse(Environment.GetEnvironmentVariable("SHOLTO_HARNESS_SLOWRANK"), out var rankDelayMs);
+        var ratings = new RatingClickConfirm(sender, uiClock, options.RatingClick);
         var glance = new GlanceViewModelFactory(
             sender, new DemoGlanceAsker(asker, rankDelayMs), subscriber, appThread, uiClock, rows, tagRecency,
-            new GlanceHeaderViewModel(deckClocks, uiClock, subscriber, new DeckSlotFactory(deckClocks, motion, options.GlanceView)), motion, options.GlanceView, _logs).Create();
+            new GlanceHeaderViewModel(deckClocks, uiClock, subscriber, new DeckSlotFactory(deckClocks, motion, options.GlanceView)), motion, options.GlanceView, ratings, _logs).Create();
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(options.WaveformStyle).Create(), sender);
         var themeViewModel = new ThemeViewModel(themeContext, themeCatalog, sender, _logs);
         var overlays = new OverlayViewModelFactory(tagRecency, asker, sender, subscriber, appThread);
@@ -97,7 +98,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber), new TransitionChipViewModelFactory(subscriber), tutorial: tour).Create();
+            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber), tutorial: tour).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), sender, subscriber).Create(device);
