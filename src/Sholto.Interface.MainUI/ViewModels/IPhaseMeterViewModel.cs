@@ -27,6 +27,13 @@ public interface IPhaseMeterViewModel : INotifyPropertyChanged
     /// <summary>The strip shows its contents: both decks are playing, or the magnet holds a lock. Otherwise it draws nothing.</summary>
     bool ShowMeter { get; }
 
+    /// <summary>The two decks' bars are out of line (their downbeats a whole beat or more apart) and have been for a full beat,
+    /// while both decks play with a grid: only then do the beat counters show, in the warning colour.</summary>
+    bool BarsOff { get; }
+
+    /// <summary>Words for the hover over the counters: "Bars not lined up: deck 1 on beat N, deck 2 on beat M"; empty when hidden.</summary>
+    string BarsOffTooltip { get; }
+
     /// <summary>The offset as text, "+12 ms"; empty when there is none.</summary>
     string OffsetText { get; }
 
