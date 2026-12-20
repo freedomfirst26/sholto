@@ -13,7 +13,7 @@ public class GestureRecognizerTests
 
     private static (GestureRecognizer r, Func<ControllerEvent, Gesture?> go) New()
     {
-        var r = new GestureRecognizer();
+        var r = new GestureRecognizer(phraseTransitions: true);
         return (r, evt => r.Recognize(evt, T0));
     }
 
@@ -34,6 +34,15 @@ public class GestureRecognizerTests
         var g = go(new ControllerEvent.ShiftPlayPressed(1));
         Assert.Equal(GestureIds.PlayQueue, g!.Value.Id);
         Assert.Equal(1, g.Value.Deck);
+    }
+
+    [Fact]
+    public void With_phrase_transitions_off_shift_play_is_a_plain_play_press()
+    {
+        var r = new GestureRecognizer(phraseTransitions: false);
+        Assert.Equal(GestureIds.PlayPress, r.Recognize(new ControllerEvent.ShiftPlayPressed(1), T0)!.Value.Id);
+        r.Recognize(new ControllerEvent.DeckShift(0, Pressed: true), T0);
+        Assert.Equal(GestureIds.PlayPress, r.Recognize(new ControllerEvent.PlayPressed(0), T0)!.Value.Id);
     }
 
     [Fact]
@@ -294,7 +303,7 @@ public class GestureRecognizerTests
     [Fact]
     public void A_short_browse_press_resolves_on_release()
     {
-        var r = new GestureRecognizer();
+        var r = new GestureRecognizer(phraseTransitions: true);
         Assert.Null(r.Recognize(new ControllerEvent.BrowsePressed(), T0));
         Assert.Empty(r.Tick(T0.AddMilliseconds(500)));
 
@@ -305,7 +314,7 @@ public class GestureRecognizerTests
     [Fact]
     public void A_long_browse_press_fires_while_still_held()
     {
-        var r = new GestureRecognizer();
+        var r = new GestureRecognizer(phraseTransitions: true);
         r.Recognize(new ControllerEvent.BrowsePressed(), T0);
 
         Assert.Empty(r.Tick(T0.AddMilliseconds(999)));
@@ -317,7 +326,7 @@ public class GestureRecognizerTests
     [Fact]
     public void The_hold_fires_once_only_and_the_release_adds_nothing()
     {
-        var r = new GestureRecognizer();
+        var r = new GestureRecognizer(phraseTransitions: true);
         r.Recognize(new ControllerEvent.BrowsePressed(), T0);
         Assert.Single(r.Tick(T0.AddSeconds(1)));
         Assert.Empty(r.Tick(T0.AddSeconds(2)));
@@ -330,7 +339,7 @@ public class GestureRecognizerTests
         // Some firmwares retransmit NoteOn while a button is held. The existing
         // Orchestrator guards against this ("leave a running timer be") and so must we,
         // or the hold would never become due.
-        var r = new GestureRecognizer();
+        var r = new GestureRecognizer(phraseTransitions: true);
         r.Recognize(new ControllerEvent.BrowsePressed(), T0);
         r.Recognize(new ControllerEvent.BrowsePressed(), T0.AddMilliseconds(600));
         Assert.Single(r.Tick(T0.AddMilliseconds(1000)));
@@ -391,7 +400,7 @@ public class GestureRecognizerTests
     {
         // Guards against an id that exists in GestureIds but that nothing can emit —
         // the Faceplate would then carry a description no one ever sees.
-        var r = new GestureRecognizer();
+        var r = new GestureRecognizer(phraseTransitions: true);
         var seen = new HashSet<string>();
         void Feed(ControllerEvent e)
         {

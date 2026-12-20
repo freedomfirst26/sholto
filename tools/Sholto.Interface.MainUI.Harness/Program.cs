@@ -78,7 +78,7 @@ internal static class Program
             new StateDiff(),
             crossfade,
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump), new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(), new KeyboardInputFactory()),
+                new ControllerInputFactory(options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
             options,
             new ImmediateAppThread(),
             new MasterCueOutput(crossfade),

@@ -5,6 +5,25 @@ namespace Sholto.Host.Tests;
 public class SholtoOptionsTests
 {
     [Fact]
+    public void Phrase_transitions_are_off_by_default() =>
+        Assert.False(new Sholto.Interface.MainUI.FeatureOptions().PhraseTransitions);
+
+    [Fact]
+    public void The_feature_flag_is_read_from_settings_json_without_a_rebuild()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
+        try
+        {
+            Assert.False(new FeatureOptionsLoader(new RecordingLogFactory(), path).Load().PhraseTransitions);
+            File.WriteAllText(path, "{ \"Features\": { \"PhraseTransitions\": true } }");
+            Assert.True(new FeatureOptionsLoader(new RecordingLogFactory(), path).Load().PhraseTransitions);
+            File.WriteAllText(path, "not json");
+            Assert.False(new FeatureOptionsLoader(new RecordingLogFactory(), path).Load().PhraseTransitions);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Cuda_probe_timeout_defaults_to_sixty_seconds() =>
         Assert.Equal(TimeSpan.FromSeconds(60), new StemSeparationOptions().CudaProbeTimeout);
 

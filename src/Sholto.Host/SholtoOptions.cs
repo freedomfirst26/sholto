@@ -154,7 +154,7 @@ public sealed class SholtoOptions
     /// environment override is reported through <paramref name="logs"/>.</summary>
     public SholtoOptions(ILogFactory logs)
     {
-        Feature = Options.Create(new FeatureOptions());
+        Feature = Options.Create(new FeatureOptionsLoader(logs, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "sholto", "settings.json")).Load());
         Controllers = Options.Create(new ControllerMappingsOptions());
         // The one place the SHOLTO_SCRATCH_LOG and SHOLTO_AUDIO_TIMING environment switches are read.
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());

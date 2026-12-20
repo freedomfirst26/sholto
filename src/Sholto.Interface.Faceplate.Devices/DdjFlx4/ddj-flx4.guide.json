@@ -99,7 +99,7 @@
       "id": "deck.play",
       "label": "PLAY / PAUSE",
       "scope": "per-deck",
-      "summary": "Starts and stops this deck. Its light is on while the deck plays, blinks in the last stretch of the track, and blinks while the deck is queued to come in on the next phrase.",
+      "summary": "Starts and stops this deck. Its light is on while the deck plays and blinks in the last stretch of the track.",
       "gestures": [
         {
           "id": "play.press",
