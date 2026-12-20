@@ -185,7 +185,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).ForCurrentPlatform().CacheRoot,
             logs);
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, logs);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new MidiPortOpenerFactory(options.WinMmMidi, TimeProvider.System, logs)),
