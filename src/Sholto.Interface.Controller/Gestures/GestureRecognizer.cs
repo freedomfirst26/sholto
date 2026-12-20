@@ -161,6 +161,15 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             case ControllerEvent.TransHold th:
                 return new Gesture(GestureIds.PadTrans, th.Deck, evt);
 
+            case ControllerEvent.ReverbHold rv:
+                return new Gesture(GestureIds.PadReverb, rv.Deck, evt);
+
+            case ControllerEvent.FlangerHold fl:
+                return new Gesture(GestureIds.PadFlanger, fl.Deck, evt);
+
+            case ControllerEvent.FilterHold fh:
+                return new Gesture(GestureIds.PadFilter, fh.Deck, evt);
+
             // ---- loops and grid
             case ControllerEvent.BeatLoopToggle bl:
                 return new Gesture(GestureIds.BeatLoopToggle, bl.Deck, evt);

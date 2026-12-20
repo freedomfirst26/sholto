@@ -30,11 +30,12 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
     private string? _stemsAt;
 
     public FoldersViewModel(IEventSubscriber subscriber, ICommandSender sender, IQueryAsker asker,
-        IFolderRowViewModelFactory rows, IOptions<FoldersPanelOptions> options, ILogFactory logs)
+        IFolderRowViewModelFactory rows, IRecordingFolderViewModel recording, IOptions<FoldersPanelOptions> options, ILogFactory logs)
     {
         _sender = sender;
         _asker = asker;
         _log = logs.Create("Folders");
+        Recording = recording;
         _stemBytesPerTrack = options.Value.StemBytesPerTrackEstimate;
         Music = rows.Music();
         Analysis = rows.Analysis();
@@ -48,6 +49,8 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
     public FolderRowViewModel Music { get; }
 
     public FolderRowViewModel Analysis { get; }
+
+    public IRecordingFolderViewModel Recording { get; }
 
     public IReadOnlyList<FolderRowViewModel> Rows => _rows;
 

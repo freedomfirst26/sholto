@@ -216,7 +216,7 @@
           "id": "padmode.padfx1.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Switches this deck's pads to the PAD FX1 page. On this page, [[deck.pad.1]] is Echo, [[deck.pad.2]] is Crush, [[deck.pad.3]] is Roll and [[deck.pad.4]] is Trans, each while you hold it; pads 5-8 do nothing. With [[deck.shift]] held, it switches to the PAD FX2 page instead, which Sholto leaves dark: its pads do nothing."
+          "result": "Switches this deck's pads to the PAD FX1 page. On this page, [[deck.pad.1]] is Echo, [[deck.pad.2]] is Crush, [[deck.pad.3]] is Roll, [[deck.pad.4]] is Trans, [[deck.pad.5]] is Reverb, [[deck.pad.6]] is Flanger and [[deck.pad.7]] is Filter, each while you hold it; pad 8 does nothing. With [[deck.shift]] held, it switches to the PAD FX2 page instead, which Sholto leaves dark: its pads do nothing."
         }
       ]
     },
@@ -485,7 +485,7 @@
       "id": "deck.pad.5",
       "label": "Pad 5",
       "scope": "per-deck",
-      "summary": "The fifth performance pad. What it does depends on the pad page: a hot cue, a beat jump, a stem solo or a loop.",
+      "summary": "The fifth performance pad. What it does depends on the pad page: a hot cue, Reverb, a beat jump, a stem solo or a loop.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -504,6 +504,15 @@
             "deck.padmode.hotcue"
           ],
           "result": "While [[deck.shift]] is held, deletes the hot cue saved on this pad."
+        },
+        {
+          "id": "pad.padfx1.reverb",
+          "verb": "press and hold",
+          "layer": "page.padfx1",
+          "with": [
+            "deck.padmode.padfx1"
+          ],
+          "result": "Adds a reverb to this deck for as long as you hold the pad: the sound fills a room. Press [[beat.nudge.back]] or [[beat.nudge.forward]] to make the reverb shorter or longer, from 1 to 16 beats. Let go and the reverb tail rings out. Always lit."
         },
         {
           "id": "pad.beatjump.press",
@@ -535,7 +544,7 @@
       "id": "deck.pad.6",
       "label": "Pad 6",
       "scope": "per-deck",
-      "summary": "The sixth performance pad. What it does depends on the pad page: a hot cue, a beat jump, a stem solo or a loop.",
+      "summary": "The sixth performance pad. What it does depends on the pad page: a hot cue, Flanger, a beat jump, a stem solo or a loop.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -554,6 +563,15 @@
             "deck.padmode.hotcue"
           ],
           "result": "While [[deck.shift]] is held, deletes the hot cue saved on this pad."
+        },
+        {
+          "id": "pad.padfx1.flanger",
+          "verb": "press and hold",
+          "layer": "page.padfx1",
+          "with": [
+            "deck.padmode.padfx1"
+          ],
+          "result": "Sweeps a flanger through this deck for as long as you hold the pad. Press [[beat.nudge.back]] or [[beat.nudge.forward]] to make one sweep shorter or longer, from 1 to 32 beats. Let go and the sound eases back to normal. Always lit."
         },
         {
           "id": "pad.beatjump.press",
@@ -585,7 +603,7 @@
       "id": "deck.pad.7",
       "label": "Pad 7",
       "scope": "per-deck",
-      "summary": "The seventh performance pad. What it does depends on the pad page: a hot cue, a beat jump (with Shift, halving the jump size), a stem solo or a loop.",
+      "summary": "The seventh performance pad. What it does depends on the pad page: a hot cue, Filter, a beat jump (with Shift, halving the jump size), a stem solo or a loop.",
       "gestures": [
         {
           "id": "pad.hotcue.press",
@@ -604,6 +622,15 @@
             "deck.padmode.hotcue"
           ],
           "result": "While [[deck.shift]] is held, deletes the hot cue saved on this pad."
+        },
+        {
+          "id": "pad.padfx1.filter",
+          "verb": "press and hold",
+          "layer": "page.padfx1",
+          "with": [
+            "deck.padmode.padfx1"
+          ],
+          "result": "Sweeps a filter down and back up on this deck for as long as you hold the pad. Press [[beat.nudge.back]] or [[beat.nudge.forward]] to make one sweep shorter or longer, from 1 to 32 beats. Let go and the sound eases back to normal. Always lit."
         },
         {
           "id": "pad.beatjump.press",

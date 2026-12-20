@@ -305,6 +305,11 @@ public sealed class LibrarySession : ILibrarySession
         RefreshHarmonyReference();
     }
 
+    public void SetBatchAnalyzing(string filePath, bool busy)
+    {
+        if (_catalog.TryFind(filePath, out var i, out var s) && s.IsAnalyzing != busy) _catalog.Replace(i, s with { IsAnalyzing = busy });
+    }
+
     public void ReportReanalysisFailure(string filePath, string failure)
     {
         if (_catalog.TryFind(filePath, out var i, out var s)) _catalog.Replace(i, s with { AnalysisFailure = failure });

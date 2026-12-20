@@ -22,6 +22,7 @@ internal sealed class SholtoDbContext : DbContext
     public DbSet<TrackTag> TrackTags => Set<TrackTag>();
     public DbSet<Crate> Crates => Set<Crate>();
     public DbSet<CrateTrack> CrateTracks => Set<CrateTrack>();
+    public DbSet<VocalRegionEdit> VocalRegionEdits => Set<VocalRegionEdit>();
     public DbSet<Marker> Markers => Set<Marker>();
     public DbSet<MarkerLink> MarkerLinks => Set<MarkerLink>();
 
@@ -90,6 +91,16 @@ internal sealed class SholtoDbContext : DbContext
                 .WithOne(t => t.ImportedGrid)
                 .HasForeignKey<ImportedGrid>(x => x.TrackId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<VocalRegionEdit>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasOne(x => x.Track)
+                .WithMany(t => t.VocalRegionEdits)
+                .HasForeignKey(x => x.TrackId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.TrackId);
         });
 
         mb.Entity<Setting>(e => e.HasKey(s => s.Key));

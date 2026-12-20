@@ -27,6 +27,7 @@ public sealed class AnalysisStack(
     IAnalysisReporter reporter,
     IAnalysisProvider provider,
     IKeyAnalysisStore keyStore,
+    IVocalRegionEditStore vocalRegionEdits,
     IGridAdjustmentStore gridStore,
     IWaveformPeakAnalyzer peaks,
     IKeyFactory keyFactory,
@@ -38,6 +39,8 @@ public sealed class AnalysisStack(
     public IAnalysisReporter Reporter { get; } = reporter;
     public IAnalysisProvider Provider { get; } = provider;
     public IKeyAnalysisStore KeyStore { get; } = keyStore;
+    /// <summary>Deferred store of the DJ's hand edits of the green vocal bars.</summary>
+    public IVocalRegionEditStore VocalRegionEdits { get; } = vocalRegionEdits;
     public IGridAdjustmentStore GridStore { get; } = gridStore;
     public IWaveformPeakAnalyzer Peaks { get; } = peaks;
     public IKeyFactory KeyFactory { get; } = keyFactory;

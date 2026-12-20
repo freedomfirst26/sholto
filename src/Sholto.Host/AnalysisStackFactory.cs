@@ -25,7 +25,7 @@ namespace Sholto.Host;
 /// <para>The <see cref="IKeyFactory"/> is handed in by the composition root because the
 /// storage factory needs the same instance.</para>
 /// </summary>
-public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitter beatTempoFitter, IOptions<GridHealthOptions> gridHealth, IOptions<WaveformBandOptions> waveformBands, IOptions<WaveformDetailOptions> waveformDetail, IOptions<KeyAnalysisOptions> keyAnalysis, IBackgroundWork background, ILogFactory logs) : IAnalysisStackFactory
+public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitter beatTempoFitter, IOptions<GridHealthOptions> gridHealth, IOptions<WaveformBandOptions> waveformBands, IOptions<WaveformDetailOptions> waveformDetail, IOptions<KeyAnalysisOptions> keyAnalysis, IOptions<VocalRegionOptions> vocalRegion, IBackgroundWork background, ILogFactory logs) : IAnalysisStackFactory
 {
     private readonly IBackgroundWork _background = background;
     private readonly ILogFactory _logs = logs;
@@ -35,6 +35,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
     private readonly IOptions<WaveformBandOptions> _waveformBands = waveformBands;
     private readonly IOptions<WaveformDetailOptions> _waveformDetail = waveformDetail;
     private readonly IOptions<KeyAnalysisOptions> _keyAnalysis = keyAnalysis;
+    private readonly IOptions<VocalRegionOptions> _vocalRegion = vocalRegion;
 
     // Pass 3v (2026-09-12): key/segment/vocal/beatgrid used to be static classes
     // (KeyAnalyzer, PhraseSectionAnalyzer, VocalRegionAnalyzer, Beatgrid);
@@ -59,6 +60,8 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var deferredBasicCache = new DeferredBasicAnalysisStore(Basic());
         var deferredKeyStore = new DeferredKeyAnalysisStore(Key());
         var deferredGridStore = new DeferredGridAdjustmentStore(Grid());
+        async Task<IVocalRegionEditStore?> VocalEdits() => (await opened)?.VocalRegionEdits;
+        var deferredVocalEdits = new DeferredVocalRegionEditStore(VocalEdits());
 
         var reporter = new AnalysisReporter(new[] { AnalysisSteps.Beats });
 
@@ -70,7 +73,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var sectionOptions = new PhraseSectionOptions();
         var songSegments = new PhraseSectionAnalyzer(
             new BarFeatureExtractor(sectionOptions), new PhraseSectionLabeler(sectionOptions), sectionOptions);
-        var vocalRegions = new VocalRegionAnalyzer();
+        var vocalRegions = new VocalRegionAnalyzer(_vocalRegion, new VocalRegionMeter(_vocalRegion), _logs.Create("Deck"));
         var beatgridAnalyzer = new BeatgridAnalyzer(beatgridFactory, _beatTempoFitter, new GridHealthFactory(_gridHealth));
 
         var loudness = new LoudnessAnalyzer();
@@ -91,6 +94,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
             reporter,
             provider,
             deferredKeyStore,
+            deferredVocalEdits,
             deferredGridStore,
             peaks,
             _keyFactory,

@@ -25,6 +25,7 @@ public class DeckViewModelAutoGainTests
     [InlineData(-0.04, "0.0 dB")]
     public void Shows_the_gain_with_a_sign(double db, string expected)
     {
+        rig.Deck.ShowAutoGainChip = true;
         rig.Bus.Publish(new DeckAutoGainChanged(0, true, db, -8.0));
 
         Assert.True(rig.Deck.HasAutoGain);
@@ -46,5 +47,31 @@ public class DeckViewModelAutoGainTests
         rig.Bus.Publish(new DeckAutoGainChanged(1, true, -4.0, -6.0));
 
         Assert.False(rig.Deck.HasAutoGain);
+    }
+
+    [Fact]
+    public void The_chip_is_hidden_by_default_but_the_hover_text_still_names_the_gain()
+    {
+        rig.Bus.Publish(new DeckAutoGainChanged(0, true, 4.0, -14.0));
+
+        Assert.False(rig.Deck.HasAutoGain);
+        Assert.Equal("Auto gain +4.0 dB", rig.Deck.AutoGainHover);
+    }
+
+    [Fact]
+    public void Showing_the_chip_follows_the_setting()
+    {
+        rig.Bus.Publish(new DeckAutoGainChanged(0, true, 4.0, -14.0));
+
+        rig.Deck.ShowAutoGainChip = true;
+
+        Assert.True(rig.Deck.HasAutoGain);
+        Assert.Contains(nameof(rig.Deck.HasAutoGain), rig.Changed);
+    }
+
+    [Fact]
+    public void No_hover_text_while_no_gain_is_applied()
+    {
+        Assert.Null(rig.Deck.AutoGainHover);
     }
 }

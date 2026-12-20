@@ -142,6 +142,11 @@ def glance_chips(theme, slug):
     a+=[{"action":"type","text":"zzzq"},{"action":"wait","seconds":0.8},shot(f"glance-chips-{slug}-empty")]
     return a
 write("glance-chips",glance_chips(hero,"hero"))
+# Analyse button in the Track List strip: the whole demo library in the list, then a run part-way (ring and count).
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"LoadAllToTrackList"},shot("tracklist-analyse-idle"),
+    {"action":"analysing","done":4,"total":12},{"action":"wait","seconds":0.5},shot("tracklist-analyse")]
+write("tracklist-analyse",a)
 # Glance Track List: search open, the Track List pinned above CRATES in the rail. (The demo Track List is empty and the
 # search keys are off by default, so this shows the entry itself, not its chip.)
 write("glance-track-list",glance_open(hero)+[shot("glance-track-list")])
@@ -164,17 +169,12 @@ write("rating-confirm",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]
 write("settings",a)
-# Settings ▸ Recording folder…: the Settings panel's Recording folder card over a made-up chosen folder (the
-# RecordingFolder click target publishes the App's state), 2x. Cropped by compose.py.
-a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
-a+=[{"action":"click","target":"RecordingFolder"},{"action":"wait","seconds":0.6},shot("settings-recording-folder")]
-write("settings-recording-folder",a)
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. Cropped by
 # compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"MixSaved"},{"action":"wait","seconds":0.6},shot("mix-saved")]
 write("mix-saved",a)
-# Settings ▸ Folders…: the Folders panel with its Music and Analysis rows, 2x. Cropped by compose.py.
+# Settings ▸ Folders…: the Folders panel with its Music and Analysis rows and the Recording folder card, 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"Folders"},{"action":"wait","seconds":0.6},shot("folders-panel")]
 write("folders",a)
@@ -183,12 +183,6 @@ write("folders",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"RecordMix"},shot("record-mix")]
 write("record-mix",a)
-# Beat FX: the strip at the left of the sync strip, switched on, Reverb (its default 4 beats), level 0.7, both decks,
-# all sent as keyboard commands from the start-up state (Echo, level 0.5, 1&2, off): F on, R next effect, = twice +0.1.
-# Shot at 2x, cropped by compose.py to the strip.
-a=base(theme=hero)+[{"action":"key","key":"F"},{"action":"key","key":"R"},{"action":"key","key":"OemPlus"},
-    {"action":"key","key":"OemPlus"},{"action":"wait","seconds":0.6},shot("beat-fx"),shot("beat-fx-1x",1)]
-write("beat-fx",a)
 # The top bar's "?" at the far right, the way into the tour, 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)+[shot("tour-help")]
 write("tour-help",a)

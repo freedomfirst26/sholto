@@ -52,7 +52,7 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.JogTouch(Deck: msg.Channel == _o.Deck0Channel ? 0 : 1, Touching: msg.IsDown);
 
         // Pads that need both edges: the HOT CUE pads (a paused jump plays while the pad is held) and
-        // PAD FX1 pads 1 to 4 (echo, crush, roll and trans, all held: on while the pad is down, off on release). These
+        // PAD FX1 pads 1 to 7 (echo, crush, roll, trans, reverb, flanger and filter, all held: on while the pad is down, off on release). These
         // checks have to sit above the press-only filter below.
         if (msg.Channel == _o.PadDeck0Channel || msg.Channel == _o.PadDeck1Channel)
         {
@@ -65,6 +65,12 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                 return new ControllerEvent.RollHold(deck, Pressed: msg.IsDown);
             if (msg.Key == _o.PadFx1NoteBase + 3)
                 return new ControllerEvent.TransHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 4)
+                return new ControllerEvent.ReverbHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 5)
+                return new ControllerEvent.FlangerHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 6)
+                return new ControllerEvent.FilterHold(deck, Pressed: msg.IsDown);
 
             int pad = msg.Key - _o.PadNoteBase;
             if ((uint)pad < PadsPerPage)
@@ -96,6 +102,9 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                 if (msg.Key == _o.PadFx1NoteBase + 1) return new ControllerEvent.CrushHold(deck, Pressed: false);
                 if (msg.Key == _o.PadFx1NoteBase + 2) return new ControllerEvent.RollHold(deck, Pressed: false);
                 if (msg.Key == _o.PadFx1NoteBase + 3) return new ControllerEvent.TransHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 4) return new ControllerEvent.ReverbHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 5) return new ControllerEvent.FlangerHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 6) return new ControllerEvent.FilterHold(deck, Pressed: false);
                 return null;
             }
             int pad = msg.Key - _o.PadNoteBase;

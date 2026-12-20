@@ -70,6 +70,7 @@ public sealed class DeckSession : IDeckSession
         PublishRoll();
         PublishCrush();
         PublishTrans();
+        PublishPadEffects();
     }
 
     public int Index { get; }
@@ -177,6 +178,8 @@ public sealed class DeckSession : IDeckSession
         PublishCrush();
         _transActive = false;
         PublishTrans();
+        _padEffects.Clear();
+        PublishPadEffects();
         Loading.BeginLoad(track.FilePath);
         // Loading.Analysis was just replaced with a fresh instance; hook onto it so the new track's
         // analyses reach this session, not the previous track's stale subscription.
@@ -290,6 +293,13 @@ public sealed class DeckSession : IDeckSession
     private void PublishCrush() => _publisher.Publish(new CrushChanged(Index, _crushActive));
 
     private void PublishTrans() => _publisher.Publish(new TransChanged(Index, _transActive));
+
+    private void PublishPadEffects()
+    {
+        foreach (var id in PadEffectKeys) _publisher.Publish(new PadEffectChanged(Index, id, _padEffects.Contains(id)));
+    }
+
+    private readonly string[] PadEffectKeys = [PadEffectIds.Reverb, PadEffectIds.Flanger, PadEffectIds.FilterSweep];
 
     // ---- Beat positions ------------------------------------------------------------------------
     public double NearestDownbeatSec() => NearestIn(Analysis.Basic?.DownbeatTimes);
@@ -527,6 +537,18 @@ public sealed class DeckSession : IDeckSession
             _transActive = value;
             PublishTrans();
         }
+    }
+
+    private readonly HashSet<string> _padEffects = [];
+
+    public bool IsPadEffectActive(string effectId) => _padEffects.Contains(effectId);
+
+    public void SetPadEffectActive(string effectId, bool on)
+    {
+        if (Array.IndexOf(PadEffectKeys, effectId) < 0) return;
+        Effects.SetParam(effectId, 0, on ? 1 : 0);
+        if (on) _padEffects.Add(effectId); else _padEffects.Remove(effectId);
+        _publisher.Publish(new PadEffectChanged(Index, effectId, on));
     }
 
     /// <summary>The deck's beat-synced echo on/off state.</summary>

@@ -30,6 +30,9 @@ public partial class TrackListHeader : UserControl
         });
     }
 
+    private void OnAnalyseClick(object? sender, RoutedEventArgs e) =>
+        (DataContext as ITrackListViewModel)?.ToggleAnalyse();
+
     private void OnSaveAsCrateConfirm(object? sender, RoutedEventArgs e) =>
         (DataContext as ITrackListViewModel)?.ConfirmSaveAsCrate();
 
