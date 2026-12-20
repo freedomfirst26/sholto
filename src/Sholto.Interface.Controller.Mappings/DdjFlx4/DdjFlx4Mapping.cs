@@ -236,6 +236,11 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         return null;
     }
 
+    /// <summary>A centre-detented control's 7-bit MSB as 0..1 with the detent (64) at exactly 0.5: 0..64 over 128
+    /// steps, 64..127 over 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays strictly increasing. (A plain
+    /// value / 127 puts the detent at 0.504: +0.07 dB on an EQ band, +0.05 dB of trim, +0.05 % of tempo.)</summary>
+    private double Centred(int value) => value <= 64 ? value / 128.0 : 0.5 + (value - 64) / 126.0;
+
     public ControllerEvent? Translate(CcEvent msg)
     {
         // Crossfader: 14-bit value, MSB only (LSB ignored — 128 steps is enough).
@@ -251,9 +256,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         if (msg.Control == _o.ChannelVolumeControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
             return new ControllerEvent.ChannelVolumeMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
 
-        // Per-deck TRIM knob: 14-bit, MSB only (128 steps). Centre = unity.
+        // Per-deck TRIM knob: 14-bit, MSB only (128 steps). The centre detent (64) is exactly 0.5, unity, so an
+        // untouched trim is bypassed bit-exact rather than +0.07 dB.
         if (msg.Control == _o.TrimControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
-            return new ControllerEvent.TrimMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
+            return new ControllerEvent.TrimMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, Centred(msg.Value));
 
         // Per-deck tempo fader: 14-bit, MSB only (LSB ignored; 128 steps is
         // plenty for pitch fader resolution). Pioneer convention: top of the
@@ -263,8 +269,7 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays monotonic.
         if (msg.Control == _o.TempoControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
         {
-            double position = msg.Value <= 64 ? msg.Value / 128.0 : 0.5 + (msg.Value - 64) / 126.0;
-            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, position);
+            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, Centred(msg.Value));
         }
 
         // Per-deck COLOR / FILTER knob (14-bit, MSB only here — LSB is
@@ -279,6 +284,8 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 
         // Per-deck EQ pots (14-bit, MSB only here). FLX-4 sends HI/MID/LOW on
         // their own controls — Deck0Channel = Deck 1, Deck1Channel = Deck 2.
+        // The centre detent (64) is exactly 0.5: a flat band (unity gain, the
+        // EQ's bypass) and, in stem-level mode, a stem at exactly unity.
         if ((msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel) &&
             (msg.Control == _o.EqHighControl || msg.Control == _o.EqMidControl || msg.Control == _o.EqLowControl))
         {
@@ -288,7 +295,7 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                 var c when c == _o.EqMidControl  => EqBand.Mid,
                 _                                => EqBand.Low,
             };
-            return new ControllerEvent.EqMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, band, msg.Value / 127.0);
+            return new ControllerEvent.EqMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, band, Centred(msg.Value));
         }
 
         // Top scroll-wheel rotation: signed 7-bit delta.
