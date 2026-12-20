@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- The Layout Wizard shows its two pages as tabs at the top right; click either to jump between them.
 - The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 
 ### New

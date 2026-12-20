@@ -8,7 +8,7 @@
 small preview card with its own waveform colours. Pick one and the whole app
 changes to it straight away, so you can try them all on. Nothing is kept until you
 press **Apply** on the next step; **Cancel** or **Esc** puts back what you had.
-Your own themes get their own group under the built-in ones.
+Your own themes get their own group under the built-in ones. The two pages (Theme, Waveform) show as tabs at the top right; click either to jump between them.
 
 ![The Layout Wizard's theme step: a four-column gallery of theme cards](../pictures/wizard-theme.webp)
 
