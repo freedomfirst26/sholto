@@ -9,7 +9,7 @@ changed at the decks, not which class moved.
 
 ### New
 
-- **Manage your hot cues and memory cues from a slide-out panel on each deck.** Click the small handle on a deck's right edge (Esc or the handle again slides it back) to see that deck's eight hot-cue pads with their names and times, and its memory cues and saved loops. Click an empty pad to set a cue at the playhead; click a filled pad to rename it, pick one of eight colours or delete it. Drag the panel's left edge to resize it; its width and whether it is open are remembered. Hot cues can now carry a name, and the names from a rekordbox import come across.
+- **Manage your hot cues from a slide-out panel on each deck.** Click the small handle on a deck's right edge (Esc or the handle again slides it back) to see that deck's eight hot-cue pads with their names and times, in full colour. Click an empty pad to set a cue at the playhead; click a filled pad to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; the X in a filled pad's corner deletes that cue. A small icon on each filled pad switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the pad, then returns to the cue); it applies to the controller's pads too. Drag the panel's left edge to resize it; its width and whether it is open are remembered. The handle only appears while a track is loaded, and the panel closes when the deck is ejected. Hot cues can now carry a name, and the names from a rekordbox import come across.
 
 ### Improved
 

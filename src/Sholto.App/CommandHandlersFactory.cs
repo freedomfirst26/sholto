@@ -90,6 +90,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<PressHotCue>(pads);
         registry.Register<DeleteHotCue>(pads);
         registry.Register<UpdateHotCue>(pads);
+        registry.Register<SetHotCueMode>(pads);
         registry.Register<SetHotCueAtPlayhead>(pads);
         registry.Register<BeatJump>(pads);
         registry.Register<HalveBeatJump>(pads);

@@ -41,6 +41,17 @@ public class HotCueServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_trigger_mode_defaults_to_Play_and_a_changed_mode_persists_across_reload()
+    {
+        await _service.SetAsync(_trackA, new HotCue(0, 4, CueColour.Red));
+        Assert.Equal(HotCueTriggerMode.Play, Assert.Single(await _service.ListAsync(_trackA)).Mode);
+
+        await _service.SetAsync(_trackA, new HotCue(0, 4, CueColour.Red, null, HotCueTriggerMode.Hold));
+        var reopened = new HotCueService(_factory);
+        Assert.Equal(HotCueTriggerMode.Hold, Assert.Single(await reopened.ListAsync(_trackA)).Mode);
+    }
+
+    [Fact]
     public async Task Set_then_list_returns_the_cue()
     {
         await _service.SetAsync(_trackA, new HotCue(3, 12.5, CueColour.Green));

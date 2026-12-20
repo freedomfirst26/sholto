@@ -21,6 +21,9 @@ internal sealed class Marker
     public double? EndSecs { get; set; }
     /// <summary>True on the track's one active saved loop, which engages by itself when playback reaches it.</summary>
     public bool IsActiveLoop { get; set; }
+    /// <summary>For a hot cue, how its pad triggers: 0 = Play (jump and play on), 1 = Hold (plays while held). 0 on every
+    /// other row and on cues saved before the setting.</summary>
+    public int HotCueMode { get; set; }
     public DateTime CreatedAt { get; set; }
 
     public Track Track { get; set; } = null!;
