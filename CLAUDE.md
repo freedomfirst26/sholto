@@ -224,6 +224,7 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
   No CI wait, nothing waits on Sebastian.
   The only exception is anything into `main` (release promote, hotfix): that stays a PR that
   Sebastian merges; agents print the commands and stop.
+- **Delete branches once merged.** After a PR into `develop` merges, delete its branch: remote with `gh pr merge --delete-branch` (or `gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`), then the local branch and worktree. Never delete a branch that has an open PR.
 - **CI runs only before `main`**: on pushes to `release/**` and on the PR into `main`. It does not run
   for PRs into `develop` or pushes to `develop` and work branches. Anyone may run it by hand when a
   change is risky: `gh workflow run ci.yml --ref <branch>`.
