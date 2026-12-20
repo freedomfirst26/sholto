@@ -153,7 +153,7 @@ public sealed class LiveEntities(
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
-            new SearchColumnWidths(l.SearchColumns), tutorial: tour).Create();
+            new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;
