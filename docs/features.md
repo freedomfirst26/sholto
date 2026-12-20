@@ -130,6 +130,8 @@ Close the guide (Esc, or its × button) and it shrinks into the controller icon,
 
 **The BEAT ◀ / ▶ buttons.** They set how long the beat effect you used last is: ◀ halves it and ▶ doubles it, for Roll from 1/16 and Echo from 1/8 up to 4 beats, and for Trans from 1/16 up to 1 beat. The effect and its length show next to the effect icons on the deck, for example "Roll 1/4". They steer the effect you last held on a pad, on the deck you held it on. Hold **SHIFT** and press them to nudge that deck's beat grid one beat earlier or later instead (the old job of these buttons).
 
+**Headphones MIX.** Turn it fully to CUE and your headphones carry only the deck(s) you cued; fully to MASTER, only what the crowd hears; anywhere in between, a blend of the two. Until you first turn it after starting Sholto, the headphones carry the cue only. With **MASTER CUE** on, the master counts as cued, so you hear it at the CUE end too. HEADPHONES LEVEL, MASTER LEVEL and MIC LEVEL are analogue knobs on the controller itself.
+
 **Browsing with the controller.** Turning the browse knob scrolls the Track List, and **LOAD 1** / **LOAD 2** loads the highlighted track (or the search pick while search is open). If the deck is playing, press **LOAD** a second time within 3 seconds to replace it. Hold the knob for about a second to re-analyse the highlighted track.
 
 ![The controller guide — the DDJ-FLX4 drawn on screen with the jog wheel selected, and a panel explaining every way of using it](../pictures/sholto-faceplate.webp)
