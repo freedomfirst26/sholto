@@ -43,6 +43,21 @@ public sealed class ScratchOptions
     /// velocity stair-steps; a short smoothing hides that without adding lag.</summary>
     public double SmoothingTauSec { get; set; } = 0.02;
 
+    /// <summary>How far back the platter's speed is measured: the ticks of the jog messages inside this window over
+    /// the time between the first and the last of them. Measuring from the messages' own timing, not from how many
+    /// landed in each 60 Hz frame, keeps a steady hand a steady speed (no warble from the message and frame rates
+    /// beating). Longer is steadier but slower to follow a change of speed; a change of direction always starts afresh.</summary>
+    public double VelocityWindowSec { get; set; } = 0.03;
+
+    /// <summary>The hand has stopped once no jog message has come for this many of the window's mean message
+    /// intervals (and at least <see cref="VelocityOverdueMinSec"/>): the measured speed drops to 0.</summary>
+    public double VelocityOverdueIntervals { get; set; } = 2.0;
+
+    /// <summary>The shortest silence that counts as a stopped hand, so jog messages reaching the app a little late (a
+    /// busy UI thread) are never mistaken for a stop. Bounds how quickly a stop is heard, with
+    /// <see cref="SmoothingTauSec"/>.</summary>
+    public double VelocityOverdueMinSec { get; set; } = 0.02;
+
     // --- Release ----------------------------------------------------------------------
 
     /// <summary>After the hand lifts while the platter is still spinning, keep following its real ticks (playback stays

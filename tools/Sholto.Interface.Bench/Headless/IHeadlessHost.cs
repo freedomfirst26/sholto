@@ -16,4 +16,8 @@ public interface IHeadlessHost
 
     /// <summary>Builds the graph with no scenario run, ready to drive.</summary>
     HeadlessSession Open();
+
+    /// <summary>Builds the graph with no scenario run, its gesture clock on rendered time (it moves only when the
+    /// caller advances it), for a caller that pulls the audio itself.</summary>
+    HeadlessRender OpenRender();
 }
