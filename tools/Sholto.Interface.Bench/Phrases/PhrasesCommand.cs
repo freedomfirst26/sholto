@@ -45,7 +45,7 @@ public sealed class PhrasesCommand(
             if (basic is null) { Skip(track, "no cached analysis (load it on a deck once)"); continue; }
 
             _recorder.Take();
-            var layout = _layouts.Create(basic);
+            var layout = _layouts.Create(basic, "");
             if (layout.Grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
 
             var result = _results.Create(track.Title, layout.Grid, track.MarkerSecs, layout.Sections, _recorder.Take());
