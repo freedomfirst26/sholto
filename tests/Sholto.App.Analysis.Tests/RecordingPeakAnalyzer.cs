@@ -15,7 +15,7 @@ internal sealed class RecordingPeakAnalyzer(Func<bool> otherWorkStarted) : IWave
     public bool OtherWorkRanAlongside { get; private set; }
 
     public WaveformPeaks Compute(
-        float[] samples, int channels, int sampleRate,
+        ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true)
     {
         OtherWorkRanAlongside = SpinWait.SpinUntil(_otherWorkStarted, 3000);

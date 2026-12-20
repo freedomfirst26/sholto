@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Reporting;
@@ -25,6 +26,7 @@ public sealed class TrackLoader(
     ILoadGuard guard,
     ILoadUndo undo,
     IStemSeparator stems,
+    ISampleBufferPool samplePool,
     ILog log,
     ILog trackLog) : ITrackLoader
 {
@@ -41,6 +43,9 @@ public sealed class TrackLoader(
     private readonly ILoadGuard _guard = guard;
     private readonly ILoadUndo _undo = undo;
     private readonly IStemSeparator _stems = stems;
+    // Decks decode into reused buffers, so a load does not allocate a track-sized array for the GC to collect (and pause the
+    // playing deck's audio for).
+    private readonly ISampleBufferPool _samplePool = samplePool;
     private readonly ILog _log = log;
     private readonly ILog _trackLog = trackLog;
     // Per deck, the id of its latest load. A decode that finishes after a newer load began is dropped. App thread.
@@ -105,10 +110,10 @@ public sealed class TrackLoader(
     private async Task DecodeAndLoadAsync(
         IDeckSession deck, int deckIndex, Track track, double mult, int generation, double? seekTo)
     {
-        float[] samples;
+        SampleBuffer samples;
         try
         {
-            samples = await Task.Run(() => _decoder.Decode(track.FilePath)).ConfigureAwait(false);
+            samples = await Task.Run(() => _decoder.DecodeInto(track.FilePath, _samplePool)).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -122,7 +127,11 @@ public sealed class TrackLoader(
         }
         _appThread.Post(() =>
         {
-            if (IsSuperseded(deckIndex, generation)) return;
+            if (IsSuperseded(deckIndex, generation))
+            {
+                samples.Release();
+                return;
+            }
             try
             {
                 deck.LoadTrack(track, track.FilePath, samples, mult);

@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
@@ -9,6 +10,10 @@ namespace Sholto.App.Audio;
 /// so the buffer is padded and grown if the decoder overruns, then trimmed.</summary>
 public sealed class NAudioDecoding : INAudioDecoding
 {
+    // Samples asked of NAudio per Read. NAudio's sample converters size a scratch byte array to the request, so asking for
+    // the whole track at once made every decode allocate (and the GC collect) a second track-sized array.
+    private const int ReadBlockSamples = 1 << 16;
+
     public float[] ReadNAudioToFloats(WaveStream waveStream)
     {
         using (waveStream)
@@ -28,7 +33,7 @@ public sealed class NAudioDecoding : INAudioDecoding
             var samples = new float[estimatedSamples];
             int filled = 0;
             int read;
-            while ((read = provider.Read(samples, filled, samples.Length - filled)) > 0)
+            while ((read = provider.Read(samples, filled, Math.Min(ReadBlockSamples, samples.Length - filled))) > 0)
             {
                 filled += read;
                 if (filled == samples.Length)
@@ -37,6 +42,49 @@ public sealed class NAudioDecoding : INAudioDecoding
 
             if (filled != samples.Length) Array.Resize(ref samples, filled);
             return samples;
+        }
+    }
+
+    /// <summary>Decodes into a pooled buffer: the estimate (length + 1 s) is rented up front, so the usual case fills it once and
+    /// just sets the length, with no trim copy; a stream longer than its estimate moves to a bigger rented buffer.</summary>
+    public SampleBuffer ReadNAudioInto(WaveStream waveStream, ISampleBufferPool pool)
+    {
+        using (waveStream)
+        {
+            ISampleProvider provider = waveStream is ISampleProvider sp
+                ? sp
+                : waveStream.ToSampleProvider();
+
+            if (provider.WaveFormat.Channels == 1)
+                provider = new MonoToStereoSampleProvider(provider);
+
+            if (provider.WaveFormat.SampleRate != AudioFileDecoder.TargetSampleRate)
+                provider = new WdlResamplingSampleProvider(provider, AudioFileDecoder.TargetSampleRate);
+
+            long estimated = (long)(waveStream.TotalTime.TotalSeconds * AudioFileDecoder.TargetSampleRate * AudioFileDecoder.TargetChannels)
+                             + AudioFileDecoder.TargetSampleRate * AudioFileDecoder.TargetChannels; // +1 sec pad
+            var buffer = pool.Rent((int)Math.Min(estimated, Array.MaxLength));
+            try
+            {
+                int filled = 0;
+                int read;
+                while ((read = provider.Read(buffer.Array, filled, Math.Min(ReadBlockSamples, buffer.Length - filled))) > 0)
+                {
+                    filled += read;
+                    if (filled < buffer.Length) continue;
+                    var bigger = pool.Rent(buffer.Length + buffer.Length / 2);
+                    buffer.Array.AsSpan(0, filled).CopyTo(bigger.Array);
+                    buffer.Release();
+                    buffer = bigger;
+                }
+                buffer.SetLength(filled);
+                return buffer;
+            }
+            catch
+            {
+                buffer.Release();
+                throw;
+            }
         }
     }
 }

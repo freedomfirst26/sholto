@@ -26,10 +26,15 @@ public sealed class StemMixGrainSource : IGrainSource
 
     /// <param name="drums">Interleaved stereo stem; the four stems are read up to the shortest one.</param>
     public StemMixGrainSource(float[] drums, float[] vocals, float[] bass, float[] other)
+        : this(drums, vocals, bass, other, Math.Min(Math.Min(drums.Length, vocals.Length), Math.Min(bass.Length, other.Length)))
+    {
+    }
+
+    /// <param name="length">Samples of stem audio in each array (pooled arrays can be longer).</param>
+    public StemMixGrainSource(float[] drums, float[] vocals, float[] bass, float[] other, int length)
     {
         _stems = [drums, vocals, bass, other];
-        int samples = Math.Min(Math.Min(drums.Length, vocals.Length), Math.Min(bass.Length, other.Length));
-        _frameCount = samples / 2;
+        _frameCount = length / 2;
     }
 
     public int FrameCount => _frameCount;

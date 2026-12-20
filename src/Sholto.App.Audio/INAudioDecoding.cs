@@ -1,4 +1,5 @@
 using NAudio.Wave;
+using Sholto.App.Analysis.Samples;
 
 namespace Sholto.App.Audio;
 
@@ -9,4 +10,7 @@ public interface INAudioDecoding
     /// <summary>Reads <paramref name="waveStream"/> to interleaved stereo floats at the
     /// target sample rate. Takes ownership of (disposes) the stream.</summary>
     float[] ReadNAudioToFloats(WaveStream waveStream);
+
+    /// <summary>Like <see cref="ReadNAudioToFloats"/>, into a buffer from <paramref name="pool"/>.</summary>
+    SampleBuffer ReadNAudioInto(WaveStream waveStream, ISampleBufferPool pool);
 }
