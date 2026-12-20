@@ -100,6 +100,14 @@ public sealed class DeckViewModel :
     private bool _endFlashOn;
     private double _playPosition;
     private double _playbackSeconds;
+    // The audio callback's stamp for the position above (see DeckFrame), and the clock + extrapolator that carry the platter
+    // between stamps so it turns every frame instead of in 20 ms steps.
+    private long _anchorTicks;
+    private bool _isAdvancing;
+    private double _playRatePerSec;
+    private double _discSeconds;
+    private readonly IMonotonicClock _monotonic;
+    private readonly PlayheadExtrapolator _discPlayhead;
     private double _playbackSpeed = 1.0;
     private bool _isScrubbing;
     private bool _isScratching;
@@ -157,8 +165,11 @@ public sealed class DeckViewModel :
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
         IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
         ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
-        IDeckKeyLockCommands keyLock)
+        IDeckKeyLockCommands keyLock,
+        IMonotonicClock? monotonic = null, PlayheadExtrapolator? discPlayhead = null)
     {
+        _monotonic = monotonic ?? new StopwatchMonotonicClock();
+        _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);
         _keyLock = keyLock;
         _memoryPanel = memoryPanel;
         _memoryPanel.PropertyChanged += (_, e) =>
@@ -284,6 +295,25 @@ public sealed class DeckViewModel :
             _magneticGlowSec = e.MagneticGlowSec;
             Notify(nameof(MagneticGlowSec));
         }
+        if (e.AnchorTicks != _anchorTicks || e.IsAdvancing != _isAdvancing || e.PlayRatePerSec != _playRatePerSec)
+        {
+            _anchorTicks = e.AnchorTicks;
+            _isAdvancing = e.IsAdvancing;
+            _playRatePerSec = e.PlayRatePerSec;
+            Notify(nameof(AnchorTicks));
+            Notify(nameof(IsAdvancing));
+            Notify(nameof(PlayRatePerSec));
+        }
+        // The platter turns from the playhead carried to this tick's moment, not the buffer-sized steps the position moves in.
+        double discPos = _discPlayhead.At(e.PlayPosition, e.AnchorTicks, e.PlayRatePerSec, e.IsAdvancing, _monotonic.Ticks);
+        double discSeconds = e.PlayRatePerSec > 0 && e.IsAdvancing
+            ? e.PlaybackSeconds + (discPos - e.PlayPosition) * e.PlaybackSpeed / e.PlayRatePerSec
+            : e.PlaybackSeconds;
+        if (discSeconds != _discSeconds)
+        {
+            _discSeconds = discSeconds;
+            Notify(nameof(DiscAngle));
+        }
         if (e.PlayPosition != _playPosition || e.PlaybackSeconds != _playbackSeconds)
         {
             _playPosition = e.PlayPosition;
@@ -298,7 +328,6 @@ public sealed class DeckViewModel :
     private void OnPlayPositionChanged()
     {
         Notify(nameof(PlayPosition));
-        Notify(nameof(DiscAngle));
         if (_ring.MoveTo(_playPosition)) Notify(nameof(DiscRingBrush));
     }
 
@@ -684,6 +713,14 @@ public sealed class DeckViewModel :
     /// phrase transition it is the ride-along's position instead (picture only: the deck has not moved).</summary>
     public double PlayPosition => _rideAlongPosition ?? _playPosition;
 
+    /// <summary>Monotonic ticks at which <see cref="PlayPosition"/> was true; 0 when unknown.</summary>
+    public long AnchorTicks => _anchorTicks;
+
+    /// <summary>The playhead moves on its own (playing, not scrubbed or scratched): the waveforms redraw every frame.</summary>
+    public bool IsAdvancing => _isAdvancing && _rideAlongPosition is null;
+
+    public double PlayRatePerSec => _playRatePerSec;
+
     public Avalonia.Media.IBrush DiscRingBrush => _ring.Brush;
 
     /// <summary>Rotation angle (degrees) for the deck disc overlay. One revolution per bar (4 beats):
@@ -694,7 +731,7 @@ public sealed class DeckViewModel :
         {
             if (Analysis is not { HasBasic: true, Bpm: > 0 } a) return 0;
             double secondsPerBar = 60.0 / a.Bpm * 4;
-            return (_playbackSeconds / secondsPerBar) * 360.0;
+            return (_discSeconds / secondsPerBar) * 360.0;
         }
     }
 

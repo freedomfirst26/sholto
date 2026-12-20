@@ -324,6 +324,8 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     public long PositionFrames =>
         _loading.Player is null ? 0 : _loading.Player.DataProvider.Position / 2;
 
+    public double TrackSeconds => _loading.SampleCount / (double)AudioFileDecoder.TargetSampleRate;
+
     public double PlayPosition
     {
         get

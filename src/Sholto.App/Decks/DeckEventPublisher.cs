@@ -94,7 +94,8 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
     private void PublishFrame() =>
         _publisher.Publish(new DeckFrame(
             _session.Index, _session.PlayPosition, _session.PlaybackSeconds, _session.Tempo.PlaybackSpeed,
-            _session.IsScrubbing, _session.IsScratching, _session.MagneticGlowSec));
+            _session.IsScrubbing, _session.IsScratching, _session.MagneticGlowSec,
+            _session.AnchorTicks, _session.IsAdvancing, _session.PlayRatePerSec));
 
     private void PublishContent() =>
         _publisher.Publish(new DeckContentChanged(

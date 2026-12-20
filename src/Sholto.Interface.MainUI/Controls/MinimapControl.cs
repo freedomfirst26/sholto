@@ -38,6 +38,11 @@ public sealed class MinimapControl : Control
     // Avalonia constructs this control from XAML with no constructor arguments
     // (see WaveformControl's matching field doc) — instance fields, not static type-name calls.
     private readonly IMinimapGeometry _geometry = new MinimapGeometry();
+    // Forced field initialisers (XAML-created control): the draw-time clock, and the extrapolator that carries the playhead between audio stamps.
+    private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
+    private readonly PlayheadExtrapolator _extrapolator;
+    private TopLevel? _frameTopLevel;
+    private bool _frameLoopRunning;
     // Forced field initialisers (XAML-created control): finding the memory glyph under the mouse, and the click/drag state.
     private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new MinimapGeometry());
     private readonly MemoryPointerGesture _gesture = new();
@@ -141,8 +146,55 @@ public sealed class MinimapControl : Control
         int Generation, WaveformPeaks Peaks, MinimapStructure? Structure, MinimapPalette Palette,
         WaveformPalette Waveform, IWaveformStyleStrategy Style, int PixelWidth, int PixelHeight, double Scale);
 
+    public static readonly StyledProperty<long> AnchorTicksProperty =
+        AvaloniaProperty.Register<MinimapControl, long>(nameof(AnchorTicks));
+
+    public static readonly StyledProperty<bool> IsAdvancingProperty =
+        AvaloniaProperty.Register<MinimapControl, bool>(nameof(IsAdvancing));
+
+    public static readonly StyledProperty<double> PlayRatePerSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double>(nameof(PlayRatePerSec));
+
+    /// <summary>Monotonic ticks at which <see cref="PlayPosition"/> was true.</summary>
+    public long AnchorTicks { get => GetValue(AnchorTicksProperty); set => SetValue(AnchorTicksProperty, value); }
+
+    /// <summary>The playhead moves on its own: redraw every frame with the playhead extrapolated to the draw instant.</summary>
+    public bool IsAdvancing { get => GetValue(IsAdvancingProperty); set => SetValue(IsAdvancingProperty, value); }
+
+    public double PlayRatePerSec { get => GetValue(PlayRatePerSecProperty); set => SetValue(PlayRatePerSecProperty, value); }
+
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _frameTopLevel = TopLevel.GetTopLevel(this);
+        StartFrameLoop();
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        _frameTopLevel = null;
+        _frameLoopRunning = false;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void StartFrameLoop()
+    {
+        if (_frameLoopRunning || !IsAdvancing || _frameTopLevel is null) return;
+        _frameLoopRunning = true;
+        _frameTopLevel.RequestAnimationFrame(OnAnimationFrame);
+    }
+
+    private void OnAnimationFrame(TimeSpan _)
+    {
+        _frameLoopRunning = false;
+        if (!IsAdvancing || _frameTopLevel is null) return;
+        InvalidateVisual();
+        StartFrameLoop();
+    }
+
     static MinimapControl()
     {
+        IsAdvancingProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.StartFrameLoop());
         AffectsRender<MinimapControl>(PlayPositionProperty, MemoryPointsProperty, HotCuesProperty, CuePointSecProperty,
             LoopStartSecProperty, LoopEndSecProperty, TransitionLineSecProperty, TransitionEndSecProperty,
             PaletteProperty, WaveformPaletteProperty);
@@ -158,6 +210,8 @@ public sealed class MinimapControl : Control
 
     public MinimapControl()
     {
+        var tuning = new PlayheadExtrapolationOptions();
+        _extrapolator = new PlayheadExtrapolator(tuning.MaxExtrapolationSec, tuning.JumpSec, _clock.Frequency);
         // Transport stays controller-only: only presses on a memory cue's triangle or a saved loop's bar are taken
         // (click = call, drag = move, right-click = menu); every other press falls through, unhandled.
         // The baked picture is already one pixel per device pixel; never smooth it.
@@ -383,7 +437,7 @@ public sealed class MinimapControl : Control
             ? new Rect(0, 0, _bakedSource.Width / _wantedScale, _bakedSource.Height / _wantedScale)
             : strip);
 
-        double px = _geometry.X(PlayPosition, w);
+        double px = _geometry.X(_extrapolator.At(PlayPosition, AnchorTicks, PlayRatePerSec, IsAdvancing, _clock.Ticks), w);
         context.FillRectangle(_played, new Rect(0, 0, px, h));
 
         if (WaveformPalette is not null)
