@@ -37,6 +37,7 @@ internal sealed class LibrarySessionRig
         Bus = new DataBus(new ThrowingFailureSink());
         var decks = new DeckPair(Deck1, Deck2);
         var catalog = new LibraryCatalog(Bus);
+        LibraryCatalog = catalog;
         var seeds = new LibrarySeeds(catalog);
         var wiring = new LibraryDeckWiring(catalog, decks, new Session(), Reporter, appThread, Logs.Create("DB"));
         Library = new LibrarySession(
@@ -61,6 +62,8 @@ internal sealed class LibrarySessionRig
     /// <summary>Every line the library session and its wiring wrote.</summary>
     public RecordingLogFactory Logs { get; } = new();
     public LibrarySession Library { get; }
+    /// <summary>The catalog the library session holds its rows in.</summary>
+    public LibraryCatalog LibraryCatalog { get; }
 
     public FakeTrackCatalog Catalog { get; } = new();
     public FakeCrateService Crates { get; } = new();

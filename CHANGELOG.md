@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Analyse the songs in your Track List with one click.** The new button beside Save as crate works out the beats and key of every song in the list not analysed yet, in the background; BPM and key fill in as each one finishes, and the same button stops it. It replaces Settings ▸ Analyse whole library: to analyse everything, load All Tracks into the Track List first.
 - The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 
 ### New
