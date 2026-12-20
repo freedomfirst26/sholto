@@ -42,6 +42,26 @@ public class MagnetSnapCentreZoneTests
         Assert.Equal(-0.020, Seek(deck2)!.Value, 3);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void A_looping_deck_is_never_snapped(int loopingDeck)
+    {
+        // Desk bug 2026-12-20: a half-bar loop's bar phase jumps at every wrap, and each re-armed snap seeked the
+        // looping deck, up to half a bar, out past loop-out.
+        var loop = new RecordingLooping { ActiveLoop = new Sholto.App.Audio.LoopRegion(0, RecordingLooping.SamplesPerBar) };
+        var deck1 = _decks.Create(120, 1.0, 3.0, looping: loopingDeck == 1 ? loop : null);
+        var deck2 = _decks.Create(120, 1.0, 3.020, looping: loopingDeck == 2 ? loop : null);
+        var magnet = Magnet(deck1, deck2);
+
+        magnet.Update();
+        _clock.Now += TimeSpan.FromMilliseconds(_options.CentreDwellMs + 10);
+        magnet.Update();
+
+        Assert.Null(Seek(deck1));
+        Assert.Null(Seek(deck2));
+    }
+
     [Fact]
     public void Inside_the_zone_for_less_than_the_dwell_does_not_snap()
     {

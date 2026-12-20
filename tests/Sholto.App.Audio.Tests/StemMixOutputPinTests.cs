@@ -15,8 +15,10 @@ public class StemMixOutputPinTests
     private const int TrackFrames = 48_000;
     private const int BufferFrames = 64;
 
-    // Captured on the unsplit provider.
-    private const ulong ExpectedMixed = 0x66439E7CDC00AD7DUL;
+    // Captured on the unsplit provider. ExpectedMixed re-pinned 2026-12-20: a seek past loop-out while a
+    // loop is set is now carried back into the loop at once (by whole periods) instead of playing one
+    // buffer out there and stepping back a period per buffer.
+    private const ulong ExpectedMixed = 0xDF6E22AAE2BADACAUL;
     private const ulong ExpectedShortLoop = 0x4FB980A71394846CUL;
 
     [Fact]
@@ -36,7 +38,7 @@ public class StemMixOutputPinTests
         Reads(provider, buffer, hash, 80);
         provider.SetSpeed(1.37f);
         Reads(provider, buffer, hash, 40);
-        provider.Seek(60_000);                                  // outside the loop
+        provider.Seek(60_000);                                  // past loop-out: carried back into the loop
         Reads(provider, buffer, hash, 10);
         provider.SetSpeed(1f);
         provider.Seek(40_100);                                  // back inside the loop

@@ -256,13 +256,22 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         var grains = _grainSource;
         if (stems is null || grains is null) return 0;
 
+        // A playhead at or past loop-out while a loop is set (the loop was just halved or
+        // resized behind it, or a seek landed past it) is carried back into the loop by whole
+        // periods, keeping its phase, before either path reads. Both paths then only ever
+        // start a buffer before loop-out; a playhead before loop-in still plays on until it
+        // arrives. Without this the Key lock path, which wraps only a buffer that starts inside
+        // the loop, ran on past loop-out for good (bug 2026-12-20).
+        bool carried = CarryIntoLoop(looping, loopStartSnap, loopEndSnap);
+        if (carried) _fadeIn.Arm();
+
         // Key lock: stretch whenever it is on, the speed is off unity and both
         // ends of this buffer's ramp are inside the stretch range. A seek or a
         // change of path forgets the stretcher's last grain and declicks.
         bool stretched = Volatile.Read(ref _keyLock) != 0
             && !(startSpeed == 1f && speed == 1f)
             && InKeyLockRange(startSpeed) && InKeyLockRange(speed);
-        if (seeked || stretched != _lastStretched)
+        if (seeked || carried || stretched != _lastStretched)
         {
             _stretcher.Reset();
             _fadeIn.Arm();
@@ -373,6 +382,17 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         return written;
     }
 
+    /// <summary>Moves a playhead at or past loop-out back into the loop by whole periods; true when it moved.</summary>
+    private bool CarryIntoLoop(bool looping, long loopStart, long loopEnd)
+    {
+        if (!looping) return false;
+        double pos = Volatile.Read(ref _position);
+        if (pos < loopEnd) return false;
+        long period = loopEnd - loopStart;
+        Volatile.Write(ref _position, loopStart + (pos - loopStart) % period);
+        return true;
+    }
+
     private bool InKeyLockRange(float speed) => speed >= _keyLockMinSpeed && speed <= _keyLockMaxSpeed;
 
     /// <summary>Fill up to <paramref name="maxFrames"/> output frames, stopping
@@ -399,9 +419,9 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         {
             int ipos = (int)pos & ~1;            // align to a frame boundary
             // Source end for this chunk: loop-out (if looping and we're inside
-            // the loop) wins over end-of-track. Outside the loop region, ignore
-            // loop bounds — the user might have seeked away and we shouldn't
-            // teleport them back.
+            // the loop) wins over end-of-track. Before loop-in, ignore loop
+            // bounds until the playhead arrives (ReadBytes has already carried
+            // a playhead past loop-out back inside).
             int chunkEnd = _length;
             if (looping && ipos < loopEnd && ipos >= loopStart)
                 chunkEnd = (int)Math.Min(loopEnd, _length);
