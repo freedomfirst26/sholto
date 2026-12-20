@@ -34,7 +34,8 @@ public sealed class ViewModelStack(
     ICoreFactory coreFactory,
     ISearchColumnStore searchColumns,
     IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
-    IOptions<ToastOptions> toast)
+    IOptions<ToastOptions> toast,
+    IAutoGainChipStore autoGainChip)
 {
     /// <summary>How long the main window's toast stays up.</summary>
     public IOptions<ToastOptions> Toast { get; } = toast;
@@ -56,4 +57,6 @@ public sealed class ViewModelStack(
     public ICoreFactory CoreFactory { get; } = coreFactory;
     /// <summary>Where the search table's column widths are kept.</summary>
     public ISearchColumnStore SearchColumns { get; } = searchColumns;
+    /// <summary>Where the "Show auto gain on the decks" choice is kept.</summary>
+    public IAutoGainChipStore AutoGainChip { get; } = autoGainChip;
 }
