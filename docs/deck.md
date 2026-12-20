@@ -207,12 +207,16 @@ down so every track plays at the same level.
 - Until the loudness of a new track is known (a track being analysed for the
   first time takes a few seconds), the deck plays it as mastered.
 
-**On screen:** a small chip beside the key and Key lock padlock, with a level
-icon and the gain in dB, for example **−3.5 dB** for a loud master turned down or
-**+4.0 dB** for a quiet one turned up. Hover it for the track's measured loudness.
-The chip is hidden while auto gain is off or the loudness isn't known yet.
+**On screen:** the chip is hidden by default, to keep the decks calm. Hover a
+deck's track title for the gain, for example **Auto gain +4.0 dB**. To see it
+all the time, tick **Settings ▸ Show auto gain on the decks**: a small chip
+appears beside the key and Key lock padlock, with a level icon and the gain in
+dB, for example **−3.5 dB** for a loud master turned down or **+4.0 dB** for a
+quiet one turned up; hover the chip for the track's measured loudness. Auto gain
+works the same either way. The chip is also hidden while auto gain is off or the
+loudness isn't known yet.
 
-![Two decks with auto gain: a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
+![With Show auto gain on: two decks, a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
 
 ## Echo
 
@@ -257,20 +261,18 @@ Echo as you left it.
 - **CH SELECT 1 / 2 / 1&2** choose which deck the effect plays on. Move it while the
   effect is on and the deck you took it off rings out the same way.
 - **BEAT ◀ ▶** halve and double the length. They are shared with the pad effects
-  (Roll, Echo and Trans on the PAD FX1 page), so they follow **whichever you touched
-  last**: touch anything in the BEAT FX section, or the Beat FX strip on screen, and
+  (Roll, Echo, Trans, Reverb, Flanger and Filter on the PAD FX1 page), so they follow **whichever you touched
+  last**: touch anything in the BEAT FX section and
   they change the Beat FX; hold a pad effect and they change that instead.
 
 Sholto starts with Echo selected, half level, on both decks and switched off; CH
 SELECT and LEVEL/DEPTH only take effect once you move them. Nothing is kept between
 launches.
 
-**On screen:** a Beat FX strip between the decks shows the same unit: the power
-button (lit while on), the effect with ◀ ▶ to change it, − and + for the length,
-the level slider and the 1 / 2 / 1&2 chips. Click or drag any of them; they do the
-same as the controller.
-
-![The Beat FX strip: power off, Echo selected, a length of 1/2 beat, the level slider and the 1 / 2 / 1&2 deck chips with 1&2 picked](../pictures/beat-fx.webp)
+**On the pads:** the same three effects are also on the PAD FX1 page, one per deck: hold
+pad 5 for Reverb, pad 6 for Flanger or pad 7 for Filter, and let go to end it. BEAT ◀ ▶
+change the length of the one you are holding. These pad effects are separate from the
+Beat FX unit, so you can use both at once.
 
 **Keys:** **F** switches it on or off, **E** / **R** pick the previous / next
 effect, **,** / **.** halve / double the length (like BEAT ◀ ▶, they follow

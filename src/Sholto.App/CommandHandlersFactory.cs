@@ -85,6 +85,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<HoldRoll>(pads);
         registry.Register<HoldCrush>(pads);
         registry.Register<HoldTrans>(pads);
+        registry.Register<HoldPadEffect>(pads);
         registry.Register<SelectPadPage>(pads);
         registry.Register<PressHotCue>(pads);
         registry.Register<DeleteHotCue>(pads);

@@ -38,6 +38,7 @@ public sealed class DeckViewModel :
     IEventHandler<RollChanged>,
     IEventHandler<CrushChanged>,
     IEventHandler<TransChanged>,
+    IEventHandler<PadEffectChanged>,
     IEventHandler<BeatFxLengthChanged>,
     IEventHandler<HeadphoneCueChanged>,
     IEventHandler<VocalClashSpansChanged>,
@@ -201,6 +202,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<RollChanged>(this);
         subscriber.Subscribe<CrushChanged>(this);
         subscriber.Subscribe<TransChanged>(this);
+        subscriber.Subscribe<PadEffectChanged>(this);
         subscriber.Subscribe<BeatFxLengthChanged>(this);
         subscriber.Subscribe<HeadphoneCueChanged>(this);
         subscriber.Subscribe<DeckFrame>(this);
@@ -386,6 +388,7 @@ public sealed class DeckViewModel :
         Notify(nameof(HasAutoGain));
         Notify(nameof(AutoGainText));
         Notify(nameof(AutoGainTip));
+        Notify(nameof(AutoGainHover));
     }
 
     void IEventHandler<DeckTempoChanged>.Handle(in DeckTempoChanged e)
@@ -562,6 +565,13 @@ public sealed class DeckViewModel :
         FxToggled("trans", e.On);
     }
 
+    void IEventHandler<PadEffectChanged>.Handle(in PadEffectChanged e)
+    {
+        if (e.Deck != _deck) return;
+        if (e.On) _padEffectsOn.Add(e.EffectId); else _padEffectsOn.Remove(e.EffectId);
+        FxToggled(e.EffectId, e.On);
+    }
+
     void IEventHandler<BeatFxLengthChanged>.Handle(in BeatFxLengthChanged e)
     {
         if (e.Deck != _deck) return;
@@ -591,7 +601,10 @@ public sealed class DeckViewModel :
         RefreshBeatFxLabel();
     }
 
-    private readonly string[] FxIds = ["echo", "roll", "crush", "trans"];
+    private readonly string[] FxIds = ["echo", "roll", "crush", "trans", PadEffectIds.Reverb, PadEffectIds.Flanger, PadEffectIds.FilterSweep];
+
+    // The held PAD FX1 effects with no icon of their own (Reverb, Flanger, Filter sweep) that are on now.
+    private readonly HashSet<string> _padEffectsOn = [];
 
     private bool IsFxActive(string effectId) => effectId switch
     {
@@ -599,7 +612,7 @@ public sealed class DeckViewModel :
         "roll" => _rollActive,
         "crush" => _crushActive,
         "trans" => _transActive,
-        _ => false,
+        _ => _padEffectsOn.Contains(effectId),
     };
 
     /// <summary>Tells the bindings when <see cref="HasBeatFxLabel"/> flipped (it also changes with time).</summary>
@@ -617,6 +630,9 @@ public sealed class DeckViewModel :
         "roll" => "Roll",
         "trans" => "Trans",
         "crush" => "Crush",
+        PadEffectIds.Reverb => "Reverb",
+        PadEffectIds.Flanger => "Flanger",
+        PadEffectIds.FilterSweep => "Filter",
         _ => effectId,
     };
 
@@ -726,7 +742,24 @@ public sealed class DeckViewModel :
     private DeckAutoGainChanged? _autoGain;
 
     /// <summary>Auto gain is levelling this deck's track: the chip beside the key shows it.</summary>
-    public bool HasAutoGain => _autoGain is { Applied: true };
+    public bool HasAutoGain => _showAutoGainChip && _autoGain is { Applied: true };
+
+    private bool _showAutoGainChip;
+    /// <summary>The DJ's choice (Settings ▸ Show auto gain on the decks): whether the chip is drawn at all. Off, it takes
+    /// no space; <see cref="AutoGainHover"/> still names the gain.</summary>
+    public bool ShowAutoGainChip
+    {
+        get => _showAutoGainChip;
+        set
+        {
+            if (_showAutoGainChip == value) return;
+            _showAutoGainChip = value;
+            Notify(nameof(HasAutoGain));
+        }
+    }
+
+    /// <summary>"Auto gain +4.0 dB", the hover text of the title area whether or not the chip shows; null while no gain is applied.</summary>
+    public string? AutoGainHover => _autoGain is { Applied: true } g ? "Auto gain " + FormatDb(g.GainDb) + " dB" : null;
 
     /// <summary>The levelling in force, in dB with a sign ("−3.5 dB", "+2.0 dB").</summary>
     public string AutoGainText => _autoGain is { Applied: true } g ? FormatDb(g.GainDb) + " dB" : "";

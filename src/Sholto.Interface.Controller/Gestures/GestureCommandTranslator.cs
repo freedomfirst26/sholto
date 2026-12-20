@@ -158,6 +158,15 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
             case GestureIds.PadTrans:
                 _sender.Send(new HoldTrans(deck, ((ControllerEvent.TransHold)g.Source).Pressed, By("deck.pad.4", g.Id, deck)));
                 break;
+            case GestureIds.PadReverb:
+                _sender.Send(new HoldPadEffect(deck, PadEffectIds.Reverb, ((ControllerEvent.ReverbHold)g.Source).Pressed, By("deck.pad.5", g.Id, deck)));
+                break;
+            case GestureIds.PadFlanger:
+                _sender.Send(new HoldPadEffect(deck, PadEffectIds.Flanger, ((ControllerEvent.FlangerHold)g.Source).Pressed, By("deck.pad.6", g.Id, deck)));
+                break;
+            case GestureIds.PadFilter:
+                _sender.Send(new HoldPadEffect(deck, PadEffectIds.FilterSweep, ((ControllerEvent.FilterHold)g.Source).Pressed, By("deck.pad.7", g.Id, deck)));
+                break;
             case GestureIds.PadModeHotCue:
             case GestureIds.PadModePadFx1:
             case GestureIds.PadModeBeatJump:

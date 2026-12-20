@@ -15,7 +15,7 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 3. **Track list** — every track in your music folder, one row each. → [library.md](library.md)
 4. **Section map** — the whole song as coloured blocks: intro, build, drop, breakdown. → [deck.md](deck.md#section-map)
 5. **Disc, BPM and stem chips** — the spinning platter, its progress ring, the BPM, and VOX / INST / DRMS. → [deck.md](deck.md#stems)
-6. **Track title and key chip** — what's loaded, its Camelot key, the Key lock padlock and the auto gain chip (how much the track is turned up or down to match the other deck). → [deck.md](deck.md#key-chip-and-camelot)
+6. **Track title and key chip** — what's loaded, its Camelot key, the Key lock padlock and, if you tick Settings ▸ Show auto gain on the decks, the auto gain chip (how much the track is turned up or down to match the other deck; hover the title for it otherwise). → [deck.md](deck.md#key-chip-and-camelot)
 7. **Waveform** — the scrolling track: frequency bands, beatgrid, vocals, loops, memory cues, saved loops and hot cues; the memory chip under it opens the memory panel. → [deck.md](deck.md#waveform)
 
 There are two decks. Deck 1 is the upper pair (4–7), Deck 2 the lower one.

@@ -17,4 +17,6 @@ public interface IDeckViewModel : INotifyPropertyChanged
     void NudgeGridFine(double seconds);
     void AdjustBpm(double delta);
     void RefreshThemeBindings();
+    /// <summary>Whether the auto gain chip is drawn beside the key lock.</summary>
+    bool ShowAutoGainChip { get; set; }
 }
