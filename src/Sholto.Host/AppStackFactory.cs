@@ -147,7 +147,7 @@ public sealed class AppStackFactory : IAppStackFactory
             new FolderCheck(options.AnalysisFolder), stack.OutputDevicePreference,
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
-            stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, audioPromoter), logs, mixRecorder,
+            stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter), logs, mixRecorder,
                 options.AudioOutput, timingReporter,
                 new ChannelLayoutCheck(platform.EndpointProbe)),
                 [stack.FlacStrategy],

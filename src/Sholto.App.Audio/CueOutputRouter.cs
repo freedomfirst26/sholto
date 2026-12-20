@@ -20,6 +20,10 @@ namespace Sholto.App.Audio;
 ///   ch3-4 (headphones) = mix.Cue    × Σ deck.postEq × ((deck.CueActive ? 1 : 0) + (MASTER CUE ? deck.MasterGain : 0))
 ///                      + mix.Master × Σ deck.postEq × deck.MasterGain
 ///
+/// Both buses are then scaled by the one deliberate headroom gain (<see cref="GainStagingOptions.HeadroomDb"/>) and each
+/// goes through its own <see cref="PeakLimiter"/>, so nothing reaches the device above the ceiling. The router's own SoundFlow
+/// pan stage is set to exactly unity (<see cref="SoundComponentUnityGainExtensions"/>).
+///
 /// where mix is the headphones MIX knob (<see cref="HeadphoneMix"/>): fully CUE is (1, 0), so only the
 /// cued decks (pre-fader, PFL) reach the phones; fully MASTER is (0, 1), so only the master mix does.
 ///
@@ -34,7 +38,12 @@ namespace Sholto.App.Audio;
 /// </summary>
 internal sealed class CueOutputRouter : SoundComponent
 {
-    private readonly IReadOnlyList<IMixSource> _decks;
+    // An array, not the IReadOnlyList handed in: a foreach over the interface boxes its enumerator on every callback.
+    private readonly IMixSource[] _decks;
+    // The one fixed gain on both buses (linear), and the limiter on each; null limiters (direct construction in tests) pass through.
+    private readonly float _headroom;
+    private readonly PeakLimiter? _masterLimiter;
+    private readonly PeakLimiter? _cueLimiter;
     /// <summary>Handed each finished device buffer, on the audio thread (the mix recording's capture).</summary>
     private readonly IMasterTap _masterTap;
     // Deck stereo scratch, sized in the constructor so the first callbacks do not allocate; see GenerateAudio for the fallback.
@@ -70,14 +79,20 @@ internal sealed class CueOutputRouter : SoundComponent
     }
 
     public CueOutputRouter(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, ICallbackTimingRecorder? timing, IMasterTap masterTap,
-        bool masterCueActive = false, IAudioThreadPromoter? promoter = null, HeadphoneMixGains? headphoneMix = null)
+        bool masterCueActive = false, IAudioThreadPromoter? promoter = null, HeadphoneMixGains? headphoneMix = null,
+        float headroom = 1f, PeakLimiter? masterLimiter = null, PeakLimiter? cueLimiter = null)
         : base(engine, format)
     {
+        // SoundFlow would take 3 dB off whatever this returns (its centre pan law); headroom is chosen on purpose above instead.
+        this.UseUnityGain();
+        _headroom = headroom;
+        _masterLimiter = masterLimiter;
+        _cueLimiter = cueLimiter;
         // Without a knob position the phones carry the cue side only, as before the knob was read.
         _headphoneMix = headphoneMix ?? new HeadphoneMixGains(1f, 0f);
         _promoter = promoter;
         _timing = timing;
-        _decks = decks;
+        _decks = [.. decks];
         _masterTap = masterTap;
         // Headroom for a device buffer of up to PreallocatedBufferSeconds (100 ms; the app asks for 20 ms periods), stereo.
         _scratch = new float[(int)(format.SampleRate * PreallocatedBufferSeconds) * 2];
@@ -126,8 +141,10 @@ internal sealed class CueOutputRouter : SoundComponent
         var mix = HeadphoneMix;             // read once per buffer
         float cueSide = mix.Cue, masterSide = mix.Master;
 
-        foreach (var deck in _decks)
+        float headroom = _headroom;
+        for (int d = 0; d < _decks.Length; d++)
         {
+            var deck = _decks[d];
             // Pull this deck's post-EQ, full-level stereo (fader NOT applied —
             // the SoundPlayer runs at unity; MasterGain is applied below).
             stereo.Clear();
@@ -142,11 +159,16 @@ internal sealed class CueOutputRouter : SoundComponent
             // Headphones MIX: the cue side and the master mix, blended. Each end multiplies the other side
             // by exactly 0, so fully CUE has no master in it and fully MASTER no pre-fader cue.
             float cg = cue * cueSide + mg * masterSide;
-            if (mg > 0f) deck.ReportPostFaderPeak(MaxAbs(stereo) * mg);
+            // The meter reads what this deck puts on the master bus, headroom included (before the limiter).
+            if (mg > 0f) deck.ReportPostFaderPeak(MaxAbs(stereo) * mg * headroom);
             if (mg == 0f && cg == 0f) continue;
 
-            MixDeckInto(buffer, stereo, frames, channels, mg, cg);
+            MixDeckInto(buffer, stereo, frames, channels, mg * headroom, cg * headroom);
         }
+
+        // Each bus through its own limiter: nothing reaches the device (or the recording) above the ceiling.
+        _masterLimiter?.Process(buffer, channels, 0);
+        if (hasCue) _cueLimiter?.Process(buffer, channels, 2);
 
         // The finished buffer, master on ch1-2, goes to the tap once (the mix recording copies ch1-2 only).
         _masterTap.Write(buffer, channels);

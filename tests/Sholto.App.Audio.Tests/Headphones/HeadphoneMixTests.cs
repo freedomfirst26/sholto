@@ -22,7 +22,7 @@ public class HeadphoneMixTests
     private readonly MiniAudioEngine _engine = new();
     private readonly AudioFormat _stereo = new() { SampleRate = SampleRate, Channels = 2, Format = SampleFormat.F32 };
     private readonly AudioFormat _device = new() { SampleRate = SampleRate, Channels = 4, Format = SampleFormat.F32 };
-    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
     private readonly ICrossfadeCurve _curve = new EqualPowerCrossfade();
     private readonly ToneLevel _level = new();
 
