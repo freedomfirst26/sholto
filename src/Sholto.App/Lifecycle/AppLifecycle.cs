@@ -6,6 +6,7 @@ using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
+using Sholto.App.Library.Rekordbox;
 using Sholto.App.Lifecycle.Folders;
 
 namespace Sholto.App.Lifecycle;
@@ -16,7 +17,7 @@ namespace Sholto.App.Lifecycle;
 /// <item>P1 the database opens in a <c>Task.Run</c> once <see cref="Start"/> is called (after the first
 /// paint); <see cref="ILibraryDatabase.OpenAsync"/> completes <c>Opened</c> in a <c>finally</c>, with null
 /// on failure.</item>
-/// <item>P2 the tag, crate and marker services attach only after a successful open.</item>
+/// <item>P2 the tag, crate and marker services (and the rekordbox import's store) attach only after a successful open.</item>
 /// <item>P3 the analysis stores stay no-ops until then (they await <c>Opened</c>; nothing here changes that).</item>
 /// <item>P4 BPM, multiplier and key seeding, and multiplier persistence, happen only on success.</item>
 /// <item>P5 the theme restore waits for <c>Opened</c>; null means no restore and no persistence. The waveform
@@ -42,6 +43,7 @@ public sealed class AppLifecycle(
     IDeckHotCues hotCues,
     IDeckCuePoint cuePoint,
     IDeckGridFollower gridFollower,
+    IRekordboxImport rekordboxImport,
     ISettingsRestorer settings,
     IKeyLockSettings keyLock,
     IAutoGainSettings autoGain,
@@ -60,6 +62,7 @@ public sealed class AppLifecycle(
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IDeckCuePoint _cuePoint = cuePoint;
     private readonly IDeckGridFollower _gridFollower = gridFollower;
+    private readonly IRekordboxImport _rekordboxImport = rekordboxImport;
     private readonly ISettingsRestorer _settings = settings;
     private readonly IKeyLockSettings _keyLock = keyLock;
     private readonly IAutoGainSettings _autoGain = autoGain;
@@ -142,6 +145,7 @@ public sealed class AppLifecycle(
             _hotCues.Attach(database.HotCues);
             _cuePoint.Attach(database.CuePoints);
             _gridFollower.Attach(database.MarkerGrid);
+            _rekordboxImport.Attach(database.LibraryImports);
         });
 
         var bpms = new Dictionary<string, double>(await database.BasicAnalyses.GetDetectedBpmsAsync());

@@ -58,7 +58,7 @@ public sealed class PhraseSectionAnalyzer(
         spans = MergeShort(spans, f);
         var labelled = _labeler.Label(f, spans, genre).ToList();
         AlignEnds(labelled, phrases);
-        return (phrases, Coalesce(labelled));
+        return (phrases, Coalesce(labelled, f));
     }
 
     /// <summary>Moves the first section's start back to the phrase line at or before it (when that line is
@@ -78,18 +78,36 @@ public sealed class PhraseSectionAnalyzer(
 
     private int PositiveMod(int value, int modulus) => ((value % modulus) + modulus) % modulus;
 
-    /// <summary>Adjacent sections with the same kind are one section.</summary>
-    private IReadOnlyList<SongSection> Coalesce(IReadOnlyList<SongSection> labelled)
+    /// <summary>Adjacent sections with the same kind are one section, unless the energy steps clearly across
+    /// the boundary between them (<see cref="PhraseSectionOptions.KeepStepLevel"/>), so a quiet passage and a
+    /// loud one that share a label stay apart.</summary>
+    private IReadOnlyList<SongSection> Coalesce(IReadOnlyList<SongSection> labelled, BarFeatures f)
     {
         var result = new List<SongSection>();
         foreach (var s in labelled)
         {
-            if (result.Count > 0 && result[^1].Kind == s.Kind)
+            if (result.Count > 0 && result[^1].Kind == s.Kind && EnergyStep(f, s.StartBar) < _options.KeepStepLevel)
                 result[^1] = new SongSection(s.Kind, result[^1].StartBar, s.EndBar - result[^1].StartBar);
             else
                 result.Add(s);
         }
         return result;
+    }
+
+    /// <summary>The largest change in low level, bass presence or loudness between the phrase before
+    /// <paramref name="bar"/> and the phrase from it (plain means, clipped to the track).</summary>
+    private float EnergyStep(BarFeatures f, int bar)
+    {
+        int p = _options.PhraseBars;
+        int b0 = Math.Max(0, bar - p), a1 = Math.Min(f.Bars, bar + p);
+        if (bar <= b0 || a1 <= bar) return 0f;
+        float Mean(Func<int, float> v, int from, int to)
+        {
+            float sum = 0; for (int i = from; i < to; i++) sum += v(i);
+            return sum / (to - from);
+        }
+        float Step(Func<int, float> v) => MathF.Abs(Mean(v, bar, a1) - Mean(v, b0, bar));
+        return MathF.Max(Step(i => f.Low[i]), MathF.Max(Step(i => f.Bass[i]), Step(f.Loudness)));
     }
 
     /// <summary>Weighted distance between the Gaussian-weighted feature means of the bars after

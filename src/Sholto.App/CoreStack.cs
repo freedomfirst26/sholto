@@ -4,6 +4,7 @@ using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Glance;
 using Sholto.App.Library;
+using Sholto.App.Library.Rekordbox;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -11,7 +12,7 @@ using Sholto.App.Performance;
 namespace Sholto.App;
 
 /// <summary>The headless application core, built together over the two deck sessions: the decks, the
-/// play/brake requests, the mixer, the library, the deck memory cues and saved loops, deck hot cues, the deck cue points, the track loader and the backspin release setting, the search pick, the Track List, the whole-library analysis, the manual loop, the active saved loop, the grid follower that moves saved positions with the beatgrid and auto gain. No Avalonia types,
+/// play/brake requests, the mixer, the library, the deck memory cues and saved loops, deck hot cues, the deck cue points, the track loader and the backspin release setting, the search pick, the Track List, the whole-library analysis, the manual loop, the active saved loop and the grid follower that moves saved positions with the beatgrid, the crate membership cache, the rekordbox import and auto gain. No Avalonia types,
 /// no dispatcher: interfaces and the composition root take what they need from it.</summary>
 public sealed class CoreStack(
     IDecks decks,
@@ -29,6 +30,8 @@ public sealed class CoreStack(
     IManualLoopControl manualLoop,
     IActiveLoopArming activeLoop,
     IDeckGridFollower gridFollower,
+    ICrateMembershipCache crateMembership,
+    IRekordboxImport rekordboxImport,
     IDeckAutoGain autoGain)
 {
     public IDecks Decks { get; } = decks;
@@ -53,6 +56,12 @@ public sealed class CoreStack(
 
     /// <summary>Moves every saved position of a track with the beatgrid when the DJ adjusts it.</summary>
     public IDeckGridFollower GridFollower { get; } = gridFollower;
+
+    /// <summary>The crate membership snapshot Glance scopes with; whatever changes a crate invalidates it.</summary>
+    public ICrateMembershipCache CrateMembership { get; } = crateMembership;
+
+    /// <summary>Settings ▸ Import rekordbox library…</summary>
+    public IRekordboxImport RekordboxImport { get; } = rekordboxImport;
 
     /// <summary>Levels each deck by its track's measured loudness, under TRIM (Settings ▸ Auto gain).</summary>
     public IDeckAutoGain AutoGain { get; } = autoGain;

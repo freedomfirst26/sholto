@@ -88,12 +88,12 @@ public class FaceplateCommandReceivedTests
     [Fact]
     public void The_pad_roll_selects_pad_2_and_blinks()
     {
-        FromController("HoldRoll", "deck.pad.2", "pad.padfx1.roll", deck: 0);
+        FromController("HoldRoll", "deck.pad.3", "pad.padfx1.roll", deck: 0);
 
-        Assert.Equal("deck.pad.2", _vm.Selected!.Id);
+        Assert.Equal("deck.pad.3", _vm.Selected!.Id);
         Assert.Equal(0, _vm.SelectedDeck);
         Assert.Equal("pad.padfx1.roll", _vm.ActiveRowId);
-        Assert.Equal(["deck.pad.2"], _blinked);
+        Assert.Equal(["deck.pad.3"], _blinked);
     }
 
     [Theory]
