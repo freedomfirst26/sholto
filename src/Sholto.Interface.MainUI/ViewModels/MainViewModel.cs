@@ -192,6 +192,36 @@ public sealed class MainViewModel :
         Notify(nameof(IsAutoGainOn));
     }
 
+    private IAutoGainChipStore? _chipStore;
+    private bool _showAutoGainOnDecks;
+    /// <summary>Where the "Show auto gain on the decks" choice is kept; setting it loads the saved choice onto the decks.</summary>
+    public IAutoGainChipStore? AutoGainChipStore
+    {
+        get => _chipStore;
+        init
+        {
+            _chipStore = value;
+            if (value is null) return;
+            _showAutoGainOnDecks = value.Load();
+            Deck1.ShowAutoGainChip = Deck2.ShowAutoGainChip = _showAutoGainOnDecks;
+        }
+    }
+
+    /// <summary>Settings ▸ Show auto gain on the decks: whether each deck draws its auto gain chip (presentation only;
+    /// auto gain itself is unaffected, and the deck's hover text always names the gain).</summary>
+    public bool ShowAutoGainOnDecks
+    {
+        get => _showAutoGainOnDecks;
+        set
+        {
+            if (_showAutoGainOnDecks == value) return;
+            _showAutoGainOnDecks = value;
+            Deck1.ShowAutoGainChip = Deck2.ShowAutoGainChip = value;
+            _chipStore?.Save(value);
+            Notify();
+        }
+    }
+
     private bool _isLibraryAnalysisRunning;
     /// <summary>A library analysis is running: the menu's cancel entry is enabled only then.</summary>
     public bool IsLibraryAnalysisRunning

@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Improved
+
+- The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
+
 ### New
 
 - **Choose where your mix recordings go.** Settings ▸ Recording folder… shows the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.

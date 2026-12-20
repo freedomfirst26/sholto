@@ -16,6 +16,10 @@ public sealed class AutoGainOptions
     /// <summary>Whether auto gain is on before the DJ has chosen (the setting, once chosen, wins).</summary>
     public bool OnByDefault { get; set; } = true;
 
+    /// <summary>Whether the auto gain chip shows on the decks before the DJ has chosen (Settings ▸ Show auto gain on the decks).
+    /// The gain is always on the deck's hover text.</summary>
+    public bool ShowChipByDefault { get; set; }
+
     /// <summary>The integrated loudness every track is levelled to, in LUFS.</summary>
     public double TargetLufs { get; set; } = -10.0;
 
