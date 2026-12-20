@@ -23,6 +23,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Coming from rekordbox** | Bring your playlists, hot cues, memory cues and beatgrids across from a rekordbox export. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Beat FX (echo, reverb, flanger, filter sweep) on the FLX4's BEAT FX section. |
+| **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
