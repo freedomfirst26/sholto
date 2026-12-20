@@ -52,6 +52,9 @@ public sealed record PhraseSectionOptions
     /// <summary>A change point only snaps to a half-phrase line when its novelty is at least this; weaker ones with no 8-bar line in reach are dropped.</summary>
     public float HalfPhraseMinStrength { get; init; } = 2.0f;
 
+    /// <summary>Two neighbouring sections with the same label stay apart when the low level, bass presence or loudness steps by at least this much across the boundary between them (phrase before vs phrase after).</summary>
+    public float KeepStepLevel { get; init; } = 0.4f;
+
     /// <summary>Interior sections shorter than this are merged into their most similar neighbour. The first and last are kept (intro / outro remainder). 4 is the shortest span two phrase or half-phrase lines can leave, so nothing is merged away from its line.</summary>
     public int MinSectionBars { get; init; } = 4;
 
