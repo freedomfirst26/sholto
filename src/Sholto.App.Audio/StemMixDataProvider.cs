@@ -505,7 +505,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     }
 
     /// <summary>Take over from the deck's previous provider at <paramref name="position"/> without a seek's declick: called by
-    /// <see cref="HandoverDataProvider"/> on the audio thread, before this provider's first read.</summary>
+    /// <see cref="HandoverFeed"/> on the audio thread, before this provider's first read.</summary>
     void IHandoverTarget.StartAt(int position)
     {
         Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
