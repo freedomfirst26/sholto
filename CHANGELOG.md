@@ -43,6 +43,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
 - **A pitched deck keeps its sparkle.** Off the tempo centre, while syncing, scratching or backspinning, the hi-hats and cymbals used to lose up to 3 dB and pick up a faint grainy edge; they now sound as bright and clean as at the track's own speed, and a fast backspin no longer throws whistles. Scratches and the jog wheel feel exactly as before.
 - **The EQ and TRIM knobs' centre click on the DDJ-FLX4 is now exactly flat.** It sat a hair above (+0.07 dB on each EQ band, a touch of trim), so a deck you hadn't touched was never quite the file itself.
 - **Winding the jog wheel back no longer catches.** A steady turn of the platter now plays at a steady speed. Before, the speed wobbled about ten times a second (by up to a tenth on a slow wind), which a backward wind made easy to hear as small hitches. Forward winds, scratches and stopping the platter by hand feel the same as before.
