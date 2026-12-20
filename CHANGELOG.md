@@ -19,6 +19,7 @@ changed at the decks, not which class moved.
 - **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 - **Auto gain.** Every track now plays at the same loudness: Sholto measures how loud each track really is while it analyses it and turns loud masters down and quiet ones up, so you no longer ride TRIM on each new track (TRIM still works on top). A chip beside the key shows how much each deck is turned up or down. It is on from the start; switch it off with Settings ▸ Auto gain.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
+- **The FLX4's BEAT FX section works.** FX SELECT picks Echo, Reverb, Flanger or Filter, LEVEL/DEPTH sets how much you hear, FX ON/OFF switches it on (the button lights while it is on) and CH SELECT puts it on deck 1, deck 2 or both. BEAT ◀ ▶ change the Beat FX length when you last touched the BEAT FX section.
 
 ### Improved
 

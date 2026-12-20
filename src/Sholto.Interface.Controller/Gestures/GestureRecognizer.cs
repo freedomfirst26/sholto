@@ -197,6 +197,17 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                     n.Beats < 0 ? GestureIds.BeatFxShorter : GestureIds.BeatFxLonger,
                     n.Deck, evt);
 
+            // ---- the BEAT FX section: one unit for both decks, so every gesture is global (Deck -1). The FX SELECT
+            // Shift chord arrives on its own note, so the event already says which way it steps.
+            case ControllerEvent.BeatFxSelect fs:
+                return new Gesture(fs.Steps < 0 ? GestureIds.BeatFxSelectPrev : GestureIds.BeatFxSelectNext, -1, evt);
+            case ControllerEvent.BeatFxOnOffPressed:
+                return new Gesture(GestureIds.BeatFxToggle, -1, evt);
+            case ControllerEvent.BeatFxChannelSelected:
+                return new Gesture(GestureIds.BeatFxChannel, -1, evt);
+            case ControllerEvent.BeatFxLevelMoved:
+                return new Gesture(GestureIds.BeatFxLevel, -1, evt);
+
             // ---- continuous controls
             case ControllerEvent.EqMoved eq:
                 return new Gesture(
