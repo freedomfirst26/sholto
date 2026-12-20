@@ -208,6 +208,8 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 3. Full test suite once, pass/fail counts in the commit body (above).
 4. Merge the latest `develop` in, then merge your branch into `develop` (or the feature branch you were given) ([Git conventions](#git-conventions)).
 
+**After your PR merges**, try once to delete your branch (`gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`). If the proxy refuses, stop: never commit anything to a branch after its PR is merged (no `BLOCKED.md`, no note), because that leaves it one commit ahead of `develop` and looks unmerged. The desktop deletes merged branches.
+
 ## Git conventions
 
 - Remote `origin` = `git@github-freedomfirst26:freedomfirst26/sholto.git` (SSH host
