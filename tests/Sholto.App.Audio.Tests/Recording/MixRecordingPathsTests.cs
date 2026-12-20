@@ -15,7 +15,7 @@ public sealed class MixRecordingPathsTests : IDisposable
     [Fact]
     public void Names_the_file_from_the_local_start_time_in_the_configured_folder()
     {
-        var path = Paths().Next(_start);
+        var path = Paths().Next(_folder.Path, _start);
 
         Assert.Equal(_folder.Path, Path.GetDirectoryName(path));
         Assert.EndsWith("2026-11-12 21-04-33.wav", path);
@@ -25,11 +25,11 @@ public sealed class MixRecordingPathsTests : IDisposable
     public void A_taken_name_gets_a_number_and_nothing_is_overwritten()
     {
         var paths = Paths();
-        File.WriteAllText(paths.Next(_start), "first");
+        File.WriteAllText(paths.Next(_folder.Path, _start), "first");
 
-        var second = paths.Next(_start);
+        var second = paths.Next(_folder.Path, _start);
         File.WriteAllText(second, "second");
-        var third = paths.Next(_start);
+        var third = paths.Next(_folder.Path, _start);
 
         Assert.EndsWith("2026-11-12 21-04-33 (2).wav", second);
         Assert.EndsWith("2026-11-12 21-04-33 (3).wav", third);
@@ -37,11 +37,25 @@ public sealed class MixRecordingPathsTests : IDisposable
     }
 
     [Fact]
+    public void The_configured_folder_option_is_the_default_folder() =>
+        Assert.Equal(_folder.Path, Paths().DefaultFolder);
+
+    [Fact]
+    public void A_folder_that_cannot_be_made_throws()
+    {
+        Directory.CreateDirectory(_folder.Path);
+        var file = Path.Combine(_folder.Path, "a-file");
+        File.WriteAllText(file, "");
+
+        Assert.ThrowsAny<IOException>(() => Paths().Next(Path.Combine(file, "mixes"), _start));
+    }
+
+    [Fact]
     public void A_missing_folder_is_created()
     {
         Assert.False(Directory.Exists(_folder.Path));
 
-        Paths().Next(_start);
+        Paths().Next(_folder.Path, _start);
 
         Assert.True(Directory.Exists(_folder.Path));
     }
@@ -53,8 +67,8 @@ public sealed class MixRecordingPathsTests : IDisposable
         var expected = music.Length > 0 ? music
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Music");
 
-        var path = new MixRecordingPaths(Options.Create(new MixRecordingOptions())).Next(_start);
+        var paths = new MixRecordingPaths(Options.Create(new MixRecordingOptions()));
 
-        Assert.Equal(expected, Path.GetDirectoryName(path));
+        Assert.Equal(expected, paths.DefaultFolder);
     }
 }

@@ -55,7 +55,7 @@ internal sealed class SearchOverlayRig
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
                 themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
-            new SettingsViewModel(bus, bus, new KnobScaleFactory()),
+            new SettingsViewModel(bus, bus, new KnobScaleFactory(), new RecordingFolderViewModel(bus, bus, new FakeFolderOpener())),
             new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
             new SystemReportViewModel(bus, bus),

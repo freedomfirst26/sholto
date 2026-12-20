@@ -446,6 +446,14 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is MainViewModel vm) vm.OpenSettings();
     }
 
+    /// <summary>A click on a toast that has an action (a saved recording's folder) runs it.</summary>
+    private void OnToastPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        vm.ClickToast();
+        e.Handled = true;
+    }
+
     private void OnEmptySearchRequested(object? sender, EventArgs e)
     {
         if (DataContext is MainViewModel vm) vm.IsSearchOpen = true;

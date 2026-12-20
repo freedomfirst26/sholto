@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.Shell;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -21,9 +22,12 @@ public sealed class MainViewModelFactory(
     ISystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, ITrackListViewModel trackList,
     ITransitionChipViewModelFactory transitionChip,
     IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
-    ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null)
+    ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null,
+    IOptions<ToastOptions>? toast = null, IFolderOpener? folderOpener = null)
     : IMainViewModelFactory
 {
+    private readonly IOptions<ToastOptions> _toast = toast ?? Options.Create(new ToastOptions());
+    private readonly IFolderOpener _folderOpener = folderOpener ?? new ShellFolderOpener();
     private readonly IOptions<PhaseMeterDisplayOptions> _phaseMeterDisplay = phaseMeterDisplay ?? Options.Create(new PhaseMeterDisplayOptions());
     private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay ?? Options.Create(new DropoutDisplayOptions());
     private readonly IThemeViewModel _themes = themes;
@@ -54,11 +58,12 @@ public sealed class MainViewModelFactory(
     public MainViewModel Create()
     {
         var faceplate = new FaceplateGuideCoordinator(_faceplateDock);
+        var toast = new ToastViewModel(_appThread, new ToastDelay(_toast));
         return new(
             _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
             _waveformStyle, _layoutWizard, _settings, _folders, new RekordboxImportViewModel(_subscriber), _trackList,
-            new ToastViewModel(_appThread, new ToastDelay()),
-            new MixRecordingViewModel(_sender, _subscriber),
+            toast,
+            new MixRecordingViewModel(_sender, _subscriber, toast, _folderOpener),
             new ResourcesViewModel(_subscriber),
             new DropoutViewModel(_subscriber, _appThread, TimeProvider.System, _dropoutDisplay),
             new TrackActionsCoordinator(_overlays, _trackActions),
