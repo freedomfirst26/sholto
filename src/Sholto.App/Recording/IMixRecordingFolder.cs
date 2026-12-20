@@ -1,6 +1,6 @@
 namespace Sholto.App.Recording;
 
-/// <summary>Where the next mix recording goes: the DJ's chosen folder (Settings ▸ Settings… ▸ Recording folder), or the
+/// <summary>Where the next mix recording goes: the DJ's chosen folder (Settings ▸ Folders… ▸ Recording folder), or the
 /// default. Remembered across launches.</summary>
 public interface IMixRecordingFolder
 {

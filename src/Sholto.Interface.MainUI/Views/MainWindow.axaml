@@ -216,7 +216,6 @@
                 <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
-                <MenuItem Header="Recording folder…" Click="OnSettingsClick"/>
                 <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
