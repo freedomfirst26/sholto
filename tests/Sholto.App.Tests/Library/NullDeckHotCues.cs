@@ -1,3 +1,4 @@
+using Sholto.Data;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
@@ -10,6 +11,7 @@ internal sealed class NullDeckHotCues : IDeckHotCues
     public void Press(int deck, int pad, bool pressed) { }
     public bool LatchPreview(int deck) => false;
     public void Delete(int deck, int pad) { }
+    public void SetMode(int deck, int pad, HotCueTriggerMode mode) { }
     public void SetAtPlayhead(int deck, int pad) { }
     public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
     public Task ReloadAsync(int deck) => Task.CompletedTask;

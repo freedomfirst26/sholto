@@ -74,6 +74,41 @@ public class DeckHotCuesTests
     }
 
     [Fact]
+    public void A_new_cue_defaults_to_Play_mode_and_keeps_playing_after_release()
+    {
+        _rig.Load(HotCueRig.Alpha, playheadSec: 10);
+        _rig.HotCues.Press(0, 1, true);
+        _rig.HotCues.Press(0, 1, false);
+        Assert.Equal(HotCueTriggerMode.Play, Assert.Single(_rig.Store.Cues).Mode);
+        _rig.Park(30);
+
+        _rig.HotCues.Press(0, 1, true);
+        _rig.Park(10.7);
+        _rig.HotCues.Press(0, 1, false);
+
+        Assert.True(_rig.Deck1.IsPlaying);
+        Assert.Equal(10.7, _rig.Deck1.PlaybackSeconds, 3);
+    }
+
+    [Fact]
+    public void Hold_mode_returns_to_the_cue_and_stops_on_release_and_the_mode_is_saved()
+    {
+        _rig.Load(HotCueRig.Alpha, playheadSec: 10);
+        _rig.HotCues.Press(0, 1, true);
+        _rig.HotCues.Press(0, 1, false);
+        _rig.HotCues.SetMode(0, 1, HotCueTriggerMode.Hold);
+        Assert.Equal(HotCueTriggerMode.Hold, Assert.Single(_rig.Store.Cues).Mode);
+        _rig.Park(30);
+
+        _rig.HotCues.Press(0, 1, true);
+        _rig.Park(10.7);
+        _rig.HotCues.Press(0, 1, false);
+
+        Assert.False(_rig.Deck1.IsPlaying);
+        Assert.Equal(10, _rig.Deck1.PlaybackSeconds, 6);
+    }
+
+    [Fact]
     public void Press_on_set_pad_while_playing_jumps_and_keeps_playing()
     {
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
@@ -96,6 +131,7 @@ public class DeckHotCuesTests
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
         _rig.HotCues.Press(0, 1, true);
         _rig.HotCues.Press(0, 1, false);
+        _rig.HotCues.SetMode(0, 1, HotCueTriggerMode.Hold);
         _rig.Park(30);
 
         _rig.HotCues.Press(0, 1, true);
@@ -116,6 +152,7 @@ public class DeckHotCuesTests
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
         _rig.HotCues.Press(0, 1, true);
         _rig.HotCues.Press(0, 1, false);
+        _rig.HotCues.SetMode(0, 1, HotCueTriggerMode.Hold);
         _rig.Park(30);
         _rig.HotCues.Press(0, 1, true);   // preview from the cue at 10 s
         _rig.Park(10.7);
@@ -142,6 +179,7 @@ public class DeckHotCuesTests
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
         _rig.HotCues.Press(0, 1, true);
         _rig.HotCues.Press(0, 1, false);
+        _rig.HotCues.SetMode(0, 1, HotCueTriggerMode.Hold);
         _rig.Park(30);
         _rig.HotCues.Press(0, 1, true);
         playback.OnPlayPressed(0);   // latches the preview
@@ -181,6 +219,7 @@ public class DeckHotCuesTests
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
         _rig.HotCues.Press(0, 1, true);
         _rig.HotCues.Press(0, 1, false);
+        _rig.HotCues.SetMode(0, 1, HotCueTriggerMode.Hold);
         _rig.Park(30);
         _rig.HotCues.Press(0, 1, true);
 

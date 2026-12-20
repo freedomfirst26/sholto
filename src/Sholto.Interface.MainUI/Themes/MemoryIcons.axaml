@@ -11,4 +11,8 @@
     <StreamGeometry x:Key="MemoryStarIcon">M12,2 L14.94,8.1 L21.5,8.9 L16.6,13.4 L17.9,20 L12,16.7 L6.1,20 L7.4,13.4 L2.5,8.9 L9.06,8.1Z</StreamGeometry>
     <!-- Delete: a cross. -->
     <StreamGeometry x:Key="MemoryDeleteIcon">M6.4,19 L5,17.6 L10.6,12 L5,6.4 L6.4,5 L12,10.6 L17.6,5 L19,6.4 L13.4,12 L19,17.6 L17.6,19 L12,13.4Z</StreamGeometry>
+    <!-- Hot-cue trigger mode, Play: a play triangle (the pad jumps to the cue and the deck plays on). -->
+    <StreamGeometry x:Key="CuePlayModeIcon">M8,5 L19,12 L8,19Z</StreamGeometry>
+    <!-- Hot-cue trigger mode, Hold: a pressing fingertip over a pad (plays only while held). -->
+    <StreamGeometry x:Key="CueHoldModeIcon">M10,3 A1.5,1.5 0 0 1 11.5,4.5 V10 H12 V8.5 A1.5,1.5 0 0 1 15,8.5 V10 H15.5 V9.5 A1.5,1.5 0 0 1 18.5,9.5 V14 C18.5,17 16.5,19 14,19 H12 C10,19 9,18 8,16.5 L5.5,12.5 A1.4,1.4 0 0 1 7.8,11 L8.5,12 V4.5 A1.5,1.5 0 0 1 10,3Z M4,21 H20 V22.5 H4Z</StreamGeometry>
 </ResourceDictionary>

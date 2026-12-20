@@ -76,6 +76,19 @@ public sealed class DeckHotCues(
         Set(deck, pad, session);
     }
 
+    public void SetMode(int deck, int pad, HotCueTriggerMode mode)
+    {
+        var store = _store;
+        if (store is null || (uint)pad >= PadCount || (uint)deck >= 2 || _cues[deck][pad] is not { } old || old.Mode == mode) return;
+        var trackId = TrackIdOf(_decks.DeckFor(deck));
+        var cue = old with { Mode = mode };
+        _cues[deck][pad] = cue;
+        if (mode == HotCueTriggerMode.Play && _previewPad[deck] == pad) _previewPad[deck] = -1;   // no held preview left to undo
+        Publish(deck);
+        if (trackId != Guid.Empty) Persist("mode", () => store.SetAsync(trackId, cue));
+        MirrorToOtherDeck(deck, trackId);
+    }
+
     public void Update(int deck, int pad, CueColour colour, string? name)
     {
         var store = _store;
@@ -128,6 +141,8 @@ public sealed class DeckHotCues(
             if (!session.IsPlaying) return;   // refused: not playable yet
         }
         else if (_previewPad[deck] < 0) return;   // was playing: keep playing
+        // Play mode: the deck plays on, so there is no held preview for the release to undo.
+        if (cue.Mode == HotCueTriggerMode.Play) { _previewPad[deck] = -1; return; }
         _previewPad[deck] = pad;
         _previewSec[deck] = cue.PositionSec;
     }
