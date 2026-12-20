@@ -24,6 +24,16 @@ public class ColorFilterStacksWithBeatFxTests
         Assert.True(ids.IndexOf("eq3") < ids.IndexOf("echo"));
     }
 
+    [Fact]
+    public void The_beat_fx_rack_comes_after_the_pad_fx_and_just_before_the_color_filter()
+    {
+        var ids = BuildDeckChain().Select(e => e.EffectId).ToList();
+        var rack = ids.IndexOf("beatfx");
+        Assert.Equal(ids.IndexOf("filter") - 1, rack);
+        foreach (var fx in new[] { "echo", "roll", "crush", "trans" })
+            Assert.True(ids.IndexOf(fx) < rack, fx);
+    }
+
     private static float Rms(IReadOnlyList<DeckEffect> chain, double hz)
     {
         var buffer = new float[Rate * 2];

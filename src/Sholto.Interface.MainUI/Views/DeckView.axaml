@@ -344,6 +344,25 @@
                                 </Panel>
                             </Viewbox>
                         </Button>
+                        <!-- Auto gain, after the key lock: the level bars glyph and the levelling in force ("−3.5 dB").
+                             Shown only while auto gain is on and the track's loudness is known. It shows state; it is
+                             not a button (Settings ▸ Auto gain turns it off). -->
+                        <Border x:Name="AutoGainChip"
+                                IsVisible="{Binding HasAutoGain}"
+                                ToolTip.Tip="{Binding AutoGainTip}"
+                                MinHeight="21" CornerRadius="6" Padding="5,1,7,1"
+                                BorderThickness="1" BorderBrush="{DynamicResource SholtoBorder}"
+                                Background="{DynamicResource SholtoSurfaceRaised}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                    <Path Width="24" Height="24" Fill="{DynamicResource SholtoAccent}"
+                                          Data="{StaticResource AutoGainGlyph}"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding AutoGainText}" FontSize="11" FontWeight="SemiBold"
+                                           FontFamily="monospace" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

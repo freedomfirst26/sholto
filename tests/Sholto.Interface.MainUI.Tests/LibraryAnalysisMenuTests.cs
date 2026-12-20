@@ -14,7 +14,7 @@ namespace Sholto.Interface.MainUI.Tests;
 
 /// <summary>Settings ▸ Analyse whole library / Cancel library analysis: the menu sends the commands with a
 /// menu origin, the App's progress shows as a toast while it runs and a summary toast at the end, and the
-/// cancel entry is enabled only while it runs.</summary>
+/// cancel entry is enabled only while it runs. Also Settings ▸ Auto gain, the menu's other App-backed entry.</summary>
 [Collection(MainViewModelCollection.Name)]
 public class LibraryAnalysisMenuTests
 {
@@ -64,7 +64,8 @@ public class LibraryAnalysisMenuTests
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()), new AlwaysHintPolicy())),
             new PhaseMeterViewModel(_bus, Microsoft.Extensions.Options.Options.Create(new PhaseMeterDisplayOptions())),
             new VocalClashViewModel(_bus),
-            new TransitionChipViewModel(_bus));
+            new TransitionChipViewModel(_bus),
+            new BeatFxStripViewModel(_sender, _bus));
     }
 
     [Fact]
@@ -117,6 +118,28 @@ public class LibraryAnalysisMenuTests
 
         _bus.Publish(new LibraryAnalysisProgressChanged(3, 3, 0, false));
         Assert.False(_vm.IsLibraryAnalysisRunning);
+    }
+
+    [Fact]
+    public void The_auto_gain_entry_shows_what_the_App_says()
+    {
+        _bus.Publish(new AutoGainChanged(true));
+        Assert.True(_vm.IsAutoGainOn);
+
+        _bus.Publish(new AutoGainChanged(false));
+        Assert.False(_vm.IsAutoGainOn);
+    }
+
+    [Fact]
+    public void Ticking_the_auto_gain_entry_sends_SetAutoGain_from_the_menu()
+    {
+        _bus.Publish(new AutoGainChanged(true));
+
+        _vm.IsAutoGainOn = false;
+
+        var sent = Assert.IsType<SetAutoGain>(Assert.Single(_sender.Sent));
+        Assert.False(sent.On);
+        Assert.Equal(new Origin(InterfaceIds.MainUI, "menu", "auto-gain"), sent.Origin);
     }
 
     private sealed class FakeSender : ICommandSender

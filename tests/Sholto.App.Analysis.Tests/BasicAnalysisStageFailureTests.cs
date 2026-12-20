@@ -15,7 +15,7 @@ public class BasicAnalysisStageFailureTests
         var beats = new GatedBeatStep();
         var reporter = new AnalysisReporter(Array.Empty<string>());
         var stage = new BasicAnalysisStage(
-            beats, new ThrowingPeakAnalyzer("peaks boom"), new FakeDetailAnalyzer(), new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))), reporter);
+            beats, new ThrowingPeakAnalyzer("peaks boom"), new FakeDetailAnalyzer(), new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))), reporter, new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer());
 
         var run = stage.RunAsync(new DecodedTrack(path, new float[4096], 48000, 2));
         Assert.True(SpinWait.SpinUntil(() => beats.Started, 5000), "the beat step never started");
