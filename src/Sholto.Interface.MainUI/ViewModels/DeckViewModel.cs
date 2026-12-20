@@ -621,9 +621,6 @@ public sealed class DeckViewModel :
     };
 
     /// <summary>A beat length as a DJ reads it: 1/4 for a quarter beat, 2 beats for two.</summary>
-    private string FormatBeats(double beats) =>
-        beats >= 1.0 ? (beats == 1.0 ? "1 beat" : $"{beats:0.##} beats") : $"1/{Math.Round(1.0 / beats):0}";
-
     void IEventHandler<HeadphoneCueChanged>.Handle(in HeadphoneCueChanged e)
     {
         if (e.Deck != _deck) return;
@@ -919,7 +916,7 @@ public sealed class DeckViewModel :
 
     /// <summary>The selected beat effect and its length, e.g. "Echo 1/2"; empty until a beat effect has been used.</summary>
     public string BeatFxLabel => _fxCurrent.Length == 0 ? ""
-        : _fxBeats.TryGetValue(_fxCurrent, out var beats) ? $"{EffectName(_fxCurrent)} {FormatBeats(beats)}" : EffectName(_fxCurrent);
+        : _fxBeats.TryGetValue(_fxCurrent, out var beats) ? $"{EffectName(_fxCurrent)} {beats.ToBeatPhrase()}" : EffectName(_fxCurrent);
 
     /// <summary>True while echo, roll or trans is on, or for a short linger after the length last changed
     /// (so BEAT arrows give feedback with no pad held). Crush shows just its name (it has no length).</summary>

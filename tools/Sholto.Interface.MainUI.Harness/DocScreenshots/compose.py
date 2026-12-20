@@ -119,3 +119,7 @@ for i,b in enumerate(bs): c.paste(b,(0,i*(b.height+8)))
 save(c,"vocal-clash-badges")
 # Star ratings: the Track List's Track to Rating columns, rows 1-4; the second row (rated 3) shows an armed 5-star change.
 save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")
+# Beat FX: the strip at the left of the sync strip (power, effect, beats, level, CH SELECT chips), 2x. Window coordinates
+# measured from the harness shot: the strip runs from x 0 to 380 in the sync strip, y 583 to 617. Re-measure when the
+# layout changes.
+save(crop(load("beat-fx"),(0,583,380,617),2),"beat-fx")
