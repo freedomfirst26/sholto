@@ -32,6 +32,7 @@ public sealed class DatabaseStackFactory(IKeyFactory keyFactory, ILogFactory log
             keyAnalyses: new SqliteKeyAnalysisStore(contexts, keySerializer, dbLog),
             gridAdjustments: new SqliteGridAdjustmentStore(contexts),
             memoryPoints: markers,
-            markerGrid: markers);
+            markerGrid: markers,
+            libraryImports: new LibraryImportService(contexts));
     }
 }
