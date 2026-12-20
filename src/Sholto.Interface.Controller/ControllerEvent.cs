@@ -22,6 +22,8 @@ public abstract record ControllerEvent
     public record MasterCuePressed : ControllerEvent;
     /// <summary>Crossfader moved. Position is normalized 0..1 (0 = full Deck 1, 1 = full Deck 2).</summary>
     public record CrossfaderMoved(double Position) : ControllerEvent;
+    /// <summary>HEADPHONES MIX knob turned. Position is normalized 0..1 (0 = fully CUE, 1 = fully MASTER).</summary>
+    public record HeadphoneMixMoved(double Position) : ControllerEvent;
     /// <summary>A per-deck channel fader moved. Value 0..1.</summary>
     public record ChannelVolumeMoved(int Deck, double Value) : ControllerEvent;
     /// <summary>A per-deck TRIM knob moved. Value 0..1, 0.5 = centre (unity).</summary>

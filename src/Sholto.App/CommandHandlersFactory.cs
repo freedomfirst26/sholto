@@ -35,6 +35,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<RestartTrack>(transport);
         registry.Register<ToggleHeadphoneCue>(transport);
         registry.Register<ToggleMasterCue>(transport);
+        registry.Register<SetHeadphoneMix>(transport);
         registry.Register<CycleTempoRange>(transport);
 
         // Key lock on, off or flipped per deck; the lifecycle remembers it.

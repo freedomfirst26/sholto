@@ -121,15 +121,14 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // (The CUE transport button is matched above, with both edges. CueNote below is the unrelated headphone-cue toggle.)
 
         // Headphone CUE buttons (per deck) — toggle this deck into the
-        // pre-fader headphone cue mix (output ch3-4). Master/cue blend is done
-        // by the FLX-4 hardware MIXING knob, so we only track membership.
+        // pre-fader headphone cue mix (output ch3-4). The cue/master blend is the
+        // HEADPHONES MIX knob, a CC the software mixes (see the CC translation below).
         if (msg.Channel == _o.Deck0Channel && msg.Key == _o.CueNote)
             return new ControllerEvent.CueToggle(Deck: 0);
         if (msg.Channel == _o.Deck1Channel && msg.Key == _o.CueNote)
             return new ControllerEvent.CueToggle(Deck: 1);
 
-        // MASTER CUE — headphone monitor of master. The FLX-4 does the audio
-        // blend in hardware; we route the press to the model only to light its LED.
+        // MASTER CUE — fold the master mix into the headphone cue side (done in software, in the output router).
         if (msg.Channel == _o.MasterCueChannel && msg.Key == _o.MasterCueNote)
             return new ControllerEvent.MasterCuePressed();
 
@@ -242,6 +241,11 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // Crossfader: 14-bit value, MSB only (LSB ignored — 128 steps is enough).
         if (msg.Channel == _o.CrossfaderChannel && msg.Control == _o.CrossfaderControl)
             return new ControllerEvent.CrossfaderMoved(msg.Value / 127.0);
+
+        // HEADPHONES MIX (CUE ↔ MASTER): 14-bit, MSB only, so fully CUE is exactly 0 and fully MASTER exactly 1 (an
+        // MSB/LSB pair would reach 1 only when the LSB lands at 127 too). The LSB (0x2C) matches nothing and is dropped.
+        if (msg.Channel == _o.HeadphoneMixChannel && msg.Control == _o.HeadphoneMixControl)
+            return new ControllerEvent.HeadphoneMixMoved(msg.Value / 127.0);
 
         // Per-deck channel volume faders: 14-bit, MSB on Deck0Channel / Deck1Channel.
         if (msg.Control == _o.ChannelVolumeControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))

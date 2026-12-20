@@ -31,6 +31,7 @@ internal static class GestureIds
     public const string VolumeMove           = "volume.move";
     public const string TempoMove            = "tempo.move";
     public const string CrossfaderMove       = "crossfader.move";
+    public const string HeadphoneMixTurn     = "headphonemix.turn";
 
     // Pads
     public const string PadHotCuePress       = "pad.hotcue.press";
