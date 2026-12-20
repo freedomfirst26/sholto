@@ -10,6 +10,9 @@ internal sealed class FakeHotCueStore : IHotCueStore
 
     public List<string> Calls { get; } = [];
 
+    /// <summary>Every cue held, across tracks.</summary>
+    public IEnumerable<HotCue> Cues => _cues.Values.SelectMany(p => p.Values);
+
     public Task<IReadOnlyList<HotCue>> ListAsync(Guid trackId) =>
         Task.FromResult<IReadOnlyList<HotCue>>(
             _cues.TryGetValue(trackId, out var pads) ? pads.Values.OrderBy(c => c.Pad).ToList() : []);

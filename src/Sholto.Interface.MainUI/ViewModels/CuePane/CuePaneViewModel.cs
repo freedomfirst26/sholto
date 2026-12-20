@@ -26,6 +26,12 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
         _width = Clamp(_options.DefaultWidth);
         _open = _options.StartOpen;
         Restore(store?.Load(key));
+        card.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(CueDeckCardViewModel.HasTrack)) return;
+            Notify(nameof(HasTrack));
+            if (!card.HasTrack) Close();
+        };
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -36,6 +42,9 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
     public double Width => _width;
 
     public bool IsOpen => _open;
+
+    /// <summary>The deck has a track loaded: the tab and panel show only then, and the panel closes on eject.</summary>
+    public bool HasTrack => Card.HasTrack;
 
     /// <summary>The width of the tab on the deck's right edge.</summary>
     public double TabWidth => _options.TabWidth;

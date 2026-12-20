@@ -105,7 +105,7 @@ save(c,"auto-gain")
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
-# Cue panels: both decks with their slide-out cue panels open (hot-cue pads, memory cues), 2x. Window coordinates measured
+# Cue panels: both decks with their slide-out cue panels open (hot-cue pads only), 2x. Window coordinates measured
 # from the harness shot: deck 1's section map from y 296 to deck 2's bottom at 900. Re-measure when the deck layout changes.
 save(crop(load("cue-pane"),(0,296,1200,900),2),"cue-pane")
 # Stem down greys its band: deck 1's disc and stem chips with every stem up, then with SHIFT + LOW turned to silence
