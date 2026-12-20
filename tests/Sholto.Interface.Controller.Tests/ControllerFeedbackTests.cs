@@ -231,11 +231,10 @@ public class ControllerFeedbackTests
             for (var pad = 0; pad < 8; pad++)
                 Assert.Equal(PadLight.On, Pad(deck, PadPage.BeatJump, pad));
         }
-        // Roll, Crush and Trans are always lit; the Echo pad follows its effect, and the rest of the page is dark.
-        for (var pad = 1; pad < 4; pad++)
+        // Crush, Roll, Trans, Reverb, Flanger and Filter are always lit; the Echo pad follows its effect, and pad 8 is dark.
+        for (var pad = 1; pad < 7; pad++)
             Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, pad));
-        for (var pad = 4; pad < 8; pad++)
-            Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, pad));
+        Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, 7));
     }
 
     [Fact]

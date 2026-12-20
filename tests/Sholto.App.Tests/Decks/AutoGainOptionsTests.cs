@@ -10,6 +10,7 @@ public class AutoGainOptionsTests
     {
         var o = new AutoGainOptions();
         Assert.True(o.OnByDefault);
+        Assert.False(o.ShowChipByDefault);
         Assert.Equal(-10.0, o.TargetLufs);
         Assert.Equal(9.0, o.MaxBoostDb);
         Assert.Equal(12.0, o.MaxCutDb);

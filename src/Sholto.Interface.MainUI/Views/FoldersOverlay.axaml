@@ -5,7 +5,7 @@
              x:DataType="vm:IFoldersViewModel"
              Focusable="False">
 
-    <!-- The two folder rows and the working line only: ModalShell supplies the scrim, panel, title and buttons. -->
+    <!-- The folder rows, the recording folder card and the working line only: ModalShell supplies the scrim, panel, title and buttons. -->
     <StackPanel Spacing="10">
         <ItemsControl ItemsSource="{Binding Rows}">
             <ItemsControl.ItemTemplate>
@@ -36,6 +36,36 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <!-- Where mix recordings go: same row layout as above. Change… opens the OS folder picker, Open folder shows it
+             in the file manager, Use default (only once a folder was chosen) goes back. Applies at once, no Continue. -->
+        <Border x:Name="RecordingFolderCard" DataContext="{Binding Recording}" x:DataType="vm:IRecordingFolderViewModel"
+                CornerRadius="10" BorderThickness="1" Padding="14,10"
+                BorderBrush="{DynamicResource SholtoBorder}"
+                Background="{DynamicResource SholtoSurface}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="3">
+                    <TextBlock Text="Recording folder" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <TextBlock x:Name="RecordingFolderPath" Text="{Binding PathText}" FontFamily="monospace" FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <TextBlock Text="{Binding Problem}" IsVisible="{Binding HasProblem}"
+                               FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SholtoStatusAttention}"/>
+                    <TextBlock FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SholtoTextMuted}"
+                               Text="Where the record button saves your mixes, one WAV file per recording, named by date and time."/>
+                    <TextBlock Text="{Binding Detail}" FontSize="12"
+                               Foreground="{DynamicResource SholtoTextMuted}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Top">
+                    <Button x:Name="ChangeRecordingFolderButton" Content="Change…" Click="OnChangeRecordingFolderClick"/>
+                    <Button x:Name="OpenRecordingFolderButton" Content="Open folder" Click="OnOpenRecordingFolderClick"/>
+                    <Button x:Name="DefaultRecordingFolderButton" Content="Use default" IsVisible="{Binding CanUseDefault}"
+                            Click="OnDefaultRecordingFolderClick"/>
+                </StackPanel>
+            </Grid>
+        </Border>
         <TextBlock Text="{Binding StatusText}" IsVisible="{Binding IsWorking}"
                    FontSize="12" TextWrapping="Wrap"
                    Foreground="{DynamicResource SholtoAccent}"/>

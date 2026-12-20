@@ -299,6 +299,7 @@
                 </StackPanel>
 
                 <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="320"
+                            ToolTip.Tip="{Binding AutoGainHover}"
                             guide:GuideTarget.Id="deck.title">
                     <TextBlock Text="{Binding LoadedTrack.Title, FallbackValue=''}"
                                FontSize="22" FontWeight="Bold"

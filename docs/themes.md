@@ -127,7 +127,7 @@ colours the RGB style mixes), `threeBandLow`, `threeBandLowMid`, `threeBandMid` 
 
 The rest of the app has its own optional sections: `"stems"` (`drums`, `vocals`,
 `instrumental`, and `chipText` — the label colour on a lit stem chip, default black `#000000`; unrelated to `camelotPalette.keyChipText`, which colours the Camelot key chips), `"status"` (`ok`, `warn`, `error`, `attention`), `"tags"`
-(`chipBg`, `chipFg`, `indicatorBg`, `indicatorFg`, plus `genreChipBg` and `genreChipFg` for genre chips), `"faceplate"` (`rest`,
+(`chipBg`, `chipFg`, `indicatorBg`, `indicatorFg`, plus `genreChipBg` and `genreChipFg` for genre chips, which follow `accentBg` and `accent` unless set), `"faceplate"` (`rest`,
 `hover`, `selected`, `glow`), `"ring"` (`start`, `mid`, `late`, `end`) and
 `"knob"` (`arc` — the glowing ring on the Settings knobs, green by default), plus
 the single colours `mute`, `scrim`, `shadow` and `iconPlate`. The `scrim` is the dark veil over the blurred window behind a dialog; the app lessens its alpha by half (`ModalBlurOptions.ScrimOpacity`).

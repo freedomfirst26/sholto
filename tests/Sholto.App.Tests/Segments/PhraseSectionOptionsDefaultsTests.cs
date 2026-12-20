@@ -28,6 +28,8 @@ public sealed class PhraseSectionOptionsDefaultsTests
         Assert.Equal(0.4f, o.KeepStepLevel);
         Assert.Equal(0.85f, o.DropLowLevel);
         Assert.Equal(0.75f, o.DropHighLevel);
+        Assert.Equal(0.6f, o.DanceDropHighLevel);
+        Assert.Equal(0.1f, o.BuildExtendHighMargin);
         Assert.Equal(0.4f, o.DropKickMin);
         Assert.Equal(0.6f, o.DropBassMin);
         Assert.True(o.RisingExcludesDrop);
