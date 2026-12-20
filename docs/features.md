@@ -66,7 +66,7 @@ More: [library.md](library.md).
 
 ## Playing and mixing
 - **Two decks** you can play, scrub, and mix independently.
-- **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator.
+- **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator. With all three knobs back at the centre it leaves the sound untouched.
 - **Auto gain** — every track plays at the same loudness, so you no longer ride TRIM on each new track. Sholto measures how loud each track really is (in LUFS, the way radio and streaming do) while it analyses it, and turns a loud master down or a quiet one up to match. TRIM still works on top. A small chip beside the key shows how much each deck is turned up or down; switch it off with **Settings ▸ Auto gain**. More: [deck.md](deck.md#auto-gain).
 - **Filter knob** per deck — sweep from a low-pass to a high-pass for that classic build-up-and-drop feel.
 - **Headphone cue** — pre-listen a track in your headphones while the crowd still hears the other deck.
