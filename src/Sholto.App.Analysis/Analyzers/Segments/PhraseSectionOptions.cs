@@ -86,6 +86,16 @@ public sealed record PhraseSectionOptions
     /// <summary>Build: kick share at or above this counts as "kick present".</summary>
     public float BuildKickMin { get; init; } = 0.5f;
 
+    /// <summary>A run of at most this many bars that dips (low below <see cref="DropLowLevel"/> or bass below
+    /// <see cref="DropBassMin"/>) between two bars at drop level is a drum fill: the labeller reads it as the bars
+    /// around it, so a fill never turns part of a drop into a Build or Breakdown island. 0 turns this off.</summary>
+    public int FillMaxBars { get; init; } = 2;
+
+    /// <summary>After a drop, a section with no kick or no bass is a Breakdown even when its high band rises, unless
+    /// the rise is sustained: the middle third must already sit this share of <see cref="RisingHigh"/> above the
+    /// first third. A breakdown that stays down and only lifts at the end is not a Build.</summary>
+    public float SustainedRiseShare { get; init; } = 0.33f;
+
     /// <summary>If Drops would cover more than this share of the audible track, it is a flat master and nothing is called a Drop.</summary>
     public float MaxDropShare { get; init; } = 0.7f;
 

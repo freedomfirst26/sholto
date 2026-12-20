@@ -5,6 +5,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
@@ -72,15 +73,19 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var vocalRegions = new VocalRegionAnalyzer();
         var beatgridAnalyzer = new BeatgridAnalyzer(beatgridFactory, _beatTempoFitter, new GridHealthFactory(_gridHealth));
 
-        var basicAnalysisStage = new BasicAnalysisStage(beatAnalyzer: beats, peakAnalyzer: peaks, detailAnalyzer: detail, beatgridAnalyzer: beatgridAnalyzer, reporter: reporter, background: _background);
+        var loudness = new LoudnessAnalyzer();
+        var basicAnalysisStage = new BasicAnalysisStage(beatAnalyzer: beats, peakAnalyzer: peaks, detailAnalyzer: detail, beatgridAnalyzer: beatgridAnalyzer, reporter: reporter, loudnessAnalyzer: loudness, background: _background);
 
-        // Memory tier over a backfill (fills the fine waveform of v5 blobs, no re-analysis) over the DB tier.
-        var provider = new CachingAnalysisProvider(new DetailBackfillAnalysisDecorator(
-            new DbAnalysisProvider(
-                new StagedAnalysisProvider(basicAnalysisStage),
-                store: deferredBasicCache,
-                logs: _logs),
-            detail, _background, deferredBasicCache, _logs));
+        // Memory tier over two backfills (the fine waveform of v5 blobs, the loudness of pre-v9 blobs; neither
+        // re-runs the beat tracker) over the DB tier.
+        var provider = new CachingAnalysisProvider(new LoudnessBackfillAnalysisDecorator(
+            new DetailBackfillAnalysisDecorator(
+                new DbAnalysisProvider(
+                    new StagedAnalysisProvider(basicAnalysisStage),
+                    store: deferredBasicCache,
+                    logs: _logs),
+                detail, _background, deferredBasicCache, _logs),
+            loudness, _background, deferredBasicCache, _logs));
 
         return new AnalysisStack(
             reporter,

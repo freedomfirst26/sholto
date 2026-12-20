@@ -33,6 +33,7 @@ namespace Sholto.Interface.Bench;
 /// <param name="headlessHost">Builds the headless graph and runs scenarios against it.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
 /// <param name="channelTest">Plays a tone on one output channel of a 4-channel device.</param>
+/// <param name="autoGain">Proves auto gain levels two tracks of different loudness.</param>
 internal sealed class BenchCli(
     IScenarioFactory scenarioFactory,
     IOfflineRenderer offlineRenderer,
@@ -45,7 +46,8 @@ internal sealed class BenchCli(
     IBeatsCommand beats,
     Stems.IStemsCommand stems,
     IPhrasesCommand phrases,
-    Channels.IChannelTestCommand channelTest)
+    Channels.IChannelTestCommand channelTest,
+    AutoGain.IAutoGainCommand autoGain)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -70,6 +72,7 @@ internal sealed class BenchCli(
                 "stems" => stems.Run(args[1..]),
                 "phrases" => phrases.Run(args[1..]),
                 "channel-test" => channelTest.Run(args[1..]),
+                "autogain" => autoGain.Run(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -108,6 +111,9 @@ internal sealed class BenchCli(
                           no label, hit rates, bar-error and phase-error histograms and the warning metric)
               channel-test --channel <1-4> [--device "<name>"] [--seconds 3] [--exclusive]   (plays 440 Hz on that output channel only of
                           a 4-channel device, default the first reporting 4+ channels; prints the device and share mode)
+              autogain   --track <a> --track2 <b> --out-dir <dir> [--duration 20]   (measures both with the app's loudness analyser,
+                          plays each through a deck with auto gain off then on, measures the WAVs with ffmpeg ebur128;
+                          exit 0 when the two land within 1 LU with auto gain on)
               latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 

@@ -48,6 +48,10 @@ public sealed class ScenarioAction
     /// <summary>analyse (ui host): also give the deck a made-up vocal map (24 s of vocal from 20 s, repeating every 40 s), so the vocal lane and the vocal-clash warning show.</summary>
     public bool? Vocals { get; init; }
 
+    /// <summary>analyse (ui host): the made-up analysis's integrated loudness, in LUFS, so auto gain levels the deck
+    /// and its chip shows. Absent = no loudness (the chip stays hidden).</summary>
+    public double? Lufs { get; init; }
+
     /// <summary>key: a UI key name (UI harness only), e.g. "D1", "Space", "M". Held with Shift if <see cref="Shifted"/> and Ctrl if <see cref="Ctrl"/>.
     /// ui-only.</summary>
     public string? Key { get; init; }
