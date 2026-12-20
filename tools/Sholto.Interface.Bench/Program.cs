@@ -78,7 +78,7 @@ internal static class Program
 
         return new BenchCli(
             new ScenarioFactory(),
-            new OfflineRenderer(benchDeck, crossfade, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()))),
+            new OfflineRenderer(benchDeck, crossfade, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()))),
             new FfmpegSoundMeter(),
             benchDeck,
             deckAdvance,
