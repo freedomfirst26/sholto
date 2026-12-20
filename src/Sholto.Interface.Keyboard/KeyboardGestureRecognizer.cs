@@ -6,7 +6,9 @@ namespace Sholto.Interface.Keyboard;
 /// everything else a key does is UI chrome and stays in <c>MainWindow</c>. Shift picks deck 2 for the
 /// per-deck keys. T (queue a phrase transition) is a gesture only without Ctrl or Alt, so the search
 /// overlay's Ctrl+T stays with the UI; K (Key lock) likewise only without Ctrl or Alt. The loop and memory keys (I, O, L, [, ], Backspace) are gestures only without Ctrl or
-/// Alt, so chords such as the search overlay's Ctrl+L stay with the UI.</summary>
+/// Alt, so chords such as the search overlay's Ctrl+L stay with the UI. The Beat FX keys (F on/off, E / R effect,
+/// , / . beats, - / = level, V channel) act on the one Beat FX unit (deck -1): gestures only without Ctrl or Alt, and
+/// Shift is ignored.</summary>
 internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
 {
     public KeyboardGesture? Recognize(KeyboardEvent key)
@@ -23,6 +25,8 @@ internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
                 ? new KeyboardGesture(KeyboardGestureIds.KeyLockToggle, shiftDeck, "key.k") : null;
         if (LoopOrMemory(key.Key, shiftDeck) is { } loop)
             return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0 ? loop : null;
+        if (BeatFx(key.Key) is { } beatFx)
+            return (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0 ? beatFx : null;
         return key.Key switch
         {
             Key.D1 or Key.NumPad1 => new KeyboardGesture(KeyboardGestureIds.LoadPress, 0, "key.1"),
@@ -34,6 +38,19 @@ internal sealed class KeyboardGestureRecognizer : IKeyboardGestureRecognizer
             _ => null,
         };
     }
+
+    private KeyboardGesture? BeatFx(Key key) => key switch
+    {
+        Key.F => new KeyboardGesture(KeyboardGestureIds.BeatFxToggle, -1, "key.f"),
+        Key.E => new KeyboardGesture(KeyboardGestureIds.BeatFxSelectPrevious, -1, "key.e"),
+        Key.R => new KeyboardGesture(KeyboardGestureIds.BeatFxSelectNext, -1, "key.r"),
+        Key.OemComma => new KeyboardGesture(KeyboardGestureIds.BeatFxShorter, -1, "key.,"),
+        Key.OemPeriod => new KeyboardGesture(KeyboardGestureIds.BeatFxLonger, -1, "key.."),
+        Key.OemMinus => new KeyboardGesture(KeyboardGestureIds.BeatFxLevelDown, -1, "key.-"),
+        Key.OemPlus => new KeyboardGesture(KeyboardGestureIds.BeatFxLevelUp, -1, "key.="),
+        Key.V => new KeyboardGesture(KeyboardGestureIds.BeatFxChannel, -1, "key.v"),
+        _ => null,
+    };
 
     private KeyboardGesture? LoopOrMemory(Key key, int deck) => key switch
     {
