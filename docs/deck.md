@@ -280,7 +280,7 @@ Markers dropped with **M** in older versions show as red memory cues.
 When both decks are playing, both analysed, and their tempos are within 4%, a green chain-link icon appears between the two discs: the
 Magnalock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
 close, both waveforms glow green on the beat and the wheel gently holds. Let go
-and that deck locks to the other one's grid, tempo included. Nothing to arm — it
+and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — it
 just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause, loop or beat-jump one deck. It does not snap while either deck is looping. While you're turning the wheel the glow becomes a full-height
 green line on both decks, so you can see the two line up.
 
