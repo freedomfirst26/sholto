@@ -14,6 +14,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- The Layout Wizard shows its two pages as tabs at the top right; click either to jump between them.
 - Crates have their own record-crate icon, on the Save as crate button and in the crate list.
 - **The scrolling waveform, the overview and the platter now glide.** They used to move in 20 ms jumps and stall every sixth frame, which showed as a faint 10 Hz flicker while a track played; they now follow the audio smoothly every frame.
 - **Analyse the songs in your Track List with one click.** The new button beside Save as crate works out the beats and key of every song in the list not analysed yet, in the background; BPM and key fill in as each one finishes, and the same button stops it. It replaces Settings ▸ Analyse whole library: to analyse everything, load All Tracks into the Track List first.

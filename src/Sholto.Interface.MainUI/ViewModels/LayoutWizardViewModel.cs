@@ -84,7 +84,7 @@ public sealed class LayoutWizardViewModel(
 
     public bool IsThemeStep => _step == LayoutWizardStep.Theme;
 
-    public string Eyebrow => IsThemeStep ? "LAYOUT WIZARD · THEME" : "LAYOUT WIZARD · WAVEFORM";
+    public string Eyebrow => "LAYOUT WIZARD";
 
     public string KeyHint => IsThemeStep
         ? "← → ↑ ↓  choose  ·  Home End  first / last  ·  Enter next  ·  Esc cancel"
