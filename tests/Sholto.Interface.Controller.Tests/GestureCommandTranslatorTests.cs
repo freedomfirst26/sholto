@@ -12,7 +12,21 @@ public class GestureCommandTranslatorTests
     private readonly RecordingCommandSender _sender = new();
     private readonly GestureCommandTranslator _translator;
 
-    public GestureCommandTranslatorTests() => _translator = new GestureCommandTranslator(_sender, _recognizer);
+    private readonly RecordingLogFactory _logs = new();
+
+    public GestureCommandTranslatorTests() => _translator = new GestureCommandTranslator(_sender, _recognizer, _logs.Create("Play"));
+
+    [Fact]
+    public void A_play_press_logs_the_deck_and_both_shift_states()
+    {
+        Run(new ControllerEvent.DeckShift(0, true));
+        Run(new ControllerEvent.PlayPressed(1));
+
+        var line = Assert.Single(_logs.Lines);
+        Assert.Equal("Play", line.Tag);
+        Assert.Equal(LogLevel.Info, line.Level);
+        Assert.Equal("deck 2 via controller → queue (shift held: d1=yes d2=no)", line.Message);
+    }
 
     private object? Run(ControllerEvent evt)
     {
