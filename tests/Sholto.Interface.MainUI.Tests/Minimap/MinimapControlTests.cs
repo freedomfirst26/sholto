@@ -526,7 +526,7 @@ public class MinimapControlTests
         Assert.Equal(Cue(CueColour.Aqua), At(rtb, X(9.0), 63));               // active saved loop: a full-colour bar on the bottom edge
         Assert.NotEqual(Cue(CueColour.Orange), At(rtb, X(18.0), 63));         // inactive saved loop: dimmed
         Assert.NotEqual(At(rtb, X(18.0), 50), At(rtb, X(18.0), 63));          //   but drawn
-        Assert.Equal(Cue(CueColour.Green), At(rtb, X(15.0), 60));             // hot cue: a small triangle just above the loop bars
+        Assert.Contains(Cue(CueColour.Green), new[] { X(15.0) - 1, X(15.0), X(15.0) + 1 }.Select(px => At(rtb, px, 20)));   // hot cue: a full-height line in its colour (2 px, so one column is whole)
     }
 
     private Color At(RenderTargetBitmap rtb, int x, int y)
