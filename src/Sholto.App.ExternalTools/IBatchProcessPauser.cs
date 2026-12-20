@@ -1,6 +1,6 @@
 namespace Sholto.App.ExternalTools;
 
-/// <summary>Freezes whole-library analysis tool processes while a deck plays. Only processes started inside a batch run
+/// <summary>Freezes Track List analysis tool processes while a deck plays. Only processes started inside a batch run
 /// are tracked; the track just loaded onto a deck is never frozen.</summary>
 public interface IBatchProcessPauser
 {

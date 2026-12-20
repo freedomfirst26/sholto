@@ -130,6 +130,7 @@ public sealed class SholtoStackFactory(
             decoder, stemAnalysisStage, analysisStack.Reporter,
             analysisStack.Provider,
             analysisStack.KeyStore,
+            analysisStack.VocalRegionEdits,
             analysisStack.GridStore,
             analysisStack.KeyAnalyzer,
             analysisStack.BeatgridFactory,

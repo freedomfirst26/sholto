@@ -21,6 +21,7 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
 using Sholto.App.Analysis.Analyzers.Complement;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.WinMm;
@@ -53,6 +54,9 @@ public sealed class SholtoOptions
 
     /// <summary>Thresholds of the vocal-clash warning.</summary>
     public IOptions<VocalClashOptions> VocalClash { get; }
+
+    /// <summary>How the green vocal bars are found and which are thrown out as bleed or noise.</summary>
+    public IOptions<VocalRegionOptions> VocalRegion { get; }
 
     /// <summary>Timing of the phrase transition (SHIFT + PLAY).</summary>
     public IOptions<TransitionOptions> Transition { get; }
@@ -106,6 +110,9 @@ public sealed class SholtoOptions
     /// <summary>How long the main window's toast stays up.</summary>
     public IOptions<ToastOptions> Toast { get; }
 
+    /// <summary>The frosted blur and light veil behind an open modal.</summary>
+    public IOptions<ModalBlurOptions> ModalBlur { get; }
+
     /// <summary>How long a first click on a rated song's stars waits for the confirming second click.</summary>
     public IOptions<RatingClickOptions> RatingClick { get; }
     public IOptions<WinMmMidiOptions> WinMmMidi { get; }
@@ -147,12 +154,13 @@ public sealed class SholtoOptions
     /// environment override is reported through <paramref name="logs"/>.</summary>
     public SholtoOptions(ILogFactory logs)
     {
-        Feature = Options.Create(new FeatureOptions());
+        Feature = Options.Create(new FeatureOptionsLoader(logs, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "sholto", "settings.json")).Load());
         Controllers = Options.Create(new ControllerMappingsOptions());
         // The one place the SHOLTO_SCRATCH_LOG and SHOLTO_AUDIO_TIMING environment switches are read.
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
+        VocalRegion = Options.Create(new VocalRegionOptions());
         Transition = Options.Create(new TransitionOptions());
         Glance = Options.Create(new GlanceOptions());
         WaveformBands = Options.Create(new WaveformBandOptions());
@@ -189,6 +197,7 @@ public sealed class SholtoOptions
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
         Toast = Options.Create(new ToastOptions());
+        ModalBlur = Options.Create(new ModalBlurOptions());
         RatingClick = Options.Create(new RatingClickOptions());
         WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());

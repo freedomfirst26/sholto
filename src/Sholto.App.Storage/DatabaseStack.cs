@@ -24,6 +24,7 @@ public sealed class DatabaseStack(
     IBasicAnalysisStore basicAnalyses,
     IKeyAnalysisStore keyAnalyses,
     IGridAdjustmentStore gridAdjustments,
+    IVocalRegionEditStore vocalRegionEdits,
     IMemoryPointStore memoryPoints,
     IMarkerGridStore markerGrid,
     ILibraryImportStore libraryImports)
@@ -38,6 +39,8 @@ public sealed class DatabaseStack(
     public IBasicAnalysisStore BasicAnalyses { get; } = basicAnalyses;
     public IKeyAnalysisStore KeyAnalyses { get; } = keyAnalyses;
     public IGridAdjustmentStore GridAdjustments { get; } = gridAdjustments;
+    /// <summary>The DJ's hand edits of each track's green vocal bars.</summary>
+    public IVocalRegionEditStore VocalRegionEdits { get; } = vocalRegionEdits;
     /// <summary>The memory cues and saved loops per track.</summary>
     public IMemoryPointStore MemoryPoints { get; } = memoryPoints;
     /// <summary>Moves every saved position of a track when the DJ adjusts its beatgrid.</summary>

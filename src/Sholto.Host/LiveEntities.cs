@@ -1,4 +1,6 @@
+using Sholto.App.Audio;
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Controls.Knob;
@@ -55,10 +57,13 @@ public sealed class LiveEntities(
     IAppIconFactory iconFactory,
     IOptions<TutorialOptions> tutorial,
     IOptions<GuideOptions> guide,
-    ILogFactory logs) : ISholtoEntities, ILiveEntitySeeds
+    IOptions<ModalBlurOptions> modalBlur,
+    ILogFactory logs,
+    IAudioCallbackStamp? callbackStamp = null) : ISholtoEntities, ILiveEntitySeeds
 {
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
+    private readonly IOptions<ModalBlurOptions> _modalBlur = modalBlur;
     private readonly ILogFactory _logs = logs;
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -110,7 +115,7 @@ public sealed class LiveEntities(
             $"{nameof(UseThemeCatalog)} must be called before the application is created.");
         // The sessions publish the decks' state onto the bus from construction, so they are built here and
         // handed to the core (which drives them) and their view models (which project them).
-        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, _clock, _appThread, _publisher, _logs);
+        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, _clock, _appThread, _publisher, _logs, callbackStamp);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = l.CoreFactory.Build(deck1, deck2);
@@ -139,7 +144,7 @@ public sealed class LiveEntities(
         var overlays = new OverlayViewModelFactory(l.TagRecency, _asker, _sender, _subscriber, _appThread);
         var tour = new TutorialViewModelFactory(new TutorialScriptLoader(new TutorialScriptFactory()), _sender, _asker,
             _subscriber, _appThread, _clock, motion, _tutorial, _guide, new TourMenuViewModelFactory());
-        // Opens the recording folder (the Settings card, a saved recording's toast) in the file manager.
+        // Opens the recording folder (the Folders panel card, a saved recording's toast) in the file manager.
         var folderOpener = new ShellFolderOpener();
         return new MainViewModelFactory(
             themes,
@@ -151,12 +156,12 @@ public sealed class LiveEntities(
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(_clock), _appThread,
                 themes, new ThemeOptionFactory(), _logs),
-            new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory(),
-                new RecordingFolderViewModel(_subscriber, _sender, folderOpener)),
-            new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(), l.FoldersPanel, _logs),
+            new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory()),
+            new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(),
+                new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
-            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
+            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay,
             toast: l.Toast, folderOpener: folderOpener, autoGainChip: l.AutoGainChip).Create();
     }
@@ -171,10 +176,10 @@ public sealed class LiveEntities(
     private MainWindow BuildWindow()
     {
         var device = new DdjFlx4Faceplate();
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), _sender, _subscriber).Create(device);
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader((_leaves?.Features.Value.PhraseTransitions ?? false) ? null : new HashSet<string> { "play.queue" }), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
-        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs) { DataContext = Application };
+        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs, _modalBlur) { DataContext = Application };
     }
 
     public IControlSurface CreateControlSurface() =>

@@ -14,7 +14,7 @@
         Background="{DynamicResource SholtoBgDeep}">
 
     <Grid>
-    <DockPanel>
+    <DockPanel x:Name="ContentRoot">
         <!-- Top bar: Menu on the left, optional CPU/RAM readout on the right (visible
              only when SHOLTO_DEBUG_STATS=1 has been set on launch). Both share the
              SurfaceRaised background so the bar reads as a single strip. -->
@@ -216,12 +216,8 @@
                 <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
-                <MenuItem Header="Recording folder…" Click="OnSettingsClick"/>
                 <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
-                <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
-                <MenuItem Header="Cancel library analysis" Click="OnCancelLibraryAnalysisClick"
-                          IsEnabled="{Binding IsLibraryAnalysisRunning}"/>
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
                 <MenuItem Header="Auto gain" ToggleType="CheckBox"
                           IsChecked="{Binding IsAutoGainOn, Mode=TwoWay}"/>
@@ -772,7 +768,7 @@
 
     <!-- Spacebar search overlay. Sibling of DockPanel inside the top-level
          Grid so it z-orders ABOVE the entire app when its IsVisible flips on. -->
-    <v:SearchOverlay/>
+    <v:SearchOverlay x:Name="SearchHost"/>
     <!-- Enter ▸ Tag: the tag editor. Null until the library database is up; the shell hides itself until then. -->
     <modal:ModalShell Modal="{Binding TagEditor}">
         <modal:ModalShell.Body><v:TagEditorView/></modal:ModalShell.Body>

@@ -62,6 +62,12 @@ internal interface ITrackAnalysisRun
     /// for as long as it reads the samples, and analysers that must compute get an exact copy only when they ask.</summary>
     void KickOffAnalysis(string filePath, SampleBuffer samples, int sampleRate);
 
+    /// <summary>Saves "not vocals" for a span of the loaded track and re-sets its vocal bars without it. App thread.</summary>
+    void EraseVocalRegion(double startSec, double endSec);
+
+    /// <summary>Forgets the loaded track's saved vocal-bar edits and re-sets its bars as detected. App thread.</summary>
+    void RestoreVocalRegions();
+
     /// <summary>Raised on the app thread once an analysis stage completes.
     /// Relayed by <see cref="TrackLoading"/> exactly the way <c>TrackLoading</c>'s
     /// own <c>AnalysisUpdated</c> is relayed by <see cref="Deck"/>.</summary>

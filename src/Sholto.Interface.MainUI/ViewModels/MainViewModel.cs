@@ -32,7 +32,7 @@ public sealed class MainViewModel :
     IEventHandler<TrackListSavedAsCrate>,
     IEventHandler<TrackLoadFailed>,
     IEventHandler<SystemCheckReported>,
-    IEventHandler<LibraryAnalysisProgressChanged>,
+    IEventHandler<TrackListAnalysisProgressChanged>,
     IEventHandler<AutoGainChanged>
 {
     private MagnetLink _magnetLink;
@@ -222,32 +222,16 @@ public sealed class MainViewModel :
         }
     }
 
-    private bool _isLibraryAnalysisRunning;
-    /// <summary>A library analysis is running: the menu's cancel entry is enabled only then.</summary>
-    public bool IsLibraryAnalysisRunning
-    {
-        get => _isLibraryAnalysisRunning;
-        private set
-        {
-            if (_isLibraryAnalysisRunning == value) return;
-            _isLibraryAnalysisRunning = value;
-            Notify();
-        }
-    }
+    /// <summary>The Track List analysis moved on: its progress as a toast while it runs, a summary at the end.</summary>
+    void IEventHandler<TrackListAnalysisProgressChanged>.Handle(in TrackListAnalysisProgressChanged e) =>
+        _toast.Show(e.Running ? $"Analysing Track List {e.Done + e.Failed} of {e.Total}" : TrackListAnalysisSummary(e));
 
-    /// <summary>The library analysis moved on: its progress as a toast while it runs, a summary at the end.</summary>
-    void IEventHandler<LibraryAnalysisProgressChanged>.Handle(in LibraryAnalysisProgressChanged e)
+    private string TrackListAnalysisSummary(in TrackListAnalysisProgressChanged e)
     {
-        IsLibraryAnalysisRunning = e.Running;
-        _toast.Show(e.Running ? $"Analysing library {e.Done} of {e.Total}" : LibraryAnalysisSummary(e));
-    }
-
-    private string LibraryAnalysisSummary(in LibraryAnalysisProgressChanged e)
-    {
-        if (e.Total == 0) return "Library analysis: nothing to analyse";
+        if (e.Total == 0) return "Track List analysis: nothing to analyse";
         var failed = e.Failed > 0 ? $" · {e.Failed} failed" : "";
         var verb = e.Done + e.Failed < e.Total ? "stopped" : "finished";
-        return $"Library analysis {verb} · {e.Done} of {e.Total} analysed{failed}";
+        return $"Track List analysis {verb} · {e.Done} of {e.Total} analysed{failed}";
     }
 
     public IDeckViewModel Deck1 { get; }
@@ -541,7 +525,7 @@ public sealed class MainViewModel :
         subscriber.Subscribe<TrackListSavedAsCrate>(this);
         subscriber.Subscribe<TrackLoadFailed>(this);
         subscriber.Subscribe<SystemCheckReported>(this);
-        subscriber.Subscribe<LibraryAnalysisProgressChanged>(this);
+        subscriber.Subscribe<TrackListAnalysisProgressChanged>(this);
     }
 
     private Origin Ui(string control, string gesture) => new(InterfaceIds.MainUI, control, gesture);
@@ -648,14 +632,6 @@ public sealed class MainViewModel :
     /// reports through <c>RekordboxImportChanged</c>, which opens <see cref="RekordboxImport"/>.</summary>
     public void RequestImportRekordbox(string xmlPath) =>
         _sender.Send(new ImportRekordboxLibrary(xmlPath, new Origin(InterfaceIds.MainUI, "menu", "import-rekordbox")));
-
-    /// <summary>Menu: analyse every library song not analysed yet, in the background.</summary>
-    public void RequestAnalyzeLibrary() =>
-        _sender.Send(new AnalyzeLibrary(new Origin(InterfaceIds.MainUI, "menu", "analyze-library")));
-
-    /// <summary>Menu: stop the running library analysis.</summary>
-    public void RequestCancelLibraryAnalysis() =>
-        _sender.Send(new CancelLibraryAnalysis(new Origin(InterfaceIds.MainUI, "menu", "cancel-library-analysis")));
 
     /// <summary>Menu: choose a different output device. The App asks (the device picker shows) and switches.
     /// Refused while the Folders panel is open: the two questions are never open together.</summary>

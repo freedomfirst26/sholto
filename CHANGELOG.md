@@ -7,15 +7,24 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Fixed
+
+- **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
+- Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
+
 ### Improved
 
 - The Layout Wizard shows its two pages as tabs at the top right; click either to jump between them.
+- Crates have their own record-crate icon, on the Save as crate button and in the crate list.
+- **The scrolling waveform, the overview and the platter now glide.** They used to move in 20 ms jumps and stall every sixth frame, which showed as a faint 10 Hz flicker while a track played; they now follow the audio smoothly every frame.
+- **Analyse the songs in your Track List with one click.** The new button beside Save as crate works out the beats and key of every song in the list not analysed yet, in the background; BPM and key fill in as each one finishes, and the same button stops it. It replaces Settings ▸ Analyse whole library: to analyse everything, load All Tracks into the Track List first.
 - The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 
 ### New
 
+- **Remove a wrong vocal bar.** Right-click a green vocal bar on the waveform and choose Not vocals: it disappears, stays gone when you load the track again, and the vocal clash warning stops counting it. Right-click the waveform and choose Restore detected vocals to bring every bar back.
 - **Reverb, Flanger and Filter on PAD FX1 pads 5, 6 and 7.** Hold a pad for the effect and let go to end it (the reverb rings out; the flanger and filter ease back to normal); BEAT ◀ ▶ change its length while you hold it, and the deck shows it, like "Reverb 4 beats". Pad 8 still does nothing. These replace the Beat FX strip that sat between the decks, which is gone; the FLX4's BEAT FX section works as before.
-- **Choose where your mix recordings go.** Settings ▸ Recording folder… shows the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
+- **Choose where your mix recordings go.** Settings ▸ Folders… has a Recording folder card showing the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
 - **Bring your rekordbox library across.** Export your collection from rekordbox as XML and pick it in Settings ▸ Import rekordbox library…: the songs already in your music folder get their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and your playlists become crates. A report lists anything it could not find. Import again any time; nothing is doubled and your own changes in Sholto are kept.
 - **Bring the next track in on the phrase.** Press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
 - **A guided tour.** The first time Sholto starts it offers a short tour: an amber pointer shows each part of the screen, you try the moves, and the controller chapter lights the real buttons as you press them. Press F1, or pick Settings ▸ Tour…, to pause, resume or replay any chapter.
@@ -31,6 +40,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Menus and dialogs now sit on frosted glass.** When Settings, search or any other dialog covers the window, the decks behind it blur softly under a light veil instead of being hidden behind a solid colour.
 - **Genre filter chip matches your theme.** The genre pill in search and the Track List now takes your theme's accent colours instead of a fixed teal.
 - **Sholto now keeps a log file of every session.** Everything it reports (dropouts, library scans, the controller…) is saved with the time to a file per day in the logs folder, beside the crash logs, so a problem can be looked into after the set. The last two weeks are kept.
 - **Section changes at a clear jump in energy stay on the minimap.** When a quiet passage and a much louder one got the same name, they used to show as one long section; now the boundary where the bass or loudness jumps stays, so you can see where it kicks in.
@@ -54,6 +64,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Drops and builds on the phrase strip start in the right place for dance music.** In drum & bass and other dance genres, a drop is now marked from the bar where the bass comes in (not 16 bars late), and a build covers the whole riser before it instead of a short stub. Tracks no longer fail to get section labels when the last section is one bar long.
 - **Loading a track or its stems no longer makes the other deck stutter.** Loading onto one deck while the other plays, or the moment its stems arrive, could freeze the audio for a split second mid-mix (worst when the computer was short of memory). Loads now reuse the memory of the track they replace instead of grabbing hundreds of megabytes each time, and the switch to stems happens on the exact sample with no gap.
 
 - **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
