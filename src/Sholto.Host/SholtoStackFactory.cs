@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.Extensions.Options;
 using Sholto.Data;
@@ -43,8 +44,11 @@ public sealed class SholtoStackFactory(
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
-    IProcessConfiner confiner) : ISholtoStackFactory
+    IProcessConfiner confiner,
+    ISampleBufferPool samplePool) : ISholtoStackFactory
 {
+    // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
+    private readonly ISampleBufferPool _samplePool = samplePool;
     private readonly IProcessConfiner _confiner = confiner;
     private readonly IBackgroundWork _background = background;
     private readonly IBatchRunContext _batchContext = batchContext;
@@ -119,7 +123,7 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
             toolStack.StemDevice, stemGate);
 
         var deckFactory = new DeckFactory(

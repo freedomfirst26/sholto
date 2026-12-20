@@ -9,7 +9,7 @@ internal sealed class ThrowingPeakAnalyzer(string message) : IWaveformPeakAnalyz
     private readonly string _message = message;
 
     public WaveformPeaks Compute(
-        float[] samples, int channels, int sampleRate,
+        ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true) =>
         throw new InvalidOperationException(_message);
 }

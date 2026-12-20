@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Keys;
@@ -205,7 +206,10 @@ public sealed class DeckSession : IDeckSession
         Raise(DeckChange.AnalysisReset);
     }
 
-    public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0)
+    public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0) =>
+        LoadTrack(track, filePath, new SampleBuffer(samples), bpmMultiplier);
+
+    public void LoadTrack(Track track, string filePath, SampleBuffer samples, double bpmMultiplier = 1.0)
     {
         Loading.Load(filePath, samples, sampleRate: AudioFileDecoder.TargetSampleRate);
         // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so

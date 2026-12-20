@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Samples;
+
 namespace Sholto.App.Audio;
 
 /// <summary>
@@ -10,4 +12,9 @@ namespace Sholto.App.Audio;
 public interface IAudioFileDecoder
 {
     float[] Decode(string filePath);
+
+    /// <summary>Decodes into a buffer from <paramref name="pool"/>, so a load reuses the arrays of the track it replaced instead
+    /// of allocating new ones. The caller owns the one reference it gets back. A decoder that cannot decode into a pool
+    /// decodes as usual and lets the pool adopt the result.</summary>
+    SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
 }

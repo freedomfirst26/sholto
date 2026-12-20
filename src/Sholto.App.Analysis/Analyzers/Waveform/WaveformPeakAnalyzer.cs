@@ -20,7 +20,7 @@ public sealed class WaveformPeakAnalyzer(
     /// since independent normalization compresses cross-stem energy differences.
     /// </summary>
     public WaveformPeaks Compute(
-        float[] samples, int channels, int sampleRate,
+        ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true)
     {
         if (samples.Length == 0) return _peaks.None();

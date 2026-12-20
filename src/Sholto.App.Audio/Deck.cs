@@ -3,6 +3,7 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
@@ -54,6 +55,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     private TrackLoading Loading => _loading;
     private readonly StemControl _stems;
     private readonly IDeckScratchControl _scratch;
+    private readonly IPlaybackProviderFactory _playbackProviders;
 
     public Deck(
         IAudioFileDecoder decoder,
@@ -73,6 +75,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IStemsStatusFactory stemsStatus,
         ILog log)
     {
+        _playbackProviders = playbackProviders;
         _pitch = new DeckTempo { KeyLock = keyLockOptions.Value.OnByDefault };
         _loops = new DeckLooping(
             stemProvider: () => Loading.StemProvider,
@@ -156,7 +159,8 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             appThread: appThread,
             setDetectedBasic: _grid.SetDetectedBasic,
             setSampleCount: count => Loading.SetSampleCount(count),
-            onStemsReady: samples => Loading.SwitchToStemMode(samples),
+            buildStemProvider: samples => playbackProviders.Stems(samples, sampleRate: AudioFileDecoder.TargetSampleRate),
+            onStemsReady: (provider, samples) => Loading.SwitchToStemMode(provider, samples),
             stemMixture: new StemMixtureBalancer(),
             log: log);
 
@@ -223,6 +227,15 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <summary>Hand the deck its separated stems as if the stem stage had just finished (tests and Bench).
     /// See <see cref="TrackLoading.SwitchToStemMode"/>.</summary>
     internal void SwitchToStemMode(StemSamples stemSamples) => _loading.SwitchToStemMode(stemSamples);
+
+    /// <summary>Build the stem-mix provider over <paramref name="stemSamples"/> as the stem stage does, off the app thread
+    /// (tests and Bench). Hand it to <see cref="SwitchToStemMode(StemMixDataProvider, StemSamples)"/>.</summary>
+    internal StemMixDataProvider BuildStemProvider(StemSamples stemSamples) =>
+        _playbackProviders.Stems(stemSamples, sampleRate: AudioFileDecoder.TargetSampleRate);
+
+    /// <summary>Hand the deck a prebuilt stem provider as the stem stage does (tests and Bench).
+    /// See <see cref="TrackLoading.SwitchToStemMode(StemMixDataProvider, StemSamples)"/>.</summary>
+    internal void SwitchToStemMode(StemMixDataProvider provider, StemSamples stemSamples) => _loading.SwitchToStemMode(provider, stemSamples);
 
     /// <summary>Whichever varispeed-capable provider currently backs the
     /// SoundPlayer, or null on the streaming (ChunkedDataProvider) path where
@@ -359,6 +372,10 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// Synchronous load (audio starts immediately). See <see cref="TrackLoading.Load"/>.
     /// </summary>
     public void Load(string filePath, float[] stereoSamples, int sampleRate) =>
+        _loading.Load(filePath, stereoSamples, sampleRate);
+
+    /// <summary>Synchronous load from a (pooled) buffer; the deck takes the caller's reference. See <see cref="TrackLoading.Load(string, SampleBuffer, int)"/>.</summary>
+    public void Load(string filePath, SampleBuffer stereoSamples, int sampleRate) =>
         _loading.Load(filePath, stereoSamples, sampleRate);
 
 

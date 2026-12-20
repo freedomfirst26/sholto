@@ -28,7 +28,7 @@ namespace Sholto.App.Audio;
 /// four arrays are required to be the same length; the
 /// constructor truncates to <c>min(lengths)</c> if they differ.
 /// </summary>
-public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
+public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider, IHandoverTarget
 {
     public const int StemCount = 4;
     public const int Drums = 0, Vocals = 1, Bass = 2, Other = 3;
@@ -186,14 +186,13 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
             throw new ArgumentNullException();
 
         _stems = new[] { stems.Drums, stems.Vocals, stems.Bass, stems.Other };
-        _length = Math.Min(Math.Min(stems.Drums.Length, stems.Vocals.Length),
-                           Math.Min(stems.Bass.Length, stems.Other.Length));
+        _length = stems.Length; // the shortest stem; a pooled array can be longer than its stem
         SampleRate = sampleRate;
         // 48 frames per ms at 48 kHz.
         _loopFadeFrames = Math.Clamp((int)(loopOptions.Value.FadeMs * 48 + 1e-6), 24, 4800);
         _maxSpeed = (float)Math.Abs(varispeedOptions.Value.MaxSpeed);
         _stretcher = stretcher;
-        _grainSource = new StemMixGrainSource(stems.Drums, stems.Vocals, stems.Bass, stems.Other);
+        _grainSource = new StemMixGrainSource(stems.Drums, stems.Vocals, stems.Bass, stems.Other, stems.Length);
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
         _reader = reader;
@@ -503,6 +502,14 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
             ref srcFrame, boundaryFrame, maxSrcFrame);
         Volatile.Write(ref _position, srcFrame * 2.0);
         return read;
+    }
+
+    /// <summary>Take over from the deck's previous provider at <paramref name="position"/> without a seek's declick: called by
+    /// <see cref="HandoverDataProvider"/> on the audio thread, before this provider's first read.</summary>
+    void IHandoverTarget.StartAt(int position)
+    {
+        Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
+        Volatile.Write(ref _position, (double)Math.Clamp(position & ~1, 0, _length));
     }
 
     public void Seek(int offset)

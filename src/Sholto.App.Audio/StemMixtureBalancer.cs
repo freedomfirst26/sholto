@@ -27,15 +27,20 @@ public sealed class StemMixtureBalancer
     /// <summary>Rewrites <paramref name="stems"/>' Other buffer in place and returns the same
     /// <see cref="StemSamples"/>. A null or empty mixture leaves the stems untouched (a load path
     /// that never held the whole track in memory).</summary>
-    public StemSamples Balance(StemSamples stems, float[]? mixture)
+    public StemSamples Balance(StemSamples stems, float[]? mixture) =>
+        Balance(stems, mixture is null ? ReadOnlySpan<float>.Empty : mixture.AsSpan());
+
+    /// <summary>As <see cref="Balance(StemSamples, float[])"/>, against the mixture's valid samples only (a pooled track buffer
+    /// can be longer than its track). Reads the stems up to <see cref="StemSamples.Length"/>.</summary>
+    public StemSamples Balance(StemSamples stems, ReadOnlySpan<float> mixture)
     {
-        if (mixture is null || mixture.Length == 0) return stems;
+        if (mixture.IsEmpty) return stems;
 
         var d = stems.Drums;
         var v = stems.Vocals;
         var b = stems.Bass;
         var o = stems.Other;
-        int length = Math.Min(Math.Min(d.Length, v.Length), Math.Min(b.Length, o.Length));
+        int length = stems.Length;
         int withMixture = Math.Min(length, mixture.Length);
 
         int width = Vector<float>.Count;
@@ -44,7 +49,7 @@ public sealed class StemMixtureBalancer
         for (; i < vectorEnd; i += width)
         {
             var sum = new Vector<float>(d, i) + new Vector<float>(v, i) + new Vector<float>(b, i);
-            (new Vector<float>(mixture, i) - sum).CopyTo(o, i);
+            (new Vector<float>(mixture.Slice(i, width)) - sum).CopyTo(o, i);
         }
         for (; i < withMixture; i++)
             o[i] = mixture[i] - (d[i] + v[i] + b[i]);

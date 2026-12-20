@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Reporting;
@@ -42,8 +43,11 @@ public sealed class CoreFactory(
     IOptions<ManualLoopOptions>? manualLoopOptions = null,
     IOptions<MemoryCueOptions>? memoryCueOptions = null,
     IOptions<RekordboxImportOptions>? rekordboxImportOptions = null,
-    IOptions<AutoGainOptions>? autoGainOptions = null) : ICoreFactory
+    IOptions<AutoGainOptions>? autoGainOptions = null,
+    ISampleBufferPool? samplePool = null) : ICoreFactory
 {
+    // Track loads decode into these reused arrays; null keeps a private pool at the default size.
+    private readonly ISampleBufferPool _samplePool = samplePool ?? new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
     // Auto gain's target and limits; null takes AutoGainOptions' defaults.
     private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions ?? Options.Create(new AutoGainOptions());
     // Settings ▸ Import rekordbox library…; null takes RekordboxImportOptions' defaults.
@@ -95,7 +99,7 @@ public sealed class CoreFactory(
         var searchPick = new SearchPick(library);
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,
-            _logs.Create("TrackLoader"), _logs.Create("Track"));
+            _samplePool, _logs.Create("TrackLoader"), _logs.Create("Track"));
         var libraryAnalysis = new LibraryAnalysisHandler(catalog,
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
             _logs.Create("LibraryAnalysis"));

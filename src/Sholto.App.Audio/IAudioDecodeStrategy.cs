@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Samples;
+
 namespace Sholto.App.Audio;
 
 /// <summary>A per-container decode strategy. Turns one audio file into interleaved
@@ -12,4 +14,8 @@ public interface IAudioDecodeStrategy
 
     /// <summary>Decode to 48 kHz stereo interleaved float PCM.</summary>
     float[] Decode(string filePath);
+
+    /// <summary>Decodes into a pooled buffer; see <see cref="IAudioFileDecoder.DecodeInto"/>. By default decodes as usual and
+    /// lets the pool adopt the result.</summary>
+    SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
 }

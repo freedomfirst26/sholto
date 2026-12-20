@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Dsp;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
@@ -71,6 +72,9 @@ public sealed class AppStackFactory : IAppStackFactory
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
         // One Beat FX catalogue: the decks' racks and the App's Beat FX unit index the same list.
         var beatFxCatalog = new BeatFxCatalog();
+        // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
+        // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
+        var samplePool = new SampleBufferPool(options.SampleBufferPool);
         var stackFactory = new SholtoStackFactory(
             new ExternalToolStackFactory(
                 new ExternalToolFinderFactory(),
@@ -96,7 +100,8 @@ public sealed class AppStackFactory : IAppStackFactory
             batchContext,
             backgroundCommands,
             logs,
-            platform.Confiner);
+            platform.Confiner,
+            samplePool);
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
@@ -145,7 +150,7 @@ public sealed class AppStackFactory : IAppStackFactory
             stack.AnalysisStack.KeyAnalyzer, stack.Decoder, stack.Crossfade, appThread, bus, frameClock,
             new GatedStemSeparator(stack.ToolStack.Stems, stack.StemGate, stack.AnalysisStack.Reporter), options.Load, options.HotCue, logs,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity,
-            options.ManualLoop, options.MemoryCue, options.RekordboxImport, options.AutoGain);
+            options.ManualLoop, options.MemoryCue, options.RekordboxImport, options.AutoGain, samplePool);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,
             analysisFolder, stack.StemGate, new StemFolderMover(new DirectoryRename(), options.AnalysisFolder, logs.Create("StemMove")),
