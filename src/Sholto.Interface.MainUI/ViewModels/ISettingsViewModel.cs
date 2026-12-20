@@ -2,7 +2,8 @@ using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The Settings overlay (Settings ▸ Settings…). Whether it is open is presentation state; the backspin
+/// <summary>The Settings overlay (Settings ▸ Settings…): the platter-feel knobs and the recording folder
+/// (<see cref="RecordingFolder"/>). Whether it is open is presentation state; the backspin
 /// time and distance are the App's (<c>BackspinTimeChanged</c> / <c>BackspinDistanceChanged</c> in,
 /// <c>SetBackspinTime</c> / <c>SetBackspinDistance</c> out), and this only mirrors them. A change applies live
 /// and is saved by the App; there is no Apply/Cancel. As a modal it shows one Close button;
@@ -19,6 +20,9 @@ public interface ISettingsViewModel : IModalContent
 
     /// <summary>How far a fling rewinds, in beats (0..16, default 2).</summary>
     IKnobSettingViewModel Distance { get; }
+
+    /// <summary>Where mix recordings are saved.</summary>
+    IRecordingFolderViewModel RecordingFolder { get; }
 
     /// <summary>The knob the keys move: <see cref="Time"/> first.</summary>
     IKnobSettingViewModel ActiveKnob { get; }

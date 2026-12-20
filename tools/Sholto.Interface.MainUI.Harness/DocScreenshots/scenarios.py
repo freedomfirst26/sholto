@@ -164,6 +164,16 @@ write("rating-confirm",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]
 write("settings",a)
+# Settings ▸ Recording folder…: the Settings panel's Recording folder card over a made-up chosen folder (the
+# RecordingFolder click target publishes the App's state), 2x. Cropped by compose.py.
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"RecordingFolder"},{"action":"wait","seconds":0.6},shot("settings-recording-folder")]
+write("settings-recording-folder",a)
+# A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. Cropped by
+# compose.py.
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"MixSaved"},{"action":"wait","seconds":0.6},shot("mix-saved")]
+write("mix-saved",a)
 # Settings ▸ Folders…: the Folders panel with its Music and Analysis rows, 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"Folders"},{"action":"wait","seconds":0.6},shot("folders-panel")]

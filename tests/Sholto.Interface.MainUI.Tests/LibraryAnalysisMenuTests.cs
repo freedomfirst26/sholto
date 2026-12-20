@@ -48,13 +48,13 @@ public class LibraryAnalysisMenuTests
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
                 themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
-            new SettingsViewModel(_bus, _bus, new KnobScaleFactory()),
+            new SettingsViewModel(_bus, _bus, new KnobScaleFactory(), new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener())),
             new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
             new Sholto.Interface.MainUI.ViewModels.RekordboxImport.RekordboxImportViewModel(_bus),
             new TrackListViewModel(_bus, _bus, ratings),
             _toast,
-            new MixRecordingViewModel(_sender, _bus),
+            new MixRecordingViewModel(_sender, _bus, _toast, new FakeFolderOpener()),
             new ResourcesViewModel(_bus),
             new DropoutViewModel(_bus, appThread, TimeProvider.System, Microsoft.Extensions.Options.Options.Create(new DropoutDisplayOptions())),
             new TrackActionsCoordinator(new OverlayViewModelFactory(recency, _bus, _bus, _bus, appThread),
@@ -159,10 +159,20 @@ public class LibraryAnalysisMenuTests
 
         public bool HasToast => Shown.Count > 0;
 
+        public string? ToastAction => null;
+
+        public bool HasToastAction => false;
+
         public void Show(string text)
         {
             Shown.Add(text);
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Toast)));
+        }
+
+        public void Show(string text, string actionText, Action action) => Show(text);
+
+        public void Click()
+        {
         }
     }
 }

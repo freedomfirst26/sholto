@@ -17,8 +17,10 @@ public sealed class SettingsViewModel : ISettingsViewModel, IEventHandler<Backsp
     private bool _isOpen;
     private IKnobSettingViewModel _activeKnob;
 
-    public SettingsViewModel(IEventSubscriber subscriber, ICommandSender sender, IKnobScaleFactory scales)
+    public SettingsViewModel(IEventSubscriber subscriber, ICommandSender sender, IKnobScaleFactory scales,
+        IRecordingFolderViewModel recordingFolder)
     {
+        RecordingFolder = recordingFolder;
         var timeOrigin = new Origin(InterfaceIds.MainUI, "settings.backspin-time", "turn");
         var distanceOrigin = new Origin(InterfaceIds.MainUI, "settings.backspin-distance", "turn");
         Time = new KnobSettingViewModel(scales.BackspinTime(), SetBackspinTime.Default, "0.00", " s",
@@ -52,7 +54,7 @@ public sealed class SettingsViewModel : ISettingsViewModel, IEventHandler<Backsp
 
     public ModalTone Tone => ModalTone.Accent;
 
-    public string Title => "Platter feel";
+    public string Title => "Platter feel and recordings";
 
     public string? Subtitle => "Changes apply straight away and are remembered.";
 
@@ -95,6 +97,8 @@ public sealed class SettingsViewModel : ISettingsViewModel, IEventHandler<Backsp
     public IKnobSettingViewModel Time { get; }
 
     public IKnobSettingViewModel Distance { get; }
+
+    public IRecordingFolderViewModel RecordingFolder { get; }
 
     public IKnobSettingViewModel ActiveKnob
     {

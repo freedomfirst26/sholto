@@ -409,7 +409,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>Clicks the centre of row <paramref name="index"/> of the named
     /// control. "TrackList" (the library <see cref="ListBox"/>, named in
     /// MainWindow.axaml) is a real click; "LayoutWizard" / "Settings" do what Settings ▸ Layout Wizard… / Settings… do;
-    /// "TourHelp" clicks the top bar's "?" (the tour's menu);
+    /// "TourHelp" clicks the top bar's "?" (the tour's menu); "RecordingFolder" opens Settings over a made-up chosen
+    /// recording folder; "MixSaved" shows the toast of a recording that just stopped;
     /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders
     /// (headless menus do not open as popups). The vocabulary stays honest about what this
     /// harness can actually reach today rather than pretending to be general.</summary>
@@ -423,7 +424,25 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target == "Settings")
         {
+            // The harness has no App to say where recordings go, so the default (a made-up demo path) is published here.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music", true));
             _vm.OpenSettings();
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+        if (target == "RecordingFolder")
+        {
+            // Settings ▸ Recording folder…: the Settings panel with a chosen recording folder (the harness has no App
+            // to answer, so the App's state is published here). A made-up demo path, never a real one.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music/Sholto mixes", false));
+            _vm.OpenSettings();
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+        if (target == "MixSaved")
+        {
+            // The toast when a recording stops: the saved file's full path and the click that opens its folder.
+            _publisher.Publish(new MixRecordingStopped("/home/demo/Music/Sholto mixes/2026-12-20 21-04-33.wav", null));
             Dispatcher.UIThread.RunJobs();
             return;
         }

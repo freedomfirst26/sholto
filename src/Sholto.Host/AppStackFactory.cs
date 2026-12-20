@@ -22,6 +22,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
+using Sholto.App.Settings;
 using Sholto.App.SystemResources;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Views;
@@ -125,8 +126,14 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // The mix recording's master tap: one for the app's life, so every router the engine builds (one per
         // output-device switch) feeds the same recording.
         var mixRecorder = new MixRecorder();
+        // Where recordings go: the DJ's chosen folder (remembered), else the default; it answers SetMixRecordingFolder.
+        var mixRecordingPaths = new MixRecordingPaths(options.MixRecording);
+        var mixRecordingFolder = new MixRecordingFolder(new SettingPreference(stack.LibraryDatabase, SettingsKeys.MixRecordingFolder),
+            mixRecordingPaths, bus, appThread, logs);
+        bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
+        mixRecordingFolder.Start();
         var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
-            new MixRecordingPaths(options.MixRecording), new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
+            mixRecordingPaths, mixRecordingFolder, new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
         // CPU and memory headroom for the top bar's resources dot (Linux and Windows); elsewhere the null sampler never
         // reports and the dot stays hidden.

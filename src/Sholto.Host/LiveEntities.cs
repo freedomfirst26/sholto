@@ -19,6 +19,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.Shell;
 
 namespace Sholto.Host;
 
@@ -138,6 +139,8 @@ public sealed class LiveEntities(
         var overlays = new OverlayViewModelFactory(l.TagRecency, _asker, _sender, _subscriber, _appThread);
         var tour = new TutorialViewModelFactory(new TutorialScriptLoader(new TutorialScriptFactory()), _sender, _asker,
             _subscriber, _appThread, _clock, motion, _tutorial, _guide, new TourMenuViewModelFactory());
+        // Opens the recording folder (the Settings card, a saved recording's toast) in the file manager.
+        var folderOpener = new ShellFolderOpener();
         return new MainViewModelFactory(
             themes,
             overlays,
@@ -148,12 +151,14 @@ public sealed class LiveEntities(
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(_clock), _appThread,
                 themes, new ThemeOptionFactory(), _logs),
-            new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory()),
+            new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory(),
+                new RecordingFolderViewModel(_subscriber, _sender, folderOpener)),
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
-            new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay).Create();
+            new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay,
+            toast: l.Toast, folderOpener: folderOpener).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;
