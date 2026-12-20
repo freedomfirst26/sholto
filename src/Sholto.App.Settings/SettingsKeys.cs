@@ -37,4 +37,6 @@ public sealed class SettingsKeys
     public const string TutorialProgress = "tutorial_progress";
     // Prefix of one key per deck ("key_lock_deck:0", "key_lock_deck:1"): that deck's Key lock, "1" on or "0" off; absent = the deck's default (on).
     public const string KeyLockDeckPrefix = "key_lock_deck:";
+    // Auto gain (loudness levelling of both decks): "1" on or "0" off; absent = AutoGainOptions.OnByDefault (on).
+    public const string AutoGain = "auto_gain";
 }

@@ -23,6 +23,8 @@ namespace Sholto.App.Storage;
 ///   i32 rawBeatsCount then f64[], i32 rawDownbeatsCount then f64[],
 ///   i32 healthPresent (0/1), then if 1: f64 inlierFraction, residualRmsMs, slopeMsPerMin, worstSegmentStartSec,
 ///   worstSegmentMedianMs, then i32 verdict
+/// Version 9 appends the integrated loudness:
+///   i32 loudnessPresent (0/1), then if 1: f64 loudnessLufs
 /// </summary>
 internal sealed class BasicAnalysisSerializer : IBasicAnalysisSerializer
 {
@@ -47,7 +49,10 @@ internal sealed class BasicAnalysisSerializer : IBasicAnalysisSerializer
     // v8: appends the raw beats/downbeats and the grid health. A v7 blob still decodes, with none of them (its BPM and
     //     grid are good, so tracks are NOT re-analysed; they just show no health). Only bump again for a change
     //     that makes an older blob wrong.
-    public const uint Version = 8;
+    // v9: appends the integrated loudness (EBU R128 LUFS) auto gain levels by. A v8 blob still decodes, with no
+    //     loudness (everything else in it is good), and the loudness is measured on load
+    //     (LoudnessBackfillAnalysisDecorator), so tracks are NOT re-analysed.
+    public const uint Version = 9;
 
     // The oldest layout still readable (see the version history above).
     private const uint OldestReadableVersion = 7;
@@ -88,6 +93,8 @@ internal sealed class BasicAnalysisSerializer : IBasicAnalysisSerializer
             w.Write(h.WorstSegmentMedianMs);
             w.Write((int)h.Verdict);
         }
+        w.Write(a.LoudnessLufs is null ? 0 : 1);
+        if (a.LoudnessLufs is { } lufs) w.Write(lufs);
         return ms.ToArray();
     }
 
@@ -125,8 +132,11 @@ internal sealed class BasicAnalysisSerializer : IBasicAnalysisSerializer
             if (r.ReadInt32() == 1)
                 health = new GridHealth(r.ReadDouble(), r.ReadDouble(), r.ReadDouble(), r.ReadDouble(), r.ReadDouble(), (GridVerdict)r.ReadInt32());
         }
+        double? loudness = null;
+        if (version >= 9 && r.ReadInt32() == 1)
+            loudness = r.ReadDouble();
         var peaks = new WaveformPeaks(min, max, low, mid, high, spp, EngineAudio.SampleRate) { Detail = detail };
-        return new BasicAnalysis(peaks, bpm, beats, downs, rawBeats, rawDowns, health);
+        return new BasicAnalysis(peaks, bpm, beats, downs, rawBeats, rawDowns, health, loudness);
     }
 
     private void WriteFloats(BinaryWriter w, float[] arr)

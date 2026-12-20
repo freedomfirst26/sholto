@@ -1,4 +1,5 @@
 using System.Threading;
+using Sholto.App.Dsp;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -36,6 +37,11 @@ namespace Sholto.App.Audio;
 ///
 /// Mix scales only the delayed signal; the delay line and feedback never see
 /// it, so the tail keeps ringing at Mix 0 and is there when Mix returns.
+///
+/// The input-feed ramp snaps onto 0 or 1 (<see cref="SmoothingExtensions.SmoothToward"/>) instead of decaying
+/// into subnormals, and every sample written to the delay line is flushed to zero below
+/// <see cref="DenormalExtensions.FlushBelow"/>: a tail at 0.55 feedback would otherwise end on the smallest
+/// subnormal forever (0.55 times it rounds back to it).
 /// </summary>
 public sealed class EchoEffect : DeckEffect
 {
@@ -181,7 +187,7 @@ public sealed class EchoEffect : DeckEffect
         int frames = buffer.Length / channels;
         for (int i = 0; i < frames; i++)
         {
-            gain += (targetGain - gain) * _gainAlpha;
+            gain = gain.SmoothToward(targetGain, _gainAlpha);
 
             int readPos = writePos - delaySamples;
             if (readPos < 0) readPos += capacity;
@@ -197,7 +203,7 @@ public sealed class EchoEffect : DeckEffect
                 // Feedback continues regardless of `on` — that's the tail-out
                 // behaviour. Only the freshly-fed input is gated by `gain`,
                 // which is what stops NEW energy entering the line when off.
-                line[writePos] = input * gain + delayed * Feedback;
+                line[writePos] = (input * gain + delayed * Feedback).FlushDenormal();
                 buffer[baseIdx + ch] = input * Dry + delayed * Wet;
             }
 
@@ -223,14 +229,14 @@ public sealed class EchoEffect : DeckEffect
         bool on = Volatile.Read(ref _enabled) != 0;
         int delaySamples = Volatile.Read(ref _delaySamples);
         float targetGain = on ? 1f : 0f;
-        _inputGain += (targetGain - _inputGain) * _gainAlpha;
+        _inputGain = _inputGain.SmoothToward(targetGain, _gainAlpha);
 
         var line = _delayLine[channel];
         int readPos = _writePos - delaySamples;
         if (readPos < 0) readPos += _capacityFrames;
         float delayed = line[readPos];
 
-        line[_writePos] = sample * _inputGain + delayed * Feedback;
+        line[_writePos] = (sample * _inputGain + delayed * Feedback).FlushDenormal();
         float output = sample * Dry + delayed * Wet;
 
         _writePos++;

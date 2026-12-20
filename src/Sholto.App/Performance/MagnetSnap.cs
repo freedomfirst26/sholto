@@ -29,6 +29,8 @@ public sealed class MagnetSnap : IMagnetSnap
     private IDeckSession? _follower, _leader;
     private DateTime _holdAt, _settleUntil;
     private double _followerPos, _leaderPos, _faderAtLock = double.NaN, _nudge;
+    // When each deck last started playing (MaxValue while stopped): the deck playing longer leads an automatic snap.
+    private DateTime _playingSince1 = DateTime.MaxValue, _playingSince2 = DateTime.MaxValue;
 
     public MagnetSnap(IDecks decks, IJogRecencyReader recency, IBeatPositionReader positions, IFrameClock clock, IOptions<MagnetismOptions> options, ILog log, IBarPhaseError barPhase)
     {
@@ -183,6 +185,7 @@ public sealed class MagnetSnap : IMagnetSnap
 
     public void Update()
     {
+        TrackPlayStarts();
         // Publish the link state so the chain icon between the decks follows it.
         if (_locked && LockBroken())
         {
@@ -271,7 +274,16 @@ public sealed class MagnetSnap : IMagnetSnap
         _bpm2 = bpm2;
     }
 
-    /// <summary>Snap the last-jogged deck to the reference deck — phase aligns
+    /// <summary>Notes the frame each deck started playing. A CUE preview, a hot-cue preview, PLAY: any start counts,
+    /// so the deck that was already playing stays the older one and keeps the lead.</summary>
+    private void TrackPlayStarts()
+    {
+        var now = _clock.Now;
+        _playingSince1 = !_decks.Deck1.Loading.IsPlaying ? DateTime.MaxValue : _playingSince1 == DateTime.MaxValue ? now : _playingSince1;
+        _playingSince2 = !_decks.Deck2.Loading.IsPlaying ? DateTime.MaxValue : _playingSince2 == DateTime.MaxValue ? now : _playingSince2;
+    }
+
+    /// <summary>Snap the deck that started playing later (on a tie: the last-jogged deck) to the other — phase aligns
     /// the downbeats AND tempo-locks so the link actually holds. Without the
     /// tempo lock, a fraction-of-a-percent BPM difference (e.g. 176.5 vs 176.6)
     /// would let the decks drift apart immediately after the snap.</summary>
@@ -280,7 +292,15 @@ public sealed class MagnetSnap : IMagnetSnap
         var deck1 = _decks.Deck1;
         var deck2 = _decks.Deck2;
         IDeckSession adjusted, reference;
-        if (_recency.LastJoggedDeck == 1 || _recency.LastJoggedDeck == 2)
+        if (_playingSince1 != _playingSince2)
+        {
+            // The deck that was playing first leads; the one that came in later follows. Desk bug 2026-12-20: cue-play
+            // taps on a 172 BPM deck 2 in time with a 174 BPM deck 1 snapped deck 1 (the last-jogged deck, or the one
+            // further from its downbeat) onto deck 2, and the playing deck dropped to 172. Only BEAT SYNC, the DJ's
+            // own choice, retunes a deck that was playing first.
+            (adjusted, reference) = _playingSince1 < _playingSince2 ? (deck2, deck1) : (deck1, deck2);
+        }
+        else if (_recency.LastJoggedDeck == 1 || _recency.LastJoggedDeck == 2)
         {
             adjusted  = _recency.LastJoggedDeck == 1 ? deck1 : deck2;
             reference = _recency.LastJoggedDeck == 1 ? deck2 : deck1;

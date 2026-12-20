@@ -15,7 +15,7 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 3. **Track list** — every track in your music folder, one row each. → [library.md](library.md)
 4. **Section map** — the whole song as coloured blocks: intro, build, drop, breakdown. → [deck.md](deck.md#section-map)
 5. **Disc, BPM and stem chips** — the spinning platter, its progress ring, the BPM, and VOX / INST / DRMS. → [deck.md](deck.md#stems)
-6. **Track title and key chip** — what's loaded, and its Camelot key. → [deck.md](deck.md#key-chip-and-camelot)
+6. **Track title and key chip** — what's loaded, its Camelot key, the Key lock padlock and the auto gain chip (how much the track is turned up or down to match the other deck). → [deck.md](deck.md#key-chip-and-camelot)
 7. **Waveform** — the scrolling track: frequency bands, beatgrid, vocals, loops, memory cues, saved loops and hot cues; the memory chip under it opens the memory panel. → [deck.md](deck.md#waveform)
 
 There are two decks. Deck 1 is the upper pair (4–7), Deck 2 the lower one.
@@ -27,6 +27,7 @@ There are two decks. Deck 1 is the upper pair (4–7), Deck 2 the lower one.
 - **Settings → Layout Wizard…** — try every theme on the whole app, then choose the waveform style (3-BAND or RGB). See [themes.md](themes.md) and [waveforms.md](waveforms.md).
 - **Settings → Folders…** — choose the folder Sholto scans for music (**Music folder**) and the folder it keeps the separated stems in (**Analysis folder**). See [library.md](library.md#folders).
 - **Settings → Output device…** — choose which sound card or headphones Sholto plays to. Your choice is remembered.
+- **Settings → Auto gain** — ticked, every track plays at the same loudness (loud masters turned down, quiet ones up, under TRIM); unticked, tracks play as mastered. On from the start, and remembered. See [deck.md](deck.md#auto-gain).
 - **Controller icon** — opens the controller guide, a picture of your DDJ-FLX4 with every knob, pad and button explained. See [below](#your-controller).
 - **Controller dot** — green means your DDJ-FLX4 is connected. It turns red and reads **Reconnect USB** when the controller drops off; Sholto keeps trying to reconnect on its own, so if it stays red, unplug and replug the USB cable.
 - **?** (far right) — opens the tour's menu, the same as **F1** or **Settings → Tour…**.

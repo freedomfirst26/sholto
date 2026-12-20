@@ -120,6 +120,11 @@ fader and its range switch. **On screen:** while the fader is off centre, two
 small chips pop out above and below the BPM in the disc — the original tempo on
 top, the current range underneath.
 
+At the centre click the deck plays the file itself, sample for sample. Off
+centre (and while you scratch or backspin) Sholto reads the track through a
+high-quality resampler, so the top end stays as bright as at the track's own
+speed and nothing folds back down as harsh whistles on a fast spin.
+
 ## Key lock
 
 With Key lock on, moving the tempo fader (or BEAT SYNC, Magnalock, or the
@@ -177,6 +182,37 @@ each knob and fader does.
 height, so you can see the level without looking down. And when a deck ends up
 completely silent — fader down, or the crossfader all the way to the other side
 — the whole deck panel washes red.
+
+## Auto gain
+
+Some tracks are mastered loud and some quiet: without help you ride TRIM on every
+new track so the drop doesn't jump out (or vanish). Auto gain does that for you.
+While Sholto analyses a track it measures how loud it really is over the whole
+song (its integrated loudness, in LUFS, the way radio and streaming services
+measure it, ignoring silence and quiet breaks), and each deck is turned up or
+down so every track plays at the same level.
+
+- **It levels to -10 LUFS.** That is about how loud dance music is mastered
+  today, so a typical club track moves only a few dB and the decks sound about as
+  loud as before; older or quieter tracks come up to meet them. A track is turned
+  up by at most 9 dB and down by at most 12 dB.
+- **TRIM still works.** Auto gain sits under the TRIM knob: with TRIM in the
+  middle the track plays at the levelled loudness, and turning TRIM moves it from
+  there, just as before.
+- **It is on from the start** and Sholto remembers your choice. Switch it off or
+  on with **Settings ▸ Auto gain**: both decks change at once, and with it off
+  every track plays at its mastered level.
+- **Tracks analysed before this version** are measured the next time you load
+  them, in a fraction of a second, without analysing the beats again.
+- Until the loudness of a new track is known (a track being analysed for the
+  first time takes a few seconds), the deck plays it as mastered.
+
+**On screen:** a small chip beside the key and Key lock padlock, with a level
+icon and the gain in dB, for example **−3.5 dB** for a loud master turned down or
+**+4.0 dB** for a quiet one turned up. Hover it for the track's measured loudness.
+The chip is hidden while auto gain is off or the loudness isn't known yet.
+
+![Two decks with auto gain: a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
 
 ## Echo
 
@@ -244,7 +280,7 @@ Markers dropped with **M** in older versions show as red memory cues.
 When both decks are playing, both analysed, and their tempos are within 4%, a green chain-link icon appears between the two discs: the
 Magnalock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
 close, both waveforms glow green on the beat and the wheel gently holds. Let go
-and that deck locks to the other one's grid, tempo included. Nothing to arm — it
+and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — it
 just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause, loop or beat-jump one deck. It does not snap while either deck is looping. While you're turning the wheel the glow becomes a full-height
 green line on both decks, so you can see the two line up.
 

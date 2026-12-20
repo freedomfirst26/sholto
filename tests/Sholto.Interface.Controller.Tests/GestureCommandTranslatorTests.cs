@@ -79,6 +79,11 @@ public class GestureCommandTranslatorTests
             [GestureIds.GridNudgeForward] = new ControllerEvent.NudgeGrid(-1, 1),
             [GestureIds.BeatFxShorter] = new ControllerEvent.NudgeGrid(-1, -1),
             [GestureIds.BeatFxLonger] = new ControllerEvent.NudgeGrid(-1, 1),
+            [GestureIds.BeatFxSelectNext] = new ControllerEvent.BeatFxSelect(1),
+            [GestureIds.BeatFxSelectPrev] = new ControllerEvent.BeatFxSelect(-1),
+            [GestureIds.BeatFxToggle] = new ControllerEvent.BeatFxOnOffPressed(),
+            [GestureIds.BeatFxLevel] = new ControllerEvent.BeatFxLevelMoved(0.5),
+            [GestureIds.BeatFxChannel] = new ControllerEvent.BeatFxChannelSelected(Sholto.Data.BeatFx.BeatFxChannel.Both),
             [GestureIds.BrowseTurn] = new ControllerEvent.BrowseRotated(1),
             [GestureIds.ShiftHold] = new ControllerEvent.DeckShift(0, true),
         };
@@ -256,7 +261,7 @@ public class GestureCommandTranslatorTests
     public void Crush_carries_both_edges()
     {
         var press = Assert.IsType<HoldCrush>(Run(new ControllerEvent.CrushHold(1, true)));
-        Assert.Equal((1, true, "pad.padfx1.crush", "deck.pad.3"), (press.Deck, press.Pressed, press.Origin.GestureName, press.Origin.ControlId));
+        Assert.Equal((1, true, "pad.padfx1.crush", "deck.pad.2"), (press.Deck, press.Pressed, press.Origin.GestureName, press.Origin.ControlId));
         Assert.False(Assert.IsType<HoldCrush>(Run(new ControllerEvent.CrushHold(1, false))).Pressed);
     }
 

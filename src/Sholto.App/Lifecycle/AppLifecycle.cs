@@ -6,6 +6,7 @@ using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
+using Sholto.App.Library.Rekordbox;
 using Sholto.App.Lifecycle.Folders;
 
 namespace Sholto.App.Lifecycle;
@@ -16,7 +17,7 @@ namespace Sholto.App.Lifecycle;
 /// <item>P1 the database opens in a <c>Task.Run</c> once <see cref="Start"/> is called (after the first
 /// paint); <see cref="ILibraryDatabase.OpenAsync"/> completes <c>Opened</c> in a <c>finally</c>, with null
 /// on failure.</item>
-/// <item>P2 the tag, crate and marker services attach only after a successful open.</item>
+/// <item>P2 the tag, crate and marker services (and the rekordbox import's store) attach only after a successful open.</item>
 /// <item>P3 the analysis stores stay no-ops until then (they await <c>Opened</c>; nothing here changes that).</item>
 /// <item>P4 BPM, multiplier and key seeding, and multiplier persistence, happen only on success.</item>
 /// <item>P5 the theme restore waits for <c>Opened</c>; null means no restore and no persistence. The waveform
@@ -33,7 +34,7 @@ namespace Sholto.App.Lifecycle;
 /// </list>
 /// Everything that touches the library, the bus or the decks hops onto the app thread first; the sequence
 /// itself runs on the thread pool, as it did. The theme, waveform style and backspin restore live in
-/// <see cref="ISettingsRestorer"/>, each deck's Key lock in <see cref="IKeyLockSettings"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
+/// <see cref="ISettingsRestorer"/>, each deck's Key lock in <see cref="IKeyLockSettings"/>, auto gain in <see cref="IAutoGainSettings"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
 /// folders in <see cref="ILibraryFolders"/> and the audio device in <see cref="IOutputDeviceChooser"/>.</summary>
 public sealed class AppLifecycle(
     ILibraryDatabase database,
@@ -42,8 +43,10 @@ public sealed class AppLifecycle(
     IDeckHotCues hotCues,
     IDeckCuePoint cuePoint,
     IDeckGridFollower gridFollower,
+    IRekordboxImport rekordboxImport,
     ISettingsRestorer settings,
     IKeyLockSettings keyLock,
+    IAutoGainSettings autoGain,
     ITrackListPersistence trackListPersistence,
     ILibraryFolders folders,
     IOutputDeviceChooser outputDevice,
@@ -59,8 +62,10 @@ public sealed class AppLifecycle(
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IDeckCuePoint _cuePoint = cuePoint;
     private readonly IDeckGridFollower _gridFollower = gridFollower;
+    private readonly IRekordboxImport _rekordboxImport = rekordboxImport;
     private readonly ISettingsRestorer _settings = settings;
     private readonly IKeyLockSettings _keyLock = keyLock;
+    private readonly IAutoGainSettings _autoGain = autoGain;
     private readonly ITrackListPersistence _trackListPersistence = trackListPersistence;
     private readonly ILibraryFolders _folders = folders;
     private readonly IOutputDeviceChooser _outputDevice = outputDevice;
@@ -90,6 +95,9 @@ public sealed class AppLifecycle(
 
         // Restore each deck's Key lock; a later choice is saved once that is done.
         _keyLock.Start();
+
+        // Restore whether auto gain is on; a later choice is saved once that is done.
+        _autoGain.Start();
 
         // Restore the Track List; a later change is saved once that is done.
         _trackListPersistence.Start();
@@ -137,6 +145,7 @@ public sealed class AppLifecycle(
             _hotCues.Attach(database.HotCues);
             _cuePoint.Attach(database.CuePoints);
             _gridFollower.Attach(database.MarkerGrid);
+            _rekordboxImport.Attach(database.LibraryImports);
         });
 
         var bpms = new Dictionary<string, double>(await database.BasicAnalyses.GetDetectedBpmsAsync());
