@@ -125,7 +125,9 @@ public sealed class LiveEntities(
         IDesktopAnimationSetting animation = OperatingSystem.IsWindows() ? new WindowsAnimationSetting() : new GsettingsAnimationSetting();
         var motion = new DesktopMotionPreference(Environment.GetEnvironmentVariable, animation);
         var glanceHeader = new GlanceHeaderViewModel(deckClocks, _clock, _subscriber, new DeckSlotFactory(deckClocks, motion, l.GlanceView));
-        var glance = new GlanceViewModelFactory(_sender, _asker, _subscriber, _appThread, _clock, rows, l.TagRecency, glanceHeader, motion, l.GlanceView, _logs).Create();
+        // One guard for every star list, so at most one rating change is armed at a time.
+        var ratings = new RatingClickConfirm(_sender, _clock, l.RatingClick);
+        var glance = new GlanceViewModelFactory(_sender, _asker, _subscriber, _appThread, _clock, rows, l.TagRecency, glanceHeader, motion, l.GlanceView, ratings, _logs).Create();
         var loadFeedback = new LoadFeedbackViewModel(_sender, _subscriber);
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(l.WaveformStyle).Create(), _sender);
         var themes = new ThemeViewModel(l.Theme, catalog, _sender, _logs);
@@ -150,7 +152,7 @@ public sealed class LiveEntities(
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
-            new TrackListViewModel(_sender, _subscriber), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
+            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tutorial: tour).Create();
     }
 

@@ -11,7 +11,7 @@ public class TrackListViewModelTests
     private readonly DataBus _bus = new(new ThrowingFailureSink());
     private readonly TrackListViewModel _vm;
 
-    public TrackListViewModelTests() => _vm = new TrackListViewModel(_bus, _bus);
+    public TrackListViewModelTests() => _vm = new TrackListViewModel(_bus, _bus, new RatingClickConfirm(_bus, new FakeFrameClock(), Microsoft.Extensions.Options.Options.Create(new RatingClickOptions())));
 
     private F9RecordingCommandHandler<T> Record<T>() where T : struct, ICommand
     {

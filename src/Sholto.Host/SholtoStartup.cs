@@ -110,7 +110,7 @@ public sealed class SholtoStartup : IApplicationStartup
         // Debug setting, read once here: the deck view models take their options when they are built.
         _options.DeckView.Value.ShowGridFit = _stack.LibraryDatabase.PeekSetting(SettingsKeys.DebugShowGridFit) is "1" or "true";
         _seeds.UseViewModelStack(new ViewModelStack(
-            _options.Feature, _options.DeckView, _options.DropoutDisplay, _options.GlanceView, _options.WaveformStyle, _options.FoldersPanel,
+            _options.Feature, _options.DeckView, _options.DropoutDisplay, _options.GlanceView, _options.WaveformStyle, _options.FoldersPanel, _options.RatingClick,
             _stack.DeckFactory, _themeContext,
             _stack.AnalysisStack.SongSegments,
             _stack.TagRecency,

@@ -25,6 +25,7 @@ public sealed class ViewModelStack(
     IOptions<GlanceViewOptions> glanceView,
     IOptions<WaveformStyleOptions> waveformStyle,
     IOptions<FoldersPanelOptions> foldersPanel,
+    IOptions<RatingClickOptions> ratingClick,
     IDeckFactory decks,
     IThemeContext theme,
     IPhraseSectionAnalyzer songSegments,
@@ -39,6 +40,7 @@ public sealed class ViewModelStack(
     public IOptions<GlanceViewOptions> GlanceView { get; } = glanceView;
     public IOptions<WaveformStyleOptions> WaveformStyle { get; } = waveformStyle;
     public IOptions<FoldersPanelOptions> FoldersPanel { get; } = foldersPanel;
+    public IOptions<RatingClickOptions> RatingClick { get; } = ratingClick;
     public IDeckFactory Decks { get; } = decks;
     public IThemeContext Theme { get; } = theme;
     public IPhraseSectionAnalyzer SongSegments { get; } = songSegments;
