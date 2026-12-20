@@ -98,6 +98,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
             case "analysing":
             case "database":
             case "dropout":
+            case "frametime":
                 if (OnUiAction is null)
                     throw new NotSupportedException(
                         $"scenario action \"{a.Action}\" needs a host that drives the app — render/state cannot; use the headless verb (scan/gesture/midi) or the MainUI harness (key/click/screenshot).");
