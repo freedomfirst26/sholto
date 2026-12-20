@@ -90,6 +90,9 @@ public sealed class SholtoOptions
 
     /// <summary>The output device's period and period count.</summary>
     public IOptions<AudioOutputOptions> AudioOutput { get; }
+
+    /// <summary>The output's headroom and the master/headphone limiters.</summary>
+    public IOptions<GainStagingOptions> GainStaging { get; }
     public IOptions<AnalysisFolderOptions> AnalysisFolder { get; }
     public IOptions<FoldersPanelOptions> FoldersPanel { get; }
 
@@ -160,6 +163,7 @@ public sealed class SholtoOptions
         BackgroundWork = Options.Create(new BackgroundWorkOptionsFactory(Environment.GetEnvironmentVariable).Create());
         AudioPriority = Options.Create(new AudioPriorityOptionsFactory(Environment.GetEnvironmentVariable).Create());
         AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows()).Create());
+        GainStaging = Options.Create(new GainStagingOptions());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
         RatingClick = Options.Create(new RatingClickOptions());
