@@ -34,6 +34,8 @@ public sealed class PhraseSectionOptionsDefaultsTests
         Assert.Equal(0.5f, o.ReleaseMax);
         Assert.Equal(0.15f, o.RisingHigh);
         Assert.Equal(0.5f, o.BuildKickMin);
+        Assert.Equal(2, o.FillMaxBars);
+        Assert.Equal(0.33f, o.SustainedRiseShare);
         Assert.Equal(0.7f, o.MaxDropShare);
         Assert.Equal(0.8f, o.IntroOutroLevel);
         Assert.Equal(0.2f, o.RepeatDistance);
