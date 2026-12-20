@@ -30,7 +30,7 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
         _log.Write(LogLevel.Info,
             $"deck {deck + 1} via controller → {meaning} (shift held: d1={YesNo(_recognizer.IsShiftHeld(0))} d2={YesNo(_recognizer.IsShiftHeld(1))})");
 
-    private static string YesNo(bool b) => b ? "yes" : "no";
+    private string YesNo(bool b) => b ? "yes" : "no";
 
     public void Translate(in Gesture g)
     {
