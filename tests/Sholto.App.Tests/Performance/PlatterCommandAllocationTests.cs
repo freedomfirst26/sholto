@@ -20,7 +20,7 @@ public class PlatterCommandAllocationTests
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Register<TurnPlatter>(_rig.Platter);
         _rig.Tick.Start();
-        new ControllerInputFactory()
+        new ControllerInputFactory(new RecordingLogFactory())
             .Create(_surface, bus, new ImmediateAppThread(), _rig.Clock)
             .Start();
     }

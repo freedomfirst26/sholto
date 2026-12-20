@@ -13,7 +13,7 @@ public class BeatFxGestureTests
     private readonly RecordingCommandSender _sender = new();
     private readonly GestureCommandTranslator _translator;
 
-    public BeatFxGestureTests() => _translator = new GestureCommandTranslator(_sender, _recognizer);
+    public BeatFxGestureTests() => _translator = new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller"));
 
     private (Gesture Gesture, object Command) Run(ControllerEvent evt)
     {

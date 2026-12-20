@@ -17,6 +17,26 @@ public class GestureRecognizerTests
         return (r, evt => r.Recognize(evt, T0));
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public void Shift_on_the_other_deck_makes_play_queue(int shiftDeck, int playDeck)
+    {
+        var (_, go) = New();
+        go(new ControllerEvent.DeckShift(shiftDeck, true));
+        var g = go(new ControllerEvent.PlayPressed(playDeck));
+        Assert.Equal(GestureIds.PlayQueue, g!.Value.Id);
+        Assert.Equal(playDeck, g.Value.Deck);
+    }
+
+    [Fact]
+    public void Shift_on_the_other_deck_makes_a_pad_press_the_shifted_gesture()
+    {
+        var (_, go) = New();
+        go(new ControllerEvent.DeckShift(0, true));
+        Assert.Equal(GestureIds.PadHotCueDelete, go(new ControllerEvent.HotCuePad(1, 1, false, true))!.Value.Id);
+    }
+
     [Fact]
     public void Play_press_is_a_per_deck_gesture()
     {
@@ -46,11 +66,13 @@ public class GestureRecognizerTests
     }
 
     [Fact]
-    public void Plain_play_with_that_decks_shift_held_is_a_queue_gesture()
+    public void Plain_play_with_either_decks_shift_held_is_a_queue_gesture()
     {
         var (_, go) = New();
         go(new ControllerEvent.DeckShift(0, Pressed: true));
         Assert.Equal(GestureIds.PlayQueue, go(new ControllerEvent.PlayPressed(0))!.Value.Id);
+        Assert.Equal(GestureIds.PlayQueue, go(new ControllerEvent.PlayPressed(1))!.Value.Id);
+        go(new ControllerEvent.DeckShift(0, Pressed: false));
         Assert.Equal(GestureIds.PlayPress, go(new ControllerEvent.PlayPressed(1))!.Value.Id);
     }
 
@@ -133,13 +155,13 @@ public class GestureRecognizerTests
     }
 
     [Fact]
-    public void Shift_held_on_that_deck_turns_a_plain_hot_cue_press_into_a_delete()
+    public void Shift_held_on_either_deck_turns_a_plain_hot_cue_press_into_a_delete()
     {
         var (_, go) = New();
         go(new ControllerEvent.DeckShift(0, Pressed: true));
 
         Assert.Equal(GestureIds.PadHotCueDelete, go(new ControllerEvent.HotCuePad(0, 4, false, true))!.Value.Id);
-        Assert.Equal(GestureIds.PadHotCuePress, go(new ControllerEvent.HotCuePad(1, 4, false, true))!.Value.Id);
+        Assert.Equal(GestureIds.PadHotCueDelete, go(new ControllerEvent.HotCuePad(1, 4, false, true))!.Value.Id);
         // The release of a press that began before Shift went down must still end it.
         Assert.Equal(GestureIds.PadHotCuePress, go(new ControllerEvent.HotCuePad(0, 4, false, false))!.Value.Id);
     }

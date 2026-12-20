@@ -25,7 +25,7 @@ public class DdjFlx4LoopSectionTests
         Assert.NotNull(evt);
         var gesture = _recognizer.Recognize(evt!, T0);
         Assert.NotNull(gesture);
-        new GestureCommandTranslator(_sender, _recognizer).Translate(gesture!.Value);
+        new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture!.Value);
         return Assert.Single(_sender.Sent);
     }
 

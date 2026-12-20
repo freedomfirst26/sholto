@@ -28,6 +28,9 @@ internal sealed class TransitionSim
     private readonly ScriptedPorts[] _ports = new ScriptedPorts[2];
     private readonly SettableLooping[] _loops = new SettableLooping[2];
     private readonly RecordingHandler<TransitionChanged> _events = new();
+
+    /// <summary>Every line the conductor logged.</summary>
+    public RecordingLogFactory Logs { get; } = new();
     private int _tracks;
 
     public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0)
@@ -44,7 +47,7 @@ internal sealed class TransitionSim
         bus.Subscribe(_events);
         var options = Options.Create(Transition);
         Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
-            new GateAutomation(Decks), Magnet, Recency, Clock, bus, options);
+            new GateAutomation(Decks), Magnet, Recency, Clock, bus, options, Logs.Create("Transition"));
         Conductor.Start();
     }
 
