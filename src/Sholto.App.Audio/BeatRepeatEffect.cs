@@ -1,4 +1,5 @@
 using System.Threading;
+using Sholto.App.Dsp;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -23,6 +24,8 @@ namespace Sholto.App.Audio;
 /// or <see cref="ProcessSample"/>.
 ///
 /// Mix 0 is dry out while capture and hold keep running.
+/// The press/release ramp snaps onto 0 or 1 (<see cref="SmoothingExtensions.SmoothToward"/>), so released it
+/// is exactly dry instead of carrying a subnormal repeat gain.
 /// </summary>
 public sealed class BeatRepeatEffect : DeckEffect
 {
@@ -183,7 +186,7 @@ public sealed class BeatRepeatEffect : DeckEffect
             }
             wasEnabled = onTarget;
 
-            gain += (targetGain - gain) * _gainAlpha;
+            gain = gain.SmoothToward(targetGain, _gainAlpha);
 
             int baseIdx = i * channels;
             int chCount = Math.Min(channels, lineCount);
@@ -250,7 +253,7 @@ public sealed class BeatRepeatEffect : DeckEffect
         _wasEnabled = onTarget;
 
         float targetGain = onTarget ? 1f : 0f;
-        _repeatGain += (targetGain - _repeatGain) * _gainAlpha;
+        _repeatGain = _repeatGain.SmoothToward(targetGain, _gainAlpha);
 
         var line = _captureLine[channel];
         float repeated;

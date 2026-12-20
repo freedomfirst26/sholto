@@ -1,5 +1,6 @@
 using System.Threading;
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Resampling;
 using Sholto.App.Audio.TimeStretch;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
@@ -12,7 +13,8 @@ namespace Sholto.App.Audio;
 /// <see cref="ISoundDataProvider"/> over a single in-memory interleaved-stereo
 /// float buffer that supports signed vinyl-style speed — the raw-path
 /// equivalent of <see cref="StemMixDataProvider"/>'s varispeed read loop,
-/// stripped down to one buffer / no stem gains / no loop wrap.
+/// stripped down to one buffer / no stem gains / no loop wrap. Both read off
+/// unity through the same <see cref="PolyphaseSincReader"/>.
 ///
 /// Exists because SoundFlow's own <c>RawDataProvider</c> (used for
 /// <see cref="Deck.Load"/>, the in-memory-but-pre-stems path) is <c>sealed</c>
@@ -70,6 +72,9 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     // constructor; a requested speed beyond it is clamped once per buffer.
     private readonly float _maxSpeed;
 
+    // The vinyl-speed read (windowed sinc) for every speed but a steady 1x; audio-thread only.
+    private readonly PolyphaseSincReader _reader;
+
     // The (clamped) speed the previous buffer ended on; each buffer ramps from it
     // to the new speed. NaN until the first buffer, which starts at its own speed.
     // Audio-thread only.
@@ -95,8 +100,16 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     {
     }
 
+    /// <summary>Provider with its own vinyl-speed reader over a kernel built from <paramref name="varispeedOptions"/>.</summary>
     public ScratchDataProvider(float[] stereoSamples, int sampleRate, IOptions<VarispeedOptions> varispeedOptions,
         IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions)
+        : this(stereoSamples, sampleRate, varispeedOptions, stretcher, keyLockOptions,
+            new PolyphaseSincReader(new SincKernel(varispeedOptions), varispeedOptions))
+    {
+    }
+
+    public ScratchDataProvider(float[] stereoSamples, int sampleRate, IOptions<VarispeedOptions> varispeedOptions,
+        IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions, PolyphaseSincReader reader)
     {
         if (stereoSamples is null) throw new ArgumentNullException(nameof(stereoSamples));
         _buffer = stereoSamples;
@@ -107,6 +120,7 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         _grainSource = new StereoBufferGrainSource(stereoSamples);
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
+        _reader = reader;
     }
 
     // — ISoundDataProvider —
@@ -167,7 +181,7 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         }
 
         int outFrames = buffer.Length / 2;
-        int maxSrcFrame = (_length / 2) - 2; // room for [n] and [n+1] interpolation
+        int maxSrcFrame = (_length / 2) - 2; // forward reads stop here, as they always have
         double srcFrame = Volatile.Read(ref _position) / 2.0;
         int written;
 
@@ -187,51 +201,14 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
             srcFrame = (ipos / 2) + frames;
             written = frames;
         }
-        else if (startSpeed != speed || Math.Abs(speed) > 1f)
-        {
-            // Speed changing this buffer, or faster than 1x: ramped, box-filtered read.
-            written = ReadRamped(buffer, outFrames, startSpeed, speed, samples, maxSrcFrame, ref srcFrame);
-        }
-        else if (speed < 0f)
-        {
-            // Reverse (platter scratch backspin). Clamp + silence at the
-            // start of the track instead of signalling end-of-stream — see
-            // StemMixDataProvider.ReadChunk for the full rationale (a real
-            // record runs out of groove and goes quiet, it doesn't stop the
-            // deck while the user is still holding the platter).
-            int of = 0;
-            for (; of < outFrames; of++)
-            {
-                if (srcFrame <= 0.0) break;
-                int iFrame = (int)Math.Floor(srcFrame);
-                if (iFrame >= maxSrcFrame) iFrame = maxSrcFrame - 1;
-                float frac = (float)(srcFrame - iFrame);
-                WriteInterpolatedFrame(buffer, of, iFrame, frac, samples);
-                srcFrame += speed;
-            }
-            if (of < outFrames)
-            {
-                buffer.Slice(of * 2, (outFrames - of) * 2).Clear();
-                srcFrame = 0.0;
-                of = outFrames;
-            }
-            written = of;
-        }
         else
         {
-            // Forward (unity playback, tempo fader, or a forward scratch
-            // fling). speed == 0 re-emits the same frame every iteration —
-            // the "parked platter" sound — and still returns a full chunk.
-            int of = 0;
-            for (; of < outFrames; of++)
-            {
-                if (srcFrame >= maxSrcFrame) break;
-                int iFrame = (int)Math.Floor(srcFrame);
-                float frac = (float)(srcFrame - iFrame);
-                WriteInterpolatedFrame(buffer, of, iFrame, frac, samples);
-                srcFrame += speed;
-            }
-            written = of;
+            // Any other speed (tempo fader, scratch, reverse, a ramp between them): the windowed-sinc read.
+            // Reverse past the start of the track goes quiet and pins at 0 instead of signalling end-of-stream
+            // (a real record runs out of groove; the user is still holding the platter); speed 0 re-emits the
+            // same position, the parked-platter sound, and still returns a full chunk.
+            written = _reader.Read(grains, buffer, outFrames, startSpeed, speed, 0, outFrames, ref srcFrame,
+                maxSrcFrame, maxSrcFrame);
         }
 
         Volatile.Write(ref _position, srcFrame * 2.0);
@@ -240,81 +217,6 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         if (written == 0) EndOfStreamReached?.Invoke(this, EventArgs.Empty);
         ApplyFadeIn(buffer[..producedSamples]);
         return producedSamples;
-    }
-
-    /// <summary>Read <paramref name="outFrames"/> frames while the speed moves linearly
-    /// from <paramref name="startSpeed"/> to <paramref name="endSpeed"/>, reaching it on
-    /// the last frame. Each frame is box-filtered over the source frames its step covers.
-    /// Reverse past the start of the track goes quiet and pins at 0 (as the steady
-    /// reverse path does); forward stops at the end. Returns frames written.</summary>
-    private int ReadRamped(Span<float> buffer, int outFrames, float startSpeed, float endSpeed,
-        float[] samples, int maxSrcFrame, ref double srcFrame)
-    {
-        for (int of = 0; of < outFrames; of++)
-        {
-            float step = startSpeed + (endSpeed - startSpeed) * ((of + 1) / (float)outFrames);
-            if (step < 0f)
-            {
-                if (srcFrame <= 0.0 || maxSrcFrame < 0)
-                {
-                    buffer[of * 2] = 0f;
-                    buffer[of * 2 + 1] = 0f;
-                    srcFrame = 0.0;
-                    continue;
-                }
-            }
-            else if (srcFrame >= maxSrcFrame)
-            {
-                return of;
-            }
-            WriteBoxFilteredFrame(buffer, of, srcFrame, step, samples, maxSrcFrame);
-            srcFrame = Math.Max(0.0, srcFrame + step);
-        }
-        return outFrames;
-    }
-
-    /// <summary>One output frame read with a step of <paramref name="step"/> source
-    /// frames. Up to 1 frame per step this is the plain two-point interpolation at
-    /// <paramref name="centre"/>. Beyond that it is a box filter: the mean of
-    /// ceil(|step|) evenly spaced linear-interpolated taps spanning |step| frames,
-    /// centred on <paramref name="centre"/> (so it adds no delay and meets the plain
-    /// read seamlessly at 1x). That averages away content above the output Nyquist
-    /// that plain interpolation would alias down into a backspin.</summary>
-    private void WriteBoxFilteredFrame(Span<float> outBuf, int frameIndex, double centre, float step,
-        float[] samples, int maxSrcFrame)
-    {
-        float width = Math.Abs(step);
-        int taps = width > 1f ? (int)Math.Ceiling(width) : 1;
-        float left = 0f, right = 0f;
-        for (int k = 0; k < taps; k++)
-        {
-            double pos = taps == 1 ? centre : centre + width * ((k + 0.5) / taps - 0.5);
-            pos = Math.Clamp(pos, 0.0, maxSrcFrame);
-            int iFrame = (int)pos;
-            float frac = (float)(pos - iFrame);
-            int idx = iFrame * 2;
-            left  += samples[idx]     + frac * (samples[idx + 2] - samples[idx]);
-            right += samples[idx + 1] + frac * (samples[idx + 3] - samples[idx + 1]);
-        }
-        float scale = 1f / taps;
-        int o = frameIndex * 2;
-        outBuf[o]     = left * scale;
-        outBuf[o + 1] = right * scale;
-    }
-
-    /// <summary>Linear-interpolate one output frame from source frame
-    /// <paramref name="iFrame"/> / <paramref name="iFrame"/>+1 at fractional
-    /// position <paramref name="frac"/>. Same math as
-    /// StemMixDataProvider.WriteInterpolatedFrame, minus the per-stem gains
-    /// (there's only one buffer here).</summary>
-    private void WriteInterpolatedFrame(Span<float> outBuf, int frameIndex, int iFrame, float frac, float[] samples)
-    {
-        int idx = iFrame * 2;
-        float la = samples[idx],     lb = samples[idx + 2];
-        float ra = samples[idx + 1], rb = samples[idx + 3];
-        int o = frameIndex * 2;
-        outBuf[o]     = la + frac * (lb - la);
-        outBuf[o + 1] = ra + frac * (rb - ra);
     }
 
     private bool InKeyLockRange(float speed) => speed >= _keyLockMinSpeed && speed <= _keyLockMaxSpeed;

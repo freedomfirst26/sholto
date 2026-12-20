@@ -21,6 +21,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The EQ is fully transparent again once all three knobs are back at the centre, and effects stay light after they fade out.** Before, a touched EQ kept filtering for the rest of the track; now it slides back to the untouched sound. A filter sweep, echo tail or roll that dies away into silence no longer leaves the audio doing slow leftover work, and the scrolling waveform draws its beat lines with a fraction of the effort, so long mixes stay smooth.
 - **Sholto is 6 dB louder and can no longer clip.** A track at the TRIM centre now plays 6 dB below full scale on master and in your headphones (it was about 12 dB down, so you had to crank the amp). A built-in limiter on both outputs catches anything hotter, so two loud decks with TRIM and EQ pushed up stay clean instead of crackling. The filter and CRUSH sound exactly as before.
 - **Stems sound like the track.** When stems arrive the deck no longer turns duller: with every stem up it plays the original, treble and all, and muting drums, vocals or bass still takes out just that part. Stems and 44.1 kHz WAV, AIFF and FLAC files also keep their top end now (they lost up to 8 dB at 16 kHz before).
 - **A stray click no longer changes a song's star rating.** An unrated song still takes one click. Once a song has a rating, the first click on a different star only shows the new rating outlined in the accent colour ("Click again to change rating to 4★"); click the same star again within 3 seconds to keep it. Esc, a click anywhere else, scrolling or waiting puts the old rating back. Clearing a rating (clicking its own star) takes the same two clicks. Alt + 0 to 5 still rates at once.
@@ -36,6 +37,8 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **A pitched deck keeps its sparkle.** Off the tempo centre, while syncing, scratching or backspinning, the hi-hats and cymbals used to lose up to 3 dB and pick up a faint grainy edge; they now sound as bright and clean as at the track's own speed, and a fast backspin no longer throws whistles. Scratches and the jog wheel feel exactly as before.
+- **The EQ and TRIM knobs' centre click on the DDJ-FLX4 is now exactly flat.** It sat a hair above (+0.07 dB on each EQ band, a touch of trim), so a deck you hadn't touched was never quite the file itself.
 - **Winding the jog wheel back no longer catches.** A steady turn of the platter now plays at a steady speed. Before, the speed wobbled about ten times a second (by up to a tenth on a slow wind), which a backward wind made easy to hear as small hitches. Forward winds, scratches and stopping the platter by hand feel the same as before.
 - **The headphones MIX knob on the DDJ-FLX4 now works end to end.** Fully to CUE you hear only the deck(s) you cued, fully to MASTER only what the crowd hears, and in between a smooth blend of the two. Before, the knob was ignored, so the other side stayed in your headphones at both ends.
 - **The jog wheel nudges a looping deck again.** With a loop running (say after pausing and pressing PLAY again), turning the side ring or SHIFT + the platter did nothing, so the loop couldn't be lined back up with the other deck. Now it moves the deck earlier or later inside the loop, and the loop keeps its start and end.
