@@ -423,6 +423,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target == "Settings")
         {
+            // The harness has no App to say where recordings go, so the default (a made-up demo path) is published here.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music", true));
             _vm.OpenSettings();
             Dispatcher.UIThread.RunJobs();
             return;

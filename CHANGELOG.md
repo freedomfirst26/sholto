@@ -9,6 +9,8 @@ changed at the decks, not which class moved.
 
 ### New
 
+- **Choose where your mix recordings go.** Settings ▸ Recording folder… shows the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
+
 - **Bring the next track in on the phrase.** Press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
 - **A guided tour.** The first time Sholto starts it offers a short tour: an amber pointer shows each part of the screen, you try the moves, and the controller chapter lights the real buttons as you press them. Press F1, or pick Settings ▸ Tour…, to pause, resume or replay any chapter.
 - **The system report now shows how close the audio came to dropping out.** Click the status dot after a set: it lists how long the audio callbacks took (typical, 99th percentile, worst) against the 20 ms deadline, how many went over it, and how often the audio woke up late.
