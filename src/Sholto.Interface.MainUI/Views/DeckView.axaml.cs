@@ -30,6 +30,7 @@ public partial class DeckView : UserControl
             wave.MemoryPointDragged += (id, start, end, snap) => (DataContext as DeckViewModel)?.DragMemoryPoint(id, start, end, snap);
             wave.LoopEdgeDragged += (edge, sec) => (DataContext as DeckViewModel)?.DragLoopEdge(edge, sec);
             wave.MemoryPointContextRequested += id => OpenMemoryMenu(wave, id);
+            wave.VocalMenuRequested += bar => OpenVocalMenu(wave, bar);
         }
 
         // The same on the minimap's memory glyphs (no running-loop handles there).
@@ -58,6 +59,24 @@ public partial class DeckView : UserControl
     private void OnMemoryBackdropPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
     {
         if (DataContext is DeckViewModel vm) vm.CloseMemoryPanel();
+    }
+
+    /// <summary>Right-click on the waveform away from any memory point, with vocal bars showing: "Not vocals" when the click
+    /// is on a green bar, and "Restore detected vocals" to bring back every bar the DJ has erased.</summary>
+    private void OpenVocalMenu(Control target, VocalRegion? bar)
+    {
+        if (DataContext is not DeckViewModel vm) return;
+        var items = new List<MenuItem>();
+        if (bar is { } region)
+        {
+            var erase = new MenuItem { Header = "Not vocals" };
+            erase.Click += (_, _) => vm.EraseVocalRegion(region);
+            items.Add(erase);
+        }
+        var restore = new MenuItem { Header = "Restore detected vocals" };
+        restore.Click += (_, _) => vm.RestoreVocalRegions();
+        items.Add(restore);
+        new ContextMenu { ItemsSource = items }.Open(target);
     }
 
     /// <summary>Right-click on a flag, bracket, triangle or bar: Rename, Colour (the eight swatches), Active (saved

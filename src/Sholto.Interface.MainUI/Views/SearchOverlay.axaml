@@ -10,7 +10,7 @@
              xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.SearchOverlay"
              x:DataType="vm:MainViewModel"
-             IsVisible="{Binding IsSearchOpen}"
+             IsVisible="{Binding IsSearchOpen}" Background="Transparent"
              Focusable="False">
 
     <UserControl.Resources>
@@ -817,9 +817,8 @@
                                                 Background="{DynamicResource SholtoMint}" IsHitTestVisible="False"
                                                 IsVisible="{Binding IsActive}"/>
                                         <Grid ColumnDefinitions="Auto,*,28" Margin="12,0">
-                                            <Path Width="12" Height="12" VerticalAlignment="Center" Stretch="Uniform"
-                                                  Data="M6,1 L11,3.5 L11,8.5 L6,11 L1,8.5 L1,3.5 Z M1,3.5 L6,6 L11,3.5 M6,6 L6,11"
-                                                  Stroke="{DynamicResource SholtoMint}" StrokeThickness="1.2" StrokeJoin="Round"/>
+                                            <Path Width="14" Height="14" VerticalAlignment="Center" Stretch="Uniform"
+                                                  Fill="{DynamicResource SholtoMint}" Data="{StaticResource CrateIcon}"/>
                                             <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" FontSize="13.5" LineHeight="18"
                                                        Foreground="{DynamicResource SholtoMint}" TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center"/>

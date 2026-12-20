@@ -324,6 +324,32 @@ namespace Sholto.App.Storage.Migrations
                     b.ToTable("TrackTags");
                 });
 
+            modelBuilder.Entity("Sholto.App.Storage.Entities.VocalRegionEdit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("EndSec")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("StartSec")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("TrackId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackId");
+
+                    b.ToTable("VocalRegionEdits");
+                });
+
             modelBuilder.Entity("Sholto.App.Storage.Entities.BasicAnalysisRecord", b =>
                 {
                     b.HasOne("Sholto.App.Storage.Entities.Track", "Track")
@@ -447,6 +473,17 @@ namespace Sholto.App.Storage.Migrations
                     b.Navigation("Track");
                 });
 
+            modelBuilder.Entity("Sholto.App.Storage.Entities.VocalRegionEdit", b =>
+                {
+                    b.HasOne("Sholto.App.Storage.Entities.Track", "Track")
+                        .WithMany("VocalRegionEdits")
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Track");
+                });
+
             modelBuilder.Entity("Sholto.App.Storage.Entities.Crate", b =>
                 {
                     b.Navigation("CrateTracks");
@@ -474,6 +511,8 @@ namespace Sholto.App.Storage.Migrations
                     b.Navigation("Markers");
 
                     b.Navigation("TrackTags");
+
+                    b.Navigation("VocalRegionEdits");
                 });
 #pragma warning restore 612, 618
         }

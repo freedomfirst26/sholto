@@ -78,6 +78,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         var batchPauser = new BatchProcessPauser(playbackActivity, batchContext,
             platform.TreeSignaller, options.BackgroundWork, logs.Create("Batch"));
         var audioPromoter = platform.AudioPromoter;
+        // One stamp: the audio callback writes it, the deck sessions read it to anchor the playhead in time.
+        var callbackStamp = new AudioCallbackStamp();
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
         var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
@@ -98,7 +100,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
                 backgroundCommands,
                 batchPauser,
                 platform.Confiner),
-            new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, backgroundWork, logs),
+            new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, options.VocalRegion, backgroundWork, logs),
             beatTracking.Analyzer,
             new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs),
             appThread,
@@ -174,7 +176,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new FolderCheck(options.AnalysisFolder), stack.OutputDevicePreference,
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
-            stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter), logs, mixRecorder,
+            stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter, callbackStamp), logs, mixRecorder,
                 options.AudioOutput, timingReporter,
                 new ChannelLayoutCheck(platform.EndpointProbe)),
                 [stack.FlacStrategy],
@@ -185,13 +187,13 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).ForCurrentPlatform().CacheRoot,
             logs);
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, logs);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new MidiPortOpenerFactory(options.WinMmMidi, TimeProvider.System, logs)),
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording,
                 beatFxCatalog, options.BeatFx), new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(), new KeyboardInputFactory()),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs), logs);
     }
 }

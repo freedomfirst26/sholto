@@ -4,7 +4,7 @@ namespace Sholto.Interface.Keyboard.Tests;
 
 public class KeyboardGestureRecognizerTests
 {
-    private readonly KeyboardGestureRecognizer _recognizer = new();
+    private readonly KeyboardGestureRecognizer _recognizer = new(phraseTransitions: true);
 
     private KeyboardGesture? Recognize(Key key, KeyModifiers modifiers = KeyModifiers.None) =>
         _recognizer.Recognize(new KeyboardEvent(key, modifiers));
@@ -25,6 +25,14 @@ public class KeyboardGestureRecognizerTests
     {
         Assert.Equal(("play.press", 0), (Recognize(Key.P)!.Value.Id, Recognize(Key.P)!.Value.Deck));
         Assert.Equal(1, Recognize(Key.P, KeyModifiers.Shift)!.Value.Deck);
+    }
+
+    [Fact]
+    public void With_phrase_transitions_off_T_is_not_a_gesture()
+    {
+        var off = new KeyboardGestureRecognizer(phraseTransitions: false);
+        Assert.Null(off.Recognize(new KeyboardEvent(Key.T, KeyModifiers.None)));
+        Assert.Null(off.Recognize(new KeyboardEvent(Key.T, KeyModifiers.Shift)));
     }
 
     [Fact]

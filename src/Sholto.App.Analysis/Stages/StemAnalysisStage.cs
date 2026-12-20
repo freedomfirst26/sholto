@@ -74,7 +74,7 @@ public sealed class StemAnalysisStage(
                 // across tracks rather than rescaled to [0,1] per stem. Only the stems' own
                 // length: a pooled array can be longer.
                 var vocalPeaks = _peakAnalyzer.Compute(samples.Vocals.AsSpan(0, samples.Length), channels, sampleRate, normalizeBands: false);
-                regions = _vocalRegionAnalyzer.Analyze(vocalPeaks, sampleRate);
+                regions = _vocalRegionAnalyzer.Analyze(vocalPeaks, samples, channels, sampleRate);
             }
             catch
             {

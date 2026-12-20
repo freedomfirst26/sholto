@@ -64,6 +64,13 @@ public sealed record PhraseSectionOptions
     /// <summary>Drop: high-band level (relative to the sustained maximum) must reach this. Lower than the low level because real high bands wander more.</summary>
     public float DropHighLevel { get; init; } = 0.75f;
 
+    /// <summary>Drop: high-band level for dance genres; lower than <see cref="DropHighLevel"/> because drum &amp; bass
+    /// drops often open with quieter hats than the risers that set the high-band reference.</summary>
+    public float DanceDropHighLevel { get; init; } = 0.6f;
+
+    /// <summary>A Build reaches back over an earlier released span whose high band is at most this much below the Build's.</summary>
+    public float BuildExtendHighMargin { get; init; } = 0.1f;
+
     /// <summary>Drop: minimum share of beats with a kick. 0.4 so a two-step drum & bass drop (kick on beat 1
     /// and the "and" of 3, which scores 0.5-0.75) passes, not only a kick on every beat.</summary>
     public float DropKickMin { get; init; } = 0.4f;

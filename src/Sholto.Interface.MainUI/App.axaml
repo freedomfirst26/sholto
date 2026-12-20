@@ -11,6 +11,7 @@
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/EffectIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/SyncIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/KeyLockIcons.axaml"/>
+                <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/AnalyseIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/AutoGainIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/OutputIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/RatingIcons.axaml"/>
@@ -19,6 +20,7 @@
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/WizardIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/MemoryIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/TransitionIcons.axaml"/>
+                <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/CrateIcons.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

@@ -40,6 +40,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private readonly IJogRecencyReader _recency;
     private readonly IFrameClock _clock;
     private readonly IEventPublisher _publisher;
+    private readonly ILog _log;
     private readonly int _preRollBars;
     private readonly double _barToleranceBars;
     private readonly double _armedBlinkBeats;
@@ -69,8 +70,9 @@ public sealed class TransitionConductor : ITransitionConductor
 
     public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionAutomation automation,
         IMagnetSnap magnet, IJogRecencyReader recency, IFrameClock clock, IEventPublisher publisher,
-        IOptions<TransitionOptions> options)
+        IOptions<TransitionOptions> options, ILog log)
     {
+        _log = log;
         _decks = decks;
         _bars = bars;
         _plans = plans;
@@ -135,6 +137,7 @@ public sealed class TransitionConductor : ITransitionConductor
         // What BEAT SYNC on a paused deck does: tempo only. The fader range cannot be read, so the plan factory
         // refuses afterwards when the match fell short.
         MatchTempo(toDeck);
+        Info($"queue requested: deck {toDeck + 1} in, deck {2 - toDeck} out");
         var outcome = _plans.Create(toDeck);
         if (outcome.Plan is null)
         {
@@ -168,6 +171,8 @@ public sealed class TransitionConductor : ITransitionConductor
         _toLoop = to.Looping.ActiveLoop;
         _started = false;
         _seekPending = false;
+        Info($"plan: deck {plan.ToDeck + 1} in at bar {plan.ToBar}, exit deck {plan.FromDeck + 1} line bar {plan.FromBar}, "
+            + $"pre-roll from bar {plan.FromBar - _preRollBars}, now bar {_bars.Bar(plan.FromDeck):0.0}");
         Publish();
     }
 
@@ -178,6 +183,7 @@ public sealed class TransitionConductor : ITransitionConductor
         _refusedToDeck = toDeck;
         _why = why;
         _refusedAt = _clock.Now;
+        Info($"refused: deck {toDeck + 1}, {why}");
         Publish();
     }
 
@@ -228,6 +234,7 @@ public sealed class TransitionConductor : ITransitionConductor
         {
             if (barA - plan.FromBar <= _barToleranceBars)
             {
+                Info($"line reached: deck {plan.ToDeck + 1} opened, bar {barA:0.0}");
                 _stage = TransitionStage.Running;
                 FrameRunning();
             }
@@ -260,6 +267,7 @@ public sealed class TransitionConductor : ITransitionConductor
 
     private void StartPreRoll(TransitionPlan plan, double barB)
     {
+        Info($"pre-roll: deck {plan.ToDeck + 1} starts silent at bar {barB:0.0}");
         _automation.Begin(plan);
         StartIncoming(plan, barB);
         _stage = TransitionStage.PreRoll;
@@ -267,6 +275,7 @@ public sealed class TransitionConductor : ITransitionConductor
 
     private void StartLate(TransitionPlan plan, double barA)
     {
+        Info($"line reached before pre-roll: deck {plan.ToDeck + 1} opened on the line, bar {barA:0.0}");
         _automation.Begin(plan);
         StartIncoming(plan, plan.ToBar + (barA - plan.FromBar));
         _stage = TransitionStage.Running;
@@ -340,6 +349,7 @@ public sealed class TransitionConductor : ITransitionConductor
 
     private void Cancel()
     {
+        Info("cancelled");
         Restore(_plan!);
         _stage = TransitionStage.Cancelled;
         Publish();
@@ -348,6 +358,7 @@ public sealed class TransitionConductor : ITransitionConductor
     /// <summary>The outgoing deck jumped: put the incoming deck back as it was and plan from where it is now.</summary>
     private void Replan(TransitionPlan plan)
     {
+        Info("outgoing deck jumped: planning again");
         Restore(plan);
         var outcome = _plans.Create(plan.ToDeck);
         if (outcome.Plan is null) Refuse(plan.ToDeck, outcome.Why);
@@ -369,6 +380,9 @@ public sealed class TransitionConductor : ITransitionConductor
     }
 
     private void SeekTo(IDeckSession deck, double seconds) => deck.Transport.SeekRelative(seconds - deck.PlaybackSeconds);
+
+    /// <summary>The conductor runs on the app thread (frame clock), never the audio thread.</summary>
+    private void Info(string message) => _log.Write(LogLevel.Info, message);
 
     // ---- Publishing ----------------------------------------------------------------------------------------
 

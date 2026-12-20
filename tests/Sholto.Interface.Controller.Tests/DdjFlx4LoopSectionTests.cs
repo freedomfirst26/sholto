@@ -13,7 +13,7 @@ public class DdjFlx4LoopSectionTests
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     private readonly DdjFlx4Mapping _mapping = new();
-    private readonly GestureRecognizer _recognizer = new();
+    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
     private readonly RecordingCommandSender _sender = new();
 
     private ControllerEvent? Down(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 127, IsDown: true));
@@ -25,7 +25,7 @@ public class DdjFlx4LoopSectionTests
         Assert.NotNull(evt);
         var gesture = _recognizer.Recognize(evt!, T0);
         Assert.NotNull(gesture);
-        new GestureCommandTranslator(_sender, _recognizer).Translate(gesture!.Value);
+        new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture!.Value);
         return Assert.Single(_sender.Sent);
     }
 

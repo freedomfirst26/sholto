@@ -16,8 +16,11 @@ namespace Sholto.Interface.Controller.Gestures;
 ///
 /// <para>Not thread-safe. Call it on the UI thread, as the App already does.</para>
 /// </summary>
-internal sealed class GestureRecognizer : IGestureRecognizer
+internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecognizer
 {
+    /// <summary>False: SHIFT + PLAY is a plain play / pause, as before phrase transitions existed.</summary>
+    private readonly bool _phraseTransitions = phraseTransitions;
+
     /// <summary>How long the browse knob must be held to mean "re-analyse" rather
     /// than "nothing". Matches the timer this replaces in Orchestrator.</summary>
     public readonly TimeSpan BrowseHold = TimeSpan.FromSeconds(1);
@@ -37,6 +40,10 @@ internal sealed class GestureRecognizer : IGestureRecognizer
     private bool _browseHoldFired;
 
     public bool IsShiftHeld(int deck) => deck is 0 or 1 && _shiftHeld[deck];
+
+    /// <summary>Either deck's SHIFT is down. The FLX4 firmware remaps only its own deck's buttons, so Shift on one
+    /// side and a press on the other arrives as the plain note.</summary>
+    private bool IsAnyShiftHeld() => _shiftHeld[0] || _shiftHeld[1];
     public bool IsPlatterTouched(int deck) => deck is 0 or 1 && _platterTouched[deck];
 
     /// <summary>Resolve one event. Returns null when the event carries no gesture —
@@ -70,11 +77,12 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             // ---- transport
             case ControllerEvent.PlayPressed p:
                 // The firmware sends Shift + PLAY on its own note (ShiftPlayPressed); the held-state check is the
-                // fallback for a firmware that sends the plain note instead, as for Shift + CUE.
-                return new Gesture(IsShiftHeld(p.Deck) ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
+                // fallback for a firmware that sends the plain note instead, as for Shift + CUE, and for SHIFT held on the other
+                // deck (the firmware shifts only its own deck's buttons).
+                return new Gesture(_phraseTransitions && IsAnyShiftHeld() ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
 
             case ControllerEvent.ShiftPlayPressed sp:
-                return new Gesture(GestureIds.PlayQueue, sp.Deck, evt);
+                return new Gesture(_phraseTransitions ? GestureIds.PlayQueue : GestureIds.PlayPress, sp.Deck, evt);
 
             case ControllerEvent.TransportCuePressed { Pressed: false } cueRelease:
                 return new Gesture(GestureIds.CueTransportPlain, cueRelease.Deck, evt);
@@ -121,7 +129,7 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                 if (!hc.Pressed)
                     return hc.Shifted ? null : new Gesture(GestureIds.PadHotCuePress, hc.Deck, evt);
                 return new Gesture(
-                    hc.Shifted || IsShiftHeld(hc.Deck) ? GestureIds.PadHotCueDelete : GestureIds.PadHotCuePress,
+                    hc.Shifted || IsAnyShiftHeld() ? GestureIds.PadHotCueDelete : GestureIds.PadHotCuePress,
                     hc.Deck, evt);
 
             case ControllerEvent.BeatJumpPad bj:
