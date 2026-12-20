@@ -44,6 +44,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
 - **Cueing the other deck no longer changes the tempo of the deck that's playing.** Tapping CUE on the waiting deck in time with the playing one could make Magnalock snap the wrong way: the playing deck took the cued deck's tempo (174 dropped to 172 mid-mix). Now the deck that was already playing always leads, and the deck coming in follows.
 - **A drum fill no longer breaks a drop in two on the section strip.** A one- or two-bar fill in the middle of a drop used to show up as a short BUILD between two DROPs; the drop now stays one DROP. A breakdown that drops the kick and bass and only lifts at the very end now reads BREAKDOWN instead of BUILD.
 - **A pitched deck keeps its sparkle.** Off the tempo centre, while syncing, scratching or backspinning, the hi-hats and cymbals used to lose up to 3 dB and pick up a faint grainy edge; they now sound as bright and clean as at the track's own speed, and a fast backspin no longer throws whistles. Scratches and the jog wheel feel exactly as before.
