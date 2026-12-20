@@ -1,3 +1,4 @@
+using Sholto.App.Dsp;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
 using Sholto.App.Analysis.Harmony;
@@ -105,7 +106,7 @@ public sealed class AppStackFactory : IAppStackFactory
         // Its frame clock, shared by the entities and the input stack.
         var frameClock = new DispatcherFrameClock();
         // MASTER CUE reaches the audio engine through this once the engine exists.
-        var masterCueOutput = new MasterCueOutput();
+        var masterCueOutput = new MasterCueOutput(new EqualPowerCrossfade());
         // The mix recording's master tap: one for the app's life, so every router the engine builds (one per
         // output-device switch) feeds the same recording.
         var mixRecorder = new MixRecorder();

@@ -1,15 +1,31 @@
 using Sholto.App.Audio;
+using Sholto.App.Dsp;
 
 namespace Sholto.App;
 
-/// <summary>Forwards MASTER CUE to the audio engine once there is one. The engine starts after the
-/// device picker, so <see cref="Engine"/> is assigned later (<see cref="Attach"/>); until then a toggle has
-/// no audio effect (as before).</summary>
-public sealed class MasterCueOutput : IMasterCueOutput, IMasterCueEngineSink
+/// <summary>Forwards MASTER CUE and the headphones MIX knob to the audio engine once there is one. The engine starts after the
+/// device picker, so <see cref="Engine"/> is assigned later (<see cref="Attach"/>); until then a MASTER CUE toggle has no audio
+/// effect (as before), and the last knob position is kept and handed over on attach. The knob's blend uses
+/// <paramref name="curve"/>, the crossfader's own curve, whose ends are exact (1, 0) and (0, 1).</summary>
+public sealed class MasterCueOutput(ICrossfadeCurve curve) : IMasterCueOutput, IMasterCueEngineSink
 {
+    private readonly ICrossfadeCurve _curve = curve;
+    private HeadphoneMixGains? _headphoneMix;
+
     public AudioEngine? Engine { get; set; }
 
-    public void Attach(AudioEngine engine) => Engine = engine;
+    public void Attach(AudioEngine engine)
+    {
+        Engine = engine;
+        if (_headphoneMix is not null) engine.SetHeadphoneMix(_headphoneMix);
+    }
 
     public void SetMasterCue(bool on) => Engine?.SetMasterCue(on);
+
+    public void SetHeadphoneMix(double position)
+    {
+        _curve.ComputeGains(Math.Clamp(position, 0.0, 1.0), out float cue, out float master);
+        _headphoneMix = new HeadphoneMixGains(cue, master);
+        Engine?.SetHeadphoneMix(_headphoneMix);
+    }
 }
