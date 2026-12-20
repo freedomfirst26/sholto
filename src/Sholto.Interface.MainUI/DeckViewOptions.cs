@@ -8,6 +8,10 @@ public sealed class DeckViewOptions
     /// A muted chip stays at 1 so its hollow look differs from a low level.</summary>
     public double StemChipMinOpacity { get; set; } = 0.3;
 
+    /// <summary>A stem at or under this level (gain, 1 = unity, 0 = silent) counts as turned down: its band on the
+    /// deck's disc (SHIFT + that EQ knob's band) is drawn greyed out. A muted stem is always down.</summary>
+    public double StemBandDownLevel { get; set; } = 0.05;
+
     /// <summary>Seconds the beat-effect length chip ("Echo 1/2") stays after the length last changed with no
     /// effect held, so the BEAT arrows still give feedback.</summary>
     public double BeatFxLabelLingerSeconds { get; set; } = 2.0;

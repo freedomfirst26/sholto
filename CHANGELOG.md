@@ -20,6 +20,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **A stem you turn down greys its band on the disc.** Mute a stem, or hold SHIFT and turn its EQ knob all the way down, and that band's glow in the middle of the deck's disc turns grey: LOW for drums (the bass glow), MID for the instrumental, HI for vocals. Turn it back up and the colour returns. Hover the disc to see which stem is down.
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
 - **The installer retries a dropped download and leaves your old GPU pack alone if one fails.** It checks every GPU pack file before using it, so a broken download never leaves a half-installed pack behind.

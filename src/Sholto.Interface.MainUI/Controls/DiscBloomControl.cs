@@ -10,7 +10,8 @@ namespace Sholto.Interface.MainUI.Controls;
 /// The live fill of a deck disc's centre circle: a dark base with three soft glows in the theme's
 /// bass / mid / high waveform colours (large bottom-left, medium right, small top), plus a faint dark
 /// vignette in the middle so the BPM pill keeps its contrast. Each glow's opacity is one value from
-/// <see cref="Levels"/>.
+/// <see cref="Levels"/>. A band whose stem is turned down (<see cref="LowDown"/>, <see cref="MidDown"/>,
+/// <see cref="HighDown"/>) glows in the theme's muted colour (<see cref="Muted"/>) instead of its band colour.
 ///
 /// Plain <see cref="DrawingContext"/> primitives. The four gradient brushes are built once; a level step
 /// only sets a brush Opacity, a palette or base change only sets stop colours in place. A control created
@@ -28,6 +29,22 @@ public sealed class DiscBloomControl : Control
     public static readonly StyledProperty<IDiscBloomLevels?> LevelsProperty =
         AvaloniaProperty.Register<DiscBloomControl, IDiscBloomLevels?>(nameof(Levels));
 
+    /// <summary>The colour a turned-down band glows in (the theme's TextMuted).</summary>
+    public static readonly StyledProperty<IBrush?> MutedProperty =
+        AvaloniaProperty.Register<DiscBloomControl, IBrush?>(nameof(Muted));
+
+    /// <summary>The bass glow is greyed: the stem SHIFT + LOW rides (drums) is down.</summary>
+    public static readonly StyledProperty<bool> LowDownProperty =
+        AvaloniaProperty.Register<DiscBloomControl, bool>(nameof(LowDown));
+
+    /// <summary>The mid glow is greyed: the stem SHIFT + MID rides (instrumental) is down.</summary>
+    public static readonly StyledProperty<bool> MidDownProperty =
+        AvaloniaProperty.Register<DiscBloomControl, bool>(nameof(MidDown));
+
+    /// <summary>The high glow is greyed: the stem SHIFT + HI rides (vocals) is down.</summary>
+    public static readonly StyledProperty<bool> HighDownProperty =
+        AvaloniaProperty.Register<DiscBloomControl, bool>(nameof(HighDown));
+
     // Glow geometry is relative to the control (0.5, 0.5 = centre; radius 0.5 = the control's half width),
     // i.e. the design's offsets in units of the circle's radius r: low (-0.45r, +0.85r) radius 1.3r,
     // mid (+0.75r, +0.5r) radius 1.0r, high (+0.2r, -0.85r) radius 0.7r.
@@ -39,9 +56,13 @@ public sealed class DiscBloomControl : Control
 
     static DiscBloomControl()
     {
-        AffectsRender<DiscBloomControl>(PaletteProperty, BaseProperty);
+        AffectsRender<DiscBloomControl>(PaletteProperty, BaseProperty, MutedProperty, LowDownProperty, MidDownProperty, HighDownProperty);
         PaletteProperty.Changed.AddClassHandler<DiscBloomControl>((c, _) => c.Retone());
         BaseProperty.Changed.AddClassHandler<DiscBloomControl>((c, _) => c.Retone());
+        MutedProperty.Changed.AddClassHandler<DiscBloomControl>((c, _) => c.Retone());
+        LowDownProperty.Changed.AddClassHandler<DiscBloomControl>((c, _) => c.Retone());
+        MidDownProperty.Changed.AddClassHandler<DiscBloomControl>((c, _) => c.Retone());
+        HighDownProperty.Changed.AddClassHandler<DiscBloomControl>((c, _) => c.Retone());
         LevelsProperty.Changed.AddClassHandler<DiscBloomControl>((c, e) => c.Rewire(e));
     }
 
@@ -58,6 +79,10 @@ public sealed class DiscBloomControl : Control
     public WaveformPalette? Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
     public IBrush? Base { get => GetValue(BaseProperty); set => SetValue(BaseProperty, value); }
     public IDiscBloomLevels? Levels { get => GetValue(LevelsProperty); set => SetValue(LevelsProperty, value); }
+    public IBrush? Muted { get => GetValue(MutedProperty); set => SetValue(MutedProperty, value); }
+    public bool LowDown { get => GetValue(LowDownProperty); set => SetValue(LowDownProperty, value); }
+    public bool MidDown { get => GetValue(MidDownProperty); set => SetValue(MidDownProperty, value); }
+    public bool HighDown { get => GetValue(HighDownProperty); set => SetValue(HighDownProperty, value); }
 
     /// <summary>The colour of the glow for a band (0 low, 1 mid, 2 high): what the palette last set.</summary>
     internal Color GlowColour(int band) => GlowFor(band).GradientStops[0].Color;
@@ -111,9 +136,10 @@ public sealed class DiscBloomControl : Control
     {
         if (Palette is { } p)
         {
-            Tint(_low, p.Low);
-            Tint(_mid, p.Mid);
-            Tint(_high, p.High);
+            var muted = (Muted as ISolidColorBrush)?.Color;
+            Tint(_low, LowDown && muted is { } ml ? ml : p.Low);
+            Tint(_mid, MidDown && muted is { } mm ? mm : p.Mid);
+            Tint(_high, HighDown && muted is { } mh ? mh : p.High);
         }
         if (Base is ISolidColorBrush deep)
         {

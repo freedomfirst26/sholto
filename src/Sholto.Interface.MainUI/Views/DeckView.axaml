@@ -77,7 +77,9 @@
                 </StackPanel.Transitions>
 
                 <StackPanel Orientation="Vertical" Spacing="6">
-                <Grid Width="140" Height="140">
+                <!-- Tooltip names any band greyed for a turned-down stem; null (no tooltip) while none is. -->
+                <Grid Width="140" Height="140"
+                      ToolTip.Tip="{Binding StemBandsTip}">
                     <!-- Outer ring: colour by progress, opacity flashes near the end
                          (DiscRingOpacity flips 1.0↔0.35 in sync with the controller LED
                          while the deck is Ending — one clock in the VM drives both). -->
@@ -107,12 +109,18 @@
                     </Border>
 
                     <!-- Band bloom: three glows in the theme's bass / mid / high colours over BgDeep,
-                         brightness following the music at the playhead. -->
-                    <controls:DiscBloomControl Width="80" Height="80"
+                         brightness following the music at the playhead. A band whose stem is down
+                         (SHIFT + LOW drums, MID instrumental, HI vocals; muted or turned to silence)
+                         glows in the theme's muted colour instead. -->
+                    <controls:DiscBloomControl x:Name="BandBloom" Width="80" Height="80"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Base="{DynamicResource SholtoBgDeep}"
+                                               Muted="{DynamicResource SholtoTextMuted}"
                                                Palette="{DynamicResource SholtoWaveformPalette}"
-                                               Levels="{Binding Bloom}"/>
+                                               Levels="{Binding Bloom}"
+                                               LowDown="{Binding LowBandDown}"
+                                               MidDown="{Binding MidBandDown}"
+                                               HighDown="{Binding HighBandDown}"/>
 
                     <!-- BPM trio centred over the bloom:
                            original (small, only when tempo-shifted)
