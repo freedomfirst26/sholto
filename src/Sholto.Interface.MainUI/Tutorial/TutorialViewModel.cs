@@ -54,6 +54,8 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
     private bool _essentialRun;
     private bool _skipDone;
     private int _detourReturn = NoStep;
+    private int _backFrom = NoStep;
+    private int _backBlockedAt = NoStep;
     private ITutorialFaceplate? _faceplate;
 
     public TutorialViewModel(TutorialScript script, ITutorialStage stage, ICommandSender sender, IQueryAsker asker,
@@ -104,6 +106,10 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
     public int StepCount => CurrentChapter?.Steps.Count ?? 0;
 
     public bool IsSucceeded => _isSucceeded;
+
+    public bool CanGoBack =>
+        _isShowing && _index != NoStep && _detourReturn == NoStep && _index != _backBlockedAt
+        && _index > _chapterFirstStep[_chapterOfStep[_index]];
 
     public GuideStepMode Mode =>
         _stage.IsFaceplateOpen ? GuideStepMode.Bare
@@ -179,10 +185,9 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
 
     public void Back()
     {
-        if (!_isShowing || _index == NoStep || _detourReturn != NoStep)
+        if (!CanGoBack)
             return;
-        if (_index > _chapterFirstStep[_chapterOfStep[_index]])
-            ShowStep(_index - 1);
+        ShowStep(_index - 1, backFrom: _index);
     }
 
     public void Pause()
@@ -196,7 +201,25 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
     public void OpenMenu() =>
         Menu.Open(_progress.Status == TutorialStatus.Finished ? TourMenuMood.Finished : TourMenuMood.Menu);
 
-    public void TargetMissing() => Next();
+    /// <summary>Going forward the step is skipped (<see cref="Next"/>). Going back it is passed the other way, to the
+    /// step before it; with no earlier step of the chapter on screen the tour returns to the step Back was pressed on,
+    /// which then cannot go back.</summary>
+    public void TargetMissing()
+    {
+        if (_backFrom == NoStep || _index == NoStep)
+        {
+            Next();
+            return;
+        }
+
+        if (_index > _chapterFirstStep[_chapterOfStep[_index]])
+        {
+            ShowStep(_index - 1, backFrom: _backFrom);
+            return;
+        }
+
+        ShowStep(_backFrom, backBlocked: true);
+    }
 
     public bool HandleKey(Key key, KeyModifiers modifiers)
     {
@@ -312,9 +335,14 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
         ShowStep(index);
     }
 
-    private void ShowStep(int index)
+    /// <summary>Shows <paramref name="index"/>. <paramref name="backFrom"/> is the step a Back started on while it is
+    /// still on its way (a missing target then goes further back); <paramref name="backBlocked"/> marks a step Back
+    /// found nothing before.</summary>
+    private void ShowStep(int index, int backFrom = NoStep, bool backBlocked = false)
     {
         _index = index;
+        _backFrom = backFrom;
+        _backBlockedAt = backBlocked ? index : NoStep;
         _isShowing = true;
         _isSucceeded = false;
         _advanceAt = null;
@@ -370,6 +398,7 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
     {
         _advanceAt = null;
         _detourReturn = NoStep;
+        _backFrom = NoStep;
         if (!_isShowing)
             return;
         _isShowing = false;
@@ -482,6 +511,7 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
         Raise(nameof(StepNumber));
         Raise(nameof(StepCount));
         Raise(nameof(IsSucceeded));
+        Raise(nameof(CanGoBack));
         Raise(nameof(Mode));
     }
 
