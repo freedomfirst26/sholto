@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Library.Catalog;
 using Sholto.App.Library.Crates;
+using Sholto.App.Library.Import;
 using Sholto.App.Library.Markers;
 using Sholto.App.Library.Tags;
 using Sholto.App.Settings;
@@ -24,7 +25,8 @@ public sealed class DatabaseStack(
     IKeyAnalysisStore keyAnalyses,
     IGridAdjustmentStore gridAdjustments,
     IMemoryPointStore memoryPoints,
-    IMarkerGridStore markerGrid)
+    IMarkerGridStore markerGrid,
+    ILibraryImportStore libraryImports)
 {
     public ITagService Tags { get; } = tags;
     public ICrateService Crates { get; } = crates;
@@ -40,4 +42,6 @@ public sealed class DatabaseStack(
     public IMemoryPointStore MemoryPoints { get; } = memoryPoints;
     /// <summary>Moves every saved position of a track when the DJ adjusts its beatgrid.</summary>
     public IMarkerGridStore MarkerGrid { get; } = markerGrid;
+    /// <summary>Bulk writes of an imported library (rekordbox): cues, points, grids and crates.</summary>
+    public ILibraryImportStore LibraryImports { get; } = libraryImports;
 }

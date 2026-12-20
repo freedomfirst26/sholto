@@ -58,6 +58,7 @@ internal sealed class TrackAnalysisRun(
     Action<BasicAnalysis> setDetectedBasic,
     Action<long> setSampleCount,
     Action<StemSamples> onStemsReady,
+    StemMixtureBalancer stemMixture,
     ILog log) : ITrackAnalysisRun
 {
     private readonly IAudioFileDecoder _decoder = decoder;
@@ -84,6 +85,7 @@ internal sealed class TrackAnalysisRun(
     private readonly Action<BasicAnalysis> _setDetectedBasic = setDetectedBasic;
     private readonly Action<long> _setSampleCount = setSampleCount;
     private readonly Action<StemSamples> _onStemsReady = onStemsReady;
+    private readonly StemMixtureBalancer _stemMixture = stemMixture;
 
     /// <inheritdoc/>
     public IAnalysisProvider AnalysisProvider { get; } = analysisProvider;
@@ -184,7 +186,7 @@ internal sealed class TrackAnalysisRun(
             var early = adopted is null ? null : await adopted.Stems;
             if (early is not null)
             {
-                await Task.WhenAll(basicTask, ApplyStemsAsync(early, generation, ct));
+                await Task.WhenAll(basicTask, ApplyStemsAsync(early, MixtureOf(track), generation, ct));
                 return;
             }
 
@@ -399,15 +401,27 @@ internal sealed class TrackAnalysisRun(
             return;
         }
 
-        await ApplyStemsAsync(_stems.RunAsync(track, ct), generation, ct);
+        await ApplyStemsAsync(_stems.RunAsync(track, ct), MixtureOf(track), generation, ct);
     }
 
-    /// <summary>Awaits a started stem run and applies it on the app thread if its load is still current.</summary>
-    private async Task ApplyStemsAsync(Task<StemAnalysis> run, int generation, CancellationToken ct)
+    /// <summary>The decoded track as the mixture its stems must sum back to, or null when it is not at the
+    /// stems' rate and layout (48 kHz stereo) and so cannot line up with them.</summary>
+    private float[]? MixtureOf(DecodedTrack track) =>
+        track.SampleRate == AudioFileDecoder.TargetSampleRate && track.Channels == AudioFileDecoder.TargetChannels
+            ? track.StereoSamples
+            : null;
+
+    /// <summary>Awaits a started stem run, makes the stems sum back to <paramref name="mixture"/> (off the app
+    /// thread: one pass over every stem, tens of ms for a long track), and applies them on the app thread if
+    /// its load is still current.</summary>
+    private async Task ApplyStemsAsync(Task<StemAnalysis> run, float[]? mixture, int generation, CancellationToken ct)
     {
         try
         {
             var r = await run;
+            ct.ThrowIfCancellationRequested();
+            // All stems up then plays the original, not the separation model's estimate of it.
+            var samples = _stemMixture.Balance(r.Samples, mixture);
             // Everything below touches Analysis and the live audio graph, so it runs on
             // the app thread, and only if this track is still the one on the deck.
             Apply(generation, () =>
@@ -421,7 +435,7 @@ internal sealed class TrackAnalysisRun(
                 AnalysisUpdated?.Invoke();
 
                 // Auto-switch this deck to stem-mix playback so per-stem mute is live.
-                _onStemsReady(r.Samples);
+                _onStemsReady(samples);
             });
         }
         catch (Exception ex)
