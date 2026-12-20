@@ -14,6 +14,7 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Audio;
 using Sholto.App.Audio.TimeStretch;
+using Sholto.App.Audio.BeatFx;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 
@@ -54,9 +55,11 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
     private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()));
     private readonly IOptions<KeyLockOptions> _keyLock = Options.Create(new KeyLockOptions());
 
-    // The same effect chain the real app composes (SholtoStackFactory), built here
-    // so Bench renders through identical EQ -> filter -> echo -> beat-repeat.
-    private readonly IDeckEffectFactory _effects = new DeckEffectFactory(new TempoMath());
+    // The Beat FX rack's sound at its defaults, as SholtoOptions registers them.
+    private readonly IOptions<BeatFxRackOptions> _beatFxRack = Options.Create(new BeatFxRackOptions());
+
+    /// <inheritdoc/>
+    public IBeatFxCatalog BeatFxCatalog { get; } = new BeatFxCatalog();
 
     /// <summary>The format every Bench deck is attached with: 48 kHz stereo F32,
     /// the same deck format <see cref="AudioEngine"/> uses.</summary>
@@ -96,7 +99,9 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         gridStore: new NullGridAdjustmentStore(),
         keyAnalyzer: new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
         beatgrids: _beatgrids,
-        effectFactories: _effects.DeckChain,
+        // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
+        // trim -> EQ -> pad FX -> Beat FX rack -> COLOR filter, the rack built from this factory's one catalogue.
+        effectFactories: new DeckEffectFactory(new TempoMath(), beatFxCatalog: BeatFxCatalog, beatFxOptions: _beatFxRack).DeckChain,
         playbackProviders: _playbackProviders,
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),
