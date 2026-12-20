@@ -14,6 +14,7 @@ using Sholto.Interface.Faceplate.Model;
 using Sholto.Interface.Faceplate.Views;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
+using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -92,7 +93,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), _logs),
+                themeViewModel, new ThemeOptionFactory(), _logs, new WizardFactory()),
             new SettingsViewModel(subscriber, sender, new KnobScaleFactory()),
             new FoldersViewModel(subscriber, sender, asker, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(subscriber, sender, folderOpener), options.FoldersPanel, _logs),

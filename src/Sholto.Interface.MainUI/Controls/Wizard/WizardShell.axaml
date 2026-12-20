@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:modal="using:Sholto.Interface.MainUI.Controls.Modal"
+             xmlns:w="using:Sholto.Interface.MainUI.Controls.Wizard"
+             x:Class="Sholto.Interface.MainUI.Controls.Wizard.WizardShell"
+             Focusable="False">
+    <!-- The modal shell with the wizard's tab bar in its header (top right). The step content is Body; the
+         Back / Next / Finish bar is the modal's button bar, fed by IWizard.Buttons. -->
+    <modal:ModalShell x:Name="Shell">
+        <modal:ModalShell.HeaderAccessory><w:WizardStepTabs x:Name="Tabs"/></modal:ModalShell.HeaderAccessory>
+    </modal:ModalShell>
+</UserControl>
