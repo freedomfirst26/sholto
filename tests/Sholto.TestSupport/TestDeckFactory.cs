@@ -61,7 +61,7 @@ internal sealed class TestDeckFactory : IDeckFactory
             decoder, stemStage, reporter,
             new AnalysisProvider((_, _) =>
                 throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
-            new NullKeyAnalysisStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
+            new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
             _liveChain ? new DeckEffectFactory(new TempoMath()).DeckChain : new DeckEffectFactory(new TempoMath()).Chain, _providers,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             new RecordingLogFactory());

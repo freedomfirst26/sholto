@@ -51,6 +51,8 @@ internal sealed class TrackAnalysisRun(
     IAnalysisProvider analysisProvider,
     IKeyAnalysisStore keyStore,
     IKeyAnalyzer keyAnalyzer,
+    IVocalRegionEditStore vocalEdits,
+    VocalRegionEditApplier vocalEditApplier,
     IStemStage stems,
     IAnalysisReporter reporter,
     IStemsStatusFactory stemsStatus,
@@ -66,6 +68,12 @@ internal sealed class TrackAnalysisRun(
     private readonly IAudioFileDecoder _decoder = decoder;
     private readonly IKeyAnalysisStore _keyStore = keyStore;
     private readonly IKeyAnalyzer _keyAnalyzer = keyAnalyzer;
+    private readonly IVocalRegionEditStore _vocalEdits = vocalEdits;
+    private readonly VocalRegionEditApplier _vocalEditApplier = vocalEditApplier;
+
+    // The vocal bars the detector found for the track on the deck, and its path, for re-applying the DJ's edits. App thread only.
+    private IReadOnlyList<VocalRegion> _detectedVocals = [];
+    private string? _vocalsPath;
     private readonly IStemStage _stems = stems;
     private readonly IStemsStatusFactory _stemsStatus = stemsStatus;
 
@@ -206,7 +214,7 @@ internal sealed class TrackAnalysisRun(
                 var early = adopted is null ? null : await adopted.Stems;
                 if (early is not null)
                 {
-                    await Task.WhenAll(basicTask, ApplyStemsAsync(early, mixture, generation, ct));
+                    await Task.WhenAll(basicTask, ApplyStemsAsync(early, track.FilePath, mixture, generation, ct));
                     return;
                 }
 
@@ -249,6 +257,8 @@ internal sealed class TrackAnalysisRun(
     {
         StopFollowingStems();
         _prestart = null;
+        _detectedVocals = [];
+        _vocalsPath = null;
         _generation++;
         var superseded = _cts;
         _cts = new CancellationTokenSource();
@@ -434,7 +444,48 @@ internal sealed class TrackAnalysisRun(
             return;
         }
 
-        await ApplyStemsAsync(_stems.RunAsync(track, ct), mixture, generation, ct);
+        await ApplyStemsAsync(_stems.RunAsync(track, ct), track.FilePath, mixture, generation, ct);
+    }
+
+    /// <inheritdoc/>
+    public void EraseVocalRegion(double startSec, double endSec) =>
+        EditVocals(store => store.AddAsync(_vocalsPath!, new VocalRegionChange(startSec, endSec, VocalRegionEditKind.Erase)));
+
+    /// <inheritdoc/>
+    public void RestoreVocalRegions() => EditVocals(store => store.ClearAsync(_vocalsPath!));
+
+    /// <summary>Saves a hand edit of the vocal bars, then re-sets the deck's bars from the detected ones plus every saved edit.
+    /// Nothing happens before the deck's stems have produced bars.</summary>
+    private void EditVocals(Func<IVocalRegionEditStore, Task> save)
+    {
+        if (_vocalsPath is not { } path) return;
+        int generation = _generation;
+        var detected = _detectedVocals;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await save(_vocalEdits);
+                var regions = _vocalEditApplier.Apply(detected, await _vocalEdits.GetAsync(path));
+                Apply(generation, () =>
+                {
+                    Analysis.Set(regions);
+                    AnalysisUpdated?.Invoke();
+                });
+            }
+            catch (Exception ex) { _log.Error($"vocal bar edit failed: {ex.Message}"); }
+        });
+    }
+
+    /// <summary>The track's saved vocal-bar edits; none when the store fails (the bars then show as detected).</summary>
+    private async Task<IReadOnlyList<VocalRegionChange>> EditsAsync(string filePath)
+    {
+        try { return await _vocalEdits.GetAsync(filePath); }
+        catch (Exception ex)
+        {
+            _log.Error($"vocal bar edits unavailable: {ex.Message}");
+            return [];
+        }
     }
 
     /// <summary>The decoded track as the mixture its stems must sum back to, or null when it is not at the
@@ -447,7 +498,7 @@ internal sealed class TrackAnalysisRun(
     /// <summary>Awaits a started stem run, makes the stems sum back to <paramref name="mixture"/> (off the app
     /// thread: one pass over every stem, tens of ms for a long track), and applies them on the app thread if
     /// its load is still current.</summary>
-    private async Task ApplyStemsAsync(Task<StemAnalysis> run, ReadOnlyMemory<float>? mixture, int generation, CancellationToken ct)
+    private async Task ApplyStemsAsync(Task<StemAnalysis> run, string filePath, ReadOnlyMemory<float>? mixture, int generation, CancellationToken ct)
     {
         StemSamples? samples = null;
         StemMixDataProvider? provider = null;
@@ -461,6 +512,7 @@ internal sealed class TrackAnalysisRun(
             // The stem-mix provider (its stretcher and resampler) is built here too, off the app thread, so the switch on
             // the app thread is only a reference handover to the audio thread.
             provider = _buildStemProvider(samples);
+            var vocals = _vocalEditApplier.Apply(r.Vocals, await EditsAsync(filePath));
             var built = provider;
             var stems = samples;
             // Everything below touches Analysis and the live audio graph, so it runs on
@@ -471,7 +523,9 @@ internal sealed class TrackAnalysisRun(
                 Analysis.Set(new StemsStatus(StemsState.Ready));
                 // Vocal regions must be Set LAST — DeckSession subscribes to
                 // VocalRegionsReady to re-emit the deck's presence layer.
-                Analysis.Set<IReadOnlyList<VocalRegion>>(r.Vocals);
+                _detectedVocals = r.Vocals;
+                _vocalsPath = filePath;
+                Analysis.Set(vocals);
                 _log.Info($"stems ready: {Path.GetDirectoryName(r.Paths.Vocals)}");
                 AnalysisUpdated?.Invoke();
 
