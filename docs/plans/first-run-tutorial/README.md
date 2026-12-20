@@ -176,7 +176,7 @@ With no controller connected, a controller step also moves on when the DJ clicks
 
 ## 3. Gaps
 
-**the maintainer's guess is right: there is no amber pointer or highlighter for anything in the main window.**
+**The maintainer's guess is right: there is no amber pointer or highlighter for anything in the main window.**
 The only rings in the app are the Faceplate's, which light shapes of the device drawing inside the Faceplate's
 own canvas (`FaceplateBoard.cs:60-157`, measured by `TranslatePoint` at line 69), and `IconHintPulse`, which pulses
 round the one top-bar icon it wraps. No adorner, coach-mark, spotlight, tour or onboarding type exists in `src/`.

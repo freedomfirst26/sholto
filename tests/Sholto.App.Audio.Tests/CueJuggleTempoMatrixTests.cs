@@ -3,7 +3,7 @@ using Xunit;
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>Bug 2026-12-20 ~04:35Z (desk, DDJ-FLX4): deck 1 playing at 174 BPM, deck 2 loaded at 172 BPM and paused.
-/// the maintainer tapped CUE on deck 2 in time with deck 1 (cue-play to line it up) and deck 1, the playing deck, dropped
+/// The DJ tapped CUE on deck 2 in time with deck 1 (cue-play to line it up) and deck 1, the playing deck, dropped
 /// to 172: it took the cued deck's tempo. Replayed on two real decks (<see cref="CueJuggleRig"/>): deck 1 plays,
 /// deck 2 gets repeated CUE press / hold / release on deck 1's downbeats, a SHIFT + CUE (back to the start) and a
 /// CUE + PLAY latch, with Magnalock on and off, BEAT SYNC on deck 2 or not, deck 2's tempo fader moved or not, and

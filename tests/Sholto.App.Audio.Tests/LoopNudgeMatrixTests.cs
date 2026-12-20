@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Sholto.App.Audio.Tests;
 
-/// <summary>Bug 2026-12-20 (desk, DDJ-FLX4): with a loop running, the maintainer paused the deck, pressed PLAY again,
+/// <summary>Bug 2026-12-20 (desk, DDJ-FLX4): with a loop running, the DJ paused the deck, pressed PLAY again,
 /// and could not line it back up with the other deck: the jog wheel's nudge (side ring, the pitch bend of a playing
 /// deck) and the platter did not move it. Replayed on two real decks with stems (<see cref="LoopNudgeRig"/>): both
 /// play the same 175 BPM track in step at 0.98x; deck 2 may get a 4-bar beat-snap loop, a Magnalock (BEAT SYNC

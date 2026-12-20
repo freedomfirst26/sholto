@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Sholto.App.Audio.Tests;
 
-/// <summary>Desk bug 2026-12-20: with Magnalock on and a deck LOOPING, the maintainer could not shift its phase against the
+/// <summary>Desk bug 2026-12-20: with Magnalock on and a deck LOOPING, the DJ could not shift its phase against the
 /// other deck: the nudge did not stick. On two real decks with stems (<see cref="LoopNudgeRig"/>, both on the same
 /// 175 BPM track at 0.98x), BEAT SYNC locks deck 2 to deck 1, a loop starts on one of them, and the side ring nudges
 /// deck 2 by 20 ms. The nudge must move deck 2's offset from deck 1, stay moved over several loop wraps with the lock

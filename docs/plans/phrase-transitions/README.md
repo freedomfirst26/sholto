@@ -25,34 +25,34 @@ to cancel.
 
 ## 2. Decisions
 
-"the maintainer" rows are his 2026-12-19 decisions. "Plan" rows are defaults this plan takes; each can be redirected without
+"Maintainer" rows are his 2026-12-19 decisions. "Plan" rows are defaults this plan takes; each can be redirected without
 touching the rest.
 
 | # | Decision | Source |
 |---|---|---|
-| 1 | One recipe: Blend by default; any transition can be switched to Cut | the maintainer |
-| 2 | Blend is a stepped crossfade ("90/10 → 80/20 …"), one step per bar | the maintainer |
+| 1 | One recipe: Blend by default; any transition can be switched to Cut | Maintainer |
+| 2 | Blend is a stepped crossfade ("90/10 → 80/20 …"), one step per bar | Maintainer |
 | 3 | Blend lasts 8 bars; during bar k the position is (k+1)/9 (11 %, 22 % … 89 %), through the crossfader's own curve | Plan |
 | 4 | Cut swaps on the line: outgoing silent and paused, incoming in; OUT/IN settings do not apply | Plan |
-| 5 | A pencil on the transition opens a ModalShell editor: Blend/Cut left, OUT and IN right | the maintainer |
-| 6 | Each column: three stem on/off toggles and LOW/MID/HIGH levels | the maintainer |
+| 5 | A pencil on the transition opens a ModalShell editor: Blend/Cut left, OUT and IN right | Maintainer |
+| 6 | Each column: three stem on/off toggles and LOW/MID/HIGH levels | Maintainer |
 | 7 | Levels are caps (0..1, 1 = untouched) multiplied into the DJ's own knob | Plan |
-| 8 | Defaults: all stems on, OUT EQ full, IN LOW at 0, IN MID/HIGH full; nothing else automatic | the maintainer |
-| 9 | IN LOW returns on the window's last phrase line, its end, unless the DJ touched LOW first | the maintainer; "last line = end line" is the plan's reading |
-| 10 | SHIFT + PLAY on the incoming deck queues it to the next phrase; again cancels | the maintainer |
-| 11 | Keyboard: T queues Deck 1, Shift + T Deck 2 (the existing Shift = Deck 2 rule); again cancels | the maintainer (T), repo rule (Shift) |
-| 12 | Countdown in bars on both waveforms plus a chip in the sync strip | the maintainer |
-| 13 | The outgoing deck pauses at the end and stays loaded; the incoming keeps the outgoing tempo | the maintainer |
-| 14 | The DJ's faders are the ceiling: automation only takes sound away | the maintainer |
+| 8 | Defaults: all stems on, OUT EQ full, IN LOW at 0, IN MID/HIGH full; nothing else automatic | Maintainer |
+| 9 | IN LOW returns on the window's last phrase line, its end, unless the DJ touched LOW first | Maintainer; "last line = end line" is the plan's reading |
+| 10 | SHIFT + PLAY on the incoming deck queues it to the next phrase; again cancels | Maintainer |
+| 11 | Keyboard: T queues Deck 1, Shift + T Deck 2 (the existing Shift = Deck 2 rule); again cancels | Maintainer (T), repo rule (Shift) |
+| 12 | Countdown in bars on both waveforms plus a chip in the sync strip | Maintainer |
+| 13 | The outgoing deck pauses at the end and stays loaded; the incoming keeps the outgoing tempo | Maintainer |
+| 14 | The DJ's faders are the ceiling: automation only takes sound away | Maintainer |
 | 15 | Hand wins: a touched EQ band or stem is released at once; channel fader and crossfader release the gain lanes only after the line | Plan |
 | 16 | If the DJ took back the outgoing gain (fader or crossfader), the outgoing deck is not paused at the end | Plan |
-| 17 | The conductor checks the bar number, not only the beat phase | the maintainer |
+| 17 | The conductor checks the bar number, not only the beat phase | Maintainer |
 | 18 | Exit: the outgoing deck's next phrase line at least 4 beats ahead | Investigation |
 | 19 | Entry: the incoming playhead snapped back to its phrase line; a cue up to 1 beat before a line snaps forward to it | Investigation |
 | 20 | Ride-along: while queued, the incoming waveform scrolls with the outgoing one (picture only) | Design |
 | 21 | The editor can be changed until the line and is locked while mixing | Plan |
 | 22 | Phase 1 ships the queued start alone: the incoming deck comes in on the line at the DJ's own fader | Plan |
-| 23 | Linux only; Windows is paused | the maintainer |
+| 23 | Linux only; Windows is paused | Maintainer |
 
 **Out of scope:** planning ahead by Shift-clicking the minimaps, saved transitions, entry suggestions
 (`ComplementaryRanker`), Automix and chained queues, the TRANSITION pad page, SMART FADER, Esc to cancel, editing the

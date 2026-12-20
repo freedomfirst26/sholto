@@ -7,6 +7,10 @@ Local library, offline analysis, no cloud. On Windows the library database is at
 `%LOCALAPPDATA%\sholto\library.db` and user themes at `%APPDATA%\sholto\themes`;
 separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 
+## Privacy
+
+Never write the owner's or any contributor's personal name anywhere in this repository or on GitHub: code, comments, tests, docs, plans, CHANGELOG, commit messages, branch names, PR titles and bodies. Say 'the maintainer' (decisions, approvals, hardware) or 'the DJ' (how the app is used).
+
 ## Repository layout
 
 `Sholto.slnx` builds src, tools and tests; the app project also builds standalone.
@@ -227,14 +231,14 @@ Every builder runs the `ship-feature` skill (`.claude/skills/ship-feature/SKILL.
 - Branch model (git-flow release branches):
   - `main` = released code only. `develop` = integration branch and the default branch.
   - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR, with no CI wait (`develop` has no required check).
-    the maintainer does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
+    The maintainer does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
   - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
 - **Agents never push to `main` or tag a final release.** Agents push their work branch,
   open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), merge it
   themselves straight away (`gh pr merge --merge --delete-branch`) and remove their worktree.
   No CI wait, nothing waits on the maintainer.
   The only exception is anything into `main` (release promote, hotfix): that stays a PR that
-  the maintainer merges; agents print the commands and stop.
+  The maintainer merges; agents print the commands and stop.
 - **Delete branches once merged.** After a PR into `develop` merges, delete its branch: remote with `gh pr merge --delete-branch` (or `gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`), then the local branch and worktree. Never delete a branch that has an open PR.
 - **CI runs only before `main`**: on pushes to `release/**` and on the PR into `main`. It does not run
   for PRs into `develop` or pushes to `develop` and work branches. Anyone may run it by hand when a

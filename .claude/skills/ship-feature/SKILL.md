@@ -2,7 +2,7 @@
 name: ship-feature
 description: Use when finishing a builder job or work branch, before the final push or merge, when a brief says "ship-feature" or "WHEN DONE", when deciding whether a change needs a CHANGELOG line or a README Features entry, or when about to delete a branch after its PR merged (including when the delete is refused).
 ---
-<!-- canonical: ~/.claude/skills/ship-feature/SKILL.md; edit there, then sync -->
+<!-- canonical copy lives outside the repo -->
 
 # ship-feature
 
@@ -59,7 +59,7 @@ branch, then merge as the hook or brief says. Cloud: `gh api repos/<owner>/<repo
 - Local: `gh pr merge --merge --delete-branch` (or `git push origin --delete <branch>`), then `git branch -D` and
   `git worktree remove`.
 - Cloud: `gh api -X DELETE repos/<owner>/<repo>/git/refs/heads/<branch>`. The cloud proxy refuses this by design.
-  **Refused = done.** The desktop sweep (`~/.claude/skills/ship-feature/scripts/branch_sweep.py`) deletes merged branches.
+  **Refused = done.** The desktop sweep (`branch_sweep.py`, kept with the canonical skill copy outside the repo) deletes merged branches.
 
 Never delete a branch with an open PR, or one you have not just merged.
 
