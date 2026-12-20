@@ -18,4 +18,9 @@ internal sealed class SavedGridAdjustmentStore(double? bpmOverride, double offse
         Puts++;
         return Task.CompletedTask;
     }
+
+    /// <summary>The imported grid every track answers with; null (the default) means none was imported.</summary>
+    public (double Bpm, double DownbeatSec)? Imported { get; set; }
+
+    public Task<(double Bpm, double DownbeatSec)?> TryGetImportedAsync(string filePath) => Task.FromResult(Imported);
 }

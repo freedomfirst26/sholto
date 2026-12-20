@@ -25,6 +25,18 @@ internal sealed class SqliteGridAdjustmentStore(IDbContextFactory<SholtoDbContex
         return row is null ? null : (row.BpmOverride, row.OffsetSec);
     }
 
+    /// <summary>The grid a library import stored for the track, or null when none was imported.</summary>
+    public async Task<(double Bpm, double DownbeatSec)?> TryGetImportedAsync(string filePath)
+    {
+        await using var db = _factory.CreateDbContext();
+        var row = await db.ImportedGrids
+            .AsNoTracking()
+            .Where(g => g.Track.Path == filePath)
+            .Select(g => new { g.Bpm, g.DownbeatSec })
+            .FirstOrDefaultAsync();
+        return row is null ? null : (row.Bpm, row.DownbeatSec);
+    }
+
     /// <summary>Upsert the adjustment for a track. Pass bpmOverride=null to mean
     /// "use detected BPM" while still recording a phase offset.</summary>
     public async Task PutAsync(string filePath, double? bpmOverride, double offsetSec, int gridVersion)

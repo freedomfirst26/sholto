@@ -16,6 +16,7 @@ internal sealed class SholtoDbContext : DbContext
     public DbSet<KeyAnalysisRecord> KeyAnalyses => Set<KeyAnalysisRecord>();
     public DbSet<BpmOverride> BpmOverrides => Set<BpmOverride>();
     public DbSet<GridAdjustment> GridAdjustments => Set<GridAdjustment>();
+    public DbSet<ImportedGrid> ImportedGrids => Set<ImportedGrid>();
     public DbSet<Setting> Settings => Set<Setting>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<TrackTag> TrackTags => Set<TrackTag>();
@@ -79,6 +80,15 @@ internal sealed class SholtoDbContext : DbContext
             e.HasOne(x => x.Track)
                 .WithOne(t => t.GridAdjustment)
                 .HasForeignKey<GridAdjustment>(x => x.TrackId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<ImportedGrid>(e =>
+        {
+            e.HasKey(x => x.TrackId);
+            e.HasOne(x => x.Track)
+                .WithOne(t => t.ImportedGrid)
+                .HasForeignKey<ImportedGrid>(x => x.TrackId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
