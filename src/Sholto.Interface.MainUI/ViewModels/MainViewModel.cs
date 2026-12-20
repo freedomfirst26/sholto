@@ -435,9 +435,11 @@ public sealed class MainViewModel :
                          IFaceplateGuideCoordinator faceplate,
                          IPhaseMeterViewModel phaseMeter,
                          IVocalClashViewModel vocalClash,
-                         ITransitionChipViewModel transitionChip)
+                         ITransitionChipViewModel transitionChip,
+                         IBeatFxStripViewModel beatFx)
     {
         TransitionChip = transitionChip;
+        BeatFx = beatFx;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -681,6 +683,9 @@ public sealed class MainViewModel :
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
     public ITransitionChipViewModel TransitionChip { get; }
+
+    /// <summary>The Beat FX strip at the left of the sync strip.</summary>
+    public IBeatFxStripViewModel BeatFx { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>
