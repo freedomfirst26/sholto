@@ -81,8 +81,11 @@ motor was switched off, about half a second, then stops. Press again while it's
 still slowing and it changes its mind and comes back up to speed. A deck won't
 start until its beat detection has finished.
 
-While a loop is running the platter is ignored, so a scrub can't drag the
-playhead out of the loop.
+While a loop is running the jog wheel still lines it up: turning the side ring
+(or SHIFT + the platter) shifts the deck a little earlier or later in the loop,
+and the loop keeps its start and end, so a nudge never drags the playhead out
+of it. A scratch overrides the loop while your hand is on the platter, and
+the deck drops back into the loop, on the same beat, when you let go.
 
 The jog wheels, CUE buttons, and headphone/master blend are all on the
 controller — see the controller guide (top bar) for what each one does.
