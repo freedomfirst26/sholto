@@ -60,6 +60,8 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var deferredBasicCache = new DeferredBasicAnalysisStore(Basic());
         var deferredKeyStore = new DeferredKeyAnalysisStore(Key());
         var deferredGridStore = new DeferredGridAdjustmentStore(Grid());
+        async Task<IVocalRegionEditStore?> VocalEdits() => (await opened)?.VocalRegionEdits;
+        var deferredVocalEdits = new DeferredVocalRegionEditStore(VocalEdits());
 
         var reporter = new AnalysisReporter(new[] { AnalysisSteps.Beats });
 
@@ -92,6 +94,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
             reporter,
             provider,
             deferredKeyStore,
+            deferredVocalEdits,
             deferredGridStore,
             peaks,
             _keyFactory,

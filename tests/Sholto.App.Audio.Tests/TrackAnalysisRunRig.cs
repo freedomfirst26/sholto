@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
@@ -28,6 +29,8 @@ internal sealed class TrackAnalysisRunRig
             analysisProvider: Pipeline,
             keyStore: new NullKeyAnalysisStore(),
             keyAnalyzer: Pipeline,
+            vocalEdits: new NullVocalRegionEditStore(),
+            vocalEditApplier: new VocalRegionEditApplier(),
             stems: Pipeline,
             reporter: new AnalysisReporter(Array.Empty<string>()),
             stemsStatus: new StemsStatusFactory(),

@@ -99,6 +99,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         reporter: new AnalysisReporter(Array.Empty<string>()),
         analysisProvider: analysisProvider,
         keyStore: _keyStore,
+        vocalEdits: new NullVocalRegionEditStore(),
         gridStore: new NullGridAdjustmentStore(),
         keyAnalyzer: new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
         beatgrids: _beatgrids,
