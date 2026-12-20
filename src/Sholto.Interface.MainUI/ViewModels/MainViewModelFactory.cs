@@ -9,7 +9,7 @@ using Sholto.Interface.MainUI.ViewModels.Glance;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, track-actions, system-report, faceplate-guide and transition-chip collaborators and hands them in through the
+/// toast, record-button, track-actions, system-report, faceplate-guide, transition-chip and Beat FX strip collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     IThemeViewModel themes, IOverlayViewModelFactory overlays, ILibraryRowsViewModel rows, ICommandSender sender,
@@ -65,7 +65,8 @@ public sealed class MainViewModelFactory(
             faceplate,
             new PhaseMeterViewModel(_subscriber, _phaseMeterDisplay),
             new VocalClashViewModel(_subscriber),
-            _transitionChip.Create())
+            _transitionChip.Create(),
+            new BeatFxStripViewModel(_sender, _subscriber))
         {
             SearchColumns = _searchColumns,
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, new FaceplateStepDriverFactory())),
