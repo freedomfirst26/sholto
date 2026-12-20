@@ -19,7 +19,7 @@ public sealed class VocalRegionEditApplier
         return regions;
     }
 
-    private static List<VocalRegion> Erase(List<VocalRegion> regions, VocalRegionChange edit)
+    private List<VocalRegion> Erase(List<VocalRegion> regions, VocalRegionChange edit)
     {
         var result = new List<VocalRegion>(regions.Count + 1);
         foreach (var r in regions)
@@ -31,7 +31,7 @@ public sealed class VocalRegionEditApplier
         return result;
     }
 
-    private static List<VocalRegion> Add(List<VocalRegion> regions, VocalRegionChange edit)
+    private List<VocalRegion> Add(List<VocalRegion> regions, VocalRegionChange edit)
     {
         double start = edit.StartSec, end = edit.EndSec;
         var result = new List<VocalRegion>(regions.Count + 1);

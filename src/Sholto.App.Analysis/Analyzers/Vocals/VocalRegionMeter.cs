@@ -79,7 +79,7 @@ public sealed class VocalRegionMeter(IOptions<VocalRegionOptions> options) : IVo
         return frames == 0 ? 0 : voiced / (double)frames;
     }
 
-    private static double PeakCorrelation(float[] x, int start, int len, int minLag, int maxLag)
+    private double PeakCorrelation(float[] x, int start, int len, int minLag, int maxLag)
     {
         double best = 0;
         for (int lag = minLag; lag <= maxLag; lag++)

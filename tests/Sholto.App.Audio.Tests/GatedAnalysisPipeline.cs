@@ -1,3 +1,4 @@
+using Sholto.Data;
 using System.Collections.Concurrent;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
@@ -77,11 +78,11 @@ internal sealed class GatedAnalysisPipeline : IAnalysisProvider, IKeyAnalyzer, I
         Gate(_key, path).SetResult(new KeyAnalysis(new Sholto.App.Analysis.Harmony.Key(0, true)));
 
     /// <summary>Release every gate for <paramref name="path"/> with results that name the track.</summary>
-    public void CompleteAll(string path, double bpm, StemSamples? stems = null)
+    public void CompleteAll(string path, double bpm, StemSamples? stems = null, IReadOnlyList<VocalRegion>? vocals = null)
     {
         CompleteBasicAndKey(path, bpm);
         Gate(_stems, path).SetResult(new StemAnalysis(
-            new StemPaths("/stems" + path), stems ?? new StemSamples([], [], [], []), []));
+            new StemPaths("/stems" + path), stems ?? new StemSamples([], [], [], []), vocals ?? []));
     }
 
     public Task<BasicAnalysis> GetAsync(DecodedTrack track, CancellationToken ct = default) =>

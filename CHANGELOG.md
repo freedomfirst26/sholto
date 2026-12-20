@@ -7,12 +7,17 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Fixed
+
+- Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
+
 ### Improved
 
 - The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 
 ### New
 
+- **Remove a wrong vocal bar.** Right-click a green vocal bar on the waveform and choose Not vocals: it disappears, stays gone when you load the track again, and the vocal clash warning stops counting it. Right-click the waveform and choose Restore detected vocals to bring every bar back.
 - **Reverb, Flanger and Filter on PAD FX1 pads 5, 6 and 7.** Hold a pad for the effect and let go to end it (the reverb rings out; the flanger and filter ease back to normal); BEAT ◀ ▶ change its length while you hold it, and the deck shows it, like "Reverb 4 beats". Pad 8 still does nothing. These replace the Beat FX strip that sat between the decks, which is gone; the FLX4's BEAT FX section works as before.
 - **Choose where your mix recordings go.** Settings ▸ Recording folder… shows the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
 - **Bring your rekordbox library across.** Export your collection from rekordbox as XML and pick it in Settings ▸ Import rekordbox library…: the songs already in your music folder get their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and your playlists become crates. A report lists anything it could not find. Import again any time; nothing is doubled and your own changes in Sholto are kept.
