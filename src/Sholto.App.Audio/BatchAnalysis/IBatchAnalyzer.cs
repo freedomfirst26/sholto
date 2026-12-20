@@ -9,6 +9,7 @@ public interface IBatchAnalyzer
     /// Each track reports <see cref="BatchTrackState.Started"/> and then exactly one of
     /// <see cref="BatchTrackState.Finished"/>, <see cref="BatchTrackState.Skipped"/> or
     /// <see cref="BatchTrackState.Failed"/>; one track failing does not stop the others.
+    /// <see cref="BatchTrackState.Finished"/> carries the track's BPM and key.
     /// <paramref name="progress"/> is called from worker threads: the caller marshals.
     /// Cancelling <paramref name="ct"/> starts no further tracks, cancels the ones running (killing
     /// their beat-tracker processes) and ends the call with <see cref="OperationCanceledException"/>.

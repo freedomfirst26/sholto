@@ -15,7 +15,7 @@ public sealed class BackgroundWorkOptions
     /// <summary>Cap for the numeric libraries inside each analysis child (<c>OMP_NUM_THREADS</c>), i.e. the stem worker process.</summary>
     public int ThreadsPerTool { get; set; } = 4;
 
-    /// <summary>While any deck plays, a whole-library analysis starts no new track and its running tool processes
+    /// <summary>While any deck plays, a Track List analysis starts no new track and its running tool processes
     /// are stopped (SIGSTOP), then resumed when every deck has stopped. The track just loaded onto a deck is not paused.</summary>
     public bool PauseBatchWhilePlaying { get; set; } = true;
 

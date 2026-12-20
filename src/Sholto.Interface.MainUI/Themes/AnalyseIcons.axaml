@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Analyse the Track List: five vertical waveform bars of different heights, 24x24, drawn as strokes. -->
+    <StreamGeometry x:Key="AnalyseTrackListGlyph">M 4 10 V 14 M 8 6 V 18 M 12 3 V 21 M 16 7 V 17 M 20 10 V 14</StreamGeometry>
+    <!-- Stop analysing: a rounded square, 24x24, filled. -->
+    <StreamGeometry x:Key="AnalyseStopGlyph">M 8 7 H 16 C 16.55 7 17 7.45 17 8 V 16 C 17 16.55 16.55 17 16 17 H 8 C 7.45 17 7 16.55 7 16 V 8 C 7 7.45 7.45 7 8 7 Z</StreamGeometry>
+</ResourceDictionary>

@@ -31,6 +31,7 @@ public sealed class DatabaseStackFactory(IKeyFactory keyFactory, ILogFactory log
             basicAnalyses: new BasicAnalysisStore(contexts, basicAnalysisSerializer, dbLog),
             keyAnalyses: new SqliteKeyAnalysisStore(contexts, keySerializer, dbLog),
             gridAdjustments: new SqliteGridAdjustmentStore(contexts),
+            vocalRegionEdits: new SqliteVocalRegionEditStore(contexts),
             memoryPoints: markers,
             markerGrid: markers,
             libraryImports: new LibraryImportService(contexts));

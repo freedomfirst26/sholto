@@ -95,6 +95,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
             case "analyse":
             case "row":
             case "controller":
+            case "analysing":
             case "database":
             case "dropout":
                 if (OnUiAction is null)

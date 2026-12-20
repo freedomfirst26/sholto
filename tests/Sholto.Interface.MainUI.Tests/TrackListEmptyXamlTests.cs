@@ -78,6 +78,22 @@ public class TrackListEmptyXamlTests
         rig.List.Handle(new ClearTrackList(new Origin(InterfaceIds.MainUI, "test", "clear")));
 
     [Fact]
+    public async Task The_Settings_menu_has_no_analyse_entry()
+    {
+        var rig = await TrackListDragRig.CreateAsync();
+        var window = rig.Window;
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        try
+        {
+            var headers = window.GetLogicalDescendants().OfType<MenuItem>().Select(m => m.Header as string ?? "");
+            Assert.DoesNotContain(headers, h => h.Contains("Analyse", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains("Output device…", headers);
+        }
+        finally { window.Close(); }
+    }
+
+    [Fact]
     public async Task A_main_list_with_rows_never_shows_the_plate_even_when_the_Track_List_count_is_0()
     {
         var rig = await TrackListDragRig.CreateAsync();
