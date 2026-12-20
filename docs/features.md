@@ -66,7 +66,7 @@ More: [library.md](library.md).
 
 ## Playing and mixing
 - **Two decks** you can play, scrub, and mix independently.
-- **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator. On the DDJ-FLX4 the EQ and TRIM knobs' centre click is exactly flat, so a deck you haven't touched plays the file untouched.
+- **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator. With all three knobs back at the centre it leaves the sound untouched, and on the DDJ-FLX4 the EQ and TRIM knobs' centre click lands exactly there.
 - **Filter knob** per deck — sweep from a low-pass to a high-pass for that classic build-up-and-drop feel.
 - **Headphone cue** — pre-listen a track in your headphones while the crowd still hears the other deck.
 - **Headroom and a limiter, no clipping** — a track at the TRIM centre plays 6 dB below full scale, on master and in your headphones, leaving room for EQ boosts and a two-deck blend. Above that, a transparent limiter on each output holds the peaks just under full scale, so pushing TRIM and EQ up never makes the sound crackle at the speakers.
