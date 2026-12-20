@@ -167,8 +167,9 @@ everything works from the mouse and keyboard.
 on Windows (through `winget`). On another Linux distro, install the equivalents:
 
 **Required**
-- **ffmpeg** — decodes your audio for the beat detector, and also decodes
-  M4A/AAC files for playback. Without it M4A/AAC files won't load.
+- **ffmpeg** — decodes your audio for playback, the beat detector and stems, keeping the
+  top end of 44.1 kHz files intact. Without it M4A/AAC files won't load, and MP3, WAV, AIFF
+  and FLAC fall back to built-in decoders that soften the highest treble slightly.
 - **.NET 10** — only to build and run Sholto from source (`install.sh` installs it). The prebuilt
   download does not need it.
 - **The beat model** (built in) — Sholto finds beats itself, with no extra program to
@@ -220,7 +221,7 @@ one is missing or broken, Sholto keeps working and you lose only that feature.
 
 | Program | What it does for you | Without it |
 |---|---|---|
-| **ffmpeg** | The universal audio translator. Converts M4A/AAC files into something Sholto can play, and prepares audio for the beat detector. | M4A/AAC files won't load. |
+| **ffmpeg** | The universal audio translator. Turns every file (and the stems) into something Sholto can play, with the treble intact, and prepares audio for the beat detector. | M4A/AAC files won't load; other formats use built-in decoders with slightly softer treble. |
 
 **Libraries built into Sholto** — code compiled into the app itself. You never
 install these separately; they arrive with it.
