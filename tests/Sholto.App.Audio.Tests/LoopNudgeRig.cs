@@ -41,7 +41,7 @@ internal sealed class LoopNudgeRig : IDisposable
     {
         var bus = new DataBus(new ThrowingFailureSink());
         var appThread = new ImmediateAppThread();
-        var logs = new RecordingLogFactory();
+        var logs = Logs;
         var sections = new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()),
             new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions());
         var ports1 = new TestDeckFactory(_providers1).Create();
@@ -75,6 +75,7 @@ internal sealed class LoopNudgeRig : IDisposable
         Stems2 = _providers2.LastStems!;
     }
 
+    public RecordingLogFactory Logs { get; } = new();
     public ManualFrameClock Clock { get; } = new(new DateTime(2026, 12, 20, 21, 0, 0, DateTimeKind.Utc));
     public CoreStack Core { get; }
     public Deck Deck1 { get; }
@@ -115,6 +116,35 @@ internal sealed class LoopNudgeRig : IDisposable
             Clock.Tick();
         }
     }
+
+    /// <summary>Plays <paramref name="seconds"/> as the desk does: the audio callback pulls
+    /// <paramref name="periodFrames"/> at a time (PipeWire's quantum, 960 = 20 ms) and the UI frame ticks every
+    /// <paramref name="frameSec"/> (60 Hz) on its own clock, so a frame reads a play position that only moves a
+    /// whole audio period at a time, as on the desk.</summary>
+    public void RenderDesk(double seconds, int periodFrames = 960, double frameSec = 1.0 / 60, Action? onFrame = null)
+    {
+        var buffer = new float[periodFrames * 2];
+        double periodSec = periodFrames / (double)Rate;
+        double t = 0, nextCallback = 0, nextFrame = frameSec;
+        while (t < seconds)
+        {
+            if (nextCallback <= nextFrame)
+            {
+                if (Deck1.IsPlaying) Stems1.ReadBytes(buffer);
+                if (Deck2.IsPlaying) Stems2.ReadBytes(buffer);
+                nextCallback += periodSec;
+                continue;
+            }
+            Clock.Advance(TimeSpan.FromSeconds(nextFrame - t));
+            t = nextFrame;
+            nextFrame += frameSec;
+            Clock.Tick();
+            onFrame?.Invoke();
+        }
+    }
+
+    /// <summary>The magnet's "snap:" lines so far.</summary>
+    public int Snaps => Logs.Lines.Count(l => l.Message.Contains("snap:"));
 
     /// <summary>PLAY/PAUSE on deck 2 while it plays: the vinyl brake, rendered until it has parked.</summary>
     public void PauseDeck2()
