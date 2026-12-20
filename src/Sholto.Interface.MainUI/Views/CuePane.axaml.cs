@@ -13,14 +13,11 @@ using Sholto.Interface.MainUI.ViewModels.CuePane;
 
 namespace Sholto.Interface.MainUI.Views;
 
-/// <summary>A deck's hot-cue pane: the cue chip beside the memory chip, and the card of eight pads that slides in
-/// over the waveform from the deck's right edge. The chip toggles it, a click away closes it, and the pad popover
+/// <summary>A deck's hot-cue pane: the tab on the deck's right edge, and the card of eight pads that slides in
+/// over the waveform from the deck's right edge. The tab toggles it, a click away closes it, and the pad popover
 /// edits a filled pad.</summary>
 public partial class CuePane : UserControl
 {
-    /// <summary>Extra distance past the card's own width, so its shadow is out of sight when closed.</summary>
-    private const double HiddenMargin = 40;
-
     private CuePaneViewModel? _vm;
     private bool _placed;
 
@@ -50,23 +47,23 @@ public partial class CuePane : UserControl
     private void Place(bool animate)
     {
         if (_vm is null) return;
-        if (!_placed || !animate) Card.Transitions = null;
+        if (!_placed || !animate) Slider.Transitions = null;
         else
         {
-            Card.Transitions = [new TransformOperationsTransition
+            Slider.Transitions = [new TransformOperationsTransition
             {
                 Property = RenderTransformProperty,
                 Duration = TimeSpan.FromMilliseconds(_vm.IsOpen ? _vm.SlideMs : _vm.CloseMs),
                 Easing = _vm.IsOpen ? new CubicEaseOut() : new CubicEaseIn(),
             }];
         }
-        var x = _vm.IsOpen ? 0 : Card.Bounds.Width + HiddenMargin;
-        Card.RenderTransform = TransformOperations.Parse($"translateX({x.ToString(System.Globalization.CultureInfo.InvariantCulture)}px)");
+        var x = _vm.IsOpen ? 0 : Card.Bounds.Width;
+        Slider.RenderTransform = TransformOperations.Parse($"translateX({x.ToString(System.Globalization.CultureInfo.InvariantCulture)}px)");
         Card.IsHitTestVisible = _vm.IsOpen;
         _placed = true;
     }
 
-    private void OnChipClick(object? sender, RoutedEventArgs e) => _vm?.Toggle();
+    private void OnTabClick(object? sender, RoutedEventArgs e) => _vm?.Toggle();
 
     private void OnBackdropPressed(object? sender, PointerPressedEventArgs e) => _vm?.Close();
 

@@ -4,9 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 
-/// <summary>One deck's hot-cue pane: a cue chip beside the memory chip at the waveform's bottom right, and a card of
+/// <summary>One deck's hot-cue pane: a tab on the deck's right edge, and a card of
 /// the eight pads that slides in over the waveform from the deck's right edge (<see cref="CueDeckCardViewModel"/>).
-/// It overlays: the decks, waveforms and track list never move. The chip shows how many cues are set; the card
+/// It overlays: the decks, waveforms and track list never move. The card
 /// closes on click-away, on Esc and when the track ejects. Open or closed is presentation state and is not kept.</summary>
 public sealed class CuePaneViewModel : INotifyPropertyChanged
 {
@@ -24,7 +24,6 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
                 Notify(nameof(HasTrack));
                 if (!card.HasTrack) Close();
             }
-            else if (e.PropertyName == nameof(CueDeckCardViewModel.SetCount)) Notify(nameof(SetCount));
         };
     }
 
@@ -34,11 +33,8 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
 
     public bool IsOpen => _open;
 
-    /// <summary>The deck has a track loaded: the chip shows only then, and the card closes on eject.</summary>
+    /// <summary>The deck has a track loaded: the tab shows only then, and the card closes on eject.</summary>
     public bool HasTrack => Card.HasTrack;
-
-    /// <summary>How many of the eight pads hold a cue (the chip's number).</summary>
-    public int SetCount => Card.SetCount;
 
     /// <summary>The slide-in's length in milliseconds.</summary>
     public double SlideMs => _options.SlideMs;
@@ -46,9 +42,9 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
     /// <summary>The slide back's length in milliseconds.</summary>
     public double CloseMs => _options.CloseMs;
 
-    public string ChipTip => _open ? "Hide hot cues (Esc)" : "Hot cues";
+    public string TabTip => _open ? "Hide hot cues (Esc)" : "Hot cues";
 
-    /// <summary>The chip clicked: slide the card in, or back out.</summary>
+    /// <summary>The tab clicked: slide the card in, or back out.</summary>
     public void Toggle() => SetOpen(!_open);
 
     /// <summary>Esc or a click away: slide the card back.</summary>
@@ -58,7 +54,7 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
     {
         if (open == _open) return;
         _open = open;
-        Notify(nameof(IsOpen)); Notify(nameof(ChipTip));
+        Notify(nameof(IsOpen)); Notify(nameof(TabTip));
     }
 
     private void Notify([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
