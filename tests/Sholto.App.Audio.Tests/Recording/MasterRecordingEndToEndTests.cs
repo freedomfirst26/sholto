@@ -31,7 +31,7 @@ public sealed class MasterRecordingEndToEndTests : IDisposable
         var device = new AudioFormat { SampleRate = 48000, Channels = channels, Format = SampleFormat.F32 };
         var options = Options.Create(new MixRecordingOptions { DrainIntervalMs = 1 });
         var recorder = new MixRecorder();
-        ICueOutputRouterFactory routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
+        ICueOutputRouterFactory routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new Sholto.App.Audio.Tests.Recording.TransparentStaging().Options));
         // The tee keeps the master the router composed, then hands the buffer on to the recorder.
         var tee = new TeeTap(recorder);
         var router = routers.Create(engine, device, [new RampSource(engine, stereo)], false, tee);

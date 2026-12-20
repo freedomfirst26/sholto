@@ -110,7 +110,13 @@ internal sealed class CueOutputRouter : SoundComponent
 
     /// <summary>Records how long the callback that started at <paramref name="started"/> took. No-op when timing is off.</summary>
     private void FinishTiming(long started, int frames) => _timing?.Finished(started, Stopwatch.GetTimestamp(), frames);
-    protected override void GenerateAudio(Span<float> buffer, int channels)
+    protected override void GenerateAudio(Span<float> buffer, int channels) => Render(buffer, channels);
+
+    /// <summary>The router's whole callback: pulls every deck, mixes both buses, applies the headroom and the limiters, feeds the
+    /// tap. Allocates nothing (an array loop, not a boxed enumerator; scratch sized up front). SoundFlow's own
+    /// <c>Process</c> around it still allocates one float[channels] per call on a 4-channel device (its multichannel pan law),
+    /// outside Sholto's code.</summary>
+    internal void Render(Span<float> buffer, int channels)
     {
         if (!_announced)
         {
