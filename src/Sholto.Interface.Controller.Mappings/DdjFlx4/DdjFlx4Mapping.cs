@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Data.BeatFx;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Mappings.DdjFlx4;
@@ -8,6 +9,7 @@ namespace Sholto.Interface.Controller.Mappings.DdjFlx4;
 ///
 /// Channels observed:
 ///   1 / 2    Deck 1 / Deck 2 transport + jog wheels + channel faders
+///   5        BEAT FX section (FX SELECT, FX ON/OFF, CH SELECT, LEVEL/DEPTH) and the BEAT ◀ ▶ arrows
 ///   7        Top scroll-wheel cluster, crossfader, LOAD 1 / LOAD 2 buttons
 ///   8 / 10   Deck 1 / Deck 2 pads
 ///   9 / 11   Deck 1 / Deck 2 pads with Shift held (same notes); 11 also carries the legacy big browse
@@ -50,7 +52,7 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.JogTouch(Deck: msg.Channel == _o.Deck0Channel ? 0 : 1, Touching: msg.IsDown);
 
         // Pads that need both edges: the HOT CUE pads (a paused jump plays while the pad is held) and
-        // PAD FX1 pads 1 to 4 (echo, roll, crush and trans, all held: on while the pad is down, off on release). These
+        // PAD FX1 pads 1 to 4 (echo, crush, roll and trans, all held: on while the pad is down, off on release). These
         // checks have to sit above the press-only filter below.
         if (msg.Channel == _o.PadDeck0Channel || msg.Channel == _o.PadDeck1Channel)
         {
@@ -58,9 +60,9 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             if (msg.Key == _o.PadFx1NoteBase)
                 return new ControllerEvent.EchoHold(deck, Pressed: msg.IsDown);
             if (msg.Key == _o.PadFx1NoteBase + 1)
-                return new ControllerEvent.RollHold(deck, Pressed: msg.IsDown);
-            if (msg.Key == _o.PadFx1NoteBase + 2)
                 return new ControllerEvent.CrushHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 2)
+                return new ControllerEvent.RollHold(deck, Pressed: msg.IsDown);
             if (msg.Key == _o.PadFx1NoteBase + 3)
                 return new ControllerEvent.TransHold(deck, Pressed: msg.IsDown);
 
@@ -91,8 +93,8 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             if (!msg.IsDown)
             {
                 if (msg.Key == _o.PadFx1NoteBase) return new ControllerEvent.EchoHold(deck, Pressed: false);
-                if (msg.Key == _o.PadFx1NoteBase + 1) return new ControllerEvent.RollHold(deck, Pressed: false);
-                if (msg.Key == _o.PadFx1NoteBase + 2) return new ControllerEvent.CrushHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 1) return new ControllerEvent.CrushHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 2) return new ControllerEvent.RollHold(deck, Pressed: false);
                 if (msg.Key == _o.PadFx1NoteBase + 3) return new ControllerEvent.TransHold(deck, Pressed: false);
                 return null;
             }
@@ -108,6 +110,21 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // Everything else is a press-only action — ignore the release edge so the
         // existing single-shot handlers don't fire twice per tap.
         if (!msg.IsDown) return null;
+
+        // BEAT FX section: FX SELECT (its Shift chord on its own note steps back), FX ON/OFF and CH SELECT, press
+        // edge only. Channel 5 also carries the BEAT arrows (matched below); the notes do not overlap.
+        if (msg.Channel == _o.BeatFxMidiChannel)
+        {
+            if (msg.Key == _o.BeatFxSelectNextNote) return new ControllerEvent.BeatFxSelect(+1);
+            if (msg.Key == _o.BeatFxSelectPreviousNote) return new ControllerEvent.BeatFxSelect(-1);
+            if (msg.Key == _o.BeatFxOnOffNote) return new ControllerEvent.BeatFxOnOffPressed();
+            if (msg.Key == _o.BeatFxChannel1Note) return new ControllerEvent.BeatFxChannelSelected(BeatFxChannel.Deck1);
+            if (msg.Key == _o.BeatFxChannel2Note) return new ControllerEvent.BeatFxChannelSelected(BeatFxChannel.Deck2);
+            if (msg.Key == _o.BeatFxChannelBothNote) return new ControllerEvent.BeatFxChannelSelected(BeatFxChannel.Both);
+        }
+        // FX ON/OFF as captured on this unit (channel 6), until desk check D1 says which channel is right.
+        if (msg.Channel == _o.BeatFxOnOffCapturedChannel && msg.Key == _o.BeatFxOnOffNote)
+            return new ControllerEvent.BeatFxOnOffPressed();
 
         if (msg.Channel == _o.Deck0Channel && msg.Key == _o.PlayNote)
             return new ControllerEvent.PlayPressed(Deck: 0);
@@ -298,6 +315,11 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.EqMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, band, Centred(msg.Value));
         }
 
+        // BEAT FX LEVEL/DEPTH: 14-bit, MSB only (the LSB matches nothing and is dropped). Above the jog block, whose
+        // controls are matched on any channel.
+        if (msg.Channel == _o.BeatFxMidiChannel && msg.Control == _o.BeatFxLevelControl)
+            return new ControllerEvent.BeatFxLevelMoved(msg.Value / 127.0);
+
         // Top scroll-wheel rotation: signed 7-bit delta.
         //   val 1..63   →  positive (forward, e.g. val 1 = +1 tick)
         //   val 65..127 →  negative (back, two's-complement)
@@ -458,6 +480,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             // yet captured on this unit.
             LightFunction.PadMode when light.Deck is 0 or 1 && PadModeNote((PadPage)light.Index) >= 0
                 => [(byte)(_o.DeckLightStatusBase + light.Deck), (byte)PadModeNote((PadPage)light.Index), vel],
+            // FX ON/OFF LED: the button's note echoed on the BEAT FX channel's status byte. Mixxx's DDJ-FLX4 values;
+            // not yet captured on this unit.
+            LightFunction.BeatFxOn
+                => [(byte)_o.BeatFxOnLightStatus, (byte)_o.BeatFxOnLightNote, vel],
             _ => null,
         };
     }
