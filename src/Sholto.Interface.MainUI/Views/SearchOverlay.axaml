@@ -1119,7 +1119,7 @@
                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SholtoTextMuted}"/>
                                         <controls:StarRatingControl Grid.Column="7" Margin="12,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                                                    Rating="{Binding Row.Rating}" Star="{StaticResource RatingStarGlyph}"
+                                                                    Rating="{Binding Row.Rating}" PendingRating="{Binding Row.PendingStars}" Star="{StaticResource RatingStarGlyph}"
                                                                     FilledBrush="{DynamicResource SholtoAccent}"
                                                                     EmptyBrush="{DynamicResource SholtoTextMuted}"
                                                                     ToolTip.Tip="{Binding Row.RatingTip}"

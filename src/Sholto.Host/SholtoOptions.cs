@@ -92,6 +92,9 @@ public sealed class SholtoOptions
     public IOptions<AudioOutputOptions> AudioOutput { get; }
     public IOptions<AnalysisFolderOptions> AnalysisFolder { get; }
     public IOptions<FoldersPanelOptions> FoldersPanel { get; }
+
+    /// <summary>How long a first click on a rated song's stars waits for the confirming second click.</summary>
+    public IOptions<RatingClickOptions> RatingClick { get; }
     public IOptions<WinMmMidiOptions> WinMmMidi { get; }
     public IOptions<ComplementOptions> Complement { get; }
     public IOptions<MixRecordingOptions> MixRecording { get; }
@@ -156,6 +159,7 @@ public sealed class SholtoOptions
         AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows()).Create());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
+        RatingClick = Options.Create(new RatingClickOptions());
         WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());
         MixRecording = Options.Create(new MixRecordingOptions());

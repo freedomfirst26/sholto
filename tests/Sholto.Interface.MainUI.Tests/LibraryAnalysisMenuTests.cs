@@ -36,9 +36,10 @@ public class LibraryAnalysisMenuTests
         var deck1 = decks.Create(0);
         var deck2 = decks.Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
+        var ratings = new RatingClickConfirm(_bus, clock, Options.Create(new RatingClickOptions()));
         var glance = new GlanceViewModelFactory(_bus, _bus, _bus, appThread, clock, rows, recency,
             new GlanceHeaderViewModel(clocks, clock, _bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
-            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), new RecordingLogFactory()).Create();
+            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), _bus);
         var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, _bus, new RecordingLogFactory());
         _vm = new MainViewModel(
@@ -50,7 +51,7 @@ public class LibraryAnalysisMenuTests
             new SettingsViewModel(_bus, _bus, new KnobScaleFactory()),
             new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new TrackListViewModel(_bus, _bus),
+            new TrackListViewModel(_bus, _bus, ratings),
             _toast,
             new MixRecordingViewModel(_sender, _bus),
             new ResourcesViewModel(_bus),

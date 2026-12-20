@@ -11,7 +11,7 @@ public sealed class GlanceViewModelFactory(
     ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
     IFrameClock clock, IGlanceRowSource rowSource, ITagRecency tagRecency, IGlanceHeaderViewModel header,
     IMotionPreference motion, IOptions<GlanceViewOptions> options,
-    ILogFactory logs) : IGlanceViewModelFactory
+    IRatingClickConfirm ratings, ILogFactory logs) : IGlanceViewModelFactory
 {
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -23,6 +23,7 @@ public sealed class GlanceViewModelFactory(
     private readonly IGlanceHeaderViewModel _header = header;
     private readonly IMotionPreference _motion = motion;
     private readonly IOptions<GlanceViewOptions> _options = options;
+    private readonly IRatingClickConfirm _ratings = ratings;
     private readonly ILogFactory _logs = logs;
 
     public GlanceViewModel Create() => new(
@@ -32,6 +33,7 @@ public sealed class GlanceViewModelFactory(
         new GlanceRail(_asker, _appThread, _tagRecency, new GlanceRailItemsFactory(), _options, _logs),
         new GlanceTrackList(_sender, _tagRecency, _clock, _options), new GlanceRowSorter(),
         new NewNameEntryViewModel(_asker, _sender, _appThread, _tagRecency, new NewNameValidator()),
+        _ratings,
         _options.Value.KeyboardShortcutsEnabled, _options.Value.TrackListLandedFlashMs,
         _options.Value.EmptySlotOpacity);
 }
