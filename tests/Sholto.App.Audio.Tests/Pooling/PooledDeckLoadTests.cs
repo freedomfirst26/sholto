@@ -1,0 +1,69 @@
+using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Stems;
+using Sholto.TestSupport;
+using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Enums;
+using SoundFlow.Structs;
+
+namespace Sholto.App.Audio.Tests.Pooling;
+
+public sealed class PooledDeckLoadTests : IDisposable
+{
+    private const int Rate = 48000;
+    private readonly MiniAudioEngine _engine = new();
+    private readonly RecordingPlaybackProviderFactory _providers = new();
+    private readonly SampleBufferPool _pool = new(Options.Create(new SampleBufferPoolOptions()));
+    private readonly Deck _deck;
+
+    public PooledDeckLoadTests()
+    {
+        _deck = (Deck)new TestDeckFactory(_providers).Create().Tempo;
+        _deck.AttachEngine(_engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
+    }
+
+    public void Dispose() => _engine.Dispose();
+
+    private StemSamples PooledStems(int length) =>
+        new(_pool.Rent(length), _pool.Rent(length), _pool.Rent(length), _pool.Rent(length));
+
+    [Fact]
+    public void A_pooled_track_plays_only_its_own_length()
+    {
+        var track = _pool.Rent(Rate * 2);
+        _pool.Rent(Rate * 4).Release(); // a bigger array exists, so the next rent of the track's size is not exact
+        var longer = _pool.Rent(Rate * 2);
+        Assert.False(longer.IsExact);
+
+        _deck.Load("pooled.wav", longer, Rate);
+
+        Assert.Equal(Rate * 2, _providers.LastScratch!.Length);
+        track.Release();
+    }
+
+    [Fact]
+    public void Unloading_hands_the_track_and_its_stems_back_to_the_pool()
+    {
+        _deck.Load("pooled.wav", _pool.Rent(Rate * 2), Rate);
+        var stems = PooledStems(Rate * 2);
+        _deck.SwitchToStemMode(_deck.BuildStemProvider(stems), stems);
+
+        _deck.Unload();
+
+        // The analysis run holds its own reference to the track until it ends; the stems come back at once.
+        Assert.True(SpinWait.SpinUntil(() => _pool.IdleCount == 5, 5000), $"idle {_pool.IdleCount}");
+    }
+
+    [Fact]
+    public void A_paused_deck_switches_to_stems_at_once()
+    {
+        _deck.Load("pooled.wav", _pool.Rent(Rate * 2), Rate);
+        var stems = PooledStems(Rate * 2);
+        var provider = _deck.BuildStemProvider(stems);
+
+        _deck.SwitchToStemMode(provider, stems);
+
+        Assert.Same(provider, _deck.CurrentVarispeedProvider);
+        Assert.True(_deck.StemsLoaded);
+    }
+}

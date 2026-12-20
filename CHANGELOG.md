@@ -44,6 +44,8 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Loading a track or its stems no longer makes the other deck stutter.** Loading onto one deck while the other plays, or the moment its stems arrive, could freeze the audio for a split second mid-mix (worst when the computer was short of memory). Loads now reuse the memory of the track they replace instead of grabbing hundreds of megabytes each time, and the switch to stems happens on the exact sample with no gap.
+
 - **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
 - **Cueing the other deck no longer changes the tempo of the deck that's playing.** Tapping CUE on the waiting deck in time with the playing one could make Magnalock snap the wrong way: the playing deck took the cued deck's tempo (174 dropped to 172 mid-mix). Now the deck that was already playing always leads, and the deck coming in follows.
 - **A drum fill no longer breaks a drop in two on the section strip.** A one- or two-bar fill in the middle of a drop used to show up as a short BUILD between two DROPs; the drop now stays one DROP. A breakdown that drops the kick and bass and only lifts at the very end now reads BREAKDOWN instead of BUILD.

@@ -1,0 +1,41 @@
+using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Samples;
+using Sholto.App.Audio;
+using Sholto.App.Memory;
+using Sholto.Interface.Bench.LoadStall;
+using Sholto.Interface.Bench.Rendering;
+
+namespace Sholto.Interface.Bench.Tests.LoadStall;
+
+/// <summary>The load-stall probe composed as Bench's <c>Program</c> composes it, over tracks generated once into a temp folder
+/// (five 5-minute WAVs, about 290 MB, deleted afterwards).</summary>
+public sealed class LoadStallRig : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"sholto-load-stall-{Guid.NewGuid():N}");
+
+    public LoadStallRig()
+    {
+        var naudio = new NAudioDecoding();
+        var decoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudio), new WavDecodeStrategy(naudio)]);
+        var pool = new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
+        var deckFactory = new BenchDeckFactory(decoder, new NoOpStemAnalysisStep(),
+            new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
+            Options.Create(new WaveformBandOptions()), new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory(),
+            new PreparedKeyAnalysisStore());
+        Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, pool: pool), new StemMixtureBalancer(),
+            new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
+            new GcLatencyPolicy(), new GcMeter(), pool, Options.Create(Settings));
+        Fixture = new LoadStallFixtureFactory(new SyntheticTrackWriter()).Create(_dir, Settings);
+    }
+
+    public LoadStallOptions Settings { get; } = new();
+    public LoadStallProbe Probe { get; }
+    public LoadStallFixture Fixture { get; }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+}

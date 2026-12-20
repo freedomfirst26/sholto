@@ -9,7 +9,7 @@ namespace Sholto.App.Audio;
 /// the exact sample the old provider had reached. Before this the switch removed the old player from the deck mixer and added a
 /// new one, and a callback landing between the two played a buffer of silence; and the new player was seeked, which faded in.
 /// Nothing here allocates on the audio thread.</summary>
-internal sealed class HandoverDataProvider(ISoundDataProvider initial) : ISoundDataProvider
+internal sealed class HandoverFeed(ISoundDataProvider initial) : ISoundDataProvider
 {
     private ISoundDataProvider _current = initial;
     private IHandoverTarget? _pending;

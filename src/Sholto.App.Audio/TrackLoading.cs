@@ -138,8 +138,8 @@ internal sealed class TrackLoading : ITrackLoading
     // float[] samples (RawDataProvider) or 4×float[] stems (StemMixDataProvider)
     // would survive until the next GC sweep, potentially holding hundreds of MB.
     private SoundFlow.Interfaces.ISoundDataProvider? _currentDataProvider;
-    // The provider the player reads for the whole track; the stem switch hands over through it (see HandoverDataProvider).
-    private HandoverDataProvider? _handover;
+    // The provider the player reads for the whole track; the stem switch hands over through it (see HandoverFeed).
+    private HandoverFeed? _handover;
     // This deck's reference to the loaded track's samples and to the stems it plays; released (and so handed back to the
     // pool) when the track comes off the deck.
     private SampleBuffer? _trackSamples;
@@ -280,7 +280,7 @@ internal sealed class TrackLoading : ITrackLoading
             _sampleCount = provider.Length > 0 ? provider.Length / 2 : 0;
         }
 
-        _handover = new HandoverDataProvider(playable);
+        _handover = new HandoverFeed(playable);
         _currentDataProvider = _handover;
         _player = new SoundPlayer(_engine, _format, _handover);
         _deckMixer.AddComponent(_player);
@@ -326,7 +326,7 @@ internal sealed class TrackLoading : ITrackLoading
         // track before stems land) is why it exists; see its class doc.
         var provider = _providers.Scratch(stereoSamples.Array, stereoSamples.Length, sampleRate);
         _scratchProvider = provider;
-        _handover = new HandoverDataProvider(provider);
+        _handover = new HandoverFeed(provider);
         _currentDataProvider = _handover;
         _player = new SoundPlayer(_engine, _format, _handover);
         // Carry the channel fader's current attenuation forward — otherwise
@@ -434,7 +434,7 @@ internal sealed class TrackLoading : ITrackLoading
         }
 
         // Nothing was loaded through this deck's player yet: play the stems on a fresh one.
-        _handover = new HandoverDataProvider(provider);
+        _handover = new HandoverFeed(provider);
         _currentDataProvider = _handover;
         _player = new SoundPlayer(_engine, _format, _handover);
         _deckMixer.AddComponent(_player);
