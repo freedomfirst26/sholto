@@ -17,9 +17,11 @@ changed at the decks, not which class moved.
 - **Memory cues.** Save as many cue points on a track as you like with SHIFT + CUE/LOOP CALL ▶ (or M), each in one of eight colours and with an optional name. CUE/LOOP CALL ◀ ▶ (or [ and ]) jump to the previous and next one; SHIFT + CUE/LOOP CALL ◀ (or Backspace) deletes the one you are on. Your old markers show up as red memory cues.
 - **Saved loops.** Press MEMORY while a loop is running and it is saved with the track, ready to call back later. Star one saved loop per track as the active loop and it switches on by itself when the track plays into it.
 - **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
+- **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
 
 ### Improved
 
+- **The vocal clash warning only fires when you would hear it.** If either deck's vocals are off (the vocals pad on the SAMPLER page, or turned right down with SHIFT + EQ) or its channel fader is down, there is no clash and any warning clears straight away; it comes back if the vocals come back up while they still overlap.
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
 - **The installer retries a dropped download and leaves your old GPU pack alone if one fails.** It checks every GPU pack file before using it, so a broken download never leaves a half-installed pack behind.

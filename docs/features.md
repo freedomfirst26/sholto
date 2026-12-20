@@ -6,8 +6,10 @@ The full feature list. For what each part of the screen means, see
 ## The tour
 
 - **A tour at first start.** The first time Sholto starts, once your folders and sound output are set, it offers a short tour of the essentials (about five minutes). An amber ring and pointer show each part of the real screen; where a move is safe, you try it and the tour moves on by itself. **Not now** means it is never offered by itself again.
-- **F1, or Settings ▸ Tour…** opens the tour's menu at any time. On a card, **Enter** goes on, **Backspace** or the card's **Back** button goes back and **Esc** (or the ×) pauses where you are; F1 brings it back. On a *Your turn* card your keys stay yours, so use the card's **Back** button there. Cards for a part of the screen that isn't showing (an empty deck, a closed search) are passed over, going forward or back.
+- **F1, Settings ▸ Tour…, or the "?" at the top right** opens the tour's menu at any time. On a card, **Enter** goes on, **Backspace** or the card's **Back** button goes back and **Esc** (or the ×) pauses where you are; F1 brings it back. On a *Your turn* card your keys stay yours, so use the card's **Back** button there. Cards for a part of the screen that isn't showing (an empty deck, a closed search) are passed over, going forward or back.
 - **Eleven chapters, replay any of them.** The menu lists every chapter (the screen, your library, search, crates and tags, load and play, the waveform, the tempo tuner, stems, mixing, settings, your controller) with a mark for the essential ones and for which you have done. Resume where you stopped, or play any chapter again. The controller chapter opens the controller guide and lights each real button as you press it.
+
+![The right end of the top bar: the controller guide icon, the record button, the dropout bolt, the controller dot and, last, the "?" that opens the tour](../pictures/tour-help.webp)
 
 ![The tour pointing at the Track List's column headings, with its card below explaining how to sort](../pictures/tour-library.webp)
 
@@ -82,7 +84,7 @@ More: [library.md](library.md).
 - **Dropout light** — beside the resources dot, a small bolt that is grey while the sound is clean and flashes red whenever the audio tears (a crackle or dropout). A number beside it counts the tears in the last minute, and hover gives the time of the last one. On Linux it also reads PipeWire's missed-cycle counter, which catches dropouts Sholto itself cannot see.
 - **Record your mix** — click the round record button at the top right, left of the controller dot, and Sholto records everything you play to a WAV file in your computer's Music folder (not your library folder), named by the date and time. The dot turns red and the time recorded so far counts up beside it; click again to stop, and a message names the saved file (or says what went wrong).
 
-  ![The top bar while recording: the red record dot and 1:02:03 recorded, left of the controller dot](../pictures/record-mix.webp)
+  ![The top bar while recording: the red record dot and 1:02:03 recorded, left of the controller dot and the tour's "?"](../pictures/record-mix.webp)
 
 More: [deck.md](deck.md).
 
@@ -92,7 +94,7 @@ More: [deck.md](deck.md).
 - **Beat-grid markers** along the top, with the downbeats highlighted.
 - **Your cues on the waveform** — a memory cue is a line with a flag in its colour (and its name beside the flag), a saved loop a bar along the top (filled with a star when it is the active loop), a hot cue a line with its pad number in its colour, and a pending LOOP IN a dashed line. On the overview, memory cues are small triangles along the top edge, saved loops and hot cues sit along the bottom.
 - **A spinning vinyl disc** per deck that turns in time with the track, its ring shading from green to red as the track plays out and flashing near the end. Behind the BPM in the middle, soft bass, mid and high glows in your theme's waveform colours swell and fade with the music.
-- **Vocal clash warning** — when both decks' vocals will sing over each other, the stretch is hatched in red on both waveforms and a badge between the decks counts the bars down to it ("VOCAL CLASH IN 8 BARS"); a pulsing red frame shows while it is happening. A muted vocal shows a dashed outline instead, and a deck whose stems aren't ready shows a grey "no vocal map" chip. Needs the stem analysis to have finished on both tracks.
+- **Vocal clash warning** — when both decks' vocals will sing over each other, the stretch is hatched in red on both waveforms and a badge between the decks counts the bars down to it ("VOCAL CLASH IN 8 BARS"); a pulsing red frame shows while it is happening. If either deck can't be heard singing — its vocals pad off, its vocals turned right down with SHIFT + EQ, or its channel fader down — there is no clash and the warning clears at once; it comes back when the vocals do. A deck whose stems aren't ready shows a grey "no vocal map" chip. Needs the stem analysis to have finished on both tracks.
 - **Stem chips** under each disc (vocals / instrumental / drums) — lit when you can hear that part, hollow when it's muted.
 - The deck dims red when its volume is all the way down.
 - **Eleven colour themes**, plus your own. The Layout Wizard's first step lets you try every theme on the whole app before you apply it; **Settings → Theme** switches straight away. See [themes.md](themes.md).
