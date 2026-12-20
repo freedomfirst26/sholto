@@ -34,6 +34,8 @@ public sealed class Controller : IControlSurface
     public ButtonWithLight Deck2LoopOut { get; }
     public ButtonWithLight Deck1Loaded { get; }
     public ButtonWithLight Deck2Loaded { get; }
+    /// <summary>The BEAT FX section's FX ON/OFF light (one for both decks): lit while the Beat FX unit is on.</summary>
+    public ButtonWithLight BeatFxOn { get; }
     /// <summary>The page lights of a deck, one per <see cref="PadPage"/> and indexed by <c>(int)PadPage</c>: the
     /// four pad-mode buttons (HOT CUE, PAD FX1, BEAT JUMP, SAMPLER), then their Shift pages (KEYBOARD,
     /// PAD FX2, BEAT LOOP, KEY SHIFT), each lit through its own note. Exactly one is lit: the App's page.</summary>
@@ -90,13 +92,14 @@ public sealed class Controller : IControlSurface
         Deck2LoopOut = MakeButton("Deck2LoopOut", new ControllerLight(1, LightFunction.LoopOut));
         Deck1Loaded = MakeButton("Deck1Loaded", new ControllerLight(0, LightFunction.TrackLoaded));
         Deck2Loaded = MakeButton("Deck2Loaded", new ControllerLight(1, LightFunction.TrackLoaded));
+        BeatFxOn = MakeButton("BeatFxOn", new ControllerLight(0, LightFunction.BeatFxOn));
         Deck1PadModes = MakePadModeButtons(deck: 0);
         Deck2PadModes = MakePadModeButtons(deck: 1);
         _pads = [MakePadButtons(deck: 0), MakePadButtons(deck: 1)];
         _components =
         [
             MasterCue, Deck1Cue, Deck2Cue, Deck1TransportCue, Deck2TransportCue, Deck1Play, Deck2Play, Deck1BeatSync, Deck2BeatSync,
-            Deck1LoopIn, Deck2LoopIn, Deck1LoopOut, Deck2LoopOut, Deck1Loaded, Deck2Loaded, Deck1Volume, Deck2Volume,
+            Deck1LoopIn, Deck2LoopIn, Deck1LoopOut, Deck2LoopOut, Deck1Loaded, Deck2Loaded, BeatFxOn, Deck1Volume, Deck2Volume,
             ..Deck1PadModes, ..Deck2PadModes, .._pads[0], .._pads[1],
         ];
 
@@ -191,6 +194,9 @@ public sealed class Controller : IControlSurface
     /// <summary>Output command from the App (via ControllerFeedback): drive the
     /// MASTER CUE LED.</summary>
     public void SetMasterCueLight(bool on) => MasterCue.SetLit(on);
+
+    /// <summary>Output command from the App (via ControllerFeedback): drive the BEAT FX section's FX ON/OFF LED.</summary>
+    public void SetBeatFxLight(bool on) => BeatFxOn.SetLit(on);
 
     /// <summary>Make a deck's pad page the App's: lights the matching mode button (dark the
     /// others), repaints ALL the deck's pads (the hardware only renders pad LEDs for the mode it is in

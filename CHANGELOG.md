@@ -18,6 +18,7 @@ changed at the decks, not which class moved.
 - **Saved loops.** Press MEMORY while a loop is running and it is saved with the track, ready to call back later. Star one saved loop per track as the active loop and it switches on by itself when the track plays into it.
 - **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
+- **The FLX4's BEAT FX section works.** FX SELECT picks Echo, Reverb, Flanger or Filter, LEVEL/DEPTH sets how much you hear, FX ON/OFF switches it on (the button lights while it is on) and CH SELECT puts it on deck 1, deck 2 or both. BEAT ◀ ▶ change the Beat FX length when you last touched the BEAT FX section.
 
 ### Improved
 
@@ -34,6 +35,10 @@ changed at the decks, not which class moved.
 - **Drum & bass gets real DROP labels.** Two-step drops (kick on 1 and the "and" of 3) and drops after a build that keeps its drums are now recognised, so the section map says BUILD and DROP instead of VERSE and CHORUS. Tracks tagged with a dance genre (drum & bass, house, techno, dubstep and the like) never show VERSE or CHORUS, and the intro and outro now start and end on a phrase line, so they read 16 or 24 bars instead of 18, 15 or 12.
 - **Hot cues show in their colours** on the waveform and the overview, each with its pad number, instead of looking like plain markers.
 - **Your cues stay on the beat when you fix the beatgrid.** Nudging the grid or changing the BPM now moves memory cues, saved loops, hot cues and the cue point along with their beats, so they stay on the kick you set them on.
+
+### Changed
+
+- **PAD FX1 pads 2 and 3 swapped: pad 2 is now Crush and pad 3 is Roll.** The page now reads Echo, Crush, Roll, Trans from pad 1 to pad 4; the controller guide shows the new order.
 
 ### Fixed
 

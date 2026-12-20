@@ -442,6 +442,11 @@ public class GestureRecognizerTests
         Feed(new ControllerEvent.NudgeGrid(-1, -1));
         Feed(new ControllerEvent.NudgeGrid(-1, +1));
         Feed(new ControllerEvent.BrowseRotated(1));
+        Feed(new ControllerEvent.BeatFxSelect(+1));
+        Feed(new ControllerEvent.BeatFxSelect(-1));
+        Feed(new ControllerEvent.BeatFxOnOffPressed());
+        Feed(new ControllerEvent.BeatFxLevelMoved(0.5));
+        Feed(new ControllerEvent.BeatFxChannelSelected(Sholto.Data.BeatFx.BeatFxChannel.Deck1));
         Feed(new ControllerEvent.DeckShift(0, true));
         Feed(new ControllerEvent.NudgeGrid(-1, -1));   // with Shift: the grid nudge
         Feed(new ControllerEvent.NudgeGrid(-1, +1));

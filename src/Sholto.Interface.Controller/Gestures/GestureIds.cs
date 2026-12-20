@@ -71,6 +71,13 @@ internal static class GestureIds
     public const string BeatFxShorter        = "beatfx.shorter";
     public const string BeatFxLonger         = "beatfx.longer";
 
+    // BEAT FX section (global: Deck -1)
+    public const string BeatFxSelectNext     = "beatfx.select.next";
+    public const string BeatFxSelectPrev     = "beatfx.select.prev";
+    public const string BeatFxToggle         = "beatfx.toggle";
+    public const string BeatFxLevel          = "beatfx.level";
+    public const string BeatFxChannel        = "beatfx.channel";
+
     // Browse
     public const string BrowseTurn           = "browse.turn";
     public const string BrowsePressShort     = "browse.press.short";
