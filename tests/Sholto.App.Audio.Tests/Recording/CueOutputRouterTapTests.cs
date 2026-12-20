@@ -13,7 +13,7 @@ public class CueOutputRouterTapTests
     private readonly MiniAudioEngine _engine = new();
     private readonly AudioFormat _stereo = new() { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
     private readonly AudioFormat _device = new() { SampleRate = 48000, Channels = 4, Format = SampleFormat.F32 };
-    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
 
     private CueOutputRouter Router(IMasterTap tap, float masterGain, bool cueActive) =>
         _factory.Create(_engine, _device, [new ConstantSource(_engine, _stereo, 0.5f, masterGain, cueActive)], false, tap);
