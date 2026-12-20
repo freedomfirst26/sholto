@@ -32,16 +32,26 @@ using Sholto.Host.Platform;
 
 namespace Sholto.Host;
 
-public sealed class AppStackFactory : IAppStackFactory
+/// <summary>Builds the app. <paramref name="logsFolder"/> is the data folder's logs directory, where the daily log
+/// file is written beside the crash logs.</summary>
+public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFactory
 {
+    private readonly ICrashLogLocator _logsFolder = logsFolder;
+
     public AppStack Create()
     {
         // One KeyFactory, shared by the analysis stack and the storage's
         // database factory (which builds the key serializer).
         var keyFactory = new KeyFactory();
-        // The app's one console log factory: every logging assembly's entry type below gets it.
-        var logs = new ConsoleLogFactory(Console.Out);
+        // The app's one log factory: every logging assembly's entry type below gets it. Each line goes to the console
+        // and, UTC-stamped, to today's sholto-<date>.log in the logs folder (written off-thread; flushed at exit).
+        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => logFile.Dispose();
+        var logs = new TeeLogFactory(new ConsoleLogFactory(Console.Out), logFile);
         var options = new SholtoOptions(logs);
+        // Old daily log files go in the background, so start-up never waits on the disk.
+        var logRetention = new LogFileRetention(_logsFolder, TimeProvider.System, options.LogFile);
+        _ = Task.Run(logRetention.Prune);
         // The app thread (the UI thread), shared by the decks, the entities and the input stack.
         var appThread = new AvaloniaAppThread();
         var toolOutcomes = new ToolOutcomeFactory();

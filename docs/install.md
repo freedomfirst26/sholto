@@ -161,6 +161,10 @@ plug it in; a green dot in the top bar means it's connected (red means reconnect
 the USB), and it reconnects on its own if it drops. You don't need one —
 everything works from the mouse and keyboard.
 
+**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`
+(Windows: `%LOCALAPPDATA%\sholto\logs`), beside any `crash-<date>.log`; the last 14 days are kept. Attach
+them when you report a problem.
+
 ## What it needs
 
 `sholto-setup` installs all of this for you, on Ubuntu / Mint / Pop!_OS / Debian (through `apt`) and

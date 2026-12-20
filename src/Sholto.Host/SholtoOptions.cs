@@ -134,6 +134,7 @@ public sealed class SholtoOptions
 
     /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
     public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+    public IOptions<LogFileOptions> LogFile { get; }
 
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
@@ -195,5 +196,6 @@ public sealed class SholtoOptions
         Tutorial = Options.Create(new TutorialOptions());
         BeatFx = Options.Create(new BeatFxOptions());
         BeatFxRack = Options.Create(new BeatFxRackOptions());
+        LogFile = Options.Create(new LogFileOptions());
     }
 }
