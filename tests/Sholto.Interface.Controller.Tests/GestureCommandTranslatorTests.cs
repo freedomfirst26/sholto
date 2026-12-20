@@ -54,6 +54,9 @@ public class GestureCommandTranslatorTests
             [GestureIds.PadRoll] = new ControllerEvent.RollHold(0, true),
             [GestureIds.PadCrush] = new ControllerEvent.CrushHold(0, true),
             [GestureIds.PadTrans] = new ControllerEvent.TransHold(0, true),
+            [GestureIds.PadReverb] = new ControllerEvent.ReverbHold(0, true),
+            [GestureIds.PadFlanger] = new ControllerEvent.FlangerHold(0, true),
+            [GestureIds.PadFilter] = new ControllerEvent.FilterHold(0, true),
             [GestureIds.PadModeHotCue] = new ControllerEvent.PadPageSelected(0, PadPage.HotCue),
             [GestureIds.PadModePadFx1] = new ControllerEvent.PadPageSelected(0, PadPage.PadFx1),
             [GestureIds.PadModeBeatJump] = new ControllerEvent.PadPageSelected(0, PadPage.BeatJump),
@@ -158,6 +161,21 @@ public class GestureCommandTranslatorTests
         var press = Assert.IsType<HoldTrans>(Run(new ControllerEvent.TransHold(1, true)));
         Assert.Equal((1, true, "pad.padfx1.trans", "deck.pad.4"), (press.Deck, press.Pressed, press.Origin.GestureName, press.Origin.ControlId));
         Assert.False(Assert.IsType<HoldTrans>(Run(new ControllerEvent.TransHold(1, false))).Pressed);
+    }
+
+    [Fact]
+    public void Reverb_flanger_and_filter_pads_send_a_pad_effect_hold_on_both_edges()
+    {
+        var reverb = Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.ReverbHold(1, true)));
+        Assert.Equal((1, PadEffectIds.Reverb, true, "pad.padfx1.reverb", "deck.pad.5"),
+            (reverb.Deck, reverb.EffectId, reverb.Pressed, reverb.Origin.GestureName, reverb.Origin.ControlId));
+        Assert.False(Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.ReverbHold(1, false))).Pressed);
+
+        var flanger = Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.FlangerHold(0, true)));
+        Assert.Equal((PadEffectIds.Flanger, "deck.pad.6"), (flanger.EffectId, flanger.Origin.ControlId));
+
+        var filter = Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.FilterHold(0, true)));
+        Assert.Equal((PadEffectIds.FilterSweep, "deck.pad.7"), (filter.EffectId, filter.Origin.ControlId));
     }
 
     [Fact]

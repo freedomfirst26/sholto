@@ -14,6 +14,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     ICommandHandler<HoldRoll>,
     ICommandHandler<HoldCrush>,
     ICommandHandler<HoldTrans>,
+    ICommandHandler<HoldPadEffect>,
     ICommandHandler<SelectPadPage>,
     ICommandHandler<PressHotCue>,
     ICommandHandler<DeleteHotCue>,
@@ -106,6 +107,14 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     {
         if (command.Pressed) _beatFx.Select(command.Deck, "trans");
         _decks.DeckFor(command.Deck).TransActive = command.Pressed;
+    }
+
+    /// <summary>Reverb, Flanger and Filter sweep (PAD FX1 pads 5 to 7) are holds like trans: press engages the effect and
+    /// makes it the one BEAT ◀ ▶ steer, release lets go (the reverb's tail rings out; the others ramp back to dry).</summary>
+    public void Handle(in HoldPadEffect command)
+    {
+        if (command.Pressed) _beatFx.Select(command.Deck, command.EffectId);
+        _decks.DeckFor(command.Deck).SetPadEffectActive(command.EffectId, command.Pressed);
     }
 
     public void Handle(in SelectPadPage command) => _cueRouting.SelectPadPage(command.Deck, command.Page);

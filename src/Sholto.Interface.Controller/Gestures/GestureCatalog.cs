@@ -14,6 +14,7 @@ internal sealed class GestureCatalog : IGestureCatalog
         GestureIds.EqTurn, GestureIds.EqStemLevelTurn, GestureIds.FilterTurn, GestureIds.TrimTurn,
         GestureIds.VolumeMove, GestureIds.TempoMove, GestureIds.CrossfaderMove, GestureIds.HeadphoneMixTurn,
         GestureIds.PadHotCuePress, GestureIds.PadHotCueDelete, GestureIds.PadEcho, GestureIds.PadRoll, GestureIds.PadCrush, GestureIds.PadTrans,
+        GestureIds.PadReverb, GestureIds.PadFlanger, GestureIds.PadFilter,
         GestureIds.PadBeatJump, GestureIds.PadBeatJumpHalve, GestureIds.PadBeatJumpDouble,
         GestureIds.PadStemVocals, GestureIds.PadStemInstrumental, GestureIds.PadStemDrums,
         GestureIds.PadStemSoloVocals, GestureIds.PadStemSoloInstrumental, GestureIds.PadStemSoloDrums,

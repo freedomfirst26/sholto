@@ -137,6 +137,16 @@ public abstract record ControllerEvent
     /// Orchestrator.</summary>
     public record TransHold(int Deck, bool Pressed) : ControllerEvent;
 
+    /// <summary>PAD FX1 page, pad 5 — Reverb, held like <see cref="TransHold"/>: on while the pad is down, released the
+    /// instant it comes up (its tail rings out). Passes straight through the Controller to the Orchestrator.</summary>
+    public record ReverbHold(int Deck, bool Pressed) : ControllerEvent;
+
+    /// <summary>PAD FX1 page, pad 6 — Flanger, held like <see cref="TransHold"/>.</summary>
+    public record FlangerHold(int Deck, bool Pressed) : ControllerEvent;
+
+    /// <summary>PAD FX1 page, pad 7 — the Filter sweep, held like <see cref="TransHold"/>.</summary>
+    public record FilterHold(int Deck, bool Pressed) : ControllerEvent;
+
     /// <summary>FLX-4 CUE transport button. The firmware sends ch=1/2 0x0C for a plain press (NoteOn) and release
     /// (NoteOff) and remaps the Shift chord to 0x48 (like Shift + BEAT SYNC), so <paramref name="Shifted"/> comes
     /// from the wire. Both edges of the plain button matter (CUE previews while held); only the press of the

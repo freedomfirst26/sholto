@@ -331,6 +331,24 @@ public class DeckViewModelTests
         Assert.False(rig.Deck.HasBeatFxLabel);
     }
 
+    [Theory]
+    [InlineData(PadEffectIds.Reverb, 4.0, "Reverb 4 beats")]
+    [InlineData(PadEffectIds.Flanger, 16.0, "Flanger 16 beats")]
+    [InlineData(PadEffectIds.FilterSweep, 8.0, "Filter 8 beats")]
+    public void A_held_pad_effect_shows_its_name_and_length_for_as_long_as_it_is_held(string id, double beats, string label)
+    {
+        rig.Bus.Publish(new BeatFxLengthChanged(0, id, beats));
+        rig.Bus.Publish(new PadEffectChanged(0, id, true));
+        rig.Clock.Advance(PastLinger);
+
+        Assert.True(rig.Deck.HasBeatFxLabel);
+        Assert.Equal(label, rig.Deck.BeatFxLabel);
+
+        rig.Bus.Publish(new PadEffectChanged(0, id, false));
+        rig.Clock.Advance(PastLinger);
+        Assert.False(rig.Deck.HasBeatFxLabel);
+    }
+
     [Fact]
     public void Crush_shows_its_name_with_no_length()
     {
