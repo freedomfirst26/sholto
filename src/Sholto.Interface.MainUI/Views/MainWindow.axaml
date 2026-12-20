@@ -6,6 +6,7 @@
         xmlns:fp="using:Sholto.Interface.Faceplate.Views"
         xmlns:cti="using:Sholto.Interface.MainUI.Controls.CollapseToIcon"
         xmlns:modal="using:Sholto.Interface.MainUI.Controls.Modal"
+        xmlns:wizard="using:Sholto.Interface.MainUI.Controls.Wizard"
         xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
         xmlns:media="using:Avalonia.Media"
         x:Class="Sholto.Interface.MainUI.Views.MainWindow"
@@ -802,11 +803,10 @@
         <modal:ModalShell.Body><v:SystemReportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
 
-    <!-- Settings ▸ Layout Wizard…: step 1 picks the waveform style, previewed live on the decks. -->
-    <modal:ModalShell Modal="{Binding LayoutWizard}">
-        <modal:ModalShell.HeaderAccessory><v:LayoutWizardStepper/></modal:ModalShell.HeaderAccessory>
-        <modal:ModalShell.Body><v:LayoutWizardOverlay/></modal:ModalShell.Body>
-    </modal:ModalShell>
+    <!-- Settings ▸ Layout Wizard…: two steps: theme, then waveform style, previewed live on the decks. -->
+    <wizard:WizardShell Modal="{Binding LayoutWizard}">
+        <wizard:WizardShell.Body><v:LayoutWizardOverlay/></wizard:WizardShell.Body>
+    </wizard:WizardShell>
     <!-- Settings ▸ Settings…: the backspin time and distance knobs, applied live and saved by the App. -->
     <modal:ModalShell Modal="{Binding Settings}">
         <modal:ModalShell.Body><v:SettingsOverlay/></modal:ModalShell.Body>

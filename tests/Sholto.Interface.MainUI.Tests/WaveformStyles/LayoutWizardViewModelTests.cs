@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.WaveformStyles;
@@ -26,7 +27,7 @@ public class LayoutWizardViewModelTests
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
         _wizard = new LayoutWizardViewModel(_style, new WaveformStyleOptionFactory(), _previews,
             new DemoWaveformFactory(), _scroll, new ImmediateAppThread(),
-            new ThemeViewModel(themes.Context, themes.Catalog, _bus, new RecordingLogFactory()), new ThemeOptionFactory(), new RecordingLogFactory());
+            new ThemeViewModel(themes.Context, themes.Catalog, _bus, new RecordingLogFactory()), new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory());
     }
 
     // The wizard opens on the theme step; these tests are about the waveform step.
