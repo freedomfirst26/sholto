@@ -37,6 +37,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Cueing the other deck no longer changes the tempo of the deck that's playing.** Tapping CUE on the waiting deck in time with the playing one could make Magnalock snap the wrong way: the playing deck took the cued deck's tempo (174 dropped to 172 mid-mix). Now the deck that was already playing always leads, and the deck coming in follows.
 - **Winding the jog wheel back no longer catches.** A steady turn of the platter now plays at a steady speed. Before, the speed wobbled about ten times a second (by up to a tenth on a slow wind), which a backward wind made easy to hear as small hitches. Forward winds, scratches and stopping the platter by hand feel the same as before.
 - **The headphones MIX knob on the DDJ-FLX4 now works end to end.** Fully to CUE you hear only the deck(s) you cued, fully to MASTER only what the crowd hears, and in between a smooth blend of the two. Before, the knob was ignored, so the other side stayed in your headphones at both ends.
 - **The jog wheel nudges a looping deck again.** With a loop running (say after pausing and pressing PLAY again), turning the side ring or SHIFT + the platter did nothing, so the loop couldn't be lined back up with the other deck. Now it moves the deck earlier or later inside the loop, and the loop keeps its start and end.
