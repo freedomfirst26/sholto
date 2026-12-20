@@ -84,7 +84,8 @@ namespace Sholto.Interface.MainUI.Theming;
 ///   "mute":      "#RRGGBB",                                      // OPTIONAL
 ///   "ring":      { "start", "mid", "late", "end" },              // OPTIONAL
 ///   "tags":      { "chipBg", "chipFg", "indicatorBg", "indicatorFg",   // OPTIONAL
-///                 "genreChipBg", "genreChipFg" },                  //   genre chips (a file genre, not a tag); default accentBg / accent
+///                 "genreChipBg", "genreChipFg",                    //   genre chips (a file genre, not a tag); default accentBg / accent
+///                 "genreChipText" },                             //   the genre chip's label and ×, on genreChipBg (default white, defaults.json)
 ///   "faceplate": { "rest", "hover", "selected", "glow" },        // OPTIONAL
 ///   "guide": { "pointer", "spotlight" },                          // OPTIONAL: the first-run guide's ring and
 ///                                                                //   pointer, and its dim (#AARRGGBB)
@@ -186,7 +187,8 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
                 IndicatorBg: Lookup(root, "tags", "indicatorBg"),
                 IndicatorFg: Lookup(root, "tags", "indicatorFg"),
                 GenreChipBg: Lookup(root, "tags", "genreChipBg", ParseColor(root.GetProperty("accentBg").GetString()!)),
-                GenreChipFg: Lookup(root, "tags", "genreChipFg", accentColor)),
+                GenreChipFg: Lookup(root, "tags", "genreChipFg", accentColor),
+                GenreChipText: Lookup(root, "tags", "genreChipText")),
             Faceplate:       new FaceplatePalette(
                 Rest:     Lookup(root, "faceplate", "rest"),
                 Hover:    Lookup(root, "faceplate", "hover"),

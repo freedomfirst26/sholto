@@ -25,7 +25,7 @@
   "load": { "deck1": "#3D8BFF", "deck2": "#FF8C2A", "trackList": "#34F06F" },
   "mute": "#FF3D4E",
   "ring": { "start": "#34F06F", "mid": "#FFD63D", "late": "#FF8C2A", "end": "#FF3D4E" },
-  "tags": { "chipBg": "#4C5C8A", "chipFg": "#FFFFFF", "indicatorBg": "#33000000", "indicatorFg": "#C0C7D6" },
+  "tags": { "chipBg": "#4C5C8A", "chipFg": "#FFFFFF", "indicatorBg": "#33000000", "indicatorFg": "#C0C7D6", "genreChipText": "#FFFFFF" },
   "faceplate": { "rest": "#FFCE7A", "hover": "#FFD284", "selected": "#FFDC96", "glow": "#FFB040" },
   "guide": { "pointer": "#FFB040", "spotlight": "#8C000000" },
   "effectChipBg": "#F2000000",

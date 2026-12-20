@@ -903,7 +903,7 @@
                                                           Stroke="{DynamicResource SholtoGenreChipForeground}" StrokeThickness="1.3"
                                                           StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Name}" FontSize="11" LineHeight="14"
-                                                           Foreground="{DynamicResource SholtoGenreChipForeground}"
+                                                           Foreground="{DynamicResource SholtoGenreChipText}"
                                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
                                             </Border>

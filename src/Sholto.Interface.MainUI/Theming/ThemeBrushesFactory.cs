@@ -113,6 +113,7 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoTagChipBackground"]     = resources["TagChipBackground"]     = Solid(theme.Tags.ChipBg);
         resources["SholtoTagChipForeground"]     = resources["TagChipForeground"]     = Solid(theme.Tags.ChipFg);
         resources["SholtoGenreChipBackground"]   = resources["GenreChipBackground"]   = Solid(theme.Tags.GenreChipBg);
+        resources["SholtoGenreChipText"]         = resources["GenreChipText"]         = Solid(theme.Tags.GenreChipText);
         resources["SholtoGenreChipForeground"]   = resources["GenreChipForeground"]   = Solid(theme.Tags.GenreChipFg);
         resources["SholtoTagIndicatorBackground"] = resources["TagIndicatorBackground"] = Solid(theme.Tags.IndicatorBg);
         resources["SholtoTagIndicatorForeground"] = resources["TagIndicatorForeground"] = Solid(theme.Tags.IndicatorFg);
