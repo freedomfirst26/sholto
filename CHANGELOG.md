@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- Crates have their own record-crate icon, on the Save as crate button and in the crate list.
 - The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 
 ### New

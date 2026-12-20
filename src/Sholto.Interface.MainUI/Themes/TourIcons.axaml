@@ -9,8 +9,8 @@
     <StreamGeometry x:Key="TourLibraryGlyph">M3,5 H5.5 V7.5 H3Z M8,5 H21 V7.5 H8Z M3,10.75 H5.5 V13.25 H3Z M8,10.75 H21 V13.25 H8Z M3,16.5 H5.5 V19 H3Z M8,16.5 H21 V19 H8Z</StreamGeometry>
     <!-- Search: a magnifying glass. -->
     <StreamGeometry x:Key="TourSearchGlyph">F0 M10,2.5 A7.5,7.5 0 1 0 10,17.5 A7.5,7.5 0 1 0 10,2.5Z M10,4.75 A5.25,5.25 0 1 1 10,15.25 A5.25,5.25 0 1 1 10,4.75Z M14.6,16.2 L16.2,14.6 L21.8,20.2 L20.2,21.8Z</StreamGeometry>
-    <!-- Crates: an open box seen from the front. -->
-    <StreamGeometry x:Key="TourCratesGlyph">F0 M2,8 H22 V21 H2Z M4,10 V19 H20 V10Z M9,12 H15 V14 H9Z M4,3 H20 L22,7 H2Z</StreamGeometry>
+    <!-- Crates: the record crate (same glyph as CrateIcons.axaml). -->
+    <StreamGeometry x:Key="TourCratesGlyph">F0 M5,9 A7,7 0 0 1 19,9Z M9.8,9 A2.2,2.2 0 0 1 14.2,9Z M2,10.5 H22 V21 H2Z M9,12.75 H15 V14.75 H9Z M4,17 H20 V18.5 H4Z</StreamGeometry>
     <!-- Load: an arrow dropping onto a platter. -->
     <StreamGeometry x:Key="TourLoadGlyph">F0 M10.75,1.5 H13.25 V7 H16.5 L12,11.5 L7.5,7 H10.75Z M12,12 A5.5,5.5 0 1 0 12,23 A5.5,5.5 0 1 0 12,12Z M12,16.5 A1,1 0 1 0 12,18.5 A1,1 0 1 0 12,16.5Z</StreamGeometry>
     <!-- The waveform: vertical bars of different heights. -->
