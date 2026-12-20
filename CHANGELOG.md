@@ -13,6 +13,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
 - **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.
 - **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.
 
