@@ -160,14 +160,32 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
             {
                 var adj = await _gridStore.TryGetAsync(path, BeatgridAnalyzer.GridVersion);
                 // Bail if the user swapped tracks while we were reading.
-                if (adj is not null && path == _currentFilePath())
+                if (path != _currentFilePath()) return;
+                if (adj is not null)
                     ApplyGridAdjustment(adj.Value.BpmOverride, adj.Value.OffsetSec);
+                else
+                    await ApplyImportedGridAsync(path);
             }
             catch (Exception ex)
             {
                 _log.Error($"grid adjustment load failed: {ex.Message}");
             }
         }
+    }
+
+    /// <summary>Turn a steady-tempo grid imported from another library (rekordbox) into this track's ordinary saved
+    /// adjustment, the first time its analysis lands with no adjustment of the DJ's own. The imported first downbeat
+    /// becomes the offset from the detected anchor; a BPM equal to the detected one is no override. Does not raise
+    /// <see cref="GridAdjusted"/>: imported cues are audio positions and must stay where they are.</summary>
+    private async Task ApplyImportedGridAsync(string path)
+    {
+        var imp = await _gridStore.TryGetImportedAsync(path);
+        if (imp is not { } grid || path != _currentFilePath()) return;
+        double? bpmOverride = Math.Abs(grid.Bpm - _detected.Bpm) < 1e-6 ? null : grid.Bpm;
+        double offsetSec = grid.DownbeatSec - _detected.AnchorSec;
+        ApplyGridAdjustment(bpmOverride, offsetSec);
+        await _gridStore.PutAsync(path, bpmOverride, offsetSec, BeatgridAnalyzer.GridVersion);
+        _log.Info($"imported grid applied: {grid.Bpm:F2} BPM, downbeat {grid.DownbeatSec:F3}s");
     }
 
     /// <inheritdoc/>
