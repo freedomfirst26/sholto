@@ -18,6 +18,10 @@ and they show state — they aren't buttons.
 
 Mute stems with pads 1–3 on the SAMPLER page, or solo one with pads 5–7 (press the soloed pad again to bring all three back); ride their levels by holding a deck's **SHIFT** and turning **HI / MID / LOW** (vocals / instrumental / drums). Knob centre is full level; turning left fades the stem to silence. The controller guide in the top bar shows both.
 
+The glow in the middle of the disc is the track's three bands (bass, mid, high) at the playhead. A stem that's down — muted, or turned all the way down — greys the band its knob rides: SHIFT + LOW (drums) the bass glow, SHIFT + MID (instrumental) the mid, SHIFT + HI (vocals) the high. It's back in colour as soon as the stem comes back up. Hover the disc to read which stem is down.
+
+![Deck 1's disc twice: on the left every stem up and the bass glow purple; on the right the drums turned down with SHIFT + LOW, the bass glow grey and the DRMS chip dimmed](../pictures/stem-band-down.webp)
+
 Stems are built in. The first time, Sholto downloads Meta's htdemucs weights (84 MB). The first
 analysis of a track takes a few seconds on an NVIDIA graphics card (with the optional GPU pack)
 or a minute or two on the processor; after that it's instant. The four files are

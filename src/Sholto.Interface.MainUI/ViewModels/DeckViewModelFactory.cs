@@ -37,6 +37,7 @@ public sealed class DeckViewModelFactory(
         new(deck, _subscriber, _bloomFactory,
             new DeckTuneEditorCommands(deck, _sender),
             new DeckChipLevels(_deckView.Value.StemChipMinOpacity),
+            new DeckStemBands(_deckView.Value.StemBandDownLevel),
             new DeckRingColour(_theme),
             new DeckTempoDisplay(),
             new DeckAnalysisDisplay(_peaksFactory.None(), _theme),
