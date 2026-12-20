@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Harmony;
 using Sholto.App.Audio.BatchAnalysis;
 
 namespace Sholto.App.Tests.Library;
@@ -17,7 +18,12 @@ internal sealed class ScriptedBatchAnalyzer(IReadOnlyDictionary<string, BatchTra
         {
             progress.Report(new BatchTrackProgress(path, BatchTrackState.Started));
             var state = _script.GetValueOrDefault(path, BatchTrackState.Finished);
-            progress.Report(new BatchTrackProgress(path, state, state == BatchTrackState.Failed ? "boom" : null));
+            progress.Report(state switch
+            {
+                BatchTrackState.Failed => new BatchTrackProgress(path, state, "boom"),
+                BatchTrackState.Finished => new BatchTrackProgress(path, state, Bpm: 128, Key: new Key(9, false)),
+                _ => new BatchTrackProgress(path, state),
+            });
         }
         return Task.CompletedTask;
     }

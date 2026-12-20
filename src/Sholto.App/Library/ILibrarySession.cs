@@ -111,6 +111,9 @@ public interface ILibrarySession : ITrackSelection
     /// harmony reference.</summary>
     void ApplyReanalysis(string filePath, double bpm, Key? key);
 
+    /// <summary>A batch analysis started or stopped working on the song: show or clear its analysing spinner.</summary>
+    void SetBatchAnalyzing(string filePath, bool busy);
+
     /// <summary>A forced re-analysis threw: show <paramref name="failure"/> on the track.</summary>
     void ReportReanalysisFailure(string filePath, string failure);
 
