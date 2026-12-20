@@ -45,6 +45,10 @@ changed at the decks, not which class moved.
 - Groundwork so Sholto could run on other systems later; Linux is the only supported system.
 - A developer test tool can play a tone on one output channel at a time, to check which socket each channel reaches.
 
+### Docs
+
+- **The vocal clash warning, explained.** The deck guide has a new Vocal clash section, with pictures, that says what the red hatching, the countdown badge and the grey "no vocal map" chip mean, when a clash counts (only when you can hear both decks singing) and how to get out of one.
+
 ## v1.4.2 — 2026-12-18
 
 ### Added

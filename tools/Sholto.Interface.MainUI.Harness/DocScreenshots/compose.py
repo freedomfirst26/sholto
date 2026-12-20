@@ -102,3 +102,12 @@ save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
 a=crop(load("stem-bands-up"),(12,388,168,560),2); b=crop(load("stem-bands-down"),(12,388,168,560),2)
 c=Image.new("RGB",(a.width*2+12,a.height),BG); c.paste(a,(0,0)); c.paste(b,(a.width+12,0))
 save(c,"stem-band-down")
+# Vocal clash: both decks' waveform rows and the badge between them, a clash 2 bars ahead hatched red on both, 2x.
+# Window coordinates measured from the harness shot: deck 1's waveform row from y 365 to deck 2's bottom at 900.
+save(crop(load("clash-soon"),(0,365,1200,900),2),"vocal-clash")
+# The badge's three faces, stacked: counting down (8 bars), clashing now, no vocal map. Window coordinates: the badge
+# sits at x 856-1084, y 587-613 in the strip between the decks. Re-measure when the layout changes.
+bs=[crop(load(n),(850,583,1090,617),2) for n in ("clash-ahead","clash-now","clash-unknown")]
+c=Image.new("RGB",(bs[0].width,sum(b.height for b in bs)+16),BG)
+for i,b in enumerate(bs): c.paste(b,(0,i*(b.height+8)))
+save(c,"vocal-clash-badges")
