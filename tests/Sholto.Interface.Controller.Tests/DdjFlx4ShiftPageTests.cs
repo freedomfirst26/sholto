@@ -15,7 +15,7 @@ public class DdjFlx4ShiftPageTests
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     private readonly DdjFlx4Mapping _mapping = new();
-    private readonly GestureRecognizer _recognizer = new();
+    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
     private readonly RecordingCommandSender _sender = new();
 
     private ControllerEvent? Down(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 127, IsDown: true));
@@ -28,7 +28,7 @@ public class DdjFlx4ShiftPageTests
         _sender.Sent.Clear();
         var evt = down ? Down(channel, key) : Up(channel, key);
         if (evt is not null && _recognizer.Recognize(evt, T0) is { } gesture)
-            new GestureCommandTranslator(_sender, _recognizer).Translate(gesture);
+            new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture);
         return [.. _sender.Sent];
     }
 

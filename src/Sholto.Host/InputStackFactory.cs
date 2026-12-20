@@ -57,7 +57,9 @@ public sealed class InputStackFactory(
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
         gatedRegistry.Register<SyncDeck>(new SyncCommandHandler(performance.Magnet));
         // SHIFT + PLAY / T: queue the paused deck onto the playing deck's next phrase line, or cancel it.
-        gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
+        // Behind Features.PhraseTransitions: off, nothing handles QueueTransition, so it does nothing.
+        if (options.Feature.Value.PhraseTransitions)
+            gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.

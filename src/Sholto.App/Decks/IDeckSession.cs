@@ -86,6 +86,16 @@ public interface IDeckSession : IDeckPorts
     /// end-of-track flash from the frame clock. Allocates nothing.</summary>
     void SyncPlayPosition();
 
+    /// <summary>Monotonic ticks (<see cref="Sholto.Data.IMonotonicClock"/> time base) at which <see cref="PlayPosition"/> was true,
+    /// from the audio callback's stamp; 0 when there is none.</summary>
+    long AnchorTicks { get; }
+
+    /// <summary>The playhead is moving on its own right now: playing, and not scrubbed or scratched.</summary>
+    bool IsAdvancing { get; }
+
+    /// <summary>How fast <see cref="PlayPosition"/> grows per second while advancing: playback speed over the track's length in seconds.</summary>
+    double PlayRatePerSec { get; }
+
     // ---- Analysis, markers, segments ----------------------------------------------------------
     TrackAnalysis Analysis { get; }
 

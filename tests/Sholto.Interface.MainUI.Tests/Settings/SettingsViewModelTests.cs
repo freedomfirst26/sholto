@@ -19,7 +19,7 @@ public class SettingsViewModelTests
     {
         _bus.Register(new TimeRecorder(_times));
         _bus.Register(new DistanceRecorder(_distances));
-        _vm = new SettingsViewModel(_bus, _bus, new KnobScaleFactory(), new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener()));
+        _vm = new SettingsViewModel(_bus, _bus, new KnobScaleFactory());
     }
 
     private sealed class TimeRecorder(List<SetBackspinTime> sent) : ICommandHandler<SetBackspinTime>
@@ -124,7 +124,7 @@ public class SettingsViewModelTests
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Publish(new BackspinTimeChanged(2));
         bus.Publish(new BackspinDistanceChanged(6));
-        var vm = new SettingsViewModel(bus, bus, new KnobScaleFactory(), new RecordingFolderViewModel(bus, bus, new FakeFolderOpener()));
+        var vm = new SettingsViewModel(bus, bus, new KnobScaleFactory());
         Assert.Equal(2.0, vm.Time.Value);
         Assert.Equal(6.0, vm.Distance.Value);
     }
@@ -134,7 +134,7 @@ public class SettingsViewModelTests
     {
         Assert.Equal("SETTINGS", _vm.Eyebrow);
         Assert.Equal(ModalTone.Accent, _vm.Tone);
-        Assert.Equal("Platter feel and recordings", _vm.Title);
+        Assert.Equal("Platter feel", _vm.Title);
         Assert.Equal("Changes apply straight away and are remembered.", _vm.Subtitle);
         Assert.Equal(ModalWidth.Regular, _vm.Width);
         Assert.Equal(new ModalButtons("Close", null, null), _vm.Buttons);

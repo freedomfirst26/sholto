@@ -21,4 +21,11 @@ public interface IStemControl
     /// while pad-muted updates the stored level silently; mute stays in
     /// effect. Unmuting then brings the stem back at the stored level.</summary>
     void SetStemGroupLevel(int group, double level);
+
+    /// <summary>"Not vocals": removes a span of the loaded track from its green vocal bars and remembers that for the
+    /// track. Nothing happens before the deck's stems have produced bars.</summary>
+    void EraseVocalRegion(double startSec, double endSec) { }
+
+    /// <summary>Forgets the loaded track's hand edits, so its green vocal bars show as detected.</summary>
+    void RestoreVocalRegions() { }
 }

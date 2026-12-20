@@ -5,4 +5,7 @@ public interface IDeckPlayhead
 {
     long PositionFrames { get; }
     double PlayPosition { get; }
+
+    /// <summary>Length of the loaded track in seconds; 0 when nothing is loaded.</summary>
+    double TrackSeconds => 0;
 }

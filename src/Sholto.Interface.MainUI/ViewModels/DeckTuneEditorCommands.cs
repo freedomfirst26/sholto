@@ -30,4 +30,10 @@ public sealed class DeckTuneEditorCommands(int deck, ICommandSender sender) : ID
         _sender.Send(new ResetDeckToAnalysis(_deck, Ui("tune-editor.reset", "click")));
 
     public void ClickGrid(double seconds) => _sender.Send(new ClickGrid(_deck, seconds, Ui("waveform", "click")));
+
+    public void EraseVocalRegion(double startSec, double endSec) =>
+        _sender.Send(new EraseVocalRegion(_deck, startSec, endSec, Ui("waveform.vocal-bar", "context-menu")));
+
+    public void RestoreVocalRegions() =>
+        _sender.Send(new RestoreVocalRegions(_deck, Ui("waveform.vocal-bar", "context-menu")));
 }

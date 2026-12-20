@@ -26,7 +26,8 @@ public class FoldersViewModelTests
             _checks.Add(q);
             return _check(q);
         }));
-        _vm = new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(), Options.Create(new FoldersPanelOptions()), new RecordingLogFactory());
+        _vm = new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
+                new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener()), Options.Create(new FoldersPanelOptions()), new RecordingLogFactory());
     }
 
     private sealed class AnswerRecorder(List<ChooseFolders> sent) : ICommandHandler<ChooseFolders>
@@ -45,6 +46,19 @@ public class FoldersViewModelTests
         new FolderRow(null, FolderRowState.NotChosen, null)));
 
     private void ShowChange() => _vm.Show(Needed(FoldersReason.Change, Ok("/music"), Ok("/analysis")));
+
+    [Fact]
+    public void Carries_the_recording_folder_card_beside_the_two_rows()
+    {
+        _bus.Publish(new MixRecordingFolderChanged("/home/demo/Mixes", false));
+        var vm = new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
+            new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener()), Options.Create(new FoldersPanelOptions()),
+            new RecordingLogFactory());
+
+        Assert.Equal("/home/demo/Mixes", vm.Recording.PathText);
+        Assert.True(vm.Recording.CanUseDefault);
+        Assert.Equal(2, vm.Rows.Count);
+    }
 
     [Fact]
     public void Picking_music_moves_an_analysis_default_nobody_picked()

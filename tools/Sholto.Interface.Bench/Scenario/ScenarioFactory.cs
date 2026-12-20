@@ -89,8 +89,12 @@ public sealed class ScenarioFactory : IScenarioFactory
             case "controller":
                 Require(a.On is not null, "requires \"on\": true or false (ui host only)");
                 break;
+            case "analysing":
+                Require(a.Done is >= 0 && a.Total is > 0, "requires \"done\" >= 0 and \"total\" > 0 (ui host only)");
+                break;
             case "database":
             case "dropout":
+            case "frametime":   // ui host only: renders "index" frames and prints the mean frame time
                 break;
             case "row":
                 Require(!string.IsNullOrWhiteSpace(a.Track), "requires \"track\" (ui host only)");

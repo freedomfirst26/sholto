@@ -10,7 +10,7 @@ public class KeyboardInputTests
     private readonly RecordingCommandSender _sender = new();
 
     public KeyboardInputTests() =>
-        new KeyboardInputFactory().Create(_keyboard, _sender).Start();
+        new KeyboardInputFactory(phraseTransitions: true).Create(_keyboard, _sender).Start();
 
     [Fact]
     public void P_sends_play_on_deck_one_synchronously_and_marks_the_key_handled()

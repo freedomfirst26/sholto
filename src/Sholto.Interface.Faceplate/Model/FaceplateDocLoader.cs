@@ -6,8 +6,11 @@ namespace Sholto.Interface.Faceplate.Model;
 /// assembly so the single-file release stays self-contained; an override in the
 /// user's data directory wins if it exists, so wording can be fixed without a
 /// rebuild.</summary>
-public sealed class FaceplateDocLoader
+public sealed class FaceplateDocLoader(IReadOnlySet<string>? hiddenGestures = null)
 {
+    /// <summary>Gesture ids left out of the loaded guide (a feature that is switched off).</summary>
+    private readonly IReadOnlySet<string> _hidden = hiddenGestures ?? new HashSet<string>();
+
     private readonly JsonSerializerOptions Options = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -24,12 +27,17 @@ public sealed class FaceplateDocLoader
     {
         var overridePath = OverridePath(device.DeviceKey);
         if (File.Exists(overridePath))
-            return Parse(File.ReadAllText(overridePath), overridePath);
+            return WithoutHidden(Parse(File.ReadAllText(overridePath), overridePath));
 
         using var stream = device.OpenGuide();
         using var reader = new StreamReader(stream);
-        return Parse(reader.ReadToEnd(), $"{device.DeviceKey} embedded guide");
+        return WithoutHidden(Parse(reader.ReadToEnd(), $"{device.DeviceKey} embedded guide"));
     }
+
+    private FaceplateDoc WithoutHidden(FaceplateDoc doc) => _hidden.Count == 0 ? doc : doc with
+    {
+        Controls = [.. doc.Controls.Select(c => c with { Gestures = [.. c.Gestures.Where(g => !_hidden.Contains(g.Id))] })],
+    };
 
     private FaceplateDoc Parse(string json, string source)
     {
