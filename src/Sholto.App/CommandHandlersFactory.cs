@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.App;
+using Sholto.App.Audio.BeatFx;
+using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Decks.MemoryCues;
@@ -9,17 +11,23 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Library;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
+using Sholto.Data.BeatFx;
 
 namespace Sholto.App;
 
 /// <summary>Builds every command and query handler and registers them on the bus.</summary>
 /// <param name="beatJumpOptions">The BEAT JUMP size bounds; null takes <see cref="BeatJumpOptions"/>' defaults.</param>
 /// <param name="mixRecording">Records the mix on <see cref="ToggleMixRecording"/>; null records nothing.</param>
+/// <param name="beatFxCatalog">The Beat FX unit's effects; null takes the fixed <see cref="BeatFxCatalog"/>.</param>
+/// <param name="beatFxOptions">The Beat FX unit's defaults and level step; null takes <see cref="BeatFxOptions"/>' defaults.</param>
 public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher publisher, IHintCounter hintCounter, IOptions<GlanceOptions> glanceOptions,
-    ILogFactory logs, IOptions<BeatJumpOptions>? beatJumpOptions = null, ICommandHandler<ToggleMixRecording>? mixRecording = null) : ICommandHandlersFactory
+    ILogFactory logs, IOptions<BeatJumpOptions>? beatJumpOptions = null, ICommandHandler<ToggleMixRecording>? mixRecording = null,
+    IBeatFxCatalog? beatFxCatalog = null, IOptions<BeatFxOptions>? beatFxOptions = null) : ICommandHandlersFactory
 {
     private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions ?? Options.Create(new BeatJumpOptions());
     private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording ?? new NullMixRecording();
+    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog ?? new BeatFxCatalog();
+    private readonly IOptions<BeatFxOptions> _beatFxOptions = beatFxOptions ?? Options.Create(new BeatFxOptions());
     private readonly IHintCounter _hintCounter = hintCounter;
     private readonly IOptions<GlanceOptions> _glanceOptions = glanceOptions;
     private readonly IAppThread _appThread = appThread;
@@ -55,8 +63,21 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetFilter>(mixer);
         registry.Register<SetTempo>(mixer);
 
-        var beatFx = new BeatFxLengths(core.Decks, _publisher);
-        registry.Register<ChangeBeatFxLength>(new BeatFxCommandHandlers(beatFx));
+        // The BEAT arrows steer whatever was touched last: the pad beat effects or the Beat FX unit.
+        var beatArrowFocus = new BeatArrowFocus();
+        var beatFx = new BeatFxLengths(core.Decks, _publisher, beatArrowFocus);
+        var beatFxUnit = new BeatFxUnit(core.Decks, _publisher, _beatFxCatalog, _beatFxOptions, beatArrowFocus);
+        registry.Register<ChangeBeatFxLength>(new BeatFxCommandHandlers(beatFx, beatFxUnit, beatArrowFocus));
+        var beatFxUnitHandlers = new BeatFxUnitCommandHandlers(beatFxUnit);
+        registry.Register<ToggleBeatFx>(beatFxUnitHandlers);
+        registry.Register<StepBeatFxSelect>(beatFxUnitHandlers);
+        registry.Register<SetBeatFxLevel>(beatFxUnitHandlers);
+        registry.Register<NudgeBeatFxLevel>(beatFxUnitHandlers);
+        registry.Register<SetBeatFxChannel>(beatFxUnitHandlers);
+        registry.Register<CycleBeatFxChannel>(beatFxUnitHandlers);
+        registry.Register<StepBeatFxBeats>(beatFxUnitHandlers);
+        // The strip and the FX ON/OFF LED start from the defaults before anything is touched.
+        beatFxUnit.Announce();
 
         var pads = new PadCommandHandlers(core.Decks, cueRouting, core.HotCues, new BeatJumpSize(_beatJumpOptions), beatFx);
         registry.Register<ToggleStem>(pads);
@@ -104,7 +125,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<UndoLastLoad>(core.Loader);
 
         // The library commands and queries (selection, tags, crates) and the on-screen deck tuning.
-        var membership = new CrateMembershipCache(core.Library);
+        var membership = core.CrateMembership;
         var library = new LibraryCommandHandlers(core.Library, _appThread, _publisher, membership,
             _logs.Create("Tags"), _logs.Create("Crate"));
         registry.Register<SelectTrack>(library);
@@ -165,6 +186,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         // Settings ▸ Analyse whole library, and its cancel.
         registry.Register<AnalyzeLibrary>(core.LibraryAnalysis);
         registry.Register<CancelLibraryAnalysis>(core.LibraryAnalysis);
+        // Settings ▸ Import rekordbox library…
+        registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
 
         // The folders question's answer, the menu's change request and the check of a pick are the folders'.
         registry.Register<ChooseFolders>(lifecycle.Folders);

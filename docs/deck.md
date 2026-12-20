@@ -120,6 +120,11 @@ fader and its range switch. **On screen:** while the fader is off centre, two
 small chips pop out above and below the BPM in the disc — the original tempo on
 top, the current range underneath.
 
+At the centre click the deck plays the file itself, sample for sample. Off
+centre (and while you scratch or backspin) Sholto reads the track through a
+high-quality resampler, so the top end stays as bright as at the track's own
+speed and nothing folds back down as harsh whistles on a fast spin.
+
 ## Key lock
 
 With Key lock on, moving the tempo fader (or BEAT SYNC, Magnalock, or the

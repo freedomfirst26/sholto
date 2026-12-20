@@ -1,0 +1,96 @@
+using System.Text;
+using Microsoft.Extensions.Options;
+using Sholto.App.Library.Rekordbox;
+using Sholto.Data;
+
+namespace Sholto.App.Tests;
+
+/// <summary>Finding rekordbox songs in the library: exact path, then case, then file name and folders, then length.</summary>
+public class RekordboxTrackMatcherTests
+{
+    private readonly RekordboxTrackMatcher _matcher = new(Options.Create(new RekordboxImportOptions()));
+
+    private static TrackSummary Song(string path, int seconds = 180) =>
+        new(path, "Title", "Artist", TimeSpan.FromSeconds(seconds)) { TrackId = Guid.NewGuid() };
+
+    private static RekordboxTrack Rb(string location, int seconds = 180) =>
+        new("1", location, "Title", "Artist", seconds, 0, [], []);
+
+    [Fact]
+    public void An_exact_path_matches()
+    {
+        var song = Song("/media/x/Music/a.mp3");
+
+        var match = _matcher.Match([Rb("/media/x/Music/a.mp3")], [Song("/media/x/Other/b.mp3"), song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+        Assert.Equal(song.FilePath, match.FilePath);
+    }
+
+    [Fact]
+    public void A_path_that_differs_only_in_case_matches()
+    {
+        var song = Song("/media/x/Music/A.mp3");
+
+        var match = _matcher.Match([Rb("/media/x/music/a.MP3")], [song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+    }
+
+    [Fact]
+    public void A_windows_path_matches_the_song_with_the_most_equal_trailing_folders()
+    {
+        var house = Song("/media/x/Music/House/a.mp3");
+        var other = Song("/media/x/Other/a.mp3");
+
+        var match = _matcher.Match([Rb("C:/Users/dj/Music/House/a.mp3")], [other, house]).Single();
+
+        Assert.Equal(house.TrackId, match.TrackId);
+    }
+
+    [Fact]
+    public void Two_equally_good_candidates_are_split_by_length()
+    {
+        var short1 = Song("/m/One/a.mp3", 200);
+        var long1 = Song("/m/Two/a.mp3", 300);
+
+        var match = _matcher.Match([Rb("C:/Elsewhere/a.mp3", 301)], [short1, long1]).Single();
+
+        Assert.Equal(long1.TrackId, match.TrackId);
+    }
+
+    [Fact]
+    public void A_candidate_that_stays_ambiguous_is_not_found()
+    {
+        var match = _matcher.Match([Rb("C:/Elsewhere/a.mp3", 200)], [Song("/m/One/a.mp3", 200), Song("/m/Two/a.mp3", 201)]).Single();
+
+        Assert.Null(match.TrackId);
+        Assert.Equal("", match.FilePath);
+    }
+
+    [Fact]
+    public void A_song_with_no_same_name_file_is_not_found() =>
+        Assert.Null(_matcher.Match([Rb("C:/Music/zz.mp3")], [Song("/m/a.mp3")]).Single().TrackId);
+
+    [Fact]
+    public void A_decomposed_name_matches_a_composed_one()
+    {
+        var song = Song("/m/Caf\u00e9/Cr\u00e8me.mp3");
+        var decomposed = "C:/Music/Caf\u00e9/Cr\u00e8me.mp3".Normalize(NormalizationForm.FormD);
+        Assert.NotEqual(song.FilePath[3..], decomposed[9..]);
+
+        var match = _matcher.Match([Rb(decomposed)], [song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+    }
+
+    [Fact]
+    public void Several_rekordbox_songs_may_match_one_library_song()
+    {
+        var song = Song("/m/a.mp3");
+
+        var matches = _matcher.Match([Rb("/m/a.mp3"), Rb("D:/x/a.mp3")], [song]);
+
+        Assert.All(matches, m => Assert.Equal(song.TrackId, m.TrackId));
+    }
+}
