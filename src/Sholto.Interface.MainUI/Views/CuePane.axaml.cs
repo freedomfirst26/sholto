@@ -90,7 +90,7 @@ public partial class CuePane : UserControl
         _vm?.Commit();
     }
 
-    private static CuePadViewModel? PadOf(object? sender) => (sender as Control)?.DataContext as CuePadViewModel;
+    private CuePadViewModel? PadOf(object? sender) => (sender as Control)?.DataContext as CuePadViewModel;
 
     private void OnPadClick(object? sender, RoutedEventArgs e)
     {
@@ -129,7 +129,7 @@ public partial class CuePane : UserControl
 
     private void OnAddMemoryClick(object? sender, RoutedEventArgs e) => (_vm?.Card)?.AddMemory();
 
-    private static CueMemoryRowViewModel? RowOf(object? sender) => (sender as Control)?.DataContext as CueMemoryRowViewModel;
+    private CueMemoryRowViewModel? RowOf(object? sender) => (sender as Control)?.DataContext as CueMemoryRowViewModel;
 
     private void OnRowDotClick(object? sender, RoutedEventArgs e) => RowOf(sender)?.ToggleColourPicker();
 
