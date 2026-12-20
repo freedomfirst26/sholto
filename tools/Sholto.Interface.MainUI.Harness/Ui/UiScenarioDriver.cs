@@ -335,6 +335,34 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         Settle();
     }
 
+    /// <summary>Both decks' cues as a DJ would have set them, for the cue-panel picture ("CuePanelsDemo"): the harness has no
+    /// cue store, so the App's state events are published (made-up positions and names), then both panels slide out.</summary>
+    private void CuePanelsDemo()
+    {
+        _publisher.Publish(new DeckHotCuesChanged(0,
+        [
+            new HotCue(0, 8, CueColour.Green, "Intro"), new HotCue(1, 32, CueColour.Green, "Verse"),
+            new HotCue(2, 64.5, CueColour.Pink, "Drop"), new HotCue(3, 96, CueColour.Blue),
+            new HotCue(5, 152, CueColour.Orange, "Break"), new HotCue(7, 210, CueColour.Purple, "Outro"),
+        ]));
+        _publisher.Publish(new DeckMemoryChanged(0,
+        [
+            new MemoryPoint(1, 16, null, CueColour.Red, "Vocal in", false),
+            new MemoryPoint(2, 120, 128, CueColour.Aqua, "Break loop", true),
+            new MemoryPoint(3, 190, null, CueColour.Green, null, false),
+        ]));
+        _publisher.Publish(new DeckHotCuesChanged(1,
+        [
+            new HotCue(0, 4, CueColour.Green), new HotCue(1, 48, CueColour.Yellow, "Chorus"),
+            new HotCue(4, 140, CueColour.Pink, "Switch"),
+        ]));
+        _publisher.Publish(new DeckMemoryChanged(1, [new MemoryPoint(1, 30, null, CueColour.Orange, "Mix out", false)]));
+        Settle();
+        _vm.CuePane1?.Toggle();
+        _vm.CuePane2?.Toggle();
+        Settle();
+    }
+
     /// <summary>24 s of vocal from 20 s, repeating every 40 s, up to <paramref name="seconds"/>.</summary>
     private List<VocalRegion> MadeUpVocals(double seconds)
     {
@@ -517,6 +545,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                     CratesCreated: 5, CratesUpdated: 1, CrateSongsAdded: 63),
                 null));
             Settle();
+            return;
+        }
+        if (target == "CuePanelsDemo")
+        {
+            CuePanelsDemo();
             return;
         }
         if (target == "MemoryDemo")

@@ -70,6 +70,14 @@ internal sealed class HotCueRig
         Park(playheadSec);
     }
 
+    /// <summary>Loads <paramref name="track"/> on deck 2 too, as when both decks hold the same track.</summary>
+    public void LoadDeck2(Track track)
+    {
+        Deck2.BeginLoad(track);
+        Deck2.LoadTrack(track, track.FilePath, [], bpmMultiplier: 1.0);
+        _ports[1].Loading.Analysis.Set(new SyntheticTrackBuilder(120).AddStandardStructure().Build().Analysis);
+    }
+
     public void Park(double sec) => _ports[0].ScriptedPlayhead.PositionFrames = (long)(sec * AudioFileDecoder.TargetSampleRate);
 
     public void SetPlaying(bool playing)

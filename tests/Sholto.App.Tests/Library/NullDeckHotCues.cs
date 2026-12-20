@@ -10,5 +10,7 @@ internal sealed class NullDeckHotCues : IDeckHotCues
     public void Press(int deck, int pad, bool pressed) { }
     public bool LatchPreview(int deck) => false;
     public void Delete(int deck, int pad) { }
+    public void SetAtPlayhead(int deck, int pad) { }
+    public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
     public Task ReloadAsync(int deck) => Task.CompletedTask;
 }

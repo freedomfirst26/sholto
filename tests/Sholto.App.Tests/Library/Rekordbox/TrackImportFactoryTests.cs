@@ -30,7 +30,7 @@ public class TrackImportFactoryTests
         var import = Import(new RekordboxMark(type, 3, 12.5, type == RekordboxMarkType.Loop ? 14.5 : null, "Drop", Blue));
 
         Assert.Equal(Id, import.TrackId);
-        Assert.Equal([new HotCue(3, 12.5, CueColour.Blue)], import.HotCues);
+        Assert.Equal([new HotCue(3, 12.5, CueColour.Blue, "Drop")], import.HotCues);
         Assert.Empty(import.Points);
     }
 

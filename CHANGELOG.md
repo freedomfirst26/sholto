@@ -7,8 +7,13 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### New
+
+- **Manage your hot cues and memory cues from a slide-out panel on each deck.** Click the small handle on a deck's right edge (Esc or the handle again slides it back) to see that deck's eight hot-cue pads with their names and times, and its memory cues and saved loops. Click an empty pad to set a cue at the playhead; click a filled pad to rename it, pick one of eight colours or delete it. Drag the panel's left edge to resize it; its width and whether it is open are remembered. Hot cues can now carry a name, and the names from a rekordbox import come across.
+
 ### Fixed
 
+- A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
 - **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
 - Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
 
