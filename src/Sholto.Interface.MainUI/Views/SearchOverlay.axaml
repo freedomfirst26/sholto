@@ -10,7 +10,7 @@
              xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.SearchOverlay"
              x:DataType="vm:MainViewModel"
-             IsVisible="{Binding IsSearchOpen}"
+             IsVisible="{Binding IsSearchOpen}" Background="Transparent"
              Focusable="False">
 
     <UserControl.Resources>

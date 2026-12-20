@@ -36,6 +36,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Menus and dialogs now sit on frosted glass.** When Settings, search or any other dialog covers the window, the decks behind it blur softly under a light veil instead of being hidden behind a solid colour.
 - **Genre filter chip matches your theme.** The genre pill in search and the Track List now takes your theme's accent colours instead of a fixed teal.
 - **Sholto now keeps a log file of every session.** Everything it reports (dropouts, library scans, the controller…) is saved with the time to a file per day in the logs folder, beside the crash logs, so a problem can be looked into after the set. The last two weeks are kept.
 - **Section changes at a clear jump in energy stay on the minimap.** When a quiet passage and a much louder one got the same name, they used to show as one long section; now the boundary where the bass or loudness jumps stays, so you can see where it kicks in.
