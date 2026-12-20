@@ -225,6 +225,8 @@
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
                 <MenuItem Header="Auto gain" ToggleType="CheckBox"
                           IsChecked="{Binding IsAutoGainOn, Mode=TwoWay}"/>
+                <MenuItem Header="Show auto gain on the decks" ToggleType="CheckBox"
+                          IsChecked="{Binding ShowAutoGainOnDecks, Mode=TwoWay}"/>
                 <MenuItem Header="Settings…" Click="OnSettingsClick"/>
             </MenuItem>
         </Menu>
