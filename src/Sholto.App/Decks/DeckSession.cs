@@ -57,7 +57,7 @@ public sealed class DeckSession : IDeckSession
         _publisher = publisher;
         _log = log;
 
-        _analysisEvents.Rebind();
+        _analysisEvents.Rebind("");
         Looping.LoopChanged += OnLoopChanged;
         Beatgrid.GridNudgedChanged += OnGridNudgedChanged;
         Mixer.CueChanged += OnCueChanged;
@@ -179,7 +179,7 @@ public sealed class DeckSession : IDeckSession
         Loading.BeginLoad(track.FilePath);
         // Loading.Analysis was just replaced with a fresh instance; hook onto it so the new track's
         // analyses reach this session, not the previous track's stale subscription.
-        _analysisEvents.Rebind();
+        _analysisEvents.Rebind(track.Genre);
         LoadedTrack = track;
         _tempoControl.RestoreMultiplier(bpmMultiplier);
         IsPlaying = false;
@@ -195,7 +195,7 @@ public sealed class DeckSession : IDeckSession
     public void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0)
     {
         Loading.LoadStreaming(filePath);
-        _analysisEvents.Rebind();
+        _analysisEvents.Rebind(track.Genre);
         LoadedTrack = track;
         LoadState = DeckLoadState.Loaded;
         _tempoControl.RestoreMultiplier(bpmMultiplier);
@@ -210,7 +210,7 @@ public sealed class DeckSession : IDeckSession
         Loading.Load(filePath, samples, sampleRate: AudioFileDecoder.TargetSampleRate);
         // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
         // per-type events from the new instance reach the session.
-        _analysisEvents.Rebind();
+        _analysisEvents.Rebind(track.Genre);
         LoadedTrack = track;
         LoadState = DeckLoadState.Loaded;
         // Apply any persisted half / double override for this track. RestoreMultiplier does not raise

@@ -64,6 +64,9 @@ public partial class MainWindow : Window, IKeyboard
         BuildThemesMenu();
         // Intercept keys before child controls (ListBox would otherwise eat arrows).
         AddHandler(KeyDownEvent, OnGlobalKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // An armed star-rating change is dropped by a press anywhere else or by any list scrolling.
+        AddHandler(PointerPressedEvent, OnAnyPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(ScrollViewer.ScrollChangedEvent, OnAnyScrollChanged, RoutingStrategies.Bubble, handledEventsToo: true);
 
         // Push the initial theme into the Window's dynamic-resource brushes so the
         // first paint already has the right colors.
@@ -121,6 +124,13 @@ public partial class MainWindow : Window, IKeyboard
 
         if (DataContext is not MainViewModel vm) return;
         bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+
+        // Esc first drops an armed star-rating change (and does nothing else), before any overlay closes on it.
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && vm.TrackList.CancelPendingRating())
+        {
+            e.Handled = true;
+            return;
+        }
 
         // The tour comes before everything but F11, and steps aside while any modal is open so the modal keeps its
         // keys. F1 always reaches it; a read step also takes Enter, Backspace and Esc; every other key passes on.
@@ -266,11 +276,25 @@ public partial class MainWindow : Window, IKeyboard
         if (Enum.TryParse<TrackListSortColumn>(tag, out var column)) vm.TrackList.SortBy(column);
     }
 
-    /// <summary>A star in a Track List row was clicked: rate that song, or clear it when it is already that rating.</summary>
+    /// <summary>A star in a Track List row was clicked: rate an unrated song, or arm / confirm a change to a rated one.</summary>
     private void OnTrackListStarClicked(object? sender, StarClickedEventArgs e)
     {
         if (sender is Control { DataContext: TrackRow row } && DataContext is MainViewModel vm)
-            vm.TrackList.ClickStar(row.FilePath, row.Rating, e.Star);
+            vm.TrackList.ClickStar(row, e.Star);
+    }
+
+    /// <summary>Any press that is not on a rating star drops an armed rating change, so the old rating shows again.</summary>
+    private void OnAnyPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<StarRatingControl>(includeSelf: true) is not null) return;
+        if (DataContext is MainViewModel vm) vm.TrackList.CancelPendingRating();
+    }
+
+    /// <summary>A star list scrolled: the armed row may have gone, so drop the armed change.</summary>
+    private void OnAnyScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (e.OffsetDelta == default) return;
+        if (DataContext is MainViewModel vm) vm.TrackList.CancelPendingRating();
     }
 
     private RowSheen? _litSheen;

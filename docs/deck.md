@@ -29,6 +29,49 @@ cached under `~/.local/share/sholto/stems/` and are uncompressed — budget arou
 250 MB a track. Beat loops need them too, so a very fresh track won't loop for
 the first few seconds.
 
+## Vocal clash
+
+![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and the red "VOCAL CLASH IN 2 BARS" badge in the strip between the decks](../pictures/vocal-clash.webp)
+
+Two vocals singing over each other is the classic train wreck. Sholto sees it
+coming and tells you before it happens.
+
+**What you see:**
+
+- **Red hatching on both waveforms.** The stretch where the two vocals will
+  overlap is hatched in red, with red bars along its top and bottom, on both
+  decks at once.
+- **A badge between the decks** counts the bars down to it, for example
+  "VOCAL CLASH IN 8 BARS". It is amber while the clash is far off and turns red
+  and pulses in the last 4 bars. In the last bar it counts beats.
+- **While it happens**, the badge reads "VOCALS CLASHING" with how many bars are
+  left, and a red frame pulses round the waveforms.
+- **A grey "NO VOCAL MAP" chip** in the same place means one deck's stems aren't
+  ready yet, so Sholto can't tell where its vocals are. Hover it to see which deck.
+
+![The badge three ways: amber "VOCAL CLASH IN 8 BARS", red "VOCALS CLASHING · 13 BARS", and the grey "NO VOCAL MAP" chip](../pictures/vocal-clash-badges.webp)
+
+**When it counts.** Only when both decks are playing and you can hear both
+singing. A deck counts as silent if:
+
+- its vocals are off (pad 1 on the SAMPLER page),
+- its vocals are turned right down (hold **SHIFT** and turn **HI** all the way left), or
+- its channel fader (or the crossfader) is down.
+
+Then there is no clash. The warning and the hatching clear at once, and they
+come back if the vocals come back up while they still overlap. Sholto looks up
+to 32 bars ahead (never more than 90 seconds).
+
+**What to do about it:**
+
+- Drop one deck's vocal: press its vocals pad on the SAMPLER page, or hold
+  **SHIFT** and turn **HI** down.
+- Or move the mix: bring the next track in later, cut the outgoing one sooner,
+  or jump past the vocal.
+
+**What it needs.** The stem analysis must have finished on both tracks: that is
+where the vocal map comes from. The thin green bars in each waveform show it.
+
 ## Play, pause and the brake
 
 **Keyboard:** **P** for Deck 1, **Shift + P** for Deck 2.
@@ -232,7 +275,12 @@ The strip above each waveform is the whole song at a glance. A row of section
 names (**INTRO**, **BUILD**, **DROP**, **BREAK**, **VERSE**, **CHORUS**,
 **BRIDGE**, **OUTRO**) sits over a coloured underline per section, each block sized
 by its length in bars and labelled with it (for example **DROP 16**). Faint phrase
-lines mark every 8, 16 and 32 bars, so you can see where the next phrase starts. Below it
+lines mark every 8, 16 and 32 bars, so you can see where the next phrase starts. The
+intro starts and the outro ends on a phrase line, so their lengths count whole phrases
+even when the file has a little silence at the start or a short tail at the end. Tracks
+tagged with a dance genre (drum & bass, jungle, house, techno, trance, dubstep, garage and
+the like) are only ever labelled **INTRO**, **BUILD**, **DROP**, **BREAK** and **OUTRO**,
+never **VERSE** or **CHORUS**, and two-step drum & bass drops are recognised. Below it
 the entire track is drawn in your waveform style (3-BAND or RGB) on a faint tint
 of the section's colour. What you have already played is dimmed, a line marks
 where you are, coloured
@@ -257,7 +305,7 @@ colours; see [waveforms.md](waveforms.md).
 | Small ticks along the top | The other beats |
 | Thin green bars in the middle | Where the vocals are. They grey out when VOX is muted |
 | Translucent band with bright edges | The active loop (red if you've nudged the grid) |
-| Red hatching with red bars top and bottom | Both decks' vocals will overlap here (a thinner dashed hatch means one vocal is muted). A badge in the strip between the decks counts down to it, and a red frame pulses while it is happening |
+| Red hatching with red bars top and bottom | Both decks' vocals will overlap here. A badge in the strip between the decks counts down to it, and a red frame pulses while it is happening. See [Vocal clash](#vocal-clash) |
 | Line with a coloured flag (and a name) | A memory cue |
 | Bar along the top, outlined or filled with a star | A saved loop (filled and starred: the active loop) |
 | Line with a numbered tab | A hot cue, in its colour |
