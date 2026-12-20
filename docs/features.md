@@ -22,6 +22,9 @@ The full feature list. For what each part of the screen means, see
 - **Choose where the stems go** — Settings ▸ Folders… shows two rows, **Music folder** and **Analysis folder**, each with its own **Change…** button. The stems (about 175 MB per track) go in the analysis folder, so you can put them on a bigger drive; a new install suggests a **Sholto Analysis** folder next to your music. Change it later and Sholto moves the stems already made, with progress, so nothing is analysed again. If a drive isn't connected at start, Sholto asks instead of writing somewhere else.
 
   ![The Folders panel: the Music folder and Analysis folder rows, each with a Change… button](../pictures/folders-panel.webp)
+- **Coming from rekordbox** — export your collection from rekordbox (File ▸ Export Collection in xml format) and pick it in Settings ▸ Import rekordbox library…. Sholto finds those songs in your music folder and brings across their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and turns your playlists into crates. A report shows what came across and lists the songs it couldn't find. Run it again after more prep: nothing is doubled and your changes in Sholto are kept. Songs must already be in your music folder; rekordbox USB sticks and exporting to CDJs aren't supported.
+
+  ![The rekordbox import's report: what came across, and three songs not in the music folder](../pictures/rekordbox-import.webp)
 
 More: [library.md](library.md).
 
