@@ -13,9 +13,12 @@ internal sealed class ScriptedPorts : IDeckPorts
     /// <param name="analysisProvider">Replaces the deck's analysis provider, or null to keep the real one.</param>
     /// <param name="effects">Replaces the deck's effects (a real deck's echo does nothing until an audio engine is attached), or null.</param>
     /// <param name="stems">Replaces the deck's stem control, to see what reaches the audio, or null.</param>
-    public ScriptedPorts(IDeckPorts inner, IAnalysisProvider? analysisProvider = null, IDeckEffects? effects = null, IStemControl? stems = null)
+    /// <param name="looping">Replaces the deck's loops (a real deck loops only with stems loaded), or null.</param>
+    public ScriptedPorts(IDeckPorts inner, IAnalysisProvider? analysisProvider = null, IDeckEffects? effects = null, IStemControl? stems = null,
+        IDeckLooping? looping = null)
     {
         _inner = inner;
+        Looping = looping ?? inner.Looping;
         Effects = effects ?? inner.Effects;
         Stems = stems ?? inner.Stems;
         ScriptedLoading = new ScriptedLoading(inner.Loading, analysisProvider);
@@ -32,7 +35,7 @@ internal sealed class ScriptedPorts : IDeckPorts
     public ITrackLoading Loading => ScriptedLoading;
     public IDeckPlayhead Playhead => ScriptedPlayhead;
 
-    public IDeckLooping Looping => _inner.Looping;
+    public IDeckLooping Looping { get; }
     public IDeckBeatgrid Beatgrid => _inner.Beatgrid;
     public IDeckTempo Tempo => _inner.Tempo;
     public IDeckMixer Mixer => _inner.Mixer;
