@@ -88,4 +88,10 @@ public interface ISystemReportViewModel : IModalContent
 
     /// <summary>Whether the stem worker's device probe found CUDA: "Stems run on the GPU" or "... the CPU".</summary>
     string StemDeviceText { get; }
+
+    /// <summary>The stem worker runs on CUDA: picks the lightning-bolt stems icon.</summary>
+    bool StemsOnGpu { get; }
+
+    /// <summary>The stem worker runs on the CPU: picks the plain stems icon.</summary>
+    bool StemsOnCpu { get; }
 }

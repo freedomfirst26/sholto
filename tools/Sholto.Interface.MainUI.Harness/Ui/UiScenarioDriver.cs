@@ -497,6 +497,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 new ToolPresence("beat-model", "beats", true, "/home/demo/.local/share/sholto/models/beat-this-final0.sbm", "just beat-model"),
                 new ToolPresence(ExternalToolNames.StemWorker, "stems", false, null, setup),
                 new ToolPresence(ExternalToolNames.Ffmpeg, "transcode", false, "/usr/bin/ffmpeg", setup)]).ToReported());
+            // The stats card: a machine with a GPU running the stems (made-up readings).
+            _publisher.Publish(new ResourcesChanged(ResourceLevel.Ok, 15, 30));
+            _publisher.Publish(new GpuChanged("NVIDIA GeForce RTX 3070", 30, 1229, 8192, true));
             _vm.OpenSystemReport();
             Dispatcher.UIThread.RunJobs();
             return;

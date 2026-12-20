@@ -44,6 +44,10 @@ public sealed class SystemReportViewModel : ISystemReportViewModel, IEventHandle
 
     public string StemDeviceText => _gpu is { StemsOnGpu: true } ? "Stems run on the GPU" : "Stems run on the CPU";
 
+    public bool StemsOnGpu => _gpu is { StemsOnGpu: true };
+
+    public bool StemsOnCpu => !StemsOnGpu;
+
     void IEventHandler<ResourcesChanged>.Handle(in ResourcesChanged e)
     {
         _resources = e;
@@ -60,6 +64,8 @@ public sealed class SystemReportViewModel : ISystemReportViewModel, IEventHandle
         Notify(nameof(GpuUsageText));
         Notify(nameof(GpuMemoryText));
         Notify(nameof(StemDeviceText));
+        Notify(nameof(StemsOnGpu));
+        Notify(nameof(StemsOnCpu));
     }
 
     public bool IsOpen

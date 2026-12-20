@@ -24,6 +24,8 @@ public class SystemReportViewModelTests
         Assert.Equal("42%", _vm.GpuUsageText);
         Assert.Equal("1.2 / 8.0 GB", _vm.GpuMemoryText);
         Assert.Equal("Stems run on the GPU", _vm.StemDeviceText);
+        Assert.True(_vm.StemsOnGpu);
+        Assert.False(_vm.StemsOnCpu);
     }
 
     [Fact]
