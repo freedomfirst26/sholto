@@ -22,6 +22,8 @@ internal sealed class MainViewModelRig
 {
     public DataBus Bus { get; } = new(new ThrowingFailureSink());
     public List<string?> Changed { get; } = [];
+    /// <summary>The file manager the window's toasts and Settings open folders in; it records instead.</summary>
+    public FakeFolderOpener FolderOpener { get; } = new();
     public MainViewModel Vm { get; }
 
     public MainViewModelRig()
@@ -60,14 +62,15 @@ internal sealed class MainViewModelRig
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
                 themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
-            new SettingsViewModel(Bus, Bus, new KnobScaleFactory()),
+            new SettingsViewModel(Bus, Bus, new KnobScaleFactory(), new RecordingFolderViewModel(Bus, Bus, new FakeFolderOpener())),
             new FoldersViewModel(Bus, Bus, Bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
             new SystemReportViewModel(Bus, Bus),
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(Bus, Bus, ratings), new TransitionChipViewModelFactory(Bus)).Create();
+            new TrackListViewModel(Bus, Bus, ratings), new TransitionChipViewModelFactory(Bus),
+            folderOpener: FolderOpener).Create();
         Vm.PropertyChanged += (_, e) => Changed.Add(e.PropertyName);
 
         // The search overlay and overlay factory ask these once the database is attached.

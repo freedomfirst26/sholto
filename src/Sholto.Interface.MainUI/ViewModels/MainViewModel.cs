@@ -33,8 +33,7 @@ public sealed class MainViewModel :
     IEventHandler<TrackLoadFailed>,
     IEventHandler<SystemCheckReported>,
     IEventHandler<LibraryAnalysisProgressChanged>,
-    IEventHandler<AutoGainChanged>,
-    IEventHandler<MixRecordingStopped>
+    IEventHandler<AutoGainChanged>
 {
     private MagnetLink _magnetLink;
 
@@ -130,6 +129,13 @@ public sealed class MainViewModel :
     public string? Toast => _toast.Toast;
     public bool HasToast => _toast.HasToast;
 
+    /// <summary>What clicking the toast does (e.g. "Click to open the folder"); null when a click does nothing.</summary>
+    public string? ToastAction => _toast.ToastAction;
+    public bool HasToastAction => _toast.HasToastAction;
+
+    /// <summary>The toast was clicked: it hides and runs its action, if it has one.</summary>
+    public void ClickToast() => _toast.Click();
+
     private void WireOutputPicker() =>
         OutputPicker.PropertyChanged += (_, e) =>
         {
@@ -165,16 +171,6 @@ public sealed class MainViewModel :
     /// <summary>The top bar's dropout indicator (the audio tore).</summary>
     public IDropoutViewModel Dropouts { get; }
 
-    /// <summary>A recording attempt ended: one toast names the saved file, the failure, or both.</summary>
-    void IEventHandler<MixRecordingStopped>.Handle(in MixRecordingStopped e) => _toast.Show(MixRecordingStoppedText(e));
-
-    private string MixRecordingStoppedText(in MixRecordingStopped e)
-    {
-        var fileName = Path.GetFileName(e.FilePath);
-        if (e.Reason is null) return $"Mix saved: {fileName}";
-        if (e.FilePath is null) return $"Couldn't start recording: {e.Reason}";
-        return $"Recording stopped: {e.Reason} (saved {fileName})";
-    }
 
     private bool _isAutoGainOn;
     /// <summary>Auto gain, as the App last said (Settings ▸ Auto gain). Setting it asks the App; the App's answer is what
@@ -518,7 +514,6 @@ public sealed class MainViewModel :
         subscriber.Subscribe<TrackLoadFailed>(this);
         subscriber.Subscribe<SystemCheckReported>(this);
         subscriber.Subscribe<LibraryAnalysisProgressChanged>(this);
-        subscriber.Subscribe<MixRecordingStopped>(this);
     }
 
     private Origin Ui(string control, string gesture) => new(InterfaceIds.MainUI, control, gesture);

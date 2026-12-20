@@ -22,6 +22,9 @@ The full feature list. For what each part of the screen means, see
 - **Choose where the stems go** — Settings ▸ Folders… shows two rows, **Music folder** and **Analysis folder**, each with its own **Change…** button. The stems (about 175 MB per track) go in the analysis folder, so you can put them on a bigger drive; a new install suggests a **Sholto Analysis** folder next to your music. Change it later and Sholto moves the stems already made, with progress, so nothing is analysed again. If a drive isn't connected at start, Sholto asks instead of writing somewhere else.
 
   ![The Folders panel: the Music folder and Analysis folder rows, each with a Change… button](../pictures/folders-panel.webp)
+- **Coming from rekordbox** — export your collection from rekordbox (File ▸ Export Collection in xml format) and pick it in Settings ▸ Import rekordbox library…. Sholto finds those songs in your music folder and brings across their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and turns your playlists into crates. A report shows what came across and lists the songs it couldn't find. Run it again after more prep: nothing is doubled and your changes in Sholto are kept. Songs must already be in your music folder; rekordbox USB sticks and exporting to CDJs aren't supported.
+
+  ![The rekordbox import's report: what came across, and three songs not in the music folder](../pictures/rekordbox-import.webp)
 
 More: [library.md](library.md).
 
@@ -88,9 +91,14 @@ More: [library.md](library.md).
 - Sholto shows its icon in the system tray; click it to bring the window back.
 - **Resources dot** — next to the setup dot at the top right, a chip icon and dot show how hard your computer is working. Green is fine; amber when the CPU has been above 70% for a few seconds or free memory is under 20%; red above 90% or under 10%. Hover it for the numbers. Click it to open the system report, which also shows CPU and memory and, on a PC with an NVIDIA card, the card's name, how busy it is, its video memory and whether stems run on the GPU or the CPU. It also shows how close the audio came to dropping out since the sound card opened: how long the audio took to fill each buffer (typical, 99th percentile and worst) against the 20 ms it has, how many buffers took longer, and how often the audio woke up late. Close and reopen the report to refresh the numbers. On Linux and Windows.
 - **Dropout light** — beside the resources dot, a small bolt that is grey while the sound is clean and flashes red whenever the audio tears (a crackle or dropout). A number beside it counts the tears in the last minute, and hover gives the time of the last one. On Linux it also reads PipeWire's missed-cycle counter, which catches dropouts Sholto itself cannot see.
-- **Record your mix** — click the round record button at the top right, left of the controller dot, and Sholto records everything you play to a WAV file in your computer's Music folder (not your library folder), named by the date and time. The dot turns red and the time recorded so far counts up beside it; click again to stop, and a message names the saved file (or says what went wrong).
+- **Record your mix** — click the round record button at the top right, left of the controller dot, and Sholto records everything you play to a WAV file, named by the date and time. The dot turns red and the time recorded so far counts up beside it; click again to stop, and a message shows the full path of the saved file (or says what went wrong). Click the message to open its folder in your file manager.
 
   ![The top bar while recording: the red record dot and 1:02:03 recorded, left of the controller dot and the tour's "?"](../pictures/record-mix.webp)
+
+  ![The message when a recording stops: the saved file's full path and "Click to open the folder"](../pictures/mix-saved-toast.webp)
+- **Where your recordings go** — by default, your computer's Music folder (`~/Music` on Linux, `Music` in your user folder on Windows), not your library folder. To change it, open **Settings ▸ Recording folder…** (the same panel as Settings ▸ Settings…): it shows the folder's full path, **Change…** picks another, **Open folder** opens it in your file manager and **Use default** goes back to the Music folder. Sholto remembers your choice and makes the folder if it isn't there. If the chosen folder can't be written to (say a USB drive that isn't plugged in), that recording goes to the Music folder instead and a message tells you so.
+
+  ![Settings, Recording folder: the folder's full path with Change…, Open folder and Use default](../pictures/settings-recording-folder.webp)
 
 More: [deck.md](deck.md).
 

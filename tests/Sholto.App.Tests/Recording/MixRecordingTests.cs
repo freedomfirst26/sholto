@@ -9,6 +9,7 @@ public class MixRecordingTests
 {
     private readonly FakeMixRecorder _recorder = new();
     private readonly FakeMixRecordingPaths _paths = new();
+    private readonly FakeMixRecordingFolder _folder = new("/default");
     private readonly FakeWavSinkFactory _sinks = new();
     private readonly FakeMixRecordingWriterFactory _writers = new();
     private readonly CapturingPublisher _publisher = new();
@@ -17,7 +18,7 @@ public class MixRecordingTests
     private readonly MixRecording _recording;
 
     public MixRecordingTests() =>
-        _recording = new MixRecording(_recorder, new SmallRingFactory(), _paths, _sinks, _writers, _publisher, _clock, _logs,
+        _recording = new MixRecording(_recorder, new SmallRingFactory(), _paths, _folder, _sinks, _writers, _publisher, _clock, _logs,
             Options.Create(new MixRecordingOptions()));
 
     private void Toggle() => _recording.Handle(new ToggleMixRecording(new Origin("test", "record", "press")));
@@ -91,6 +92,47 @@ public class MixRecordingTests
         _recording.OnFrame(_clock.Now);
 
         Assert.Equal([new MixRecordingChanged(true, TimeSpan.Zero, "take-2.wav")], _publisher.Of<MixRecordingChanged>());
+    }
+
+    [Fact]
+    public void The_file_goes_in_the_chosen_folder()
+    {
+        _folder.Chosen = "/home/demo/Mixes";
+
+        Toggle();
+
+        Assert.Equal(["/home/demo/Mixes"], _paths.Folders);
+        Assert.True(_recording.IsRecording);
+        Assert.Empty(_publisher.Of<MixRecordingFolderUnavailable>());
+    }
+
+    [Fact]
+    public void An_unwritable_chosen_folder_falls_back_to_the_default_and_says_so_once()
+    {
+        _folder.Chosen = "/media/usb/mixes";
+        _paths.FailingFolder = "/media/usb/mixes";
+
+        Toggle();
+
+        Assert.True(_recording.IsRecording);
+        Assert.Equal(["/media/usb/mixes", "/default"], _paths.Folders);
+        Assert.Equal([new MixRecordingFolderUnavailable("/media/usb/mixes", "/default", "Access denied")],
+            _publisher.Of<MixRecordingFolderUnavailable>());
+        Assert.Equal([new MixRecordingChanged(true, TimeSpan.Zero, "take-1.wav")], _publisher.Of<MixRecordingChanged>());
+        Assert.Empty(_publisher.Of<MixRecordingStopped>());
+    }
+
+    [Fact]
+    public void A_failure_in_the_default_folder_too_stops_with_no_file()
+    {
+        _folder.Chosen = "/media/usb/mixes";
+        _paths.Failure = new IOException("No space left on device");
+
+        Toggle();
+
+        Assert.False(_recording.IsRecording);
+        Assert.Single(_publisher.Of<MixRecordingFolderUnavailable>());
+        Assert.Equal([new MixRecordingStopped(null, "No space left on device")], _publisher.Of<MixRecordingStopped>());
     }
 
     [Fact]

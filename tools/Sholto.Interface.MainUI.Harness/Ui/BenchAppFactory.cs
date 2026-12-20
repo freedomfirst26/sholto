@@ -75,6 +75,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
         var overlays = new OverlayViewModelFactory(tagRecency, asker, sender, subscriber, appThread);
         var tour = new TutorialViewModelFactory(new TutorialScriptLoader(new TutorialScriptFactory()), sender, asker,
             subscriber, appThread, uiClock, motion, options.Tutorial, options.Guide, new TourMenuViewModelFactory());
+        var folderOpener = new HarnessFolderOpener();
         var vm = new MainViewModelFactory(
             themeViewModel,
             overlays,
@@ -92,13 +93,15 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
                 themeViewModel, new ThemeOptionFactory(), _logs),
-            new SettingsViewModel(subscriber, sender, new KnobScaleFactory()),
+            new SettingsViewModel(subscriber, sender, new KnobScaleFactory(),
+                new RecordingFolderViewModel(subscriber, sender, folderOpener)),
             new FoldersViewModel(subscriber, sender, asker, new FolderRowViewModelFactory(), options.FoldersPanel, _logs),
             new SystemReportViewModel(subscriber, asker),
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber), tutorial: tour).Create();
+            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber), tutorial: tour,
+            folderOpener: folderOpener).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), sender, subscriber).Create(device);

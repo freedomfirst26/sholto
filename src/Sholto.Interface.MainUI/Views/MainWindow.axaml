@@ -216,6 +216,7 @@
                 <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
+                <MenuItem Header="Recording folder…" Click="OnSettingsClick"/>
                 <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
                 <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
@@ -840,14 +841,23 @@
     </Border>
 
     <!-- Brief bottom-centre toast (e.g. "Added to Warmup Set"). -->
-    <Border IsVisible="{Binding HasToast}"
+    <!-- A toast with an action (a saved recording: open its folder) takes clicks and says so on a second line;
+         any other toast lets clicks through. -->
+    <Border x:Name="ToastBorder" IsVisible="{Binding HasToast}"
             HorizontalAlignment="Center" VerticalAlignment="Bottom"
-            Margin="0,0,0,40" Padding="18,10"
+            Margin="0,0,0,40" Padding="18,10" MaxWidth="900"
             Background="{DynamicResource SholtoSurfaceRaised}"
             BorderBrush="{DynamicResource SholtoAccent}" BorderThickness="1"
-            CornerRadius="20" IsHitTestVisible="False">
-        <TextBlock Text="{Binding Toast}" FontSize="14" FontWeight="SemiBold"
-                   Foreground="{DynamicResource SholtoTextBright}"/>
+            CornerRadius="20" IsHitTestVisible="{Binding HasToastAction}"
+            Cursor="Hand" PointerPressed="OnToastPressed">
+        <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Toast}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource SholtoTextBright}"/>
+            <TextBlock Text="{Binding ToastAction}" IsVisible="{Binding HasToastAction}" FontSize="12"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource SholtoAccent}"/>
+        </StackPanel>
     </Border>
 
     <!-- The tour's spotlight, pointer and card. The LAST child, so it paints over everything; hidden while any modal

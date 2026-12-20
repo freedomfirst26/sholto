@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Sholto.App;
 using Sholto.Data;
+using Sholto.Data.RekordboxImport;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
@@ -408,7 +409,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>Clicks the centre of row <paramref name="index"/> of the named
     /// control. "TrackList" (the library <see cref="ListBox"/>, named in
     /// MainWindow.axaml) is a real click; "LayoutWizard" / "Settings" do what Settings ▸ Layout Wizard… / Settings… do;
-    /// "TourHelp" clicks the top bar's "?" (the tour's menu);
+    /// "TourHelp" clicks the top bar's "?" (the tour's menu); "RecordingFolder" opens Settings over a made-up chosen
+    /// recording folder; "MixSaved" shows the toast of a recording that just stopped;
     /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders
     /// (headless menus do not open as popups). The vocabulary stays honest about what this
     /// harness can actually reach today rather than pretending to be general.</summary>
@@ -422,7 +424,25 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target == "Settings")
         {
+            // The harness has no App to say where recordings go, so the default (a made-up demo path) is published here.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music", true));
             _vm.OpenSettings();
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+        if (target == "RecordingFolder")
+        {
+            // Settings ▸ Recording folder…: the Settings panel with a chosen recording folder (the harness has no App
+            // to answer, so the App's state is published here). A made-up demo path, never a real one.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music/Sholto mixes", false));
+            _vm.OpenSettings();
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+        if (target == "MixSaved")
+        {
+            // The toast when a recording stops: the saved file's full path and the click that opens its folder.
+            _publisher.Publish(new MixRecordingStopped("/home/demo/Music/Sholto mixes/2026-12-20 21-04-33.wav", null));
             Dispatcher.UIThread.RunJobs();
             return;
         }
@@ -473,6 +493,27 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             // filled and the elapsed time showing. A made-up demo path, never a real one.
             _publisher.Publish(new MixRecordingChanged(true, new TimeSpan(1, 2, 3), "/home/demo/Music/2026-11-12 21-04-33.wav"));
             Dispatcher.UIThread.RunJobs();
+            return;
+        }
+        if (target == "RekordboxImportDemo")
+        {
+            // Settings ▸ Import rekordbox library… finished (the harness runs no import): made-up counts and three
+            // made-up rekordbox paths that are not in the demo library, never real ones. The modal opens on the event.
+            _publisher.Publish(new RekordboxImportChanged(
+                RekordboxImportPhase.Finished, 0, 0,
+                new RekordboxImportReport(
+                    SongsInFile: 21, SongsMatched: 18,
+                    NotFound:
+                    [
+                        "C:/Users/demo/Music/Promos/Tessellate - Copper Skyline (Original Mix).mp3",
+                        "C:/Users/demo/Music/Promos/Umbra Lane - Slow Comet.aiff",
+                        "E:/Crates/Vintage/Wren Calloway - Harbour Lights (1998 Remaster).flac",
+                    ],
+                    HotCuesAdded: 96, MemoryCuesAdded: 41, SavedLoopsAdded: 12, CuePointsSet: 15,
+                    GridsImported: 17, GridsSkipped: 1, RatingsSet: 14,
+                    CratesCreated: 5, CratesUpdated: 1, CrateSongsAdded: 63),
+                null));
+            Settle();
             return;
         }
         if (target == "MemoryDemo")
@@ -597,7 +638,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
