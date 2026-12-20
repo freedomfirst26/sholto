@@ -29,7 +29,7 @@ public sealed class TrimEffectTests
     public void The_deck_chain_starts_with_trim_and_the_plain_chain_is_unchanged()
     {
         var factory = new DeckEffectFactory(new TempoMath());
-        Assert.Equal(factory.Chain.Count + 1, factory.DeckChain.Count);
+        Assert.Equal(factory.Chain.Count + 2, factory.DeckChain.Count); // + TRIM and the Beat FX rack
         Assert.Equal(TrimEffect.EffectKey, ((DeckEffect)factory.DeckChain[0](null!, Format)).EffectId);
         Assert.Equal("eq3", ((DeckEffect)factory.Chain[0](null!, Format)).EffectId);
     }

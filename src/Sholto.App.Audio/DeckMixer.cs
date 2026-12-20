@@ -93,6 +93,7 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
         foreach (var effect in _effectsById.Values)
         {
             if (effect is BeatRepeatEffect roll) tempoTargets.Add(roll.SetTempo);
+            else if (effect is ITempoSyncedEffect synced) tempoTargets.Add(synced.SetTempo);
         }
         _tempoTargets = tempoTargets.ToArray();
 
