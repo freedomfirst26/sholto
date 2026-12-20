@@ -21,6 +21,7 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
 using Sholto.App.Analysis.Analyzers.Complement;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.WinMm;
@@ -53,6 +54,9 @@ public sealed class SholtoOptions
 
     /// <summary>Thresholds of the vocal-clash warning.</summary>
     public IOptions<VocalClashOptions> VocalClash { get; }
+
+    /// <summary>How the green vocal bars are found and which are thrown out as bleed or noise.</summary>
+    public IOptions<VocalRegionOptions> VocalRegion { get; }
 
     /// <summary>Timing of the phrase transition (SHIFT + PLAY).</summary>
     public IOptions<TransitionOptions> Transition { get; }
@@ -153,6 +157,7 @@ public sealed class SholtoOptions
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
+        VocalRegion = Options.Create(new VocalRegionOptions());
         Transition = Options.Create(new TransitionOptions());
         Glance = Options.Create(new GlanceOptions());
         WaveformBands = Options.Create(new WaveformBandOptions());
