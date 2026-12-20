@@ -212,3 +212,8 @@ a+=[{"action":"click","target":"FaceplateButton"},{"action":"wait","seconds":0.6
     {"action":"wait","seconds":0.6},shot("tour-controller"),esc]
 a+=tour_finish("screen")+tour_finish("library")+[tour("Menu"),{"action":"wait","seconds":0.6},shot("tour-menu")]
 write("tour",a)
+# Settings ▸ Import rekordbox library…: the modal in its Finished state. The "RekordboxImportDemo" click target publishes
+# a made-up finished import (counts and three made-up rekordbox paths not in the demo library), 2x. Cropped by compose.py.
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"RekordboxImportDemo"},{"action":"wait","seconds":0.6},shot("rekordbox-import")]
+write("rekordbox-import",a)
