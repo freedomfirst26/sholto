@@ -8,7 +8,8 @@ namespace Sholto.App.Decks;
 /// gain; quieter catalogue tracks (-14 to -16) come up 4 to 6 dB, well inside <see cref="MaxBoostDb"/>. A streaming
 /// target such as -14 LUFS would turn nearly every club master down 5 to 8 dB and leave the DJ riding the master to get
 /// it back; -23 (broadcast) far more. Boosting a quiet but full-peak track can push its peaks over full scale on the
-/// deck; Sholto mixes in floating point, so nothing clips there, and the master stage's limiter catches it.
+/// deck; Sholto mixes in floating point, so nothing clips there, and the master stage (6 dB of headroom, then a limiter
+/// at -1 dBFS, see <c>GainStagingOptions</c>) catches it.
 /// </summary>
 public sealed class AutoGainOptions
 {

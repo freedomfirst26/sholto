@@ -191,6 +191,8 @@ internal sealed class TrackLoading : ITrackLoading
         _engine = engine;
         _format = format;
         _deckMixer = new Mixer(engine, format);
+        // Unity, not SoundFlow's -3 dB centre pan: the router applies the one deliberate headroom gain.
+        _deckMixer.UseUnityGain();
 
         // Build the post-mix chain from the ordered factory list handed in
         // at construction (see DeckEffectFactory) and add each modifier to
@@ -276,7 +278,7 @@ internal sealed class TrackLoading : ITrackLoading
         // Carry the channel fader's current attenuation forward — otherwise
         // SoundPlayer defaults to 1.0 and a deck loaded with the fader down
         // bursts in at full volume until the user touches the fader.
-        _player.Volume = 1.0f; // unity — master gain applied downstream by the router (pre-fader cue tap)
+        _player.UseUnityGain(); // exactly unity (no -3 dB pan stage) — master gain applied downstream by the router (pre-fader cue tap)
         _reapplyGain();
         _currentFilePath = filePath;
 
@@ -311,7 +313,7 @@ internal sealed class TrackLoading : ITrackLoading
         // Carry the channel fader's current attenuation forward — otherwise
         // SoundPlayer defaults to 1.0 and a deck loaded with the fader down
         // bursts in at full volume until the user touches the fader.
-        _player.Volume = 1.0f; // unity — master gain applied downstream by the router (pre-fader cue tap)
+        _player.UseUnityGain(); // exactly unity (no -3 dB pan stage) — master gain applied downstream by the router (pre-fader cue tap)
         _reapplyGain();
         _currentFilePath = filePath;
 
@@ -410,7 +412,7 @@ internal sealed class TrackLoading : ITrackLoading
         // Speed is owned by the provider, not the SoundPlayer (see ApplyPlaybackSpeed).
         provider.SetSpeed(_playbackSpeed());
         provider.SetKeyLock(_keyLock());
-        _player.Volume = 1.0f; // unity — master gain applied downstream by the router (pre-fader cue tap)
+        _player.UseUnityGain(); // exactly unity (no -3 dB pan stage) — master gain applied downstream by the router (pre-fader cue tap)
         _reapplyGain();
         _player.Seek(TimeSpan.FromSeconds(Math.Max(0, posSeconds)));
 

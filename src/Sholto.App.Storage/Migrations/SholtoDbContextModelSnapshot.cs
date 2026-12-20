@@ -111,6 +111,25 @@ namespace Sholto.App.Storage.Migrations
                     b.ToTable("GridAdjustments");
                 });
 
+            modelBuilder.Entity("Sholto.App.Storage.Entities.ImportedGrid", b =>
+                {
+                    b.Property<string>("TrackId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Bpm")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("DownbeatSec")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("TrackId");
+
+                    b.ToTable("ImportedGrids");
+                });
+
             modelBuilder.Entity("Sholto.App.Storage.Entities.KeyAnalysisRecord", b =>
                 {
                     b.Property<string>("TrackId")
@@ -357,6 +376,17 @@ namespace Sholto.App.Storage.Migrations
                     b.Navigation("Track");
                 });
 
+            modelBuilder.Entity("Sholto.App.Storage.Entities.ImportedGrid", b =>
+                {
+                    b.HasOne("Sholto.App.Storage.Entities.Track", "Track")
+                        .WithOne("ImportedGrid")
+                        .HasForeignKey("Sholto.App.Storage.Entities.ImportedGrid", "TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Track");
+                });
+
             modelBuilder.Entity("Sholto.App.Storage.Entities.KeyAnalysisRecord", b =>
                 {
                     b.HasOne("Sholto.App.Storage.Entities.Track", "Track")
@@ -436,6 +466,8 @@ namespace Sholto.App.Storage.Migrations
                     b.Navigation("CrateTracks");
 
                     b.Navigation("GridAdjustment");
+
+                    b.Navigation("ImportedGrid");
 
                     b.Navigation("KeyAnalysis");
 

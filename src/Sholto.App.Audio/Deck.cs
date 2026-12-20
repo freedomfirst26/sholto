@@ -157,6 +157,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             setDetectedBasic: _grid.SetDetectedBasic,
             setSampleCount: count => Loading.SetSampleCount(count),
             onStemsReady: samples => Loading.SwitchToStemMode(samples),
+            stemMixture: new StemMixtureBalancer(),
             log: log);
 
         // See TrackLoading's class doc for why this component OWNS _player/
