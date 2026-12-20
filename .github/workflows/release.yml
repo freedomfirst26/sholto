@@ -29,11 +29,6 @@ jobs:
             ext: tar.gz
             setup: sholto-setup
             setup_asset: sholto-setup-linux-x64
-          - rid: win-x64
-            platform: windows-x64
-            ext: zip
-            setup: sholto-setup.exe
-            setup_asset: sholto-setup-windows-x64.exe
 
     env:
       ARCHIVE: sholto-${{ github.ref_name }}-${{ matrix.platform }}.${{ matrix.ext }}
@@ -72,7 +67,7 @@ jobs:
 
       # The full suite gates the release: a failing test stops the run before anything is published or uploaded.
       # The beat model is fetched to where the locator looks, same as ci.yml. The suite runs once, on the linux-x64
-      # leg; the Windows suite runs in ci.yml's windows job on the PR into main.
+      # leg.
       - name: Fetch the beat model for tests
         if: matrix.rid == 'linux-x64'
         run: |

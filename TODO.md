@@ -5,8 +5,9 @@
 - [ ] **Windows comeback: prove cue-on-master on real hardware.** The revert of `d455aea` is done
       (WinMM MIDI + NAudio.Midi, `.exe` tool lookup, `Microsoft.ML.OnnxRuntime.Gpu.Windows` in
       `Sholto.StemWorker.csproj` for win-* RIDs, `%LOCALAPPDATA%` library path, WinExe/manifest/icon,
-      the win-x64 release leg, and a `windows` CI job that runs only on PRs
-      into `main`, pushes to `release/**` and by hand). Built on Linux with `-r win-x64` only; never run
+      the win-x64 release leg, and a `windows` CI job). **The `windows` CI job and the win-x64
+      release leg were removed on 2026-12-20 (the maintainer does not support Windows now); re-add
+      them when Windows comes back (see commit 6b591f30).** Built on Linux with `-r win-x64` only; never run
       on Windows. Left unproven: cue-on-master routing (headphone cue ch3-4 leaking onto master ch1-2
       on WASAPI, where `PipeWireRouter` is a no-op). It stays as code; the maintainer tests it on his
       Windows PC with the FLX4 before the next release, and the docs keep saying "Windows is on the way"
