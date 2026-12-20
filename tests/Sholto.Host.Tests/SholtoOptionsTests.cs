@@ -50,4 +50,15 @@ public class SholtoOptionsTests
         Assert.Equal(CueColour.Orange, options.DefaultLoopColour);
         Assert.Equal(0.05, options.CallToleranceSec);
     }
+
+    [Fact]
+    public void The_rekordbox_import_options_are_registered_at_their_defaults()
+    {
+        var options = new SholtoOptions(new RecordingLogFactory()).RekordboxImport.Value;
+
+        Assert.Equal(2.0, options.DurationToleranceSec);
+        Assert.Equal(0.05, options.ConstantTempoToleranceBpm);
+        Assert.Equal(0.001, options.SamePointToleranceSec);
+        Assert.Equal(200, options.BatchSize);
+    }
 }
