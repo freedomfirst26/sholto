@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Sholto.App;
@@ -406,6 +407,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>Clicks the centre of row <paramref name="index"/> of the named
     /// control. "TrackList" (the library <see cref="ListBox"/>, named in
     /// MainWindow.axaml) is a real click; "LayoutWizard" / "Settings" do what Settings ▸ Layout Wizard… / Settings… do;
+    /// "TourHelp" clicks the top bar's "?" (the tour's menu);
     /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders
     /// (headless menus do not open as popups). The vocabulary stays honest about what this
     /// harness can actually reach today rather than pretending to be general.</summary>
@@ -453,6 +455,14 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             var parts = target["WindowSize:".Length..].Split('x');
             _window.Width = double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
             _window.Height = double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+            Settle();
+            return;
+        }
+        if (target == "TourHelp")
+        {
+            // The top bar's "?": a real click on the button, which opens the tour's menu as F1 and Settings ▸ Tour… do.
+            var help = _window.FindControl<Button>("TourHelpButton") ?? throw new InvalidOperationException("TourHelpButton not found.");
+            help.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Settle();
             return;
         }
