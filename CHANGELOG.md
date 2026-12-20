@@ -11,6 +11,10 @@ changed at the decks, not which class moved.
 
 - **Manage your hot cues and memory cues from a slide-out panel on each deck.** Click the small handle on a deck's right edge (Esc or the handle again slides it back) to see that deck's eight hot-cue pads with their names and times, and its memory cues and saved loops. Click an empty pad to set a cue at the playhead; click a filled pad to rename it, pick one of eight colours or delete it. Drag the panel's left edge to resize it; its width and whether it is open are remembered. Hot cues can now carry a name, and the names from a rekordbox import come across.
 
+### Improved
+
+- **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.
+
 ### Fixed
 
 - **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
