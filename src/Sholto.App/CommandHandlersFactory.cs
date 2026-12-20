@@ -163,6 +163,10 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SortTrackList>(core.TrackList);
         registry.Register<ClearTrackList>(core.TrackList);
 
+        var vocalRegions = new DeckVocalRegionCommandHandlers(core.Decks);
+        registry.Register<EraseVocalRegion>(vocalRegions);
+        registry.Register<RestoreVocalRegions>(vocalRegions);
+
         var tuning = new DeckTuningCommandHandlers(core.Decks);
         registry.Register<ChangeBpmMultiplier>(tuning);
         registry.Register<ResetDeckToAnalysis>(tuning);
