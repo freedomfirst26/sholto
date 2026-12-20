@@ -45,8 +45,8 @@ public class DdjFlx4MappingPadTests
         ControllerEvent expected = (note - 0x10) switch
         {
             0 => new ControllerEvent.EchoHold(deck, Pressed: false),
-            1 => new ControllerEvent.RollHold(deck, Pressed: false),
-            2 => new ControllerEvent.CrushHold(deck, Pressed: false),
+            1 => new ControllerEvent.CrushHold(deck, Pressed: false),
+            2 => new ControllerEvent.RollHold(deck, Pressed: false),
             _ => new ControllerEvent.TransHold(deck, Pressed: false),
         };
         Assert.Equal(expected, Up(channel, note));
@@ -139,16 +139,20 @@ public class DdjFlx4MappingPadTests
     // ---- PAD FX1 ------------------------------------------------------------------
 
     [Fact]
-    public void Pad_fx1_pad_one_echoes_and_pad_two_rolls_on_both_edges()
+    public void Pad_fx1_pad_one_echoes_pad_two_crushes_and_pad_three_rolls_on_both_edges()
     {
         Assert.Equal(new ControllerEvent.EchoHold(0, true), Down(8, 0x10));
         Assert.Equal(new ControllerEvent.EchoHold(0, false), Up(8, 0x10));
         Assert.Equal(new ControllerEvent.EchoHold(1, true), Down(10, 0x10));
         Assert.Equal(new ControllerEvent.EchoHold(1, false), Up(10, 0x10));
-        Assert.Equal(new ControllerEvent.RollHold(1, true), Down(10, 0x11));
-        Assert.Equal(new ControllerEvent.RollHold(1, false), Up(10, 0x11));
-        Assert.Equal(new ControllerEvent.CrushHold(0, true), Down(8, 0x12));
-        Assert.Equal(new ControllerEvent.CrushHold(1, false), Up(10, 0x12));
+        Assert.Equal(new ControllerEvent.CrushHold(1, true), Down(10, 0x11));
+        Assert.Equal(new ControllerEvent.CrushHold(1, false), Up(10, 0x11));
+        Assert.Equal(new ControllerEvent.CrushHold(0, true), Down(8, 0x11));
+        Assert.Equal(new ControllerEvent.CrushHold(0, false), Up(8, 0x11));
+        Assert.Equal(new ControllerEvent.RollHold(0, true), Down(8, 0x12));
+        Assert.Equal(new ControllerEvent.RollHold(0, false), Up(8, 0x12));
+        Assert.Equal(new ControllerEvent.RollHold(1, true), Down(10, 0x12));
+        Assert.Equal(new ControllerEvent.RollHold(1, false), Up(10, 0x12));
     }
 
     [Fact]

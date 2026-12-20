@@ -61,6 +61,37 @@ public sealed class DdjFlx4Options
     public int LoadDeck0Note { get; set; } = 0x46;
     public int LoadDeck1Note { get; set; } = 0x47;
 
+    // --- BEAT FX section ----------------------------------------------------------
+    // FX SELECT, FX ON/OFF, CH SELECT and LEVEL/DEPTH all live on BeatFxMidiChannel (wire channel 5 = status
+    // 0x94 / 0xB4), which also carries the BEAT ◀ ▶ arrows (NudgeGridChannel).
+
+    /// <summary>The BEAT FX section's channel. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxMidiChannel { get; set; } = 5;
+    /// <summary>FX SELECT (the faceplate's ▲): next effect. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxSelectNextNote { get; set; } = 0x63;
+    /// <summary>Shift + FX SELECT (the faceplate's ▼): previous effect. Mixxx's DDJ-FLX4 values; not yet captured on
+    /// this unit.</summary>
+    public int BeatFxSelectPreviousNote { get; set; } = 0x64;
+    /// <summary>FX ON/OFF. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxOnOffNote { get; set; } = 0x47;
+    /// <summary>A second channel FX ON/OFF (<see cref="BeatFxOnOffNote"/>) is accepted on: this unit was captured
+    /// sending it on channel 6 (status 0x95) on 2026-09-09 with SHOLTO_MIDI_LOG=1, where Mixxx's DDJ-FLX4 values
+    /// say channel 5. The channel may follow CH SELECT; desk check D1 settles it.</summary>
+    public int BeatFxOnOffCapturedChannel { get; set; } = 6;
+    /// <summary>CH SELECT at 1. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxChannel1Note { get; set; } = 0x10;
+    /// <summary>CH SELECT at 2. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxChannel2Note { get; set; } = 0x11;
+    /// <summary>CH SELECT at 1&amp;2. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxChannelBothNote { get; set; } = 0x14;
+    /// <summary>LEVEL/DEPTH knob, the 14-bit pair's MSB (the LSB, 0x22, is dropped). Mixxx's DDJ-FLX4 values; not yet
+    /// captured on this unit.</summary>
+    public int BeatFxLevelControl { get; set; } = 0x02;
+    /// <summary>The FX ON/OFF LED's NoteOn status byte. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxOnLightStatus { get; set; } = 0x94;
+    /// <summary>The FX ON/OFF LED's note. Mixxx's DDJ-FLX4 values; not yet captured on this unit.</summary>
+    public int BeatFxOnLightNote { get; set; } = 0x47;
+
     // --- Notes: pads -------------------------------------------------------------
     // Each deck has a dedicated pad channel; the pad mode the hardware is in decides which note range its
     // eight pads send, a pad's note being <page base> + pad index (0-7). Only the HOT CUE and PAD FX1

@@ -1,0 +1,18 @@
+using Sholto.App.Library.Rekordbox;
+
+namespace Sholto.App.Tests;
+
+/// <summary>The rekordbox import options keep their documented defaults.</summary>
+public class RekordboxImportOptionsTests
+{
+    [Fact]
+    public void Defaults_are_pinned()
+    {
+        var options = new RekordboxImportOptions();
+
+        Assert.Equal(2.0, options.DurationToleranceSec);
+        Assert.Equal(0.05, options.ConstantTempoToleranceBpm);
+        Assert.Equal(0.001, options.SamePointToleranceSec);
+        Assert.Equal(200, options.BatchSize);
+    }
+}

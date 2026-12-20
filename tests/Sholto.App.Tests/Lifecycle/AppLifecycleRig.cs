@@ -91,7 +91,7 @@ internal sealed class AppLifecycleRig
             Library.Library, Database, appThread, Library.Bus, musicDirOverride, analysisDirOverride,
             Directory.CreateTempSubdirectory("sholto-legacy-").FullName, Logs.Create("Library"), Logs.Create("Folders"));
         Lifecycle = new AppLifecycle(
-            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower,
+            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, RekordboxImport,
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
@@ -117,6 +117,7 @@ internal sealed class AppLifecycleRig
     public FakeTagService Tags { get; }
     public FakeMemoryPointStore MemoryPoints { get; } = new();
     public RecordingGridFollower GridFollower { get; } = new();
+    public RecordingRekordboxImport RekordboxImport { get; } = new();
     public FakeSettingsStore Settings { get; } = new();
     public DatabaseStack? Stack { get; }
     public FakeLibraryDatabase Database { get; }
