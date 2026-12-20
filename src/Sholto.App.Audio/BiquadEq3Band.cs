@@ -24,6 +24,13 @@ namespace Sholto.App.Audio;
 /// allocations, no list mutation.
 ///
 /// Mix 0 skips the DSP entirely and clears its state, so it resumes clean.
+///
+/// Unity bypass: with every band at 1 the effect leaves the buffer untouched. The gain smoother snaps onto its
+/// target (<see cref="SmoothingExtensions.SmoothToward"/>), so a knob that goes back to unity really reaches 1
+/// and the bypass is entered again: that buffer crossfades from the filtered sum (an all-pass, not the input) to
+/// the dry input, then the filter state is cleared. Filter state is flushed to zero below
+/// <see cref="DenormalExtensions.FlushBelow"/> after every buffer, so a band ringing out into silence never
+/// leaves subnormals behind.
 /// </summary>
 public sealed class BiquadEq3Band : DeckEffect
 {
@@ -56,6 +63,9 @@ public sealed class BiquadEq3Band : DeckEffect
 
     // Audio-thread-only live gains.
     private float _gain0 = 1f, _gain1 = 1f, _gain2 = 1f;
+
+    // Audio-thread-only: true while the unity fast path is passing the input through untouched.
+    private bool _bypassed = true;
 
     // LR4 = two cascaded Butterworth biquads per crossover stage.
     private readonly Biquad _lpA, _lpB;             // 4th-order LP @ 250 Hz  → Low band
@@ -118,6 +128,7 @@ public sealed class BiquadEq3Band : DeckEffect
         _gain0 = Volatile.Read(ref _targetGain0);
         _gain1 = Volatile.Read(ref _targetGain1);
         _gain2 = Volatile.Read(ref _targetGain2);
+        _bypassed = AtUnity(_gain0, _gain1, _gain2, _gain0, _gain1, _gain2);
         _lpA.Clear(); _lpB.Clear();
         _midHpA.Clear(); _midHpB.Clear();
         _midLpA.Clear(); _midLpB.Clear();
@@ -130,21 +141,25 @@ public sealed class BiquadEq3Band : DeckEffect
         float t1 = Volatile.Read(ref _targetGain1);
         float t2 = Volatile.Read(ref _targetGain2);
 
-        // Fast path: targets already match current gains and all are unity →
-        // bands sum back to the input, no filtering needed.
-        if (t0 == 1f && t1 == 1f && t2 == 1f
-            && _gain0 == 1f && _gain1 == 1f && _gain2 == 1f) return;
+        // Fast path: every band settled at unity → pass the input through untouched.
+        bool atUnity = AtUnity(t0, t1, t2, _gain0, _gain1, _gain2);
+        if (atUnity && _bypassed) return;
+        // Just settled at unity: this buffer crossfades from the filtered sum to the dry input, then the bypass holds.
+        bool enteringBypass = atUnity;
+        _bypassed = false;
 
         // Local copies so the JIT keeps them in registers across the inner loop.
         float g0 = _gain0, g1 = _gain1, g2 = _gain2;
 
         int frames = buffer.Length / channels;
+        float fadeStep = frames > 0 ? 1f / frames : 1f;
         for (int i = 0; i < frames; i++)
         {
-            // Smooth gains toward target sample-by-sample (one-pole IIR).
-            g0 += (t0 - g0) * GainSmoothAlpha;
-            g1 += (t1 - g1) * GainSmoothAlpha;
-            g2 += (t2 - g2) * GainSmoothAlpha;
+            // Smooth gains toward target sample-by-sample (one-pole IIR), landing exactly on it.
+            g0 = g0.SmoothToward(t0, GainSmoothAlpha);
+            g1 = g1.SmoothToward(t1, GainSmoothAlpha);
+            g2 = g2.SmoothToward(t2, GainSmoothAlpha);
+            float toDry = enteringBypass ? (i + 1) * fadeStep : 0f;
 
             int baseIdx = i * channels;
             for (int ch = 0; ch < channels; ch++)
@@ -158,12 +173,31 @@ public sealed class BiquadEq3Band : DeckEffect
                 // High band: HP → HP
                 float hi = _hpB.Step(_hpA.Step(x, ch), ch);
 
-                buffer[baseIdx + ch] = lo * g0 + mid * g1 + hi * g2;
+                float wet = lo * g0 + mid * g1 + hi * g2;
+                buffer[baseIdx + ch] = wet + (x - wet) * toDry;
             }
         }
 
         _gain0 = g0; _gain1 = g1; _gain2 = g2;
+        if (enteringBypass)
+        {
+            _bypassed = true;
+            _lpA.Clear(); _lpB.Clear();
+            _midHpA.Clear(); _midHpB.Clear();
+            _midLpA.Clear(); _midLpB.Clear();
+            _hpA.Clear(); _hpB.Clear();
+        }
+        else
+        {
+            _lpA.FlushDenormals(); _lpB.FlushDenormals();
+            _midHpA.FlushDenormals(); _midHpB.FlushDenormals();
+            _midLpA.FlushDenormals(); _midLpB.FlushDenormals();
+            _hpA.FlushDenormals(); _hpB.FlushDenormals();
+        }
     }
+
+    private bool AtUnity(float t0, float t1, float t2, float g0, float g1, float g2) =>
+        t0 == 1f && t1 == 1f && t2 == 1f && g0 == 1f && g1 == 1f && g2 == 1f;
 
     public override float ProcessSample(float sample, int channel)
     {
@@ -191,6 +225,12 @@ public sealed class BiquadEq3Band : DeckEffect
         {
             Array.Clear(_z1);
             Array.Clear(_z2);
+        }
+
+        internal void FlushDenormals()
+        {
+            _z1.AsSpan().FlushDenormals();
+            _z2.AsSpan().FlushDenormals();
         }
 
         public float Step(float x, int channel)

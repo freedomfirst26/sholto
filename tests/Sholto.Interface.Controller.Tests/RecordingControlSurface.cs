@@ -21,6 +21,7 @@ public sealed class RecordingControlSurface : IControlSurface
     public bool[] HeadphoneCue { get; } = new bool[2];
     public bool[] TransportCue { get; } = new bool[2];
     public bool MasterCue { get; private set; }
+    public bool BeatFxOn { get; set; }
     public PadPage[] Page { get; } = [PadPage.HotCue, PadPage.HotCue];
     public int Writes { get; private set; }
 
@@ -37,6 +38,7 @@ public sealed class RecordingControlSurface : IControlSurface
     public void SetHeadphoneCueLight(int deck, bool on) { HeadphoneCue[deck] = on; Writes++; }
     public void SetTransportCueLight(int deck, bool on) { TransportCue[deck] = on; Writes++; }
     public void SetMasterCueLight(bool on) { MasterCue = on; Writes++; }
+    public void SetBeatFxLight(bool on) { BeatFxOn = on; Writes++; }
     public void SetPadPage(int deck, PadPage page) { Page[deck] = page; Writes++; }
     public void Dispose() { }
 }

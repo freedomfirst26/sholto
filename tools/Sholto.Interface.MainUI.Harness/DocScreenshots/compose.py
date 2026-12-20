@@ -92,6 +92,12 @@ save(crop(load("tour-library"),(0,38-24,1200,266+24),2),"tour-library")
 k=load("key-lock"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
 c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
 save(c,"key-lock")
+# Auto gain: the same crop as Key lock, on the shot where deck 1 is a loud master turned down (-3.5 dB) and deck 2 a
+# quiet one turned up (+4.0 dB): title, key chip, lock and the auto gain chip, deck 1 above deck 2, 2x. Re-measure with
+# the Key lock crop.
+k=load("auto-gain"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
+c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
+save(c,"auto-gain")
 # Memory cues and saved loops: deck 1's section map and waveform row with the memory panel open over the disc, 2x.
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
@@ -113,3 +119,7 @@ for i,b in enumerate(bs): c.paste(b,(0,i*(b.height+8)))
 save(c,"vocal-clash-badges")
 # Star ratings: the Track List's Track to Rating columns, rows 1-4; the second row (rated 3) shows an armed 5-star change.
 save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")
+# Beat FX: the strip at the left of the sync strip (power, effect, beats, level, CH SELECT chips), 2x. Window coordinates
+# measured from the harness shot: the strip runs from x 0 to 380 in the sync strip, y 583 to 617. Re-measure when the
+# layout changes.
+save(crop(load("beat-fx"),(0,583,380,617),2),"beat-fx")

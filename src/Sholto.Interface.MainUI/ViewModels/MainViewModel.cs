@@ -8,6 +8,8 @@ using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
+using Sholto.Data.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -31,6 +33,7 @@ public sealed class MainViewModel :
     IEventHandler<TrackLoadFailed>,
     IEventHandler<SystemCheckReported>,
     IEventHandler<LibraryAnalysisProgressChanged>,
+    IEventHandler<AutoGainChanged>,
     IEventHandler<MixRecordingStopped>
 {
     private MagnetLink _magnetLink;
@@ -173,6 +176,26 @@ public sealed class MainViewModel :
         return $"Recording stopped: {e.Reason} (saved {fileName})";
     }
 
+    private bool _isAutoGainOn;
+    /// <summary>Auto gain, as the App last said (Settings ▸ Auto gain). Setting it asks the App; the App's answer is what
+    /// the menu then shows.</summary>
+    public bool IsAutoGainOn
+    {
+        get => _isAutoGainOn;
+        set
+        {
+            if (_isAutoGainOn == value) return;
+            _sender.Send(new SetAutoGain(value, new Origin(InterfaceIds.MainUI, "menu", "auto-gain")));
+        }
+    }
+
+    void IEventHandler<AutoGainChanged>.Handle(in AutoGainChanged e)
+    {
+        if (_isAutoGainOn == e.On) return;
+        _isAutoGainOn = e.On;
+        Notify(nameof(IsAutoGainOn));
+    }
+
     private bool _isLibraryAnalysisRunning;
     /// <summary>A library analysis is running: the menu's cancel entry is enabled only then.</summary>
     public bool IsLibraryAnalysisRunning
@@ -298,21 +321,26 @@ public sealed class MainViewModel :
     /// <summary>The Folders panel (Settings ▸ Folders…, first run, upgrade, drive missing): the music and analysis folders.</summary>
     public IFoldersViewModel Folders { get; }
 
+    /// <summary>The "Import from rekordbox" modal (Settings ▸ Import rekordbox library…): it follows the import's progress
+    /// and shows what came across.</summary>
+    public IRekordboxImportViewModel RekordboxImport { get; }
+
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
-    /// picker, system report, layout wizard, settings, folders, track actions, and last the tour menu when there is a
+    /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
     /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
     /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(9) { OutputPicker };
+            var modals = new List<IModal>(10) { OutputPicker };
             if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
             modals.Add(LayoutWizard);
             modals.Add(Settings);
             modals.Add(Folders);
+            modals.Add(RekordboxImport);
             modals.Add(TrackActions);
             if (Tutorial is not null) modals.Add(Tutorial.Menu);
             return modals;
@@ -396,6 +424,7 @@ public sealed class MainViewModel :
                          ILayoutWizardViewModel layoutWizard,
                          ISettingsViewModel settings,
                          IFoldersViewModel folders,
+                         IRekordboxImportViewModel rekordboxImport,
                          ITrackListViewModel trackList,
                          IToastViewModel toast,
                          IMixRecordingViewModel mixRecording,
@@ -406,9 +435,11 @@ public sealed class MainViewModel :
                          IFaceplateGuideCoordinator faceplate,
                          IPhaseMeterViewModel phaseMeter,
                          IVocalClashViewModel vocalClash,
-                         ITransitionChipViewModel transitionChip)
+                         ITransitionChipViewModel transitionChip,
+                         IBeatFxStripViewModel beatFx)
     {
         TransitionChip = transitionChip;
+        BeatFx = beatFx;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -421,6 +452,7 @@ public sealed class MainViewModel :
         LayoutWizard = layoutWizard;
         Settings = settings;
         Folders = folders;
+        RekordboxImport = rekordboxImport;
         _themes = themes;
         _sender = sender;
         _rows = rows;
@@ -438,6 +470,7 @@ public sealed class MainViewModel :
         _trackActions.PropertyChanged += (_, e) => Notify(e.PropertyName);
         _systemReport.PropertyChanged += (_, e) => Notify(e.PropertyName);
         _faceplate.PropertyChanged += (_, e) => Notify(e.PropertyName);
+        RekordboxImport.Finished += _toast.Show;
 
         // A theme worn for any reason (menu pick, restore, the wizard's live try-on) re-emits the theme-derived
         // bindings; only a choice is sent to the App.
@@ -472,6 +505,7 @@ public sealed class MainViewModel :
         // The App announces; this view model caches and re-emits for the bindings. State events are
         // replayed on subscribe, so a view model built after the App started still shows the real picture.
         subscriber.Subscribe<LibraryUnreachableChanged>(this);
+        subscriber.Subscribe<AutoGainChanged>(this);
         subscriber.Subscribe<HarmonyReferenceChanged>(this);
         subscriber.Subscribe<SelectionChanged>(this);
         subscriber.Subscribe<CrossfaderChanged>(this);
@@ -587,6 +621,11 @@ public sealed class MainViewModel :
         _sender.Send(new ChangeFolders(new Origin(InterfaceIds.MainUI, "menu", "change-folders")));
     }
 
+    /// <summary>Settings ▸ Import rekordbox library…, once the DJ picked the collection XML: the App imports it and
+    /// reports through <c>RekordboxImportChanged</c>, which opens <see cref="RekordboxImport"/>.</summary>
+    public void RequestImportRekordbox(string xmlPath) =>
+        _sender.Send(new ImportRekordboxLibrary(xmlPath, new Origin(InterfaceIds.MainUI, "menu", "import-rekordbox")));
+
     /// <summary>Menu: analyse every library song not analysed yet, in the background.</summary>
     public void RequestAnalyzeLibrary() =>
         _sender.Send(new AnalyzeLibrary(new Origin(InterfaceIds.MainUI, "menu", "analyze-library")));
@@ -644,6 +683,9 @@ public sealed class MainViewModel :
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
     public ITransitionChipViewModel TransitionChip { get; }
+
+    /// <summary>The Beat FX strip at the left of the sync strip.</summary>
+    public IBeatFxStripViewModel BeatFx { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>

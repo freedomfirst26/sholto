@@ -216,11 +216,14 @@
                 <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
+                <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
                 <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
                 <MenuItem Header="Cancel library analysis" Click="OnCancelLibraryAnalysisClick"
                           IsEnabled="{Binding IsLibraryAnalysisRunning}"/>
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
+                <MenuItem Header="Auto gain" ToggleType="CheckBox"
+                          IsChecked="{Binding IsAutoGainOn, Mode=TwoWay}"/>
                 <MenuItem Header="Settings…" Click="OnSettingsClick"/>
             </MenuItem>
         </Menu>
@@ -751,10 +754,13 @@
                     </Border>
                 </StackPanel>
             </Grid>
-            <!-- The phrase-transition countdown chip, right-aligned in column 2. Its own grid with the same columns, so it
+            <!-- The Beat FX strip, left in column 0, and the phrase-transition countdown chip, right-aligned in column 2. Its own grid with the same columns, so it
                  shows while a deck is queued even when the phase meter is hidden (only one deck plays then); the chip
                  hides itself when nothing is queued. -->
             <Grid ColumnDefinitions="*,360,*">
+                <!-- The Beat FX strip, always shown, at the left of column 0 (the magnet sits at its right edge). -->
+                <v:BeatFxStrip x:Name="BeatFxStrip" Grid.Column="0" DataContext="{Binding BeatFx}" guide:GuideTarget.Id="sync.beatfx"
+                               HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0"/>
                 <v:TransitionChip x:Name="TransitionChip" Grid.Column="2" DataContext="{Binding TransitionChip}"
                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
             </Grid>
@@ -806,6 +812,10 @@
     <!-- Settings ▸ Folders…, first run, upgrade and drive-missing: the music and analysis folders. -->
     <modal:ModalShell Modal="{Binding Folders}">
         <modal:ModalShell.Body><v:FoldersOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Settings ▸ Import rekordbox library…: the import's progress, then what came across and what was not found. -->
+    <modal:ModalShell Modal="{Binding RekordboxImport}">
+        <modal:ModalShell.Body><v:RekordboxImportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
 
     <!-- Audio output picker (the App asks at first run, when the saved device is missing, or from
