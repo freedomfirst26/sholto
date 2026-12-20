@@ -96,3 +96,9 @@ save(c,"key-lock")
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
+# Stem down greys its band: deck 1's disc and stem chips with every stem up, then with SHIFT + LOW turned to silence
+# (drums down: the bass glow goes grey), 2x. Window coordinates measured from the harness shot: deck 1's disc from
+# x 12, y 388 to the chips' bottom at y 560. Re-measure when the deck layout changes.
+a=crop(load("stem-bands-up"),(12,388,168,560),2); b=crop(load("stem-bands-down"),(12,388,168,560),2)
+c=Image.new("RGB",(a.width*2+12,a.height),BG); c.paste(a,(0,0)); c.paste(b,(a.width+12,0))
+save(c,"stem-band-down")

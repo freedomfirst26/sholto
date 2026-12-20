@@ -29,6 +29,10 @@ public class GlanceViewOptionsTests
         Assert.Equal(0.3, new DeckViewOptions().StemChipMinOpacity);
 
     [Fact]
+    public void Stem_band_down_level_defaults_to_five_hundredths() =>
+        Assert.Equal(0.05, new DeckViewOptions().StemBandDownLevel);
+
+    [Fact]
     public void Beat_fx_label_linger_defaults_to_two_seconds() =>
         Assert.Equal(2.0, new DeckViewOptions().BeatFxLabelLingerSeconds);
 
