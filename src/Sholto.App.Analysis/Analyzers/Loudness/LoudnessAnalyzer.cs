@@ -9,7 +9,7 @@ namespace Sholto.App.Analysis.Analyzers.Loudness;
 ///
 /// The filter coefficients are derived for the track's own sample rate (the BS.1770 analogue prototypes, as
 /// libebur128 does), so 44.1 and 48 kHz read alike. One pass over the samples, two biquads per channel, no
-/// allocation beyond the per-step sums: about 50 ms of CPU for a six-minute track. Matches ffmpeg's ebur128 filter to
+/// allocation beyond the per-step sums: about 0.1 s of CPU for a six-minute stereo track. Matches ffmpeg's ebur128 filter to
 /// within 0.1 LU on music.
 /// </summary>
 public sealed class LoudnessAnalyzer : ILoudnessAnalyzer
@@ -21,13 +21,6 @@ public sealed class LoudnessAnalyzer : ILoudnessAnalyzer
     private const double RelativeGateLu = -10.0;
     private const double LoudnessOffset = -0.691;
 
-    // The K-weighting prototypes (stage 1: high shelf; stage 2: RLB high pass), as derived in libebur128.
-    private const double ShelfHz = 1681.974450955533;
-    private const double ShelfGainDb = 3.999843853973347;
-    private const double ShelfQ = 0.7071752369554196;
-    private const double ShelfVbExponent = 0.4996667741545416;
-    private const double HighPassHz = 38.13547087602444;
-    private const double HighPassQ = 0.5003270373238773;
 
     public double? Measure(float[] samples, int channels, int sampleRate)
     {
@@ -39,8 +32,7 @@ public sealed class LoudnessAnalyzer : ILoudnessAnalyzer
 
         // Sum of K-weighted squares per 100 ms step, all channels added (each weighted 1).
         var stepSums = new double[steps];
-        for (int ch = 0; ch < channels; ch++)
-            AccumulateChannel(samples, channels, ch, sampleRate, stepFrames, stepSums);
+        AccumulateChannels(samples, channels, sampleRate, stepFrames, stepSums);
 
         int blocks = steps - StepsPerBlock + 1;
         double blockFrames = stepFrames * StepsPerBlock;
@@ -69,42 +61,70 @@ public sealed class LoudnessAnalyzer : ILoudnessAnalyzer
         return gatedCount == 0 ? null : LoudnessOf(gatedSum / gatedCount);
     }
 
-    private void AccumulateChannel(float[] samples, int channels, int channel, int sampleRate, int stepFrames, double[] stepSums)
+    // Accumulates channels two at a time (or the last one alone): two independent filter chains in one loop keep the
+    // CPU busy while each chain waits on its own previous output, which is what bounds a single IIR pass.
+    private void AccumulateChannels(float[] samples, int channels, int sampleRate, int stepFrames, double[] stepSums)
     {
-        // Stage 1: the high shelf.
-        double k = Math.Tan(Math.PI * ShelfHz / sampleRate);
-        double vh = Math.Pow(10.0, ShelfGainDb / 20.0);
-        double vb = Math.Pow(vh, ShelfVbExponent);
-        double a0 = 1.0 + k / ShelfQ + k * k;
-        double sb0 = (vh + vb * k / ShelfQ + k * k) / a0;
-        double sb1 = 2.0 * (k * k - vh) / a0;
-        double sb2 = (vh - vb * k / ShelfQ + k * k) / a0;
-        double sa1 = 2.0 * (k * k - 1.0) / a0;
-        double sa2 = (1.0 - k / ShelfQ + k * k) / a0;
+        var k = new KWeighting(sampleRate);
+        for (int ch = 0; ch < channels; ch += 2)
+        {
+            if (ch + 1 < channels) AccumulatePair(samples, channels, ch, k, stepFrames, stepSums);
+            else AccumulateSingle(samples, channels, ch, k, stepFrames, stepSums);
+        }
+    }
 
-        // Stage 2: the high pass (numerator 1, -2, 1).
-        k = Math.Tan(Math.PI * HighPassHz / sampleRate);
-        double h0 = 1.0 + k / HighPassQ + k * k;
-        double ha1 = 2.0 * (k * k - 1.0) / h0;
-        double ha2 = (1.0 - k / HighPassQ + k * k) / h0;
-
-        // Direct form II transposed state.
-        double s1 = 0, s2 = 0, h1 = 0, h2 = 0;
-        int steps = stepSums.Length;
+    private void AccumulatePair(float[] samples, int channels, int channel, KWeighting k, int stepFrames, double[] stepSums)
+    {
+        // Direct form II transposed state: a/b for the two channels, s for the shelf, h for the high pass.
+        double as1 = 0, as2 = 0, ah1 = 0, ah2 = 0;
+        double bs1 = 0, bs2 = 0, bh1 = 0, bh2 = 0;
         int index = channel;
-        for (int step = 0; step < steps; step++)
+        for (int step = 0; step < stepSums.Length; step++)
+        {
+            double accA = 0, accB = 0;
+            for (int f = 0; f < stepFrames; f++, index += channels)
+            {
+                double xa = samples[index];
+                double xb = samples[index + 1];
+
+                double ya = k.Sb0 * xa + as1;
+                double yb = k.Sb0 * xb + bs1;
+                as1 = k.Sb1 * xa - k.Sa1 * ya + as2;
+                bs1 = k.Sb1 * xb - k.Sa1 * yb + bs2;
+                as2 = k.Sb2 * xa - k.Sa2 * ya;
+                bs2 = k.Sb2 * xb - k.Sa2 * yb;
+
+                double za = ya + ah1;
+                double zb = yb + bh1;
+                ah1 = -2.0 * ya - k.Ha1 * za + ah2;
+                bh1 = -2.0 * yb - k.Ha1 * zb + bh2;
+                ah2 = ya - k.Ha2 * za;
+                bh2 = yb - k.Ha2 * zb;
+
+                accA += za * za;
+                accB += zb * zb;
+            }
+            stepSums[step] += accA + accB;
+        }
+    }
+
+    private void AccumulateSingle(float[] samples, int channels, int channel, KWeighting k, int stepFrames, double[] stepSums)
+    {
+        double s1 = 0, s2 = 0, h1 = 0, h2 = 0;
+        int index = channel;
+        for (int step = 0; step < stepSums.Length; step++)
         {
             double acc = 0;
             for (int f = 0; f < stepFrames; f++, index += channels)
             {
                 double x = samples[index];
-                double y = sb0 * x + s1;
-                s1 = sb1 * x - sa1 * y + s2;
-                s2 = sb2 * x - sa2 * y;
+                double y = k.Sb0 * x + s1;
+                s1 = k.Sb1 * x - k.Sa1 * y + s2;
+                s2 = k.Sb2 * x - k.Sa2 * y;
 
                 double z = y + h1;
-                h1 = -2.0 * y - ha1 * z + h2;
-                h2 = y - ha2 * z;
+                h1 = -2.0 * y - k.Ha1 * z + h2;
+                h2 = y - k.Ha2 * z;
                 acc += z * z;
             }
             stepSums[step] += acc;

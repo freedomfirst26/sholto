@@ -84,7 +84,7 @@ public sealed class BasicAnalysisStage(
             }
         }, ct);
 
-        // Loudness (~50 ms) runs beside both; auto gain reads it. A failure only costs auto gain, never the analysis.
+        // Loudness (~0.1 s) runs beside both; auto gain reads it. A failure only costs auto gain, never the analysis.
         var loudnessTask = _background.RunAsync(() =>
         {
             try { return _loudnessAnalyzer.Measure(stereoSamples, channels, sampleRate); }
