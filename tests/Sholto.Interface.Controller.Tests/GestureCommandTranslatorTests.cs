@@ -79,6 +79,11 @@ public class GestureCommandTranslatorTests
             [GestureIds.GridNudgeForward] = new ControllerEvent.NudgeGrid(-1, 1),
             [GestureIds.BeatFxShorter] = new ControllerEvent.NudgeGrid(-1, -1),
             [GestureIds.BeatFxLonger] = new ControllerEvent.NudgeGrid(-1, 1),
+            [GestureIds.BeatFxSelectNext] = new ControllerEvent.BeatFxSelect(1),
+            [GestureIds.BeatFxSelectPrev] = new ControllerEvent.BeatFxSelect(-1),
+            [GestureIds.BeatFxToggle] = new ControllerEvent.BeatFxOnOffPressed(),
+            [GestureIds.BeatFxLevel] = new ControllerEvent.BeatFxLevelMoved(0.5),
+            [GestureIds.BeatFxChannel] = new ControllerEvent.BeatFxChannelSelected(Sholto.Data.BeatFx.BeatFxChannel.Both),
             [GestureIds.BrowseTurn] = new ControllerEvent.BrowseRotated(1),
             [GestureIds.ShiftHold] = new ControllerEvent.DeckShift(0, true),
         };
