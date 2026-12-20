@@ -20,9 +20,10 @@ public sealed class MainViewModelFactory(
     ISystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, ITrackListViewModel trackList,
     ITransitionChipViewModelFactory transitionChip,
     IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
-    ITutorialViewModelFactory? tutorial = null)
+    ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null)
     : IMainViewModelFactory
 {
+    private readonly IOptions<PhaseMeterDisplayOptions> _phaseMeterDisplay = phaseMeterDisplay ?? Options.Create(new PhaseMeterDisplayOptions());
     private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay ?? Options.Create(new DropoutDisplayOptions());
     private readonly IThemeViewModel _themes = themes;
     private readonly IOverlayViewModelFactory _overlays = overlays;
@@ -62,7 +63,7 @@ public sealed class MainViewModelFactory(
             new TrackActionsCoordinator(_overlays, _trackActions),
             new SystemReportCoordinator(_systemReport),
             faceplate,
-            new PhaseMeterViewModel(_subscriber),
+            new PhaseMeterViewModel(_subscriber, _phaseMeterDisplay),
             new VocalClashViewModel(_subscriber),
             _transitionChip.Create())
         {

@@ -61,7 +61,7 @@ public class LibraryAnalysisMenuTests
             new SystemReportCoordinator(new SystemReportViewModel(_bus, _bus)),
             new FaceplateGuideCoordinator(new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()), new AlwaysHintPolicy())),
-            new PhaseMeterViewModel(_bus),
+            new PhaseMeterViewModel(_bus, Microsoft.Extensions.Options.Options.Create(new PhaseMeterDisplayOptions())),
             new VocalClashViewModel(_bus),
             new TransitionChipViewModel(_bus));
     }
