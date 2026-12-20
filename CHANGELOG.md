@@ -11,8 +11,15 @@ changed at the decks, not which class moved.
 
 - **Manage your hot cues from a slide-out panel on each deck.** Click the small handle on a deck's right edge (Esc or the handle again slides it back) to see that deck's eight hot-cue pads with their names and times, in full colour. Click an empty pad to set a cue at the playhead; click a filled pad to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; the X in a filled pad's corner deletes that cue. A small icon on each filled pad switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the pad, then returns to the cue); it applies to the controller's pads too. Drag the panel's left edge to resize it; its width and whether it is open are remembered. The handle only appears while a track is loaded, and the panel closes when the deck is ejected. Hot cues can now carry a name, and the names from a rekordbox import come across.
 
+### Improved
+
+- **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
+- **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.
+- **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.
+
 ### Fixed
 
+- **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
 - A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
 - **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
 - Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
