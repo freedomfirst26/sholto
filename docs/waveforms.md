@@ -16,7 +16,7 @@ unless a theme overrides them (see [themes.md](themes.md)). Tracks analysed by a
 
 ## Choosing one
 
-**Settings ▸ Layout Wizard…**, then **Next** to the waveform step.
+**Settings ▸ Layout Wizard…**, then the **Waveform** tab (or **Next**) for the waveform step.
 
 ![The Layout Wizard's waveform step, with RGB and 3-BAND previews side by side](../pictures/wizard-waveform.webp)
 

@@ -796,7 +796,7 @@
         <modal:ModalShell.Body><v:SystemReportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
 
-    <!-- Settings ▸ Layout Wizard…: step 1 picks the waveform style, previewed live on the decks. -->
+    <!-- Settings ▸ Layout Wizard…: two steps: theme, then waveform style, previewed live on the decks. -->
     <modal:ModalShell Modal="{Binding LayoutWizard}">
         <modal:ModalShell.HeaderAccessory><v:LayoutWizardStepper/></modal:ModalShell.HeaderAccessory>
         <modal:ModalShell.Body><v:LayoutWizardOverlay/></modal:ModalShell.Body>
