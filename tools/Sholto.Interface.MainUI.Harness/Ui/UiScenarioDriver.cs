@@ -284,6 +284,40 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         Settle();
     }
 
+    /// <summary>Deck 1's memory as a DJ would have built it, for the docs picture ("MemoryDemo"): the harness has no
+    /// memory store, so the App's state events are published the way the memory and loop areas publish them. On the
+    /// beats round the playhead (the waveform shows about three bars): three memory cues (one named), two saved loops
+    /// (the later one active), two hot cues and a running 2-beat loop that is also a saved loop; then the memory panel
+    /// opens. Pause the deck first so the playhead stays inside the loop.</summary>
+    private void MemoryDemo()
+    {
+        var deck = Decks[0];
+        var basic = deck.Analysis.Basic ?? throw new InvalidOperationException("MemoryDemo needs an analysed deck 1.");
+        var beat = 60.0 / basic.Bpm;
+        var first = basic.DownbeatTimes.Length > 0 ? basic.DownbeatTimes[0] : 0;
+        var playhead = deck.PlayPosition * basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak; // PlayPosition is 0-1
+        var at = first + Math.Round((playhead - first) / beat) * beat; // the beat nearest the playhead
+        double B(double beats) => at + beats * beat;
+        _publisher.Publish(new DeckMemoryChanged(0,
+        [
+            new MemoryPoint(1, B(-2), null, CueColour.Red, null, false),
+            new MemoryPoint(2, B(-1), B(1), CueColour.Orange, null, false),
+            new MemoryPoint(3, B(3), null, CueColour.Green, "Vocal in", false),
+            new MemoryPoint(4, B(4), B(6), CueColour.Aqua, "Break", true),
+            new MemoryPoint(5, B(8), null, CueColour.Red, null, false),
+        ]));
+        _publisher.Publish(new DeckHotCuesChanged(0,
+        [
+            new HotCue(0, B(2), CueColour.Pink),
+            new HotCue(1, B(7), CueColour.Blue),
+        ]));
+        _publisher.Publish(new DeckLoopChanged(0, true, B(-1), B(1)));
+        Settle();
+        if (_vm.Deck1 is not DeckViewModel deck1) throw new InvalidOperationException("MemoryDemo needs the real deck 1 view model.");
+        deck1.ToggleMemoryPanel();
+        Settle();
+    }
+
     /// <summary>24 s of vocal from 20 s, repeating every 40 s, up to <paramref name="seconds"/>.</summary>
     private List<VocalRegion> MadeUpVocals(double seconds)
     {
@@ -427,6 +461,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Dispatcher.UIThread.RunJobs();
             return;
         }
+        if (target == "MemoryDemo")
+        {
+            MemoryDemo();
+            return;
+        }
         if (target == "CratePicker")
         {
             // Settings ▸ the library's Add to crate: needs a scanned library (the first row is the track), the
@@ -519,7 +558,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\" and \"Tutorial:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"MemoryDemo\" and \"Tutorial:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")

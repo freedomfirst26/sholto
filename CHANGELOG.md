@@ -14,12 +14,18 @@ changed at the decks, not which class moved.
 - **The system report now shows how close the audio came to dropping out.** Click the status dot after a set: it lists how long the audio callbacks took (typical, 99th percentile, worst) against the 20 ms deadline, how many went over it, and how often the audio woke up late.
 - **Key lock on your DDJ-FLX4.** Hold SHIFT and press SAMPLER to reach the KEY SHIFT page: pad 1 turns Key lock on or off for that deck and stays lit while it is on.
 - **Key lock.** Move the tempo and the track keeps its key: a vocal sped up 8 % no longer sounds higher. Both decks start with it on; scratches, backspins and brakes still sound like vinyl, and at the track's own speed nothing changes.
+- **Manual loops with LOOP IN and LOOP OUT.** Press IN where the loop should start and OUT where it should end (both snap to the beat). While it loops, IN and OUT move that end to where you are; SHIFT + IN or SHIFT + OUT lets the jog wheel slide that end by hand. SHIFT + 4 BEAT/EXIT (or L) brings back your last loop. Keys I and O do the same on the keyboard.
+- **Memory cues.** Save as many cue points on a track as you like with SHIFT + CUE/LOOP CALL ▶ (or M), each in one of eight colours and with an optional name. CUE/LOOP CALL ◀ ▶ (or [ and ]) jump to the previous and next one; SHIFT + CUE/LOOP CALL ◀ (or Backspace) deletes the one you are on. Your old markers show up as red memory cues.
+- **Saved loops.** Press MEMORY while a loop is running and it is saved with the track, ready to call back later. Star one saved loop per track as the active loop and it switches on by itself when the track plays into it.
+- **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 
 ### Improved
 
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
 - **The installer retries a dropped download and leaves your old GPU pack alone if one fails.** It checks every GPU pack file before using it, so a broken download never leaves a half-installed pack behind.
+- **Hot cues show in their colours** on the waveform and the overview, each with its pad number, instead of looking like plain markers.
+- **Your cues stay on the beat when you fix the beatgrid.** Nudging the grid or changing the BPM now moves memory cues, saved loops, hot cues and the cue point along with their beats, so they stay on the kick you set them on.
 
 ### Fixed
 

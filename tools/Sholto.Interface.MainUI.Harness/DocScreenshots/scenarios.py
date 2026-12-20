@@ -66,6 +66,12 @@ write("magnet",a)
 # cropped by compose.py to the two key chips and their locks.
 a=base(theme=hero)+[{"action":"key","key":"K"},{"action":"wait","seconds":0.6},shot("key-lock")]
 write("key-lock",a)
+# Memory cues and saved loops: deck 1 paused (P), then the "MemoryDemo" click target publishes its made-up memory
+# (three memory cues, one named; two saved loops, one active; two hot cues; a running loop that is a saved loop) and
+# opens the memory panel over the disc. 2x, cropped by compose.py to deck 1.
+a=base(x_sec=40, y_sec=5, theme=hero)+[{"action":"key","key":"P"},{"action":"wait","seconds":1.0},{"action":"click","target":"MemoryDemo"},
+    {"action":"wait","seconds":0.6},shot("memory")]
+write("memory",a)
 # Glance LOAD TO slots: one deck playing with the other empty (the target), then the playing deck as the
 # target (caution), 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
