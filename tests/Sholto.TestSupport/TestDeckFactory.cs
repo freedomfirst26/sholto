@@ -25,6 +25,7 @@ namespace Sholto.TestSupport;
 internal sealed class TestDeckFactory : IDeckFactory
 {
     private readonly IPlaybackProviderFactory _providers;
+    private readonly bool _liveChain;
 
     /// <summary>Decks whose providers are the real ones at default options.</summary>
     public TestDeckFactory()
@@ -35,6 +36,14 @@ internal sealed class TestDeckFactory : IDeckFactory
     public TestDeckFactory(IPlaybackProviderFactory providers)
     {
         _providers = providers;
+    }
+
+    /// <param name="liveChain">True builds the deck with the app's own chain (<see cref="DeckEffectFactory.DeckChain"/>: TRIM
+    /// first, as SholtoStackFactory wires it); false the bare effect chain, as before.</param>
+    public TestDeckFactory(IPlaybackProviderFactory providers, bool liveChain)
+    {
+        _providers = providers;
+        _liveChain = liveChain;
     }
 
     public IDeckPorts Create()
@@ -53,7 +62,7 @@ internal sealed class TestDeckFactory : IDeckFactory
             new AnalysisProvider((_, _) =>
                 throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
             new NullKeyAnalysisStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
-            new DeckEffectFactory(new TempoMath()).Chain, _providers,
+            _liveChain ? new DeckEffectFactory(new TempoMath()).DeckChain : new DeckEffectFactory(new TempoMath()).Chain, _providers,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             new RecordingLogFactory());
         return decks.Create();
