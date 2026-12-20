@@ -70,6 +70,26 @@ fader and its range switch. **On screen:** while the fader is off centre, two
 small chips pop out above and below the BPM in the disc — the original tempo on
 top, the current range underneath.
 
+## Key lock
+
+With Key lock on, moving the tempo fader (or BEAT SYNC, Magnalock, or the
+half/double BPM click) changes how fast the track plays but not its key: a vocal
+sped up 8 % still sounds like the singer, and the key chip stays true for
+harmonic mixing. It is on for both decks from the start and Sholto remembers it
+for each deck. Turn it off and the deck behaves like a record player again,
+faster and higher together.
+
+**On screen:** the padlock beside the key chip, closed and coloured while Key
+lock is on, open and grey while it is off; click it to switch. **Keyboard:**
+**K** for Deck 1, **Shift + K** for Deck 2. **DDJ-FLX4:** hold **SHIFT** and press
+**SAMPLER** for the KEY SHIFT page, then pad 1; the pad is lit while Key lock is on.
+
+Scratches, backspins and the brake always sound like vinyl, and so does a
+tempo below half or above double speed (the WIDE range). At the track's own
+speed the sound is exactly the same with Key lock on or off.
+
+![The key chip with the Key lock padlock: open on Deck 1 (off), closed on Deck 2 (on)](../pictures/key-lock.webp)
+
 ## Beatgrid
 
 Sholto's beat detection is good but not perfect. Two things fix it.
