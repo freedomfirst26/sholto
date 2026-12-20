@@ -46,6 +46,8 @@ public class CommandHandlersFactoryTests
         registry.Register<Sholto.Data.BeatFx.SetBeatFxChannel>(pendingBeatFx);
         registry.Register<Sholto.Data.BeatFx.CycleBeatFxChannel>(pendingBeatFx);
         registry.Register<Sholto.Data.BeatFx.StepBeatFxBeats>(pendingBeatFx);
+        // The rekordbox import's command exists before its handler (rekordbox import plan, task A1 vs B1, which removes this).
+        registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(new PendingRekordboxImportHandler());
         return (registry, bus);
     }
 
@@ -68,7 +70,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(102, commands.Count);
+        Assert.Equal(103, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 
