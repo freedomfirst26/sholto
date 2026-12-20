@@ -17,6 +17,7 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.Faceplate.Views;
 using Sholto.Data;
+using Microsoft.Extensions.Options;
 
 namespace Sholto.Interface.MainUI.Views;
 
@@ -35,6 +36,9 @@ public partial class MainWindow : Window, IKeyboard
     private readonly IModalKeyRouter _modalKeys;
     private readonly IThemeBrushesFactory _themeBrushes;
     private readonly ILog _log;
+    private readonly IModalScrimBrushFactory _scrimBrushes;
+    private readonly IOptions<ModalBlurOptions> _blurOptions;
+    private ModalBlur? _blur;
     private ResourceDictionary? _themeResources;
 
     /// <summary>The overlay is built by the composition root (it needs a device's guide and
@@ -47,8 +51,10 @@ public partial class MainWindow : Window, IKeyboard
 
     /// <summary>The window as the composition root builds it, with every collaborator handed in.</summary>
     public MainWindow(FaceplateOverlay faceplateOverlay, IThemeCatalog themeCatalog, IModalKeyRouter modalKeys, IAppIconFactory iconFactory,
-        IThemeBrushesFactory themeBrushes, ILogFactory logs)
+        IThemeBrushesFactory themeBrushes, ILogFactory logs, IOptions<ModalBlurOptions>? modalBlur = null)
     {
+        _blurOptions = modalBlur ?? Options.Create(new ModalBlurOptions());
+        _scrimBrushes = new ModalScrimBrushFactory(_blurOptions);
         _themeBrushes = themeBrushes;
         _log = logs.Create("Track");
         _faceplateOverlay = faceplateOverlay;
@@ -59,6 +65,12 @@ public partial class MainWindow : Window, IKeyboard
         var classic = _themeCatalog.ByName("Classic");
         ApplyThemeToResources(classic);
         InitializeComponent();
+        // The blur goes on the content root, under every overlay, never on an overlay itself.
+        _blur = new ModalBlur(_blurOptions, ContentRoot);
+        SearchHost.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty) UpdateBackdropBlur();
+        };
         FaceplateHost.Content = _faceplateOverlay;
         _faceplateOverlay.Bind(IsVisibleProperty, FaceplateHost.GetObservable(IsVisibleProperty));
         Icon = iconFactory.Create(classic);   // tri-colour RGB "S" on a rounded plate — matches the library watermark
@@ -94,6 +106,11 @@ public partial class MainWindow : Window, IKeyboard
             // already built for itself (see the constructor) — not a second one, so a future caller
             // driving Faceplate.Select from a live gesture actually reaches the control that's on screen.
             vm.AttachFaceplate(_faceplateOverlay.ViewModel);
+            vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.IsGuideBlocked)) UpdateBackdropBlur();
+            };
+            UpdateBackdropBlur();
         };
     }
 
@@ -105,9 +122,14 @@ public partial class MainWindow : Window, IKeyboard
     /// {DynamicResource Sholto…}, so the references re-evaluate without going
     /// through visual-tree traversal (which goes stale under Fluent's hover/menu states).
     /// </summary>
+    /// <summary>Frost the decks and library while a menu modal or the search overlay covers the window.</summary>
+    private void UpdateBackdropBlur() =>
+        _blur?.SetActive(SearchHost.IsVisible || DataContext is MainViewModel { IsGuideBlocked: true });
+
     private void ApplyThemeToResources(SholtoTheme theme)
     {
         var fresh = _themeBrushes.Create(theme);
+        fresh["SholtoScrim"] = _scrimBrushes.Create(theme.Scrim);
         var merged = Resources.MergedDictionaries;
         var at = _themeResources is null ? -1 : merged.IndexOf(_themeResources);
         if (at >= 0) merged[at] = fresh; else merged.Add(fresh);

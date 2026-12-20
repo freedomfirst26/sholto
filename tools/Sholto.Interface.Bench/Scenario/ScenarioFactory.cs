@@ -94,6 +94,7 @@ public sealed class ScenarioFactory : IScenarioFactory
                 break;
             case "database":
             case "dropout":
+            case "frametime":   // ui host only: renders "index" frames and prints the mean frame time
                 break;
             case "row":
                 Require(!string.IsNullOrWhiteSpace(a.Track), "requires \"track\" (ui host only)");

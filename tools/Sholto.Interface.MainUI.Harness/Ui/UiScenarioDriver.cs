@@ -143,6 +143,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             case "screenshot":
                 Captures.Add(Screenshot(a.Out!, a.Scale ?? 1, a.Seconds is { } settle ? (int)(settle * 1000) : SettleMs));
                 break;
+            case "frametime":
+                FrameTime(a.Index ?? 60);
+                break;
             case "analyse":
                 Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Lufs)));
                 break;
@@ -765,6 +768,25 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         {
             if (scale != 1) SetRenderScaling(1);
         }
+    }
+
+    /// <summary>Renders <paramref name="frames"/> full frames of the window as it stands and writes the mean and worst
+    /// time per frame to stderr: the cost of whatever is on screen (a modal's blur, say), measured on the real
+    /// renderer. Headless software rendering, so read it as a before/after comparison, not an absolute.</summary>
+    private void FrameTime(int frames)
+    {
+        Settle(SettleMs);
+        using (_window.CaptureRenderedFrame()) { }   // warm-up: first frame builds caches
+        var times = new List<double>(frames);
+        for (var i = 0; i < frames; i++)
+        {
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            _window.InvalidateVisual();
+            using var frame = _window.CaptureRenderedFrame();
+            times.Add(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
+        times.Sort();
+        Console.Error.WriteLine($"frametime frames={frames} mean={times.Average():F2}ms median={times[frames / 2]:F2}ms max={times[^1]:F2}ms");
     }
 
     /// <summary>Avalonia.Headless fixes a window's render scaling at 1 and has no option for it, so this
