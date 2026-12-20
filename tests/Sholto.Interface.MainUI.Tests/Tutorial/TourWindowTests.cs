@@ -89,4 +89,37 @@ public class TourWindowTests
         Assert.Contains("screen", rig.Tour.Progress.DoneChapters);
         rig.Close();
     }
+
+    [Fact]
+    public void Back_passes_a_step_whose_target_is_not_on_screen()
+    {
+        // the maintainer's report: with Deck 1 empty the load chapter's title card has nothing to point at, so it is
+        // skipped going forward; Back onto it was skipped forward again, straight back to the card he was on.
+        var rig = new TourWindowRig();
+        rig.Tour.StartChapter("load");
+        rig.Settle();
+        rig.Tour.Next();
+        rig.Settle();
+        Assert.Equal("load.disc", rig.Tour.CurrentStep?.Id);
+        var back = rig.Layer.FindControl<Button>("BackButton")!;
+        Assert.True(back.IsEffectivelyVisible);
+        Assert.True(back.IsEffectivelyEnabled);
+
+        rig.Click(back);
+
+        Assert.Equal("load.pick", rig.Tour.CurrentStep?.Id);
+        Assert.True(rig.Tour.IsShowing);
+        rig.Close();
+    }
+
+    [Fact]
+    public void Back_is_disabled_on_a_chapters_first_step()
+    {
+        var rig = new TourWindowRig();
+        rig.Tour.StartChapter("screen");
+        rig.Settle();
+
+        Assert.False(rig.Layer.FindControl<Button>("BackButton")!.IsEffectivelyEnabled);
+        rig.Close();
+    }
 }

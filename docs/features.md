@@ -6,7 +6,7 @@ The full feature list. For what each part of the screen means, see
 ## The tour
 
 - **A tour at first start.** The first time Sholto starts, once your folders and sound output are set, it offers a short tour of the essentials (about five minutes). An amber ring and pointer show each part of the real screen; where a move is safe, you try it and the tour moves on by itself. **Not now** means it is never offered by itself again.
-- **F1, or Settings ▸ Tour…** opens the tour's menu at any time. On a card, **Enter** goes on, **Backspace** goes back and **Esc** (or the ×) pauses where you are; F1 brings it back.
+- **F1, or Settings ▸ Tour…** opens the tour's menu at any time. On a card, **Enter** goes on, **Backspace** or the card's **Back** button goes back and **Esc** (or the ×) pauses where you are; F1 brings it back. On a *Your turn* card your keys stay yours, so use the card's **Back** button there. Cards for a part of the screen that isn't showing (an empty deck, a closed search) are passed over, going forward or back.
 - **Eleven chapters, replay any of them.** The menu lists every chapter (the screen, your library, search, crates and tags, load and play, the waveform, the tempo tuner, stems, mixing, settings, your controller) with a mark for the essential ones and for which you have done. Resume where you stopped, or play any chapter again. The controller chapter opens the controller guide and lights each real button as you press it.
 
 ![The tour pointing at the Track List's column headings, with its card below explaining how to sort](../pictures/tour-library.webp)

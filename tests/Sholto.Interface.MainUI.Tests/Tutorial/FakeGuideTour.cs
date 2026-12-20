@@ -35,6 +35,9 @@ internal sealed class FakeGuideTour : ITutorialViewModel
 
     public bool IsSucceeded => _succeeded;
 
+    /// <summary>As the real tour on a step it was not sent to by Back: any step after the chapter's first.</summary>
+    public bool CanGoBack => StepNumber > 1;
+
     public GuideStepMode Mode => _mode;
 
     public bool IsMotionReduced => true;
