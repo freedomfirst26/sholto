@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Threading;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Resampling;
 using Sholto.App.Audio.TimeStretch;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
@@ -89,6 +90,9 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     // constructor; a requested speed beyond it is clamped once per buffer.
     private readonly float _maxSpeed;
 
+    // The vinyl-speed read (windowed sinc) for every speed but a steady 1x; audio-thread only.
+    private readonly PolyphaseSincReader _reader;
+
     // The (clamped) speed the previous buffer ended on; each buffer ramps from it
     // to the new speed. NaN until the first buffer, which starts at its own speed.
     // Audio-thread only.
@@ -166,8 +170,17 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     {
     }
 
+    /// <summary>Provider with its own vinyl-speed reader over a kernel built from <paramref name="varispeedOptions"/>.</summary>
     public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
         IOptions<VarispeedOptions> varispeedOptions, IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions)
+        : this(stems, sampleRate, loopOptions, varispeedOptions, stretcher, keyLockOptions,
+            new PolyphaseSincReader(new SincKernel(varispeedOptions), varispeedOptions))
+    {
+    }
+
+    public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
+        IOptions<VarispeedOptions> varispeedOptions, IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions,
+        PolyphaseSincReader reader)
     {
         if (stems is null || stems.Drums is null || stems.Vocals is null || stems.Bass is null || stems.Other is null)
             throw new ArgumentNullException();
@@ -183,6 +196,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         _grainSource = new StemMixGrainSource(stems.Drums, stems.Vocals, stems.Bass, stems.Other);
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
+        _reader = reader;
     }
 
     /// <summary>Set a stem's gain (0 = mute, 1 = unity). Lock-free.</summary>
@@ -299,7 +313,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
             int sampleOffset = written * 2;
             int produced = ReadChunk(buffer.Slice(sampleOffset),
                 outFrames - written, startSpeed, speed, written, outFrames, g0, g1, g2, g3,
-                stems, looping, loopStartSnap, loopEndSnap);
+                stems, grains, looping, loopStartSnap, loopEndSnap);
             if (produced == 0) break;
 
             // If a wrap-crossfade is in flight (armed by a previous wrap, in
@@ -404,7 +418,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     private int ReadChunk(Span<float> outBuf, int maxFrames, float startSpeed, float speed,
         int rampOffset, int rampFrames,
         float g0, float g1, float g2, float g3,
-        float[][] stems, bool looping, long loopStart, long loopEnd)
+        float[][] stems, StemMixGrainSource grains, bool looping, long loopStart, long loopEnd)
     {
         var s0 = stems[0];
         var s1 = stems[1];
@@ -412,7 +426,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         var s3 = stems[3];
 
         double pos = Volatile.Read(ref _position);
-        int maxSrcFrame = (_length / 2) - 2;     // need room for [n] and [n+1] interp
+        int maxSrcFrame = (_length / 2) - 2;     // forward reads stop here, as they always have
 
         bool steady = startSpeed == speed;
         if (steady && speed == 1f)
@@ -473,181 +487,22 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
             return frames;
         }
 
-        // Vinyl-speed path: linear-interp resample. Stop the chunk before the
-        // source crosses loop-out (or track-end), so the caller's wrap logic
-        // runs at the right moment.
+        // Vinyl-speed path (any speed but a steady 1x): the windowed-sinc read of the gain-weighted stem sum,
+        // filtered once per deck. Stop the chunk before the source crosses loop-out (or track-end), so the
+        // caller's wrap logic runs at the right moment; kernel taps just past loop-out read the track's natural
+        // continuation, which the wrap crossfade also starts from. Reverse runs out of groove at the start of
+        // the track into silence pinned at 0 (never a short chunk: SoundFlow would stop the deck mid-scratch),
+        // and speed 0 re-emits the same position, the parked-platter sound, with a full chunk. A loop can't be
+        // active during a top-platter scratch, so reverse never meets a loop bound.
         double srcFrame = pos / 2.0;
         double boundaryFrame = looping && srcFrame * 2.0 >= loopStart && srcFrame * 2.0 < loopEnd
             ? loopEnd / 2.0
             : maxSrcFrame;
-
-        if (!steady || Math.Abs(speed) > 1f)
-        {
-            // Speed changing this buffer, or faster than 1x: ramped, box-filtered read.
-            int frames = ReadRampedChunk(outBuf, maxFrames, startSpeed, speed, rampOffset, rampFrames,
-                ref srcFrame, boundaryFrame, maxSrcFrame, s0, s1, s2, s3, g0, g1, g2, g3);
-            Volatile.Write(ref _position, srcFrame * 2.0);
-            return frames;
-        }
-
-        if (speed < 0f)
-        {
-            // Reverse (platter scratch backspin — the tempo fader never goes
-            // negative, so this branch is scratch-only). Loop bounds don't
-            // apply: a loop can't be active while a top-platter scratch is in
-            // progress (Orchestrator's jog handler ignores the wheel on a
-            // loop-locked deck), so the only boundary here is the start of
-            // the track.
-            int of = 0;
-            for (; of < maxFrames; of++)
-            {
-                if (srcFrame <= 0.0) break;
-                int iFrame = (int)Math.Floor(srcFrame);
-                if (iFrame >= maxSrcFrame) iFrame = maxSrcFrame - 1; // guard a stray overshoot
-                float frac = (float)(srcFrame - iFrame);
-                WriteInterpolatedFrame(outBuf, of, iFrame, frac, s0, s1, s2, s3, g0, g1, g2, g3);
-                srcFrame += speed;
-            }
-            if (of < maxFrames)
-            {
-                // Ran off the start of the track mid-chunk. A real record just
-                // runs out of groove and goes quiet — silence the remainder and
-                // pin position at 0, rather than returning a short/zero chunk
-                // (SoundFlow's SoundPlayer treats that as end-of-stream and
-                // stops the deck, which is wrong mid-scratch: the user is
-                // still holding the platter).
-                outBuf.Slice(of * 2, (maxFrames - of) * 2).Clear();
-                srcFrame = 0.0;
-                of = maxFrames;
-            }
-            Volatile.Write(ref _position, srcFrame * 2.0);
-            return of;
-        }
-
-        // Forward (speed >= 0): tempo-fader playback, or a forward scratch
-        // fling. speed == 0 is a parked platter — the loop below just keeps
-        // re-emitting the same frame (frac stays 0), which is the correct
-        // "needle motionless" sound and, crucially, still returns a full
-        // chunk so the caller never sees a false end-of-stream.
-        int writtenFrames = 0;
-        for (int of2 = 0; of2 < maxFrames; of2++)
-        {
-            if (srcFrame >= boundaryFrame) break;
-            int iFrame = (int)Math.Floor(srcFrame);
-            if (iFrame >= maxSrcFrame) break;
-            float frac = (float)(srcFrame - iFrame);
-            WriteInterpolatedFrame(outBuf, of2, iFrame, frac, s0, s1, s2, s3, g0, g1, g2, g3);
-            srcFrame += speed;
-            writtenFrames++;
-        }
+        grains.SetMix(g0, g1, g2, g3, false, 0, 0, 0);
+        int read = _reader.Read(grains, outBuf, maxFrames, startSpeed, speed, rampOffset, rampFrames,
+            ref srcFrame, boundaryFrame, maxSrcFrame);
         Volatile.Write(ref _position, srcFrame * 2.0);
-        return writtenFrames;
-    }
-
-    /// <summary>Read up to <paramref name="maxFrames"/> frames while the speed moves
-    /// linearly from <paramref name="startSpeed"/> to <paramref name="endSpeed"/> across
-    /// the buffer (reaching it on the buffer's last frame), each frame box-filtered over
-    /// the source frames its step covers. Reverse past the start of the track goes quiet
-    /// and pins at 0 (as the steady reverse path does); forward stops at
-    /// <paramref name="boundaryFrame"/> (loop-out or track end). Returns frames written
-    /// and advances <paramref name="srcFrame"/>.</summary>
-    private int ReadRampedChunk(Span<float> outBuf, int maxFrames, float startSpeed, float endSpeed,
-        int rampOffset, int rampFrames, ref double srcFrame, double boundaryFrame, int maxSrcFrame,
-        float[] s0, float[] s1, float[] s2, float[] s3,
-        float g0, float g1, float g2, float g3)
-    {
-        for (int of = 0; of < maxFrames; of++)
-        {
-            float step = startSpeed + (endSpeed - startSpeed) * ((rampOffset + of + 1) / (float)rampFrames);
-            if (step < 0f)
-            {
-                if (srcFrame <= 0.0 || maxSrcFrame < 0)
-                {
-                    outBuf[of * 2] = 0f;
-                    outBuf[of * 2 + 1] = 0f;
-                    srcFrame = 0.0;
-                    continue;
-                }
-            }
-            else if (srcFrame >= boundaryFrame || srcFrame >= maxSrcFrame)
-            {
-                return of;
-            }
-            WriteBoxFilteredFrame(outBuf, of, srcFrame, step, maxSrcFrame, s0, s1, s2, s3, g0, g1, g2, g3);
-            srcFrame = Math.Max(0.0, srcFrame + step);
-        }
-        return maxFrames;
-    }
-
-    /// <summary>One output frame (both channels, all 4 stems summed) read with a step
-    /// of <paramref name="step"/> source frames. Up to 1 frame per step this is the
-    /// plain two-point interpolation at <paramref name="centre"/>. Beyond that it is a
-    /// box filter: the mean of ceil(|step|) evenly spaced linear-interpolated taps
-    /// spanning |step| frames, centred on <paramref name="centre"/> (so it adds no
-    /// delay and meets the plain read seamlessly at 1x). Same filter as
-    /// <see cref="ScratchDataProvider"/>.</summary>
-    private void WriteBoxFilteredFrame(Span<float> outBuf, int frameIndex, double centre, float step,
-        int maxSrcFrame, float[] s0, float[] s1, float[] s2, float[] s3,
-        float g0, float g1, float g2, float g3)
-    {
-        float width = Math.Abs(step);
-        int taps = width > 1f ? (int)Math.Ceiling(width) : 1;
-        float left = 0f, right = 0f;
-        for (int k = 0; k < taps; k++)
-        {
-            double pos = taps == 1 ? centre : centre + width * ((k + 0.5) / taps - 0.5);
-            pos = Math.Clamp(pos, 0.0, maxSrcFrame);
-            int iFrame = (int)pos;
-            float frac = (float)(pos - iFrame);
-            int idx = iFrame * 2;
-            left  += Lerp(s0, idx, frac) * g0 + Lerp(s1, idx, frac) * g1
-                   + Lerp(s2, idx, frac) * g2 + Lerp(s3, idx, frac) * g3;
-            right += Lerp(s0, idx + 1, frac) * g0 + Lerp(s1, idx + 1, frac) * g1
-                   + Lerp(s2, idx + 1, frac) * g2 + Lerp(s3, idx + 1, frac) * g3;
-        }
-        float scale = 1f / taps;
-        int o = frameIndex * 2;
-        outBuf[o]     = left * scale;
-        outBuf[o + 1] = right * scale;
-    }
-
-    /// <summary>One channel of one stem, linearly interpolated between the sample at
-    /// <paramref name="idx"/> and the same channel one frame on.</summary>
-    private float Lerp(float[] stem, int idx, float frac) => stem[idx] + frac * (stem[idx + 2] - stem[idx]);
-
-    /// <summary>Linear-interpolate one output frame (both channels, all 4
-    /// stems summed) from source frame <paramref name="iFrame"/> /
-    /// <paramref name="iFrame"/>+1 at fractional position
-    /// <paramref name="frac"/>, and write it to <paramref name="outBuf"/> at
-    /// <paramref name="frameIndex"/>. Shared by the forward and reverse
-    /// vinyl-speed paths — the interpolation math doesn't care which
-    /// direction <c>srcFrame</c> is moving, only where it currently sits.</summary>
-    private void WriteInterpolatedFrame(Span<float> outBuf, int frameIndex, int iFrame, float frac,
-        float[] s0, float[] s1, float[] s2, float[] s3,
-        float g0, float g1, float g2, float g3)
-    {
-        int idx = iFrame * 2;
-        float l0a = s0[idx],   l0b = s0[idx + 2];
-        float l1a = s1[idx],   l1b = s1[idx + 2];
-        float l2a = s2[idx],   l2b = s2[idx + 2];
-        float l3a = s3[idx],   l3b = s3[idx + 2];
-        float r0a = s0[idx+1], r0b = s0[idx + 3];
-        float r1a = s1[idx+1], r1b = s1[idx + 3];
-        float r2a = s2[idx+1], r2b = s2[idx + 3];
-        float r3a = s3[idx+1], r3b = s3[idx + 3];
-
-        float left  = (l0a + frac * (l0b - l0a)) * g0
-                    + (l1a + frac * (l1b - l1a)) * g1
-                    + (l2a + frac * (l2b - l2a)) * g2
-                    + (l3a + frac * (l3b - l3a)) * g3;
-        float right = (r0a + frac * (r0b - r0a)) * g0
-                    + (r1a + frac * (r1b - r1a)) * g1
-                    + (r2a + frac * (r2b - r2a)) * g2
-                    + (r3a + frac * (r3b - r3a)) * g3;
-
-        int o = frameIndex * 2;
-        outBuf[o]     = left;
-        outBuf[o + 1] = right;
+        return read;
     }
 
     public void Seek(int offset)
