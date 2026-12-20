@@ -16,6 +16,7 @@ public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler
     private readonly int _deck;
     private readonly ICommandSender _sender;
     private bool _hasTrack;
+    private int _setCount;
 
     public CueDeckCardViewModel(int deck, IEventSubscriber subscriber, ICommandSender sender, CueTimeText time)
     {
@@ -34,6 +35,9 @@ public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler
     public bool HasTrack => _hasTrack;
 
     public bool NoTrack => !_hasTrack;
+
+    /// <summary>How many pads hold a cue.</summary>
+    public int SetCount => _setCount;
 
     public ObservableCollection<CuePadViewModel> Pads { get; } = [];
 
@@ -55,6 +59,10 @@ public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler
         foreach (var cue in e.Cues)
             if ((uint)cue.Pad < PadCount) byPad[cue.Pad] = cue;
         for (var i = 0; i < PadCount; i++) Pads[i].SetCue(byPad[i]);
+        var count = byPad.Count(c => c is not null);
+        if (count == _setCount) return;
+        _setCount = count;
+        Notify(nameof(SetCount));
     }
 
     private void Notify([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

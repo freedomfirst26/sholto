@@ -25,7 +25,7 @@ public sealed class MainViewModelFactory(
     IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
     ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null,
     IOptions<ToastOptions>? toast = null, IFolderOpener? folderOpener = null,
-    IAutoGainChipStore? autoGainChip = null, ICuePaneStore? cuePaneStore = null, IOptions<CuePaneOptions>? cuePane = null)
+    IAutoGainChipStore? autoGainChip = null, IOptions<CuePaneOptions>? cuePane = null)
     : IMainViewModelFactory
 {
     private readonly IOptions<ToastOptions> _toast = toast ?? Options.Create(new ToastOptions());
@@ -55,7 +55,6 @@ public sealed class MainViewModelFactory(
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
-    private readonly ICuePaneStore? _cuePaneStore = cuePaneStore;
     private readonly IOptions<CuePaneOptions> _cuePane = cuePane ?? Options.Create(new CuePaneOptions());
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
@@ -90,7 +89,7 @@ public sealed class MainViewModelFactory(
         var time = new CueTimeText();
         var left = new CueDeckCardViewModel(0, _subscriber, _sender, time);
         var right = new CueDeckCardViewModel(1, _subscriber, _sender, time);
-        return (new CuePaneViewModel(left, "deck1", _cuePaneStore, _cuePane),
-            new CuePaneViewModel(right, "deck2", _cuePaneStore, _cuePane));
+        return (new CuePaneViewModel(left, _cuePane),
+            new CuePaneViewModel(right, _cuePane));
     }
 }

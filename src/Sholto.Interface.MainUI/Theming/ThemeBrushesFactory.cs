@@ -107,6 +107,7 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoSlotDeck1Edge"] = Solid(WithAlpha(theme.Load.Deck1, 0x99));
         resources["SholtoSlotDeck2Edge"] = Solid(WithAlpha(theme.Load.Deck2, 0x99));
         resources["SholtoIconPlate"] = Solid(theme.IconPlate);
+        resources["SholtoPadOutline"] = Solid(theme.PadOutline);
 
         // Tag editor chips + track-list tag indicator. The unprefixed keys are kept
         // because TagEditorView / the track list reference them.

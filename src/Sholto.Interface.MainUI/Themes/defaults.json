@@ -32,5 +32,6 @@
   "scrim": "#A0000000",
   "shadow": "#B0000000",
   "iconPlate": "#0F172A",
+  "padOutline": "#4A4A4A",
   "knob": { "arc": "#3DDC84" }
 }

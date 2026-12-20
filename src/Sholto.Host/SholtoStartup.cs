@@ -1,4 +1,3 @@
-using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using Sholto.Data;
@@ -121,7 +120,6 @@ public sealed class SholtoStartup : IApplicationStartup
             _options.PhaseMeterDisplay,
             _options.Toast,
             new SettingAutoGainChipStore(_stack.LibraryDatabase, _options.AutoGain),
-            new SettingCuePaneStore(_stack.LibraryDatabase),
             _options.CuePane));
 
         var vm = _entities.CreateApplication();
