@@ -427,5 +427,5 @@ else: today's paths unchanged
 
 ## Checks that need the maintainer's decks
 
-See [README.md › Deck checks](README.md#deck-checks-for-dj-after-the-last-wave): KEY SHIFT notes and LED, ears at
+See [README.md › Deck checks](README.md#deck-checks-for-the-maintainer-after-the-last-wave): KEY SHIFT notes and LED, ears at
 ±8 %, 5-minute sync, scratch hand-back, centre detent, timing card, stem loops.

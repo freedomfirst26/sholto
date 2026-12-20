@@ -78,7 +78,7 @@ task relies on.
 | 0 | 1 | Alone, first | No |
 | 1 | 2, 3, 4, 5, 6, 7, 8, 9 | In parallel | No |
 | 2 | 10, 11 | In parallel; then full suite + Windows CI | No |
-| Gate | 12, 13 | the maintainer; 13's first step is cloud | Yes |
+| Gate | 12, 13 | Maintainer; 13's first step is cloud | Yes |
 | 3 | 14, 15, 16 | Each only if its condition holds | Re-check |
 
 Files that more than one task edits. Waves keep each pair apart:
