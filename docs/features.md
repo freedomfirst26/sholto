@@ -22,6 +22,9 @@ The full feature list. For what each part of the screen means, see
 - **Choose where the stems go** — Settings ▸ Folders… shows two rows, **Music folder** and **Analysis folder**, each with its own **Change…** button. The stems (about 175 MB per track) go in the analysis folder, so you can put them on a bigger drive; a new install suggests a **Sholto Analysis** folder next to your music. Change it later and Sholto moves the stems already made, with progress, so nothing is analysed again. If a drive isn't connected at start, Sholto asks instead of writing somewhere else.
 
   ![The Folders panel: the Music folder and Analysis folder rows, each with a Change… button](../pictures/folders-panel.webp)
+- **Coming from rekordbox** — export your collection from rekordbox (File ▸ Export Collection in xml format) and pick it in Settings ▸ Import rekordbox library…. Sholto finds those songs in your music folder and brings across their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and turns your playlists into crates. A report shows what came across and lists the songs it couldn't find. Run it again after more prep: nothing is doubled and your changes in Sholto are kept. Songs must already be in your music folder; rekordbox USB sticks and exporting to CDJs aren't supported.
+
+  ![The rekordbox import's report: what came across, and three songs not in the music folder](../pictures/rekordbox-import.webp)
 
 More: [library.md](library.md).
 
@@ -136,7 +139,9 @@ Close the guide (Esc, or its × button) and it shrinks into the controller icon,
 - **KEY SHIFT** (**SHIFT** + **SAMPLER**) — pad 1 turns Key lock on or off for that deck and is lit while Key lock is on. Pads 2–8 stay dark and do nothing.
 - **KEYBOARD** (**SHIFT** + **HOT CUE**) and **PAD FX2** (**SHIFT** + **PAD FX1**) are dark: Sholto gives their pads no job yet, so pressing them does nothing.
 
-**The BEAT ◀ / ▶ buttons.** They set how long the beat effect you used last is: ◀ halves it and ▶ doubles it, for Roll from 1/16 and Echo from 1/8 up to 4 beats, and for Trans from 1/16 up to 1 beat. The effect and its length show next to the effect icons on the deck, for example "Roll 1/4". They steer the effect you last held on a pad, on the deck you held it on. Hold **SHIFT** and press them to nudge that deck's beat grid one beat earlier or later instead (the old job of these buttons).
+**BEAT FX.** The BEAT FX section is one effect unit for either deck or both: **FX SELECT** picks Echo, Reverb, Flanger or Filter (**SHIFT + FX SELECT** goes back the other way), **LEVEL/DEPTH** sets how much of it you hear, **CH SELECT** puts it on deck 1, deck 2 or both, and **FX ON/OFF** switches it on (the button lights while it is on). Switch it off and echoes and reverbs ring out instead of stopping dead. All four follow the tempo: **BEAT ◀ / ▶** set the echo's repeat time, the reverb's length, or how long one flanger whoosh or filter sweep takes. A Beat FX strip between the decks shows what is on, and you can click it too. More in [the deck page](deck.md#beat-fx).
+
+**The BEAT ◀ / ▶ buttons.** ◀ halves and ▶ doubles the length of whichever effect you touched last. Touch anything in the BEAT FX section (or the Beat FX strip on screen) and they change the Beat FX: Echo from 1/8 to 4 beats, Reverb from 1 to 16, Flanger and Filter from 1 to 32. Hold a pad effect on the PAD FX1 page and they change that instead, on the deck you held it on: Roll from 1/16 and Echo from 1/8 up to 4 beats, and Trans from 1/16 up to 1 beat; the pad effect and its length show next to the effect icons on the deck, for example "Roll 1/4". Hold **SHIFT** and press them to nudge that deck's beat grid one beat earlier or later instead.
 
 **Headphones MIX.** Turn it fully to CUE and your headphones carry only the deck(s) you cued; fully to MASTER, only what the crowd hears; anywhere in between, a blend of the two. Until you first turn it after starting Sholto, the headphones carry the cue only. With **MASTER CUE** on, the master counts as cued, so you hear it at the CUE end too. HEADPHONES LEVEL, MASTER LEVEL and MIC LEVEL are analogue knobs on the controller itself.
 
@@ -171,6 +176,7 @@ device's button layout in one place.
 - **Backspace** — DELETE on Deck 1: delete the running saved loop or the memory cue you are on; hold **Shift** for Deck 2.
 - **K** — turn Key lock on or off for Deck 1; hold **Shift** for Deck 2.
 - **C** — send Deck 1 to your headphones (cue), or take it off again; hold **Shift** for Deck 2. Same as the controller's headphone buttons.
+- **F** — switch Beat FX on or off; **E / R** pick the previous / next effect; **, / .** halve / double its length (like BEAT ◀ / ▶, they follow whichever effect you touched last); **- / =** turn its level down / up; **V** moves it on to deck 1, deck 2 or both.
 - **Esc** — close the tuner.
 - **F11** — toggle fullscreen.
 - **F1** — open the tour's menu, or pause the tour while it plays.

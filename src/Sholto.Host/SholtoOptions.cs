@@ -1,6 +1,8 @@
 using Sholto.App.Audio;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Recording;
+using Sholto.App.Audio.BeatFx;
+using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Analysis.Scheduling;
@@ -129,6 +131,12 @@ public sealed class SholtoOptions
     /// <summary>Whether the tour is offered at first start, and how long a done try step shows its check.</summary>
     public IOptions<TutorialOptions> Tutorial { get; }
 
+    /// <summary>The Beat FX unit at launch: effect, level, channel, and the level nudge step.</summary>
+    public IOptions<BeatFxOptions> BeatFx { get; }
+
+    /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
+    public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
     /// environment override is reported through <paramref name="logs"/>.</summary>
@@ -188,5 +196,7 @@ public sealed class SholtoOptions
         PhaseMeterDisplay = Options.Create(new PhaseMeterDisplayOptions());
         Guide = Options.Create(new GuideOptions());
         Tutorial = Options.Create(new TutorialOptions());
+        BeatFx = Options.Create(new BeatFxOptions());
+        BeatFxRack = Options.Create(new BeatFxRackOptions());
     }
 }

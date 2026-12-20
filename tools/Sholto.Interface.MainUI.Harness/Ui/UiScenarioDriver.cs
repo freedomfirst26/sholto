@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Sholto.App;
 using Sholto.Data;
+using Sholto.Data.RekordboxImport;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
@@ -494,6 +495,27 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Dispatcher.UIThread.RunJobs();
             return;
         }
+        if (target == "RekordboxImportDemo")
+        {
+            // Settings ▸ Import rekordbox library… finished (the harness runs no import): made-up counts and three
+            // made-up rekordbox paths that are not in the demo library, never real ones. The modal opens on the event.
+            _publisher.Publish(new RekordboxImportChanged(
+                RekordboxImportPhase.Finished, 0, 0,
+                new RekordboxImportReport(
+                    SongsInFile: 21, SongsMatched: 18,
+                    NotFound:
+                    [
+                        "C:/Users/demo/Music/Promos/Tessellate - Copper Skyline (Original Mix).mp3",
+                        "C:/Users/demo/Music/Promos/Umbra Lane - Slow Comet.aiff",
+                        "E:/Crates/Vintage/Wren Calloway - Harbour Lights (1998 Remaster).flac",
+                    ],
+                    HotCuesAdded: 96, MemoryCuesAdded: 41, SavedLoopsAdded: 12, CuePointsSet: 15,
+                    GridsImported: 17, GridsSkipped: 1, RatingsSet: 14,
+                    CratesCreated: 5, CratesUpdated: 1, CrateSongsAdded: 63),
+                null));
+            Settle();
+            return;
+        }
         if (target == "MemoryDemo")
         {
             MemoryDemo();
@@ -616,7 +638,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
