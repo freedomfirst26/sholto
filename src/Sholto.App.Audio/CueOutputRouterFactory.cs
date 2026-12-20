@@ -26,6 +26,10 @@ public sealed class CueOutputRouterFactory(IOptions<AudioTimingOptions> timing, 
         IMasterTap masterTap) =>
         new(engine, format, decks, Recorder(format), masterTap, masterCueActive, _promoter);
 
+    CueOutputRouter ICueOutputRouterFactory.Create(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, bool masterCueActive,
+        IMasterTap masterTap, HeadphoneMixGains headphoneMix) =>
+        new(engine, format, decks, Recorder(format), masterTap, masterCueActive, _promoter, headphoneMix);
+
     private ICallbackTimingRecorder? Recorder(AudioFormat format) =>
         !_timing.Enabled
             ? null

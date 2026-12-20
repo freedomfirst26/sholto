@@ -14,6 +14,9 @@ public sealed class EqualPowerCrossfade : ICrossfadeCurve
     /// <param name="gainB">Sine gain for the deck at position 1.</param>
     public void ComputeGains(double position, out float gainA, out float gainB)
     {
+        // The ends are exact: cos(pi/2) in floating point is 6e-17, not 0, so without this the far side never fully closes.
+        if (position <= 0) { gainA = 1f; gainB = 0f; return; }
+        if (position >= 1) { gainA = 0f; gainB = 1f; return; }
         double angle = position * (Math.PI / 2);
         gainA = (float)Math.Cos(angle);
         gainB = (float)Math.Sin(angle);
