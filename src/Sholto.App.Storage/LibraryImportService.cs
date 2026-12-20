@@ -43,7 +43,7 @@ internal sealed class LibraryImportService(IDbContextFactory<SholtoDbContext> fa
                 mine.Add(Add(db, new Marker
                 {
                     TrackId = track.TrackId, PositionSecs = cue.PositionSec, Kind = MarkerKind.Hot,
-                    Slot = cue.Pad, Colour = (int)cue.Colour, CreatedAt = now,
+                    Slot = cue.Pad, Colour = (int)cue.Colour, Label = cue.Name, CreatedAt = now,
                 }));
                 hot++;
             }

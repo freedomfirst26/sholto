@@ -13,6 +13,7 @@ using Sholto.App.Library;
 using Sholto.App.Library.Rekordbox;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Decks.HotCues;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
@@ -92,7 +93,7 @@ public sealed class CoreFactory(
         var savedLoopBeats = new SavedLoopBeats();
         var memory = new DeckMemory(decks, library, _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, _logs.Create("Memory"));
         var activeLoop = new ActiveLoopArming(decks, memory, savedLoopBeats, _frameClock);
-        var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, _hotCueOptions, _logs.Create("HotCue"));
+        var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, _hotCueOptions, new CueSectionStyle(_hotCueOptions), _logs.Create("HotCue"));
         var cuePoint = new DeckCuePoint(decks, library, _appThread, _publisher, _frameClock, _cuePointOptions, _logs.Create("CuePoint"));
         var gridFollower = new DeckGridFollower(
             decks, library, new MarkerGridMapping(), memory, hotCues, cuePoint, _appThread, _logs.Create("MarkerGrid"));

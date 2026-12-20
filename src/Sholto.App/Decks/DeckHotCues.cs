@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Decks.HotCues;
 using Sholto.App.Library;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
@@ -8,7 +9,7 @@ namespace Sholto.App.Decks;
 /// <summary>See <see cref="IDeckHotCues"/>.</summary>
 public sealed class DeckHotCues(
     IDecks decks, ILibrarySession library, IAppThread appThread, IEventPublisher publisher,
-    IOptions<HotCueOptions> options, ILog log) : IDeckHotCues
+    IOptions<HotCueOptions> options, ICueSectionStyle sectionStyle, ILog log) : IDeckHotCues
 {
     private const int PadCount = 8;
 
@@ -17,6 +18,7 @@ public sealed class DeckHotCues(
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;
     private readonly HotCueOptions _options = options.Value;
+    private readonly ICueSectionStyle _sectionStyle = sectionStyle;
     private readonly ILog _log = log;
     private readonly HotCue?[][] _cues = [new HotCue?[PadCount], new HotCue?[PadCount]];
     private readonly bool[] _cuesLoaded = new bool[2];
@@ -30,6 +32,9 @@ public sealed class DeckHotCues(
         _store = store;
         _decks.Deck1.LoadStateChanged += s => OnLoadState(0, s);
         _decks.Deck2.LoadStateChanged += s => OnLoadState(1, s);
+        // The names follow the sections live: show them again when the sections land or move.
+        _decks.Deck1.Changed += c => OnDeckChanged(0, c);
+        _decks.Deck2.Changed += c => OnDeckChanged(1, c);
         // A deck already loaded has no Loaded event coming: read its cues now, or its pads stay locked.
         if (_decks.Deck1.LoadState == DeckLoadState.Loaded) OnLoadState(0, DeckLoadState.Loaded);
         if (_decks.Deck2.LoadState == DeckLoadState.Loaded) OnLoadState(1, DeckLoadState.Loaded);
@@ -72,7 +77,9 @@ public sealed class DeckHotCues(
         var store = _store!;
         var trackId = TrackIdOf(session);
         if (trackId == Guid.Empty) return;
-        var cue = new HotCue(pad, PositionToSave(session), _options.DefaultColour);
+        double position = PositionToSave(session);
+        var look = _sectionStyle.Describe(session, position);
+        var cue = new HotCue(pad, position, look?.Colour ?? _options.DefaultColour);
         _cues[deck][pad] = cue;
         Publish(deck);
         Persist("save", () => store.SetAsync(trackId, cue));
@@ -107,6 +114,11 @@ public sealed class DeckHotCues(
         _previewPad[deck] = -1;
         if (session.IsPlaying) session.TogglePlay();
         session.Transport.SeekRelative(_previewSec[deck] - session.PlaybackSeconds);
+    }
+
+    private void OnDeckChanged(int deck, DeckChange change)
+    {
+        if (change == DeckChange.Sections && _cuesLoaded[deck]) Publish(deck);
     }
 
     private void OnLoadState(int deck, DeckLoadState state)
@@ -179,9 +191,10 @@ public sealed class DeckHotCues(
 
     private void Publish(int deck)
     {
+        var session = _decks.DeckFor(deck);
         var list = new List<HotCue>(PadCount);
         foreach (var cue in _cues[deck])
-            if (cue is { } c) list.Add(c);
+            if (cue is { } c) list.Add(c with { AutoName = _sectionStyle.Describe(session, c.PositionSec)?.Name });
         _publisher.Publish(new DeckHotCuesChanged(deck, list.ToArray()));
     }
 }

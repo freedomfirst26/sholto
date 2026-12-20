@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
 using Sholto.App.Decks;
+using Sholto.App.Decks.HotCues;
 using Sholto.App.Library;
 using Sholto.App.Library.Markers;
 using Sholto.App.Tests.Segments;
@@ -43,7 +44,7 @@ internal sealed class HotCueRig
             new FakeTrackCatalog(), new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
             new FakeBasicAnalysisStore(new Dictionary<string, double>()), new FakeTempoMultiplierStore())).GetAwaiter().GetResult();
         CuePoint = new DeckCuePoint(decks, Library, new ImmediateAppThread(), Bus, Clock, Options.Create(new CuePointOptions()), Logs.Create("CuePoint"));
-        HotCues = new DeckHotCues(decks, Library, new ImmediateAppThread(), Bus, Options.Create(options ?? new HotCueOptions()), Logs.Create("HotCue"));
+        HotCues = new DeckHotCues(decks, Library, new ImmediateAppThread(), Bus, Options.Create(options ?? new HotCueOptions()), new CueSectionStyle(Options.Create(options ?? new HotCueOptions())), Logs.Create("HotCue"));
     }
 
     public IDeckSession Deck1 { get; }

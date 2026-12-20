@@ -54,6 +54,14 @@ public class LibraryImportServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_imported_hot_cue_keeps_its_name()
+    {
+        await _service.ApplyTracksAsync([Import(_a, hot: [new HotCue(0, 1, CueColour.Green, "Intro")])], Tolerance);
+
+        Assert.Equal("Intro", (await Markers(_a, MarkerKind.Hot)).Single().Label);
+    }
+
+    [Fact]
     public async Task Hot_cues_fill_only_empty_pads()
     {
         await AddMarker(new Marker { TrackId = _a, Kind = MarkerKind.Hot, Slot = 2, PositionSecs = 50, Colour = (int)CueColour.Red });

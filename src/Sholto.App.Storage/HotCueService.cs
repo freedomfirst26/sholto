@@ -19,7 +19,7 @@ internal sealed class HotCueService(IDbContextFactory<SholtoDbContext> factory) 
             .Where(m => m.TrackId == trackId && m.Kind == MarkerKind.Hot && m.Slot != null)
             .OrderBy(m => m.Slot)
             .ToListAsync();
-        return rows.Select(m => new HotCue(m.Slot!.Value, m.PositionSecs, (CueColour)(m.Colour ?? 0))).ToList();
+        return rows.Select(m => new HotCue(m.Slot!.Value, m.PositionSecs, (CueColour)(m.Colour ?? 0), string.IsNullOrWhiteSpace(m.Label) ? null : m.Label)).ToList();
     }
 
     public async Task SetAsync(Guid trackId, HotCue cue)
@@ -36,6 +36,7 @@ internal sealed class HotCueService(IDbContextFactory<SholtoDbContext> factory) 
             Kind = MarkerKind.Hot,
             Slot = cue.Pad,
             Colour = (int)cue.Colour,
+            Label = string.IsNullOrWhiteSpace(cue.Name) ? null : cue.Name,
             CreatedAt = DateTime.UtcNow,
         });
         await db.SaveChangesAsync();

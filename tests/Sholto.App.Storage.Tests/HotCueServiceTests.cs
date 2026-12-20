@@ -33,6 +33,15 @@ public class HotCueServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_name_is_saved_in_the_marker_label_and_read_back()
+    {
+        await _service.SetAsync(_trackA, new HotCue(2, 8, CueColour.Red, "Vocal in"));
+        Assert.Equal([new HotCue(2, 8, CueColour.Red, "Vocal in")], await _service.ListAsync(_trackA));
+        await using var db = _factory.CreateDbContext();
+        Assert.Equal("Vocal in", db.Markers.Single(m => m.TrackId == _trackA).Label);
+    }
+
+    [Fact]
     public async Task Set_then_list_returns_the_cue()
     {
         await _service.SetAsync(_trackA, new HotCue(3, 12.5, CueColour.Green));
