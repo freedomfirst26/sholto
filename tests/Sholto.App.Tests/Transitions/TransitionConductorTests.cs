@@ -49,6 +49,19 @@ public class TransitionConductorTests
     }
 
     [Fact]
+    public void Queue_and_cancel_are_logged_under_the_Transition_tag()
+    {
+        var sim = Queued();
+        sim.Queue();
+
+        var lines = sim.Logs.Lines;
+        Assert.All(lines, l => Assert.Equal("Transition", l.Tag));
+        Assert.Contains(lines, l => l.Message.StartsWith("queue requested"));
+        Assert.Contains(lines, l => l.Message.StartsWith("plan:"));
+        Assert.Contains(lines, l => l.Message == "cancelled");
+    }
+
+    [Fact]
     public void Second_press_cancels()
     {
         var sim = Queued();

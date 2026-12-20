@@ -48,7 +48,7 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
                 Options.Create(new Sholto.App.Decks.BeatJumpOptions()), beatFxCatalog: _deckFactory.BeatFxCatalog,
                 beatFxOptions: Options.Create(new Sholto.App.BeatFx.BeatFxOptions())),
             new PerformanceFactory(_logs, bus),
-            new ControllerInputFactory(),
+            new ControllerInputFactory(_logs),
             Options.Create(new ScratchOptions()),
             Options.Create(new MagnetismOptions()),
             new MasterCueOutput(new Sholto.App.Dsp.EqualPowerCrossfade()),
