@@ -120,12 +120,12 @@
         "title": "The section map",
         "body": "The whole song at a glance: INTRO, BUILD, DROP… sized in bars, with lines at each phrase." },
       { "id": "waveform.marker", "target": "deck.waveform", "deck": 0,
-        "title": "Drop a marker",
-        "body": "Press M to drop a marker where Deck 1 is playing.",
+        "title": "Save a memory cue",
+        "body": "Press M to save a memory cue where Deck 1 is playing.",
         "keys": ["M"], "advance": "markerAdded", "advanceDeck": 0 },
       { "id": "waveform.markerSeen", "target": "deck.waveform", "deck": 0,
-        "title": "Your marker",
-        "body": "The pink line with a flag is your marker. Markers are saved with the song." }
+        "title": "Your memory cue",
+        "body": "The red line with a flag is your memory cue, saved with the song. Press [ or ] to jump between them." }
     ] },
 
   { "id": "tuner", "title": "Beatgrid and BPM tuner", "icon": "TourTunerGlyph", "essential": false, "need": "deckLoaded",

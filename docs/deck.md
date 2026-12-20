@@ -45,7 +45,23 @@ controller — see the controller guide (top bar) for what each one does.
 A loop of four bars — one phrase — snaps to the beat you're on, started and
 exited from the controller (see the controller guide). **On screen:** the loop
 shows on the waveform as a translucent band with bright edges at the loop in
-and out points.
+and out points, with a handle on each edge you can drag to resize it.
+
+**Manual loops.** **LOOP IN** (key **I**) marks where a loop starts: the IN button
+blinks and a dashed line with an arrow shows on the waveform. **LOOP OUT** (key
+**O**) ends it there and starts looping. Both snap to the nearest beat; if OUT
+lands at or before IN, the loop is one beat long, and if OUT snaps just behind
+the playhead the deck jumps back one loop length so it still loops at once. OUT
+with nothing marked does nothing. While a loop runs, IN or OUT moves that end to
+where you are (never shorter than 10 ms). **SHIFT + IN** / **SHIFT + OUT** (IN
+ADJUST / OUT ADJUST) hand that end to the jog wheel: each tick moves it 2 ms, never
+snapped, touching the wheel does not scratch, and the end's button blinks; the same
+chord again, the other end's chord, or the loop ending stops it. **RELOOP**
+(**SHIFT + 4 BEAT/EXIT**, key **L**) brings back the last loop you used on this
+track and jumps to its start, or with a loop running jumps to its start.
+**Shift** on the keyboard means Deck 2, as everywhere.
+
+Loops need the track's stems, so without the stem worker none of them start.
 
 ## Tempo
 
@@ -107,12 +123,51 @@ you press. Chops are a quarter of a beat long to start; the controller's **BEAT 
 plays on, unbroken. Each cut fades in a few thousandths of a second, so there are
 no clicks.
 
-## Markers
+## Memory cues and saved loops
 
-**Keyboard:** **M** drops a marker on Deck 1 at the spot it's playing,
-**Shift + M** on Deck 2. A short confirmation appears at the bottom of the
-window, and the marker shows on the waveform as a hot-pink line with a flag on
-top. Markers are saved with the track.
+A track keeps as many **memory cues** (one spot) and **saved loops** (a start and
+an end) as you like, in one list sorted by position, saved with the track. Each has
+one of eight colours (memory cues start red, saved loops orange) and an optional
+name.
+
+- **MEMORY** (**SHIFT + CUE/LOOP CALL ▶**, key **M**, **Shift + M** for Deck 2): with
+  a loop running, save it as a saved loop (once: the same loop is not saved twice);
+  otherwise save a memory cue at the playhead, snapped to the beat (not when one is
+  already there). A short confirmation appears at the bottom of the window.
+- **CUE/LOOP CALL ◀ / ▶** (keys **[** / **]**): with a loop running, halve or double
+  it; otherwise jump to the previous or next memory cue or saved loop (it does not
+  wrap round). A memory cue only moves the playhead: playing stays playing, paused
+  stays paused, so CUE then sets the cue point there. A saved loop jumps to its start
+  and switches on.
+- **DELETE** (**SHIFT + CUE/LOOP CALL ◀**, **Backspace**): deletes the saved loop
+  that is running, else the point you last jumped to, else one right at the playhead;
+  otherwise nothing.
+- **Active loop:** star one saved loop per track and it switches on by itself when
+  the track plays forward into it with no loop running (not while a phrase-queued
+  start is under way).
+
+**The memory panel.** The memory chip under the waveform shows a pin with the
+number of memory cues and a loop with the number of saved loops; click it and the
+list slides over the disc, like the tempo tuner. Each row has a colour dot, a cue or
+loop icon, the bar and beat, the name, the loop's length in beats, a star for the
+active loop and a × to delete. Click a row to jump there; double-click the name to
+rename it; click the dot for the eight colours. Esc, a click outside or its × closes
+it.
+
+**On the waveform and the overview** you can click a flag or a saved loop's bar to
+jump there, drag it to move it (snapped to the beat), drag a running loop's handles
+to resize it, and right-click a flag for **Rename**, **Colour**, **Active loop** and
+**Delete**.
+
+**Fixing the grid moves them too.** Nudging the beatgrid or changing its BPM moves
+every memory cue, saved loop end, hot cue and the cue point with the beat it sits
+nearest, so a 10 ms nudge moves them 10 ms, a whole-beat nudge leaves them on the
+same sound, and a BPM change keeps each on its beat. Loading or re-analysing a
+track never moves them.
+
+Markers dropped with **M** in older versions show as red memory cues.
+
+![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), two numbered hot cues and a running loop, with the memory panel open over the disc](../pictures/memory-cues.webp)
 
 ## Magnalock
 
@@ -147,10 +202,13 @@ by its length in bars and labelled with it (for example **DROP 16**). Faint phra
 lines mark every 8, 16 and 32 bars, so you can see where the next phrase starts. Below it
 the entire track is drawn in your waveform style (3-BAND or RGB) on a faint tint
 of the section's colour. What you have already played is dimmed, a line marks
-where you are, small
-triangles mark your cues, an orange flag marks the deck's CUE-button cue point and a tinted span marks an active loop. The colours come
-from your theme. It is display-only — clicking it does nothing; use the platter
-or **SHIFT + CUE** to move.
+where you are, coloured
+triangles along the top edge mark your memory cues, bars along the bottom edge
+your saved loops (dim unless active), small triangles along the bottom your hot
+cues, an orange flag marks the deck's CUE-button cue point and a tinted span marks an active loop. The colours come
+from your theme. Clicking a memory cue or saved loop on it jumps there (and you
+can drag it to move it); anywhere else it does nothing — use the platter or
+**SHIFT + CUE** to move.
 
 ## Waveform
 
@@ -167,7 +225,10 @@ colours; see [waveforms.md](waveforms.md).
 | Thin green bars in the middle | Where the vocals are. They grey out when VOX is muted |
 | Translucent band with bright edges | The active loop (red if you've nudged the grid) |
 | Red hatching with red bars top and bottom | Both decks' vocals will overlap here (a thinner dashed hatch means one vocal is muted). A badge in the strip between the decks counts down to it, and a red frame pulses while it is happening |
-| Hot-pink line with a flag | A marker you dropped |
+| Line with a coloured flag (and a name) | A memory cue |
+| Bar along the top, outlined or filled with a star | A saved loop (filled and starred: the active loop) |
+| Line with a numbered tab | A hot cue, in its colour |
+| Dashed line with an arrow | A LOOP IN waiting for its OUT |
 | Thin horizontal line | The channel fader's level |
 | Green glow on a beat | Magnalock |
 

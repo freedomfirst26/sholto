@@ -1,7 +1,7 @@
 # Waveform styles
 
 Each deck's waveform can be drawn two ways. Both show the same track, the same
-beatgrid, loops, markers and vocal lane; only the drawing of the music changes.
+beatgrid, loops, memory cues, hot cues and vocal lane; only the drawing of the music changes.
 
 ![A real track drawn in 3-BAND: blue kicks with hard fronts, amber mids, white highs](../pictures/waveform-3band.webp)
 
