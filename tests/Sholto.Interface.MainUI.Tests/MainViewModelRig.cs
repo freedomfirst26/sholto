@@ -37,9 +37,10 @@ internal sealed class MainViewModelRig
         var deck2 = new DeckViewModelFactory(Bus, Bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
             Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
+        var ratings = new RatingClickConfirm(Bus, clock, Options.Create(new RatingClickOptions()));
         var glance = new GlanceViewModelFactory(Bus, Bus, Bus, appThread, clock, rows, recency,
             new GlanceHeaderViewModel(clocks, clock, Bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
-            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), new RecordingLogFactory()).Create();
+            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), Bus);
         var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, Bus, new RecordingLogFactory());
         Vm = new MainViewModelFactory(
@@ -66,7 +67,7 @@ internal sealed class MainViewModelRig
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(Bus, Bus), new TransitionChipViewModelFactory(Bus)).Create();
+            new TrackListViewModel(Bus, Bus, ratings), new TransitionChipViewModelFactory(Bus)).Create();
         Vm.PropertyChanged += (_, e) => Changed.Add(e.PropertyName);
 
         // The search overlay and overlay factory ask these once the database is attached.
