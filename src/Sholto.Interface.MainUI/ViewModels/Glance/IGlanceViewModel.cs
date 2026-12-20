@@ -59,8 +59,9 @@ public interface IGlanceViewModel : INotifyPropertyChanged
     /// <summary>Give the highlighted result exactly this many stars (0 clears); nothing happens with search closed or no result highlighted.</summary>
     void RateHighlighted(int stars);
 
-    /// <summary>Star <paramref name="clicked"/> was clicked on a result rated <paramref name="current"/>: rate it so, or clear it when it is the same star.</summary>
-    void ClickStar(string path, int current, int clicked);
+    /// <summary>Star <paramref name="clicked"/> was clicked on a result: rated at once when unrated, otherwise armed until a
+    /// second click on the same star (<see cref="IRatingClickConfirm"/>). Nothing happens with search closed.</summary>
+    void ClickStar(TrackRow row, int clicked);
 
     /// <summary>A column heading was clicked: sort the table by it, again flips the direction. A new query returns to relevance order.</summary>
     void SortBy(Sholto.Data.TrackListSortColumn column);

@@ -48,6 +48,7 @@ public sealed class GlanceViewModel :
     private int _libraryCount;
     private bool _resetHighlight;
 
+    private readonly IRatingClickConfirm _ratings;
     private bool _sentActive;
     private string? _sentPath;
 
@@ -56,8 +57,10 @@ public sealed class GlanceViewModel :
         IGlanceRowSource rowSource, IGlanceHeaderViewModel header, IMotionPreference motion,
         IGlanceChipEditor editor, IGlanceRankPipeline pipeline, IGlanceRail rail, IGlanceTrackList trackList,
         IGlanceRowSorter sorter, INewNameEntry newName,
+        IRatingClickConfirm ratings,
         bool keyboardShortcutsEnabled, int trackListLandedFlashMs, double inListKeyOpacity = 1)
     {
+        _ratings = ratings;
         _inListKeyOpacity = inListKeyOpacity;
         _keyboardShortcutsEnabled = keyboardShortcutsEnabled;
         TrackListLandedFlashMs = trackListLandedFlashMs;
@@ -472,10 +475,10 @@ public sealed class GlanceViewModel :
         _sender.Send(new SetTrackRating(path, Math.Clamp(stars, 0, 5), Ui("rate")));
     }
 
-    public void ClickStar(string path, int current, int clicked)
+    public void ClickStar(TrackRow row, int clicked)
     {
         if (!IsOpen) return;
-        _sender.Send(new SetTrackRating(path, current.AfterClick(clicked), Ui("star")));
+        _ratings.Click(row, clicked, Ui("star"));
     }
 
     public void ToggleHighlightedInTrackList()
