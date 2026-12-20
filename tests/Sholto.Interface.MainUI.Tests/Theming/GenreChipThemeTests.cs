@@ -32,13 +32,15 @@ public sealed class GenreChipThemeTests
         var theme = Build("");
         Assert.Equal(Color.Parse("#33F0408A"), theme.Tags.GenreChipBg);
         Assert.Equal(Color.Parse("#F0408A"), theme.Tags.GenreChipFg);
+        Assert.Equal(Color.Parse("#FFFFFF"), theme.Tags.GenreChipText);
     }
 
     [Fact]
     public void Theme_genre_keys_win()
     {
-        var theme = Build(", \"tags\": { \"genreChipBg\": \"#102030\", \"genreChipFg\": \"#405060\" }");
+        var theme = Build(", \"tags\": { \"genreChipBg\": \"#102030\", \"genreChipFg\": \"#405060\", \"genreChipText\": \"#708090\" }");
         Assert.Equal(Color.Parse("#102030"), theme.Tags.GenreChipBg);
         Assert.Equal(Color.Parse("#405060"), theme.Tags.GenreChipFg);
+        Assert.Equal(Color.Parse("#708090"), theme.Tags.GenreChipText);
     }
 }
