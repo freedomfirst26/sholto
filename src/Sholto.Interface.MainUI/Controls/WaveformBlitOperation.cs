@@ -17,7 +17,8 @@ namespace Sholto.Interface.MainUI.Controls;
 /// recording draws the newest frame, which is what is on screen next anyway.
 /// </summary>
 internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, WaveformClashPainter clashPainter,
-    IWaveformMemoryPainter memoryPainter, WaveformTransitionPainter transitionPainter, WaveformBeatGridLayout beatGrid) : ICustomDrawOperation
+    IWaveformMemoryPainter memoryPainter, WaveformTransitionPainter transitionPainter, WaveformBeatGridLayout beatGrid,
+    IMonotonicClock clock, PlayheadExtrapolator playhead) : ICustomDrawOperation
 {
     // Paints come from the control's WaveformPaints (per-thread cached, no per-frame allocation).
 
@@ -27,6 +28,8 @@ internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrol
     private readonly IWaveformMemoryPainter _memoryPainter = memoryPainter;
     private readonly WaveformTransitionPainter _transitionPainter = transitionPainter;
     private readonly WaveformBeatGridLayout _beatGrid = beatGrid;
+    private readonly IMonotonicClock _clock = clock;
+    private readonly PlayheadExtrapolator _playhead = playhead;   // render thread only
     private readonly Lock _gate = new();
     private WaveformBlitFrame _frame;
 
@@ -66,12 +69,14 @@ internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrol
 
         // Snap the scroll to whole device pixels (see WaveformScrollSnap) and draw EVERYTHING —
         // body and overlays — from the snapped position, so they stay locked together.
-        double playPosition = f.PlayPosition;
+        // The position is worked out from the clock NOW (the draw instant), before the snap, so body and overlays stay locked.
+        double drawPosition = _playhead.At(f.PlayPosition, f.AnchorTicks, f.PlayRatePerSec, f.IsAdvancing, _clock.Ticks);
+        double playPosition = drawPosition;
         var device = canvas.TotalMatrix;
         // Bake columns per logical pixel: one logical pixel shows peaksPerPixel grid peaks, which is this many bake columns.
         double colsPerPx = f.Bake is not null && f.Peaks is { Min.Length: > 0 } ? peaksPerPixel * f.Bake.TotalColumns / f.Peaks.Min.Length : 0;
         if (f.Bake is not null && f.Peaks is not null && f.Peaks.Min.Length > 0)
-            playPosition = _snap.SnapPosition(f.PlayPosition, f.Bake.TotalColumns, dstW, colsPerPx, device.ScaleX, device.TransX);
+            playPosition = _snap.SnapPosition(drawPosition, f.Bake.TotalColumns, dstW, colsPerPx, device.ScaleX, device.TransX);
 
         if (f.Bake is not null && f.Peaks is not null && f.Peaks.Min.Length > 0)
         {

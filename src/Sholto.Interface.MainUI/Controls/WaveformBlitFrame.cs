@@ -16,7 +16,7 @@ internal readonly record struct WaveformBlitFrame(
     WaveformBake? Bake,
     WaveformPeaks? Peaks,
     WaveformPeaks? GridPeaks,
-    double PlayPosition,
+    double PlayPosition,   // at AnchorTicks; the operation extrapolates it to the draw instant
     double PeaksPerPixel,
     double MinifyAboveColsPerDevicePx,
     double Gain,
@@ -38,4 +38,7 @@ internal readonly record struct WaveformBlitFrame(
     (double Start, double End)[]? GridFitMarks,
     WaveformClashLayer Clash,
     WaveformMemoryLayer Memory,
-    WaveformTransitionLayer Transition);
+    WaveformTransitionLayer Transition,
+    long AnchorTicks = 0,
+    bool IsAdvancing = false,
+    double PlayRatePerSec = 0);
