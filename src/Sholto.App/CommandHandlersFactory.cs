@@ -182,6 +182,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         // How long a flung platter coasts after release (Settings ▸ Backspin release); the lifecycle saves it.
         registry.Register<SetBackspinTime>(core.BackspinFeel);
         registry.Register<SetBackspinDistance>(core.BackspinFeel);
+        // Auto gain on or off (Settings ▸ Auto gain); the lifecycle saves it.
+        registry.Register<SetAutoGain>(core.AutoGain);
         registry.Register<ReanalyzeSelected>(core.Loader);
         // Settings ▸ Analyse whole library, and its cancel.
         registry.Register<AnalyzeLibrary>(core.LibraryAnalysis);
