@@ -142,6 +142,11 @@ def glance_chips(theme, slug):
     a+=[{"action":"type","text":"zzzq"},{"action":"wait","seconds":0.8},shot(f"glance-chips-{slug}-empty")]
     return a
 write("glance-chips",glance_chips(hero,"hero"))
+# Analyse button in the Track List strip: the whole demo library in the list, then a run part-way (ring and count).
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"LoadAllToTrackList"},shot("tracklist-analyse-idle"),
+    {"action":"analysing","done":4,"total":12},{"action":"wait","seconds":0.5},shot("tracklist-analyse")]
+write("tracklist-analyse",a)
 # Glance Track List: search open, the Track List pinned above CRATES in the rail. (The demo Track List is empty and the
 # search keys are off by default, so this shows the entry itself, not its chip.)
 write("glance-track-list",glance_open(hero)+[shot("glance-track-list")])

@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 
 namespace Sholto.App.Analysis.Scheduling;
 
-/// <summary>What a whole-library analysis needs to be polite: idle threads for its in-process work, whether a deck is playing,
+/// <summary>What a Track List analysis needs to be polite: idle threads for its in-process work, whether a deck is playing,
 /// the mark that tells its tool processes apart from a deck's own, and whether it should pause for playback at all.</summary>
 public sealed class BatchScheduling(
     IBackgroundWork work,
