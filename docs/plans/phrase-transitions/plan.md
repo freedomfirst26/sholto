@@ -1014,7 +1014,7 @@ carries phase 1 only, drop "blends", "pencil", "stems" from every line. Never na
 
 | # | Gate for | What the maintainer does | Pass |
 |---|---|---|---|
-| D0 | D1 | Holds SHIFT, presses PLAY on each deck; the desktop logs the MIDI | Note 0x47 on 0x90 / 0x91 |
+| D0 | D1 | Holds SHIFT, presses PLAY on each deck; the desktop logs the MIDI | Note 0x47 on 0x90 / 0x91 (result below) |
 | D1 | Wave 4 | Queues three real pairs; presses early; cancels | In on the line, right bar |
 | D2 | Wave 8 | Blend and Cut by ear; touches IN LOW; raises the fader early | Smooth, no clicks, hand wins |
 | D3 | Wave 10 | Cuts and first downbeats by ear; records a mix | Tight |
@@ -1022,6 +1022,12 @@ carries phase 1 only, drop "blends", "pencil", "stems" from every line. Never na
 | D5 | Release | The normal RC test | As usual |
 
 If D0 finds a different note, a builder changes `ShiftPlayNote` before D1. Everything else runs in the cloud.
+
+**D0 result (2026-12-20): pass after fix.** aseqdump on the maintainer's DDJ-FLX4: holding SHIFT sends note 0x3F (63) on
+channels 0/1; SHIFT + PLAY sends Note On 0x0E (14), velocity 127, on channel 0 (0x90) for deck 1 and channel 1 (0x91)
+for deck 2. It never sends 0x47, the planned value (which is also the deck-2 LOAD note, on channel 7).
+`DdjFlx4Options.ShiftPlayNote` changed from 0x47 to 0x0E; `DdjFlx4MappingShiftPlayTests` pins the new note and that
+the LOAD note never queues.
 
 ## Done when
 

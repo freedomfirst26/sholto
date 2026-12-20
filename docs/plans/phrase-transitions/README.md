@@ -73,7 +73,7 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
 - **Screen** (`Sholto.Interface.MainUI/PhraseTransitions/`): the chip in the sync strip, the windows and countdown on both
   waveforms, boxes on both minimaps, the ride-along, and the editor. The MainUI folder is `PhraseTransitions`, not
   `Transitions`: inside `Sholto.Interface.MainUI.*` a `Transitions` namespace would shadow Avalonia's `Transitions` type.
-- **Controller and keyboard**: SHIFT + PLAY arrives as its own note (0x47, Mixxx's value; PLAY is 0x0B and Shift + CUE is
+- **Controller and keyboard**: SHIFT + PLAY arrives as its own note (0x0E, captured on the maintainer's unit in D0; PLAY is 0x0B and Shift + CUE is
   CUE + 0x3C), mapped to gesture `play.queue`; PLAY on the incoming deck blinks from `TransitionChanged.FlashOn`. The
   keyboard's T shares the gesture id. Both go through the Inspect gate.
 
@@ -109,7 +109,7 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
 
 | # | When | Check | Pass |
 |---|---|---|---|
-| D0 | Any time before D1 | Capture the SHIFT + PLAY note | 0x47 on 0x90 / 0x91, or update `ShiftPlayNote` |
+| D0 | Any time before D1 | Capture the SHIFT + PLAY note | **Pass after fix (2026-12-20):** 0x0E on 0x90 / 0x91, `ShiftPlayNote` updated |
 | D1 | After wave 3 | Queue on 3 real pairs; early press; cancel; blink | In on the line, right bar, no audible jump |
 | D2 | After wave 7 | Blend and Cut by ear; IN LOW at the end; touch LOW; raise the fader early | Smooth steps, no clicks, hand wins |
 | D3 | After wave 9 | Cuts and first downbeats by ear; record a mix | Tight; recording sounds right |
@@ -133,7 +133,10 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
   keep showing the DJ's own choice during a transition.
 - **`Sholto.Data` is a flat folder of 238 files.** New messages go in `Sholto.Data/Transitions/` per the folder rule;
   sorting the rest is a separate task.
-- **SHIFT + PLAY has not been captured on the maintainer's unit.** 0x47 follows the firmware's Shift + CUE pattern and Mixxx.
+- **SHIFT + PLAY is note 0x0E, not 0x47 (D0, 2026-12-20).** Captured with aseqdump on the maintainer's DDJ-FLX4: holding SHIFT
+  sends note 0x3F on channels 0/1; SHIFT + PLAY sends Note On 0x0E, velocity 127, on 0x90 (deck 1) and 0x91 (deck 2).
+  0x47 (Mixxx's value, which the plan had guessed) is never sent for the chord; it is the deck-2 LOAD note on
+  channel 7. `DdjFlx4Options.ShiftPlayNote` is now 0x0E.
 - **Each builder writing `CHANGELOG.md` would collide inside a wave**, so only the phase-closing tasks and the docs wave
   write it and the user docs.
 - **The repo's CLAUDE.md disagrees with itself on merging:** "Where work runs" says cloud sessions never merge into
