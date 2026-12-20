@@ -9,6 +9,9 @@ namespace Sholto.App.Audio;
 /// Position 0..1: 0 is silent, 0.5 is unity (0 dB), 1 is <see cref="TrimOptions.MaxDb"/> of boost. Below the centre the
 /// gain is linear in amplitude, so the bottom is true silence; above it the knob is linear in dB.
 ///
+/// Auto gain (<see cref="AutoGainParamId"/>, in dB) multiplies under the knob: the deck's gain is knob gain x auto gain,
+/// so the knob still trims relative to the levelled track and its centre means "as levelled".
+///
 /// The gain is smoothed per sample (~10 ms one pole) so a knob turn does not zip. While the gain is settled at
 /// unity, Process returns without touching the buffer (bit-identical to no trim). Nothing is allocated after
 /// construction; the knob target is a Volatile float.
@@ -21,6 +24,13 @@ public sealed class TrimEffect : DeckEffect
     /// <summary>The Position parameter's id.</summary>
     public const int PositionParamId = 1;
 
+    /// <summary>The auto gain parameter's id: the loudness levelling, in dB, applied under the knob.</summary>
+    public const int AutoGainParamId = 2;
+
+    /// <summary>The widest auto gain the effect accepts either way, in dB (a guard; the App's options set the real
+    /// range).</summary>
+    public const double AutoGainLimitDb = 24.0;
+
     /// <summary>Knob position a fresh effect starts at: the centre, unity.</summary>
     public const double DefaultPosition = 0.5;
 
@@ -32,7 +42,9 @@ public sealed class TrimEffect : DeckEffect
     private readonly float _alpha;
     private readonly double _maxDb;
 
-    private float _targetGain = 1f;   // Volatile-accessed
+    private float _knobGain = 1f;     // Volatile-accessed
+    private float _autoGain = 1f;     // Volatile-accessed
+    private float _targetGain = 1f;   // Volatile-accessed: knob x auto
     private float _gain = 1f;         // audio thread only
 
     internal TrimEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, TrimOptions options)
@@ -44,6 +56,7 @@ public sealed class TrimEffect : DeckEffect
         _paramTable =
         [
             new(PositionParamId, "Position", 0.0, 1.0, DefaultPosition, EffectParamCurve.Linear),
+            new(AutoGainParamId, "AutoGain", -AutoGainLimitDb, AutoGainLimitDb, 0.0, EffectParamCurve.Linear),
             MixParam,
         ];
     }
@@ -58,14 +71,30 @@ public sealed class TrimEffect : DeckEffect
     protected override void SetEffectParam(int paramId, double value)
     {
         if (paramId == PositionParamId) SetPosition(value);
+        else if (paramId == AutoGainParamId) SetAutoGainDb(value);
     }
 
     /// <summary>Set the knob, 0..1 (clamped; NaN ignored). Safe to call from any thread.</summary>
     public void SetPosition(double position)
     {
         if (double.IsNaN(position)) return;
-        Volatile.Write(ref _targetGain, GainFor(Math.Clamp(position, 0.0, 1.0)));
+        Volatile.Write(ref _knobGain, GainFor(Math.Clamp(position, 0.0, 1.0)));
+        PublishTarget();
     }
+
+    /// <summary>Set the auto gain, in dB (clamped to +/-<see cref="AutoGainLimitDb"/>; NaN ignored). Safe to call
+    /// from any thread.</summary>
+    public void SetAutoGainDb(double db)
+    {
+        if (double.IsNaN(db)) return;
+        Volatile.Write(ref _autoGain, (float)Math.Pow(10.0, Math.Clamp(db, -AutoGainLimitDb, AutoGainLimitDb) / 20.0));
+        PublishTarget();
+    }
+
+    // Control threads only. Two setters racing could publish a stale product; the knob and auto gain are both set
+    // from the app thread, so they do not race in practice.
+    private void PublishTarget() =>
+        Volatile.Write(ref _targetGain, Volatile.Read(ref _knobGain) * Volatile.Read(ref _autoGain));
 
     /// <summary>The linear gain of a knob position.</summary>
     private float GainFor(double position) =>

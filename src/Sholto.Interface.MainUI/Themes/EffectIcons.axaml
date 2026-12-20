@@ -7,4 +7,11 @@
     <!-- Crush: a stepped, pixelated waveform (bit-crushed). Trans: chopped bars (a gate cutting the signal on the beat). -->
     <StreamGeometry x:Key="EffectCrushGlyph">M1,9H4V6H7V3H10V6H13V9H15V13H1Z</StreamGeometry>
     <StreamGeometry x:Key="EffectTransGlyph">M1.5,3H4.5V13H1.5Z M6.5,3H9.5V13H6.5Z M11.5,3H14.5V13H11.5Z</StreamGeometry>
+    <!-- Beat FX glyphs (echo reuses EffectEchoGlyph). Reverb: ripples spreading from a point (a sound filling a room).
+         Flanger: a swept wave band. Filter: a low-pass curve, flat then falling away. -->
+    <StreamGeometry x:Key="EffectReverbGlyph">F0 M8,1A7,7 0 1 0 8,15A7,7 0 1 0 8,1Z M8,2.5A5.5,5.5 0 1 1 8,13.5A5.5,5.5 0 1 1 8,2.5Z M8,4A4,4 0 1 0 8,12A4,4 0 1 0 8,4Z M8,5.5A2.5,2.5 0 1 1 8,10.5A2.5,2.5 0 1 1 8,5.5Z M8,6.8A1.2,1.2 0 1 0 8,9.2A1.2,1.2 0 1 0 8,6.8Z</StreamGeometry>
+    <StreamGeometry x:Key="EffectFlangerGlyph">M1,6.5C3.5,1 5.5,1 8,6.5S12.5,12 15,6.5L15,9.5C12.5,15 10.5,15 8,9.5S3.5,4 1,9.5Z</StreamGeometry>
+    <StreamGeometry x:Key="EffectFilterGlyph">M1,5H7C10,5 11,8 15,14H1Z</StreamGeometry>
+    <!-- The Beat FX power switch (FX ON/OFF), drawn stroked, not filled: an open ring and a bar through its gap. -->
+    <StreamGeometry x:Key="BeatFxPowerGlyph">M4.5,4A5.5,5.5 0 1 0 11.5,4 M8,1.5V8</StreamGeometry>
 </ResourceDictionary>

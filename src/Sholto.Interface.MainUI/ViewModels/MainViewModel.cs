@@ -33,6 +33,7 @@ public sealed class MainViewModel :
     IEventHandler<TrackLoadFailed>,
     IEventHandler<SystemCheckReported>,
     IEventHandler<LibraryAnalysisProgressChanged>,
+    IEventHandler<AutoGainChanged>,
     IEventHandler<MixRecordingStopped>
 {
     private MagnetLink _magnetLink;
@@ -173,6 +174,26 @@ public sealed class MainViewModel :
         if (e.Reason is null) return $"Mix saved: {fileName}";
         if (e.FilePath is null) return $"Couldn't start recording: {e.Reason}";
         return $"Recording stopped: {e.Reason} (saved {fileName})";
+    }
+
+    private bool _isAutoGainOn;
+    /// <summary>Auto gain, as the App last said (Settings ▸ Auto gain). Setting it asks the App; the App's answer is what
+    /// the menu then shows.</summary>
+    public bool IsAutoGainOn
+    {
+        get => _isAutoGainOn;
+        set
+        {
+            if (_isAutoGainOn == value) return;
+            _sender.Send(new SetAutoGain(value, new Origin(InterfaceIds.MainUI, "menu", "auto-gain")));
+        }
+    }
+
+    void IEventHandler<AutoGainChanged>.Handle(in AutoGainChanged e)
+    {
+        if (_isAutoGainOn == e.On) return;
+        _isAutoGainOn = e.On;
+        Notify(nameof(IsAutoGainOn));
     }
 
     private bool _isLibraryAnalysisRunning;
@@ -414,9 +435,11 @@ public sealed class MainViewModel :
                          IFaceplateGuideCoordinator faceplate,
                          IPhaseMeterViewModel phaseMeter,
                          IVocalClashViewModel vocalClash,
-                         ITransitionChipViewModel transitionChip)
+                         ITransitionChipViewModel transitionChip,
+                         IBeatFxStripViewModel beatFx)
     {
         TransitionChip = transitionChip;
+        BeatFx = beatFx;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -482,6 +505,7 @@ public sealed class MainViewModel :
         // The App announces; this view model caches and re-emits for the bindings. State events are
         // replayed on subscribe, so a view model built after the App started still shows the real picture.
         subscriber.Subscribe<LibraryUnreachableChanged>(this);
+        subscriber.Subscribe<AutoGainChanged>(this);
         subscriber.Subscribe<HarmonyReferenceChanged>(this);
         subscriber.Subscribe<SelectionChanged>(this);
         subscriber.Subscribe<CrossfaderChanged>(this);
@@ -659,6 +683,9 @@ public sealed class MainViewModel :
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
     public ITransitionChipViewModel TransitionChip { get; }
+
+    /// <summary>The Beat FX strip at the left of the sync strip.</summary>
+    public IBeatFxStripViewModel BeatFx { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>

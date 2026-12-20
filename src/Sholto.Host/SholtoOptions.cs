@@ -75,6 +75,7 @@ public sealed class SholtoOptions
 
     /// <summary>The rekordbox import: matching tolerances, the steady-tempo test, the write batch size.</summary>
     public IOptions<RekordboxImportOptions> RekordboxImport { get; }
+    public IOptions<AutoGainOptions> AutoGain { get; }
     public IOptions<BeatJumpOptions> BeatJump { get; }
     public IOptions<GlanceViewOptions> GlanceView { get; }
     public IOptions<DeckViewOptions> DeckView { get; }
@@ -150,6 +151,7 @@ public sealed class SholtoOptions
         ManualLoop = Options.Create(new ManualLoopOptions());
         MemoryCue = Options.Create(new MemoryCueOptions());
         RekordboxImport = Options.Create(new RekordboxImportOptions());
+        AutoGain = Options.Create(new AutoGainOptions());
         BeatJump = Options.Create(new BeatJumpOptions());
         // One tempo for "no analysed BPM": the platter's and the LOAD TO slot's agree.
         GlanceView = Options.Create(new GlanceViewOptions
