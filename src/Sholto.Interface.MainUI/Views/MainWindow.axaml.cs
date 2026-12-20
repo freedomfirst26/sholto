@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using Avalonia.Controls.Selection;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
@@ -453,6 +454,22 @@ public partial class MainWindow : Window, IKeyboard
     private void OnFoldersClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel vm) vm.RequestChangeFolders();
+    }
+
+    /// <summary>Settings ▸ Import rekordbox library…: pick the collection XML (rekordbox: File ▸ Export Collection in
+    /// xml format) the same way the Folders panel picks a folder, and hand the pick to the App.</summary>
+    private async void OnImportRekordboxClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choose your rekordbox collection (.xml)",
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("rekordbox collection (.xml)") { Patterns = ["*.xml"] }],
+        });
+        if (files.Count == 0) return;
+        var uri = files[0].Path;
+        vm.RequestImportRekordbox(uri.IsFile ? uri.LocalPath : uri.ToString());
     }
 
 

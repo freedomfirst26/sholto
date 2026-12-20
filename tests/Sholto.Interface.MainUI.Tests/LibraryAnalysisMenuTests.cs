@@ -51,6 +51,7 @@ public class LibraryAnalysisMenuTests
             new SettingsViewModel(_bus, _bus, new KnobScaleFactory()),
             new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
+            new Sholto.Interface.MainUI.ViewModels.RekordboxImport.RekordboxImportViewModel(_bus),
             new TrackListViewModel(_bus, _bus, ratings),
             _toast,
             new MixRecordingViewModel(_sender, _bus),
