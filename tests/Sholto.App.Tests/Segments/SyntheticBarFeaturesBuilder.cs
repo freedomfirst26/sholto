@@ -8,12 +8,23 @@ namespace Sholto.App.Tests.Segments;
 internal sealed class SyntheticBarFeaturesBuilder
 {
     private readonly List<(int Bars, float Low, float Mid, float High, float Kick, float Bass)> _sections = [];
+    private readonly List<(int Bar, float Low, float Mid, float High, float Kick, float Bass)> _bars = [];
 
     public SyntheticBarFeaturesBuilder Add(int bars, float low, float mid, float high, float kick, float bass)
     {
         _sections.Add((bars, low, mid, high, kick, bass));
         return this;
     }
+
+    /// <summary>Overrides one bar (absolute index) after the sections are laid out, e.g. a drum fill.</summary>
+    public SyntheticBarFeaturesBuilder SetBar(int bar, float low, float mid, float high, float kick, float bass)
+    {
+        _bars.Add((bar, low, mid, high, kick, bass));
+        return this;
+    }
+
+    /// <summary>A one-bar drum fill inside a drop: the kick and sub stop, the low band and highs dip.</summary>
+    public SyntheticBarFeaturesBuilder Fill(int bar) => SetBar(bar, 0.59f, 0.80f, 0.60f, 0.25f, 0.45f);
 
     public SyntheticBarFeaturesBuilder Silence(int bars) => Add(bars, 0f, 0f, 0f, 0f, 0f);
 
@@ -47,6 +58,10 @@ internal sealed class SyntheticBarFeaturesBuilder
                 low[i] = s.Low; mid[i] = s.Mid; high[i] = s.High; kick[i] = s.Kick; bass[i] = s.Bass; flux[i] = 0.5f;
             }
             bar += s.Bars;
+        }
+        foreach (var o in _bars)
+        {
+            low[o.Bar] = o.Low; mid[o.Bar] = o.Mid; high[o.Bar] = o.High; kick[o.Bar] = o.Kick; bass[o.Bar] = o.Bass;
         }
         return (new BarFeatures(low, mid, high, kick, bass, flux), spans);
     }

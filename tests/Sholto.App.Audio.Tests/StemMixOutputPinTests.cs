@@ -17,8 +17,10 @@ public class StemMixOutputPinTests
 
     // Captured on the unsplit provider. ExpectedMixed re-pinned 2026-12-20: a seek past loop-out while a
     // loop is set is now carried back into the loop at once (by whole periods) instead of playing one
-    // buffer out there and stepping back a period per buffer.
-    private const ulong ExpectedMixed = 0xDF6E22AAE2BADACAUL;
+    // buffer out there and stepping back a period per buffer. Re-pinned 2026-12-20 again for the windowed-sinc
+    // varispeed read (the 1.37x and -0.8x stretches): every read returned the same frame count and left the
+    // playhead at the same position as the linear-interpolation reader did; only the sample values changed.
+    private const ulong ExpectedMixed = 0x570D0EDF663E6A7FUL;
     private const ulong ExpectedShortLoop = 0x4FB980A71394846CUL;
 
     [Fact]
