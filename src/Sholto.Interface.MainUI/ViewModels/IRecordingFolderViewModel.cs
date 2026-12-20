@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The Settings overlay's Recording folder card: where mix recordings are saved, a Change… that picks another
+/// <summary>The Folders panel's Recording folder card: where mix recordings are saved, a Change… that picks another
 /// folder, an Open folder that shows it in the file manager, and Use default. The folder is the App's
 /// (<c>MixRecordingFolderChanged</c> in, <c>SetMixRecordingFolder</c> out); this only mirrors it.</summary>
 public interface IRecordingFolderViewModel : INotifyPropertyChanged

@@ -3,7 +3,7 @@ using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.Settings;
 
-/// <summary>The Settings overlay's Recording folder card mirrors the App's folder, sends picks and Use default as
+/// <summary>The Folders panel's Recording folder card mirrors the App's folder, sends picks and Use default as
 /// <see cref="SetMixRecordingFolder"/>, opens the folder in the file manager, and shows a fallback as its problem.</summary>
 public class RecordingFolderViewModelTests
 {

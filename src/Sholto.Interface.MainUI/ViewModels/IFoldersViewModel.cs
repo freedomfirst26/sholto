@@ -19,6 +19,9 @@ public interface IFoldersViewModel : IModalContent
 
     FolderRowViewModel Analysis { get; }
 
+    /// <summary>Where mix recordings are saved: a card under the two rows. Unlike them it applies at once (no Continue).</summary>
+    IRecordingFolderViewModel Recording { get; }
+
     IReadOnlyList<FolderRowViewModel> Rows { get; }
 
     /// <summary>The user chose <paramref name="path"/> for <paramref name="row"/> in the OS folder picker. Only that
