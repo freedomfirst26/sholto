@@ -9,6 +9,8 @@ changed at the decks, not which class moved.
 
 ### New
 
+- **Choose where your mix recordings go.** Settings ▸ Recording folder… shows the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
+- **Bring your rekordbox library across.** Export your collection from rekordbox as XML and pick it in Settings ▸ Import rekordbox library…: the songs already in your music folder get their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and your playlists become crates. A report lists anything it could not find. Import again any time; nothing is doubled and your own changes in Sholto are kept.
 - **Bring the next track in on the phrase.** Press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
 - **A guided tour.** The first time Sholto starts it offers a short tour: an amber pointer shows each part of the screen, you try the moves, and the controller chapter lights the real buttons as you press them. Press F1, or pick Settings ▸ Tour…, to pause, resume or replay any chapter.
 - **The system report now shows how close the audio came to dropping out.** Click the status dot after a set: it lists how long the audio callbacks took (typical, 99th percentile, worst) against the 20 ms deadline, how many went over it, and how often the audio woke up late.
@@ -23,6 +25,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Sholto now keeps a log file of every session.** Everything it reports (dropouts, library scans, the controller…) is saved with the time to a file per day in the logs folder, beside the crash logs, so a problem can be looked into after the set. The last two weeks are kept.
 - **Section changes at a clear jump in energy stay on the minimap.** When a quiet passage and a much louder one got the same name, they used to show as one long section; now the boundary where the bass or loudness jumps stays, so you can see where it kicks in.
 - **The EQ is fully transparent again once all three knobs are back at the centre, and effects stay light after they fade out.** Before, a touched EQ kept filtering for the rest of the track; now it slides back to the untouched sound. A filter sweep, echo tail or roll that dies away into silence no longer leaves the audio doing slow leftover work, and the scrolling waveform draws its beat lines with a fraction of the effort, so long mixes stay smooth.
 - **Sholto is 6 dB louder and can no longer clip.** A track at the TRIM centre now plays 6 dB below full scale on master and in your headphones (it was about 12 dB down, so you had to crank the amp). A built-in limiter on both outputs catches anything hotter, so two loud decks with TRIM and EQ pushed up stay clean instead of crackling. The filter and CRUSH sound exactly as before.

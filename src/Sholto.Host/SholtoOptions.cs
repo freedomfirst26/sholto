@@ -103,6 +103,8 @@ public sealed class SholtoOptions
     public IOptions<GainStagingOptions> GainStaging { get; }
     public IOptions<AnalysisFolderOptions> AnalysisFolder { get; }
     public IOptions<FoldersPanelOptions> FoldersPanel { get; }
+    /// <summary>How long the main window's toast stays up.</summary>
+    public IOptions<ToastOptions> Toast { get; }
 
     /// <summary>How long a first click on a rated song's stars waits for the confirming second click.</summary>
     public IOptions<RatingClickOptions> RatingClick { get; }
@@ -135,6 +137,7 @@ public sealed class SholtoOptions
 
     /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
     public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+    public IOptions<LogFileOptions> LogFile { get; }
 
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
     public IOptions<SampleBufferPoolOptions> SampleBufferPool { get; }
@@ -185,6 +188,7 @@ public sealed class SholtoOptions
         GainStaging = Options.Create(new GainStagingOptions());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
+        Toast = Options.Create(new ToastOptions());
         RatingClick = Options.Create(new RatingClickOptions());
         WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());
@@ -200,5 +204,6 @@ public sealed class SholtoOptions
         BeatFx = Options.Create(new BeatFxOptions());
         BeatFxRack = Options.Create(new BeatFxRackOptions());
         SampleBufferPool = Options.Create(new SampleBufferPoolOptions());
+        LogFile = Options.Create(new LogFileOptions());
     }
 }

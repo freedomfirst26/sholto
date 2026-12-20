@@ -6,7 +6,8 @@ using Sholto.Data;
 namespace Sholto.App.Recording;
 
 /// <summary>See <see cref="IMixRecording"/>. Start picks the path, opens the file and builds the ring here on the
-/// app thread, starts the writer thread, then arms the master tap. The frame tick publishes the elapsed time once per
+/// app thread, starts the writer thread, then arms the master tap. The file goes in <see cref="IMixRecordingFolder.Current"/>;
+/// when that cannot be written, in the default folder instead, with one <see cref="MixRecordingFolderUnavailable"/>. The frame tick publishes the elapsed time once per
 /// whole second of captured audio and notices a writer fault. Stop disarms the tap, lets the writer drain, and closes
 /// the file here. Every attempt that ends publishes exactly one <see cref="MixRecordingStopped"/>.</summary>
 public sealed class MixRecording : IMixRecording, ICommandHandler<ToggleMixRecording>, IFrameTickHandler
@@ -18,6 +19,7 @@ public sealed class MixRecording : IMixRecording, ICommandHandler<ToggleMixRecor
     private readonly IMixRecorder _recorder;
     private readonly IStereoSampleRingFactory _rings;
     private readonly IMixRecordingPaths _paths;
+    private readonly IMixRecordingFolder _folder;
     private readonly IWavSinkFactory _sinks;
     private readonly IMixRecordingWriterFactory _writers;
     private readonly IEventPublisher _publisher;
@@ -28,13 +30,14 @@ public sealed class MixRecording : IMixRecording, ICommandHandler<ToggleMixRecor
     private string? _path;
     private long _publishedSeconds;
 
-    public MixRecording(IMixRecorder recorder, IStereoSampleRingFactory rings, IMixRecordingPaths paths, IWavSinkFactory sinks,
-        IMixRecordingWriterFactory writers, IEventPublisher publisher, IFrameClock clock, ILogFactory logs,
+    public MixRecording(IMixRecorder recorder, IStereoSampleRingFactory rings, IMixRecordingPaths paths, IMixRecordingFolder folder,
+        IWavSinkFactory sinks, IMixRecordingWriterFactory writers, IEventPublisher publisher, IFrameClock clock, ILogFactory logs,
         IOptions<MixRecordingOptions> options)
     {
         _recorder = recorder;
         _rings = rings;
         _paths = paths;
+        _folder = folder;
         _sinks = sinks;
         _writers = writers;
         _publisher = publisher;
@@ -61,8 +64,7 @@ public sealed class MixRecording : IMixRecording, ICommandHandler<ToggleMixRecor
         try
         {
             // The file is named from the wall clock where the DJ is: the clock is UTC, the name is local.
-            path = _paths.Next(TimeZoneInfo.ConvertTimeFromUtc(_clock.Now, TimeZoneInfo.Local));
-            sink = _sinks.Create(path);
+            sink = OpenSink(TimeZoneInfo.ConvertTimeFromUtc(_clock.Now, TimeZoneInfo.Local), out path);
             var ring = _rings.Create();
             writer = _writers.Create(ring, sink);
             writer.Start();
@@ -85,6 +87,32 @@ public sealed class MixRecording : IMixRecording, ICommandHandler<ToggleMixRecor
         _publishedSeconds = 0;
         _log.Info("recording started");
         _publisher.Publish(new MixRecordingChanged(true, TimeSpan.Zero, path));
+    }
+
+    /// <summary>Opens the new file in the chosen folder or, when that cannot be written, in the default one. A failure
+    /// in the default folder itself is the caller's.</summary>
+    private IWavSink OpenSink(DateTime localNow, out string path)
+    {
+        var folder = _folder.Current;
+        if (_folder.IsDefault) return Open(folder, localNow, out path);
+        try
+        {
+            return Open(folder, localNow, out path);
+        }
+        // An unwritable chosen folder (a missing drive, no permission, a path under a file) is not the end of the
+        // recording: the mix goes to the default folder and the DJ is told.
+        catch (Exception e)
+        {
+            _log.Warn($"recording folder not writable, using the default: {e.GetType().Name}");
+            _publisher.Publish(new MixRecordingFolderUnavailable(folder, _folder.Default, e.Message));
+            return Open(_folder.Default, localNow, out path);
+        }
+    }
+
+    private IWavSink Open(string folder, DateTime localNow, out string path)
+    {
+        path = _paths.Next(folder, localNow);
+        return _sinks.Create(path);
     }
 
     public void Stop()

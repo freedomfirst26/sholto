@@ -9,7 +9,8 @@ public class HintCountQueryTests
     [Fact]
     public void The_hint_count_is_answered_as_soon_as_the_app_is_composed()
     {
-        var app = new AppStackFactory().Create();
+        var app = new AppStackFactory(
+            new CrashLogLocator(Path.Combine(Path.GetTempPath(), "sholto-hint-logs-" + Guid.NewGuid().ToString("N")))).Create();
 
         var answer = ((IQueryAsker)app.Sender).Ask<GetHintShownCount, Task<int>>(new GetHintShownCount("faceplate"));
 

@@ -23,6 +23,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
+using Sholto.App.Settings;
 using Sholto.App.SystemResources;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Views;
@@ -33,16 +34,26 @@ using Sholto.Host.Platform;
 
 namespace Sholto.Host;
 
-public sealed class AppStackFactory : IAppStackFactory
+/// <summary>Builds the app. <paramref name="logsFolder"/> is the data folder's logs directory, where the daily log
+/// file is written beside the crash logs.</summary>
+public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFactory
 {
+    private readonly ICrashLogLocator _logsFolder = logsFolder;
+
     public AppStack Create()
     {
         // One KeyFactory, shared by the analysis stack and the storage's
         // database factory (which builds the key serializer).
         var keyFactory = new KeyFactory();
-        // The app's one console log factory: every logging assembly's entry type below gets it.
-        var logs = new ConsoleLogFactory(Console.Out);
+        // The app's one log factory: every logging assembly's entry type below gets it. Each line goes to the console
+        // and, UTC-stamped, to today's sholto-<date>.log in the logs folder (written off-thread; flushed at exit).
+        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => logFile.Dispose();
+        var logs = new TeeLogFactory(new ConsoleLogFactory(Console.Out), logFile);
         var options = new SholtoOptions(logs);
+        // Old daily log files go in the background, so start-up never waits on the disk.
+        var logRetention = new LogFileRetention(_logsFolder, TimeProvider.System, options.LogFile);
+        _ = Task.Run(logRetention.Prune);
         // The app thread (the UI thread), shared by the decks, the entities and the input stack.
         var appThread = new AvaloniaAppThread();
         var toolOutcomes = new ToolOutcomeFactory();
@@ -120,8 +131,14 @@ public sealed class AppStackFactory : IAppStackFactory
         // The mix recording's master tap: one for the app's life, so every router the engine builds (one per
         // output-device switch) feeds the same recording.
         var mixRecorder = new MixRecorder();
+        // Where recordings go: the DJ's chosen folder (remembered), else the default; it answers SetMixRecordingFolder.
+        var mixRecordingPaths = new MixRecordingPaths(options.MixRecording);
+        var mixRecordingFolder = new MixRecordingFolder(new SettingPreference(stack.LibraryDatabase, SettingsKeys.MixRecordingFolder),
+            mixRecordingPaths, bus, appThread, logs);
+        bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
+        mixRecordingFolder.Start();
         var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
-            new MixRecordingPaths(options.MixRecording), new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
+            mixRecordingPaths, mixRecordingFolder, new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
         // CPU and memory headroom for the top bar's resources dot (Linux and Windows); elsewhere the null sampler never
         // reports and the dot stays hidden.

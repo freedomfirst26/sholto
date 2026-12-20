@@ -18,11 +18,13 @@ public sealed class MixRecordingEndToEndTests : IDisposable
     private readonly CapturingPublisher _publisher = new();
     private readonly MixRecorder _recorder = new();
     private readonly MixRecording _recording;
+    private readonly FakeMixRecordingFolder _chosen;
 
     public MixRecordingEndToEndTests()
     {
         var options = Options.Create(new MixRecordingOptions { Folder = _folder, DrainIntervalMs = 1 });
-        _recording = new MixRecording(_recorder, new StereoSampleRingFactory(options), new MixRecordingPaths(options),
+        var paths = new MixRecordingPaths(options);
+        _recording = new MixRecording(_recorder, new StereoSampleRingFactory(options), paths, _chosen = new FakeMixRecordingFolder(paths.DefaultFolder),
             new WavSinkFactory(), new MixRecordingWriterFactory(options), _publisher, new SettableFrameClock(),
             new RecordingLogFactory(), options);
     }
@@ -93,5 +95,45 @@ public sealed class MixRecordingEndToEndTests : IDisposable
         Assert.Equal(2, files.Count);
         Assert.EndsWith(" (2).wav", files[1]);
         Assert.All(files, file => Assert.True(File.Exists(file)));
+    }
+
+    [Fact]
+    public void A_chosen_folder_is_where_the_file_goes_and_is_created_if_missing()
+    {
+        var chosen = Path.Combine(_folder, "chosen", "mixes");
+        _chosen.Chosen = chosen;
+
+        Toggle();
+        _recorder.Write(Buffer(0), Channels);
+        Toggle();
+
+        var stopped = Assert.Single(_publisher.Of<MixRecordingStopped>());
+        Assert.Null(stopped.Reason);
+        Assert.Equal(chosen, Path.GetDirectoryName(stopped.FilePath));
+        Assert.True(File.Exists(stopped.FilePath));
+        Assert.Empty(_publisher.Of<MixRecordingFolderUnavailable>());
+    }
+
+    [Fact]
+    public void An_unwritable_chosen_folder_records_to_the_default_instead()
+    {
+        // A folder under a regular file can never be made, whoever runs the test (root included).
+        Directory.CreateDirectory(_folder);
+        var file = Path.Combine(_folder, "not-a-folder");
+        File.WriteAllText(file, "");
+        var unwritable = Path.Combine(file, "mixes");
+        _chosen.Chosen = unwritable;
+
+        Toggle();
+        _recorder.Write(Buffer(0), Channels);
+        Toggle();
+
+        var fallback = Assert.Single(_publisher.Of<MixRecordingFolderUnavailable>());
+        Assert.Equal(unwritable, fallback.Folder);
+        Assert.Equal(_folder, fallback.FallbackFolder);
+        var stopped = Assert.Single(_publisher.Of<MixRecordingStopped>());
+        Assert.Null(stopped.Reason);
+        Assert.Equal(_folder, Path.GetDirectoryName(stopped.FilePath));
+        Assert.True(File.Exists(stopped.FilePath));
     }
 }
