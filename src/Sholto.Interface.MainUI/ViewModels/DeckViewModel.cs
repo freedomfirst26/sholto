@@ -223,6 +223,12 @@ public sealed class DeckViewModel :
     public void ResetToAnalysis() => _editor.ResetToAnalysis();
     public void ClickGrid(double seconds) => _editor.ClickGrid(seconds);
 
+    /// <summary>"Not vocals" on a green bar: removes it from the track's bars, for good.</summary>
+    public void EraseVocalRegion(VocalRegion region) => _editor.EraseVocalRegion(region.StartSec, region.EndSec);
+
+    /// <summary>"Restore detected vocals": the bars as the detector found them.</summary>
+    public void RestoreVocalRegions() => _editor.RestoreVocalRegions();
+
     /// <summary>The lock beside the key chip: flip this deck's Key lock.</summary>
     public void ToggleKeyLock() => _keyLock.ToggleKeyLock();
 

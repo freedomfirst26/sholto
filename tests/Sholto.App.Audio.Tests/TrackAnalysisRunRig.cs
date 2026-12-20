@@ -22,14 +22,14 @@ internal sealed class TrackAnalysisRunRig
     public TrackAnalysisRun Run { get; }
 
     /// <param name="stemsOverlap">True for stem worker confirmed on CUDA; false (CPU) keeps stems serial after basic.</param>
-    public TrackAnalysisRunRig(bool stemsOverlap = false)
+    public TrackAnalysisRunRig(bool stemsOverlap = false, IVocalRegionEditStore? vocalEdits = null)
     {
         Pipeline.CanOverlap = stemsOverlap;
         Run = new TrackAnalysisRun(
             analysisProvider: Pipeline,
             keyStore: new NullKeyAnalysisStore(),
             keyAnalyzer: Pipeline,
-            vocalEdits: new NullVocalRegionEditStore(),
+            vocalEdits: vocalEdits ?? new NullVocalRegionEditStore(),
             vocalEditApplier: new VocalRegionEditApplier(),
             stems: Pipeline,
             reporter: new AnalysisReporter(Array.Empty<string>()),
