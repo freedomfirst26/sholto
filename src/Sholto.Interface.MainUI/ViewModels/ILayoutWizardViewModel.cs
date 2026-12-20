@@ -1,4 +1,5 @@
 using Sholto.Interface.MainUI.Controls.Modal;
+using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -12,7 +13,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <c>KeyHint</c>, <c>Buttons</c> and <c>CanGoBack</c> change with the step, and <see cref="IModalContent.Confirm"/>
 /// is <see cref="Next"/> on the theme step and <see cref="Apply"/> on the waveform step; <c>Dismiss</c> is
 /// <see cref="Cancel"/>.</summary>
-public interface ILayoutWizardViewModel : IModalContent
+public interface ILayoutWizardViewModel : IWizardModal
 {
     /// <summary>The step showing.</summary>
     LayoutWizardStep Step { get; }

@@ -147,6 +147,26 @@ player through `HandoverFeed`, a reference swap the audio thread makes at its ne
 pins it: no late callback, no full GC and under 20 ms of GC pause per measured load, deck 1's output bit-identical with
 and without the loads, and no gap or fade at the stem switch.
 
+## Adding a wizard (multi-page flow)
+
+Any multi-page modal gets the same look (a segmented tab bar top right, Back / Next / Finish bar) and rules
+(back always, forward only when the pages before are valid) from `Sholto.Interface.MainUI/Controls/Wizard/`.
+The Layout Wizard is the worked example.
+
+1. One class per page, implementing `IWizardStep`: `Id`, `Title`, `IconKey` (a `StreamGeometry` resource
+   key, e.g. in `Themes/WizardIcons.axaml`), `IsValid` (raise `PropertyChanged` when it flips), optional
+   `Summary` (the tab's tooltip) and `OnEnter` / `OnLeave`. See `LayoutThemeStep`.
+2. A view model implementing `IWizardModal` (an `IModalContent` plus `IWizard Wizard`). Build the wizard with
+   the injected `IWizardFactory.Create(steps, finish, cancel, finishLabel)`; forward `Buttons` to
+   `Wizard.Buttons`, `Confirm()` to `Next()` / `Finish()`, `Back()` and `Dismiss()` to the wizard, and raise
+   `PropertyChanged` for Title / Subtitle / KeyHint / Buttons / CanGoBack when `Wizard.CurrentIndex` changes.
+   Call `Wizard.Restart()` when it opens. Register it in the composition root (`LiveEntities`) with a
+   `new WizardFactory()`, and add it to the modals list in `MainViewModel` so the key router sees it.
+3. In XAML host it with `<wizard:WizardShell Modal="{Binding MyWizard}">` and put the step content in
+   `Body`, switching on the current step; colours come from theme resources only.
+
+Navigation rules are tested generically in `tests/Sholto.Interface.MainUI.Tests/Wizard/`.
+
 ## Running tests
 
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.

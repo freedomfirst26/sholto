@@ -1,7 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="Sholto.Interface.MainUI.Views.LayoutWizardStepper"
+             xmlns:w="using:Sholto.Interface.MainUI.Controls.Wizard"
+             x:Class="Sholto.Interface.MainUI.Controls.Wizard.WizardStepTabs"
              Focusable="False">
+
+    <UserControl.Resources>
+        <w:WizardIconResolver x:Key="Icon"/>
+    </UserControl.Resources>
 
     <UserControl.Styles>
         <!-- Segmented tab. Fluent's template paints its own pointerover/pressed background, so every state is
@@ -66,34 +71,33 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- Two tabs, one per page. Back is always allowed; forward works as Next (the theme page is always valid).
-         The picked theme's name is the Theme tab's tooltip once the wizard has moved on. -->
-    <Border Width="260" Height="36" CornerRadius="9" Padding="3" BorderThickness="1"
+    <!-- One tab per step of the bound IWizard. Back is always allowed; forward only when the pages before the
+         target are valid (IWizard.GoTo decides). A step's Summary is its tooltip. -->
+    <Border x:Name="Bar" Height="36" CornerRadius="9" Padding="3" BorderThickness="1"
             Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}">
-        <Grid ColumnDefinitions="*,*">
-            <Button Grid.Column="0" Classes="seg" Classes.on="{Binding IsThemeStep}" Classes.done="{Binding IsWaveformStep}"
-                    Click="OnThemeClick" ToolTip.Tip="{Binding ThemeSummary}">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Panel Width="20" Height="20">
-                        <Path Classes="glyph" Data="{StaticResource WizardThemeGlyph}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <Grid Classes="badge">
-                            <Ellipse Width="20" Height="20" Fill="{DynamicResource SholtoAccent}"/>
-                            <Path Width="14" Height="14" Stretch="Uniform" Data="{StaticResource WizardDoneGlyph}"
-                                  Fill="{DynamicResource SholtoOnAccent}"/>
-                        </Grid>
-                    </Panel>
-                    <TextBlock Classes="lbl" Text="Theme"/>
-                </StackPanel>
-            </Button>
-            <Button Grid.Column="1" Classes="seg" Classes.on="{Binding IsWaveformStep}" Classes.up="{Binding IsThemeStep}"
-                    Click="OnWaveformClick">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Panel Width="20" Height="20">
-                        <Path Classes="glyph" Data="{StaticResource WizardWaveformGlyph}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Panel>
-                    <TextBlock Classes="lbl" Text="Waveform"/>
-                </StackPanel>
-            </Button>
-        </Grid>
+        <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="w:WizardTab">
+                    <Button Classes="seg" Classes.on="{Binding IsCurrent}" Classes.done="{Binding IsDone}"
+                            Click="OnTabClick" ToolTip.Tip="{Binding Summary}">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Panel Width="20" Height="20">
+                                <Path Classes="glyph" Data="{Binding IconKey, Converter={StaticResource Icon}}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Grid Classes="badge">
+                                    <Ellipse Width="20" Height="20" Fill="{DynamicResource SholtoAccent}"/>
+                                    <Path Width="14" Height="14" Stretch="Uniform" Data="{StaticResource WizardDoneGlyph}"
+                                          Fill="{DynamicResource SholtoOnAccent}"/>
+                                </Grid>
+                            </Panel>
+                            <TextBlock Classes="lbl" Text="{Binding Title}"/>
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Border>
 </UserControl>
