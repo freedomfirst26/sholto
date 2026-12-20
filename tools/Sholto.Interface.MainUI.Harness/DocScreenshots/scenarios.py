@@ -10,16 +10,16 @@ LIB=f"{S}/library"
 rows=[l.rstrip('\n').split('\t') for l in open(f"{HERE}/tracks.tsv")]
 THEMES=["Classic","Serato","Front Line Assembly","Silence Groove","Jeremy Soule","Type O Negative",
         "The Birthday Massacre","Pantera","Dimmu Borgir","Aphex Twin","The Prodigy"]
-def base(x_sec=140, y_sec=50, theme=None):
+def base(x_sec=140, y_sec=50, theme=None, lufs=(None, None)):
     a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]
     if theme: a+=apply_theme(theme)
     for ar,t,d,b,k in rows:
         a.append({"action":"row","track":f"{LIB}/{ar} - {t}.mp3","bpm":float(b),"camelot":k})
     a+=[{"action":"click","target":"TrackList","index":3},{"action":"key","key":"D1"},
-        {"action":"analyse","deck":1,"seconds":360,"camelot":"8A"},{"action":"play","deck":1},
+        dict({"action":"analyse","deck":1,"seconds":360,"camelot":"8A"},**({"lufs":lufs[0]} if lufs[0] is not None else {})),{"action":"play","deck":1},
         {"action":"wait","seconds":x_sec},
         {"action":"click","target":"TrackList","index":5},{"action":"key","key":"D2"},
-        {"action":"analyse","deck":2,"seconds":360,"camelot":"9A"},{"action":"play","deck":2},
+        dict({"action":"analyse","deck":2,"seconds":360,"camelot":"9A"},**({"lufs":lufs[1]} if lufs[1] is not None else {})),{"action":"play","deck":2},
         {"action":"wait","seconds":y_sec},
         {"action":"click","target":"TrackList","index":7}]
     return a
@@ -66,6 +66,10 @@ write("magnet",a)
 # cropped by compose.py to the two key chips and their locks.
 a=base(theme=hero)+[{"action":"key","key":"K"},{"action":"wait","seconds":0.6},shot("key-lock")]
 write("key-lock",a)
+# Auto gain: deck 1 a loud master (-6.5 LUFS, turned down 3.5 dB), deck 2 a quiet one (-14 LUFS, turned up 4 dB). 2x,
+# cropped by compose.py to the two key chips, locks and auto gain chips.
+a=base(theme=hero, lufs=(-6.5, -14.0))+[{"action":"wait","seconds":0.6},shot("auto-gain")]
+write("auto-gain",a)
 # Stem down greys its band on the disc: deck 1 SHIFT + LOW turned to silence (drums: the bass glow), deck 2's vocals
 # muted from the SAMPLER pad (the high glow). One shot before, one after, then the drums back up.
 a=base(theme=hero)+[{"action":"wait","seconds":0.6},shot("stem-bands-up")]

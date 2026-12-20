@@ -143,7 +143,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 Captures.Add(Screenshot(a.Out!, a.Scale ?? 1, a.Seconds is { } settle ? (int)(settle * 1000) : SettleMs));
                 break;
             case "analyse":
-                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true)));
+                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Lufs)));
                 break;
             case "controller":
                 Outcomes.Add(Track("controller", $"controller {(a.On!.Value ? "plugged in" : "unplugged")}", () =>
@@ -261,7 +261,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// BPM, stems, and the key if one is given), as if the analysers had finished: the harness has none, so
     /// without this a loaded deck shows no waveform. Goes through the deck's real
     /// <c>TrackAnalysis</c>, so every consumer reacts exactly as it does to real results.</summary>
-    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false)
+    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false, double? lufs = null)
     {
         // A key-press load decodes off the UI thread; the deck swaps in a fresh TrackAnalysis when the
         // samples land, so wait for that before filling it.
@@ -280,7 +280,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException($"analyse: no stored analysis for {realTrack} in {db}");
             analysis.Set(stored);
         }
-        else analysis.Set(_showcase.Create(seconds));
+        else analysis.Set(_showcase.Create(seconds) with { LoudnessLufs = lufs });
         if (_keys.TryFromCamelot(camelot, out var key)) analysis.Set(new KeyAnalysis(key));
         // Stems "landed" so the stem chips show; nothing reads the files unless a stem is played, and the
         // harness plays no audio.

@@ -41,8 +41,11 @@ public sealed class CoreFactory(
     IPlaybackActivityReporter? playbackReporter = null,
     IOptions<ManualLoopOptions>? manualLoopOptions = null,
     IOptions<MemoryCueOptions>? memoryCueOptions = null,
-    IOptions<RekordboxImportOptions>? rekordboxImportOptions = null) : ICoreFactory
+    IOptions<RekordboxImportOptions>? rekordboxImportOptions = null,
+    IOptions<AutoGainOptions>? autoGainOptions = null) : ICoreFactory
 {
+    // Auto gain's target and limits; null takes AutoGainOptions' defaults.
+    private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions ?? Options.Create(new AutoGainOptions());
     // Settings ▸ Import rekordbox library…; null takes RekordboxImportOptions' defaults.
     private readonly IOptions<RekordboxImportOptions> _rekordboxImportOptions = rekordboxImportOptions ?? Options.Create(new RekordboxImportOptions());
     // MEMORY, CUE/LOOP CALL and DELETE; null takes MemoryCueOptions' defaults.
@@ -101,9 +104,11 @@ public sealed class CoreFactory(
             new RekordboxCollectionFactory(), new RekordboxTrackMatcher(_rekordboxImportOptions),
             new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(_rekordboxImportOptions), _hotCueOptions, _memoryCueOptions),
             new CrateImportFactory(), _rekordboxImportOptions, _logs.Create("Rekordbox"));
+        var autoGain = new DeckAutoGain(decks, new AutoGainLevel(_autoGainOptions), _publisher, _autoGainOptions);
+        autoGain.Start();
         var manualLoop = new ManualLoopControl(decks, snap, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis,
-            manualLoop, activeLoop, gridFollower, membership, rekordboxImport);
+            manualLoop, activeLoop, gridFollower, membership, rekordboxImport, autoGain);
     }
 }

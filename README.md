@@ -22,6 +22,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. |
+| **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
 
