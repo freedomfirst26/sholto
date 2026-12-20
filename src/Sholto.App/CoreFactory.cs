@@ -100,9 +100,10 @@ public sealed class CoreFactory(
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,
             _samplePool, _logs.Create("TrackLoader"), _logs.Create("Track"));
-        var libraryAnalysis = new LibraryAnalysisHandler(catalog,
+        var trackList = new TrackList(library, _appThread, _publisher, _logs.Create("TrackList"));
+        var trackListAnalysis = new TrackListAnalysisHandler(trackList, catalog, library,
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
-            _logs.Create("LibraryAnalysis"));
+            _logs.Create("TrackListAnalysis"));
         var membership = new CrateMembershipCache(library);
         var rekordboxImport = new RekordboxImport(library, decks, memory, hotCues, cuePoint, membership, _appThread, _publisher,
             new RekordboxCollectionFactory(), new RekordboxTrackMatcher(_rekordboxImportOptions),
@@ -112,7 +113,7 @@ public sealed class CoreFactory(
         autoGain.Start();
         var manualLoop = new ManualLoopControl(decks, snap, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
-            new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis,
+            new BackspinFeel(_publisher), searchPick, trackList, trackListAnalysis,
             manualLoop, activeLoop, gridFollower, membership, rekordboxImport, autoGain);
     }
 }

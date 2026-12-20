@@ -125,3 +125,5 @@ save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")
 # Import from rekordbox: the modal in its Finished state (summary chips, the songs not in the music folder), 2x. Window
 # coordinates measured from the harness shot: the panel runs x 301-899, y 316-584. Re-measure when the modal changes.
 save(crop(load("rekordbox-import"),(290,305,910,595),2),"rekordbox-import")
+# Track List strip with the analyse button part-way through a run (ring, stop square, count), 2x
+save(crop(load("tracklist-analyse"),(0,36,340,59),2),"tracklist-analyse")
