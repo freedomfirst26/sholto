@@ -1,0 +1,6 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Crates: 24x24, filled, geometry only (the colour comes from the theme where it is used). F0 = even-odd. -->
+    <!-- A record crate: the top half of a vinyl (with its centre hole) peeking out of a crate front with a handle cut-out and one slat gap. -->
+    <StreamGeometry x:Key="CrateIcon">F0 M5,9 A7,7 0 0 1 19,9Z M9.8,9 A2.2,2.2 0 0 1 14.2,9Z M2,10.5 H22 V21 H2Z M9,12.75 H15 V14.75 H9Z M4,17 H20 V18.5 H4Z</StreamGeometry>
+</ResourceDictionary>

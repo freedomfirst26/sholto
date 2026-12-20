@@ -26,9 +26,8 @@
             <Border CornerRadius="5" BorderBrush="{DynamicResource SholtoMint}" BorderThickness="1" Opacity="0.55"
                     IsHitTestVisible="False"/>
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,0,4,0" VerticalAlignment="Center">
-                <Path Width="12" Height="12" VerticalAlignment="Center" Stretch="Uniform"
-                      Data="M6,1 L11,3.5 L11,8.5 L6,11 L1,8.5 L1,3.5 Z M1,3.5 L6,6 L11,3.5 M6,6 L6,11"
-                      Stroke="{DynamicResource SholtoMint}" StrokeThickness="1.2" StrokeJoin="Round"/>
+                <Path Width="13" Height="13" VerticalAlignment="Center" Stretch="Uniform"
+                      Fill="{DynamicResource SholtoMint}" Data="{StaticResource CrateIcon}"/>
                 <TextBlock x:Name="CrateText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
                            Foreground="{DynamicResource SholtoMint}"/>
                 <Border x:Name="CrateRemove" Classes="chipx" AutomationProperties.Name="Remove filter">
