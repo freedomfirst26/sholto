@@ -46,13 +46,13 @@ public sealed class PhraseSectionFillAndBreakdownTests
     }
 
     [Fact]
-    public void WithoutFillHealing_TheFillSpanIsABuildIsland()
+    public void WithoutFillHealing_TheDropStillContinuesOverTheFill()
     {
-        // The fixture reproduces the bug: with fill healing off, a fill opening the 8-bar span reads as a rising
-        // high band, so the span is no Drop candidate and, with a drop next, a Build.
+        // With fill healing off, a fill opening the 8-bar span reads as a rising high band, so the span is no Drop
+        // candidate; the drop still continues over it while low and sub stay at drop level.
         var kinds = Kinds(DropWithFill(fillBar: 56), DrumAndBass, new PhraseSectionOptions { FillMaxBars = 0 });
 
-        Assert.Equal(SectionKind.Build, kinds[3]);
+        Assert.Equal(SectionKind.Drop, kinds[3]);
     }
 
     [Fact]

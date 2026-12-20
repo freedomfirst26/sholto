@@ -12,6 +12,28 @@ public sealed class PhraseSectionBuildStartTests
         return new PhraseSectionLabeler(new PhraseSectionOptions()).Label(features, spans, genre).Select(s => s.Kind).ToArray();
     }
 
+    /// <summary>Intro, groove, a riser (high up, no sub), then a drop whose first 16 bars have quieter hats.</summary>
+    private static SyntheticBarFeaturesBuilder BurningBabylon() => new SyntheticBarFeaturesBuilder()
+        .Add(8, .11f, .24f, .44f, .25f, 0).Add(24, .45f, .80f, .40f, .70f, .10f)
+        .Add(8, .36f, .92f, 1.02f, .94f, 0).Add(8, .27f, 1.01f, .96f, .63f, 0)
+        .Add(8, .97f, .87f, .61f, .59f, .90f).Add(8, .96f, .89f, .71f, .66f, .90f)
+        .Add(32, 1, 1, .88f, .69f, 1).Outro(16);
+
+    [Fact]
+    public void Dnb_DropStartsWhereTheBassComesIn_AndTheBuildCoversTheWholeRiser()
+    {
+        var kinds = Kinds(BurningBabylon(), "Drum & Bass");
+
+        Assert.Equal([SectionKind.Intro, SectionKind.Section, SectionKind.Build, SectionKind.Build,
+            SectionKind.Drop, SectionKind.Drop, SectionKind.Drop, SectionKind.Outro], kinds);
+    }
+
+    [Fact]
+    public void WithoutADanceGenre_QuietHatsStillMissTheDropLevel()
+    {
+        Assert.NotEqual(SectionKind.Drop, Kinds(BurningBabylon(), "")[4]);
+    }
+
     [Fact]
     public void OneBarLastSpan_DoesNotThrow()
     {

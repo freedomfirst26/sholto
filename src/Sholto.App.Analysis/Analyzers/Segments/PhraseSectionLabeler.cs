@@ -31,7 +31,11 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         int dropBars = Enumerable.Range(0, n).Where(i => drop[i]).Sum(i => spans[i].Bars);
         bool dropMode = dropBars > 0 && dropBars <= _options.MaxDropShare * audible;
 
-        if (dropMode) LabelAroundDrops(stats, drop, loudRun, dance, kinds);
+        if (dropMode)
+        {
+            LabelAroundDrops(stats, drop, loudRun, dance, kinds);
+            ExtendBuilds(stats, healed, spans, kinds);
+        }
         else LabelWithoutDrops(stats, dance, kinds);
 
         return spans.Select((s, i) => new SongSection(kinds[i], s.StartBar, s.Bars)).ToArray();
@@ -102,7 +106,7 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         var cand = new bool[n];
         for (int i = 0; i < n; i++)
             cand[i] = st[i].Kick >= _options.DropKickMin && st[i].Bass >= _options.DropBassMin
-                && st[i].Low >= _options.DropLowLevel && st[i].High >= _options.DropHighLevel
+                && st[i].Low >= _options.DropLowLevel && st[i].High >= (dance ? _options.DanceDropHighLevel : _options.DropHighLevel)
                 && !(_options.RisingExcludesDrop && st[i].HighRise >= _options.RisingHigh);
         var drop = new bool[n];
         loudRun = new bool[n];
@@ -130,6 +134,12 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         {
             bool nextDrop = i + 1 < n && drop[i + 1];
             if (drop[i]) { kinds[i] = SectionKind.Drop; dropBefore = true; continue; }
+            if (dance && i > 0 && i < n - 1 && kinds[i - 1] == SectionKind.Drop && !loudRun[i]
+                && st[i].Kick >= _options.BuildKickMin && st[i].Bass >= _options.DropBassMin && st[i].Low >= _options.DropLowLevel)
+            {
+                kinds[i] = SectionKind.Drop;   // the drop continues while low and sub stay at drop level
+                continue;
+            }
             if (loudRun[i]) { kinds[i] = dance ? SectionKind.Drop : SectionKind.Chorus; dropBefore |= dance; continue; }
 
             bool released = st[i].Kick < _options.BuildKickMin || st[i].Bass < _options.ReleaseMax;
@@ -147,6 +157,38 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
             else
                 kinds[i] = SectionKind.Section;
         }
+    }
+
+    /// <summary>Each Build reaches back over the earlier Section / Breakdown spans that are part of the same riser:
+    /// released bass, a high band within <see cref="PhraseSectionOptions.BuildExtendHighMargin"/> of the Build's, and no
+    /// energy step at the boundary.</summary>
+    private void ExtendBuilds(Stats[] st, BarFeatures healed, IReadOnlyList<SongSection> spans, SectionKind[] kinds)
+    {
+        for (int i = 1; i < kinds.Length; i++)
+        {
+            if (kinds[i] != SectionKind.Build || kinds[i - 1] == SectionKind.Build) continue;
+            for (int j = i - 1; j > 0
+                && kinds[j] is SectionKind.Section or SectionKind.Breakdown
+                && st[j].Bass < _options.ReleaseMax
+                && st[j].High >= st[i].High - _options.BuildExtendHighMargin
+                && Step(healed, spans[j + 1].StartBar) < _options.KeepStepLevel; j--)
+                kinds[j] = SectionKind.Build;
+        }
+    }
+
+    /// <summary>Largest change in low, bass, loudness or high between the phrase before <paramref name="bar"/> and the phrase from it.</summary>
+    private float Step(BarFeatures f, int bar)
+    {
+        int p = _options.PhraseBars;
+        int b0 = Math.Max(0, bar - p), a1 = Math.Min(f.Bars, bar + p);
+        if (bar <= b0 || a1 <= bar) return 0f;
+        float Mean(Func<int, float> v, int from, int to)
+        {
+            float sum = 0; for (int i = from; i < to; i++) sum += v(i);
+            return sum / (to - from);
+        }
+        float Delta(Func<int, float> v) => MathF.Abs(Mean(v, bar, a1) - Mean(v, b0, bar));
+        return new[] { Delta(i => f.Low[i]), Delta(i => f.Bass[i]), Delta(f.Loudness), Delta(i => f.High[i]) }.Max();
     }
 
     private void LabelWithoutDrops(Stats[] st, bool dance, SectionKind[] kinds)
