@@ -1,4 +1,5 @@
 using System.Threading;
+using Sholto.App.Dsp;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -24,6 +25,7 @@ namespace Sholto.App.Audio;
 /// thread reads once per buffer and recomputes coefficients.
 ///
 /// Mix 0 skips the DSP entirely and clears its state, so it resumes clean.
+/// The integrators are flushed to zero below <see cref="DenormalExtensions.FlushBelow"/> after every buffer.
 /// </summary>
 public sealed class DjFilter : DeckEffect
 {
@@ -201,6 +203,10 @@ public sealed class DjFilter : DeckEffect
                 buffer[baseIdx + ch] = isLp ? v2 : (input - k * v1 - v2);
             }
         }
+
+        // A sweep ringing out into silence must not leave the integrators subnormal (slow on Intel).
+        _ic1eq.AsSpan().FlushDenormals();
+        _ic2eq.AsSpan().FlushDenormals();
     }
 
     public override float ProcessSample(float sample, int channel)
