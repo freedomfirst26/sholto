@@ -114,6 +114,12 @@ Bring two tracks close and the jog wheel holds on the beat; let go and they lock
 
 Every track is split into vocals, instrumental and drums. Hold **SHIFT** and the deck's EQ knobs become stem faders: HI rides the vocals, MID the instrumental, LOW the drums. Centre is full level, all the way left is silent. [Stems](docs/deck.md#stems).
 
+## Vocal clash warning
+
+![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and a red "VOCAL CLASH IN 2 BARS" badge between the decks](pictures/vocal-clash.webp)
+
+Two vocals about to sing over each other? Sholto hatches the stretch in red on both waveforms and counts the bars down to it. It only warns when you can hear both singers, so drop one vocal and the warning clears. [Vocal clash](docs/deck.md#vocal-clash).
+
 ## Your controller, drawn on screen
 
 ![The controller guide — the DDJ-FLX4 drawn on screen with the jog wheel selected, and a panel explaining every way of using it](pictures/sholto-faceplate.webp)
