@@ -25,6 +25,7 @@ public sealed class PhraseSectionOptionsDefaultsTests
         Assert.Equal(1, o.HalfPhraseSnapBars);
         Assert.Equal(2.0f, o.HalfPhraseMinStrength);
         Assert.Equal(4, o.MinSectionBars);
+        Assert.Equal(0.4f, o.KeepStepLevel);
         Assert.Equal(0.85f, o.DropLowLevel);
         Assert.Equal(0.75f, o.DropHighLevel);
         Assert.Equal(0.4f, o.DropKickMin);

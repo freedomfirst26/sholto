@@ -23,6 +23,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Section changes at a clear jump in energy stay on the minimap.** When a quiet passage and a much louder one got the same name, they used to show as one long section; now the boundary where the bass or loudness jumps stays, so you can see where it kicks in.
 - **The EQ is fully transparent again once all three knobs are back at the centre, and effects stay light after they fade out.** Before, a touched EQ kept filtering for the rest of the track; now it slides back to the untouched sound. A filter sweep, echo tail or roll that dies away into silence no longer leaves the audio doing slow leftover work, and the scrolling waveform draws its beat lines with a fraction of the effort, so long mixes stay smooth.
 - **Sholto is 6 dB louder and can no longer clip.** A track at the TRIM centre now plays 6 dB below full scale on master and in your headphones (it was about 12 dB down, so you had to crank the amp). A built-in limiter on both outputs catches anything hotter, so two loud decks with TRIM and EQ pushed up stay clean instead of crackling. The filter and CRUSH sound exactly as before.
 - **Stems sound like the track.** When stems arrive the deck no longer turns duller: with every stem up it plays the original, treble and all, and muting drums, vocals or bass still takes out just that part. Stems and 44.1 kHz WAV, AIFF and FLAC files also keep their top end now (they lost up to 8 dB at 16 kHz before).
@@ -36,6 +37,10 @@ changed at the decks, not which class moved.
 - **Drum & bass gets real DROP labels.** Two-step drops (kick on 1 and the "and" of 3) and drops after a build that keeps its drums are now recognised, so the section map says BUILD and DROP instead of VERSE and CHORUS. Tracks tagged with a dance genre (drum & bass, house, techno, dubstep and the like) never show VERSE or CHORUS, and the intro and outro now start and end on a phrase line, so they read 16 or 24 bars instead of 18, 15 or 12.
 - **Hot cues show in their colours** on the waveform and the overview, each with its pad number, instead of looking like plain markers.
 - **Your cues stay on the beat when you fix the beatgrid.** Nudging the grid or changing the BPM now moves memory cues, saved loops, hot cues and the cue point along with their beats, so they stay on the kick you set them on.
+
+### Changed
+
+- **PAD FX1 pads 2 and 3 swapped: pad 2 is now Crush and pad 3 is Roll.** The page now reads Echo, Crush, Roll, Trans from pad 1 to pad 4; the controller guide shows the new order.
 
 ### Fixed
 

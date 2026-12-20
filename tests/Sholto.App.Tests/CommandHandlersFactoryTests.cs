@@ -37,8 +37,6 @@ public class CommandHandlersFactoryTests
         registry.Register<DeleteMemoryPoint>(pendingSavedLoops);
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
-        // The rekordbox import's command exists before its handler (rekordbox import plan, task A1 vs B1, which removes this).
-        registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(new PendingRekordboxImportHandler());
         return (registry, bus);
     }
 
