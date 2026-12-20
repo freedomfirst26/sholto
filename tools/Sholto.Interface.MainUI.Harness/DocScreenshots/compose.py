@@ -102,3 +102,5 @@ save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
 a=crop(load("stem-bands-up"),(12,388,168,560),2); b=crop(load("stem-bands-down"),(12,388,168,560),2)
 c=Image.new("RGB",(a.width*2+12,a.height),BG); c.paste(a,(0,0)); c.paste(b,(a.width+12,0))
 save(c,"stem-band-down")
+# Star ratings: the Track List's Track to Rating columns, rows 1-4; the second row (rated 3) shows an armed 5-star change.
+save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")

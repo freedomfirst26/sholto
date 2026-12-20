@@ -464,7 +464,7 @@ public partial class SearchOverlay : UserControl
     private void OnResultStarClicked(object? sender, StarClickedEventArgs e)
     {
         if (sender is Control { DataContext: GlanceRow row } && _vm is not null)
-            _vm.Glance.ClickStar(row.FilePath, row.Row.Rating, e.Star);
+            _vm.Glance.ClickStar(row.Row, e.Star);
         e.Handled = true;
         QueryBox.Focus();
     }

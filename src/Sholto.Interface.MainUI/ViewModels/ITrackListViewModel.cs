@@ -63,8 +63,13 @@ public interface ITrackListViewModel : INotifyPropertyChanged
     /// <summary>Give the song at <paramref name="path"/> exactly <paramref name="stars"/> stars (0 clears it); nothing is sent when it is null.</summary>
     void RateSong(string? path, int stars);
 
-    /// <summary>Star <paramref name="clicked"/> was clicked on a song rated <paramref name="current"/>: rate it so, or clear it when it is the same star.</summary>
-    void ClickStar(string path, int current, int clicked);
+    /// <summary>Star <paramref name="clicked"/> was clicked on <paramref name="row"/>: an unrated song is rated at once; on a
+    /// rated one the first click only arms the change (or a clear, on the current star) and a second click on the same
+    /// star within the window commits it (<see cref="IRatingClickConfirm"/>).</summary>
+    void ClickStar(TrackRow row, int clicked);
+
+    /// <summary>Drop an armed rating change in any star list (a click elsewhere, Esc, a scroll); true when one was armed.</summary>
+    bool CancelPendingRating();
 
     /// <summary>A header was clicked: sort by that column, or flip its direction when it is already the sort.</summary>
     void SortBy(TrackListSortColumn column);

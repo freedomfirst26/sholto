@@ -9,7 +9,9 @@ namespace Sholto.Interface.MainUI.Controls;
 /// <summary>
 /// Five small stars showing a 0 to 5 rating: a rated star is filled, the rest are outlines. Moving over it previews
 /// the rating under the pointer; a click raises <see cref="StarClicked"/> with the star's number and changes nothing
-/// itself (the App owns the rating). Colours and the star shape come from the theme through the properties.
+/// itself (the App owns the rating). While a change is armed (<see cref="PendingRating"/> 0 to 5) the stars preview
+/// it instead: the proposed stars faintly filled and every star outlined in the accent, the hover preview ignored.
+/// Colours and the star shape come from the theme through the properties.
 ///
 /// The styled-property and routed-event registrations and the static constructor are forced by Avalonia.
 /// </summary>
@@ -17,6 +19,10 @@ public sealed class StarRatingControl : Control
 {
     public static readonly StyledProperty<int> RatingProperty =
         AvaloniaProperty.Register<StarRatingControl, int>(nameof(Rating));
+
+    /// <summary>The rating an armed click proposes, 0 to 5; -1 (the default) when nothing is armed.</summary>
+    public static readonly StyledProperty<int> PendingRatingProperty =
+        AvaloniaProperty.Register<StarRatingControl, int>(nameof(PendingRating), -1);
 
     /// <summary>The colour of a rated star: the theme's accent.</summary>
     public static readonly StyledProperty<IBrush?> FilledBrushProperty =
@@ -35,16 +41,21 @@ public sealed class StarRatingControl : Control
 
     private const int Stars = 5;
     private const double Cell = 17;
+    private const double PendingFillOpacity = 0.35;
+    private const double OutlineWidth = 1.1;
+    private const double PendingOutlineWidth = 1.6;
 
     private int _hover;
 
     static StarRatingControl()
     {
-        AffectsRender<StarRatingControl>(RatingProperty, FilledBrushProperty, EmptyBrushProperty, StarProperty);
+        AffectsRender<StarRatingControl>(RatingProperty, PendingRatingProperty, FilledBrushProperty, EmptyBrushProperty, StarProperty);
         AffectsMeasure<StarRatingControl>(StarProperty);
     }
 
     public int Rating { get => GetValue(RatingProperty); set => SetValue(RatingProperty, value); }
+
+    public int PendingRating { get => GetValue(PendingRatingProperty); set => SetValue(PendingRatingProperty, value); }
 
     public IBrush? FilledBrush { get => GetValue(FilledBrushProperty); set => SetValue(FilledBrushProperty, value); }
 
@@ -97,14 +108,35 @@ public sealed class StarRatingControl : Control
         // A transparent fill makes the whole control, gaps included, take the pointer.
         context.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, Stars * Cell, Cell));
         if (Star is not { } star) return;
-        var shown = _hover > 0 ? _hover : Math.Clamp(Rating, 0, Stars);
         var scale = Cell / 16.0;
-        var outline = new Pen(EmptyBrush, 1.1, lineJoin: PenLineJoin.Round);
+        if (PendingRating >= 0)
+        {
+            RenderPending(context, star, scale, Math.Clamp(PendingRating, 0, Stars));
+            return;
+        }
+        var shown = _hover > 0 ? _hover : Math.Clamp(Rating, 0, Stars);
+        var outline = new Pen(EmptyBrush, OutlineWidth, lineJoin: PenLineJoin.Round);
         for (var i = 0; i < Stars; i++)
         {
             var filled = i < shown;
             using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(i * Cell, 0)))
                 context.DrawGeometry(filled ? FilledBrush : null, filled ? null : outline, star);
+        }
+    }
+
+    /// <summary>The armed preview: the proposed stars faintly filled with the accent, every star outlined in it.</summary>
+    private void RenderPending(DrawingContext context, Geometry star, double scale, int proposed)
+    {
+        var outline = new Pen(FilledBrush, PendingOutlineWidth, lineJoin: PenLineJoin.Round);
+        for (var i = 0; i < Stars; i++)
+        {
+            using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(i * Cell, 0)))
+            {
+                if (i < proposed)
+                    using (context.PushOpacity(PendingFillOpacity))
+                        context.DrawGeometry(FilledBrush, null, star);
+                context.DrawGeometry(null, outline, star);
+            }
         }
     }
 }

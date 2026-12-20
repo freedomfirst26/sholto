@@ -21,6 +21,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **A stray click no longer changes a song's star rating.** An unrated song still takes one click. Once a song has a rating, the first click on a different star only shows the new rating outlined in the accent colour ("Click again to change rating to 4★"); click the same star again within 3 seconds to keep it. Esc, a click anywhere else, scrolling or waiting puts the old rating back. Clearing a rating (clicking its own star) takes the same two clicks. Alt + 0 to 5 still rates at once.
 - **The phase meter only shows its beat counters when your bars are off.** The little squares either side of the gauge now stay hidden while both decks are on the same beat of the bar; they appear, in the warning colour, only when the decks are on different beats (in time, but the bars not lined up), and hovering says which beat each deck is on.
 - **A stem you turn down greys its band on the disc.** Mute a stem, or hold SHIFT and turn its EQ knob all the way down, and that band's glow in the middle of the deck's disc turns grey: LOW for drums (the bass glow), MID for the instrumental, HI for vocals. Turn it back up and the colour returns. Hover the disc to see which stem is down.
 - **The vocal clash warning only fires when you would hear it.** If either deck's vocals are off (the vocals pad on the SAMPLER page, or turned right down with SHIFT + EQ) or its channel fader is down, there is no clash and any warning clears straight away; it comes back if the vocals come back up while they still overlap.
