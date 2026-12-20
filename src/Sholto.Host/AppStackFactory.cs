@@ -11,6 +11,7 @@ using Sholto.App.Audio;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.ExternalTools;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
@@ -68,6 +69,8 @@ public sealed class AppStackFactory : IAppStackFactory
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
         var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
+        // One Beat FX catalogue: the decks' racks and the App's Beat FX unit index the same list.
+        var beatFxCatalog = new BeatFxCatalog();
         var stackFactory = new SholtoStackFactory(
             new ExternalToolStackFactory(
                 new ExternalToolFinderFactory(),
@@ -87,6 +90,8 @@ public sealed class AppStackFactory : IAppStackFactory
             options.Loop,
             options.Varispeed,
             options.KeyLock,
+            beatFxCatalog,
+            options.BeatFxRack,
             backgroundWork,
             batchContext,
             backgroundCommands,
@@ -162,7 +167,8 @@ public sealed class AppStackFactory : IAppStackFactory
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new MidiPortOpenerFactory(options.WinMmMidi, TimeProvider.System, logs)),
-            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording), new PerformanceFactory(logs, bus),
+            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording,
+                beatFxCatalog, options.BeatFx), new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(), new KeyboardInputFactory()),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs), logs);
     }
