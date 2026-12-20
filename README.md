@@ -21,6 +21,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
+| **Coming from rekordbox** | Bring your playlists, hot cues, memory cues and beatgrids across from a rekordbox export. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
