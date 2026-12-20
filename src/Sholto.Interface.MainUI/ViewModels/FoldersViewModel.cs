@@ -191,6 +191,8 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
         {
             _checkPending = true;
             Notify(nameof(CanConfirm));
+            // Each suggestion is followed once: a check that keeps changing its mind must not loop forever.
+            var followed = new HashSet<string>();
             while (true)
             {
                 var asked = new CheckFolders(Music.Path, Analysis.Path);
@@ -198,15 +200,20 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
                 var result = task is null ? default : await task;
                 if (seq != _checkSeq) return;
 
+                _log.Info($"check music='{asked.Music}' analysis='{asked.Analysis}' -> musicProblem='{result.MusicProblem}' " +
+                          $"analysisProblem='{result.AnalysisProblem}' suggested='{result.SuggestedAnalysis}' (analysis picked: {_analysisPicked})");
                 Music.ShowProblem(result.MusicProblem);
                 // The default follows the music folder until the user picks the analysis folder; the new default is
                 // checked in turn.
-                if (!_analysisPicked && result.SuggestedAnalysis is { } suggested && suggested != Analysis.Path)
+                if (!_analysisPicked && result.SuggestedAnalysis is { } suggested && suggested != Analysis.Path
+                    && followed.Add(suggested))
                 {
                     Analysis.Set(suggested);
                     continue;
                 }
-                Analysis.ShowProblem(result.AnalysisProblem);
+                // No folder and no explanation would leave Continue dead without a word: say what is missing.
+                Analysis.ShowProblem(result.AnalysisProblem
+                    ?? (Analysis.Path is null ? "Choose an analysis folder." : null));
                 break;
             }
             _checkPending = false;
