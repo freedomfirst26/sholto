@@ -5,7 +5,10 @@ using Sholto.Data;
 
 namespace Sholto.App.VocalClash;
 
-/// <summary>See <see cref="IDeckVocalSnapshotReader"/>. A deck is audible when its vocal stem is on and at least the audible level, and its gain is at least the audible gain (unmeasured gain plays at unity).</summary>
+/// <summary>See <see cref="IDeckVocalSnapshotReader"/>. A deck's vocals are audible when its channel gain is at least
+/// <see cref="VocalClashOptions.AudibleGain"/> (unmeasured gain plays at unity) and, on a deck playing stems, its vocal
+/// stem is on and at least <see cref="VocalClashOptions.AudibleVocalLevel"/>. A deck without stems plays the full mix,
+/// so its vocal-stem switch and level do not silence its vocals.</summary>
 public sealed class DeckVocalSnapshotReader(IOptions<VocalClashOptions> options) : IDeckVocalSnapshotReader
 {
     // Loop bounds are interleaved stereo samples.
@@ -19,7 +22,8 @@ public sealed class DeckVocalSnapshotReader(IOptions<VocalClashOptions> options)
         double? loopStart = loop is { } l ? l.StartSample / SamplesPerSecond : null;
         double? loopEnd = loop is { } l2 ? l2.EndSample / SamplesPerSecond : null;
         var gain = deck.GainKnown ? deck.EffectiveGain : 1.0;
-        var audible = deck.VocalsActive && deck.VocalsLevel >= _options.AudibleVocalLevel && gain >= _options.AudibleGain;
+        var vocalStemOff = deck.HasStems && (!deck.VocalsActive || deck.VocalsLevel < _options.AudibleVocalLevel);
+        var audible = !vocalStemOff && gain >= _options.AudibleGain;
         return new DeckVocalSnapshot(
             deck.PlaybackSeconds, deck.Tempo.PlaybackSpeed, deck.LoadedTrack?.Duration.TotalSeconds ?? 0,
             loopStart, loopEnd, deck.Analysis.Get<IReadOnlyList<VocalRegion>>(), audible,

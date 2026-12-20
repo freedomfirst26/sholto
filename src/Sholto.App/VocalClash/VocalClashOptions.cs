@@ -12,10 +12,11 @@ public sealed class VocalClashOptions
     /// <summary>Overlaps shorter than this are ignored.</summary>
     public double MinClashSec { get; set; } = 0.5;
 
-    /// <summary>A deck whose fader/crossfade gain is below this is silent.</summary>
+    /// <summary>A deck whose fader/crossfade gain is below this is silent, so its vocals cannot clash.</summary>
     public double AudibleGain { get; set; } = 0.05;
 
-    /// <summary>A deck whose vocal stem level is below this is silent.</summary>
+    /// <summary>The "near zero" vocal stem level (SHIFT + EQ, 0..1): a deck playing stems whose vocal level is below this
+    /// counts as vocals off, so its vocals cannot clash. The one place this threshold is decided.</summary>
     public double AudibleVocalLevel { get; set; } = 0.1;
 
     /// <summary>An audible clash within this many bars is "soon".</summary>

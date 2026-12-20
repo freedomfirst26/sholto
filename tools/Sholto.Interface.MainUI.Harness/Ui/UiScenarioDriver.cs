@@ -74,6 +74,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
 
     private const string TourStepPrefix = "Step:";
 
+    /// <summary>A real pointer click on a button of the tour's card ("TourCard:BackButton", "TourCard:NextButton").</summary>
+    private const string TourCardPrefix = "TourCard:";
+
     private readonly MainWindow _window = window;
     private readonly MainViewModel _vm = vm;
     private readonly CoreStack _core = core;
@@ -546,6 +549,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Settle();
             return;
         }
+        if (target.StartsWith(TourCardPrefix, StringComparison.Ordinal))
+        {
+            ClickTourCard(target[TourCardPrefix.Length..]);
+            return;
+        }
         if (target.StartsWith(TourTargetPrefix, StringComparison.Ordinal))
         {
             ClickTour(target);
@@ -568,7 +576,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"MemoryDemo\" and \"Tutorial:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
@@ -616,6 +624,24 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 break;
         }
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>A real click at the centre of the named button on the tour's card, wherever it is on screen, so
+    /// whatever lies over it (or a disabled button) takes the click as it would for a DJ's mouse.</summary>
+    private void ClickTourCard(string buttonName)
+    {
+        Settle();
+        var layer = _window.GetVisualDescendants().OfType<GuideLayer>().FirstOrDefault()
+            ?? throw new InvalidOperationException("No GuideLayer in the window.");
+        var button = layer.FindControl<Button>(buttonName)
+            ?? throw new InvalidOperationException($"The tour card has no button \"{buttonName}\".");
+        // Clicked even when hidden or disabled: the outcome then shows the click moved nothing, as for a DJ.
+        Console.Error.WriteLine($"[tour card] {buttonName}: visible {button.IsEffectivelyVisible}, enabled {button.IsEffectivelyEnabled}");
+        var at = button.TranslatePoint(new Avalonia.Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window)
+            ?? throw new InvalidOperationException($"{buttonName} is not in the window's visual tree.");
+        _window.MouseDown(at, MouseButton.Left);
+        _window.MouseUp(at, MouseButton.Left);
+        Settle();
     }
 
     private void StartTourChapter(ITutorialViewModel tour, string chapterId, string target)
