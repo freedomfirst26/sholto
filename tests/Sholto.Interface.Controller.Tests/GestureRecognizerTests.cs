@@ -203,6 +203,15 @@ public class GestureRecognizerTests
     }
 
     [Fact]
+    public void Reverb_flanger_and_filter_pads_are_their_own_gestures()
+    {
+        var (_, go) = New();
+        Assert.Equal(GestureIds.PadReverb, go(new ControllerEvent.ReverbHold(0, true))!.Value.Id);
+        Assert.Equal(GestureIds.PadFlanger, go(new ControllerEvent.FlangerHold(0, true))!.Value.Id);
+        Assert.Equal(GestureIds.PadFilter, go(new ControllerEvent.FilterHold(0, true))!.Value.Id);
+    }
+
+    [Fact]
     public void Cue_presses_map_to_the_toggle_gestures()
     {
         var (_, go) = New();
@@ -390,6 +399,9 @@ public class GestureRecognizerTests
             if (g is { } gesture) seen.Add(gesture.Id);
         }
 
+        Feed(new ControllerEvent.ReverbHold(0, true));
+        Feed(new ControllerEvent.FlangerHold(0, true));
+        Feed(new ControllerEvent.FilterHold(0, true));
         Feed(new ControllerEvent.PlayPressed(0));
         Feed(new ControllerEvent.ShiftPlayPressed(0));
         Feed(new ControllerEvent.TransportCuePressed(0, false));

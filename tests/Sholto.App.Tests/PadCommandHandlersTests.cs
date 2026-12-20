@@ -32,6 +32,17 @@ public class PadCommandHandlersTests
     }
 
     [Fact]
+    public void A_held_pad_effect_engages_on_the_pressed_deck_only_and_releases_on_let_go()
+    {
+        _handlers.Handle(new HoldPadEffect(0, PadEffectIds.Flanger, true, PadOrigin));
+        Assert.True(_rig1.Session.IsPadEffectActive(PadEffectIds.Flanger));
+        Assert.False(_rig2.Session.IsPadEffectActive(PadEffectIds.Flanger));
+
+        _handlers.Handle(new HoldPadEffect(0, PadEffectIds.Flanger, false, PadOrigin));
+        Assert.False(_rig1.Session.IsPadEffectActive(PadEffectIds.Flanger));
+    }
+
+    [Fact]
     public void ToggleStem_mutes_the_named_stem_publishes_it_and_pushes_it_to_the_audio_once()
     {
         var stems = new RecordingHandler<StemMuteChanged>();

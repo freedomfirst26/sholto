@@ -257,20 +257,18 @@ Echo as you left it.
 - **CH SELECT 1 / 2 / 1&2** choose which deck the effect plays on. Move it while the
   effect is on and the deck you took it off rings out the same way.
 - **BEAT ◀ ▶** halve and double the length. They are shared with the pad effects
-  (Roll, Echo and Trans on the PAD FX1 page), so they follow **whichever you touched
-  last**: touch anything in the BEAT FX section, or the Beat FX strip on screen, and
+  (Roll, Echo, Trans, Reverb, Flanger and Filter on the PAD FX1 page), so they follow **whichever you touched
+  last**: touch anything in the BEAT FX section and
   they change the Beat FX; hold a pad effect and they change that instead.
 
 Sholto starts with Echo selected, half level, on both decks and switched off; CH
 SELECT and LEVEL/DEPTH only take effect once you move them. Nothing is kept between
 launches.
 
-**On screen:** a Beat FX strip between the decks shows the same unit: the power
-button (lit while on), the effect with ◀ ▶ to change it, − and + for the length,
-the level slider and the 1 / 2 / 1&2 chips. Click or drag any of them; they do the
-same as the controller.
-
-![The Beat FX strip: power off, Echo selected, a length of 1/2 beat, the level slider and the 1 / 2 / 1&2 deck chips with 1&2 picked](../pictures/beat-fx.webp)
+**On the pads:** the same three effects are also on the PAD FX1 page, one per deck: hold
+pad 5 for Reverb, pad 6 for Flanger or pad 7 for Filter, and let go to end it. BEAT ◀ ▶
+change the length of the one you are holding. These pad effects are separate from the
+Beat FX unit, so you can use both at once.
 
 **Keys:** **F** switches it on or off, **E** / **R** pick the previous / next
 effect, **,** / **.** halve / double the length (like BEAT ◀ ▶, they follow
