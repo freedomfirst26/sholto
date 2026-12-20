@@ -4,30 +4,44 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 /// drops (kick and bass on, low and high at the sustained maximum, right after a release,
 /// covering no more than <see cref="PhraseSectionOptions.MaxDropShare"/> of the track) it
 /// labels Drop / Build / Breakdown / Intro / Outro around them. Otherwise it never says Drop:
-/// repeating blocks become Verse / Chorus by relative loudness, the rest neutral Section.</summary>
+/// repeating blocks become Verse / Chorus by relative loudness, the rest neutral Section.
+/// A dance genre (<see cref="PhraseSectionOptions.DanceGenres"/>) never gets Verse / Chorus:
+/// without drops it keeps Intro / Outro and the neutral Section, and a loud run with no
+/// release before it is still a Drop, and a section below drop-level energy counts as a release.</summary>
 public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhraseSectionLabeler
 {
     private readonly PhraseSectionOptions _options = options;
 
     private readonly record struct Stats(float Low, float Mid, float High, float Kick, float Bass, float HighRise, float Loudness);
 
-    public IReadOnlyList<SongSection> Label(BarFeatures f, IReadOnlyList<SongSection> spans)
+    public IReadOnlyList<SongSection> Label(BarFeatures f, IReadOnlyList<SongSection> spans, string genre)
     {
+        bool dance = IsDance(genre);
         int n = spans.Count;
         if (n == 0) return [];
         var stats = spans.Select(s => StatsOf(f, s)).ToArray();
         var kinds = new SectionKind[n];
 
-        bool[] drop = FindDrops(stats, spans, out bool[] loudRun);
+        bool[] drop = FindDrops(stats, dance, out bool[] loudRun);
         int audible = spans.Sum(s => s.Bars);
         int dropBars = Enumerable.Range(0, n).Where(i => drop[i]).Sum(i => spans[i].Bars);
         bool dropMode = dropBars > 0 && dropBars <= _options.MaxDropShare * audible;
 
-        if (dropMode) LabelAroundDrops(stats, drop, loudRun, kinds);
-        else LabelWithoutDrops(stats, kinds);
+        if (dropMode) LabelAroundDrops(stats, drop, loudRun, dance, kinds);
+        else LabelWithoutDrops(stats, dance, kinds);
 
         return spans.Select((s, i) => new SongSection(kinds[i], s.StartBar, s.Bars)).ToArray();
     }
+
+    /// <summary>True when <paramref name="genre"/> contains one of the dance genre tags, compared on
+    /// lower-case letters and digits only.</summary>
+    private bool IsDance(string genre)
+    {
+        string g = Normalise(genre);
+        return g.Length > 0 && _options.DanceGenres.Any(d => Normalise(d) is { Length: > 0 } tag && g.Contains(tag, StringComparison.Ordinal));
+    }
+
+    private string Normalise(string text) => new(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     private Stats StatsOf(BarFeatures f, SongSection s)
     {
@@ -44,9 +58,11 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         return new Stats(low, mid, high, Mean(f.Kick, a0, a1), Mean(f.Bass, a0, a1), rise, (low + mid + high) / 3f);
     }
 
-    /// <summary>Candidate drops grouped into runs; a run is a Drop only if a release precedes it.
+    /// <summary>Candidate drops grouped into runs; a run is a Drop only if a release precedes it: the
+    /// section before lacks kick or bass or rises, or, for dance music, is not at drop-level energy
+    /// (a drum & bass build keeps its drums and sub; a pop verse before a louder chorus is no release).
     /// <paramref name="loudRun"/> marks candidates that failed the release test.</summary>
-    private bool[] FindDrops(Stats[] st, IReadOnlyList<SongSection> spans, out bool[] loudRun)
+    private bool[] FindDrops(Stats[] st, bool dance, out bool[] loudRun)
     {
         int n = st.Length;
         var cand = new bool[n];
@@ -60,7 +76,8 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         {
             if (!cand[i]) { i++; continue; }
             int j = i; while (j < n && cand[j]) j++;
-            bool release = i > 0 && (st[i - 1].Kick < _options.ReleaseMax || st[i - 1].Bass < _options.ReleaseMax
+            bool release = i > 0 && ((dance && !DropLevel(st[i - 1]))
+                || st[i - 1].Kick < _options.ReleaseMax || st[i - 1].Bass < _options.ReleaseMax
                 || st[i - 1].HighRise >= _options.RisingHigh);
             for (int k = i; k < j; k++) { drop[k] = release; loudRun[k] = !release; }
             i = j;
@@ -68,7 +85,10 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         return drop;
     }
 
-    private void LabelAroundDrops(Stats[] st, bool[] drop, bool[] loudRun, SectionKind[] kinds)
+    /// <summary>Low and high both at drop level.</summary>
+    private bool DropLevel(Stats s) => s.Low >= _options.DropLowLevel && s.High >= _options.DropHighLevel;
+
+    private void LabelAroundDrops(Stats[] st, bool[] drop, bool[] loudRun, bool dance, SectionKind[] kinds)
     {
         int n = st.Length;
         bool dropBefore = false;
@@ -76,7 +96,7 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         {
             bool nextDrop = i + 1 < n && drop[i + 1];
             if (drop[i]) { kinds[i] = SectionKind.Drop; dropBefore = true; continue; }
-            if (loudRun[i]) { kinds[i] = SectionKind.Chorus; continue; }
+            if (loudRun[i]) { kinds[i] = dance ? SectionKind.Drop : SectionKind.Chorus; dropBefore |= dance; continue; }
 
             bool building = st[i].Kick >= _options.BuildKickMin || st[i].HighRise >= _options.RisingHigh;
             if (i == 0)
@@ -92,7 +112,7 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         }
     }
 
-    private void LabelWithoutDrops(Stats[] st, SectionKind[] kinds)
+    private void LabelWithoutDrops(Stats[] st, bool dance, SectionKind[] kinds)
     {
         int n = st.Length;
         Array.Fill(kinds, SectionKind.Section);
@@ -102,6 +122,7 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         int lo = 0, hi = n;
         if (st[0].Loudness < _options.IntroOutroLevel * loudest) { kinds[0] = SectionKind.Intro; lo = 1; }
         if (n > 2 && st[n - 1].Loudness < _options.IntroOutroLevel * loudest) { kinds[n - 1] = SectionKind.Outro; hi = n - 1; }
+        if (dance) return;   // Verse / Chorus mean nothing in dance music; the rest stays neutral.
 
         // Greedy clustering of the remaining sections by feature distance.
         var cluster = new int[n]; Array.Fill(cluster, -1);

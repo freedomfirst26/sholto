@@ -61,8 +61,9 @@ public sealed record PhraseSectionOptions
     /// <summary>Drop: high-band level (relative to the sustained maximum) must reach this. Lower than the low level because real high bands wander more.</summary>
     public float DropHighLevel { get; init; } = 0.75f;
 
-    /// <summary>Drop: minimum share of bars with a kick.</summary>
-    public float DropKickMin { get; init; } = 0.6f;
+    /// <summary>Drop: minimum share of beats with a kick. 0.4 so a two-step drum & bass drop (kick on beat 1
+    /// and the "and" of 3, which scores 0.5-0.75) passes, not only a kick on every beat.</summary>
+    public float DropKickMin { get; init; } = 0.4f;
 
     /// <summary>Drop: minimum bass presence.</summary>
     public float DropBassMin { get; init; } = 0.6f;
@@ -70,7 +71,10 @@ public sealed record PhraseSectionOptions
     /// <summary>A section whose high band rises by at least <see cref="RisingHigh"/> is a build, never a Drop candidate.</summary>
     public bool RisingExcludesDrop { get; init; } = true;
 
-    /// <summary>A Drop needs a "release" before it: the previous section lacks kick or bass (below <see cref="ReleaseMax"/>) or its high band rises by at least <see cref="RisingHigh"/>.</summary>
+    /// <summary>A Drop needs a "release" before it: the previous section lacks kick or bass (below this) or its high
+    /// band rises by at least <see cref="RisingHigh"/>; for a dance genre (<see cref="DanceGenres"/>) it is also enough
+    /// that the previous section is not at drop-level energy (low below <see cref="DropLowLevel"/> or high below
+    /// <see cref="DropHighLevel"/>). Also the bass level below which a section after a drop is a Breakdown.</summary>
     public float ReleaseMax { get; init; } = 0.5f;
 
     /// <summary>Rise of the high band (relative, last third minus first third of a section) that counts as a build.</summary>
@@ -87,4 +91,13 @@ public sealed record PhraseSectionOptions
 
     /// <summary>Songs with no drop: two sections whose features differ by less than this (largest per-feature gap) repeat each other.</summary>
     public float RepeatDistance { get; init; } = 0.2f;
+
+    /// <summary>Genre tags that mean dance music: a track whose genre contains one of these (case and punctuation
+    /// ignored, so "Drum & Bass", "drum and bass" and "DnB" all match) is never labelled Verse or Chorus, only
+    /// Intro / Build / Drop / Breakdown / Outro or the neutral Section. An empty or other genre keeps the song labels.</summary>
+    public IReadOnlyList<string> DanceGenres { get; init; } =
+    [
+        "drum", "dnb", "jungle", "neurofunk", "liquid", "house", "techno", "trance", "dubstep", "garage",
+        "breakbeat", "breaks", "bassline", "hardstyle", "hardcore", "edm", "dance", "electro",
+    ];
 }
