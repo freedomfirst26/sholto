@@ -107,6 +107,9 @@ public sealed class SholtoOptions
     public IOptions<GainStagingOptions> GainStaging { get; }
     public IOptions<AnalysisFolderOptions> AnalysisFolder { get; }
     public IOptions<FoldersPanelOptions> FoldersPanel { get; }
+
+    /// <summary>Width limits and defaults of the deck cue cards beside the track list.</summary>
+    public IOptions<CuePaneOptions> CuePane { get; }
     /// <summary>How long the main window's toast stays up.</summary>
     public IOptions<ToastOptions> Toast { get; }
 
@@ -196,6 +199,7 @@ public sealed class SholtoOptions
         GainStaging = Options.Create(new GainStagingOptions());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
+        CuePane = Options.Create(new CuePaneOptions());
         Toast = Options.Create(new ToastOptions());
         ModalBlur = Options.Create(new ModalBlurOptions());
         RatingClick = Options.Create(new RatingClickOptions());

@@ -33,6 +33,14 @@ public class HotCueServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_cue_name_is_kept_and_a_null_name_stays_null()
+    {
+        await _service.SetAsync(_trackA, new HotCue(0, 4, CueColour.Red, "Drop"));
+        await _service.SetAsync(_trackA, new HotCue(1, 8, CueColour.Blue));
+        Assert.Equal([new HotCue(0, 4, CueColour.Red, "Drop"), new HotCue(1, 8, CueColour.Blue)], await _service.ListAsync(_trackA));
+    }
+
+    [Fact]
     public async Task Set_then_list_returns_the_cue()
     {
         await _service.SetAsync(_trackA, new HotCue(3, 12.5, CueColour.Green));

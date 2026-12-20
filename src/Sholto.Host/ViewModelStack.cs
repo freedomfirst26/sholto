@@ -7,6 +7,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.CuePane;
 
 using Sholto.Interface.MainUI;
 
@@ -35,7 +36,9 @@ public sealed class ViewModelStack(
     ISearchColumnStore searchColumns,
     IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
     IOptions<ToastOptions> toast,
-    IAutoGainChipStore autoGainChip)
+    IAutoGainChipStore autoGainChip,
+    ICuePaneStore cuePaneStore,
+    IOptions<CuePaneOptions> cuePane)
 {
     /// <summary>How long the main window's toast stays up.</summary>
     public IOptions<ToastOptions> Toast { get; } = toast;
@@ -59,4 +62,9 @@ public sealed class ViewModelStack(
     public ISearchColumnStore SearchColumns { get; } = searchColumns;
     /// <summary>Where the "Show auto gain on the decks" choice is kept.</summary>
     public IAutoGainChipStore AutoGainChip { get; } = autoGainChip;
+
+    /// <summary>Where the cue cards keep their width and collapsed state.</summary>
+    public ICuePaneStore CuePaneStore { get; } = cuePaneStore;
+
+    public IOptions<CuePaneOptions> CuePane { get; } = cuePane;
 }

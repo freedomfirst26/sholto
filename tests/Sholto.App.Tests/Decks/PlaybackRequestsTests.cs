@@ -17,6 +17,8 @@ public class PlaybackRequestsTests
         public void Attach(IHotCueStore store) { }
         public void Press(int deck, int pad, bool pressed) { }
         public void Delete(int deck, int pad) { }
+        public void SetAtPlayhead(int deck, int pad) { }
+        public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
         public Task ReloadAsync(int deck) => Task.CompletedTask;
 
         public bool LatchPreview(int deck)

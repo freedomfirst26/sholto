@@ -53,6 +53,12 @@ public sealed class MainViewModel :
     /// <summary>The search table's column widths, kept between runs; null when nothing keeps them (the view then uses defaults).</summary>
     public ISearchColumnWidths? SearchColumns { get; init; }
 
+    /// <summary>The two slide-out cue panels, each level with its deck; null when the window is built without them.</summary>
+    public (CuePane.CuePaneViewModel Deck1, CuePane.CuePaneViewModel Deck2)? CuePanes { get; init; }
+
+    public CuePane.CuePaneViewModel? CuePane1 => CuePanes?.Deck1;
+    public CuePane.CuePaneViewModel? CuePane2 => CuePanes?.Deck2;
+
     /// <summary>The replace-a-playing-deck warning, the undo toast and the undo confirmation.</summary>
     public ILoadFeedbackViewModel LoadFeedback { get; }
 

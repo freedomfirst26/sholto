@@ -598,6 +598,12 @@
         <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}"/>
         <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}"/>
 
+        <!-- Each deck's slide-out cue panel: a tab on the deck's right edge, the panel overlays the deck, level with it. -->
+        <v:CuePane Grid.Row="2" DataContext="{Binding CuePane1}"
+                   IsVisible="{Binding $parent[Window].DataContext.CuePane1, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <v:CuePane Grid.Row="4" DataContext="{Binding CuePane2}"
+                   IsVisible="{Binding $parent[Window].DataContext.CuePane2, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
         <!-- The sync strip between the decks: the chain (off, open when the tempos match, closed on a green disc when
              locked), the phase meter (the offset gauge, plus a beat counter per deck shown only while the bars are out of line) and the offset in ms. The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
