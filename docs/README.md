@@ -62,6 +62,7 @@ Transport is controller-only: nothing on screen starts, stops, or jumps the musi
 | **L** / **Shift + L** | RELOOP on Deck 1 / Deck 2: bring back the last loop, or jump to the start of the running one |
 | **[** / **]** | CUE/LOOP CALL ◀ / ▶ on Deck 1 (hold **Shift** for Deck 2): halve / double a running loop, otherwise jump to the previous / next memory cue or saved loop |
 | **Backspace** / **Shift + Backspace** | DELETE on Deck 1 / Deck 2: delete the running saved loop, else the point you last jumped to, else the one under the playhead |
+| **K** / **Shift + K** | Turn Key lock on or off for Deck 1 / Deck 2: with it on, the tempo changes the speed but not the key |
 | **C** / **Shift + C** | Turn headphone cue on or off for Deck 1 / Deck 2, like the controller's headphone buttons |
 | **G** | Open the tempo and beatgrid tuner on the deck you're working on |
 | **↑ / ↓** (tuner open) | BPM ±0.1 — hold **Shift** for ±1 |
