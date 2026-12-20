@@ -52,6 +52,32 @@ public sealed class TrimEffectTests
     public void Knob_position_maps_to_the_gain(double position, double expected) =>
         Assert.Equal(expected, SettledGain(position), 3);
 
+    private static float SettledGain(double position, double autoGainDb)
+    {
+        var trim = NewTrim();
+        trim.SetParam(TrimEffect.PositionParamId, position);
+        trim.SetParam(TrimEffect.AutoGainParamId, autoGainDb);
+        var buffer = new float[4800 * 2];
+        for (int pass = 0; pass < 4; pass++)
+        {
+            Array.Fill(buffer, 1f);
+            trim.Process(buffer, 2);
+        }
+        return buffer[^1];
+    }
+
+    [Theory]
+    [InlineData(0.5, -6.0, 0.50119)]    // levelled down 6 dB, knob at centre
+    [InlineData(0.5, 6.0, 1.99526)]     // levelled up 6 dB
+    [InlineData(1.0, -6.0, 1.99526)]    // the knob still adds its +12 dB on top: +6 dB in all
+    [InlineData(0.25, 0.0, 0.5)]        // no auto gain: the knob alone
+    public void Auto_gain_multiplies_under_the_knob(double position, double autoGainDb, double expected) =>
+        Assert.Equal(expected, SettledGain(position, autoGainDb), 3);
+
+    [Fact]
+    public void Auto_gain_is_clamped_to_the_guard() =>
+        Assert.Equal(Math.Pow(10, TrimEffect.AutoGainLimitDb / 20), SettledGain(0.5, 60.0), 2);
+
     [Fact]
     public void Options_default_to_twelve_db_of_boost() => Assert.Equal(12.0, new TrimOptions().MaxDb);
 }

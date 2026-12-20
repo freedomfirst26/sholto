@@ -71,6 +71,7 @@ public sealed class SholtoOptions
 
     /// <summary>Memory cues and saved loops: quantize, default colours, how close counts as "here".</summary>
     public IOptions<MemoryCueOptions> MemoryCue { get; }
+    public IOptions<AutoGainOptions> AutoGain { get; }
     public IOptions<BeatJumpOptions> BeatJump { get; }
     public IOptions<GlanceViewOptions> GlanceView { get; }
     public IOptions<DeckViewOptions> DeckView { get; }
@@ -142,6 +143,7 @@ public sealed class SholtoOptions
         HotCue = Options.Create(new HotCueOptions());
         ManualLoop = Options.Create(new ManualLoopOptions());
         MemoryCue = Options.Create(new MemoryCueOptions());
+        AutoGain = Options.Create(new AutoGainOptions());
         BeatJump = Options.Create(new BeatJumpOptions());
         // One tempo for "no analysed BPM": the platter's and the LOAD TO slot's agree.
         GlanceView = Options.Create(new GlanceViewOptions

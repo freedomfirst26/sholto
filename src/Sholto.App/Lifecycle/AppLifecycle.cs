@@ -33,7 +33,7 @@ namespace Sholto.App.Lifecycle;
 /// </list>
 /// Everything that touches the library, the bus or the decks hops onto the app thread first; the sequence
 /// itself runs on the thread pool, as it did. The theme, waveform style and backspin restore live in
-/// <see cref="ISettingsRestorer"/>, each deck's Key lock in <see cref="IKeyLockSettings"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
+/// <see cref="ISettingsRestorer"/>, each deck's Key lock in <see cref="IKeyLockSettings"/>, auto gain in <see cref="IAutoGainSettings"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
 /// folders in <see cref="ILibraryFolders"/> and the audio device in <see cref="IOutputDeviceChooser"/>.</summary>
 public sealed class AppLifecycle(
     ILibraryDatabase database,
@@ -44,6 +44,7 @@ public sealed class AppLifecycle(
     IDeckGridFollower gridFollower,
     ISettingsRestorer settings,
     IKeyLockSettings keyLock,
+    IAutoGainSettings autoGain,
     ITrackListPersistence trackListPersistence,
     ILibraryFolders folders,
     IOutputDeviceChooser outputDevice,
@@ -61,6 +62,7 @@ public sealed class AppLifecycle(
     private readonly IDeckGridFollower _gridFollower = gridFollower;
     private readonly ISettingsRestorer _settings = settings;
     private readonly IKeyLockSettings _keyLock = keyLock;
+    private readonly IAutoGainSettings _autoGain = autoGain;
     private readonly ITrackListPersistence _trackListPersistence = trackListPersistence;
     private readonly ILibraryFolders _folders = folders;
     private readonly IOutputDeviceChooser _outputDevice = outputDevice;
@@ -90,6 +92,9 @@ public sealed class AppLifecycle(
 
         // Restore each deck's Key lock; a later choice is saved once that is done.
         _keyLock.Start();
+
+        // Restore whether auto gain is on; a later choice is saved once that is done.
+        _autoGain.Start();
 
         // Restore the Track List; a later change is saved once that is done.
         _trackListPersistence.Start();
