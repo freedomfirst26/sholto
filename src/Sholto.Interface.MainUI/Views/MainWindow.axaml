@@ -216,6 +216,7 @@
                 <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
+                <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
                 <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
                 <MenuItem Header="Cancel library analysis" Click="OnCancelLibraryAnalysisClick"
@@ -809,6 +810,10 @@
     <!-- Settings ▸ Folders…, first run, upgrade and drive-missing: the music and analysis folders. -->
     <modal:ModalShell Modal="{Binding Folders}">
         <modal:ModalShell.Body><v:FoldersOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Settings ▸ Import rekordbox library…: the import's progress, then what came across and what was not found. -->
+    <modal:ModalShell Modal="{Binding RekordboxImport}">
+        <modal:ModalShell.Body><v:RekordboxImportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
 
     <!-- Audio output picker (the App asks at first run, when the saved device is missing, or from
