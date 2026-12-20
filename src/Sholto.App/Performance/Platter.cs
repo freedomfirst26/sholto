@@ -44,15 +44,14 @@ public sealed class Platter : IPlatter
         var deck = command.Deck;
         // IN / OUT ADJUST: the jog moves the loop edge, and nothing else hears the tick.
         if (_manualLoop.TryAdjust(deck, command.Delta)) return;
-        // Loop active: the silent seek paths (Shift-seek, side-ring nudge) are ignored, else scrubbing could pull the
-        // playhead outside the loop and break the wrap. An audible scratch or backspin is NOT: it overrides the wrap
-        // while touched or following (DeckScratch suspends it) and normal play resumes on release.
+        // Loop active: the silent seek paths (Shift-seek, side-ring nudge) still move the deck, so a running loop can
+        // be lined up with the other deck; the jog seek folds its target into the loop (JogSeek), so the playhead never
+        // leaves it. (They used to be ignored in a loop: bug 2026-12-20.) An audible scratch or backspin overrides the
+        // wrap while touched or following (DeckScratch suspends it) and normal play resumes on release.
         var session = _decks.DeckFor(deck);
-        bool looping = session.Looping.ActiveLoop is not null;
 
         if (command.Shifted)
         {
-            if (looping) return;
             _seek.Add(deck, command.Delta * _options.TopPlatterSecsPerTick * 2);
             _recency.MarkJogged(deck);
             return;
@@ -75,7 +74,6 @@ public sealed class Platter : IPlatter
         {
             // Accumulate; the frame flushes it into one Seek per deck — each Seek
             // flushes SoundFlow's buffer, so per-event seeks (~100/s) would glitch.
-            if (looping) return;
             double secsPerTick = command.Surface == PlatterSurface.Top ? _options.TopPlatterSecsPerTick : _options.SideRingSecsPerTick;
             _seek.Add(deck, command.Delta * secsPerTick);
         }
