@@ -7,6 +7,7 @@ using Sholto.App.Analysis.Stems;
 using Sholto.Interface.MainUI.Models;
 using Sholto.App.Audio;
 using Sholto.App.Audio.TimeStretch;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.App.ExternalTools;
 using Sholto.App.Library;
@@ -36,6 +37,8 @@ public sealed class SholtoStackFactory(
     IOptions<LoopOptions> loopOptions,
     IOptions<VarispeedOptions> varispeedOptions,
     IOptions<KeyLockOptions> keyLockOptions,
+    IBeatFxCatalog beatFxCatalog,
+    IOptions<BeatFxRackOptions> beatFxRackOptions,
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
@@ -54,6 +57,8 @@ public sealed class SholtoStackFactory(
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
     private readonly IOptions<VarispeedOptions> _varispeedOptions = varispeedOptions;
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
+    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
+    private readonly IOptions<BeatFxRackOptions> _beatFxRackOptions = beatFxRackOptions;
     private readonly ILogFactory _logs = logs;
     private readonly ILog _log = logs.Create("Tools");
 
@@ -128,7 +133,7 @@ public sealed class SholtoStackFactory(
             // that order — is decided here at the composition root, not
             // inside Deck/DeckFactory. See DeckEffectFactory's doc:
             // a 4th effect is one more entry in that list, no change here.
-            new DeckEffectFactory(new TempoMath()).DeckChain,
+            new DeckEffectFactory(new TempoMath(), beatFxCatalog: _beatFxCatalog, beatFxOptions: _beatFxRackOptions).DeckChain,
             // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
             new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
                 new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
