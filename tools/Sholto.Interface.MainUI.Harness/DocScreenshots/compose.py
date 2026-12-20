@@ -74,8 +74,10 @@ save(crop(load("settings-platter"),(280,215,920,685),2),"settings-platter-feel")
 # Settings ▸ Folders…: the Folders panel with its Music and Analysis rows, 2x
 save(crop(load("folders-panel"),(290,286,910,620),2),"folders-panel")
 # Record the mix: the right of the top bar while recording (controller guide, the filled record dot, 1:02:03, the
-# controller dot), 2x
-save(crop(load("record-mix"),(1030,0,1200,32),2),"record-mix")
+# controller dot, the tour's "?"), 2x
+save(crop(load("record-mix"),(950,0,1200,32),2),"record-mix")
+# The tour's "?": the right end of the top bar (status dots, controller guide icon, the "?"), 2x
+save(crop(load("tour-help"),(1005,0,1200,32),2),"tour-help")
 # Empty Track List: the empty state in the middle of the window, 2x
 save(crop(load("tracklist-empty"),(300,70,900,300),2),"tracklist-empty")
 # System report: the whole panel (verdict banner, three capability cards), 2x

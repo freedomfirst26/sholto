@@ -13,7 +13,7 @@ namespace Sholto.Interface.MainUI.Views;
 /// is the <see cref="ITutorialViewModel"/>. On every step change, every layout pass of the window (a resize, a list
 /// scrolling, a panel opening) and every change of the card's size it finds the step's target again, places the card
 /// beside it and gives the spotlight the target's rect and the pointer line. A target it cannot find is reported once
-/// per step (<see cref="ITutorialViewModel.TargetMissing"/>), so the step is skipped rather than ringing empty space.
+/// per step (<see cref="ITutorialViewModel.TargetMissing"/>), so the step is passed (in the direction the tour was moving) rather than ringing empty space.
 /// A controller (bare) step draws no spotlight and docks the card bottom-left, clear of the Faceplate's picture.</summary>
 public partial class GuideLayer : UserControl
 {
@@ -158,7 +158,7 @@ public partial class GuideLayer : UserControl
         SkipButton.IsVisible = step.IsTry;
         YourTurn.IsVisible = step.IsTry && !tour.IsSucceeded;
         Succeeded.IsVisible = step.IsTry && tour.IsSucceeded;
-        BackButton.IsEnabled = tour.StepNumber > 1;
+        BackButton.IsEnabled = tour.CanGoBack;
 
         UpdateDots(step, tour.StepNumber, tour.StepCount);
     }
