@@ -28,6 +28,11 @@ The main process: UI thread for control, the real-time audio thread for mixing, 
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
 - **A.** `Deck` and `DeckMixer` take parameter and transport changes from the UI thread. `CueOutputRouter.GenerateAudio` mixes the decks on the real-time audio thread and writes to SoundFlow output. The thread is promoted through rtkit and only reads deck state.
+  Gain staging is deliberate: every SoundFlow component's -3 dB centre-pan law is cancelled to exactly unity
+  (`SoundComponentUnityGainExtensions`: the deck's player and mixer, the router, the device's master mixer), the router applies
+  one headroom gain (`GainStagingOptions.HeadroomDb`, -6 dB) to master and cue, and each bus ends in a look-ahead `PeakLimiter`
+  (ceiling -1 dBFS, 1.5 ms look-ahead, which is also its latency). Bench renders the router directly and gets the same samples.
+  The filter's drive and CRUSH's bit grid keep their old voicing through `EffectDriveOptions.InputReference`.
 - **B.** `BatchAnalyzer` skips tracks whose analysis is stored, otherwise decodes and calls the analysers on `sholto-bg-N` threads. It is paused while a deck plays.
 - **C.** `TrackAnalysis` receives `StemsReady`, and the deck switches to stem mode.
 

@@ -76,7 +76,7 @@ internal static class Program
             new PhraseReportFormatter(metricsOptions),
             Console.Out);
 
-        var offlineRenderer = new OfflineRenderer(benchDeck, crossfade, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions())));
+        var offlineRenderer = new OfflineRenderer(benchDeck, crossfade, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())));
         var soundMeter = new FfmpegSoundMeter();
         // The auto gain proof decodes like the beats command (ffmpeg first) so FLAC and friends work too.
         var autoGain = new Sholto.Interface.Bench.AutoGain.AutoGainCommand(

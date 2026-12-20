@@ -36,6 +36,7 @@ internal sealed class TrackAnalysisRunRig
             setDetectedBasic: b => { DetectedBasic.Add(b); BasicOnAppThread.Add(AppThread.IsCurrent); },
             setSampleCount: _ => { },
             onStemsReady: s => { StemsReady.Add(s); StemsOnAppThread.Add(AppThread.IsCurrent); },
+            stemMixture: new StemMixtureBalancer(),
             log: new RecordingLogFactory().Create("Deck"));
     }
 
@@ -47,12 +48,12 @@ internal sealed class TrackAnalysisRunRig
         Run.Prestart(path);
     }
 
-    public void Load(string path)
+    public void Load(string path, float[]? samples = null)
     {
         // BeginLoad already gave this track a fresh Analysis and pre-started its analysis; superseding
         // here would kill that work. Mirrors TrackLoading.Load.
         if (!Run.HasPrestartFor(path)) Run.Analysis = new TrackAnalysis();
-        Run.KickOffAnalysis(new DecodedTrack(path, new float[8], 48000, 2));
+        Run.KickOffAnalysis(new DecodedTrack(path, samples ?? new float[8], 48000, 2));
     }
 
     /// <summary>Run what the analysis posted to the app thread, on the calling (test) thread.</summary>
