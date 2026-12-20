@@ -37,6 +37,15 @@ public class CommandHandlersFactoryTests
         registry.Register<DeleteMemoryPoint>(pendingSavedLoops);
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
+        // The Beat FX commands exist before their handlers (plan T1 vs T3); remove once the factory registers them.
+        var pendingBeatFx = new PendingBeatFxHandler();
+        registry.Register<Sholto.Data.BeatFx.ToggleBeatFx>(pendingBeatFx);
+        registry.Register<Sholto.Data.BeatFx.StepBeatFxSelect>(pendingBeatFx);
+        registry.Register<Sholto.Data.BeatFx.SetBeatFxLevel>(pendingBeatFx);
+        registry.Register<Sholto.Data.BeatFx.NudgeBeatFxLevel>(pendingBeatFx);
+        registry.Register<Sholto.Data.BeatFx.SetBeatFxChannel>(pendingBeatFx);
+        registry.Register<Sholto.Data.BeatFx.CycleBeatFxChannel>(pendingBeatFx);
+        registry.Register<Sholto.Data.BeatFx.StepBeatFxBeats>(pendingBeatFx);
         return (registry, bus);
     }
 
@@ -59,7 +68,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(95, commands.Count);
+        Assert.Equal(102, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 
