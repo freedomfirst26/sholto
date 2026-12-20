@@ -31,12 +31,15 @@ public sealed class ViewModelStack(
     ITagRecency tagRecency,
     ILibrarySearch librarySearch,
     ICoreFactory coreFactory,
-    ISearchColumnStore searchColumns)
+    ISearchColumnStore searchColumns,
+    IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay)
 {
     public IOptions<FeatureOptions> Features { get; } = features;
     public IOptions<DeckViewOptions> DeckView { get; } = deckView;
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; } = dropoutDisplay;
     public IOptions<GlanceViewOptions> GlanceView { get; } = glanceView;
+    /// <summary>When the phase meter's beat counters appear.</summary>
+    public IOptions<PhaseMeterDisplayOptions> PhaseMeterDisplay { get; } = phaseMeterDisplay;
     public IOptions<WaveformStyleOptions> WaveformStyle { get; } = waveformStyle;
     public IOptions<FoldersPanelOptions> FoldersPanel { get; } = foldersPanel;
     public IDeckFactory Decks { get; } = decks;

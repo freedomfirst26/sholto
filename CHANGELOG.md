@@ -21,6 +21,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The phase meter only shows its beat counters when your bars are off.** The little squares either side of the gauge now stay hidden while both decks are on the same beat of the bar; they appear, in the warning colour, only when the decks are on different beats (in time, but the bars not lined up), and hovering says which beat each deck is on.
 - **A stem you turn down greys its band on the disc.** Mute a stem, or hold SHIFT and turn its EQ knob all the way down, and that band's glow in the middle of the deck's disc turns grey: LOW for drums (the bass glow), MID for the instrumental, HI for vocals. Turn it back up and the colour returns. Hover the disc to see which stem is down.
 - **The vocal clash warning only fires when you would hear it.** If either deck's vocals are off (the vocals pad on the SAMPLER page, or turned right down with SHIFT + EQ) or its channel fader is down, there is no clash and any warning clears straight away; it comes back if the vocals come back up while they still overlap.
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.

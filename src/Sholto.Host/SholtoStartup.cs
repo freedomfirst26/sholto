@@ -116,7 +116,8 @@ public sealed class SholtoStartup : IApplicationStartup
             _stack.TagRecency,
             _stack.LibrarySearch,
             _coreFactory,
-            new SettingSearchColumnStore(_stack.LibraryDatabase)));
+            new SettingSearchColumnStore(_stack.LibraryDatabase),
+            _options.PhaseMeterDisplay));
 
         var vm = _entities.CreateApplication();
         // The database opens after the first paint (see InitializeServices), so read the saved theme now,
