@@ -1,6 +1,7 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Samples;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
@@ -42,6 +43,15 @@ public interface ITrackLoading
     /// view model can re-bake the waveform with real beats.
     /// </summary>
     void Load(string filePath, float[] stereoSamples, int sampleRate);
+
+    /// <summary>Load from a (pooled) buffer. The deck takes the caller's reference and releases it when the track comes off;
+    /// by default the buffer's samples are copied to an exact array for <see cref="Load(string, float[], int)"/>.</summary>
+    void Load(string filePath, SampleBuffer stereoSamples, int sampleRate)
+    {
+        var exact = stereoSamples.ToExactArray();
+        stereoSamples.Release();
+        Load(filePath, exact, sampleRate);
+    }
 
     /// <summary>Eject the current track: stop playback, detach the SoundPlayer, clear analysis.</summary>
     void Unload();

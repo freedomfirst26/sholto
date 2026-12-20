@@ -46,8 +46,11 @@ namespace Sholto.Interface.Bench.Rendering;
 /// <param name="appThread">The app thread every deck marshals onto.</param>
 /// <param name="logs">The log factory every deck's diagnostics go through.</param>
 public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisStep stemStep, IAnalysisProvider analysisProvider,
-    IOptions<WaveformBandOptions> waveformBands, IAppThread appThread, ILogFactory logs) : IBenchDeckFactory
+    IOptions<WaveformBandOptions> waveformBands, IAppThread appThread, ILogFactory logs, IKeyAnalysisStore? keyStore = null)
+    : IBenchDeckFactory
 {
+    // No key cache unless one is given (the load-stall scenario gives an in-memory one, as the library database would be).
+    private readonly IKeyAnalysisStore _keyStore = keyStore ?? new NullKeyAnalysisStore();
     private readonly ILogFactory _logs = logs;
     private readonly BeatgridFactory _beatgrids = new();
     // Providers stretch at the default KeyLockOptions (each gets its own stretcher), and every deck
@@ -95,7 +98,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
             new SemaphoreStemGate()),
         reporter: new AnalysisReporter(Array.Empty<string>()),
         analysisProvider: analysisProvider,
-        keyStore: new NullKeyAnalysisStore(),
+        keyStore: _keyStore,
         gridStore: new NullGridAdjustmentStore(),
         keyAnalyzer: new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
         beatgrids: _beatgrids,

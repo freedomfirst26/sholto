@@ -18,6 +18,6 @@ public interface IWaveformPeakAnalyzer : IAnalyzer
     /// normalization breaks cross-stem comparison; normalize the merged result instead.
     /// </summary>
     WaveformPeaks Compute(
-        float[] samples, int channels, int sampleRate,
+        ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true);
 }

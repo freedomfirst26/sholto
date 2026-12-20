@@ -15,6 +15,9 @@ internal sealed class RecordingPlaybackProviderFactory : IPlaybackProviderFactor
     public ScratchDataProvider Scratch(float[] stereoSamples, int sampleRate) =>
         LastScratch = _inner.Scratch(stereoSamples, sampleRate);
 
+    public ScratchDataProvider Scratch(float[] stereoSamples, int length, int sampleRate) =>
+        LastScratch = _inner.Scratch(stereoSamples, length, sampleRate);
+
     public StemMixDataProvider Stems(StemSamples stemSamples, int sampleRate) =>
         LastStems = _inner.Stems(stemSamples, sampleRate);
 }

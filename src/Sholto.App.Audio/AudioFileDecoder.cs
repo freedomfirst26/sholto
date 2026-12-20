@@ -1,4 +1,5 @@
 using Sholto.App.Analysis;
+using Sholto.App.Analysis.Samples;
 using Sholto.Data;
 
 namespace Sholto.App.Audio;
@@ -29,11 +30,14 @@ public sealed class AudioFileDecoder(IAudioDecodeStrategy[] strategies) : IAudio
 
     private readonly IAudioDecodeStrategy[] _strategies = strategies;
 
-    public float[] Decode(string filePath)
+    public float[] Decode(string filePath) => StrategyFor(filePath).Decode(filePath);
+
+    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => StrategyFor(filePath).DecodeInto(filePath, pool);
+
+    private IAudioDecodeStrategy StrategyFor(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();
-        var strategy = Array.Find(_strategies, s => s.CanDecode(ext))
+        return Array.Find(_strategies, s => s.CanDecode(ext))
             ?? throw new NotSupportedException($"No decode strategy for '{ext}' ({filePath}).");
-        return strategy.Decode(filePath);
     }
 }

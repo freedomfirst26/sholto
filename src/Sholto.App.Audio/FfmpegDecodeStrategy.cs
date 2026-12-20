@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Scheduling;
 
 namespace Sholto.App.Audio;
@@ -38,7 +39,55 @@ public sealed class FfmpegDecodeStrategy(
     public bool CanDecode(string extension) =>
         extension is ".m4a" or ".aac" or ".mp4" or ".mp3" or ".wav" or ".aiff" or ".aif" or ".flac";
 
-    public float[] Decode(string filePath)
+    public float[] Decode(string filePath) => Run(filePath, stdout =>
+    {
+        using var buffer = new MemoryStream();
+        stdout.CopyTo(buffer);
+        byte[] bytes = buffer.GetBuffer();
+        // Trim to a whole number of floats before reinterpreting.
+        int floatCount = (int)buffer.Length / sizeof(float);
+        return MemoryMarshal.Cast<byte, float>(bytes.AsSpan(0, floatCount * sizeof(float))).ToArray();
+    }, release: _ => { });
+
+    /// <summary>Reads ffmpeg's output straight into a pooled buffer: no MemoryStream doubling and no final copy, so once the
+    /// pool holds arrays as long as the library's tracks a decode allocates nothing big at all.</summary>
+    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => Run(filePath, stdout =>
+    {
+        var buffer = pool.Rent(0);
+        try
+        {
+            long filledBytes = 0;
+            while (true)
+            {
+                var bytes = MemoryMarshal.AsBytes(buffer.Array.AsSpan());
+                if (filledBytes == bytes.Length)
+                {
+                    var bigger = pool.Rent(Math.Max(buffer.Array.Length + buffer.Array.Length / 2, MinGrowFloats));
+                    buffer.Array.AsSpan().CopyTo(bigger.Array);
+                    buffer.Release();
+                    buffer = bigger;
+                    bytes = MemoryMarshal.AsBytes(buffer.Array.AsSpan());
+                }
+                int read = stdout.Read(bytes[(int)filledBytes..]);
+                if (read == 0) break;
+                filledBytes += read;
+            }
+            // A whole number of floats; a stray trailing byte or three is dropped, as Decode does.
+            buffer.SetLength((int)(filledBytes / sizeof(float)));
+            return buffer;
+        }
+        catch
+        {
+            buffer.Release();
+            throw;
+        }
+    }, release: buffer => buffer.Release());
+
+    // The smallest step a pooled decode grows by: about ten seconds of 48 kHz stereo. Only matters before the pool holds a
+    // track-sized array.
+    private const int MinGrowFloats = 1 << 20;
+
+    private T Run<T>(string filePath, Func<Stream, T> readStdout, Action<T> release)
     {
         string[] args =
         [
@@ -72,22 +121,21 @@ public sealed class FfmpegDecodeStrategy(
             // deadlock against stdout while we're still reading it.
             var stderrTask = proc.StandardError.ReadToEndAsync();
 
-            using var stdout = proc.StandardOutput.BaseStream;
-            using var buffer = new MemoryStream();
-            stdout.CopyTo(buffer);
+            T result;
+            using (var stdout = proc.StandardOutput.BaseStream)
+                result = readStdout(stdout);
 
             string stderr = stderrTask.GetAwaiter().GetResult();
             proc.WaitForExit();
 
             if (proc.ExitCode != 0)
+            {
+                release(result);
                 throw new InvalidOperationException(
                     $"ffmpeg failed to decode '{filePath}' (exit {proc.ExitCode}): {stderr}");
+            }
 
-            byte[] bytes = buffer.GetBuffer();
-            int byteCount = (int)buffer.Length;
-            // Trim to a whole number of floats before reinterpreting.
-            int floatCount = byteCount / sizeof(float);
-            return MemoryMarshal.Cast<byte, float>(bytes.AsSpan(0, floatCount * sizeof(float))).ToArray();
+            return result;
         }
     }
 }

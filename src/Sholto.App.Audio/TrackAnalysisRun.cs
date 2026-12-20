@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Keys;
@@ -57,7 +58,8 @@ internal sealed class TrackAnalysisRun(
     IAppThread appThread,
     Action<BasicAnalysis> setDetectedBasic,
     Action<long> setSampleCount,
-    Action<StemSamples> onStemsReady,
+    Func<StemSamples, StemMixDataProvider> buildStemProvider,
+    Action<StemMixDataProvider, StemSamples> onStemsReady,
     StemMixtureBalancer stemMixture,
     ILog log) : ITrackAnalysisRun
 {
@@ -84,7 +86,8 @@ internal sealed class TrackAnalysisRun(
 
     private readonly Action<BasicAnalysis> _setDetectedBasic = setDetectedBasic;
     private readonly Action<long> _setSampleCount = setSampleCount;
-    private readonly Action<StemSamples> _onStemsReady = onStemsReady;
+    private readonly Func<StemSamples, StemMixDataProvider> _buildStemProvider = buildStemProvider;
+    private readonly Action<StemMixDataProvider, StemSamples> _onStemsReady = onStemsReady;
     private readonly StemMixtureBalancer _stemMixture = stemMixture;
 
     /// <inheritdoc/>
@@ -171,7 +174,22 @@ internal sealed class TrackAnalysisRun(
     }
 
     /// <inheritdoc/>
-    public void KickOffAnalysis(DecodedTrack track)
+    public void KickOffAnalysis(DecodedTrack track) => KickOffAnalysis(track, MixtureOf(track), done: () => { });
+
+    /// <inheritdoc/>
+    public void KickOffAnalysis(string filePath, SampleBuffer samples, int sampleRate)
+    {
+        // The run keeps its own reference for as long as it can read the samples (the stems are balanced against them
+        // minutes later), so the deck unloading the track cannot hand the buffer to the next decode under it.
+        samples.Retain();
+        // Analysers that must compute (a cache miss) get their own exact copy, made the first time one asks; a load whose
+        // analysis is all cached never copies the deck's buffer.
+        var track = new DecodedTrack(filePath, samples.ToExactArray, sampleRate, AudioFileDecoder.TargetChannels);
+        bool mixable = sampleRate == AudioFileDecoder.TargetSampleRate;
+        KickOffAnalysis(track, mixable ? samples.Memory : null, done: samples.Release);
+    }
+
+    private void KickOffAnalysis(DecodedTrack track, ReadOnlyMemory<float>? mixture, Action done)
     {
         BeginStemsStatus(track.FilePath);
         var generation = _generation;
@@ -180,30 +198,37 @@ internal sealed class TrackAnalysisRun(
         _prestart = null;
         _ = Task.Run(async () =>
         {
-            var basicTask = RunBasicPhaseAsync(track, adopted?.Basic ?? BeginBasic(track.FilePath, ct), generation, ct);
-
-            // A prestart that found stems may overlap has already started them.
-            var early = adopted is null ? null : await adopted.Stems;
-            if (early is not null)
+            try
             {
-                await Task.WhenAll(basicTask, ApplyStemsAsync(early, MixtureOf(track), generation, ct));
-                return;
-            }
+                var basicTask = RunBasicPhaseAsync(track, adopted?.Basic ?? BeginBasic(track.FilePath, ct), generation, ct);
 
-            // Stems have NO data dependency on Basic: stem worker opens the file itself. Whether
-            // they may overlap it is a CPU-scheduling question. stem worker on the CPU saturates
-            // every core for 30-180 s and would starve madmom while the user waits for a
-            // beatgrid, so it stays serial. On CUDA (confirmed once by the stage, 8 s for a
-            // 60 s clip, ~10 s of CPU) there is nothing to protect, so it starts now.
-            if (await CanOverlapAsync(ct))
+                // A prestart that found stems may overlap has already started them.
+                var early = adopted is null ? null : await adopted.Stems;
+                if (early is not null)
+                {
+                    await Task.WhenAll(basicTask, ApplyStemsAsync(early, mixture, generation, ct));
+                    return;
+                }
+
+                // Stems have NO data dependency on Basic: stem worker opens the file itself. Whether
+                // they may overlap it is a CPU-scheduling question. stem worker on the CPU saturates
+                // every core for 30-180 s and would starve madmom while the user waits for a
+                // beatgrid, so it stays serial. On CUDA (confirmed once by the stage, 8 s for a
+                // 60 s clip, ~10 s of CPU) there is nothing to protect, so it starts now.
+                if (await CanOverlapAsync(ct))
+                {
+                    await Task.WhenAll(basicTask, RunAdvancedPhaseAsync(track, mixture, generation, ct));
+                    return;
+                }
+
+                await basicTask;
+                if (ct.IsCancellationRequested) return;
+                await RunAdvancedPhaseAsync(track, mixture, generation, ct);
+            }
+            finally
             {
-                await Task.WhenAll(basicTask, RunAdvancedPhaseAsync(track, generation, ct));
-                return;
+                done();
             }
-
-            await basicTask;
-            if (ct.IsCancellationRequested) return;
-            await RunAdvancedPhaseAsync(track, generation, ct);
         });
     }
 
@@ -286,9 +311,17 @@ internal sealed class TrackAnalysisRun(
 
     /// <summary>Apply a result on the app thread, unless a newer load has superseded
     /// the run that produced it. A throwing apply is logged, not left to the app thread.</summary>
-    private void Apply(int generation, Action apply) => _appThread.Post(() =>
+    private void Apply(int generation, Action apply) => Apply(generation, apply, superseded: () => { });
+
+    /// <summary>As <see cref="Apply(int, Action)"/>, running <paramref name="superseded"/> instead when a newer load has taken the
+    /// deck (to give back what the result holds).</summary>
+    private void Apply(int generation, Action apply, Action superseded) => _appThread.Post(() =>
     {
-        if (generation != _generation) return;
+        if (generation != _generation)
+        {
+            superseded();
+            return;
+        }
         try { apply(); }
         catch (Exception ex) { _log.Error($"applying analysis result failed: {ex.Message}"); }
     });
@@ -390,7 +423,7 @@ internal sealed class TrackAnalysisRun(
     /// Slower and isolated from playback; on completion, auto-switches the deck to
     /// stem-mix playback via the <c>onStemsReady</c> callback handed in at construction.
     /// Awaited by <see cref="KickOffAnalysis"/> after the basic phase completes.</summary>
-    private async Task RunAdvancedPhaseAsync(DecodedTrack track, int generation, CancellationToken ct)
+    private async Task RunAdvancedPhaseAsync(DecodedTrack track, ReadOnlyMemory<float>? mixture, int generation, CancellationToken ct)
     {
         // Stems run independently of the BPM pipeline — slower (stem worker takes 30-180s
         // on CPU for one track) and isolated from playback. Cached on disk so we only
@@ -401,27 +434,35 @@ internal sealed class TrackAnalysisRun(
             return;
         }
 
-        await ApplyStemsAsync(_stems.RunAsync(track, ct), MixtureOf(track), generation, ct);
+        await ApplyStemsAsync(_stems.RunAsync(track, ct), mixture, generation, ct);
     }
 
     /// <summary>The decoded track as the mixture its stems must sum back to, or null when it is not at the
     /// stems' rate and layout (48 kHz stereo) and so cannot line up with them.</summary>
-    private float[]? MixtureOf(DecodedTrack track) =>
+    private ReadOnlyMemory<float>? MixtureOf(DecodedTrack track) =>
         track.SampleRate == AudioFileDecoder.TargetSampleRate && track.Channels == AudioFileDecoder.TargetChannels
-            ? track.StereoSamples
+            ? new ReadOnlyMemory<float>(track.StereoSamples)
             : null;
 
     /// <summary>Awaits a started stem run, makes the stems sum back to <paramref name="mixture"/> (off the app
     /// thread: one pass over every stem, tens of ms for a long track), and applies them on the app thread if
     /// its load is still current.</summary>
-    private async Task ApplyStemsAsync(Task<StemAnalysis> run, float[]? mixture, int generation, CancellationToken ct)
+    private async Task ApplyStemsAsync(Task<StemAnalysis> run, ReadOnlyMemory<float>? mixture, int generation, CancellationToken ct)
     {
+        StemSamples? samples = null;
+        StemMixDataProvider? provider = null;
         try
         {
             var r = await run;
+            samples = r.Samples;
             ct.ThrowIfCancellationRequested();
             // All stems up then plays the original, not the separation model's estimate of it.
-            var samples = _stemMixture.Balance(r.Samples, mixture);
+            _stemMixture.Balance(samples, mixture is { } m ? m.Span : ReadOnlySpan<float>.Empty);
+            // The stem-mix provider (its stretcher and resampler) is built here too, off the app thread, so the switch on
+            // the app thread is only a reference handover to the audio thread.
+            provider = _buildStemProvider(samples);
+            var built = provider;
+            var stems = samples;
             // Everything below touches Analysis and the live audio graph, so it runs on
             // the app thread, and only if this track is still the one on the deck.
             Apply(generation, () =>
@@ -434,12 +475,19 @@ internal sealed class TrackAnalysisRun(
                 _log.Info($"stems ready: {Path.GetDirectoryName(r.Paths.Vocals)}");
                 AnalysisUpdated?.Invoke();
 
-                // Auto-switch this deck to stem-mix playback so per-stem mute is live.
-                _onStemsReady(samples);
+                // Auto-switch this deck to stem-mix playback so per-stem mute is live. The deck owns them from here.
+                _onStemsReady(built, stems);
+            }, superseded: () =>
+            {
+                // A newer load took the deck: nobody will play these stems.
+                built.Dispose();
+                stems.Release();
             });
         }
         catch (Exception ex)
         {
+            provider?.Dispose();
+            samples?.Release();
             // Cancelled runs (a newer load superseded this one) end however they end; stay silent.
             if (!ct.IsCancellationRequested)
             {

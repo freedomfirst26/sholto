@@ -20,7 +20,7 @@ Dev-only projects that are not shipped. Bench is a headless interface; the Harne
 
 Their own processes.
 
-- `Sholto.Interface.Bench`: Its own process. It uses an immediate `IAppThread` and a manual clock, so everything runs on the calling thread.
+- `Sholto.Interface.Bench`: Its own process. It uses an immediate `IAppThread` and a manual clock, so everything runs on the calling thread. The exception is `load-stall`, which adds a paced thread standing in for the sound card's callback.
 - `Sholto.Interface.MainUI.Harness`: Its own process; the headless Avalonia UI thread.
 
 ## Runtime flows

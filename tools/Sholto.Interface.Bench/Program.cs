@@ -83,6 +83,20 @@ internal static class Program
             beatDecoder, new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer(),
             new AutoGainLevel(Options.Create(new AutoGainOptions())), benchDeck, offlineRenderer, soundMeter, Console.Out);
 
+        // The load-stall scenario: deck 1 plays in real time while deck 2 loads a long track and its stems, as the app does.
+        var loadStallOptions = new Sholto.Interface.Bench.LoadStall.LoadStallOptions();
+        var samplePool = new Sholto.App.Analysis.Samples.SampleBufferPool(Options.Create(new Sholto.App.Analysis.Samples.SampleBufferPoolOptions()));
+        var loadStall = new Sholto.Interface.Bench.LoadStall.LoadStallCommand(
+            new Sholto.Interface.Bench.LoadStall.LoadStallProbe(
+                new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
+                    logs, new Sholto.Interface.Bench.LoadStall.PreparedKeyAnalysisStore())),
+                decoder, new StemDecoder(decoder, pool: samplePool), new StemMixtureBalancer(),
+                new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
+                args.Contains("--gc-policy-off") ? new Sholto.Interface.Bench.LoadStall.NoGcLatencyPolicy() : new Sholto.App.Memory.GcLatencyPolicy(),
+                new Sholto.Interface.Bench.LoadStall.GcMeter(), samplePool, Options.Create(loadStallOptions)),
+            new Sholto.Interface.Bench.LoadStall.LoadStallFixtureFactory(new Sholto.Interface.Bench.LoadStall.SyntheticTrackWriter()),
+            loadStallOptions, Console.Out);
+
         return new BenchCli(
             new ScenarioFactory(),
             offlineRenderer,
@@ -96,6 +110,7 @@ internal static class Program
             new Stems.StemsCommand(),
             phrases,
             new Channels.ChannelTestCommand(new Channels.SingleChannelToneFactory(), Console.Out),
-            autoGain).Run(args);
+            autoGain,
+            loadStall).Run(args);
     }
 }

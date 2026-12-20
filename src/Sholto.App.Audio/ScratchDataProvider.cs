@@ -110,14 +110,23 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
 
     public ScratchDataProvider(float[] stereoSamples, int sampleRate, IOptions<VarispeedOptions> varispeedOptions,
         IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions, PolyphaseSincReader reader)
+        : this(stereoSamples, stereoSamples?.Length ?? 0, sampleRate, varispeedOptions, stretcher, keyLockOptions, reader)
+    {
+    }
+
+    /// <summary>Plays the first <paramref name="length"/> samples of <paramref name="stereoSamples"/> (a pooled buffer can be
+    /// longer than its track).</summary>
+    public ScratchDataProvider(float[] stereoSamples, int length, int sampleRate, IOptions<VarispeedOptions> varispeedOptions,
+        IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions, PolyphaseSincReader reader)
     {
         if (stereoSamples is null) throw new ArgumentNullException(nameof(stereoSamples));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(length, stereoSamples.Length);
         _buffer = stereoSamples;
-        _length = stereoSamples.Length;
+        _length = length;
         SampleRate = sampleRate;
         _maxSpeed = (float)Math.Abs(varispeedOptions.Value.MaxSpeed);
         _stretcher = stretcher;
-        _grainSource = new StereoBufferGrainSource(stereoSamples);
+        _grainSource = new StereoBufferGrainSource(stereoSamples, length);
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
         _reader = reader;
