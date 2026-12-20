@@ -13,7 +13,7 @@ public class CueOutputRouterTapTests
     private readonly MiniAudioEngine _engine = new();
     private readonly AudioFormat _stereo = new() { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
     private readonly AudioFormat _device = new() { SampleRate = 48000, Channels = 4, Format = SampleFormat.F32 };
-    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
+    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new Sholto.App.Audio.Tests.Recording.TransparentStaging().Options));
 
     private CueOutputRouter Router(IMasterTap tap, float masterGain, bool cueActive) =>
         _factory.Create(_engine, _device, [new ConstantSource(_engine, _stereo, 0.5f, masterGain, cueActive)], false, tap);
@@ -73,7 +73,6 @@ public class CueOutputRouterTapTests
     {
         var buffer = new float[Frames * 2];
         var router = _factory.Create(_engine, _stereo, [new ConstantSource(_engine, _stereo, 0.5f, 1f, false)]);
-        router.Volume = UnityGain.CentrePanVolume;
 
         router.Process(buffer, 2);
 
