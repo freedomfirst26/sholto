@@ -29,6 +29,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **A loop now holds with Key lock on and the tempo off centre.** Halving a loop (½×) after the playhead had passed the new loop end, or a Magnalock snap while looping, let the track play on past the loop end instead of jumping back. The playhead now drops back into the loop at the same point in the beat, and Magnalock leaves a looping deck alone.
 - **SHIFT + PLAY on the DDJ-FLX4 now queues the next track.** It was listening for the wrong signal from the controller, so the button did nothing.
 - **The tempo fader's centre click now plays at exactly the track's own speed** (it ran 0.05 % fast).
 - **The installer no longer ends on "Done" when it could not install ffmpeg.** It now ends by saying the tools are not ready and to run it again once the problem is fixed.

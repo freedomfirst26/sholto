@@ -148,6 +148,9 @@ public sealed class MagnetSnap : IMagnetSnap
         // paused deck gets while scratched: without this gate that alone
         // could newly satisfy "both decks playing" and fire a surprise snap.)
         if (deck1.IsScratching || deck2.IsScratching) return false;
+        // A looping deck's bar phase jumps at every wrap, so a lock can't hold (LockBroken drops it at once) and
+        // each re-arm would snap again: the desk log of 2026-12-20 shows ~25 snaps seeking a half-bar loop.
+        if (deck1.Looping.ActiveLoop is not null || deck2.Looping.ActiveLoop is not null) return false;
 
         double eff1 = deck1.EffectiveBpm;
         double eff2 = deck2.EffectiveBpm;
