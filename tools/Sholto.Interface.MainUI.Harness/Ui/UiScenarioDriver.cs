@@ -417,9 +417,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>Clicks the centre of row <paramref name="index"/> of the named
     /// control. "TrackList" (the library <see cref="ListBox"/>, named in
     /// MainWindow.axaml) is a real click; "LayoutWizard" / "Settings" do what Settings ▸ Layout Wizard… / Settings… do;
-    /// "TourHelp" clicks the top bar's "?" (the tour's menu); "RecordingFolder" opens Settings over a made-up chosen
-    /// recording folder; "MixSaved" shows the toast of a recording that just stopped;
-    /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders
+    /// "TourHelp" clicks the top bar's "?" (the tour's menu); "MixSaved" shows the toast of a recording that just stopped;
+    /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders and a made-up chosen recording folder
     /// (headless menus do not open as popups). The vocabulary stays honest about what this
     /// harness can actually reach today rather than pretending to be general.</summary>
     private void ClickTarget(string target, int index)
@@ -438,15 +437,6 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Dispatcher.UIThread.RunJobs();
             return;
         }
-        if (target == "RecordingFolder")
-        {
-            // Settings ▸ Recording folder…: the Settings panel with a chosen recording folder (the harness has no App
-            // to answer, so the App's state is published here). A made-up demo path, never a real one.
-            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music/Sholto mixes", false));
-            _vm.OpenSettings();
-            Dispatcher.UIThread.RunJobs();
-            return;
-        }
         if (target == "MixSaved")
         {
             // The toast when a recording stops: the saved file's full path and the click that opens its folder.
@@ -457,7 +447,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (target == "Folders")
         {
             // The question the App puts for Settings ▸ Folders… (the harness runs no lifecycle, so it is shown
-            // directly): made-up folders, both there, 5 GB of stems analysed.
+            // directly): made-up folders, both there, 5 GB of stems analysed, and a chosen recording folder (the harness
+            // has no App to answer, so its state is published here). Made-up demo paths, never real ones.
+            _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music/Sholto mixes", false));
             _vm.Folders.Show(new FoldersNeeded(FoldersReason.Change,
                 new FolderRow("/media/Data/Music", FolderRowState.Ok, null),
                 new FolderRow("/media/Data/Sholto Analysis", FolderRowState.Ok, null),

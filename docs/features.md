@@ -99,9 +99,9 @@ More: [library.md](library.md).
   ![The top bar while recording: the red record dot and 1:02:03 recorded, left of the controller dot and the tour's "?"](../pictures/record-mix.webp)
 
   ![The message when a recording stops: the saved file's full path and "Click to open the folder"](../pictures/mix-saved-toast.webp)
-- **Where your recordings go** — by default, your computer's Music folder (`~/Music` on Linux, `Music` in your user folder on Windows), not your library folder. To change it, open **Settings ▸ Recording folder…** (the same panel as Settings ▸ Settings…): it shows the folder's full path, **Change…** picks another, **Open folder** opens it in your file manager and **Use default** goes back to the Music folder. Sholto remembers your choice and makes the folder if it isn't there. If the chosen folder can't be written to (say a USB drive that isn't plugged in), that recording goes to the Music folder instead and a message tells you so.
+- **Where your recordings go** — by default, your computer's Music folder (`~/Music` on Linux, `Music` in your user folder on Windows), not your library folder. To change it, open **Settings ▸ Folders…**: under the Music and Analysis folders, the **Recording folder** card shows the folder's full path, **Change…** picks another, **Open folder** opens it in your file manager and **Use default** goes back to the Music folder. Sholto remembers your choice and makes the folder if it isn't there. If the chosen folder can't be written to (say a USB drive that isn't plugged in), that recording goes to the Music folder instead and a message tells you so.
 
-  ![Settings, Recording folder: the folder's full path with Change…, Open folder and Use default](../pictures/settings-recording-folder.webp)
+  ![Settings ▸ Folders…, Recording folder card: the folder's full path with Change…, Open folder and Use default](../pictures/folders-panel.webp)
 
 More: [deck.md](deck.md).
 

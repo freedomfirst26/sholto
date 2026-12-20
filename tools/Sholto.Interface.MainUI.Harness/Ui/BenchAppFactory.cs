@@ -93,9 +93,9 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
                 themeViewModel, new ThemeOptionFactory(), _logs),
-            new SettingsViewModel(subscriber, sender, new KnobScaleFactory(),
-                new RecordingFolderViewModel(subscriber, sender, folderOpener)),
-            new FoldersViewModel(subscriber, sender, asker, new FolderRowViewModelFactory(), options.FoldersPanel, _logs),
+            new SettingsViewModel(subscriber, sender, new KnobScaleFactory()),
+            new FoldersViewModel(subscriber, sender, asker, new FolderRowViewModelFactory(),
+                new RecordingFolderViewModel(subscriber, sender, folderOpener), options.FoldersPanel, _logs),
             new SystemReportViewModel(subscriber, asker),
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
