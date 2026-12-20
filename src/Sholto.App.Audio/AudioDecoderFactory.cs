@@ -7,13 +7,13 @@ namespace Sholto.App.Audio;
 /// <para>ffmpeg comes first for every format it reads, with an in-process decoder as the
 /// fallback when ffmpeg is missing or rejects the file: NLayer for MP3, NAudio for WAV/AIFF,
 /// miniaudio for FLAC. ffmpeg's resampler (swr) keeps the top octave of a 44.1 kHz file
-/// where NAudio's WDL resampler loses ~8 dB at 16 kHz and lands one frame late. That matters
+/// where NAudio's WDL resampler loses 8-12 dB at 16 kHz and lands one frame late. That matters
 /// most for stems: the stem worker writes 44.1 kHz WAVs, so every stem goes through this
 /// path. M4A/AAC has no in-process decoder on Linux, so ffmpeg is its only strategy.</para>
 /// </summary>
-public sealed class AudioDecoderFactory
+public sealed class AudioDecoderFactory : IAudioDecoderFactory
 {
-    /// <summary>The lineup over the given strategies, ffmpeg preferred.</summary>
+    /// <inheritdoc/>
     public AudioFileDecoder Create(IAudioDecodeStrategy ffmpeg, IAudioDecodeStrategy flac, INAudioDecoding naudio) =>
         new(
         [
