@@ -183,12 +183,6 @@ write("folders",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"RecordMix"},shot("record-mix")]
 write("record-mix",a)
-# Beat FX: the strip at the left of the sync strip, switched on, Reverb (its default 4 beats), level 0.7, both decks,
-# all sent as keyboard commands from the start-up state (Echo, level 0.5, 1&2, off): F on, R next effect, = twice +0.1.
-# Shot at 2x, cropped by compose.py to the strip.
-a=base(theme=hero)+[{"action":"key","key":"F"},{"action":"key","key":"R"},{"action":"key","key":"OemPlus"},
-    {"action":"key","key":"OemPlus"},{"action":"wait","seconds":0.6},shot("beat-fx"),shot("beat-fx-1x",1)]
-write("beat-fx",a)
 # The top bar's "?" at the far right, the way into the tour, 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)+[shot("tour-help")]
 write("tour-help",a)

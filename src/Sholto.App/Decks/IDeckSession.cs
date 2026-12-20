@@ -219,4 +219,12 @@ public interface IDeckSession : IDeckPorts
     /// <summary>The deck's trans (beat gate): engaged while held. Setting it drives the effect and publishes
     /// <see cref="TransChanged"/>.</summary>
     bool TransActive { get; set; }
+
+    /// <summary>True while the held PAD FX1 effect <paramref name="effectId"/> (a <see cref="PadEffectIds"/> id: Reverb, Flanger or
+    /// Filter sweep) is engaged on this deck.</summary>
+    bool IsPadEffectActive(string effectId);
+
+    /// <summary>Engage or release a held PAD FX1 effect: drives the effect's enable parameter and publishes
+    /// <see cref="PadEffectChanged"/>. Unknown ids do nothing.</summary>
+    void SetPadEffectActive(string effectId, bool on);
 }
