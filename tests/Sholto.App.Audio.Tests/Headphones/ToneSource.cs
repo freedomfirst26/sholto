@@ -18,7 +18,7 @@ internal sealed class ToneSource : SoundComponent, IMixSource
         _amplitude = amplitude;
         MasterGain = masterGain;
         CueActive = cueActive;
-        Volume = Recording.UnityGain.CentrePanVolume; // the component's pan law would otherwise halve the stereo
+        this.UseUnityGain(); // the component's pan law would otherwise halve the stereo
     }
 
     public override string Name { get; set; } = "ToneSource";

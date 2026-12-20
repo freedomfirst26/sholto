@@ -161,6 +161,8 @@ public sealed class AudioEngine : IAudioOutput
         // and composes master (ch1-2) + PFL cue (ch3-4). Decks are NOT added to
         // the mixer directly (that would sum them to stereo and double-process).
         _router = _cueRouterFactory.Create(_engine, deviceFormat, _decks, _masterCueActive, _masterTap, _headphoneMix);
+        // The device's master mixer is the fourth SoundFlow pan stage: unity, so the router's headroom is the only fixed gain.
+        _playbackDevice.MasterMixer.UseUnityGain();
         _playbackDevice.MasterMixer.AddComponent(_router);
         _playbackDevice.Start();
         _running = true;
