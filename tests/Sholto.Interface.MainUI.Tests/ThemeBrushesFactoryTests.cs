@@ -26,7 +26,7 @@ public sealed class ThemeBrushesFactoryTests
         "SholtoAccent", "SholtoAccentBg", "SholtoBgDeep", "SholtoBorder", "SholtoDeckShadow", "SholtoFaceplateGlow",
         "SholtoFaceplateHover", "SholtoFaceplateRest", "SholtoFaceplateSelected", "SholtoIconPlate",
         "SholtoKeyChipForeground", "SholtoKeyChipGlow", "SholtoKnobPalette", "SholtoMinimapPalette", "SholtoMint",
-        "SholtoMute", "SholtoPrimary", "SholtoPrimaryTint", "SholtoScrim", "SholtoShadow", "SholtoShadowColor",
+        "SholtoMute", "SholtoPadOutline", "SholtoPrimary", "SholtoPrimaryTint", "SholtoScrim", "SholtoShadow", "SholtoShadowColor",
         "SholtoSlotDeck1Edge", "SholtoSlotDeck1Wash", "SholtoSlotDeck2Edge", "SholtoSlotDeck2Wash", "SholtoStatusAttention", "SholtoStatusError",
         "SholtoStatusErrorTint", "SholtoStatusOk", "SholtoStatusOkTint", "SholtoStatusWarn", "SholtoStatusWarnTint",
         "SholtoStemChipForeground", "SholtoStemDrums", "SholtoStemInstrumental", "SholtoStemVocals", "SholtoSurface",

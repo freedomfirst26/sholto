@@ -108,7 +108,7 @@ public sealed class SholtoOptions
     public IOptions<AnalysisFolderOptions> AnalysisFolder { get; }
     public IOptions<FoldersPanelOptions> FoldersPanel { get; }
 
-    /// <summary>Width limits and defaults of the deck cue cards beside the track list.</summary>
+    /// <summary>Slide timings of the deck hot-cue pane.</summary>
     public IOptions<CuePaneOptions> CuePane { get; }
     /// <summary>How long the main window's toast stays up.</summary>
     public IOptions<ToastOptions> Toast { get; }

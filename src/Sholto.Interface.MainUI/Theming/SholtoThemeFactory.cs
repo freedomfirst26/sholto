@@ -90,6 +90,7 @@ namespace Sholto.Interface.MainUI.Theming;
 ///   "guide": { "pointer", "spotlight" },                          // OPTIONAL: the first-run guide's ring and
 ///                                                                //   pointer, and its dim (#AARRGGBB)
 ///   "effectChipBg": "#AARRGGBB",                                  // OPTIONAL (held-effect chip)
+///   "padOutline": "#RRGGBB",                                      // OPTIONAL: outline of an empty hot-cue pad (default: defaults.json)
 ///   "scrim": "#AARRGGBB" (veil over the blurred window behind a dialog; alpha scaled by ModalBlurOptions.ScrimOpacity), "shadow": "#AARRGGBB", "iconPlate": "#RRGGBB",  // OPTIONAL
 ///   "knob":      { "arc" },                                      // OPTIONAL: a settings knob's value arc
 ///                                                                //   (default: defaults.json, green)
@@ -210,7 +211,8 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
                 TrackList: Lookup(root, "load", "trackList")),
             EffectChipBg:    Lookup(root, "", "effectChipBg"),
             Guide:           new GuidePalette(Lookup(root, "guide", "pointer"), Lookup(root, "guide", "spotlight")),
-            Transition:      transitionColor);
+            Transition:      transitionColor,
+            PadOutline:      Lookup(root, "", "padOutline"));
     }
 
     /// <summary>Theme JSON (<paramref name="section"/> object, or the root when empty) →
