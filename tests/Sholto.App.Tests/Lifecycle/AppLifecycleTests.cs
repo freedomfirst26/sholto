@@ -65,6 +65,7 @@ public class AppLifecycleTests
         });
         Assert.Equal(["add 0"], rig.MemoryPoints.Calls);
         Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);   // saved positions follow grid adjustments
+        Assert.Same(rig.Stack!.LibraryImports, rig.RekordboxImport.Attached);   // a rekordbox import can write
     }
 
     [Fact]
@@ -88,6 +89,7 @@ public class AppLifecycleTests
         Assert.Empty(rig.DeckMemory.PointsOf(0));
         Assert.Empty(rig.MemoryPoints.Calls);
         Assert.Null(rig.GridFollower.Attached);
+        Assert.Null(rig.RekordboxImport.Attached);
     }
 
     [Fact]
