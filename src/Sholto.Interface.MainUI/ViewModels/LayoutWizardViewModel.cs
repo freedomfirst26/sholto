@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia.Input;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.Modal;
+using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -16,7 +17,8 @@ public sealed class LayoutWizardViewModel(
     IAppThread appThread,
     IThemeViewModel themes,
     IThemeOptionFactory themeOptions,
-    ILogFactory logs) : ILayoutWizardViewModel
+    ILogFactory logs,
+    IWizardFactory wizards) : ILayoutWizardViewModel
 {
     private readonly IWaveformStyleViewModel _waveformStyle = waveformStyle;
     private readonly IWaveformStyleOptionFactory _optionFactory = options;
@@ -26,6 +28,7 @@ public sealed class LayoutWizardViewModel(
     private readonly IAppThread _appThread = appThread;
     private readonly IThemeViewModel _themes = themes;
     private readonly IThemeOptionFactory _themeOptionFactory = themeOptions;
+    private readonly IWizardFactory _wizardFactory = wizards;
     private readonly ILog _log = logs.Create("LayoutWizard");
 
     // The theme grid has four columns.
@@ -34,13 +37,12 @@ public sealed class LayoutWizardViewModel(
     // Where the demo starts: a fifth in, in the groove, so the build and breakdown follow soon after.
     private const double StartFraction = 0.2;
 
-    private readonly ModalButtons _themeButtons = new("Cancel", "← Back", "Next →");
-    private readonly ModalButtons _waveformButtons = new("Cancel", "← Back", "Apply");
+    private readonly LayoutThemeStep _themeStep = new();
+    private IWizard? _wizard;
 
     private bool _isOpen;
     private IReadOnlyList<WaveformStyleOption> _options = [];
     private WaveformStyleOption? _selected;
-    private LayoutWizardStep _step;
     private IReadOnlyList<ThemeOption> _builtIn = [];
     private IReadOnlyList<ThemeOption> _user = [];
     private ThemeOption? _selectedTheme;
@@ -49,6 +51,17 @@ public sealed class LayoutWizardViewModel(
     private int _generation;
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Navigation (current page, Back / Next, tabs, buttons) lives in the generic wizard; this class
+    /// supplies the two pages and what Apply and Cancel do.</summary>
+    public IWizard Wizard => _wizard ??= BuildWizard();
+
+    private IWizard BuildWizard()
+    {
+        var wizard = _wizardFactory.Create([_themeStep, new LayoutWaveformStep()], Commit, Revert, "Apply");
+        wizard.PropertyChanged += OnWizardMoved;
+        return wizard;
+    }
 
     public bool IsOpen
     {
@@ -61,28 +74,20 @@ public sealed class LayoutWizardViewModel(
         }
     }
 
-    public LayoutWizardStep Step
+    public LayoutWizardStep Step => (LayoutWizardStep)Wizard.CurrentIndex;
+
+    /// <summary>A wizard move changed the page: everything derived from the step is re-read.</summary>
+    private void OnWizardMoved(object? sender, PropertyChangedEventArgs e)
     {
-        get => _step;
-        private set
-        {
-            if (_step == value) return;
-            _step = value;
-            Notify(nameof(Step));
-            Notify(nameof(IsWaveformStep));
-            Notify(nameof(IsThemeStep));
-            Notify(nameof(Eyebrow));
-            Notify(nameof(Title));
-            Notify(nameof(Subtitle));
-            Notify(nameof(KeyHint));
-            Notify(nameof(Buttons));
-            Notify(nameof(CanGoBack));
-        }
+        if (e.PropertyName != nameof(IWizard.CurrentIndex)) return;
+        foreach (var name in (string[])[nameof(Step), nameof(IsWaveformStep), nameof(IsThemeStep), nameof(Eyebrow),
+                     nameof(Title), nameof(Subtitle), nameof(KeyHint), nameof(Buttons), nameof(CanGoBack)])
+            Notify(name);
     }
 
-    public bool IsWaveformStep => _step == LayoutWizardStep.Waveform;
+    public bool IsWaveformStep => Step == LayoutWizardStep.Waveform;
 
-    public bool IsThemeStep => _step == LayoutWizardStep.Theme;
+    public bool IsThemeStep => Step == LayoutWizardStep.Theme;
 
     public string Eyebrow => "LAYOUT WIZARD";
 
@@ -100,13 +105,13 @@ public sealed class LayoutWizardViewModel(
 
     public ModalWidth Width => ModalWidth.Wide;
 
-    public ModalButtons Buttons => IsThemeStep ? _themeButtons : _waveformButtons;
+    public ModalButtons Buttons => Wizard.Buttons;
 
     public ModalScrimClick ScrimClick => ModalScrimClick.Dismisses;
 
     public bool CapturesText => false;
 
-    public bool CanGoBack => IsWaveformStep;
+    public bool CanGoBack => Wizard.CanGoBack;
 
     public bool CanConfirm => true;
 
@@ -114,8 +119,8 @@ public sealed class LayoutWizardViewModel(
 
     public void Confirm()
     {
-        if (IsThemeStep) Next();
-        else Apply();
+        if (Wizard.IsLastStep) Apply();
+        else Next();
     }
 
     /// <summary>Arrows and Home / End move over the cards; 1 / 2 pick a style on the waveform step. Enter,
@@ -166,7 +171,7 @@ public sealed class LayoutWizardViewModel(
         _waveformStyle.Preview(chosen);
         var chosenTheme = _themes.Chosen;
         _themes.Preview(chosenTheme);
-        Step = LayoutWizardStep.Theme;
+        Wizard.Restart();
 
         foreach (var old in _options) old.Preview?.Dispose();
         var all = _waveformStyle.All;
@@ -317,19 +322,21 @@ public sealed class LayoutWizardViewModel(
 
     public void Next()
     {
-        if (!IsOpen || !IsThemeStep) return;
-        Step = LayoutWizardStep.Waveform;
+        if (IsOpen) Wizard.Next();
     }
 
     public void Back()
     {
-        if (!IsOpen || !IsWaveformStep) return;
-        Step = LayoutWizardStep.Theme;
+        if (IsOpen) Wizard.Back();
     }
 
     public void Apply()
     {
-        if (!IsOpen) return;
+        if (IsOpen) Wizard.Finish();
+    }
+
+    private void Commit()
+    {
         if (_selected is { } s) _waveformStyle.Choose(s.Strategy);
         if (_selectedTheme is { } t) _themes.Choose(t.Theme);
         Close();
@@ -337,7 +344,11 @@ public sealed class LayoutWizardViewModel(
 
     public void Cancel()
     {
-        if (!IsOpen) return;
+        if (IsOpen) Wizard.Cancel();
+    }
+
+    private void Revert()
+    {
         _waveformStyle.Preview(_waveformStyle.Chosen);
         _themes.Preview(_themes.Chosen);
         Close();
@@ -382,6 +393,7 @@ public sealed class LayoutWizardViewModel(
         _selectedTheme = option;
         if (option is not null) option.IsSelected = true;
         Notify(nameof(SelectedTheme));
+        _themeStep.Summary = ThemeSummary;
         Notify(nameof(ThemeSummary));
     }
 
