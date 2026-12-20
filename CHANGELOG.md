@@ -32,6 +32,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **The jog wheel nudges a looping deck again.** With a loop running (say after pausing and pressing PLAY again), turning the side ring or SHIFT + the platter did nothing, so the loop couldn't be lined back up with the other deck. Now it moves the deck earlier or later inside the loop, and the loop keeps its start and end.
 - **A loop now holds with Key lock on and the tempo off centre.** Halving a loop (½×) after the playhead had passed the new loop end, or a Magnalock snap while looping, let the track play on past the loop end instead of jumping back. The playhead now drops back into the loop at the same point in the beat, and Magnalock leaves a looping deck alone.
 - **SHIFT + PLAY on the DDJ-FLX4 now queues the next track.** It was listening for the wrong signal from the controller, so the button did nothing.
 - **The tempo fader's centre click now plays at exactly the track's own speed** (it ran 0.05 % fast).
