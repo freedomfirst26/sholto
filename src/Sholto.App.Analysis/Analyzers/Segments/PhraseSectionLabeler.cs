@@ -51,6 +51,7 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
     {
         float Mean(float[] a, int from, int to)
         {
+            to = Math.Min(to, a.Length);
             if (to <= from) return 0;
             float sum = 0; for (int i = from; i < to; i++) sum += a[i];
             return sum / (to - from);
