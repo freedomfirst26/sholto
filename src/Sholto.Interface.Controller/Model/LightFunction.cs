@@ -21,4 +21,7 @@ public enum LightFunction
     /// <summary>A pad-mode button on a deck (HOT CUE, PAD FX1, BEAT JUMP or SAMPLER).
     /// <see cref="ControllerLight.Index"/> is the page, <c>(int)PadPage</c>.</summary>
     PadMode,
+    /// <summary>The BEAT FX section's FX ON/OFF button light (lit while the Beat FX unit is on). Global:
+    /// <see cref="ControllerLight.Deck"/> is ignored.</summary>
+    BeatFxOn,
 }

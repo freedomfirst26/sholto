@@ -43,7 +43,8 @@ public sealed class DeckViewModel :
     IEventHandler<VocalClashSpansChanged>,
     IEventHandler<VocalClashWarning>,
     IEventHandler<TransitionChanged>,
-    IEventHandler<DeckKeyLockChanged>
+    IEventHandler<DeckKeyLockChanged>,
+    IEventHandler<DeckAutoGainChanged>
 {
     private readonly int _deck;
     // One PropertyChangedEventArgs per property name, so the per-frame notifications allocate nothing.
@@ -207,6 +208,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<VocalClashWarning>(this);
         subscriber.Subscribe<TransitionChanged>(this);
         subscriber.Subscribe<DeckKeyLockChanged>(this);
+        subscriber.Subscribe<DeckAutoGainChanged>(this);
     }
 
     // ---- Actions: each one is a command (sent by the tune-editor commands) ----------------------
@@ -375,6 +377,15 @@ public sealed class DeckViewModel :
         _keyLockOn = e.On;
         Notify(nameof(KeyLockOn));
         Notify(nameof(KeyLockTip));
+    }
+
+    void IEventHandler<DeckAutoGainChanged>.Handle(in DeckAutoGainChanged e)
+    {
+        if (e.Deck != _deck || _autoGain == e) return;
+        _autoGain = e;
+        Notify(nameof(HasAutoGain));
+        Notify(nameof(AutoGainText));
+        Notify(nameof(AutoGainTip));
     }
 
     void IEventHandler<DeckTempoChanged>.Handle(in DeckTempoChanged e)
@@ -710,6 +721,27 @@ public sealed class DeckViewModel :
     public bool KeyLockOn => _keyLockOn;
 
     public string KeyLockTip => _keyLockOn ? "Key lock: on" : "Key lock: off";
+
+    // The auto gain the App last said this deck plays at; null until it says.
+    private DeckAutoGainChanged? _autoGain;
+
+    /// <summary>Auto gain is levelling this deck's track: the chip beside the key shows it.</summary>
+    public bool HasAutoGain => _autoGain is { Applied: true };
+
+    /// <summary>The levelling in force, in dB with a sign ("−3.5 dB", "+2.0 dB").</summary>
+    public string AutoGainText => _autoGain is { Applied: true } g ? FormatDb(g.GainDb) + " dB" : "";
+
+    public string AutoGainTip => _autoGain is { Applied: true, LoudnessLufs: { } lufs } g
+        ? $"Auto gain {FormatDb(g.GainDb)} dB: this track measures {FormatDb(lufs)} LUFS, so it is levelled to play as loud as the other deck. TRIM still adjusts on top. Turn it off in Settings ▸ Auto gain."
+        : "";
+
+    // One decimal, a true minus sign, an explicit plus; -0.04 reads 0.0.
+    private string FormatDb(double db)
+    {
+        double rounded = Math.Round(db, 1);
+        var digits = Math.Abs(rounded).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        return rounded > 0 ? "+" + digits : rounded < 0 ? "\u2212" + digits : digits;
+    }
     public string Camelot => _display.Camelot;
     public Avalonia.Media.IBrush KeyBrush => _display.KeyBrush;
 

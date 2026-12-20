@@ -81,6 +81,9 @@ internal sealed class AppLifecycleRig
         Library.Bus.Subscribe(BackspinTimeAnnounced);
         Library.Bus.Subscribe(BackspinDistanceAnnounced);
         BackspinFeel = new BackspinFeel(Library.Bus);
+        AutoGain = new DeckAutoGain(new DeckPair(Library.Deck1, Library.Deck2), new AutoGainLevel(Options.Create(new AutoGainOptions())),
+            Library.Bus, Options.Create(new AutoGainOptions()));
+        AutoGain.Start();
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
         DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Library.Bus,
             new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), Logs.Create("Memory"));
@@ -91,11 +94,12 @@ internal sealed class AppLifecycleRig
             Library.Library, Database, appThread, Library.Bus, musicDirOverride, analysisDirOverride,
             Directory.CreateTempSubdirectory("sholto-legacy-").FullName, Logs.Create("Library"), Logs.Create("Folders"));
         Lifecycle = new AppLifecycle(
-            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower,
+            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, RekordboxImport,
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
             new KeyLockSettings(Database, new DeckPair(Library.Deck1, Library.Deck2), appThread, Logs),
+            new AutoGainSettings(Database, AutoGain, appThread, Logs),
             new TrackListPersistence(
                 Database, Library.Library, TrackListPreference, LegacyShortlistPreference, TrackList, Codec, appThread,
                 Logs.Create("TrackList"), Logs.Create("Shortlist")),
@@ -117,6 +121,7 @@ internal sealed class AppLifecycleRig
     public FakeTagService Tags { get; }
     public FakeMemoryPointStore MemoryPoints { get; } = new();
     public RecordingGridFollower GridFollower { get; } = new();
+    public RecordingRekordboxImport RekordboxImport { get; } = new();
     public FakeSettingsStore Settings { get; } = new();
     public DatabaseStack? Stack { get; }
     public FakeLibraryDatabase Database { get; }
@@ -132,6 +137,7 @@ internal sealed class AppLifecycleRig
     public TrackList TrackList { get; }
     public SavedTrackListCodec Codec { get; } = new();
     public BackspinFeel BackspinFeel { get; }
+    public DeckAutoGain AutoGain { get; }
     public FakeAudioOutputEnumerator Enumerator { get; }
     public RecordingAudioOutput Audio { get; } = new();
     public DeckMemory DeckMemory { get; }

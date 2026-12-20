@@ -13,6 +13,9 @@ namespace Sholto.App.Analysis.Analyzers;
 /// re-running the tracker, and so the grid can be measured against them. Null for blobs older than v8.</param>
 /// <param name="RawDownbeatTimes">The tracker's downbeat detections; null for blobs older than v8.</param>
 /// <param name="GridHealth">How the grid sat on the raw beats when it was made; null for blobs older than v8.</param>
+/// <param name="LoudnessLufs">Integrated loudness (EBU R128, gated), in LUFS, what auto gain levels the deck by. Null for
+/// blobs older than v9 (filled in on the next load, see <see cref="LoudnessBackfillAnalysisDecorator"/>) and for a
+/// silent track.</param>
 public sealed record BasicAnalysis(
     WaveformPeaks Peaks,
     double Bpm,
@@ -20,4 +23,5 @@ public sealed record BasicAnalysis(
     double[] DownbeatTimes,
     double[]? RawBeatTimes = null,
     double[]? RawDownbeatTimes = null,
-    GridHealth? GridHealth = null);
+    GridHealth? GridHealth = null,
+    double? LoudnessLufs = null);

@@ -7,19 +7,23 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 /// repeating blocks become Verse / Chorus by relative loudness, the rest neutral Section.
 /// A dance genre (<see cref="PhraseSectionOptions.DanceGenres"/>) never gets Verse / Chorus:
 /// without drops it keeps Intro / Outro and the neutral Section, and a loud run with no
-/// release before it is still a Drop, and a section below drop-level energy counts as a release.</summary>
+/// release before it is still a Drop, and a section below drop-level energy counts as a release.
+/// Short drum fills inside a drop are read as the drop around them (<see cref="PhraseSectionOptions.FillMaxBars"/>),
+/// and after a drop a section without kick or bass is a Breakdown unless its high band rises steadily
+/// (<see cref="PhraseSectionOptions.SustainedRiseShare"/>): a Build is a sustained rise, not one late lift.</summary>
 public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhraseSectionLabeler
 {
     private readonly PhraseSectionOptions _options = options;
 
-    private readonly record struct Stats(float Low, float Mid, float High, float Kick, float Bass, float HighRise, float Loudness);
+    private readonly record struct Stats(float Low, float Mid, float High, float Kick, float Bass, float HighRise, float EarlyRise, float Loudness);
 
     public IReadOnlyList<SongSection> Label(BarFeatures f, IReadOnlyList<SongSection> spans, string genre)
     {
         bool dance = IsDance(genre);
         int n = spans.Count;
         if (n == 0) return [];
-        var stats = spans.Select(s => StatsOf(f, s)).ToArray();
+        var healed = HealFills(f);
+        var stats = spans.Select(s => StatsOf(healed, s)).ToArray();
         var kinds = new SectionKind[n];
 
         bool[] drop = FindDrops(stats, dance, out bool[] loudRun);
@@ -53,9 +57,38 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
         }
         int a0 = s.StartBar, a1 = Math.Min(s.EndBar, f.Bars);
         int third = Math.Max(1, (a1 - a0) / 3);
-        float rise = Mean(f.High, a1 - third, a1) - Mean(f.High, a0, a0 + third);
+        float first = Mean(f.High, a0, a0 + third);
+        float rise = Mean(f.High, a1 - third, a1) - first;
+        float early = Mean(f.High, a0 + third, Math.Max(a0 + third + 1, a1 - third)) - first;
         float low = Mean(f.Low, a0, a1), mid = Mean(f.Mid, a0, a1), high = Mean(f.High, a0, a1);
-        return new Stats(low, mid, high, Mean(f.Kick, a0, a1), Mean(f.Bass, a0, a1), rise, (low + mid + high) / 3f);
+        return new Stats(low, mid, high, Mean(f.Kick, a0, a1), Mean(f.Bass, a0, a1), rise, early, (low + mid + high) / 3f);
+    }
+
+    /// <summary>A copy of <paramref name="f"/> in which every run of at most <see cref="PhraseSectionOptions.FillMaxBars"/>
+    /// bars below drop level, with a drop-level bar on each side, takes the mean of those two bars: a drum fill
+    /// inside a drop then neither pulls its span below drop level nor fakes a high-band rise.</summary>
+    private BarFeatures HealFills(BarFeatures f)
+    {
+        int bars = f.Bars;
+        if (_options.FillMaxBars <= 0 || bars < 3) return f;
+        float[] low = (float[])f.Low.Clone(), mid = (float[])f.Mid.Clone(), high = (float[])f.High.Clone(),
+            kick = (float[])f.Kick.Clone(), bass = (float[])f.Bass.Clone();
+        bool Full(int b) => f.Low[b] >= _options.DropLowLevel && f.Bass[b] >= _options.DropBassMin;
+        for (int b = 1; b < bars - 1; b++)
+        {
+            if (Full(b) || !Full(b - 1)) continue;
+            int end = b; while (end < bars && !Full(end)) end++;
+            if (end < bars && end - b <= _options.FillMaxBars)
+            {
+                foreach (var (src, dst) in new[] { (f.Low, low), (f.Mid, mid), (f.High, high), (f.Kick, kick), (f.Bass, bass) })
+                {
+                    float fill = (src[b - 1] + src[end]) / 2f;
+                    for (int k = b; k < end; k++) dst[k] = fill;
+                }
+            }
+            b = end;
+        }
+        return f with { Low = low, Mid = mid, High = high, Kick = kick, Bass = bass };
     }
 
     /// <summary>Candidate drops grouped into runs; a run is a Drop only if a release precedes it: the
@@ -98,14 +131,17 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
             if (drop[i]) { kinds[i] = SectionKind.Drop; dropBefore = true; continue; }
             if (loudRun[i]) { kinds[i] = dance ? SectionKind.Drop : SectionKind.Chorus; dropBefore |= dance; continue; }
 
-            bool building = st[i].Kick >= _options.BuildKickMin || st[i].HighRise >= _options.RisingHigh;
+            bool released = st[i].Kick < _options.BuildKickMin || st[i].Bass < _options.ReleaseMax;
+            bool sustained = st[i].EarlyRise >= _options.SustainedRiseShare * _options.RisingHigh;
+            bool rising = st[i].HighRise >= _options.RisingHigh && (!(dropBefore && released) || sustained);
+            bool building = st[i].Kick >= _options.BuildKickMin || rising;
             if (i == 0)
                 kinds[i] = nextDrop && st[i].HighRise >= _options.RisingHigh ? SectionKind.Build : SectionKind.Intro;
             else if (i == n - 1)
                 kinds[i] = SectionKind.Outro;
             else if (nextDrop && building)
                 kinds[i] = SectionKind.Build;
-            else if (dropBefore && (st[i].Kick < _options.BuildKickMin || st[i].Bass < _options.ReleaseMax))
+            else if (dropBefore && released)
                 kinds[i] = SectionKind.Breakdown;
             else
                 kinds[i] = SectionKind.Section;
