@@ -10,7 +10,7 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 
 ## What's on screen
 
-1. **Top bar** — the **Settings** menu, the controller guide icon, and the controller dot. → [below](#top-bar)
+1. **Top bar** — the **Settings** menu, the controller guide icon, the controller dot, and the **?** for the tour. → [below](#top-bar)
 2. **Library column headers** — ANALYZED · TAGS · ARTIST · TRACK · BPM · KEY · TIME. → [library.md](library.md#the-columns)
 3. **Track list** — every track in your music folder, one row each. → [library.md](library.md)
 4. **Section map** — the whole song as coloured blocks: intro, build, drop, breakdown. → [deck.md](deck.md#section-map)
@@ -28,7 +28,8 @@ There are two decks. Deck 1 is the upper pair (4–7), Deck 2 the lower one.
 - **Settings → Folders…** — choose the folder Sholto scans for music (**Music folder**) and the folder it keeps the separated stems in (**Analysis folder**). See [library.md](library.md#folders).
 - **Settings → Output device…** — choose which sound card or headphones Sholto plays to. Your choice is remembered.
 - **Controller icon** — opens the controller guide, a picture of your DDJ-FLX4 with every knob, pad and button explained. See [below](#your-controller).
-- **Controller dot** (far right) — green means your DDJ-FLX4 is connected. It turns red and reads **Reconnect USB** when the controller drops off; Sholto keeps trying to reconnect on its own, so if it stays red, unplug and replug the USB cable.
+- **Controller dot** — green means your DDJ-FLX4 is connected. It turns red and reads **Reconnect USB** when the controller drops off; Sholto keeps trying to reconnect on its own, so if it stays red, unplug and replug the USB cable.
+- **?** (far right) — opens the tour's menu, the same as **F1** or **Settings → Tour…**.
 
 ## Your controller
 
