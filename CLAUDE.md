@@ -204,11 +204,20 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 **Before your final push** (every builder, cloud or local), in this order:
 
 1. `CHANGELOG.md` line under `## Unreleased` for any user-visible change ([Releases and the changelog](#releases-and-the-changelog)).
-2. README and docs updated ([Keep the README and docs in sync](#keep-the-readme-and-docs-in-sync)).
+2. README and docs updated ([Keep the README and docs in sync](#keep-the-readme-and-docs-in-sync)); run the `spatten-feature` skill, which covers steps 1, 2 and the merge and delete below.
 3. Full test suite once, pass/fail counts in the commit body (above).
 4. Merge the latest `develop` in, then merge your branch into `develop` (or the feature branch you were given) ([Git conventions](#git-conventions)).
 
 **After your PR merges**, try once to delete your branch (`gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`). If the proxy refuses, stop: never commit anything to a branch after its PR is merged (no `BLOCKED.md`, no note), because that leaves it one commit ahead of `develop` and looks unmerged. The desktop deletes merged branches.
+
+## Shipping a feature (spatten-feature)
+
+Every builder runs the `spatten-feature` skill (`.claude/skills/spatten-feature/SKILL.md`) when it ships a change.
+
+- Changelog: `CHANGELOG.md`, under `## Unreleased`, headings New / Improved / Fixed / Housekeeping.
+- Features: `README.md` `## Features` table: extend the new feature's area row by a few words, or add a row for a new area; the full bullet goes in `docs/features.md`.
+- Base branch: `develop`. Merge: PR via `gh api` (cloud) or `gh pr merge --merge` (local), merge commit.
+- Delete your branch once after the merge; if refused, stop. Never commit to a branch after its PR is merged.
 
 ## Git conventions
 
@@ -245,8 +254,8 @@ the change, not an afterthought:
 - **Added or changed a user-facing feature?** Add/adjust its bullet in the right
   section of `docs/features.md` (and the **Keyboard** / **Your DDJ-FLX4** lists there,
   and the guide's keyboard table, if it has a shortcut or control), in plain language
-  a layman understands. Only touch `README.md` if it changes a headline feature or
-  its picture.
+  a layman understands. Also mention it in `README.md`: extend its area's row in the `## Features`
+  table by a few words, or add a row for a new area (see [Shipping a feature](#shipping-a-feature-spatten-feature)).
 - **Added a new external dependency** — a system package, a CLI tool the app shells
   out to, or a runtime the user must install? Add it to **What it needs** in
   `docs/install.md`, marked **required** or **optional** (state what's lost
