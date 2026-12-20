@@ -32,6 +32,13 @@ public sealed class CueColourFill : Control
     public static readonly DirectProperty<CueColourFill, IBrush?> OnBrushProperty =
         AvaloniaProperty.RegisterDirect<CueColourFill, IBrush?>(nameof(OnBrush), o => o.OnBrush);
 
+    public static readonly DirectProperty<CueColourFill, IBrush?> ChipBrushProperty =
+        AvaloniaProperty.RegisterDirect<CueColourFill, IBrush?>(nameof(ChipBrush), o => o.ChipBrush);
+
+    private const double ChipAlpha = 0.85;
+
+    private readonly CueLabelPicker _picker = new();
+    private IBrush? _chipBrush;
     private IBrush? _onBrush;
     private readonly SolidColorBrush _fill = new();
 
@@ -55,28 +62,25 @@ public sealed class CueColourFill : Control
     /// <summary>Brush for text on a light colour (the theme's deep background).</summary>
     public IBrush? DarkBrush { get => GetValue(DarkBrushProperty); set => SetValue(DarkBrushProperty, value); }
 
-    /// <summary>The text brush that reads on the current colour.</summary>
+    /// <summary>The text brush that reads on the current colour: the dark or light brush with the higher WCAG contrast
+    /// (the light one, on a chip, when neither reaches 4.5:1).</summary>
     public IBrush? OnBrush => _onBrush;
+
+    /// <summary>A dark chip to put behind the label when neither brush reads on the colour; null when none is needed.</summary>
+    public IBrush? ChipBrush => _chipBrush;
 
     private void UpdateOn()
     {
-        IBrush? next = LightBrush;
-        if (Palette is { Cues.Count: > 0 } palette)
+        IBrush? next = LightBrush, chip = null;
+        if (Palette is { Cues.Count: > 0 } palette && DarkBrush is ISolidColorBrush dark && LightBrush is ISolidColorBrush light)
         {
             var c = palette.Cues[Math.Clamp((int)Colour, 0, palette.Cues.Count - 1)];
-            next = Luminance(c) > LuminanceCutoff ? DarkBrush : LightBrush;
+            var (text, needsChip) = _picker.Pick(c, dark.Color, light.Color);
+            next = text == dark.Color ? DarkBrush : LightBrush;
+            if (needsChip) chip = new SolidColorBrush(dark.Color, ChipAlpha);
         }
         RaisePropertyChanged(OnBrushProperty, _onBrush, _onBrush = next);
-    }
-
-    /// <summary>WCAG relative luminance above which the colour takes dark text (about the point where dark and light text
-    /// contrast equally).</summary>
-    private const double LuminanceCutoff = 0.18;
-
-    private double Luminance(Color c)
-    {
-        double Lin(byte v) { var s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
-        return 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B);
+        RaisePropertyChanged(ChipBrushProperty, _chipBrush, _chipBrush = chip);
     }
 
     public override void Render(DrawingContext context)

@@ -12,6 +12,12 @@ namespace Sholto.Interface.MainUI.Views;
 
 public partial class DeckView : UserControl
 {
+    /// <summary>This deck's hot-cue pane (set by the window; null when it has none).</summary>
+    public static readonly Avalonia.StyledProperty<ViewModels.CuePane.CuePaneViewModel?> CuePaneProperty =
+        Avalonia.AvaloniaProperty.Register<DeckView, ViewModels.CuePane.CuePaneViewModel?>(nameof(CuePane));
+
+    public ViewModels.CuePane.CuePaneViewModel? CuePane { get => GetValue(CuePaneProperty); set => SetValue(CuePaneProperty, value); }
+
     public DeckView()
     {
         InitializeComponent();
