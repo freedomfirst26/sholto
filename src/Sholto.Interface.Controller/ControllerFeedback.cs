@@ -32,8 +32,8 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private const int Stems = StemMuteChanged.StemsPerDeck;
     // The pads of the PAD FX1 and SAMPLER pages that are lit by something (0-based).
     private const int EchoPad = 0;
-    private const int RollPad = 1;
-    private const int CrushPad = 2;
+    private const int CrushPad = 1;
+    private const int RollPad = 2;
     private const int TransPad = 3;
     private const int SoloPadBase = 4;   // pads 5-7 solo vocals / instrumental / drums
     private const int KeyLockPad = 0;    // KEY SHIFT pad 1

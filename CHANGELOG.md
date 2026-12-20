@@ -36,6 +36,10 @@ changed at the decks, not which class moved.
 - **Hot cues show in their colours** on the waveform and the overview, each with its pad number, instead of looking like plain markers.
 - **Your cues stay on the beat when you fix the beatgrid.** Nudging the grid or changing the BPM now moves memory cues, saved loops, hot cues and the cue point along with their beats, so they stay on the kick you set them on.
 
+### Changed
+
+- **PAD FX1 pads 2 and 3 swapped: pad 2 is now Crush and pad 3 is Roll.** The page now reads Echo, Crush, Roll, Trans from pad 1 to pad 4; the controller guide shows the new order.
+
 ### Fixed
 
 - **A pitched deck keeps its sparkle.** Off the tempo centre, while syncing, scratching or backspinning, the hi-hats and cymbals used to lose up to 3 dB and pick up a faint grainy edge; they now sound as bright and clean as at the track's own speed, and a fast backspin no longer throws whistles. Scratches and the jog wheel feel exactly as before.
