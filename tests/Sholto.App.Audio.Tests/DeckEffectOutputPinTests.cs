@@ -37,8 +37,8 @@ public class DeckEffectOutputPinTests
     [
         0xF2E2CA0AAA5EE225UL, // eq3
         0x422D8448B736FF1DUL, // filter (unused, see above)
-        0xD8D60E067C49259DUL, // echo
-        0x24C5CECF85F27BE1UL, // roll
+        0x2D19C05F64FDC9F1UL, // echo (re-pinned when its input ramp started snapping onto 0/1)
+        0x49B711E5BC321881UL, // roll (re-pinned when its press/release ramp started snapping onto 0/1)
     ];
 
     // Every FilterSampleStride-th output float of the filter case (index 1), captured on glibc 2.39

@@ -9,80 +9,43 @@ using SkiaSharp;
 
 namespace Sholto.Interface.MainUI.Controls;
 
-internal sealed class WaveformBlitOperation : ICustomDrawOperation
+/// <summary>
+/// Draws the scrolling waveform on the render thread. One instance per <see cref="WaveformControl"/>, reused every
+/// frame: the control records a <see cref="WaveformBlitFrame"/> with <see cref="Update"/> (UI thread) and hands this
+/// same operation to the drawing context; <see cref="Render"/> copies the latest frame under a lock and draws from
+/// the copy, so a frame recorded while the previous one is still being drawn never tears it. A re-render of an older
+/// recording draws the newest frame, which is what is on screen next anyway.
+/// </summary>
+internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, WaveformClashPainter clashPainter,
+    IWaveformMemoryPainter memoryPainter, WaveformTransitionPainter transitionPainter, WaveformBeatGridLayout beatGrid) : ICustomDrawOperation
 {
     // Paints come from the control's WaveformPaints (per-thread cached, no per-frame allocation).
 
-    private readonly WaveformPaints _paints;
-    private readonly WaveformScrollSnap _snap;
-    private readonly WaveformBake? _bake;
-    private readonly WaveformPeaks? _peaks;
-    private readonly WaveformPeaks? _gridPeaks;
-    private readonly double _playPosition;
-    private readonly double _peaksPerPixel;
-    private readonly double _minifyAboveColsPerDevicePx;
-    private readonly double _gain;
-    private readonly bool _gainKnown;
-    private readonly double _magneticGlowSec;
-    private readonly bool _isScrubbing;
-    private readonly double[]? _beats;
-    private readonly double[]? _downbeats;
-    private readonly double? _loopStartSec;
-    private readonly double? _loopEndSec;
-    private readonly SKColor _downbeatColor;
-    private readonly SKColor _gainColor;
-    private readonly SKColor _loopColor;
-    private readonly (double Start, double End)[]? _vocalRegions;
-    private readonly bool _vocalsActive;
-    private readonly SKColor _bgColor;
-    private readonly WaveformLiveColours _live;
-    private readonly double? _cuePointSec;
-    private readonly (double Start, double End)[]? _gridFitMarks;
-    private readonly WaveformClashPainter _clashPainter;
-    private readonly WaveformClashLayer _clash;
-    private readonly IWaveformMemoryPainter _memoryPainter;
-    private readonly WaveformMemoryLayer _memory;
-    private readonly WaveformTransitionPainter _transitionPainter;
-    private readonly WaveformTransitionLayer _transition;
+    private readonly WaveformPaints _paints = paints;
+    private readonly WaveformScrollSnap _snap = snap;
+    private readonly WaveformClashPainter _clashPainter = clashPainter;
+    private readonly IWaveformMemoryPainter _memoryPainter = memoryPainter;
+    private readonly WaveformTransitionPainter _transitionPainter = transitionPainter;
+    private readonly WaveformBeatGridLayout _beatGrid = beatGrid;
+    private readonly Lock _gate = new();
+    private WaveformBlitFrame _frame;
 
-    public WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, Rect bounds, WaveformBake? bake, WaveformPeaks? peaks, WaveformPeaks? gridPeaks, double playPosition, double peaksPerPixel, double minifyAboveColsPerDevicePx, double gain, bool gainKnown, double magneticGlowSec, bool isScrubbing, double[]? beats, double[]? downbeats, double? loopStartSec, double? loopEndSec, SKColor downbeatColor, SKColor gainColor, SKColor loopColor, (double Start, double End)[]? vocalRegions, bool vocalsActive, SKColor bgColor, WaveformLiveColours live, double? cuePointSec, (double Start, double End)[]? gridFitMarks, WaveformClashPainter clashPainter, WaveformClashLayer clash, IWaveformMemoryPainter memoryPainter, WaveformMemoryLayer memory, WaveformTransitionPainter transitionPainter, WaveformTransitionLayer transition)
+    /// <summary>Records the next frame to draw. UI thread.</summary>
+    public void Update(in WaveformBlitFrame frame)
     {
-        _paints = paints;
-        _snap = snap;
-        Bounds = bounds;
-        _bake = bake;
-        _peaks = peaks;
-        _gridPeaks = gridPeaks;
-        _playPosition = playPosition;
-        // Guard: never let a runaway 0 collapse the window to zero width.
-        _peaksPerPixel = peaksPerPixel > 0.001 ? peaksPerPixel : 1.0;
-        _minifyAboveColsPerDevicePx = minifyAboveColsPerDevicePx;
-        _gain = gain;
-        _gainKnown = gainKnown;
-        _magneticGlowSec = magneticGlowSec;
-        _isScrubbing = isScrubbing;
-        _beats = beats;
-        _downbeats = downbeats;
-        _loopStartSec = loopStartSec;
-        _loopEndSec = loopEndSec;
-        _downbeatColor = downbeatColor;
-        _gainColor = gainColor;
-        _loopColor = loopColor;
-        _vocalRegions = vocalRegions;
-        _vocalsActive = vocalsActive;
-        _bgColor = bgColor;
-        _live = live;
-        _cuePointSec = cuePointSec;
-        _gridFitMarks = gridFitMarks;
-        _clashPainter = clashPainter;
-        _clash = clash;
-        _memoryPainter = memoryPainter;
-        _memory = memory;
-        _transitionPainter = transitionPainter;
-        _transition = transition;
+        lock (_gate) _frame = frame;
     }
 
-    public Rect Bounds { get; }
+    private WaveformBlitFrame Latest()
+    {
+        lock (_gate) return _frame;
+    }
+
+    public Rect Bounds
+    {
+        get { lock (_gate) return _frame.Bounds; }
+    }
+
     public bool HitTest(Point p) => Bounds.Contains(p);
     public bool Equals(ICustomDrawOperation? other) => false;
     public void Dispose() { }
@@ -93,27 +56,30 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         if (leaseFeature is null) return;
         using var lease = leaseFeature.Lease();
         var canvas = lease.SkCanvas;
+        var f = Latest();
+        // Guard: never let a runaway 0 collapse the window to zero width.
+        double peaksPerPixel = f.PeaksPerPixel > 0.001 ? f.PeaksPerPixel : 1.0;
 
-        int dstW = (int)Bounds.Width;
-        int dstH = (int)Bounds.Height;
-        canvas.Clear(_bgColor);
+        int dstW = (int)f.Bounds.Width;
+        int dstH = (int)f.Bounds.Height;
+        canvas.Clear(f.BgColor);
 
         // Snap the scroll to whole device pixels (see WaveformScrollSnap) and draw EVERYTHING —
         // body and overlays — from the snapped position, so they stay locked together.
-        double playPosition = _playPosition;
+        double playPosition = f.PlayPosition;
         var device = canvas.TotalMatrix;
-        // Bake columns per logical pixel: one logical pixel shows _peaksPerPixel grid peaks, which is this many bake columns.
-        double colsPerPx = _bake is not null && _peaks is { Min.Length: > 0 } ? _peaksPerPixel * _bake.TotalColumns / _peaks.Min.Length : 0;
-        if (_bake is not null && _peaks is not null && _peaks.Min.Length > 0)
-            playPosition = _snap.SnapPosition(_playPosition, _bake.TotalColumns, dstW, colsPerPx, device.ScaleX, device.TransX);
+        // Bake columns per logical pixel: one logical pixel shows peaksPerPixel grid peaks, which is this many bake columns.
+        double colsPerPx = f.Bake is not null && f.Peaks is { Min.Length: > 0 } ? peaksPerPixel * f.Bake.TotalColumns / f.Peaks.Min.Length : 0;
+        if (f.Bake is not null && f.Peaks is not null && f.Peaks.Min.Length > 0)
+            playPosition = _snap.SnapPosition(f.PlayPosition, f.Bake.TotalColumns, dstW, colsPerPx, device.ScaleX, device.TransX);
 
-        if (_bake is not null && _peaks is not null && _peaks.Min.Length > 0)
+        if (f.Bake is not null && f.Peaks is not null && f.Peaks.Min.Length > 0)
         {
             // The bake's columns need not match the grid peaks' (the RGB detail has 3.2 per peak), so work in
             // BAKE columns (colsPerPx above).
             // PlaybackSpeed > 1 → more source columns per pixel (compressed look); < 1 → fewer (stretched).
             // Mirrors how the beat grid is drawn below so visuals stay locked together at any tempo.
-            int totalCols = _bake.TotalColumns;
+            int totalCols = f.Bake.TotalColumns;
             double centerCol = playPosition * totalCols; // keep sub-pixel precision
             double halfCols = dstW * colsPerPx / 2.0;
             double srcStart = centerCol - halfCols;
@@ -129,17 +95,17 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
                 // Several bake columns per device pixel: minify with mipmaps so a thin front is averaged, not skipped.
                 // Up to about one per device pixel, sample the nearest so every column keeps its hard edge.
                 double deviceColsPerPx = colsPerPx / device.ScaleX;
-                bool minify = deviceColsPerPx > _minifyAboveColsPerDevicePx;
-                int tileW = _bake.TileWidth;
+                bool minify = deviceColsPerPx > f.MinifyAboveColsPerDevicePx;
+                int tileW = f.Bake.TileWidth;
                 int first = (int)(visStart / tileW);
-                int last = Math.Min(_bake.Tiles.Length - 1, (int)((visEnd - 1e-6) / tileW));
+                int last = Math.Min(f.Bake.Tiles.Length - 1, (int)((visEnd - 1e-6) / tileW));
                 for (int t = first; t <= last; t++)
                 {
                     double tileStart = (double)t * tileW;
                     double a = Math.Max(visStart, tileStart);
-                    double b = Math.Min(visEnd, tileStart + _bake.Tiles[t].Width);
+                    double b = Math.Min(visEnd, tileStart + f.Bake.Tiles[t].Width);
                     if (b <= a) continue;
-                    var tile = _bake.Tiles[t];
+                    var tile = f.Bake.Tiles[t];
                     var src = new SKRect((float)(a - tileStart), 0, (float)(b - tileStart), tile.Height);
                     var dst = new SKRect((float)((a - srcStart) / colsPerPx), 0, (float)((b - srcStart) / colsPerPx), dstH);
                     if (minify)
@@ -156,10 +122,10 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         // waveform — a flat block per contiguous vocal span. The playhead and
         // beatgrid draw on top, so they stay readable. Same time→screen mapping
         // as the grid, so the blocks stay locked at any tempo.
-        if (_vocalRegions is { Length: > 0 })
+        if (f.VocalRegions is { Length: > 0 })
         {
-            var vref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
+            var vref = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                     : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks : null;
             if (vref is not null)
             {
                 int vtotal = vref.Min.Length;
@@ -167,15 +133,15 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
                 double vspp = vref.SecondsPerPeak;
                 // Green when the vocal stem is audible, grey when it's muted — so
                 // muting VOX greys out the sections where the vocals are.
-                _paints.Vocal.Color = _vocalsActive ? _live.VocalActive : _live.VocalInactive;
+                _paints.Vocal.Color = f.VocalsActive ? f.Live.VocalActive : f.Live.VocalInactive;
                 const float bandH = 6f; // a thick line centred in the lane, not a tall block
                 float y0 = (dstH - bandH) / 2f;
 
-                foreach (var (s, e) in _vocalRegions)
+                foreach (var (s, e) in f.VocalRegions)
                 {
                     // Column-index → screen-x (same transform as the waveform blit/grid).
-                    float x0 = (float)(((s / vspp) - vcenter) / _peaksPerPixel) + dstW / 2f;
-                    float x1 = (float)(((e / vspp) - vcenter) / _peaksPerPixel) + dstW / 2f;
+                    float x0 = (float)(((s / vspp) - vcenter) / peaksPerPixel) + dstW / 2f;
+                    float x1 = (float)(((e / vspp) - vcenter) / peaksPerPixel) + dstW / 2f;
                     if (x1 <= 0 || x0 >= dstW) continue;
                     float cx0 = Math.Max(0, x0), cx1 = Math.Min(dstW, x1);
                     canvas.DrawRect(cx0, y0, cx1 - cx0, bandH, _paints.Vocal);
@@ -184,34 +150,34 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         }
 
         // Vocal-clash warning over both decks' vocal lanes: same time to screen mapping as the lane above.
-        if (_clash.Spans is { Length: > 0 } || _clash.Now)
+        if (f.Clash.Spans is { Length: > 0 } || f.Clash.Now)
         {
-            var cref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
+            var cref = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                     : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks : null;
             if (cref is not null)
             {
                 double cspp = cref.SecondsPerPeak;
-                _clashPainter.Draw(canvas, _clash, _vocalRegions, dstW, dstH,
-                    playPosition * cref.Min.Length * cspp, 1.0 / (cspp * _peaksPerPixel));
+                _clashPainter.Draw(canvas, f.Clash, f.VocalRegions, dstW, dstH,
+                    playPosition * cref.Min.Length * cspp, 1.0 / (cspp * peaksPerPixel));
             }
         }
 
         // Debug grid-fit marks: a thin bar on the bottom edge under each bar whose beats sit off the grid.
         // Same time→screen mapping as the vocal blocks, so each mark stays locked to its bar at any tempo.
-        if (_gridFitMarks is { Length: > 0 })
+        if (f.GridFitMarks is { Length: > 0 })
         {
-            var gref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
+            var gref = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                     : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks : null;
             if (gref is not null)
             {
                 float gcenter = (float)(playPosition * gref.Min.Length);
                 double gspp = gref.SecondsPerPeak;
                 const float markH = 3f;
-                _paints.Vocal.Color = _live.GridFitMark;
-                foreach (var (s, e) in _gridFitMarks)
+                _paints.Vocal.Color = f.Live.GridFitMark;
+                foreach (var (s, e) in f.GridFitMarks)
                 {
-                    float x0 = (float)(((s / gspp) - gcenter) / _peaksPerPixel) + dstW / 2f;
-                    float x1 = (float)(((e / gspp) - gcenter) / _peaksPerPixel) + dstW / 2f;
+                    float x0 = (float)(((s / gspp) - gcenter) / peaksPerPixel) + dstW / 2f;
+                    float x1 = (float)(((e / gspp) - gcenter) / peaksPerPixel) + dstW / 2f;
                     if (x1 <= 0 || x0 >= dstW) continue;
                     float cx0 = Math.Max(0, x0), cx1 = Math.Min(dstW, x1);
                     canvas.DrawRect(cx0, dstH - markH, cx1 - cx0, markH, _paints.Vocal);
@@ -224,29 +190,29 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         // refPeaks time mapping as the beatgrid, so it stays locked at any
         // tempo and survives all-stems-off (the band itself doesn't depend
         // on a body waveform existing).
-        var loopTimeRef = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                        : (_peaks is { Min.Length: > 0 })     ? _peaks
+        var loopTimeRef = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                        : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks
                         : null;
-        if (_loopStartSec is double loopS && _loopEndSec is double loopE
+        if (f.LoopStartSec is double loopS && f.LoopEndSec is double loopE
             && loopE > loopS && loopTimeRef is not null)
         {
             double lpSpp = loopTimeRef.SecondsPerPeak;
             int totalPeaks = loopTimeRef.Min.Length;
             float lpCenter = (float)(playPosition * totalPeaks);
-            float xStart = (float)(((loopS / lpSpp) - lpCenter) / _peaksPerPixel) + dstW / 2f;
-            float xEnd   = (float)(((loopE / lpSpp) - lpCenter) / _peaksPerPixel) + dstW / 2f;
+            float xStart = (float)(((loopS / lpSpp) - lpCenter) / peaksPerPixel) + dstW / 2f;
+            float xEnd   = (float)(((loopE / lpSpp) - lpCenter) / peaksPerPixel) + dstW / 2f;
             if (xEnd > 0 && xStart < dstW)
             {
                 float x0 = Math.Max(0, xStart);
                 float x1 = Math.Min(dstW, xEnd);
-                _paints.Loop.Color = _loopColor;
+                _paints.Loop.Color = f.LoopColor;
                 canvas.DrawRect(x0, 0, x1 - x0, dstH, _paints.Loop);
 
                 // Bright edge stripes at loop-in and loop-out — full-opacity
                 // accent so the region reads as a clearly bounded box rather
                 // than a vague tint. Only draws the edge if it's actually
                 // on-screen (clipped sides skip it).
-                var edgeColor = new SKColor(_loopColor.Red, _loopColor.Green, _loopColor.Blue, 0xFF);
+                var edgeColor = new SKColor(f.LoopColor.Red, f.LoopColor.Green, f.LoopColor.Blue, 0xFF);
                 _paints.Loop.Color = edgeColor;
                 _paints.Loop.Style = SKPaintStyle.Stroke;
                 _paints.Loop.StrokeWidth = 2;
@@ -261,27 +227,27 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         if (loopTimeRef is not null)
         {
             double mSpp = loopTimeRef.SecondsPerPeak;
-            _memoryPainter.Draw(canvas, _memory, dstW, dstH, playPosition * loopTimeRef.Min.Length * mSpp, 1.0 / (mSpp * _peaksPerPixel));
+            _memoryPainter.Draw(canvas, f.Memory, dstW, dstH, playPosition * loopTimeRef.Min.Length * mSpp, 1.0 / (mSpp * peaksPerPixel));
         }
 
         // Phrase transition: the line, the window's tint and the countdown, over the clash layer and above the memory glyphs (the
         // saved-loops plan's rule), under the playhead; same mapping.
-        if (_transition.Window is not null)
+        if (f.Transition.Window is not null)
         {
-            var tref = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                     : (_peaks is { Min.Length: > 0 })     ? _peaks : null;
+            var tref = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                     : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks : null;
             if (tref is not null)
             {
                 double tspp = tref.SecondsPerPeak;
-                _transitionPainter.Draw(canvas, _transition, dstW, dstH,
-                    playPosition * tref.Min.Length * tspp, 1.0 / (tspp * _peaksPerPixel));
+                _transitionPainter.Draw(canvas, f.Transition, dstW, dstH,
+                    playPosition * tref.Min.Length * tspp, 1.0 / (tspp * peaksPerPixel));
             }
         }
 
         // Dark halo (5 px, background colour) under the 3 px playhead: a 1 px outline each side.
         // Odd widths centred on the middle pixel's centre keep both edges on whole device pixels.
-        _paints.HeadHalo.Color = _bgColor;
-        _paints.Head.Color = _live.Playhead;
+        _paints.HeadHalo.Color = f.BgColor;
+        _paints.Head.Color = f.Live.Playhead;
         float headX = dstW / 2 + 0.5f;
         canvas.DrawLine(headX, 0, headX, dstH, _paints.HeadHalo);
         canvas.DrawLine(headX, 0, headX, dstH, _paints.Head);
@@ -289,10 +255,10 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         // Gain overlay: a thin horizontal line where Y = 0 means 100% (top) and
         // Y = dstH means 0%. So gain=1 → top, gain=0 → bottom. Drawn only once the
         // channel fader has been measured — an unmeasured level is not rendered.
-        if (_gainKnown)
+        if (f.GainKnown)
         {
-            float gainY = (float)((1.0 - Math.Clamp(_gain, 0, 1)) * dstH);
-            _paints.Gain.Color = _gainColor;
+            float gainY = (float)((1.0 - Math.Clamp(f.Gain, 0, 1)) * dstH);
+            _paints.Gain.Color = f.GainColor;
             canvas.DrawLine(0, gainY, dstW, gainY, _paints.Gain);
         }
 
@@ -300,101 +266,77 @@ internal sealed class WaveformBlitOperation : ICustomDrawOperation
         // (the always-on basic peaks) so the beatgrid keeps scrolling when every
         // stem is muted and the stem body has gone empty. Fall back to body peaks
         // if grid peaks haven't landed yet.
-        var refPeaks = (_gridPeaks is { Min.Length: > 0 }) ? _gridPeaks
-                     : (_peaks is { Min.Length: > 0 })     ? _peaks
+        var refPeaks = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                     : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks
                      : null;
         double? refSecondsPerPeak = refPeaks is null ? null
             : refPeaks.SecondsPerPeak;
         int refTotalPeaks = refPeaks?.Min.Length ?? 0;
         float refCenterPeak = (float)(playPosition * refTotalPeaks);
 
+        // Downbeat lines and beat ticks: only the visible window of the grid is walked (WaveformBeatGridLayout).
+        if (refSecondsPerPeak is double gridSpp && (f.Beats is { Length: > 0 } || f.Downbeats is { Length: > 0 }))
+            _beatGrid.Layout(f.Beats, f.Downbeats, gridSpp, refCenterPeak, peaksPerPixel, dstW);
+        else
+            _beatGrid.Layout(null, null, 0, 0, 1, dstW);
+
         // Full-height downbeat guides — always on. Acts as a fixed yellow grid
         // so the user can eyeball alignment between decks at a glance.
-        if (_downbeats is { Length: > 0 } && refSecondsPerPeak is double dbSpp)
+        // Vertical lines look fine without AA, and AA on N lines per frame
+        // across two decks is a real cost on Skia's CPU rasteriser.
+        var downbeatXs = _beatGrid.DownbeatXs;
+        if (downbeatXs.Length > 0)
         {
-            // Vertical lines look fine without AA, and AA on N lines per frame
-            // across two decks is a real cost on Skia's CPU rasteriser.
-            _paints.Db.Color = _downbeatColor;
+            _paints.Db.Color = f.DownbeatColor;
             var dbPaint = _paints.Db;
-            foreach (var t in _downbeats)
-            {
-                float beatCol = (float)(t / dbSpp);
-                // Same source→screen mapping as the waveform blit above: 1 screen pixel
-                // shows _peaksPerPixel source peaks, so divide the peak offset by speed.
-                float x = (float)((beatCol - refCenterPeak) / _peaksPerPixel) + dstW / 2f;
-                if (x >= -2 && x < dstW + 2)
-                    canvas.DrawLine(x, 0, x, dstH, dbPaint);
-            }
+            foreach (var x in downbeatXs) canvas.DrawLine(x, 0, x, dstH, dbPaint);
         }
 
         // Small white beat ticks along the top edge — non-downbeat beats only,
         // downbeats already get the full-height yellow line above. Lives in
         // the live overlay (not the baked image) so it keeps scrolling when
         // the stem body is empty.
-        if (_beats is { Length: > 0 } && refSecondsPerPeak is double btSpp)
+        var tickXs = _beatGrid.TickXs;
+        if (tickXs.Length > 0)
         {
-            _paints.BeatTick.Color = _live.BeatTick;
-            // De-dupe against downbeats: a beat that's within ~1 ms of a
-            // downbeat is the downbeat (already drawn full-height above).
-            // Tolerance in seconds rather than rounded columns so this
-            // never drifts off the downbeat line at high zoom.
-            const double dedupeTol = 0.001;
-            for (int i = 0; i < _beats.Length; i++)
-            {
-                double bt = _beats[i];
-                bool isDownbeat = false;
-                if (_downbeats is { Length: > 0 })
-                {
-                    foreach (var dt in _downbeats)
-                    {
-                        if (Math.Abs(dt - bt) < dedupeTol) { isDownbeat = true; break; }
-                    }
-                }
-                else if ((i % 4) == 0) isDownbeat = true;
-                if (isDownbeat) continue;
-                // Use float positions — matches the downbeat math above so
-                // ticks and full-height lines stay perfectly aligned.
-                float beatCol = (float)(bt / btSpp);
-                float x = (float)((beatCol - refCenterPeak) / _peaksPerPixel) + dstW / 2f;
-                if (x >= -2 && x < dstW + 2)
-                    canvas.DrawLine(x, 0, x, 5, _paints.BeatTick);
-            }
+            _paints.BeatTick.Color = f.Live.BeatTick;
+            foreach (var x in tickXs) canvas.DrawLine(x, 0, x, 5, _paints.BeatTick);
         }
 
         // The deck's cue point (the transport CUE button's): a full-height line with a triangular flag, in its own colour
         // so it reads apart from the saved markers.
-        if (_cuePointSec is double cueSec && refSecondsPerPeak is double cueSpp)
+        if (f.CuePointSec is double cueSec && refSecondsPerPeak is double cueSpp)
         {
-            float x = (float)(((cueSec / cueSpp) - refCenterPeak) / _peaksPerPixel) + dstW / 2f;
+            float x = (float)(((cueSec / cueSpp) - refCenterPeak) / peaksPerPixel) + dstW / 2f;
             if (x >= -8 && x < dstW + 8)
             {
                 var cp = _paints.Marker;
-                cp.Style = SKPaintStyle.Stroke; cp.StrokeWidth = 4; cp.Color = _live.Edge;
+                cp.Style = SKPaintStyle.Stroke; cp.StrokeWidth = 4; cp.Color = f.Live.Edge;
                 canvas.DrawLine(x, 0, x, dstH, cp);
-                cp.StrokeWidth = 2; cp.Color = _live.CuePoint;
+                cp.StrokeWidth = 2; cp.Color = f.Live.CuePoint;
                 canvas.DrawLine(x, 0, x, dstH, cp);
                 cp.Style = SKPaintStyle.Fill;
                 using var flag = new SKPath();
                 flag.MoveTo(x - 8, 0); flag.LineTo(x + 8, 0); flag.LineTo(x, 14); flag.Close();
-                cp.Color = _live.Edge; canvas.DrawPath(flag, cp);
+                cp.Color = f.Live.Edge; canvas.DrawPath(flag, cp);
                 using var inner = new SKPath();
                 inner.MoveTo(x - 6, 1); inner.LineTo(x + 6, 1); inner.LineTo(x, 11); inner.Close();
-                cp.Color = _live.CuePoint; canvas.DrawPath(inner, cp);
+                cp.Color = f.Live.CuePoint; canvas.DrawPath(inner, cp);
             }
         }
 
         // Magnetic glow: when both decks are beat-locked-ish, paint a bright
         // green stripe at the top and bottom of the nearest beat in each deck.
-        if (_magneticGlowSec >= 0 && refSecondsPerPeak is double mgSpp)
+        if (f.MagneticGlowSec >= 0 && refSecondsPerPeak is double mgSpp)
         {
-            float beatCol = (float)(_magneticGlowSec / mgSpp);
-            float x = (float)((beatCol - refCenterPeak) / _peaksPerPixel) + dstW / 2f;
+            float beatCol = (float)(f.MagneticGlowSec / mgSpp);
+            float x = (float)((beatCol - refCenterPeak) / peaksPerPixel) + dstW / 2f;
             if (x >= -2 && x < dstW + 2)
             {
-                _paints.Glow.Color = _live.Glow;
-                _paints.Glow.StrokeWidth = _isScrubbing ? 3 : 4;
+                _paints.Glow.Color = f.Live.Glow;
+                _paints.Glow.StrokeWidth = f.IsScrubbing ? 3 : 4;
                 var glow = _paints.Glow;
-                if (_isScrubbing)
+                if (f.IsScrubbing)
                 {
                     // Full-height guide line while the user is actively turning the
                     // jog wheel — makes it obvious when the two decks' greens align.
