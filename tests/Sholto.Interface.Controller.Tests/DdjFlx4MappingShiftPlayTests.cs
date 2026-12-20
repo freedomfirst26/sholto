@@ -2,7 +2,7 @@ using Sholto.Interface.Controller.Mappings.DdjFlx4;
 
 namespace Sholto.Interface.Controller.Tests;
 
-/// <summary>The DDJ-FLX4 remaps Shift + PLAY to its own note, 0x0E on the deck's channel (captured on Sebastian's unit
+/// <summary>The DDJ-FLX4 remaps Shift + PLAY to its own note, 0x0E on the deck's channel (captured on the maintainer's unit
 /// with aseqdump, desk check D0); only its press means anything.</summary>
 public class DdjFlx4MappingShiftPlayTests
 {

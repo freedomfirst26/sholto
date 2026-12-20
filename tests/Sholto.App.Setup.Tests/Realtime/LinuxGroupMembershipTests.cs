@@ -16,7 +16,7 @@ public sealed class LinuxGroupMembershipTests : IDisposable
     [Fact]
     public void Listed_but_not_in_the_session_needs_a_new_log_in() =>
         Assert.Equal(GroupMembershipState.ListedNotInSession,
-            Membership("pipewire:x:121:alice,sebastian\n", "Groups:\t4 24\n").For("pipewire"));
+            Membership("pipewire:x:121:alice,dj\n", "Groups:\t4 24\n").For("pipewire"));
 
     [Fact]
     public void Not_a_member_is_not_listed() =>
@@ -24,7 +24,7 @@ public sealed class LinuxGroupMembershipTests : IDisposable
 
     [Fact]
     public void A_group_missing_from_the_group_file_is_no_group() =>
-        Assert.Equal(GroupMembershipState.NoGroup, Membership("audio:x:29:sebastian\n", "Groups:\t29\n").For("pipewire"));
+        Assert.Equal(GroupMembershipState.NoGroup, Membership("audio:x:29:dj\n", "Groups:\t29\n").For("pipewire"));
 
     private LinuxGroupMembership Membership(string groupFile, string groupsLine)
     {
@@ -32,6 +32,6 @@ public sealed class LinuxGroupMembershipTests : IDisposable
         var status = Path.Combine(_folder.Path, "status");
         File.WriteAllText(groups, "root:x:0:\n" + groupFile);
         File.WriteAllText(status, "Name:\tsholto-setup\nUid:\t1000\t1000\t1000\t1000\n" + groupsLine);
-        return new LinuxGroupMembership(groups, status, "sebastian");
+        return new LinuxGroupMembership(groups, status, "dj");
     }
 }

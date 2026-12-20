@@ -28,7 +28,7 @@ The implementation plan is [plan.md](plan.md). It assumes the B items (the hand-
    which the restore also edits.
 2. Build tasks 1-11 of the plan in one go. None of them needs Windows hardware to write. The pure logic is
    tested on Linux CI, and a small set of \`[WindowsOnlyFact]\` tests runs in one manual Windows CI run at the end.
-3. Run one hardware session on Sebastian's Windows PC with the FLX4 (plan Task 12). It settles C1 and checks
+3. Run one hardware session on the maintainer's Windows PC with the FLX4 (plan Task 12). It settles C1 and checks
    C3-C8 in about an hour.
 4. Build C1's own WASAPI output (Task 14) only if the FLX4 leaks cue into master in both shared and
    exclusive mode. Try the Windows speaker setup first: if it offers "Surround" (4.0), that alone may fix it.

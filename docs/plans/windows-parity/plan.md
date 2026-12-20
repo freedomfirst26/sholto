@@ -78,7 +78,7 @@ task relies on.
 | 0 | 1 | Alone, first | No |
 | 1 | 2, 3, 4, 5, 6, 7, 8, 9 | In parallel | No |
 | 2 | 10, 11 | In parallel; then full suite + Windows CI | No |
-| Gate | 12, 13 | Sebastian; 13's first step is cloud | Yes |
+| Gate | 12, 13 | Maintainer; 13's first step is cloud | Yes |
 | 3 | 14, 15, 16 | Each only if its condition holds | Re-check |
 
 Files that more than one task edits. Waves keep each pair apart:
@@ -649,7 +649,7 @@ public void The_reason_names_what_is_missing(bool isLinux, string expected)
 **After wave 2:** run \`dotnet test Sholto.slnx\` once, fix any failures, then run
 \`gh workflow run ci.yml --ref <branch>\` once and check that the Windows leg passes.
 
-### Task 12: H1, the hardware session (Sebastian, Windows PC with the FLX4)
+### Task 12: H1, the hardware session (the maintainer, Windows PC with the FLX4)
 
 **Needs:** waves 0-2 merged; a win-x64 build (\`dotnet publish src/Sholto.Host -c Release -r win-x64 --self-contained\`);
 the FLX4 connected; headphones and master speakers plugged into the FLX4. Note each result in the branch doc.
@@ -795,5 +795,5 @@ public void Holds_the_ring_near_target_under_drift_for_ten_minutes(double drift)
   doc's Findings and pin them in the options defaults test.
 - [ ] **Step 4: Run them.** Expected: PASS.
 - [ ] **Step 5: Hardware check.** Play for 60 minutes with the FLX4 plus a second output device. Expected: no clicks, no
-  audible pitch wobble, and Sebastian accepts the lag between the headphone cue and the master speaker.
+  audible pitch wobble, and the maintainer accepts the lag between the headphone cue and the master speaker.
 - [ ] **Step 6: Commit.** \`feat: master on a separate speaker on Windows, drift-corrected\`

@@ -93,7 +93,7 @@ public class TourWindowTests
     [Fact]
     public void Back_passes_a_step_whose_target_is_not_on_screen()
     {
-        // Sebastian's report: with Deck 1 empty the load chapter's title card has nothing to point at, so it is
+        // The DJ's report: with Deck 1 empty the load chapter's title card has nothing to point at, so it is
         // skipped going forward; Back onto it was skipped forward again, straight back to the card he was on.
         var rig = new TourWindowRig();
         rig.Tour.StartChapter("load");

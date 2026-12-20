@@ -5,7 +5,7 @@ The implementation plan is [plan.md](plan.md); this page is the spec it argues f
 
 Read for this (2026-12-19): the Opus investigation of `develop` @ 0710233c (no file under `src/`, `tools/` or `tests/`
 changed between that commit and 18f35ab5), the djay Pro 6 market research, the approved design (below), the docs plan,
-and Sebastian's decisions of 2026-12-19, which override the older notes (the five-recipe menu, Bass swap as the default,
+and the maintainer's decisions of 2026-12-19, which override the older notes (the five-recipe menu, Bass swap as the default,
 and the FLX4 TRANSITION pad page are void). The source notes live outside the repo
 (`~/.claude/plans/sholto-phrase-transitions/`); everything a builder needs from them is copied here.
 
@@ -25,34 +25,34 @@ to cancel.
 
 ## 2. Decisions
 
-"Sebastian" rows are his 2026-12-19 decisions. "Plan" rows are defaults this plan takes; each can be redirected without
+"Maintainer" rows are his 2026-12-19 decisions. "Plan" rows are defaults this plan takes; each can be redirected without
 touching the rest.
 
 | # | Decision | Source |
 |---|---|---|
-| 1 | One recipe: Blend by default; any transition can be switched to Cut | Sebastian |
-| 2 | Blend is a stepped crossfade ("90/10 → 80/20 …"), one step per bar | Sebastian |
+| 1 | One recipe: Blend by default; any transition can be switched to Cut | Maintainer |
+| 2 | Blend is a stepped crossfade ("90/10 → 80/20 …"), one step per bar | Maintainer |
 | 3 | Blend lasts 8 bars; during bar k the position is (k+1)/9 (11 %, 22 % … 89 %), through the crossfader's own curve | Plan |
 | 4 | Cut swaps on the line: outgoing silent and paused, incoming in; OUT/IN settings do not apply | Plan |
-| 5 | A pencil on the transition opens a ModalShell editor: Blend/Cut left, OUT and IN right | Sebastian |
-| 6 | Each column: three stem on/off toggles and LOW/MID/HIGH levels | Sebastian |
+| 5 | A pencil on the transition opens a ModalShell editor: Blend/Cut left, OUT and IN right | Maintainer |
+| 6 | Each column: three stem on/off toggles and LOW/MID/HIGH levels | Maintainer |
 | 7 | Levels are caps (0..1, 1 = untouched) multiplied into the DJ's own knob | Plan |
-| 8 | Defaults: all stems on, OUT EQ full, IN LOW at 0, IN MID/HIGH full; nothing else automatic | Sebastian |
-| 9 | IN LOW returns on the window's last phrase line, its end, unless the DJ touched LOW first | Sebastian; "last line = end line" is the plan's reading |
-| 10 | SHIFT + PLAY on the incoming deck queues it to the next phrase; again cancels | Sebastian |
-| 11 | Keyboard: T queues Deck 1, Shift + T Deck 2 (the existing Shift = Deck 2 rule); again cancels | Sebastian (T), repo rule (Shift) |
-| 12 | Countdown in bars on both waveforms plus a chip in the sync strip | Sebastian |
-| 13 | The outgoing deck pauses at the end and stays loaded; the incoming keeps the outgoing tempo | Sebastian |
-| 14 | The DJ's faders are the ceiling: automation only takes sound away | Sebastian |
+| 8 | Defaults: all stems on, OUT EQ full, IN LOW at 0, IN MID/HIGH full; nothing else automatic | Maintainer |
+| 9 | IN LOW returns on the window's last phrase line, its end, unless the DJ touched LOW first | Maintainer; "last line = end line" is the plan's reading |
+| 10 | SHIFT + PLAY on the incoming deck queues it to the next phrase; again cancels | Maintainer |
+| 11 | Keyboard: T queues Deck 1, Shift + T Deck 2 (the existing Shift = Deck 2 rule); again cancels | Maintainer (T), repo rule (Shift) |
+| 12 | Countdown in bars on both waveforms plus a chip in the sync strip | Maintainer |
+| 13 | The outgoing deck pauses at the end and stays loaded; the incoming keeps the outgoing tempo | Maintainer |
+| 14 | The DJ's faders are the ceiling: automation only takes sound away | Maintainer |
 | 15 | Hand wins: a touched EQ band or stem is released at once; channel fader and crossfader release the gain lanes only after the line | Plan |
 | 16 | If the DJ took back the outgoing gain (fader or crossfader), the outgoing deck is not paused at the end | Plan |
-| 17 | The conductor checks the bar number, not only the beat phase | Sebastian |
+| 17 | The conductor checks the bar number, not only the beat phase | Maintainer |
 | 18 | Exit: the outgoing deck's next phrase line at least 4 beats ahead | Investigation |
 | 19 | Entry: the incoming playhead snapped back to its phrase line; a cue up to 1 beat before a line snaps forward to it | Investigation |
 | 20 | Ride-along: while queued, the incoming waveform scrolls with the outgoing one (picture only) | Design |
 | 21 | The editor can be changed until the line and is locked while mixing | Plan |
 | 22 | Phase 1 ships the queued start alone: the incoming deck comes in on the line at the DJ's own fader | Plan |
-| 23 | Linux only; Windows is paused | Sebastian |
+| 23 | Linux only; Windows is paused | Maintainer |
 
 **Out of scope:** planning ahead by Shift-clicking the minimaps, saved transitions, entry suggestions
 (`ComplementaryRanker`), Automix and chained queues, the TRANSITION pad page, SMART FADER, Esc to cancel, editing the
@@ -73,7 +73,7 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
 - **Screen** (`Sholto.Interface.MainUI/PhraseTransitions/`): the chip in the sync strip, the windows and countdown on both
   waveforms, boxes on both minimaps, the ride-along, and the editor. The MainUI folder is `PhraseTransitions`, not
   `Transitions`: inside `Sholto.Interface.MainUI.*` a `Transitions` namespace would shadow Avalonia's `Transitions` type.
-- **Controller and keyboard**: SHIFT + PLAY arrives as its own note (0x0E, captured on Sebastian's unit in D0; PLAY is 0x0B and Shift + CUE is
+- **Controller and keyboard**: SHIFT + PLAY arrives as its own note (0x0E, captured on the maintainer's unit in D0; PLAY is 0x0B and Shift + CUE is
   CUE + 0x3C), mapped to gesture `play.queue`; PLAY on the incoming deck blinks from `TransitionChanged.FlashOn`. The
   keyboard's T shares the gesture id. Both go through the Inspect gate.
 
@@ -81,8 +81,8 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
 
 | Phase | Ships | Proof |
 |---|---|---|
-| 1 Phrase-queued start | SHIFT+PLAY / T; silent pre-roll; lock and whole-bar check; in on the line; chip, windows, minimap boxes, ride-along, PLAY blink | Conductor tests; harness state on the line: bar equal, phase ≤ 5 ms; Sebastian's ears |
-| 2 Blend / Cut and the editor | Stepped blend, cut, stems and EQ caps, IN LOW off, hand wins, outgoing pauses; pencil editor; lanes on the waveforms | Automation tests; harness proof; Sebastian's ears |
+| 1 Phrase-queued start | SHIFT+PLAY / T; silent pre-roll; lock and whole-bar check; in on the line; chip, windows, minimap boxes, ride-along, PLAY blink | Conductor tests; harness state on the line: bar equal, phase ≤ 5 ms; the maintainer's ears |
+| 2 Blend / Cut and the editor | Stepped blend, cut, stems and EQ caps, IN LOW off, hand wins, outgoing pauses; pencil editor; lanes on the waveforms | Automation tests; harness proof; the maintainer's ears |
 | 3 Sample-accurate steps | Every gain step lands on its sample on the audio thread | Router test; bench WAV onset within 1 ms of the line |
 | Docs (final) | README section, deck.md, features, cheat sheets, site, CHANGELOG, pictures | Pictures looked at; `site/check.py` |
 
@@ -105,7 +105,7 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
 
 26 tasks, at most 6 builders at once. Waves 0-3 are phase 1, 4-7 phase 2, 8-9 phase 3, 10-11 the docs.
 
-## 6. Checks on Sebastian's decks
+## 6. Checks on the maintainer's decks
 
 | # | When | Check | Pass |
 |---|---|---|---|
@@ -133,7 +133,7 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
   keep showing the DJ's own choice during a transition.
 - **`Sholto.Data` is a flat folder of 238 files.** New messages go in `Sholto.Data/Transitions/` per the folder rule;
   sorting the rest is a separate task.
-- **SHIFT + PLAY is note 0x0E, not 0x47 (D0, 2026-12-20).** Captured with aseqdump on Sebastian's DDJ-FLX4: holding SHIFT
+- **SHIFT + PLAY is note 0x0E, not 0x47 (D0, 2026-12-20).** Captured with aseqdump on the maintainer's DDJ-FLX4: holding SHIFT
   sends note 0x3F on channels 0/1; SHIFT + PLAY sends Note On 0x0E, velocity 127, on 0x90 (deck 1) and 0x91 (deck 2).
   0x47 (Mixxx's value, which the plan had guessed) is never sent for the chord; it is the deck-2 LOAD note on
   channel 7. `DdjFlx4Options.ShiftPlayNote` is now 0x0E.
@@ -142,7 +142,7 @@ length, loops during a transition (a loop cancels it), removing the dormant `Mar
 - **The repo's CLAUDE.md disagrees with itself on merging:** "Where work runs" says cloud sessions never merge into
   `develop`; "Before your final push" step 4 says merge into `develop`. This plan follows step 4 (the brief's choice).
 
-## 8. Open questions (the default is used unless Sebastian says otherwise)
+## 8. Open questions (the default is used unless the maintainer says otherwise)
 
 | # | Question | Default |
 |---|---|---|

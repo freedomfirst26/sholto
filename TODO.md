@@ -8,7 +8,7 @@
       the win-x64 release leg, and a `windows` CI job that runs only on PRs
       into `main`, pushes to `release/**` and by hand). Built on Linux with `-r win-x64` only; never run
       on Windows. Left unproven: cue-on-master routing (headphone cue ch3-4 leaking onto master ch1-2
-      on WASAPI, where `PipeWireRouter` is a no-op). It stays as code; Sebastian tests it on his
+      on WASAPI, where `PipeWireRouter` is a no-op). It stays as code; the maintainer tests it on his
       Windows PC with the FLX4 before the next release, and the docs keep saying "Windows is on the way"
       until he has. The PowerShell installers are gone: one C# installer, `sholto-setup`, installs on
       both OSes (docs/plans/csharp-installer); on Windows it is unproven until that plan's Task 13 passes

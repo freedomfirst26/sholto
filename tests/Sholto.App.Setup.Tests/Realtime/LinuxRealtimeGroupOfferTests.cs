@@ -42,7 +42,7 @@ public sealed class LinuxRealtimeGroupOfferTests
     public void No_limits_file_says_nothing()
     {
         new LinuxRealtimeGroupOffer(new StubRealtimeGroup(null), new StubGroupMembership(GroupMembershipState.NotListed),
-            _runner, _console, "sebastian").Offer();
+            _runner, _console, "dj").Offer();
 
         Assert.Empty(_console.Lines);
         Assert.Empty(_runner.Calls);
@@ -69,7 +69,7 @@ public sealed class LinuxRealtimeGroupOfferTests
 
         Offer(GroupMembershipState.NotListed).Offer();
 
-        Assert.Equal(["sudo usermod -aG pipewire sebastian"], _runner.Calls);
+        Assert.Equal(["sudo usermod -aG pipewire dj"], _runner.Calls);
         Assert.Equal(
             [
                 Drops,
@@ -121,5 +121,5 @@ public sealed class LinuxRealtimeGroupOfferTests
     }
 
     private LinuxRealtimeGroupOffer Offer(GroupMembershipState state) =>
-        new(new StubRealtimeGroup("pipewire"), new StubGroupMembership(state), _runner, _console, "sebastian");
+        new(new StubRealtimeGroup("pipewire"), new StubGroupMembership(state), _runner, _console, "dj");
 }

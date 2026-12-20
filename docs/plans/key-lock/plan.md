@@ -425,7 +425,7 @@ else: today's paths unchanged
 - [ ] **Step 3:** Run `dotnet test Sholto.slnx` once (doc-only change, but this is the wave's gate); counts in the commit body.
 - [ ] **Step 4: Commit** `docs: key lock`, merge into `develop`.
 
-## Checks that need Sebastian's decks
+## Checks that need the maintainer's decks
 
-See [README.md › Deck checks](README.md#deck-checks-for-sebastian-after-the-last-wave): KEY SHIFT notes and LED, ears at
+See [README.md › Deck checks](README.md#deck-checks-for-the-maintainer-after-the-last-wave): KEY SHIFT notes and LED, ears at
 ±8 %, 5-minute sync, scratch hand-back, centre detent, timing card, stem loops.

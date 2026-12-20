@@ -18,7 +18,7 @@
 - Quantize = the area's `SnapToBeat` option (default **true**), snapping to the **nearest beat** of the deck's effective grid (`IDeckSession.SectionGrid`). An empty grid never snaps.
 - Positions are track seconds everywhere (Data, App, Storage). Bars/beats are display only.
 - Loops still need stems loaded (`DeckLooping` refuses without a `StemMixDataProvider`); this plan does not change that.
-- **Code waves do not touch** `CHANGELOG.md`, `README.md`, `docs/` or `pictures/`: wave 5 writes them all (an exception to CLAUDE.md's "same commit" rule, asked for by Sebastian).
+- **Code waves do not touch** `CHANGELOG.md`, `README.md`, `docs/` or `pictures/`: wave 5 writes them all (an exception to CLAUDE.md's "same commit" rule, asked for by the maintainer).
 - **Tests:** per-task TDD on the new test being written is fine; do not run the full suite between steps. Each builder runs `dotnet test Sholto.slnx` **once**, after merging the latest `develop`, before the final push, and puts the pass/fail counts in the commit body.
 - **Landing:** each builder works in its own worktree off `origin/develop`, branch `feat/saved-loops-<task id>` (cloud: its `claude/*` branch), merges the latest `develop` in, pushes, opens a PR into `develop` and merges it itself (`gh pr create -R freedomfirst26/sholto --base develop` then `gh pr merge --merge --delete-branch`). No Co-Authored-By trailer. Agents may commit and push without asking.
 - Shared files (see [Shared files](#shared-files-with-the-parallel-plans)): append-only edits, merge `develop` before starting and again before pushing.
@@ -441,7 +441,7 @@ Rules: edits there are additive (new cases, new registrations, new properties); 
 - **Storage.** Transitions add their own table; `MarkerLink` and `MarkerKind.In/Out` stay dormant here (removing them is separate).
 - **Key lock.** Loop regions are source-sample positions and memory points are track seconds, so a time-stretcher does not move them; the stretcher must keep `StemMixDataProvider.SetLoop` / `BuildLoopTail` wrapping in source samples. If key lock changes `Platter` or scratch routing, `TryAdjust` stays the first thing `TurnPlatter` checks.
 
-## Checks that need Sebastian's decks (desktop only)
+## Checks that need the maintainer's decks (desktop only)
 
 | # | Check | Pass |
 |---|---|---|
@@ -456,7 +456,7 @@ Rules: edits there are additive (new cases, new registrations, new properties); 
 
 ## Findings (from planning)
 
-- **The FLX4's IN, OUT, Shift chords and the CUE/LOOP CALL Shift layer send MIDI Sholto ignores.** `DdjFlx4Mapping.cs` drives the IN/OUT LEDs (`LoopInLightNote`/`LoopOutLightNote` 0x10/0x11) but never reads those notes; 0x51/0x53 (CUE/LOOP CALL ◀ ▶) are mapped as ½×/2× only. Note numbers here come from Mixxx's `Pioneer-DDJ-FLX4.midi.xml` and are not captured on Sebastian's unit.
+- **The FLX4's IN, OUT, Shift chords and the CUE/LOOP CALL Shift layer send MIDI Sholto ignores.** `DdjFlx4Mapping.cs` drives the IN/OUT LEDs (`LoopInLightNote`/`LoopOutLightNote` 0x10/0x11) but never reads those notes; 0x51/0x53 (CUE/LOOP CALL ◀ ▶) are mapped as ½×/2× only. Note numbers here come from Mixxx's `Pioneer-DDJ-FLX4.midi.xml` and are not captured on the maintainer's unit.
 - **Hot cues already show on the waveform, but as plain memory markers.** `MarkerService.ListPositionsAsync` returns every kind except `Cue`, so hot cues and `M` markers draw identically; `DeckHotCuesChanged` reaches only the controller LEDs.
 - **`M` markers are the phrasing bench's ground truth.** `LabelledTrackReader` reads `Kind = 'Memory'` rows as section-change labels (`tools/Sholto.Interface.Bench/Phrases/PhrasesCommand.cs:43`). Saved loops use kind `Loop`, so they do not pollute the labels; memory cues the DJ sets for other reasons will.
 - **A nudge moves the running loop by the full delta, including whole-beat nudges** (`DeckBeatgrid.NudgeGrid` → `DeckLooping.ShiftLoop`): deliberate, it fixes a loop that landed on beat 2. Saved positions use the nearest-beat mapping instead (D1).

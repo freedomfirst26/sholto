@@ -74,7 +74,7 @@ list each task fixes, and the reasons behind the shapes below.
 
 ## Waves and file ownership
 
-| Wave | Tasks | Runs | Needs Sebastian's PC |
+| Wave | Tasks | Runs | Needs the maintainer's PC |
 |---|---|---|---|
 | 0 | 1 | alone | no |
 | 1 | 2, 3, 4, 5, 6, 7 | in parallel | no |
@@ -350,7 +350,7 @@ wheels may nest their libraries one level deeper than the old scripts assumed (s
   - `LinuxRealtimeGroupOfferTests` (`RecordingConsole`, `RecordingProcessRunner`): one test per state with today's text from
     sholto-deps.sh:219-238; `Without_a_terminal_it_prints_the_command_and_runs_nothing` (`CanAsk` false → info line
     `Not changing groups automatically. To fix it, run: sudo usermod -aG pipewire $USER`, no call);
-    `A_yes_runs_usermod_for_this_user` (`sudo usermod -aG pipewire sebastian`, then the "Added to…" line);
+    `A_yes_runs_usermod_for_this_user` (`sudo usermod -aG pipewire dj`, then the "Added to…" line);
     `A_no_prints_how_to_do_it_later`; `Report_prints_the_verify_line_for_each_state` (sholto-deps.sh:206-209).
   - `LinuxRuntimeDependenciesTests`: `It_updates_then_installs_exactly_the_four_packages`
     (calls `sudo apt-get update -q`, then `sudo apt-get install -y ffmpeg libpulse0 libfontconfig1 libglib2.0-0`);
@@ -720,7 +720,7 @@ installer" after the stem worker (`dotnet publish src/Sholto.Setup/Sholto.Setup.
 
 ### Task 13: Prove it on hardware (V, after an RC tag carrying Tasks 1-12)
 
-Needs Sebastian's PCs; nothing here is code. The desktop agent runs it with him and records each result (pass, fail,
+Needs the maintainer's PCs; nothing here is code. The desktop agent runs it with him and records each result (pass, fail,
 what it printed) in the RC's branch doc › Findings. A failure becomes a fix on the release branch (CLAUDE.md › Releases,
 step 2).
 

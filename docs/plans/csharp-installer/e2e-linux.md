@@ -1,7 +1,7 @@
 # sholto-setup end to end on Linux (cloud box, 2026-12-19)
 
 The Linux half of [Task 13](plan.md#task-13-prove-it-on-hardware-v-after-an-rc-tag-carrying-tasks-1-12), run the
-way a user runs it, in a cloud container instead of Sebastian's desktop. What only the desktop can prove (a real
+way a user runs it, in a cloud container instead of the maintainer's desktop. What only the desktop can prove (a real
 NVIDIA card, the sudo password prompt on a terminal, an install made by the old scripts, PipeWire) is listed at the
 end and still waits for the RC.
 
@@ -102,7 +102,7 @@ Seen, not changed:
   the RC check below.
 - The release archive has `./`-prefixed entries; `TarFile.ExtractToDirectory` handles them (step 2).
 
-## Not proven here (still for the RC on Sebastian's desktop)
+## Not proven here (still for the RC on the maintainer's desktop)
 
 - The stem self-test passing (step 4): `dl.fbaipublicfiles.com` is not reachable from this box (the proxy answers HTTP 403); `verify` said so clearly and exited 1, and `--no-stems` exited 0.
 - The sudo password prompt reading from the terminal under `curl | bash` (this box has no `/dev/tty` and runs as root).

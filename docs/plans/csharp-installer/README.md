@@ -1,6 +1,6 @@
 # Installers in C#: drop the PowerShell scripts (design)
 
-**Decision (Sebastian, 2026-12-19):** drop the PowerShell installer scripts, so the Windows and Linux installers can no
+**Decision (the maintainer, 2026-12-19):** drop the PowerShell installer scripts, so the Windows and Linux installers can no
 longer drift. This document reads every installer script and everything that calls it, says what moves into C#, what
 script (if any) must stay and why, and how the result is tested. The task-by-task plan is [plan.md](plan.md).
 
@@ -152,7 +152,7 @@ Exit: 0 ok · 1 a required step failed · 2 usage.
 ```
 
 `--yes` (or `CI` set, or no terminal) never prompts and never runs sudo for the group change, as today. `--tag` lets
-Sebastian install an RC (prereleases are not `latest`).
+the maintainer install an RC (prereleases are not `latest`).
 
 ### What stays as a script
 

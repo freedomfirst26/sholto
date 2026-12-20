@@ -7,6 +7,10 @@ Local library, offline analysis, no cloud. On Windows the library database is at
 `%LOCALAPPDATA%\sholto\library.db` and user themes at `%APPDATA%\sholto\themes`;
 separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 
+## Privacy
+
+Never write the owner's or any contributor's personal name anywhere in this repository or on GitHub: code, comments, tests, docs, plans, CHANGELOG, commit messages, branch names, PR titles and bodies. Say 'the maintainer' (decisions, approvals, hardware) or 'the DJ' (how the app is used).
+
 ## Repository layout
 
 `Sholto.slnx` builds src, tools and tests; the app project also builds standalone.
@@ -194,25 +198,25 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
   never opens or merges PRs.
 - The desktop agent takes that branch through the PR flow in Git conventions below: it opens the
   PR into `develop` and merges it itself (`--merge --delete-branch`). Anything into `main` still
-  waits for Sebastian.
+  waits for the maintainer.
 - Cloud builders run the full test suite once, at the end, before their final push (never between
   steps), and put the pass/fail counts in the commit body. This is the gate, because CI runs only
   before `main`.
-- The desktop does only what needs Sebastian's PC: the live music library and its data, audio
+- The desktop does only what needs the maintainer's PC: the live music library and its data, audio
   hardware, the DDJ-FLX4 controller, and Windows testing.
 
 **Before your final push** (every builder, cloud or local), in this order:
 
 1. `CHANGELOG.md` line under `## Unreleased` for any user-visible change ([Releases and the changelog](#releases-and-the-changelog)).
-2. README and docs updated ([Keep the README and docs in sync](#keep-the-readme-and-docs-in-sync)); run the `spatten-feature` skill, which covers steps 1, 2 and the merge and delete below.
+2. README and docs updated ([Keep the README and docs in sync](#keep-the-readme-and-docs-in-sync)); run the `ship-feature` skill, which covers steps 1, 2 and the merge and delete below.
 3. Full test suite once, pass/fail counts in the commit body (above).
 4. Merge the latest `develop` in, then merge your branch into `develop` (or the feature branch you were given) ([Git conventions](#git-conventions)).
 
 **After your PR merges**, try once to delete your branch (`gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`). If the proxy refuses, stop: never commit anything to a branch after its PR is merged (no `BLOCKED.md`, no note), because that leaves it one commit ahead of `develop` and looks unmerged. The desktop deletes merged branches.
 
-## Shipping a feature (spatten-feature)
+## Shipping a feature (ship-feature)
 
-Every builder runs the `spatten-feature` skill (`.claude/skills/spatten-feature/SKILL.md`) when it ships a change.
+Every builder runs the `ship-feature` skill (`.claude/skills/ship-feature/SKILL.md`) when it ships a change.
 
 - Changelog: `CHANGELOG.md`, under `## Unreleased`, headings New / Improved / Fixed / Housekeeping.
 - Features: `README.md` `## Features` table: extend the new feature's area row by a few words, or add a row for a new area; the full bullet goes in `docs/features.md`.
@@ -227,14 +231,14 @@ Every builder runs the `spatten-feature` skill (`.claude/skills/spatten-feature/
 - Branch model (git-flow release branches):
   - `main` = released code only. `develop` = integration branch and the default branch.
   - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR, with no CI wait (`develop` has no required check).
-    Sebastian does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
+    The maintainer does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
   - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
 - **Agents never push to `main` or tag a final release.** Agents push their work branch,
   open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), merge it
   themselves straight away (`gh pr merge --merge --delete-branch`) and remove their worktree.
-  No CI wait, nothing waits on Sebastian.
+  No CI wait, nothing waits on the maintainer.
   The only exception is anything into `main` (release promote, hotfix): that stays a PR that
-  Sebastian merges; agents print the commands and stop.
+  The maintainer merges; agents print the commands and stop.
 - **Delete branches once merged.** After a PR into `develop` merges, delete its branch: remote with `gh pr merge --delete-branch` (or `gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`), then the local branch and worktree. Never delete a branch that has an open PR.
 - **CI runs only before `main`**: on pushes to `release/**` and on the PR into `main`. It does not run
   for PRs into `develop` or pushes to `develop` and work branches. Anyone may run it by hand when a
@@ -255,7 +259,7 @@ the change, not an afterthought:
   section of `docs/features.md` (and the **Keyboard** / **Your DDJ-FLX4** lists there,
   and the guide's keyboard table, if it has a shortcut or control), in plain language
   a layman understands. Also mention it in `README.md`: extend its area's row in the `## Features`
-  table by a few words, or add a row for a new area (see [Shipping a feature](#shipping-a-feature-spatten-feature)).
+  table by a few words, or add a row for a new area (see [Shipping a feature](#shipping-a-feature-ship-feature)).
 - **Added a new external dependency** — a system package, a CLI tool the app shells
   out to, or a runtime the user must install? Add it to **What it needs** in
   `docs/install.md`, marked **required** or **optional** (state what's lost
@@ -327,7 +331,7 @@ one or two lines, no class or file names. Internal-only refactors don't get a li
 1. **Cut RC:** branch `release/vX.Y.Z` from `develop`. There, rename `## Unreleased` to
    `## vX.Y.Z` (fresh empty `## Unreleased` above), commit, push, tag `vX.Y.Z-rc.1`.
    `release.yml` builds it as a prerelease (pages skips it); it reuses the `## vX.Y.Z` notes.
-2. **Test the RC on Sebastian's decks.** Fixes go on the release branch only; each fix gets a new tag
+2. **Test the RC on the maintainer's decks.** Fixes go on the release branch only; each fix gets a new tag
    (`-rc.2`, ...) and is merged back to `develop`.
 3. **Promote:** PR `release/vX.Y.Z` -> `main` merged with a **merge commit** (never squash). Tag
    `vX.Y.Z` on the merge commit and push it; check `git diff vX.Y.Z-rc.N vX.Y.Z` is empty (the final

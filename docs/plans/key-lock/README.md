@@ -59,7 +59,7 @@ only; the track stays in its key. Scratching, backspins and brakes still sound l
 - **Quality.** Grains are copied at whole-frame positions at 1x, so a key-locked deck never runs the 2-point linear
   interpolator: the audit's high-frequency loss (F2: -1.7 dB at 10 kHz, images 18-30 dB down at the FLX4 detent) does not
   apply to it. WSOLA's own artefact is occasional flamming on sharp transients and a slight roughness on sustained
-  chords; at DJ ratios (±6-10 %) it is the same class as Mixxx's SoundTouch engine. If Sebastian's ears say it is not
+  chords; at DJ ratios (±6-10 %) it is the same class as Mixxx's SoundTouch engine. If the maintainer's ears say it is not
   good enough, Signalsmith Stretch (MIT) or Bungee (MPL-2.0, file-level copyleft, compatible with both licences) can be
   dropped in behind `IKeyLockStretcher` later, at the cost of native builds and latency compensation.
 - **Cost.** Per deck about 2 M multiply-adds per second for the similarity search plus one stereo grain copy (four for
@@ -138,7 +138,7 @@ only; the track stays in its key. Scratching, backspins and brakes still sound l
    (namespace `Sholto.App.Audio.TimeStretch`; no type or namespace of that name exists). A folder layout for the rest is
    its own task, not this plan's.
 
-## Deck checks for Sebastian (after the last wave)
+## Deck checks for the maintainer (after the last wave)
 
 1. FLX4: SHIFT + SAMPLER lights the KEY SHIFT page; pad 1 toggles Key lock (the on-screen lock follows) and is lit while on.
 2. Ears: a vocal track at +8 % and -8 %, Key lock on vs off. Vocal stays in key with it on? Any flamming on kicks or
