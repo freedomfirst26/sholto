@@ -12,7 +12,7 @@ public interface IDeckHotCues
     void Attach(IHotCueStore store);
 
     /// <summary>A hot-cue pad (0-7) went down or up. Down on an empty pad saves a cue at the playhead; down on a
-    /// saved pad jumps to it (paused: plays while held, then pauses back on the cue at release, unless
+    /// saved pad jumps to it and plays on (Play mode, the default), or, in Hold mode when paused, plays while held and pauses back on the cue at release (unless
     /// <see cref="LatchPreview"/> took the preview over first). Nothing happens with no track loaded.</summary>
     void Press(int deck, int pad, bool pressed);
 
@@ -29,6 +29,10 @@ public interface IDeckHotCues
     /// <summary>Rename and recolour the cue on a pad, keeping its position; a blank name clears it. Nothing
     /// happens when the pad is empty.</summary>
     void Update(int deck, int pad, CueColour colour, string? name);
+
+    /// <summary>Set how the cue on a pad triggers (play on, or play while held), keeping everything else; saved with the cue.
+    /// Nothing happens when the pad is empty.</summary>
+    void SetMode(int deck, int pad, HotCueTriggerMode mode);
 
     /// <summary>Delete the cue on a pad; nothing happens when it is empty.</summary>
     void Delete(int deck, int pad);

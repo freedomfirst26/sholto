@@ -29,7 +29,7 @@ public class CuePaneViewModelTests
     private static CuePaneViewModel Pane(MemoryStore store, RecordingSender? sender = null)
     {
         sender ??= new();
-        var card = new CueDeckCardViewModel(0, new NoEvents(), sender, new MemoryCommands(0, sender), new CueTimeText());
+        var card = new CueDeckCardViewModel(0, new NoEvents(), sender, new CueTimeText());
         return new CuePaneViewModel(card, "deck1", store, Options.Create(new CuePaneOptions()));
     }
 
@@ -49,6 +49,21 @@ public class CuePaneViewModelTests
         Assert.Equal(500, again.Width);
         again.Close();
         Assert.False(Pane(store).IsOpen);
+    }
+
+    [Fact]
+    public void Tab_shows_only_with_a_track_and_the_panel_closes_on_eject()
+    {
+        var pane = Pane(new MemoryStore());
+        Assert.False(pane.HasTrack);
+        IEventHandler<DeckContentChanged> content = pane.Card;
+        content.Handle(new DeckContentChanged(0, new DeckTrack("/a.mp3", "T", "A", TimeSpan.FromMinutes(3)), DeckLoadState.Loaded, true, null));
+        Assert.True(pane.HasTrack);
+        pane.Toggle();
+        Assert.True(pane.IsOpen);
+        content.Handle(new DeckContentChanged(0, null, DeckLoadState.Loaded, false, null));
+        Assert.False(pane.HasTrack);
+        Assert.False(pane.IsOpen);
     }
 
     [Fact]
@@ -89,14 +104,67 @@ public class CuePaneViewModelTests
         Assert.True(pad.IsEditing);
         pad.EditName = "Hook";
         pad.PickColour(CueColour.Blue);
+        var update = Assert.IsType<UpdateHotCue>(sender.Sent[^1]);
+        Assert.Equal((0, 2, CueColour.Blue, "Hook"), (update.Deck, update.Pad, update.Colour, update.Name));
         pad.Save();
         Assert.False(pad.IsEditing);
-        var update = Assert.IsType<UpdateHotCue>(Assert.Single(sender.Sent));
-        Assert.Equal((0, 2, CueColour.Blue, "Hook"), (update.Deck, update.Pad, update.Colour, update.Name));
     }
 
     [Fact]
-    public void An_empty_pad_sets_only_with_a_track_and_memory_rows_track_the_list()
+    public void Clear_x_empties_the_name_and_the_pad_x_deletes_the_cue()
+    {
+        var sender = new RecordingSender();
+        var pane = Pane(new MemoryStore(), sender);
+        var pad = pane.Card.Pads[2];
+        IEventHandler<DeckHotCuesChanged> cues = pane.Card;
+        cues.Handle(new DeckHotCuesChanged(0, [new HotCue(2, 65.4, CueColour.Pink, "Drop")]));
+
+        pad.Click();
+        Assert.Empty(sender.Sent);
+        Assert.True(pad.HasEditName);
+        pad.ClearName();
+        Assert.Equal("", pad.EditName);
+        Assert.False(pad.HasEditName);
+        var update = Assert.IsType<UpdateHotCue>(Assert.Single(sender.Sent));
+        Assert.Equal("", update.Name);
+
+        pad.Delete();
+        Assert.IsType<DeleteHotCue>(sender.Sent[^1]);
+    }
+
+    [Fact]
+    public void The_pad_mode_icon_toggles_between_Play_and_Hold_through_the_App()
+    {
+        var sender = new RecordingSender();
+        var pane = Pane(new MemoryStore(), sender);
+        var pad = pane.Card.Pads[1];
+        IEventHandler<DeckHotCuesChanged> cues = pane.Card;
+        cues.Handle(new DeckHotCuesChanged(0, [new HotCue(1, 5, CueColour.Pink)]));
+        Assert.True(pad.IsPlayMode);
+        Assert.Equal("Play on click", pad.ModeTip);
+
+        pad.ToggleMode();
+        Assert.Equal(HotCueTriggerMode.Hold, Assert.IsType<SetHotCueMode>(Assert.Single(sender.Sent)).Mode);
+        Assert.True(pad.IsPlayMode);   // the pad changes only when the App answers
+
+        cues.Handle(new DeckHotCuesChanged(0, [new HotCue(1, 5, CueColour.Pink, null, HotCueTriggerMode.Hold)]));
+        Assert.True(pad.IsHoldMode);
+        Assert.Equal("Play while held", pad.ModeTip);
+    }
+
+    [Fact]
+    public void The_popover_has_no_save_or_delete_buttons()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !File.Exists(Path.Combine(dir, "Sholto.slnx"))) dir = Path.GetDirectoryName(dir);
+        Assert.NotNull(dir);
+        var xaml = File.ReadAllText(Path.Combine(dir, "src", "Sholto.Interface.MainUI", "Views", "CuePane.axaml"));
+        Assert.DoesNotContain("Content=\"Save\"", xaml);
+        Assert.DoesNotContain("Content=\"Delete\"", xaml);
+    }
+
+    [Fact]
+    public void An_empty_pad_sets_only_with_a_track()
     {
         var sender = new RecordingSender();
         var pane = Pane(new MemoryStore(), sender);
@@ -107,12 +175,5 @@ public class CuePaneViewModelTests
         content.Handle(new DeckContentChanged(0, new DeckTrack("/a.mp3", "T", "A", TimeSpan.FromMinutes(3)), DeckLoadState.Loaded, true, null));
         pane.Card.Pads[0].Click();
         Assert.IsType<SetHotCueAtPlayhead>(Assert.Single(sender.Sent));
-
-        IEventHandler<DeckMemoryChanged> memory = pane.Card;
-        memory.Handle(new DeckMemoryChanged(0, [new MemoryPoint(1, 5, null, CueColour.Red, "In", false), new MemoryPoint(2, 30, 38, CueColour.Aqua, null, false)]));
-        Assert.Equal(2, pane.Card.Memory.Count);
-        Assert.True(pane.Card.Memory[1].IsLoop);
-        memory.Handle(new DeckMemoryChanged(0, [new MemoryPoint(2, 30, 38, CueColour.Aqua, null, false)]));
-        Assert.Single(pane.Card.Memory);
     }
 }

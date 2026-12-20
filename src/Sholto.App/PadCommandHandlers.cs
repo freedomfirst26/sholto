@@ -19,6 +19,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     ICommandHandler<PressHotCue>,
     ICommandHandler<DeleteHotCue>,
     ICommandHandler<UpdateHotCue>,
+    ICommandHandler<SetHotCueMode>,
     ICommandHandler<SetHotCueAtPlayhead>,
     ICommandHandler<BeatJump>,
     ICommandHandler<HalveBeatJump>,
@@ -74,6 +75,8 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     public void Handle(in DeleteHotCue command) => _hotCues.Delete(command.Deck, command.Pad);
 
     public void Handle(in UpdateHotCue command) => _hotCues.Update(command.Deck, command.Pad, command.Colour, command.Name);
+
+    public void Handle(in SetHotCueMode command) => _hotCues.SetMode(command.Deck, command.Pad, command.Mode);
 
     public void Handle(in SetHotCueAtPlayhead command) => _hotCues.SetAtPlayhead(command.Deck, command.Pad);
 

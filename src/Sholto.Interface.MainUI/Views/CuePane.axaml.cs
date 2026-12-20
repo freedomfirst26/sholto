@@ -123,30 +123,9 @@ public partial class CuePane : UserControl
             pad.PickColour(colour);
     }
 
-    private void OnPadSaveClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.Save();
+    private void OnPadClearNameClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.ClearName();
+
+    private void OnPadModeClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.ToggleMode();
 
     private void OnPadDeleteClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.Delete();
-
-    private void OnAddMemoryClick(object? sender, RoutedEventArgs e) => (_vm?.Card)?.AddMemory();
-
-    private CueMemoryRowViewModel? RowOf(object? sender) => (sender as Control)?.DataContext as CueMemoryRowViewModel;
-
-    private void OnRowDotClick(object? sender, RoutedEventArgs e) => RowOf(sender)?.ToggleColourPicker();
-
-    private void OnRowSwatchClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control { Tag: string tag } c && Enum.TryParse<CueColour>(tag, out var colour))
-            RowOf(c)?.SetColour(colour);
-    }
-
-    private void OnRowDeleteClick(object? sender, RoutedEventArgs e) => RowOf(sender)?.Delete();
-
-    private void OnRowNameKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (RowOf(sender) is not { } row) return;
-        if (e.Key == Key.Enter) { row.CommitName(); e.Handled = true; }
-        else if (e.Key == Key.Escape) { row.Update(row.Point); e.Handled = true; }
-    }
-
-    private void OnRowNameLostFocus(object? sender, RoutedEventArgs e) => RowOf(sender)?.CommitName();
 }
