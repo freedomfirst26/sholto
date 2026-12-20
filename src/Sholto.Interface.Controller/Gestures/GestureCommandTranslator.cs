@@ -75,6 +75,10 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                 _sender.Send(new SetCrossfader(((ControllerEvent.CrossfaderMoved)g.Source).Position,
                     By("mixer.crossfader", g.Id, Origin.NoDeck)));
                 break;
+            case GestureIds.HeadphoneMixTurn:
+                _sender.Send(new SetHeadphoneMix(((ControllerEvent.HeadphoneMixMoved)g.Source).Position,
+                    By("mixer.headphone.mix", g.Id, Origin.NoDeck)));
+                break;
             case GestureIds.VolumeMove:
                 _sender.Send(new SetChannelVolume(deck, ((ControllerEvent.ChannelVolumeMoved)g.Source).Value,
                     By("mixer.volume", g.Id, deck)));

@@ -214,6 +214,8 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                 return new Gesture(GestureIds.TempoMove, t.Deck, evt);
             case ControllerEvent.CrossfaderMoved:
                 return new Gesture(GestureIds.CrossfaderMove, -1, evt);
+            case ControllerEvent.HeadphoneMixMoved:
+                return new Gesture(GestureIds.HeadphoneMixTurn, -1, evt);
 
             // ---- browse
             case ControllerEvent.BrowseRotated:

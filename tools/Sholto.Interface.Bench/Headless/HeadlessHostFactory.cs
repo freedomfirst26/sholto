@@ -50,7 +50,7 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             new ControllerInputFactory(),
             Options.Create(new ScratchOptions()),
             Options.Create(new MagnetismOptions()),
-            new MasterCueOutput(),
+            new MasterCueOutput(new Sholto.App.Dsp.EqualPowerCrossfade()),
             new NullAppLifecycle());
         var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
         return new HeadlessHost(

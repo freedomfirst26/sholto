@@ -17,7 +17,11 @@ namespace Sholto.App.Audio;
 /// once per buffer, then composes the device output:
 ///
 ///   ch1-2 (master)     = Σ deck.postEq × deck.MasterGain   (channel × crossfade)
-///   ch3-4 (headphones) = Σ deck.postEq × (deck.CueActive ? 1 : 0)   (PFL — pre-fader)
+///   ch3-4 (headphones) = mix.Cue    × Σ deck.postEq × ((deck.CueActive ? 1 : 0) + (MASTER CUE ? deck.MasterGain : 0))
+///                      + mix.Master × Σ deck.postEq × deck.MasterGain
+///
+/// where mix is the headphones MIX knob (<see cref="HeadphoneMix"/>): fully CUE is (1, 0), so only the
+/// cued decks (pre-fader, PFL) reach the phones; fully MASTER is (0, 1), so only the master mix does.
 ///
 /// The cue mix is written only when the device has ≥4 channels (the controller). On a
 /// 2-channel device it degrades to master-only, exactly as before.
@@ -55,10 +59,22 @@ internal sealed class CueOutputRouter : SoundComponent
     /// while a router is live, so a toggle takes effect immediately.</summary>
     public volatile bool MasterCueActive;
 
+    private HeadphoneMixGains _headphoneMix;
+
+    /// <summary>The headphones MIX knob's two gains. Written from the control thread (AudioEngine), read once per buffer on the
+    /// audio thread; one immutable reference, so the two gains always change together.</summary>
+    public HeadphoneMixGains HeadphoneMix
+    {
+        get => Volatile.Read(ref _headphoneMix);
+        set => Volatile.Write(ref _headphoneMix, value);
+    }
+
     public CueOutputRouter(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, ICallbackTimingRecorder? timing, IMasterTap masterTap,
-        bool masterCueActive = false, IAudioThreadPromoter? promoter = null)
+        bool masterCueActive = false, IAudioThreadPromoter? promoter = null, HeadphoneMixGains? headphoneMix = null)
         : base(engine, format)
     {
+        // Without a knob position the phones carry the cue side only, as before the knob was read.
+        _headphoneMix = headphoneMix ?? new HeadphoneMixGains(1f, 0f);
         _promoter = promoter;
         _timing = timing;
         _decks = decks;
@@ -107,6 +123,8 @@ internal sealed class CueOutputRouter : SoundComponent
         var stereo = _scratch.AsSpan(0, need);
         bool hasCue = channels >= 4;
         bool masterCue = MasterCueActive;   // read once per buffer
+        var mix = HeadphoneMix;             // read once per buffer
+        float cueSide = mix.Cue, masterSide = mix.Master;
 
         foreach (var deck in _decks)
         {
@@ -116,11 +134,14 @@ internal sealed class CueOutputRouter : SoundComponent
             deck.Component.Process(stereo, 2);
 
             float mg = deck.MasterGain;           // channel × crossfade
-            float cg = deck.CueActive ? 1f : 0f;  // PFL: full level, pre-fader
+            float cue = deck.CueActive ? 1f : 0f; // PFL: full level, pre-fader
             // MASTER CUE: also fold this deck's post-fader master contribution
-            // into the phones, so the headphone bus carries the master mix. A
+            // into the cue side, so the cue side carries the master mix. A
             // faded-down, un-cued deck (mg==0) still adds nothing — correct.
-            if (masterCue) cg += mg;
+            if (masterCue) cue += mg;
+            // Headphones MIX: the cue side and the master mix, blended. Each end multiplies the other side
+            // by exactly 0, so fully CUE has no master in it and fully MASTER no pre-fader cue.
+            float cg = cue * cueSide + mg * masterSide;
             if (mg > 0f) deck.ReportPostFaderPeak(MaxAbs(stereo) * mg);
             if (mg == 0f && cg == 0f) continue;
 

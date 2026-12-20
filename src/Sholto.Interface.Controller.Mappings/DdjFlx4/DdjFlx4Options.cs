@@ -160,6 +160,11 @@ public sealed class DdjFlx4Options
     public int CrossfaderChannel { get; set; } = 7;
     public int CrossfaderControl { get; set; } = 0x1F;
 
+    /// <summary>HEADPHONES MIX knob (CUE ↔ MASTER): 14-bit CC on the mixer channel, MSB here (MIDI list: B6 0C, LSB 2C).
+    /// Not analogue: the controller only reports it, and the blend into the phones is done in software.</summary>
+    public int HeadphoneMixChannel { get; set; } = 7;
+    public int HeadphoneMixControl { get; set; } = 0x0C;
+
     public int ChannelVolumeControl { get; set; } = 0x13;
     public int TempoControl { get; set; } = 0x00;
 

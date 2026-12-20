@@ -48,6 +48,7 @@ public class GestureCommandTranslatorTests
             [GestureIds.VolumeMove] = new ControllerEvent.ChannelVolumeMoved(0, 0.5),
             [GestureIds.TempoMove] = new ControllerEvent.TempoMoved(0, 0.5),
             [GestureIds.CrossfaderMove] = new ControllerEvent.CrossfaderMoved(0.5),
+            [GestureIds.HeadphoneMixTurn] = new ControllerEvent.HeadphoneMixMoved(0.5),
             [GestureIds.PadStemDrums] = new ControllerEvent.StemToggle(0, 0),
             [GestureIds.PadEcho] = new ControllerEvent.EchoHold(0, true),
             [GestureIds.PadRoll] = new ControllerEvent.RollHold(0, true),
@@ -270,6 +271,8 @@ public class GestureCommandTranslatorTests
     public void Faders_and_the_browse_knob_carry_their_values()
     {
         Assert.Equal(0.25, Assert.IsType<SetCrossfader>(Run(new ControllerEvent.CrossfaderMoved(0.25))).Position);
+        Assert.Equal(0.0, Assert.IsType<SetHeadphoneMix>(Run(new ControllerEvent.HeadphoneMixMoved(0.0))).Position);
+        Assert.Equal(1.0, Assert.IsType<SetHeadphoneMix>(Run(new ControllerEvent.HeadphoneMixMoved(1.0))).Position);
         var vol = Assert.IsType<SetChannelVolume>(Run(new ControllerEvent.ChannelVolumeMoved(1, 0.8)));
         Assert.Equal((1, 0.8), (vol.Deck, vol.Value));
         Assert.Equal(-2, Assert.IsType<RotateBrowse>(Run(new ControllerEvent.BrowseRotated(-2))).Delta);

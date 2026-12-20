@@ -1,0 +1,180 @@
+using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Recording;
+using Sholto.App.Dsp;
+using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Enums;
+using SoundFlow.Structs;
+using Xunit;
+
+namespace Sholto.App.Audio.Tests.Headphones;
+
+/// <summary>The headphone bus (ch3-4) under the headphones MIX knob, rendered through the real router: deck 1 plays a 440 Hz tone
+/// on the master only (fader up, not cued), deck 2 a 1 kHz tone on the cue only (cued, fader down). Fully CUE must carry only
+/// the 1 kHz tone, fully MASTER only the 440 Hz tone, and between them both, blended on the crossfader's equal-power curve.</summary>
+public class HeadphoneMixTests
+{
+    private const int SampleRate = 48000;
+    private const int Frames = 4800; // 100 ms: whole cycles of both tones, so each sits in one exact bin
+    private const double MasterTone = 440, CueTone = 1000;
+    private const float Amplitude = 0.5f; // -6 dBFS
+    private const double Silent = -90; // dBFS
+
+    private readonly MiniAudioEngine _engine = new();
+    private readonly AudioFormat _stereo = new() { SampleRate = SampleRate, Channels = 2, Format = SampleFormat.F32 };
+    private readonly AudioFormat _device = new() { SampleRate = SampleRate, Channels = 4, Format = SampleFormat.F32 };
+    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+    private readonly ICrossfadeCurve _curve = new EqualPowerCrossfade();
+    private readonly ToneLevel _level = new();
+
+    /// <summary>The knob as the FLX4 sends it (MSB 0..127) and as the mapping reads it (value / 127).</summary>
+    private HeadphoneMixGains Knob(int midi)
+    {
+        _curve.ComputeGains(midi / 127.0, out float cue, out float master);
+        return new HeadphoneMixGains(cue, master);
+    }
+
+    /// <summary>The router's own component volume at unity, so the tones come out at the level they went in.</summary>
+    private CueOutputRouter Unity(CueOutputRouter router)
+    {
+        router.Volume = Sholto.App.Audio.Tests.Recording.UnityGain.CentrePanVolume;
+        return router;
+    }
+
+    private float[] Render(HeadphoneMixGains mix, bool masterCue = false, IReadOnlyList<IMixSource>? decks = null)
+    {
+        decks ??=
+        [
+            new ToneSource(_engine, _stereo, MasterTone, Amplitude, masterGain: 1f, cueActive: false),
+            new ToneSource(_engine, _stereo, CueTone, Amplitude, masterGain: 0f, cueActive: true),
+        ];
+        var router = Unity(_factory.Create(_engine, _device, decks, masterCue, new NullMasterTap(), mix));
+        var buffer = new float[Frames * 4];
+        router.Process(buffer, 4);
+        return buffer;
+    }
+
+    private double Phones(float[] buffer, double tone, int channel = 2) =>
+        _level.Dbfs(_level.Amplitude(buffer, 4, channel, tone, SampleRate));
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Fully_CUE_carries_only_the_cued_deck(int channel)
+    {
+        var buffer = Render(Knob(0));
+
+        Assert.InRange(Phones(buffer, CueTone, channel), -6.1, -5.9);
+        Assert.True(Phones(buffer, MasterTone, channel) < Silent, $"master bleeds into CUE at {Phones(buffer, MasterTone, channel):F1} dBFS");
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Fully_MASTER_carries_only_the_master_mix(int channel)
+    {
+        var buffer = Render(Knob(127));
+
+        Assert.InRange(Phones(buffer, MasterTone, channel), -6.1, -5.9);
+        Assert.True(Phones(buffer, CueTone, channel) < Silent, $"cue bleeds into MASTER at {Phones(buffer, CueTone, channel):F1} dBFS");
+    }
+
+    [Fact]
+    public void The_ends_are_exact_zero_on_the_other_side_sample_for_sample()
+    {
+        IMixSource MasterOnly() => new ToneSource(_engine, _stereo, MasterTone, Amplitude, masterGain: 1f, cueActive: false);
+        IMixSource CueOnly() => new ToneSource(_engine, _stereo, CueTone, Amplitude, masterGain: 0f, cueActive: true);
+
+        var cueEnd = Render(Knob(0), decks: [MasterOnly()]);
+        var masterEnd = Render(Knob(127), decks: [CueOnly()]);
+
+        for (int f = 0; f < Frames; f++)
+        {
+            Assert.Equal(0f, cueEnd[f * 4 + 2]);
+            Assert.Equal(0f, cueEnd[f * 4 + 3]);
+            Assert.Equal(0f, masterEnd[f * 4 + 2]);
+            Assert.Equal(0f, masterEnd[f * 4 + 3]);
+        }
+    }
+
+    [Fact]
+    public void The_middle_blends_both_at_equal_power()
+    {
+        var buffer = Render(Knob(64));
+
+        double cue = _level.Amplitude(buffer, 4, 2, CueTone, SampleRate) / Amplitude;
+        double master = _level.Amplitude(buffer, 4, 2, MasterTone, SampleRate) / Amplitude;
+        Assert.InRange(20 * Math.Log10(cue), -3.5, -2.5);
+        Assert.InRange(20 * Math.Log10(master), -3.5, -2.5);
+        Assert.InRange(cue * cue + master * master, 0.999, 1.001);
+    }
+
+    [Fact]
+    public void Turning_from_CUE_to_MASTER_moves_the_balance_monotonically()
+    {
+        double lastCue = double.MaxValue, lastMaster = double.MinValue;
+        for (int midi = 0; midi <= 127; midi += 9)
+        {
+            var buffer = Render(Knob(midi));
+            double cue = _level.Amplitude(buffer, 4, 2, CueTone, SampleRate);
+            double master = _level.Amplitude(buffer, 4, 2, MasterTone, SampleRate);
+            Assert.True(cue < lastCue, $"cue did not fall at {midi}");
+            Assert.True(master > lastMaster, $"master did not rise at {midi}");
+            lastCue = cue;
+            lastMaster = master;
+        }
+    }
+
+    [Fact]
+    public void The_master_output_ignores_the_knob()
+    {
+        foreach (var midi in new[] { 0, 64, 127 })
+        {
+            var buffer = Render(Knob(midi));
+            Assert.InRange(Phones(buffer, MasterTone, channel: 0), -6.1, -5.9);
+            Assert.True(Phones(buffer, CueTone, channel: 0) < Silent, "a cued, faded-down deck leaked onto the master");
+        }
+    }
+
+    [Fact]
+    public void MASTER_CUE_puts_the_master_on_the_cue_side_so_fully_CUE_hears_it_and_fully_MASTER_hears_it_once()
+    {
+        var cueEnd = Render(Knob(0), masterCue: true);
+        var masterEnd = Render(Knob(127), masterCue: true);
+
+        Assert.InRange(Phones(cueEnd, MasterTone), -6.1, -5.9);
+        Assert.InRange(Phones(cueEnd, CueTone), -6.1, -5.9);
+        Assert.InRange(Phones(masterEnd, MasterTone), -6.1, -5.9); // not doubled
+        Assert.True(Phones(masterEnd, CueTone) < Silent);
+    }
+
+    [Fact]
+    public void Without_a_knob_position_the_phones_carry_the_cue_side_as_before()
+    {
+        var router = Unity(_factory.Create(_engine, _device,
+            [new ToneSource(_engine, _stereo, MasterTone, Amplitude, 1f, false), new ToneSource(_engine, _stereo, CueTone, Amplitude, 0f, true)],
+            false, new NullMasterTap()));
+        var buffer = new float[Frames * 4];
+        router.Process(buffer, 4);
+
+        Assert.InRange(Phones(buffer, CueTone), -6.1, -5.9);
+        Assert.True(Phones(buffer, MasterTone) < Silent);
+    }
+
+    [Fact]
+    public void A_turn_reaches_a_live_router_on_the_next_buffer()
+    {
+        var router = Unity(_factory.Create(_engine, _device,
+            [new ToneSource(_engine, _stereo, MasterTone, Amplitude, 1f, false), new ToneSource(_engine, _stereo, CueTone, Amplitude, 0f, true)],
+            false, new NullMasterTap(), Knob(0)));
+        var buffer = new float[Frames * 4];
+        router.Process(buffer, 4);
+        Assert.True(Phones(buffer, MasterTone) < Silent);
+
+        router.HeadphoneMix = Knob(127);
+        Array.Clear(buffer);
+        router.Process(buffer, 4);
+
+        Assert.True(Phones(buffer, CueTone) < Silent);
+        Assert.InRange(Phones(buffer, MasterTone), -6.1, -5.9);
+    }
+}
