@@ -46,6 +46,8 @@ internal sealed class FakeTutorialViewModel(ITutorialStage stage) : ITutorialVie
 
     public bool IsSucceeded => false;
 
+    public bool CanGoBack => false;
+
     public GuideStepMode Mode => GuideStepMode.Read;
 
     public bool IsMotionReduced => false;
