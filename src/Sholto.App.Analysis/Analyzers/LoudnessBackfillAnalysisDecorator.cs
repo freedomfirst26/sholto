@@ -9,7 +9,7 @@ namespace Sholto.App.Analysis.Analyzers;
 /// Decorator: fills in the integrated loudness of an analysis that came from a stored blob made before loudness was
 /// measured (basic-analysis version 8 and older). Beats, BPM, peaks and grid are kept as stored, so there is no
 /// beat-tracker re-run; only the loudness is measured, on a background thread, from the samples the load has already
-/// decoded (about 50 ms of CPU for a six-minute track), then the row is written back so it happens once per track.
+/// decoded (about 0.1 s of CPU for a six-minute track), then the row is written back so it happens once per track.
 /// An analysis that already has a loudness, or a track with no samples, passes through untouched.
 /// </summary>
 public sealed class LoudnessBackfillAnalysisDecorator(
