@@ -24,7 +24,7 @@ public class KeyLockPadTests
         _sender.Sent.Clear();
         var evt = down ? Down(channel, key) : Up(channel, key);
         if (evt is not null && _recognizer.Recognize(evt, T0) is { } gesture)
-            new GestureCommandTranslator(_sender, _recognizer).Translate(gesture);
+            new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture);
         return [.. _sender.Sent];
     }
 

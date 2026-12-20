@@ -11,7 +11,7 @@ public class ControllerInputTests
     private readonly ManualFrameClock _clock = new();
 
     public ControllerInputTests() =>
-        new ControllerInputFactory(phraseTransitions: true).Create(_surface, _sender, _thread, _clock).Start();
+        new ControllerInputFactory(new RecordingLogFactory(), phraseTransitions: true).Create(_surface, _sender, _thread, _clock).Start();
 
     [Fact]
     public void An_event_is_posted_to_the_app_thread_and_sends_nothing_until_it_runs()
