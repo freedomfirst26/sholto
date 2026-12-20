@@ -229,6 +229,54 @@ you press. Chops are a quarter of a beat long to start; the controller's **BEAT 
 plays on, unbroken. Each cut fades in a few thousandths of a second, so there are
 no clicks.
 
+## Beat FX
+
+The FLX4's **BEAT FX** section, at the top right of the controller, is one effect
+unit you can put on deck 1, deck 2 or both. It has four effects, all locked to
+the track's tempo, and **BEAT** sets a length in beats that means something a
+little different for each:
+
+| Effect | What you hear | What BEAT sets | Range (starts at) |
+|---|---|---|---|
+| **Echo** | Repeats of the music, fading away | The time between repeats | 1/8 to 4 beats (1/2) |
+| **Reverb** | A big room around the music | How long the reverb takes to die away | 1 to 16 beats (4) |
+| **Flanger** | The classic jet-plane whoosh | How long one whoosh up and down takes | 1 to 32 beats (16) |
+| **Filter** | The highs swept away and back again | How long one sweep down and up takes | 1 to 32 beats (8) |
+
+Each effect remembers its own length, so going from Echo to Reverb and back finds
+Echo as you left it.
+
+- **FX SELECT ▲ ▼** step through the effects: Echo → Reverb → Flanger → Filter and
+  round again. **SHIFT + FX SELECT** steps back the other way.
+- **LEVEL/DEPTH** sets how much of the effect you hear against the dry track: fully
+  left is dry, fully right is the most effect.
+- **FX ON/OFF** switches the effect on and off, and lights while it is on.
+  Switching off stops feeding the effect but lets what is already in it ring out:
+  echoes keep repeating and the reverb keeps decaying until they fade, rather than
+  cutting dead. Changing to another effect while it is on drops the old one's tail.
+- **CH SELECT 1 / 2 / 1&2** choose which deck the effect plays on. Move it while the
+  effect is on and the deck you took it off rings out the same way.
+- **BEAT ◀ ▶** halve and double the length. They are shared with the pad effects
+  (Roll, Echo and Trans on the PAD FX1 page), so they follow **whichever you touched
+  last**: touch anything in the BEAT FX section, or the Beat FX strip on screen, and
+  they change the Beat FX; hold a pad effect and they change that instead.
+
+Sholto starts with Echo selected, half level, on both decks and switched off; CH
+SELECT and LEVEL/DEPTH only take effect once you move them. Nothing is kept between
+launches.
+
+**On screen:** a Beat FX strip between the decks shows the same unit: the power
+button (lit while on), the effect with ◀ ▶ to change it, − and + for the length,
+the level slider and the 1 / 2 / 1&2 chips. Click or drag any of them; they do the
+same as the controller.
+
+![The Beat FX strip: power off, Echo selected, a length of 1/2 beat, the level slider and the 1 / 2 / 1&2 deck chips with 1&2 picked](../pictures/beat-fx.webp)
+
+**Keys:** **F** switches it on or off, **E** / **R** pick the previous / next
+effect, **,** / **.** halve / double the length (like BEAT ◀ ▶, they follow
+whichever you touched last), **-** / **=** turn the level down / up a tenth, and
+**V** moves it on to the next of deck 1, deck 2 and both.
+
 ## Memory cues and saved loops
 
 A track keeps as many **memory cues** (one spot) and **saved loops** (a start and
