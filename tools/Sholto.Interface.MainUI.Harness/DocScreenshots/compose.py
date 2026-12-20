@@ -69,8 +69,15 @@ save(crop(load("glance-chips-hero-both"),(100,180,1100,580),2),"glance-chips")
 save(crop(load("glance-track-list"),(100,180,520,520),2),"glance-track-list")
 save(crop(load("glance-initials"),(100,180,1100,580),2),"glance-initials")
 save(crop(load("glance-tokens"),(100,180,1100,580),2),"glance-tokens")
-# Settings ▸ Platter feel: the panel with the Backspin time and Backspin distance knobs, 2x
-save(crop(load("settings-platter"),(280,215,920,685),2),"settings-platter-feel")
+# Settings ▸ Platter feel: the whole panel (the Backspin time and Backspin distance knobs, the Recording folder card
+# below them), 2x. Window coordinates measured from the harness shot: the panel runs x 301-899, y 154-746.
+save(crop(load("settings-platter"),(290,144,910,756),2),"settings-platter-feel")
+# Settings ▸ Recording folder…: the Recording folder card (folder glyph, full path, Change… / Open folder / Use
+# default), 12 px of margin, 2x. The card runs x 324-877, y 500-655 in window coordinates.
+save(crop(load("settings-recording-folder"),(312,488,889,667),2),"settings-recording-folder")
+# A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. The toast
+# runs x 337-863, y 805-859.
+save(crop(load("mix-saved"),(325,795,875,869),2),"mix-saved-toast")
 # Settings ▸ Folders…: the Folders panel with its Music and Analysis rows, 2x
 save(crop(load("folders-panel"),(290,286,910,620),2),"folders-panel")
 # Record the mix: the right of the top bar while recording (controller guide, the filled record dot, 1:02:03, the

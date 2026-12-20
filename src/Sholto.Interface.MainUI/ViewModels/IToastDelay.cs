@@ -4,5 +4,5 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// The action may run on any thread.</summary>
 public interface IToastDelay
 {
-    void After(Action elapsed);
+    void After(ToastLength length, Action elapsed);
 }

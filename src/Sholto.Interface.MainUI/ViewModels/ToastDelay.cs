@@ -1,10 +1,13 @@
+using Microsoft.Extensions.Options;
+
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The real wait: a toast stays up for 1.8 seconds.</summary>
-public sealed class ToastDelay : IToastDelay
+/// <summary>The real wait, as long as <see cref="ToastOptions"/> says for each <see cref="ToastLength"/>.</summary>
+public sealed class ToastDelay(IOptions<ToastOptions> options) : IToastDelay
 {
-    private const int ToastMilliseconds = 1800;
+    private readonly TimeSpan _brief = TimeSpan.FromMilliseconds(options.Value.BriefMilliseconds);
+    private readonly TimeSpan _action = TimeSpan.FromMilliseconds(options.Value.ActionMilliseconds);
 
-    public void After(Action elapsed) =>
-        Task.Delay(ToastMilliseconds).ContinueWith(_ => elapsed(), TaskScheduler.Default);
+    public void After(ToastLength length, Action elapsed) =>
+        Task.Delay(length == ToastLength.Action ? _action : _brief).ContinueWith(_ => elapsed(), TaskScheduler.Default);
 }

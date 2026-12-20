@@ -1,5 +1,6 @@
 using Sholto.Data;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.TestSupport;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -14,7 +15,8 @@ public class MixRecordingViewModelTests
     public MixRecordingViewModelTests()
     {
         _bus.Register<ToggleMixRecording>(_toggles);
-        _vm = new MixRecordingViewModel(_bus, _bus);
+        _vm = new MixRecordingViewModel(_bus, _bus, new ToastViewModel(new QueuedAppThread(), new NeverToastDelay()),
+            new FakeFolderOpener());
     }
 
     [Fact]
