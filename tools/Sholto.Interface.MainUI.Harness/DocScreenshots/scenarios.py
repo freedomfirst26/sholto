@@ -132,6 +132,9 @@ write("folders",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"RecordMix"},shot("record-mix")]
 write("record-mix",a)
+# The top bar's "?" at the far right, the way into the tour, 2x. Cropped by compose.py.
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)+[shot("tour-help")]
+write("tour-help",a)
 # System report: the amber dot's report on a degraded machine (beats on the fallback, stems missing), 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"SystemReport"},{"action":"wait","seconds":0.6},shot("system-report")]
