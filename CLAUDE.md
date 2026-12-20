@@ -11,7 +11,7 @@ separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 
 Never write the owner's or any contributor's personal name anywhere in this repository or on GitHub: code, comments, tests, docs, plans, CHANGELOG, commit messages, branch names, PR titles and bodies. Say 'the maintainer' (decisions, approvals, hardware) or 'the DJ' (how the app is used).
 
-The `no-private-names` workflow (`.github/workflows/no-private-names.yml`) enforces this on every push and pull request: it fails if any word in the `PRIVATE_NAME_PATTERNS` repo secret appears in tracked files, commit messages, the branch name or the PR title/body, and prints only the location, never the match. The word list lives only in that secret; never copy it into the repo.
+This is no longer enforced on GitHub (the `no-private-names` workflow was removed 2026-12-20); the check is kept local only, so follow the rule yourself.
 
 ## Repository layout
 

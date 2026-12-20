@@ -18,13 +18,13 @@ public sealed class ReleaseScriptsTests
     }
 
     [Fact]
-    public void Release_publishes_the_installer_for_both_platforms()
+    public void Release_publishes_the_linux_installer()
     {
         var workflow = Read(".github/workflows/release.yml");
 
         Assert.Contains("dotnet publish src/Sholto.Setup/Sholto.Setup.csproj", workflow);
         Assert.Contains("setup_asset: sholto-setup-linux-x64", workflow);
-        Assert.Contains("setup_asset: sholto-setup-windows-x64.exe", workflow);
+        Assert.DoesNotContain("windows", workflow);
         Assert.Contains("${{ env.SETUP_ASSET }}", workflow);
     }
 
@@ -35,7 +35,6 @@ public sealed class ReleaseScriptsTests
         var options = new SetupOptions();
 
         Assert.Equal(options.LinuxArchive, AliasOf(workflow, "linux-x64"));
-        Assert.Equal(options.WindowsArchive, AliasOf(workflow, "win-x64"));
     }
 
     [Fact]
