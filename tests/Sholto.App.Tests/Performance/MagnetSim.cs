@@ -14,6 +14,17 @@ internal sealed class MagnetSim
     public List<string> Links = new();
     public List<(int deck, double sec, double t)> Seeks = new();
     public double T;
+    public RecordingLogFactory Logs = new();
+    /// <summary>0: play positions move smoothly every frame. Otherwise they move only in the audio callback, this many
+    /// frames at a time (960 = 20 ms, the desk's PipeWire period), on the callback's own timeline.</summary>
+    public int PeriodFrames;
+    /// <summary>With <see cref="PeriodFrames"/>, 1 or more: the last callback falling due during a frame lands in the
+    /// middle of the magnet's update instead, right before its <c>TearAtRead</c>-th read of a play position (either
+    /// deck): when that falls between the reads of the two decks, the pair is torn by one period.</summary>
+    public int TearAtRead;
+    private int _reads;
+    private double _nextCallback;
+    private bool _callbackPending;
     public MagnetSim(double bpm1, double pos1, double bpm2, double pos2, double range = 0.16, MagnetismOptions? opt = null)
     {
         var rig = new PhaseDeckRig();
@@ -23,7 +34,15 @@ internal sealed class MagnetSim
         D2.Session.SetTempoRange(range);
         Wire(D1, 1); Wire(D2, 2);
         M = new MagnetSnap(new MagnetSimDecks(D1.Session, D2.Session), Rec, new BeatPositionReader(), Clock,
-            Options.Create(opt ?? new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
+            Options.Create(opt ?? new MagnetismOptions()), Logs.Create("Magnet"), new BarPhaseError());
+        Action onRead = () =>
+        {
+            if (!_callbackPending || ++_reads < TearAtRead) return;
+            _callbackPending = false;
+            Callback();
+        };
+        ((ScriptedPorts)D1.Ports).ScriptedPlayhead.OnRead = onRead;
+        ((ScriptedPorts)D2.Ports).ScriptedPlayhead.OnRead = onRead;
         M.LinkChanged += l => Links.Add($"{T:F3}s {l}");
     }
     private void Wire(DeckSessionRig r, int n)
@@ -35,9 +54,34 @@ internal sealed class MagnetSim
     {
         T += ms / 1000;
         Clock.Now += TimeSpan.FromMilliseconds(ms);
-        Adv(D1, ms); Adv(D2, ms);
+        if (PeriodFrames == 0)
+        {
+            Adv(D1, ms); Adv(D2, ms);
+        }
+        else
+        {
+            double period = PeriodFrames / 48000.0;
+            while (_nextCallback + period <= T)
+            {
+                // Every callback but the last one due before this frame has landed already.
+                _nextCallback += period;
+                if (TearAtRead > 0 && _nextCallback + period > T) { _callbackPending = true; _reads = 0; }
+                else Callback();
+            }
+        }
         M.Update();
+        if (_callbackPending) { _callbackPending = false; Callback(); }
     }
+
+    /// <summary>One audio callback: each playing deck consumes one period at its rate.</summary>
+    private void Callback()
+    {
+        double ms = PeriodFrames / 48.0;
+        Adv(D1, ms); Adv(D2, ms);
+    }
+
+    /// <summary>The magnet's lock lines ("snap:" with a seek, "lock:" without one).</summary>
+    public int Locks => Logs.Lines.Count(l => l.Message.StartsWith("snap:") || l.Message.StartsWith("lock:"));
     public void Run(double seconds) { for (double t = 0; t < seconds; t += 0.016) Step(); }
     private static void Adv(DeckSessionRig r, double ms)
     {

@@ -20,7 +20,7 @@ changed at the decks, not which class moved.
 - **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 - **Auto gain.** Every track now plays at the same loudness: Sholto measures how loud each track really is while it analyses it and turns loud masters down and quiet ones up, so you no longer ride TRIM on each new track (TRIM still works on top). A chip beside the key shows how much each deck is turned up or down. It is on from the start; switch it off with Settings ▸ Auto gain.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
-- **The FLX4's BEAT FX section works.** FX SELECT picks Echo, Reverb, Flanger or Filter, LEVEL/DEPTH sets how much you hear, FX ON/OFF switches it on (the button lights while it is on) and CH SELECT puts it on deck 1, deck 2 or both. BEAT ◀ ▶ change the Beat FX length when you last touched the BEAT FX section.
+- **Beat FX.** The FLX4's BEAT FX section now works: pick Echo, Reverb, Flanger or Filter with FX SELECT, set it with LEVEL/DEPTH and the BEAT buttons, choose deck 1, 2 or both with CH SELECT, and switch it with FX ON/OFF (the button lights while it is on); echoes and reverbs ring out when you switch off. BEAT ◀ ▶ change the Beat FX when you last touched the BEAT FX section, and the pad effect when you last held one. On the keyboard: F, E/R, , and ., - and =, V. A Beat FX strip between the decks shows what is on.
 
 ### Improved
 
@@ -45,6 +45,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
 - **Cueing the other deck no longer changes the tempo of the deck that's playing.** Tapping CUE on the waiting deck in time with the playing one could make Magnalock snap the wrong way: the playing deck took the cued deck's tempo (174 dropped to 172 mid-mix). Now the deck that was already playing always leads, and the deck coming in follows.
 - **A drum fill no longer breaks a drop in two on the section strip.** A one- or two-bar fill in the middle of a drop used to show up as a short BUILD between two DROPs; the drop now stays one DROP. A breakdown that drops the kick and bass and only lifts at the very end now reads BREAKDOWN instead of BUILD.
 - **A pitched deck keeps its sparkle.** Off the tempo centre, while syncing, scratching or backspinning, the hi-hats and cymbals used to lose up to 3 dB and pick up a faint grainy edge; they now sound as bright and clean as at the track's own speed, and a fast backspin no longer throws whistles. Scratches and the jog wheel feel exactly as before.
