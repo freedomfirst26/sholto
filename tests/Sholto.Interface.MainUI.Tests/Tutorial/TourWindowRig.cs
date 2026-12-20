@@ -62,6 +62,15 @@ internal sealed class TourWindowRig
 
     public GuideSpotlight Spotlight => Layer.FindControl<GuideSpotlight>("Spotlight")!;
 
+    /// <summary>A real left click at the centre of <paramref name="control"/>.</summary>
+    public void Click(Control control)
+    {
+        var at = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value;
+        Window.MouseDown(at, MouseButton.Left);
+        Window.MouseUp(at, MouseButton.Left);
+        Settle();
+    }
+
     public void Press(Key key)
     {
         Window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);

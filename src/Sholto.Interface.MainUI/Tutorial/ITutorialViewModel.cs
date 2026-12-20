@@ -24,6 +24,10 @@ public interface ITutorialViewModel : ITutorialRunner, INotifyPropertyChanged
     /// <summary>A try step's move was seen; the check is showing.</summary>
     bool IsSucceeded { get; }
 
+    /// <summary>Back would show an earlier step: not on a chapter's first step, in a detour, or where Back just found
+    /// no earlier step on screen.</summary>
+    bool CanGoBack { get; }
+
     /// <summary>Read, Try, or Bare for controller steps.</summary>
     GuideStepMode Mode { get; }
 
@@ -40,7 +44,7 @@ public interface ITutorialViewModel : ITutorialRunner, INotifyPropertyChanged
     /// <summary>Opens the menu: in the Finished mood when the tour is finished, else the Menu mood.</summary>
     void OpenMenu();
 
-    /// <summary>The layer cannot find <see cref="CurrentStep"/>'s target: skip the step.</summary>
+    /// <summary>The layer cannot find <see cref="CurrentStep"/>'s target: pass the step, in the direction the tour was moving.</summary>
     void TargetMissing();
 
     /// <summary>The tour's keys (F1, and Enter / Backspace / Esc on a read step). True means handled.</summary>

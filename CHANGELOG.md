@@ -32,6 +32,7 @@ changed at the decks, not which class moved.
 
 - **SHIFT + PLAY on the DDJ-FLX4 now queues the next track.** It was listening for the wrong signal from the controller, so the button did nothing.
 - **The tempo fader's centre click now plays at exactly the track's own speed** (it ran 0.05 % fast).
+- **The tour's Back button goes back again.** On a card whose part of the screen isn't showing yet (an empty deck, a closed search), Back skipped forward to where you were, so it seemed to do nothing; it now goes to the card before. Back is greyed out where there is nothing to go back to.
 - **The installer no longer ends on "Done" when it could not install ffmpeg.** It now ends by saying the tools are not ready and to run it again once the problem is fixed.
 
 ### Housekeeping
