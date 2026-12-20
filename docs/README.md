@@ -66,6 +66,11 @@ Transport is controller-only: nothing on screen starts, stops, or jumps the musi
 | **Backspace** / **Shift + Backspace** | DELETE on Deck 1 / Deck 2: delete the running saved loop, else the point you last jumped to, else the one under the playhead |
 | **K** / **Shift + K** | Turn Key lock on or off for Deck 1 / Deck 2: with it on, the tempo changes the speed but not the key |
 | **C** / **Shift + C** | Turn headphone cue on or off for Deck 1 / Deck 2, like the controller's headphone buttons |
+| **F** | Switch Beat FX on or off, like FX ON/OFF; echoes and reverbs ring out when you switch off |
+| **E** / **R** | Beat FX: pick the previous / next effect (Echo, Reverb, Flanger, Filter), like FX SELECT |
+| **,** / **.** | Halve / double the length of whichever beat effect you touched last (Beat FX or a pad effect), like BEAT ◀ / ▶ |
+| **-** / **=** | Turn the Beat FX level down / up a tenth, like LEVEL/DEPTH |
+| **V** | Move Beat FX on to the next of deck 1, deck 2 and both, like CH SELECT |
 | **G** | Open the tempo and beatgrid tuner on the deck you're working on |
 | **↑ / ↓** (tuner open) | BPM ±0.1 — hold **Shift** for ±1 |
 | **← / →** (tuner open) | Slide the grid ±10 ms — hold **Shift** for ±1 beat |
