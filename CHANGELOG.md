@@ -38,6 +38,8 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **A pitched deck keeps its sparkle.** Off the tempo centre, while syncing, scratching or backspinning, the hi-hats and cymbals used to lose up to 3 dB and pick up a faint grainy edge; they now sound as bright and clean as at the track's own speed, and a fast backspin no longer throws whistles. Scratches and the jog wheel feel exactly as before.
+- **The EQ and TRIM knobs' centre click on the DDJ-FLX4 is now exactly flat.** It sat a hair above (+0.07 dB on each EQ band, a touch of trim), so a deck you hadn't touched was never quite the file itself.
 - **Winding the jog wheel back no longer catches.** A steady turn of the platter now plays at a steady speed. Before, the speed wobbled about ten times a second (by up to a tenth on a slow wind), which a backward wind made easy to hear as small hitches. Forward winds, scratches and stopping the platter by hand feel the same as before.
 - **The headphones MIX knob on the DDJ-FLX4 now works end to end.** Fully to CUE you hear only the deck(s) you cued, fully to MASTER only what the crowd hears, and in between a smooth blend of the two. Before, the knob was ignored, so the other side stayed in your headphones at both ends.
 - **The jog wheel nudges a looping deck again.** With a loop running (say after pausing and pressing PLAY again), turning the side ring or SHIFT + the platter did nothing, so the loop couldn't be lined back up with the other deck. Now it moves the deck earlier or later inside the loop, and the loop keeps its start and end.
