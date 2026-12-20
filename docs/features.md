@@ -66,7 +66,7 @@ More: [library.md](library.md).
 
 ## Playing and mixing
 - **Two decks** you can play, scrub, and mix independently.
-- **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator.
+- **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator. With all three knobs back at the centre it leaves the sound untouched.
 - **Filter knob** per deck — sweep from a low-pass to a high-pass for that classic build-up-and-drop feel.
 - **Headphone cue** — pre-listen a track in your headphones while the crowd still hears the other deck.
 - **Beat loops** — set a loop on the beat and halve or double its length on the fly.

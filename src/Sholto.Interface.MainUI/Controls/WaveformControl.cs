@@ -22,11 +22,17 @@ public sealed class WaveformControl : Control
     // Render-thread paint cache, one per control (see WaveformPaints).
     private readonly WaveformPaints _paints = new();
     private readonly WaveformClashPainter _clashPainter;
+    // The one draw operation this control hands to every frame, updated in place (no per-frame allocation).
+    private readonly WaveformBlitOperation _blit;
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters.
     private readonly WaveformTransitionPainter _transitionPainter = new();
 
     // Forced: a XAML-created control has no constructor parameters; the painter shares this control's paint cache.
-    public WaveformControl() => _clashPainter = new WaveformClashPainter(_paints);
+    public WaveformControl()
+    {
+        _clashPainter = new WaveformClashPainter(_paints);
+        _blit = new WaveformBlitOperation(_paints, _snap, _clashPainter, _memoryPainter, _transitionPainter, new WaveformBeatGridLayout());
+    }
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
     private readonly IWaveformMemoryPainter _memoryPainter = new WaveformMemoryPainter();
     // Whole-device-pixel scroll snapping, so the baked body does not flicker as it scrolls (see the class).
@@ -517,11 +523,12 @@ public sealed class WaveformControl : Control
         var gainColor     = _paletteSync.ToSk(p.Gain);
         var loopColor     = _paletteSync.LoopColour(p, IsGridNudged);
         var live = _paletteSync.LiveColours(p);
-        context.Custom(new WaveformBlitOperation(_paints, _snap, new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
-            _clashPainter, new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
-            _memoryPainter, new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
+        _blit.Update(new WaveformBlitFrame(new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
+            new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
+            new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge),
-            _transitionPainter, new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor)));
+            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor)));
+        context.Custom(_blit);
 
         // Grid-edit mode: red border tint so the user knows clicks set anchors.
         if (GridEditMode)
