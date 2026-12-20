@@ -14,7 +14,7 @@ namespace Sholto.Interface.Controller;
 /// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), the BEAT FX
 /// section's FX ON/OFF light follows the Beat FX unit (lit while it is on), and the pad page lights its page light and puts the hardware into the same pad mode. Pad
 /// lights are on/off only (the cue colours are shown on screen). Each page's pads: HOT CUE lights each
-/// pad with a saved cue; PAD FX1 pad 1 is the echo (lit while on) and pad 2 the roll (always lit);
+/// pad with a saved cue; PAD FX1 pad 1 is the echo (lit while on), pads 2-7 are always lit and pad 8 stays dark;
 /// BEAT JUMP and BEAT LOOP pads are all lit; SAMPLER pads 1-3 are lit while their stem is audible and
 /// pads 5-7 while it is the only audible one; KEY SHIFT pad 1 is lit while the deck's Key lock is on and
 /// pads 2-8 stay dark; KEYBOARD and PAD FX2 pads have no job and stay dark.</summary>
@@ -35,6 +35,10 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private const int CrushPad = 1;
     private const int RollPad = 2;
     private const int TransPad = 3;
+    private const int ReverbPad = 4;
+    private const int FlangerPad = 5;
+    private const int FilterPad = 6;
+    private const int DarkPad = 7;       // PAD FX1 pad 8 does nothing
     private const int SoloPadBase = 4;   // pads 5-7 solo vocals / instrumental / drums
     private const int KeyLockPad = 0;    // KEY SHIFT pad 1
     /// <summary>Half of a loop LED's blink period: the end-of-track PLAY flash's rhythm (400 ms lit, 400 ms dark),
@@ -323,7 +327,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         return true;
     }
 
-    /// <summary>The pads no event drives: the roll, crush and trans pads are always lit, and so is every BEAT JUMP and BEAT LOOP
+    /// <summary>The pads no event drives: the roll, crush, trans, reverb, flanger and filter pads are always lit, and so is every BEAT JUMP and BEAT LOOP
     /// pad; every pad of the pages with no job (KEYBOARD, PAD FX2) is dark, and so are KEY SHIFT pads 2-8
     /// (pad 1 follows Key lock, see <see cref="PaintKeyLockPad"/>).</summary>
     private void PaintStaticPads(int deck)
@@ -331,6 +335,10 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _surface.SetPadLight(deck, PadPage.PadFx1, RollPad, PadLight.On);
         _surface.SetPadLight(deck, PadPage.PadFx1, CrushPad, PadLight.On);
         _surface.SetPadLight(deck, PadPage.PadFx1, TransPad, PadLight.On);
+        _surface.SetPadLight(deck, PadPage.PadFx1, ReverbPad, PadLight.On);
+        _surface.SetPadLight(deck, PadPage.PadFx1, FlangerPad, PadLight.On);
+        _surface.SetPadLight(deck, PadPage.PadFx1, FilterPad, PadLight.On);
+        _surface.SetPadLight(deck, PadPage.PadFx1, DarkPad, PadLight.Off);
         for (var pad = 0; pad < PadsPerPage; pad++)
         {
             _surface.SetPadLight(deck, PadPage.BeatJump, pad, PadLight.On);

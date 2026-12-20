@@ -65,8 +65,7 @@ public class LibraryAnalysisMenuTests
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()), new AlwaysHintPolicy())),
             new PhaseMeterViewModel(_bus, Microsoft.Extensions.Options.Options.Create(new PhaseMeterDisplayOptions())),
             new VocalClashViewModel(_bus),
-            new TransitionChipViewModel(_bus),
-            new BeatFxStripViewModel(_sender, _bus));
+            new TransitionChipViewModel(_bus));
     }
 
     [Fact]

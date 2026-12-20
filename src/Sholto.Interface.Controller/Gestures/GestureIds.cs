@@ -40,6 +40,9 @@ internal static class GestureIds
     public const string PadRoll              = "pad.padfx1.roll";
     public const string PadCrush             = "pad.padfx1.crush";
     public const string PadTrans             = "pad.padfx1.trans";
+    public const string PadReverb            = "pad.padfx1.reverb";
+    public const string PadFlanger           = "pad.padfx1.flanger";
+    public const string PadFilter            = "pad.padfx1.filter";
     public const string PadBeatJump          = "pad.beatjump.press";
     public const string PadBeatJumpHalve     = "pad.beatjump.halve";
     public const string PadBeatJumpDouble    = "pad.beatjump.double";

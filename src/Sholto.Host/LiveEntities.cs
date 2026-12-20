@@ -158,7 +158,7 @@ public sealed class LiveEntities(
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay,
-            toast: l.Toast, folderOpener: folderOpener).Create();
+            toast: l.Toast, folderOpener: folderOpener, autoGainChip: l.AutoGainChip).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

@@ -107,6 +107,24 @@ public class DeckSessionTests
     }
 
     [Fact]
+    public void Engaging_and_releasing_a_pad_effect_drives_it_and_publishes_each_change()
+    {
+        var deck = new TestDeckFactory().Create();
+        var rig = new DeckSessionRig(new ScriptedPorts(deck, effects: new RememberingEffects(deck.Effects)));
+        var changes = new RecordingHandler<PadEffectChanged>();
+        using var sub = rig.Bus.Subscribe(changes);
+        changes.Received.Clear();
+
+        rig.Session.SetPadEffectActive(PadEffectIds.Reverb, true);
+        Assert.True(rig.Session.IsPadEffectActive(PadEffectIds.Reverb));
+        Assert.False(rig.Session.IsPadEffectActive(PadEffectIds.Flanger));
+        rig.Session.SetPadEffectActive(PadEffectIds.Reverb, false);
+        rig.Session.SetPadEffectActive("nonsense", true);
+
+        Assert.Equal([new PadEffectChanged(0, PadEffectIds.Reverb, true), new PadEffectChanged(0, PadEffectIds.Reverb, false)], changes.Received);
+    }
+
+    [Fact]
     public void Engaging_and_releasing_trans_publishes_each_change_once_and_a_new_session_starts_off()
     {
         var deck = new TestDeckFactory().Create();

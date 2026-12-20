@@ -7,8 +7,13 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Improved
+
+- The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
+
 ### New
 
+- **Reverb, Flanger and Filter on PAD FX1 pads 5, 6 and 7.** Hold a pad for the effect and let go to end it (the reverb rings out; the flanger and filter ease back to normal); BEAT ◀ ▶ change its length while you hold it, and the deck shows it, like "Reverb 4 beats". Pad 8 still does nothing. These replace the Beat FX strip that sat between the decks, which is gone; the FLX4's BEAT FX section works as before.
 - **Choose where your mix recordings go.** Settings ▸ Folders… has a Recording folder card showing the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
 - **Bring your rekordbox library across.** Export your collection from rekordbox as XML and pick it in Settings ▸ Import rekordbox library…: the songs already in your music folder get their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and your playlists become crates. A report lists anything it could not find. Import again any time; nothing is doubled and your own changes in Sholto are kept.
 - **Bring the next track in on the phrase.** Press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
@@ -21,10 +26,11 @@ changed at the decks, not which class moved.
 - **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 - **Auto gain.** Every track now plays at the same loudness: Sholto measures how loud each track really is while it analyses it and turns loud masters down and quiet ones up, so you no longer ride TRIM on each new track (TRIM still works on top). A chip beside the key shows how much each deck is turned up or down. It is on from the start; switch it off with Settings ▸ Auto gain.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
-- **Beat FX.** The FLX4's BEAT FX section now works: pick Echo, Reverb, Flanger or Filter with FX SELECT, set it with LEVEL/DEPTH and the BEAT buttons, choose deck 1, 2 or both with CH SELECT, and switch it with FX ON/OFF (the button lights while it is on); echoes and reverbs ring out when you switch off. BEAT ◀ ▶ change the Beat FX when you last touched the BEAT FX section, and the pad effect when you last held one. On the keyboard: F, E/R, , and ., - and =, V. A Beat FX strip between the decks shows what is on.
+- **Beat FX.** The FLX4's BEAT FX section now works: pick Echo, Reverb, Flanger or Filter with FX SELECT, set it with LEVEL/DEPTH and the BEAT buttons, choose deck 1, 2 or both with CH SELECT, and switch it with FX ON/OFF (the button lights while it is on); echoes and reverbs ring out when you switch off. BEAT ◀ ▶ change the Beat FX when you last touched the BEAT FX section, and the pad effect when you last held one. On the keyboard: F, E/R, , and ., - and =, V.
 
 ### Improved
 
+- **Genre filter chip matches your theme.** The genre pill in search and the Track List now takes your theme's accent colours instead of a fixed teal.
 - **Sholto now keeps a log file of every session.** Everything it reports (dropouts, library scans, the controller…) is saved with the time to a file per day in the logs folder, beside the crash logs, so a problem can be looked into after the set. The last two weeks are kept.
 - **Section changes at a clear jump in energy stay on the minimap.** When a quiet passage and a much louder one got the same name, they used to show as one long section; now the boundary where the bass or loudness jumps stays, so you can see where it kicks in.
 - **The EQ is fully transparent again once all three knobs are back at the centre, and effects stay light after they fade out.** Before, a touched EQ kept filtering for the rest of the track; now it slides back to the untouched sound. A filter sweep, echo tail or roll that dies away into silence no longer leaves the audio doing slow leftover work, and the scrolling waveform draws its beat lines with a fraction of the effort, so long mixes stay smooth.
