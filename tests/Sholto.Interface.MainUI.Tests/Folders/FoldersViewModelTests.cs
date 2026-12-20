@@ -61,6 +61,50 @@ public class FoldersViewModelTests
     }
 
     [Fact]
+    public void First_run_with_no_suggestion_says_why_Continue_is_off()
+    {
+        _check = q => Task.FromResult(new FolderCheckResult(null, null, null));
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/Data/Music");
+
+        Assert.False(_vm.CanConfirm);
+        Assert.Equal("Choose an analysis folder.", _vm.Analysis.Problem);
+    }
+
+    [Fact]
+    public void First_run_with_an_unanswered_check_says_why_Continue_is_off()
+    {
+        _check = _ => null!;
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/Data/Music");
+
+        Assert.False(_vm.CanConfirm);
+        Assert.NotNull(_vm.Analysis.Problem);
+    }
+
+    [Fact]
+    public void A_check_that_keeps_changing_its_suggestion_still_settles()
+    {
+        int n = 0;
+        _check = q => Task.FromResult(new FolderCheckResult(null, null, n++ % 2 == 0 ? "/a" : "/b"));
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/Data/Music");
+
+        Assert.True(_vm.CanConfirm);
+        Assert.True(_checks.Count < 10);
+    }
+
+    [Fact]
+    public void First_run_pick_of_a_music_folder_lights_up_Continue_with_a_followed_suggestion()
+    {
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/s/Data/Music/");
+
+        Assert.True(_vm.CanConfirm);
+        Assert.Equal(Suggested, _vm.Analysis.Path);
+    }
+
+    [Fact]
     public void Picking_music_moves_an_analysis_default_nobody_picked()
     {
         ShowFirstRun();
