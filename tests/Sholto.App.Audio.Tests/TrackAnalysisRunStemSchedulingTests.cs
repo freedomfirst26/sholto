@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Stems;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -70,5 +71,22 @@ public class TrackAnalysisRunStemSchedulingTests
         Assert.Empty(rig.DetectedBasic);
         rig.Pipeline.CompleteBasic(TrackA, bpm: 120);
         await rig.Settle();
+    }
+
+    [Fact]
+    public async Task Stems_reach_stem_mode_summing_to_the_loaded_track()
+    {
+        var rig = new TrackAnalysisRunRig(stemsOverlap: true);
+        float[] mixture = [0.1f, -0.2f, 0.3f, -0.4f, 0.5f, -0.6f, 0.7f, -0.8f];
+        float[] Quarter() => Enumerable.Repeat(0.05f, 8).ToArray();
+
+        rig.Load(TrackA, mixture);
+        await rig.Pipeline.StemsStarted(TrackA).WaitAsync(SignalCap);
+        rig.Pipeline.CompleteAll(TrackA, bpm: 120, new StemSamples(Quarter(), Quarter(), Quarter(), Quarter()));
+        await rig.SettleUntil(() => rig.StemsReady.Count == 1);
+
+        var s = rig.StemsReady[0];
+        for (int i = 0; i < mixture.Length; i++)
+            Assert.Equal(mixture[i], s.Drums[i] + s.Vocals[i] + s.Bass[i] + s.Other[i], 1e-6f);
     }
 }
