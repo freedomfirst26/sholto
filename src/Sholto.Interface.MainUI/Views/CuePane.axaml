@@ -3,35 +3,24 @@
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
              xmlns:data="using:Sholto.Data"
              x:Class="Sholto.Interface.MainUI.Views.CuePane">
-    <!-- DataContext: one deck's CuePaneViewModel. Sits over the deck's waveform area, after the memory chip. The cue chip
-         is a twin of the memory chip, to its left; the card is the memory panel's twin, docked to the deck's right edge
-         (left corners rounded) and slid in from there by the code-behind (no fade: everything is opaque). A click away
-         from the card (the transparent backdrop) closes it, as Esc does. -->
+    <!-- DataContext: one deck's CuePaneViewModel. Sits over the deck's waveform area. A tab on the deck's right edge
+         toggles the card of pads, which is docked beside it (left corners rounded) and slid in by the code-behind (no
+         fade: everything is opaque). A click away from the card (the transparent backdrop) closes it, as Esc does. -->
     <UserControl.Styles>
-        <Style Selector="Button.chip">
-            <Setter Property="Padding" Value="8,3"/>
-            <Setter Property="CornerRadius" Value="11"/>
-            <Setter Property="BorderThickness" Value="1"/>
+        <Style Selector="Button.handle">
             <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
+            <Setter Property="Transitions"><Transitions><BrushTransition Property="Background" Duration="0:0:0.1"/><BrushTransition Property="BorderBrush" Duration="0:0:0.1"/></Transitions></Setter>
         </Style>
-        <Style Selector="Button.chip /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
-        </Style>
-        <Style Selector="Button.chip:pointerover"><Setter Property="BorderThickness" Value="1.5"/><Setter Property="Padding" Value="7.5,2.5"/></Style>
-        <Style Selector="Button.chip:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
-        </Style>
-        <Style Selector="Button.chip.open /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SholtoAccent}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoOnAccent}"/>
-        </Style>
+        <Style Selector="Button.handle /template/ ContentPresenter"><Setter Property="CornerRadius" Value="8,0,0,8"/></Style>
+        <Style Selector="Button.handle Path.chev"><Setter Property="Stroke" Value="{DynamicResource SholtoTextMuted}"/><Setter Property="Data" Value="M6,1 L1,5.5 L6,10"/></Style>
+        <Style Selector="Button.handle:pointerover"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/></Style>
+        <Style Selector="Button.handle:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/></Style>
+        <Style Selector="Button.handle:pointerover Path.chev"><Setter Property="Stroke" Value="{DynamicResource SholtoAccent}"/></Style>
+                <Style Selector="Button.handle.open"><Setter Property="Background" Value="{DynamicResource SholtoAccent}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/></Style>
+        <Style Selector="Button.handle.open /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccent}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/></Style>
+        <Style Selector="Button.handle.open Path.chev"><Setter Property="Stroke" Value="{DynamicResource SholtoOnAccent}"/><Setter Property="Data" Value="M1,1 L6,5.5 L1,10"/></Style>
+        <Style Selector="Button.handle:focus-visible"><Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/><Setter Property="BorderThickness" Value="2"/></Style>
 
         <Style Selector="Button.sw"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
         <Style Selector="Button.sw /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
@@ -70,8 +59,20 @@
         <!-- Click-away backdrop: a press anywhere outside the card closes it. -->
         <Border Background="Transparent" IsVisible="{Binding IsOpen}" PointerPressed="OnBackdropPressed"/>
 
-        <!-- The card: the memory panel's twin, docked to the right edge, left corners rounded. -->
-        <Border x:Name="Card" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,16"
+        <!-- The tab (16 x 96, left corners rounded) and the card beside it slide as one: closed, only the tab shows on the
+             deck's right edge; open, the tab rides on the card's left edge. -->
+        <Grid x:Name="Slider" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,16">
+        <Border Grid.Column="0" Width="16" Height="96" VerticalAlignment="Center" CornerRadius="8,0,0,8"
+                Background="{DynamicResource SholtoSurfaceRaised}"
+                BoxShadow="{DynamicResource SholtoDeckShadow}">
+            <Button x:Name="Tab" Classes="handle" Classes.open="{Binding IsOpen}" Click="OnTabClick"
+                    ToolTip.Tip="{Binding TabTip}" Cursor="Hand" Padding="0" CornerRadius="8,0,0,8" BorderThickness="1.5,1.5,0,1.5"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                <Path Classes="chev" Width="7" Height="11" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" Stretch="Fill"/>
+            </Button>
+        </Border>
+        <Border x:Name="Card" Grid.Column="1" VerticalAlignment="Center"
                 CornerRadius="14,0,0,14" Padding="6,6,8,6"
                 Background="{DynamicResource SholtoSurfaceRaised}"
                 BorderBrush="{DynamicResource SholtoAccent}" BorderThickness="1.5,1.5,0,1.5"
@@ -182,25 +183,6 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </Border>
-
-        <!-- Cue chip: the memory chip's twin, to its left: the eight pads as colour cells, and how many are set. -->
-        <Button x:Name="Chip" Classes="chip" Classes.open="{Binding IsOpen}" Click="OnChipClick"
-                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,98,18"
-                ToolTip.Tip="{Binding ChipTip}" Cursor="Hand">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <ItemsControl ItemsSource="{Binding Card.Pads}" VerticalAlignment="Center">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" Rows="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Panel Width="5" Height="4" Margin="0.5">
-                                <Border IsVisible="{Binding IsEmpty}" CornerRadius="1" Background="{DynamicResource SholtoPadOutline}"/>
-                                <controls:CueColourFill IsVisible="{Binding IsSet}" Colour="{Binding Colour}" Palette="{DynamicResource SholtoWaveformPalette}" FillOpacity="1" CornerRadiusValue="1"/>
-                            </Panel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{Binding SetCount}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
-            </StackPanel>
-        </Button>
+        </Grid>
     </Panel>
 </UserControl>

@@ -27,7 +27,7 @@ public class CuePaneViewModelTests
     }
 
     [Fact]
-    public void Chip_shows_only_with_a_track_and_the_panel_closes_on_eject()
+    public void Tab_shows_only_with_a_track_and_the_panel_closes_on_eject()
     {
         var pane = Pane();
         Assert.False(pane.HasTrack);
@@ -50,18 +50,6 @@ public class CuePaneViewModelTests
         Assert.True(pane.IsOpen);
         pane.Close();
         Assert.False(pane.IsOpen);
-    }
-
-    [Fact]
-    public void The_chip_counts_the_pads_that_hold_a_cue()
-    {
-        var pane = Pane();
-        Assert.Equal(0, pane.SetCount);
-        IEventHandler<DeckHotCuesChanged> cues = pane.Card;
-        cues.Handle(new DeckHotCuesChanged(0, [new HotCue(0, 1, CueColour.Pink, "A"), new HotCue(5, 9, CueColour.Blue)]));
-        Assert.Equal(2, pane.SetCount);
-        cues.Handle(new DeckHotCuesChanged(0, []));
-        Assert.Equal(0, pane.SetCount);
     }
 
     [Fact]

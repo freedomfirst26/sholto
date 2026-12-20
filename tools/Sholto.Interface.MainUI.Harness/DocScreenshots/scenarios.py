@@ -108,6 +108,8 @@ write("memory",a)
 # slides both panels out over the right of their decks. 2x, cropped by compose.py to the two decks.
 a=base(x_sec=40, y_sec=5, theme=hero)[:-1]+[{"action":"click","target":"CuePanelsDemo"},{"action":"wait","seconds":0.6},shot("cue-pane")]
 write("cue-pane",a)
+# The closed tab on each loaded deck's right edge (a check, not published).
+write("cue-tab",base(x_sec=40, y_sec=5, theme=hero)[:-1]+[shot("cue-tab")])
 # Glance LOAD TO slots: one deck playing with the other empty (the target), then the playing deck as the
 # target (caution), 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)

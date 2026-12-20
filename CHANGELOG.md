@@ -9,7 +9,7 @@ changed at the decks, not which class moved.
 
 ### New
 
-- **Manage your hot cues from a card on each deck.** A new cue chip sits beside the memory chip at the bottom right of the waveform and shows how many of the deck's eight hot cues are set. Click it to slide out a card of eight big pads in full colour (4 × 2, like the controller). Click an empty pad to set a cue at the playhead; click a filled pad to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; hover a filled pad for the X that deletes that cue. A small icon on each filled pad switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the pad, then returns to the cue); it applies to the controller's pads too. Esc, clicking away or the chip again closes the card, and the chip only appears while a track is loaded. Hot cues can now carry a name, and the names from a rekordbox import come across.
+- **Manage your hot cues from a card on each deck.** A tab on each deck's right edge opens it: click the tab to slide out a card of eight big pads in full colour (4 × 2, like the controller). Click an empty pad to set a cue at the playhead; click a filled pad to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; hover a filled pad for the X that deletes that cue. A small icon on each filled pad switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the pad, then returns to the cue); it applies to the controller's pads too. Esc, clicking away or the tab again closes the card, and the tab only appears while a track is loaded. Hot cues can now carry a name, and the names from a rekordbox import come across.
 
 ### Improved
 
@@ -20,6 +20,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
 - **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
 - A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
 - **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
