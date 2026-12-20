@@ -62,7 +62,7 @@ internal sealed class SearchOverlayRig
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus), new TransitionChipViewModelFactory(bus)).Create();
+            new TrackListViewModel(bus, bus, Rig.Ratings), new TransitionChipViewModelFactory(bus)).Create();
         // The overlay draws from the theme's brushes, which the real window publishes to its resources.
         var window = new Window { Width = 1100, Height = 760 };
         window.Resources.MergedDictionaries.Add(new ThemeBrushesFactory().Create(themes.Catalog.All[0]));

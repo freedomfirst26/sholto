@@ -12,7 +12,7 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
     private readonly ILog _log = log;
     private readonly SectionLayout _empty = new(new Beatgrid(0, 0, 4, 0), new PhraseGrid(0), []);
 
-    public SectionLayout Create(BasicAnalysis basic)
+    public SectionLayout Create(BasicAnalysis basic, string genre)
     {
         var grid = GridOf(basic);
         SectionLayout layout;
@@ -22,7 +22,7 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
         }
         else
         {
-            var (phrases, sections) = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate);
+            var (phrases, sections) = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, genre);
             layout = new SectionLayout(grid, phrases, sections);
         }
         _log.Info($"song sections: {layout.Sections.Count} " +

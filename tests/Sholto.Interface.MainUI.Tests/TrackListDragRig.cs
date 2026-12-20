@@ -28,8 +28,10 @@ internal sealed class TrackListDragRig
     public static readonly string C = LibrarySessionRig.Charlie.FilePath;
 
     private TrackListDragRig(LibrarySessionRig library, RecordingCommandSender sender, ITrackList list,
-        MainViewModel vm, MainWindow window)
+        MainViewModel vm, MainWindow window, FakeFrameClock clock, RatingClickConfirm ratings)
     {
+        Clock = clock;
+        Ratings = ratings;
         Library = library;
         Sender = sender;
         List = list;
@@ -42,6 +44,12 @@ internal sealed class TrackListDragRig
     public ITrackList List { get; }
     public MainViewModel Vm { get; }
     public MainWindow Window { get; }
+
+    /// <summary>The UI clock; it moves only when a test advances it.</summary>
+    public FakeFrameClock Clock { get; }
+
+    /// <summary>The star-click guard the Track List and the Glance share; tick it with <see cref="Clock"/>'s time.</summary>
+    public RatingClickConfirm Ratings { get; }
 
     public string[] ListPaths => List.Entries.Select(e => e.Path).ToArray();
     public string[] RowPaths => Vm.Tracks.Select(r => r.FilePath).ToArray();
@@ -62,9 +70,10 @@ internal sealed class TrackListDragRig
         var deck1 = deckViewModels.Create(0);
         var deck2 = deckViewModels.Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
+        var ratings = new RatingClickConfirm(sender, clock, Options.Create(new RatingClickOptions()));
         var glance = new GlanceViewModelFactory(bus, bus, bus, appThread, clock, rows, recency,
             new GlanceHeaderViewModel(clocks, clock, bus, new DeckSlotFactory(clocks, new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions()))),
-            new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions()), new RecordingLogFactory()).Create();
+            new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
         var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
         var vm = new MainViewModelFactory(
@@ -91,7 +100,7 @@ internal sealed class TrackListDragRig
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(sender, bus), new TransitionChipViewModelFactory(bus)).Create();
+            new TrackListViewModel(sender, bus, ratings), new TransitionChipViewModelFactory(bus)).Create();
 
         // The App side: the library scanned, then the real Track List holding the three songs in order.
         await library.Library.ScanAsync("/music", library.Stack());
@@ -103,6 +112,6 @@ internal sealed class TrackListDragRig
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), bus, bus)
             .Create(new DdjFlx4Faceplate());
         var window = new MainWindow(overlay, themes.Catalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), new RecordingLogFactory()) { DataContext = vm };
-        return new TrackListDragRig(library, sender, list, vm, window);
+        return new TrackListDragRig(library, sender, list, vm, window, clock, ratings);
     }
 }

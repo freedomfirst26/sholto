@@ -27,7 +27,7 @@ public sealed class PhraseSectionOptionsDefaultsTests
         Assert.Equal(4, o.MinSectionBars);
         Assert.Equal(0.85f, o.DropLowLevel);
         Assert.Equal(0.75f, o.DropHighLevel);
-        Assert.Equal(0.6f, o.DropKickMin);
+        Assert.Equal(0.4f, o.DropKickMin);
         Assert.Equal(0.6f, o.DropBassMin);
         Assert.True(o.RisingExcludesDrop);
         Assert.Equal(0.5f, o.ReleaseMax);
@@ -36,5 +36,10 @@ public sealed class PhraseSectionOptionsDefaultsTests
         Assert.Equal(0.7f, o.MaxDropShare);
         Assert.Equal(0.8f, o.IntroOutroLevel);
         Assert.Equal(0.2f, o.RepeatDistance);
+        Assert.Equal(new[]
+        {
+            "drum", "dnb", "jungle", "neurofunk", "liquid", "house", "techno", "trance", "dubstep", "garage",
+            "breakbeat", "breaks", "bassline", "hardstyle", "hardcore", "edm", "dance", "electro",
+        }, o.DanceGenres);
     }
 }

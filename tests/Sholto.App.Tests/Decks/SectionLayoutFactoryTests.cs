@@ -21,7 +21,7 @@ public class SectionLayoutFactoryTests
     {
         var track = new SyntheticTrackBuilder(128).AddStandardStructure().Build();
 
-        var layout = _factory.Create(track.Analysis);
+        var layout = _factory.Create(track.Analysis, "");
 
         Assert.NotEmpty(layout.Sections);
         Assert.Equal(1.875, layout.Grid.BarPeriodSec, 6);
@@ -32,7 +32,7 @@ public class SectionLayoutFactoryTests
     {
         var peaks = new WaveformPeaks(Min: [-0.5f], Max: [0.5f], Low: [0.1f], Mid: [0.2f], High: [0.3f], SamplesPerPeak: 1024, SampleRate: 48000);
 
-        var layout = _factory.Create(new BasicAnalysis(peaks, 0, [], []));
+        var layout = _factory.Create(new BasicAnalysis(peaks, 0, [], []), "");
 
         Assert.Empty(layout.Sections);
         Assert.True(layout.Grid.IsEmpty);

@@ -61,10 +61,11 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var clocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
+        var ratings = new RatingClickConfirm(bus, clock, Options.Create(new RatingClickOptions()));
         var glance = new GlanceViewModelFactory(
             bus, bus, bus, appThread, clock, rows, tagRecency,
             new GlanceHeaderViewModel(clocks, clock, bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
-            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), new RecordingLogFactory()).Create();
+            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
         var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
         var vm = new MainViewModelFactory(
@@ -91,7 +92,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus), new TransitionChipViewModelFactory(bus), tutorial: _tutorial).Create();
+            new TrackListViewModel(bus, bus, ratings), new TransitionChipViewModelFactory(bus), tutorial: _tutorial).Create();
         return new TestApp(vm, core, bus);
     }
 }

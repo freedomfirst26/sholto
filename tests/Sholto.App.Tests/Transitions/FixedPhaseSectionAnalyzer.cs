@@ -10,6 +10,6 @@ internal sealed class FixedPhaseSectionAnalyzer(int phaseBar) : IPhraseSectionAn
 {
     private readonly int _phaseBar = phaseBar;
 
-    public (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate)
+    public (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre)
         => (new PhraseGrid(_phaseBar), []);
 }
