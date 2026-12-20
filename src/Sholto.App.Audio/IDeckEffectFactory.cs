@@ -9,6 +9,6 @@ public interface IDeckEffectFactory
 {
     IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> Chain { get; }
 
-    /// <summary>The chain a deck is built with: TRIM, then <see cref="Chain"/>.</summary>
+    /// <summary>The chain a deck is built with: TRIM, the EQ, the pad FX, the Beat FX rack, then the COLOR filter last.</summary>
     IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> DeckChain { get; }
 }
