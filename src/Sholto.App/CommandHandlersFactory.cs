@@ -104,7 +104,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<UndoLastLoad>(core.Loader);
 
         // The library commands and queries (selection, tags, crates) and the on-screen deck tuning.
-        var membership = new CrateMembershipCache(core.Library);
+        var membership = core.CrateMembership;
         var library = new LibraryCommandHandlers(core.Library, _appThread, _publisher, membership,
             _logs.Create("Tags"), _logs.Create("Crate"));
         registry.Register<SelectTrack>(library);
@@ -165,6 +165,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         // Settings ▸ Analyse whole library, and its cancel.
         registry.Register<AnalyzeLibrary>(core.LibraryAnalysis);
         registry.Register<CancelLibraryAnalysis>(core.LibraryAnalysis);
+        // Settings ▸ Import rekordbox library…
+        registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
 
         // The folders question's answer, the menu's change request and the check of a pick are the folders'.
         registry.Register<ChooseFolders>(lifecycle.Folders);
