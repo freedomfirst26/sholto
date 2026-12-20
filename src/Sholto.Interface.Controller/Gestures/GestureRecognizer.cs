@@ -16,8 +16,11 @@ namespace Sholto.Interface.Controller.Gestures;
 ///
 /// <para>Not thread-safe. Call it on the UI thread, as the App already does.</para>
 /// </summary>
-internal sealed class GestureRecognizer : IGestureRecognizer
+internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecognizer
 {
+    /// <summary>False: SHIFT + PLAY is a plain play / pause, as before phrase transitions existed.</summary>
+    private readonly bool _phraseTransitions = phraseTransitions;
+
     /// <summary>How long the browse knob must be held to mean "re-analyse" rather
     /// than "nothing". Matches the timer this replaces in Orchestrator.</summary>
     public readonly TimeSpan BrowseHold = TimeSpan.FromSeconds(1);
@@ -71,10 +74,10 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             case ControllerEvent.PlayPressed p:
                 // The firmware sends Shift + PLAY on its own note (ShiftPlayPressed); the held-state check is the
                 // fallback for a firmware that sends the plain note instead, as for Shift + CUE.
-                return new Gesture(IsShiftHeld(p.Deck) ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
+                return new Gesture(_phraseTransitions && IsShiftHeld(p.Deck) ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
 
             case ControllerEvent.ShiftPlayPressed sp:
-                return new Gesture(GestureIds.PlayQueue, sp.Deck, evt);
+                return new Gesture(_phraseTransitions ? GestureIds.PlayQueue : GestureIds.PlayPress, sp.Deck, evt);
 
             case ControllerEvent.TransportCuePressed { Pressed: false } cueRelease:
                 return new Gesture(GestureIds.CueTransportPlain, cueRelease.Deck, evt);

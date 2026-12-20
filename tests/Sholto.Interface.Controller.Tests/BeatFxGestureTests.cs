@@ -9,7 +9,7 @@ public class BeatFxGestureTests
 {
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    private readonly GestureRecognizer _recognizer = new();
+    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
     private readonly RecordingCommandSender _sender = new();
     private readonly GestureCommandTranslator _translator;
 

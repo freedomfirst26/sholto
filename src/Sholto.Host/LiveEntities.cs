@@ -161,7 +161,7 @@ public sealed class LiveEntities(
                 new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
-            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber), l.DropoutDisplay,
+            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay,
             toast: l.Toast, folderOpener: folderOpener, autoGainChip: l.AutoGainChip).Create();
     }
@@ -176,7 +176,7 @@ public sealed class LiveEntities(
     private MainWindow BuildWindow()
     {
         var device = new DdjFlx4Faceplate();
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), _sender, _subscriber).Create(device);
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader((_leaves?.Features.Value.PhraseTransitions ?? false) ? null : new HashSet<string> { "play.queue" }), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
         return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs, _modalBlur) { DataContext = Application };
