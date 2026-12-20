@@ -962,8 +962,15 @@
       "id": "mixer.headphone.mix",
       "label": "Headphones MIX",
       "scope": "global",
-      "summary": "Blends your headphones between the cued deck(s) and the master output. Analogue \u2014 it sends no data to Sholto at all.",
-      "gestures": []
+      "summary": "Blends your headphones between the cued deck(s) and the master output.",
+      "gestures": [
+        {
+          "id": "headphonemix.turn",
+          "verb": "turn",
+          "layer": "plain",
+          "result": "Fully left (CUE) you hear only the deck(s) you cued; fully right (MASTER) only what the crowd hears; in between a blend of the two."
+        }
+      ]
     },
     {
       "id": "mixer.headphone.level",

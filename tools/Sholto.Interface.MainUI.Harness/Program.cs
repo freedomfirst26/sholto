@@ -81,7 +81,7 @@ internal static class Program
                 new ControllerInputFactory(), new KeyboardInputFactory()),
             options,
             new ImmediateAppThread(),
-            new MasterCueOutput(),
+            new MasterCueOutput(crossfade),
             new NullAppLifecycle(),
             new ShowcaseAnalysisFactory(new DemoWaveformFactory()),
             new KeyFactory(),

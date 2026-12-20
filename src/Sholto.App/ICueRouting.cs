@@ -16,6 +16,9 @@ public interface ICueRouting
     /// <summary>Flip MASTER CUE.</summary>
     void ToggleMasterCue();
 
+    /// <summary>Move the headphones MIX knob: 0 = only the cue in the phones, 1 = only the master.</summary>
+    void SetHeadphoneMix(double position);
+
     /// <summary>Make <paramref name="page"/> the deck's active pad page.</summary>
     void SelectPadPage(int deck, PadPage page);
 }
