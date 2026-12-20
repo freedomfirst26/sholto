@@ -130,7 +130,7 @@ The rest of the app has its own optional sections: `"stems"` (`drums`, `vocals`,
 (`chipBg`, `chipFg`, `indicatorBg`, `indicatorFg`, plus `genreChipBg` and `genreChipFg` for genre chips, which follow `accentBg` and `accent` unless set), `"faceplate"` (`rest`,
 `hover`, `selected`, `glow`), `"ring"` (`start`, `mid`, `late`, `end`) and
 `"knob"` (`arc` — the glowing ring on the Settings knobs, green by default), plus
-the single colours `mute`, `scrim`, `shadow` and `iconPlate`. The `scrim` is the dark veil over the blurred window behind a dialog; the app lessens its alpha by half (`ModalBlurOptions.ScrimOpacity`).
+the single colours `mute`, `scrim`, `shadow`, `iconPlate` and `padOutline` (the outline of an empty hot-cue pad; optional, default `#4A4A4A`). The `scrim` is the dark veil over the blurred window behind a dialog; the app lessens its alpha by half (`ModalBlurOptions.ScrimOpacity`).
 
 One rule worth keeping when you pick band colours: no band may be so dark it
 disappears against the background, and neighbouring bands must differ in hue or

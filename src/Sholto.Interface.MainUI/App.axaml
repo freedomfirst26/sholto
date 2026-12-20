@@ -19,6 +19,7 @@
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/TourIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/WizardIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/MemoryIcons.axaml"/>
+                <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/CueIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/TransitionIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/CrateIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/SystemIcons.axaml"/>

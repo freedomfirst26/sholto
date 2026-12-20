@@ -515,6 +515,10 @@
                 </StackPanel>
             </Button>
 
+            <!-- Hot-cue pane: the cue chip beside the memory chip, and the card of pads that slides in from the right edge. -->
+            <views:CuePane DataContext="{Binding #Root.CuePane}"
+                           IsVisible="{Binding #Root.CuePane, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
             <!-- Click-away backdrop for the memory panel, as for the tune editor. -->
             <Border Background="Transparent"
                     IsVisible="{Binding MemoryPanel.IsOpen}"

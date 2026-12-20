@@ -29,8 +29,6 @@ public sealed class SettingsKeys
     public const string TrackList = "track_list";
     // The search table's column widths: JSON {"Key":72,"Artist":220,...} in pixels; absent = the defaults.
     public const string SearchColumnWidths = "search_column_widths";
-    // Prefix of one key per cue card beside the Track List ("cue_pane:deck1"): JSON {"Width":460,"Collapsed":false}; absent = the options' defaults.
-    public const string CuePanePrefix = "cue_pane:";
     // Debug: "1" (or "true") marks the bars of the deck waveform whose beats sit off the grid; absent = off.
     public const string DebugShowGridFit = "debug_show_grid_fit";
     // Prefix of one key per one-time hint ("hint_shown:faceplate"): how many times it has been shown, as an integer.
