@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Harmony;
@@ -49,6 +50,15 @@ public interface IDeckSession : IDeckPorts
     void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0);
 
     void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0);
+
+    /// <summary>As <see cref="LoadTrack(Track, string, float[], double)"/>, from a (pooled) buffer; the deck takes the caller's
+    /// reference. By default copies to an exact array.</summary>
+    void LoadTrack(Track track, string filePath, SampleBuffer samples, double bpmMultiplier = 1.0)
+    {
+        var exact = samples.ToExactArray();
+        samples.Release();
+        LoadTrack(track, filePath, exact, bpmMultiplier);
+    }
 
     void LoadFailed();
 

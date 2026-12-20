@@ -2,6 +2,7 @@ using Sholto.Data;
 using Sholto.Interface.Controller;
 using Sholto.App;
 using Sholto.App.Lifecycle;
+using Sholto.App.Memory;
 using Sholto.App.Performance;
 using Sholto.App.Transitions;
 using Sholto.Data.Transitions;
@@ -61,6 +62,9 @@ public sealed class InputStackFactory(
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
+        // While any deck plays, keep the GC out of blocking full collections: a track or stems loading on one deck must
+        // not freeze the audio callback (and so the other, playing deck) for longer than its buffer.
+        _subscriber.Subscribe<DeckPlayStateChanged>(new PlayingDecksGcLatency(new GcLatencyPolicy()));
 
         // The lights: the decks' sessions publish their state as events (they did so from construction, so
         // the adapter's subscribe replays a full picture), cue routing publishes its own, and the

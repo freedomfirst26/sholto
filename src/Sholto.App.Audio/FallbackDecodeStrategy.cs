@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Samples;
+
 namespace Sholto.App.Audio;
 
 /// <summary>Tries a preferred decoder and, if it throws (e.g. ffmpeg is not
@@ -20,6 +22,18 @@ public sealed class FallbackDecodeStrategy(IAudioDecodeStrategy preferred, IAudi
         catch (Exception)
         {
             return _fallback.Decode(filePath);
+        }
+    }
+
+    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool)
+    {
+        try
+        {
+            return _preferred.DecodeInto(filePath, pool);
+        }
+        catch (Exception)
+        {
+            return _fallback.DecodeInto(filePath, pool);
         }
     }
 }

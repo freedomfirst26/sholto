@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
@@ -56,6 +57,10 @@ internal interface ITrackAnalysisRun
     /// saturates every core for 30-180s and would starve madmom while the user waits for a
     /// beatgrid. See <c>TrackAnalysisRun.KickOffAnalysis</c>.</summary>
     void KickOffAnalysis(DecodedTrack track);
+
+    /// <summary>As <see cref="KickOffAnalysis(DecodedTrack)"/>, over the deck's (pooled) buffer: the run takes its own reference
+    /// for as long as it reads the samples, and analysers that must compute get an exact copy only when they ask.</summary>
+    void KickOffAnalysis(string filePath, SampleBuffer samples, int sampleRate);
 
     /// <summary>Raised on the app thread once an analysis stage completes.
     /// Relayed by <see cref="TrackLoading"/> exactly the way <c>TrackLoading</c>'s

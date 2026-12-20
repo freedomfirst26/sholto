@@ -46,7 +46,10 @@ public sealed class PlaybackProviderFactory : IPlaybackProviderFactory
     }
 
     public ScratchDataProvider Scratch(float[] stereoSamples, int sampleRate) =>
-        new(stereoSamples, sampleRate, _varispeedOptions, _stretchers.Create(), _keyLockOptions, Reader());
+        Scratch(stereoSamples, stereoSamples.Length, sampleRate);
+
+    public ScratchDataProvider Scratch(float[] stereoSamples, int length, int sampleRate) =>
+        new(stereoSamples, length, sampleRate, _varispeedOptions, _stretchers.Create(), _keyLockOptions, Reader());
 
     public StemMixDataProvider Stems(StemSamples stemSamples, int sampleRate) =>
         new(stemSamples, sampleRate, _loopOptions, _varispeedOptions, _stretchers.Create(), _keyLockOptions, Reader());

@@ -131,6 +131,22 @@ and, after a hold, how fast a stopped hand stops the audio. A `ScratchProbeCase`
 Key lock, playing or paused, message spacing, delivery jitter, re-grips, touch-sensor flicker and side-ring winds.
 `ScratchWindSmoothnessTests` (Bench.Tests) pins the results.
 
+## Measuring whether loading stalls the playing deck
+
+`dotnet run --project tools/Sholto.Interface.Bench -- load-stall [--dir <folder>] [--gc-policy-off]` plays deck 1 in real
+time (a paced thread pulls the real output router every 20 ms, as the sound card does) while deck 2 loads a generated
+5-minute track and switches to its four stems, two warm-up loads and then three measured ones. It prints the router's
+callback timing (late callbacks, longest gap), what the audio thread allocated during the loads, and each load's GC
+pause, collections and allocation. Analysis is modelled as cached (a prepared set). `--gc-policy-off` leaves the GC in
+its default mode, for a before/after comparison.
+
+What keeps it at zero: the GC runs in `SustainedLowLatency` while any deck plays (`IGcLatencyPolicy`,
+`PlayingDecksGcLatency`); track and stem decodes rent from one `SampleBufferPool` (`Sholto.App.Analysis.Samples`) and the
+deck hands the arrays back when a track comes off; the stem-mix provider is built off the app thread and handed to the
+player through `HandoverFeed`, a reference swap the audio thread makes at its next read. `LoadStallTests` (Bench.Tests)
+pins it: no late callback, no full GC and under 20 ms of GC pause per measured load, deck 1's output bit-identical with
+and without the loads, and no gap or fade at the stem switch.
+
 ## Running tests
 
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.

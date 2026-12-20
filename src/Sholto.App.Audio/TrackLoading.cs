@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
@@ -137,6 +138,12 @@ internal sealed class TrackLoading : ITrackLoading
     // float[] samples (RawDataProvider) or 4×float[] stems (StemMixDataProvider)
     // would survive until the next GC sweep, potentially holding hundreds of MB.
     private SoundFlow.Interfaces.ISoundDataProvider? _currentDataProvider;
+    // The provider the player reads for the whole track; the stem switch hands over through it (see HandoverFeed).
+    private HandoverFeed? _handover;
+    // This deck's reference to the loaded track's samples and to the stems it plays; released (and so handed back to the
+    // pool) when the track comes off the deck.
+    private SampleBuffer? _trackSamples;
+    private readonly List<StemSamples> _heldStems = [];
     private int _sampleRate = 48000;
     private long _sampleCount;
     // Current track's file path — captured at Load / LoadStreaming so grid
@@ -273,7 +280,9 @@ internal sealed class TrackLoading : ITrackLoading
             _sampleCount = provider.Length > 0 ? provider.Length / 2 : 0;
         }
 
-        _player = new SoundPlayer(_engine, _format, playable);
+        _handover = new HandoverFeed(playable);
+        _currentDataProvider = _handover;
+        _player = new SoundPlayer(_engine, _format, _handover);
         _deckMixer.AddComponent(_player);
         // Carry the channel fader's current attenuation forward — otherwise
         // SoundPlayer defaults to 1.0 and a deck loaded with the fader down
@@ -290,10 +299,18 @@ internal sealed class TrackLoading : ITrackLoading
     }
 
     /// <inheritdoc/>
-    public void Load(string filePath, float[] stereoSamples, int sampleRate)
+    public void Load(string filePath, float[] stereoSamples, int sampleRate) =>
+        Load(filePath, new SampleBuffer(stereoSamples), sampleRate);
+
+    /// <summary>As <see cref="Load(string, float[], int)"/>, over a (pooled) buffer. The deck takes the caller's reference and
+    /// releases it when the track comes off the deck.</summary>
+    public void Load(string filePath, SampleBuffer stereoSamples, int sampleRate)
     {
         if (_engine is null || _deckMixer is null)
+        {
+            stereoSamples.Release();
             throw new InvalidOperationException("AttachEngine must be called first.");
+        }
 
         // BeginLoad already gave this track a fresh Analysis and pre-started its analysis; superseding
         // here would kill that work. Nothing has been applied to that Analysis yet.
@@ -302,14 +319,16 @@ internal sealed class TrackLoading : ITrackLoading
         _sampleCount = stereoSamples.Length / 2;
 
         TearDownPlayers();
+        _trackSamples = stereoSamples;
 
         // ScratchDataProvider, not SoundFlow's own RawDataProvider — its
         // varispeed support (signed speed, so the top platter can scratch a
         // track before stems land) is why it exists; see its class doc.
-        var provider = _providers.Scratch(stereoSamples, sampleRate);
+        var provider = _providers.Scratch(stereoSamples.Array, stereoSamples.Length, sampleRate);
         _scratchProvider = provider;
-        _currentDataProvider = provider;
-        _player = new SoundPlayer(_engine, _format, provider);
+        _handover = new HandoverFeed(provider);
+        _currentDataProvider = _handover;
+        _player = new SoundPlayer(_engine, _format, _handover);
         // Carry the channel fader's current attenuation forward — otherwise
         // SoundPlayer defaults to 1.0 and a deck loaded with the fader down
         // bursts in at full volume until the user touches the fader.
@@ -331,8 +350,7 @@ internal sealed class TrackLoading : ITrackLoading
         // still pending. On stems completion, auto-switches this deck to stem-mix
         // playback (SwitchToStemMode below) via the onStemsReady callback.
         // See TrackAnalysisRun.KickOffAnalysis.
-        var decodedTrack = new DecodedTrack(filePath, stereoSamples, sampleRate, AudioFileDecoder.TargetChannels);
-        _analysisRun.KickOffAnalysis(decodedTrack);
+        _analysisRun.KickOffAnalysis(filePath, stereoSamples, sampleRate);
     }
 
     /// <summary>Tear down whichever player(s) are currently in the deck mixer
@@ -357,8 +375,15 @@ internal sealed class TrackLoading : ITrackLoading
             try { _currentDataProvider.Dispose(); } catch { /* best-effort */ }
             _currentDataProvider = null;
         }
+        _handover = null;
         _stemProvider = null;
         _scratchProvider = null;
+        // The track and its stems come off the deck: hand their buffers back for the next load. The player is out of the
+        // mixer already, and the next decode that could reuse them is hundreds of milliseconds away.
+        _trackSamples?.Release();
+        _trackSamples = null;
+        foreach (var stems in _heldStems) stems.Release();
+        _heldStems.Clear();
         // Per-stem mute state lives inside StemMixDataProvider; reset by virtue
         // of dropping the reference. A fresh load builds a fresh provider with
         // all gains at 1.0.
@@ -377,46 +402,44 @@ internal sealed class TrackLoading : ITrackLoading
     /// <c>onStemsReady</c> callback — see <see cref="TrackAnalysisRun"/>'s class
     /// doc for why this method itself stays on <c>TrackLoading</c> rather than
     /// moving into that class along with the rest of the analysis pipeline.</summary>
-    internal void SwitchToStemMode(StemSamples stemSamples)
+    internal void SwitchToStemMode(StemSamples stemSamples) =>
+        SwitchToStemMode(_providers.Stems(stemSamples, sampleRate: AudioFileDecoder.TargetSampleRate), stemSamples);
+
+    /// <summary>Hands the deck's player over to <paramref name="provider"/> (built off the app thread over
+    /// <paramref name="stemSamples"/>) as one reference swap the audio thread makes at its next read, at the exact sample the
+    /// old provider had reached: no player is removed or added, nothing is seeked and nothing big is allocated here. The deck
+    /// takes ownership of both and releases the stems when the track comes off.</summary>
+    internal void SwitchToStemMode(StemMixDataProvider provider, StemSamples stemSamples)
     {
-        if (_engine is null || _deckMixer is null) return;
-
-        var posSeconds = _player?.Time ?? 0;
-        var wasPlaying = IsPlaying;
-
-        // Tear down the original single-buffer player AND dispose its data
-        // provider so the previous track's full-mix float[] (held by the
-        // RawDataProvider) can be reclaimed by GC immediately.
-        if (_player is not null)
+        if (_engine is null || _deckMixer is null)
         {
-            _player.Stop();
-            _deckMixer.RemoveComponent(_player);
-            _player.Dispose();
-            _player = null;
+            provider.Dispose();
+            stemSamples.Release();
+            return;
         }
-        if (_currentDataProvider is not null)
-        {
-            try { _currentDataProvider.Dispose(); } catch { /* best-effort */ }
-            _currentDataProvider = null;
-        }
-        // The outgoing provider was _scratchProvider (Load's ScratchDataProvider) —
-        // drop the reference alongside it so VarispeedProvider picks up the new
-        // StemMixDataProvider below instead of a disposed one.
-        _scratchProvider = null;
 
-        var provider = _providers.Stems(stemSamples, sampleRate: AudioFileDecoder.TargetSampleRate);
-        _stemProvider = provider;
-        _currentDataProvider = provider;
-        _player = new SoundPlayer(_engine, _format, provider);
-        _deckMixer.AddComponent(_player);
+        _heldStems.Add(stemSamples);
         // Speed is owned by the provider, not the SoundPlayer (see ApplyPlaybackSpeed).
         provider.SetSpeed(_playbackSpeed());
         provider.SetKeyLock(_keyLock());
+        _stemProvider = provider;
+        // VarispeedProvider now picks the stem provider; the outgoing scratch provider is retired by the handover.
+        _scratchProvider = null;
+
+        if (_handover is not null && _player is not null)
+        {
+            _handover.HandOverTo(provider, now: !IsPlaying);
+            _log.Info("switched to stem-mix playback (handover)");
+            return;
+        }
+
+        // Nothing was loaded through this deck's player yet: play the stems on a fresh one.
+        _handover = new HandoverFeed(provider);
+        _currentDataProvider = _handover;
+        _player = new SoundPlayer(_engine, _format, _handover);
+        _deckMixer.AddComponent(_player);
         _player.UseUnityGain(); // exactly unity (no -3 dB pan stage) — master gain applied downstream by the router (pre-fader cue tap)
         _reapplyGain();
-        _player.Seek(TimeSpan.FromSeconds(Math.Max(0, posSeconds)));
-
-        if (wasPlaying) _player.Play();
         _log.Info("switched to stem-mix playback (single player)");
     }
 
