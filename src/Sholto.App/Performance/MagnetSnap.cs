@@ -18,6 +18,8 @@ public sealed class MagnetSnap : IMagnetSnap
     private const double TempoMatchTolerance = 1e-4;
     private const double MidiSteps = 127;
     private const double MinSeekSec = 0.002;
+    private const int PairReadAttempts = 3;
+    private const double MsPerMinute = 60000.0;
     private MagnetLink _lastLink;
     private bool _locked;
     private DateTime _lockedAt;
@@ -29,6 +31,11 @@ public sealed class MagnetSnap : IMagnetSnap
     private IDeckSession? _follower, _leader;
     private DateTime _holdAt, _settleUntil;
     private double _followerPos, _leaderPos, _faderAtLock = double.NaN, _nudge;
+    // Jogs after this instant take the lock away; a jog inside a loop moves it forward instead (it sets the offset).
+    private DateTime _jogBaseline;
+    // The bar-phase error, in beats, the lock holds: 0 after a snap, the user's nudge after a loop.
+    private double _offsetBeats;
+    private bool _looping, _reanchor;
 
     public MagnetSnap(IDecks decks, IJogRecencyReader recency, IBeatPositionReader positions, IFrameClock clock, IOptions<MagnetismOptions> options, ILog log, IBarPhaseError barPhase)
     {
@@ -46,68 +53,123 @@ public sealed class MagnetSnap : IMagnetSnap
     /// <summary>True while the magnet is holding the follower slaved to the leader.</summary>
     public bool IsLocked => _locked;
 
-    /// <summary>Holds the lock for one tick: unlocks (returns true) when the user takes the follower back or either deck stops
-    /// playing normally; otherwise slaves the follower's tempo to the leader's and nudges its rate so the bar phase stays at about 0.
-    /// A seek on the leader alone is followed by a re-align; a seek on the follower alone unlocks. Allocation-free.</summary>
-    private bool LockBroken()
+    /// <summary>Holds the lock for one tick: returns why it broke (the user took the follower back, either deck stopped
+    /// playing normally, the phase ran away) or null while it holds, slaving the follower's tempo to the leader's and
+    /// nudging its rate so the bar phase stays at the held offset (0 after a snap). A seek on the leader alone is
+    /// followed by a re-align; a seek on the follower alone unlocks. While either deck loops the bar phase jumps at every
+    /// wrap, so only the tempo is held, and a jog there is the user moving the offset: when the loop ends, the phase it
+    /// left becomes the offset held. Allocation-free.</summary>
+    private string? LockBreak()
     {
         var follower = _follower;
         var leader = _leader;
-        if (follower is null || leader is null) return true;
-        if (!follower.HasAnalysis || !leader.HasAnalysis) return true;
-        if (follower.IsScratching || leader.IsScratching) return true;
-        if (!follower.Loading.IsPlaying || !leader.Loading.IsPlaying) return true;
-        if (follower.Looping.ActiveLoop is not null || leader.Looping.ActiveLoop is not null) return true;
-        if (JogAt(follower) > _lockedAt || JogAt(leader) > _lockedAt) return true;
-        if (FaderMoved(follower)) return true;
+        if (follower is null || leader is null) return "no decks";
+        if (!follower.HasAnalysis || !leader.HasAnalysis) return "analysis gone";
+        if (follower.IsScratching || leader.IsScratching) return "scratch";
+        if (!follower.Loading.IsPlaying || !leader.Loading.IsPlaying) return "a deck stopped";
+        if (FaderMoved(follower)) return "tempo fader moved";
 
         double leaderBpm = leader.EffectiveBpm;
-        if (leaderBpm <= 0 || follower.SourceBpm <= 0) return true;
+        if (leaderBpm <= 0 || follower.SourceBpm <= 0) return "no tempo";
 
         var now = _clock.Now;
+        if (follower.Looping.ActiveLoop is not null || leader.Looping.ActiveLoop is not null)
+        {
+            // Inside a loop: hold the tempo only, and take any jog as the user setting the offset.
+            _looping = true;
+            _jogBaseline = now;
+            _nudge = 0;
+            HoldPositions(follower, leader, now);
+            return FollowTempo(follower, leaderBpm);
+        }
+        if (_looping)
+        {
+            // Out of the loop: once the play position settles, the phase the user left is the offset to hold.
+            _looping = false;
+            _reanchor = true;
+            _settleUntil = now + _options.LockSettle;
+        }
+        if (JogAt(follower) > _jogBaseline || JogAt(leader) > _jogBaseline) return "jog";
+
         double dt = Math.Max((now - _holdAt).TotalSeconds, 0);
-        _holdAt = now;
         double followerPos = follower.PlaybackSeconds;
         double leaderPos = leader.PlaybackSeconds;
         bool settling = now < _settleUntil;
         bool leaderJumped = false;
         if (!settling && dt > 0)
         {
-            if (Jumped(followerPos - _followerPos, dt * PlaybackRate(follower))) return true;
+            if (Jumped(followerPos - _followerPos, dt * PlaybackRate(follower))) return "follower seeked";
             leaderJumped = Jumped(leaderPos - _leaderPos, dt * PlaybackRate(leader));
         }
-        _followerPos = followerPos;
-        _leaderPos = leaderPos;
+        HoldPositions(follower, leader, now);
 
-        var pf = _positions.Read(follower);
-        var pl = _positions.Read(leader);
+        var (pf, pl) = ReadPair(follower, leader);
         double target = leaderBpm;
         if (pf.Valid && pl.Valid)
         {
-            double errMs = _barPhase.Ms(pf, pl, leaderBpm);
+            double errBeats = _barPhase.Beats(pf, pl);
             if (leaderJumped)
             {
-                // The leader beat-jumped: carry the follower to the leader's bar phase and keep the lock.
-                follower.Transport.SeekRelative(_barPhase.Beats(pf, pl) * 60.0 / follower.SourceBpm);
+                // The leader beat-jumped: carry the follower to the leader's bar phase (plus the held offset) and keep the lock.
+                follower.Transport.SeekRelative((errBeats - _offsetBeats) * 60.0 / follower.SourceBpm);
                 _settleUntil = now + _options.LockSettle;
                 _nudge = 0;
             }
             else if (!settling)
             {
-                if (Math.Abs(errMs) > _options.HoldBreakMs) return true;
+                if (_reanchor)
+                {
+                    _reanchor = false;
+                    _offsetBeats = errBeats;
+                    _log.Info($"hold: offset {errBeats * MsPerMinute / leaderBpm:F1} ms after the loop");
+                }
+                double errMs = (errBeats - _offsetBeats) * MsPerMinute / leaderBpm;
+                if (Math.Abs(errMs) > _options.HoldBreakMs) return "phase ran away";
                 double want = Math.Clamp(errMs * _options.HoldGainPerMs, -_options.HoldNudgeCap, _options.HoldNudgeCap);
                 _nudge += (want - _nudge) * (1 - Math.Exp(-dt / _options.HoldSmoothSec));
                 target = leaderBpm * (1 + _nudge);
             }
         }
+        return FollowTempo(follower, target);
+    }
+
+    private void HoldPositions(IDeckSession follower, IDeckSession leader, DateTime now)
+    {
+        _holdAt = now;
+        _followerPos = follower.PlaybackSeconds;
+        _leaderPos = leader.PlaybackSeconds;
+    }
+
+    /// <summary>Sets the follower's tempo to <paramref name="target"/>; "out of range" when its fader cannot reach the leader.</summary>
+    private string? FollowTempo(IDeckSession follower, double target)
+    {
         follower.MatchEffectiveBpm(target);
         // Our own tempo writes are not user tempo touches.
         _bpm1 = _decks.Deck1.EffectiveBpm;
         _bpm2 = _decks.Deck2.EffectiveBpm;
 
-        // The follower's fader could not reach the leader (out of range): the lock cannot hold.
+        double leaderBpm = _leader!.EffectiveBpm;
         double followerBpm = follower.EffectiveBpm;
-        return Math.Abs(followerBpm - leaderBpm) / Math.Max(leaderBpm, followerBpm) > 2 * _options.HoldNudgeCap + TempoMatchTolerance;
+        return Math.Abs(followerBpm - leaderBpm) / Math.Max(leaderBpm, followerBpm) > 2 * _options.HoldNudgeCap + TempoMatchTolerance
+            ? "tempo out of range"
+            : null;
+    }
+
+    /// <summary>Both decks' beat positions from the same audio period. The audio callback moves each deck's play
+    /// position on its own thread, a whole period (20 ms on the desk) at a time; one landing between the two reads tears
+    /// the pair by that period, a phantom error a snap would turn into a real seek forward and, next time, back. Re-read
+    /// until the first deck held still across both reads.</summary>
+    private (BeatPosition First, BeatPosition Second) ReadPair(IDeckSession first, IDeckSession second)
+    {
+        BeatPosition a = default, b = default;
+        for (int i = 0; i < PairReadAttempts; i++)
+        {
+            double before = first.PlaybackSeconds;
+            a = _positions.Read(first);
+            b = _positions.Read(second);
+            if (first.PlaybackSeconds == before) break;
+        }
+        return (a, b);
     }
 
     private DateTime JogAt(IDeckSession deck) => ReferenceEquals(deck, _decks.Deck1) ? _recency.LastJogAt1 : _recency.LastJogAt2;
@@ -148,8 +210,8 @@ public sealed class MagnetSnap : IMagnetSnap
         // paused deck gets while scratched: without this gate that alone
         // could newly satisfy "both decks playing" and fire a surprise snap.)
         if (deck1.IsScratching || deck2.IsScratching) return false;
-        // A looping deck's bar phase jumps at every wrap, so a lock can't hold (LockBroken drops it at once) and
-        // each re-arm would snap again: the desk log of 2026-12-20 shows ~25 snaps seeking a half-bar loop.
+        // A looping deck's bar phase jumps at every wrap, so no new snap while one loops (a lock made before the loop
+        // holds the tempo through it, LockBreak): the desk log of 2026-12-20 shows ~25 snaps seeking a half-bar loop.
         if (deck1.Looping.ActiveLoop is not null || deck2.Looping.ActiveLoop is not null) return false;
 
         double eff1 = deck1.EffectiveBpm;
@@ -171,8 +233,7 @@ public sealed class MagnetSnap : IMagnetSnap
         if (!IsBpmEligible()) return 0;
         var deck1 = _decks.Deck1;
         var deck2 = _decks.Deck2;
-        var p1 = _positions.Read(deck1);
-        var p2 = _positions.Read(deck2);
+        var (p1, p2) = ReadPair(deck1, deck2);
         if (!p1.Valid || !p2.Valid) return 0;
 
         // The same bar-phase error the meter and the centre-zone snap use, wrapped to half a bar.
@@ -184,10 +245,11 @@ public sealed class MagnetSnap : IMagnetSnap
     public void Update()
     {
         // Publish the link state so the chain icon between the decks follows it.
-        if (_locked && LockBroken())
+        if (_locked && LockBreak() is { } why)
         {
-            // Re-arm both snap paths (centre zone and jog release) so the usual conditions can lock again.
             _locked = false;
+            _log.Info($"unlock: {why}");
+            // Re-arm both snap paths (centre zone and jog release) so the usual conditions can lock again.
             _quantizeFired = false;
             _centreFired = false;
         }
@@ -215,7 +277,9 @@ public sealed class MagnetSnap : IMagnetSnap
             && sinceJog > _options.JogIdleForQuantize
             && sinceJog < _options.JogRecencyForQuantize;
 
-        if (!_quantizeFired
+        // Never while locked: the lock is already holding, and a re-snap would undo the offset it holds.
+        if (!_locked
+            && !_quantizeFired
             && f >= _options.EngageThreshold
             && userRecentlyReleasedJog)
         {
@@ -240,8 +304,7 @@ public sealed class MagnetSnap : IMagnetSnap
         var deck2 = _decks.Deck2;
         TrackTempoTouches(deck1.EffectiveBpm, deck2.EffectiveBpm, now);
 
-        var p1 = _positions.Read(deck1);
-        var p2 = _positions.Read(deck2);
+        var (p1, p2) = ReadPair(deck1, deck2);
         double bpm = deck1.EffectiveBpm > 0 ? deck1.EffectiveBpm : deck2.EffectiveBpm;
         bool measurable = p1.Valid && p2.Valid && bpm > 0 && IsBpmEligible();
         double errMs = measurable ? Math.Abs(_barPhase.Ms(p1, p2, bpm)) : double.PositiveInfinity;
@@ -329,8 +392,7 @@ public sealed class MagnetSnap : IMagnetSnap
         // 2) Phase-snap by the bar-phase error (the meter's value), wrapped to the shortest way (half a bar),
         //    in the adjusted deck's own track seconds.
         double delta;
-        var pa = _positions.Read(adjusted);
-        var pr = _positions.Read(reference);
+        var (pa, pr) = ReadPair(adjusted, reference);
         if (pa.Valid && pr.Valid)
         {
             delta = _barPhase.Beats(pa, pr) * 60.0 / adjusted.SourceBpm;
@@ -346,9 +408,14 @@ public sealed class MagnetSnap : IMagnetSnap
             double wallPhase = refRate > 0 ? refPhase / refRate : refPhase;
             delta = (adjDownbeat + wallPhase * (adjRate > 0 ? adjRate : 1)) - adjusted.PlaybackSeconds;
         }
-        if (Math.Abs(delta) > MinSeekSec) adjusted.Transport.SeekRelative(delta);
+        bool seek = Math.Abs(delta) > MinSeekSec;
+        if (seek) adjusted.Transport.SeekRelative(delta);
         _locked = true;
         _lockedAt = _clock.Now;
+        _jogBaseline = _lockedAt;
+        _offsetBeats = 0;
+        _looping = false;
+        _reanchor = false;
         _follower = adjusted;
         _leader = reference;
         _holdAt = _lockedAt;
@@ -360,7 +427,10 @@ public sealed class MagnetSnap : IMagnetSnap
         _centreFired = true;
         _bpm1 = _decks.Deck1.EffectiveBpm;   // our own tempo match is not a user tempo touch
         _bpm2 = _decks.Deck2.EffectiveBpm;
-        _log.Info($"snap: delta={delta:F4}s | refBpm={reference.EffectiveBpm:F3} adjBpm={adjusted.EffectiveBpm:F3}");
+        // One line per lock; "snap" only when it really moved the deck.
+        _log.Info(seek
+            ? $"snap: delta={delta:F4}s | refBpm={reference.EffectiveBpm:F3} adjBpm={adjusted.EffectiveBpm:F3}"
+            : $"lock: in phase, no seek (delta={delta:F4}s) | refBpm={reference.EffectiveBpm:F3} adjBpm={adjusted.EffectiveBpm:F3}");
         return true;
     }
 
