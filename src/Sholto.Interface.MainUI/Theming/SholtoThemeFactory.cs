@@ -89,7 +89,7 @@ namespace Sholto.Interface.MainUI.Theming;
 ///   "guide": { "pointer", "spotlight" },                          // OPTIONAL: the first-run guide's ring and
 ///                                                                //   pointer, and its dim (#AARRGGBB)
 ///   "effectChipBg": "#AARRGGBB",                                  // OPTIONAL (held-effect chip)
-///   "scrim": "#AARRGGBB", "shadow": "#AARRGGBB", "iconPlate": "#RRGGBB",  // OPTIONAL
+///   "scrim": "#AARRGGBB" (veil over the blurred window behind a dialog; alpha scaled by ModalBlurOptions.ScrimOpacity), "shadow": "#AARRGGBB", "iconPlate": "#RRGGBB",  // OPTIONAL
 ///   "knob":      { "arc" },                                      // OPTIONAL: a settings knob's value arc
 ///                                                                //   (default: defaults.json, green)
 ///   "transition": "#RRGGBB"                                      // OPTIONAL: phrase transitions (chip, windows,

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Controls.Knob;
@@ -55,10 +56,12 @@ public sealed class LiveEntities(
     IAppIconFactory iconFactory,
     IOptions<TutorialOptions> tutorial,
     IOptions<GuideOptions> guide,
+    IOptions<ModalBlurOptions> modalBlur,
     ILogFactory logs) : ISholtoEntities, ILiveEntitySeeds
 {
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
+    private readonly IOptions<ModalBlurOptions> _modalBlur = modalBlur;
     private readonly ILogFactory _logs = logs;
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -174,7 +177,7 @@ public sealed class LiveEntities(
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
-        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs) { DataContext = Application };
+        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs, _modalBlur) { DataContext = Application };
     }
 
     public IControlSurface CreateControlSurface() =>
