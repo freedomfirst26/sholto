@@ -111,3 +111,5 @@ bs=[crop(load(n),(850,583,1090,617),2) for n in ("clash-ahead","clash-now","clas
 c=Image.new("RGB",(bs[0].width,sum(b.height for b in bs)+16),BG)
 for i,b in enumerate(bs): c.paste(b,(0,i*(b.height+8)))
 save(c,"vocal-clash-badges")
+# Star ratings: the Track List's Track to Rating columns, rows 1-4; the second row (rated 3) shows an armed 5-star change.
+save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")

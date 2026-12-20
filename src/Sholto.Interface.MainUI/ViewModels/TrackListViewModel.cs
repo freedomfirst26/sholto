@@ -20,12 +20,14 @@ public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<Trac
     private int _dragFrom;
     private int _dragRows;
     private readonly TimeProvider _time;
+    private readonly IRatingClickConfirm _ratings;
     private bool _isNamingCrate;
     private string _crateName = "";
 
-    public TrackListViewModel(ICommandSender sender, IEventSubscriber subscriber, TimeProvider? time = null)
+    public TrackListViewModel(ICommandSender sender, IEventSubscriber subscriber, IRatingClickConfirm ratings, TimeProvider? time = null)
     {
         _sender = sender;
+        _ratings = ratings;
         _time = time ?? TimeProvider.System;
         subscriber.Subscribe<TrackListChanged>(this);
     }
@@ -58,8 +60,14 @@ public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<Trac
         if (path is not null) _sender.Send(new SetTrackRating(path, Math.Clamp(stars, 0, 5), Ui("rating", "set")));
     }
 
-    public void ClickStar(string path, int current, int clicked) =>
-        _sender.Send(new SetTrackRating(path, current.AfterClick(clicked), Ui("rating", "click")));
+    public void ClickStar(TrackRow row, int clicked) => _ratings.Click(row, clicked, Ui("rating", "click"));
+
+    public bool CancelPendingRating()
+    {
+        if (!_ratings.IsPending) return false;
+        _ratings.Cancel();
+        return true;
+    }
 
     public bool IsDragging => _isDragging;
     public int DropGap => _dropGap;

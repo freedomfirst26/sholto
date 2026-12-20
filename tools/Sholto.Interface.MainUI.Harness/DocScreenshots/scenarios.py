@@ -147,6 +147,15 @@ write("glance-row-actions",glance_open(hero)+[shot("row-actions-keys")])
 # Glance initials and tokens: search open on the fit-ranked list, then initials (artist + title run), then a BPM range plus key.
 write("glance-initials",glance_open(hero)+[{"action":"type","text":"mcem"},{"action":"wait","seconds":0.8},shot("glance-initials")])
 write("glance-tokens",glance_open(hero)+[{"action":"type","text":"bpm:124-128 key:8a"},{"action":"wait","seconds":0.8},shot("glance-tokens")])
+# Star ratings: three songs rated with one click each (they had no rating), then one click on a different star of a
+# rated song only arms the change: the preview outline and its "Click again" tooltip, the saved rating untouched. 2x,
+# cropped by compose.py to the Rating column.
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+for ar,t,d,b,k in rows:
+    a.append({"action":"row","track":f"{LIB}/{ar} - {t}.mp3","bpm":float(b),"camelot":k})
+a+=[{"action":"click","target":"Star:0:4"},{"action":"click","target":"Star:1:3"},{"action":"click","target":"Star:2:5"},
+    {"action":"click","target":"Star:3:2"},{"action":"click","target":"Star:1:5"},shot("rating-confirm")]
+write("rating-confirm",a)
 # Settings ▸ Platter feel: the Backspin time and Backspin distance knobs, 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]

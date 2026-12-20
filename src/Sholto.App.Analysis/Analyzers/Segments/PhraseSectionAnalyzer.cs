@@ -11,7 +11,10 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 /// moved more than 2 bars; a strong change half a phrase off the lines snaps to the half-phrase
 /// line instead), short interior sections folded into a neighbour, and finally
 /// labels from <see cref="IPhraseSectionLabeler"/>. Leading silence is trimmed
-/// first, so a grid that starts a few bars before the music does not shift the sections.
+/// first, so a grid that starts a few bars before the music does not shift the sections; the
+/// first section is then drawn from the phrase line at or before the music start, and the last
+/// runs on to the next phrase line, so intro and outro show whole phrases rather than the
+/// silence-trimmed start or the file's leftover tail.
 /// Pure computation; holds no state.
 /// </summary>
 public sealed class PhraseSectionAnalyzer(
@@ -25,7 +28,7 @@ public sealed class PhraseSectionAnalyzer(
     private readonly PhraseSectionOptions _options = options;
     private readonly IPhraseSectionObserver? _observer = observer;
 
-    public (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate)
+    public (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre)
     {
         var none = (new PhraseGrid(0, _options.PhraseBars), (IReadOnlyList<SongSection>)[]);
         if (grid is null || grid.IsEmpty) return none;
@@ -53,8 +56,27 @@ public sealed class PhraseSectionAnalyzer(
         _observer?.Observe(new PhraseSectionTrace(start, novelty, moves!, phrases));
         var spans = ToSpans(cuts, end);
         spans = MergeShort(spans, f);
-        return (phrases, Coalesce(_labeler.Label(f, spans)));
+        var labelled = _labeler.Label(f, spans, genre).ToList();
+        AlignEnds(labelled, phrases);
+        return (phrases, Coalesce(labelled));
     }
+
+    /// <summary>Moves the first section's start back to the phrase line at or before it (when that line is
+    /// not before bar 0) and the last section's end on to the next phrase line, so the intro and outro are
+    /// whole phrases. Interior boundaries already sit on lines. Runs after labelling, so the silent lead-in
+    /// and the missing tail never colour the labels.</summary>
+    private void AlignEnds(List<SongSection> spans, PhraseGrid phrases)
+    {
+        int p = phrases.PhraseBars;
+        var first = spans[0];
+        int line = first.StartBar - PositiveMod(first.StartBar - phrases.PhaseBar, p);
+        if (line >= 0) spans[0] = first with { StartBar = line, Bars = first.EndBar - line };
+        var last = spans[^1];
+        int pastEnd = PositiveMod(phrases.PhaseBar - last.EndBar, p);
+        spans[^1] = last with { Bars = last.Bars + pastEnd };
+    }
+
+    private int PositiveMod(int value, int modulus) => ((value % modulus) + modulus) % modulus;
 
     /// <summary>Adjacent sections with the same kind are one section.</summary>
     private IReadOnlyList<SongSection> Coalesce(IReadOnlyList<SongSection> labelled)

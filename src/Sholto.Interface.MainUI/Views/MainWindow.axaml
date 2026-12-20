@@ -507,9 +507,9 @@
                             <TextBlock Grid.Column="8" Text="{Binding DurationDisplay}"
                                        Foreground="{DynamicResource SholtoTextMuted}"
                                        Margin="8,4" VerticalAlignment="Center"/>
-                            <!-- Rating: five stars; click one to rate, click the current one again to clear. -->
+                            <!-- Rating: five stars; one click rates an unrated song, a rated one changes only on a second click on the same star. -->
                             <controls:StarRatingControl Grid.Column="9" Margin="8,4" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                                        Rating="{Binding Rating}" Star="{StaticResource RatingStarGlyph}"
+                                                        Rating="{Binding Rating}" PendingRating="{Binding PendingStars}" Star="{StaticResource RatingStarGlyph}"
                                                         FilledBrush="{DynamicResource SholtoAccent}"
                                                         EmptyBrush="{DynamicResource SholtoTextMuted}"
                                                         ToolTip.Tip="{Binding RatingTip}"
