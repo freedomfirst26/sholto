@@ -38,6 +38,7 @@ public sealed class DeckViewModel :
     IEventHandler<RollChanged>,
     IEventHandler<CrushChanged>,
     IEventHandler<TransChanged>,
+    IEventHandler<PadEffectChanged>,
     IEventHandler<BeatFxLengthChanged>,
     IEventHandler<HeadphoneCueChanged>,
     IEventHandler<VocalClashSpansChanged>,
@@ -201,6 +202,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<RollChanged>(this);
         subscriber.Subscribe<CrushChanged>(this);
         subscriber.Subscribe<TransChanged>(this);
+        subscriber.Subscribe<PadEffectChanged>(this);
         subscriber.Subscribe<BeatFxLengthChanged>(this);
         subscriber.Subscribe<HeadphoneCueChanged>(this);
         subscriber.Subscribe<DeckFrame>(this);
@@ -563,6 +565,13 @@ public sealed class DeckViewModel :
         FxToggled("trans", e.On);
     }
 
+    void IEventHandler<PadEffectChanged>.Handle(in PadEffectChanged e)
+    {
+        if (e.Deck != _deck) return;
+        if (e.On) _padEffectsOn.Add(e.EffectId); else _padEffectsOn.Remove(e.EffectId);
+        FxToggled(e.EffectId, e.On);
+    }
+
     void IEventHandler<BeatFxLengthChanged>.Handle(in BeatFxLengthChanged e)
     {
         if (e.Deck != _deck) return;
@@ -592,7 +601,10 @@ public sealed class DeckViewModel :
         RefreshBeatFxLabel();
     }
 
-    private readonly string[] FxIds = ["echo", "roll", "crush", "trans"];
+    private readonly string[] FxIds = ["echo", "roll", "crush", "trans", PadEffectIds.Reverb, PadEffectIds.Flanger, PadEffectIds.FilterSweep];
+
+    // The held PAD FX1 effects with no icon of their own (Reverb, Flanger, Filter sweep) that are on now.
+    private readonly HashSet<string> _padEffectsOn = [];
 
     private bool IsFxActive(string effectId) => effectId switch
     {
@@ -600,7 +612,7 @@ public sealed class DeckViewModel :
         "roll" => _rollActive,
         "crush" => _crushActive,
         "trans" => _transActive,
-        _ => false,
+        _ => _padEffectsOn.Contains(effectId),
     };
 
     /// <summary>Tells the bindings when <see cref="HasBeatFxLabel"/> flipped (it also changes with time).</summary>
@@ -618,6 +630,9 @@ public sealed class DeckViewModel :
         "roll" => "Roll",
         "trans" => "Trans",
         "crush" => "Crush",
+        PadEffectIds.Reverb => "Reverb",
+        PadEffectIds.Flanger => "Flanger",
+        PadEffectIds.FilterSweep => "Filter",
         _ => effectId,
     };
 

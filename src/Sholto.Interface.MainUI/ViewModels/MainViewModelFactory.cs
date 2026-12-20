@@ -73,8 +73,7 @@ public sealed class MainViewModelFactory(
             faceplate,
             new PhaseMeterViewModel(_subscriber, _phaseMeterDisplay),
             new VocalClashViewModel(_subscriber),
-            _transitionChip.Create(),
-            new BeatFxStripViewModel(_sender, _subscriber))
+            _transitionChip.Create())
         {
             SearchColumns = _searchColumns,
             AutoGainChipStore = _autoGainChip,
