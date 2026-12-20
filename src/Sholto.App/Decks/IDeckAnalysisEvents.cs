@@ -14,8 +14,9 @@ public interface IDeckAnalysisEvents
     SectionLayout Layout { get; }
 
     /// <summary>Follow the loading port's current analysis, detaching the one followed before. Call at
-    /// start-up and after each load, because the player swaps in a fresh analysis per track.</summary>
-    void Rebind();
+    /// start-up and after each load, because the player swaps in a fresh analysis per track.
+    /// <paramref name="genre"/> is the loaded track's genre tag ("" for none), which picks the section labels.</summary>
+    void Rebind(string genre);
 
     /// <summary>Drop the section layout (a new track is loading) and raise <see cref="DeckChange.Sections"/>.</summary>
     void ClearLayout();

@@ -75,6 +75,25 @@ a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gestu
 a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gesture","event":"EqMoved","deck":1,"band":"Low","value":0.5},
     {"action":"gesture","event":"DeckShift","deck":1,"on":False},{"action":"wait","seconds":0.6},shot("stem-bands-back")]
 write("stem-bands",a)
+# Vocal clash: both decks analysed with a made-up vocal map ("vocals": 24 s sung from 20 s, every 40 s), both playing.
+# Deck 1 plays 120 s, then deck 2 starts: deck 2's next vocal (60 s) is 15 s = 8 bars away at 128 BPM, exactly when deck 1's
+# (180 s) starts, so the badge counts down from 8 bars. 13 s later the clash is 1 bar away and its red hatching is on both
+# waveforms; 3 s after that they sing over each other and the frame pulses. Last, deck 2 reloaded with no vocal map: the
+# grey "NO VOCAL MAP" chip. 2x, cropped by compose.py.
+def clash_decks(vocals2=True):
+    a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+    for ar,t,d,b,k in rows:
+        a.append({"action":"row","track":f"{LIB}/{ar} - {t}.mp3","bpm":float(b),"camelot":k})
+    a+=[{"action":"click","target":"TrackList","index":3},{"action":"key","key":"D1"},
+        {"action":"analyse","deck":1,"seconds":360,"camelot":"8A","vocals":True},{"action":"play","deck":1},
+        {"action":"wait","seconds":120},
+        {"action":"click","target":"TrackList","index":5},{"action":"key","key":"D2"},
+        {"action":"analyse","deck":2,"seconds":360,"camelot":"9A","vocals":vocals2},{"action":"play","deck":2},
+        {"action":"wait","seconds":45}]
+    return a
+a=clash_decks()+[shot("clash-ahead"),{"action":"wait","seconds":13},shot("clash-soon"),{"action":"wait","seconds":3},shot("clash-now")]
+write("vocal-clash",a)
+write("vocal-clash-unknown",clash_decks(vocals2=False)+[shot("clash-unknown")])
 # Memory cues and saved loops: deck 1 paused (P), then the "MemoryDemo" click target publishes its made-up memory
 # (three memory cues, one named; two saved loops, one active; two hot cues; a running loop that is a saved loop) and
 # opens the memory panel over the disc. 2x, cropped by compose.py to deck 1.
@@ -128,6 +147,15 @@ write("glance-row-actions",glance_open(hero)+[shot("row-actions-keys")])
 # Glance initials and tokens: search open on the fit-ranked list, then initials (artist + title run), then a BPM range plus key.
 write("glance-initials",glance_open(hero)+[{"action":"type","text":"mcem"},{"action":"wait","seconds":0.8},shot("glance-initials")])
 write("glance-tokens",glance_open(hero)+[{"action":"type","text":"bpm:124-128 key:8a"},{"action":"wait","seconds":0.8},shot("glance-tokens")])
+# Star ratings: three songs rated with one click each (they had no rating), then one click on a different star of a
+# rated song only arms the change: the preview outline and its "Click again" tooltip, the saved rating untouched. 2x,
+# cropped by compose.py to the Rating column.
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+for ar,t,d,b,k in rows:
+    a.append({"action":"row","track":f"{LIB}/{ar} - {t}.mp3","bpm":float(b),"camelot":k})
+a+=[{"action":"click","target":"Star:0:4"},{"action":"click","target":"Star:1:3"},{"action":"click","target":"Star:2:5"},
+    {"action":"click","target":"Star:3:2"},{"action":"click","target":"Star:1:5"},shot("rating-confirm")]
+write("rating-confirm",a)
 # Settings ▸ Platter feel: the Backspin time and Backspin distance knobs, 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]

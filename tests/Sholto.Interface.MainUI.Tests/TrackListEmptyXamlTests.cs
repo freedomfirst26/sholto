@@ -22,7 +22,7 @@ public class TrackListEmptyXamlTests
     public void The_empty_state_shows_while_empty_and_hides_once_songs_are_loaded()
     {
         var bus = new DataBus(new ThrowingFailureSink());
-        var empty = new TrackListEmpty { DataContext = new TrackListViewModel(bus, bus) };
+        var empty = new TrackListEmpty { DataContext = new TrackListViewModel(bus, bus, new RatingClickConfirm(bus, new FakeFrameClock(), Microsoft.Extensions.Options.Options.Create(new RatingClickOptions()))) };
         var state = empty.FindControl<Panel>("EmptyState")!;
         Assert.True(state.IsVisible);
 

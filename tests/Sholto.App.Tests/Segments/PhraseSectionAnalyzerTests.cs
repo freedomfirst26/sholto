@@ -15,7 +15,7 @@ public sealed class PhraseSectionAnalyzerTests
     }
 
     private (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Run(SyntheticTrack t)
-        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate);
+        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, "");
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));
 
@@ -74,7 +74,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void NoBeatgrid_GivesNoSections()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (_, sections) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate);
+        var (_, sections) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, "");
         Assert.Empty(sections);
     }
 
@@ -112,9 +112,14 @@ public sealed class PhraseSectionAnalyzerTests
     public void EverySectionStart_IsWithinTwoBarsOfARealChange(int leadIn, int breakdownBars)
     {
         var t = WithBreakdown(leadIn, breakdownBars);
-        var (_, sections) = Run(t);
+        var (phrases, sections) = Run(t);
         var truth = t.Sections.Select(s => s.StartBar).ToArray();
-        Assert.All(sections, s => Assert.True(
+        // The first section starts on the phrase line at or before the music start (or at the music start
+        // when that line would be before bar 0), so it always covers the start of the music.
+        int first = sections[0].StartBar;
+        Assert.True((phrases.IsPhraseLine(first) || first == truth[0]) && first <= truth[0]
+            && truth[0] - first < phrases.PhraseBars, Describe(sections));
+        Assert.All(sections.Skip(1), s => Assert.True(
             truth.Any(b => Math.Abs(b - s.StartBar) <= 2),
             $"section start {s.StartBar} is more than 2 bars from every real change {string.Join(",", truth)}; found {Describe(sections)}"));
     }

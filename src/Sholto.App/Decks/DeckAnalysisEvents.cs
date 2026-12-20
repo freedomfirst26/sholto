@@ -19,6 +19,8 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
     // The TrackAnalysis instance we are subscribed to, so we can unsubscribe when Loading.Analysis is
     // replaced (each BeginLoad creates a fresh TrackAnalysis on the player).
     private TrackAnalysis? _subscribedAnalysis;
+    // The loaded track's genre tag, which picks the section label vocabulary.
+    private string _genre = "";
 
     public event Action<DeckChange>? Changed;
 
@@ -28,8 +30,9 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
     /// again after each load, because the player swaps in a fresh <see cref="TrackAnalysis"/> instance per
     /// track. The previously-subscribed instance is detached, otherwise old completed analyses would still
     /// notify against the wrong deck state and handlers would leak.</summary>
-    public void Rebind()
+    public void Rebind(string genre)
     {
+        _genre = genre;
         if (_subscribedAnalysis is not null)
         {
             _subscribedAnalysis.BasicReady -= OnBasicReady;
@@ -65,7 +68,7 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
         var basic = _loading.Analysis.Basic;
         if (basic is not null)
         {
-            _layout = _sectionLayouts.Create(basic);
+            _layout = _sectionLayouts.Create(basic, _genre);
             Raise(DeckChange.Sections);
         }
         Raise(DeckChange.BasicReady);

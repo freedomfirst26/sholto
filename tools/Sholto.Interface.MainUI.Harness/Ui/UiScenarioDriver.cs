@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Sholto.App;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
 using Sholto.App.Audio;
@@ -512,6 +513,26 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException($"No column header sorts by {column}.");
             var at = header.TranslatePoint(new Avalonia.Point(header.Bounds.Width / 2, header.Bounds.Height / 2), _window)
                 ?? throw new InvalidOperationException("The column header is not in the window's visual tree.");
+            _window.MouseDown(at, MouseButton.Left);
+            _window.MouseUp(at, MouseButton.Left);
+            Settle();
+            return;
+        }
+        if (target.StartsWith("Star:", StringComparison.Ordinal))
+        {
+            // A real click on a star in a Track List row ("Star:1:4" = the second row's fourth star).
+            Dispatcher.UIThread.RunJobs();
+            var parts = target["Star:".Length..].Split(':');
+            var rowIndex = int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
+            var star = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+            var list = _window.FindControl<ListBox>("TrackList") ?? throw new InvalidOperationException("TrackList not found.");
+            var rowControl = list.ContainerFromIndex(rowIndex) as Control
+                ?? throw new InvalidOperationException($"Track List row {rowIndex} is not realised.");
+            var stars = rowControl.GetVisualDescendants().OfType<StarRatingControl>().Single();
+            var cell = stars.Bounds.Width / 5;
+            var at = stars.TranslatePoint(new Avalonia.Point((star - 0.5) * cell, stars.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The stars are not in the window's visual tree.");
+            _window.MouseMove(at);
             _window.MouseDown(at, MouseButton.Left);
             _window.MouseUp(at, MouseButton.Left);
             Settle();

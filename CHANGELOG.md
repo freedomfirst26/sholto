@@ -21,12 +21,14 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **A stray click no longer changes a song's star rating.** An unrated song still takes one click. Once a song has a rating, the first click on a different star only shows the new rating outlined in the accent colour ("Click again to change rating to 4★"); click the same star again within 3 seconds to keep it. Esc, a click anywhere else, scrolling or waiting puts the old rating back. Clearing a rating (clicking its own star) takes the same two clicks. Alt + 0 to 5 still rates at once.
 - **The phase meter only shows its beat counters when your bars are off.** The little squares either side of the gauge now stay hidden while both decks are on the same beat of the bar; they appear, in the warning colour, only when the decks are on different beats (in time, but the bars not lined up), and hovering says which beat each deck is on.
 - **A stem you turn down greys its band on the disc.** Mute a stem, or hold SHIFT and turn its EQ knob all the way down, and that band's glow in the middle of the deck's disc turns grey: LOW for drums (the bass glow), MID for the instrumental, HI for vocals. Turn it back up and the colour returns. Hover the disc to see which stem is down.
 - **The vocal clash warning only fires when you would hear it.** If either deck's vocals are off (the vocals pad on the SAMPLER page, or turned right down with SHIFT + EQ) or its channel fader is down, there is no clash and any warning clears straight away; it comes back if the vocals come back up while they still overlap.
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
 - **The installer retries a dropped download and leaves your old GPU pack alone if one fails.** It checks every GPU pack file before using it, so a broken download never leaves a half-installed pack behind.
+- **Drum & bass gets real DROP labels.** Two-step drops (kick on 1 and the "and" of 3) and drops after a build that keeps its drums are now recognised, so the section map says BUILD and DROP instead of VERSE and CHORUS. Tracks tagged with a dance genre (drum & bass, house, techno, dubstep and the like) never show VERSE or CHORUS, and the intro and outro now start and end on a phrase line, so they read 16 or 24 bars instead of 18, 15 or 12.
 - **Hot cues show in their colours** on the waveform and the overview, each with its pad number, instead of looking like plain markers.
 - **Your cues stay on the beat when you fix the beatgrid.** Nudging the grid or changing the BPM now moves memory cues, saved loops, hot cues and the cue point along with their beats, so they stay on the kick you set them on.
 
@@ -45,6 +47,10 @@ changed at the decks, not which class moved.
 - **One installer, `sholto-setup`, now sets Sholto up on Linux.** It installs the tools Sholto needs; run it again any time to re-check them.
 - Groundwork so Sholto could run on other systems later; Linux is the only supported system.
 - A developer test tool can play a tone on one output channel at a time, to check which socket each channel reaches.
+
+### Docs
+
+- **The vocal clash warning, explained.** The deck guide has a new Vocal clash section, with pictures, that says what the red hatching, the countdown badge and the grey "no vocal map" chip mean, when a clash counts (only when you can hear both decks singing) and how to get out of one.
 
 ## v1.4.2 — 2026-12-18
 
