@@ -53,6 +53,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Drops and builds on the phrase strip start in the right place for dance music.** In drum & bass and other dance genres, a drop is now marked from the bar where the bass comes in (not 16 bars late), and a build covers the whole riser before it instead of a short stub. Tracks no longer fail to get section labels when the last section is one bar long.
 - **Loading a track or its stems no longer makes the other deck stutter.** Loading onto one deck while the other plays, or the moment its stems arrive, could freeze the audio for a split second mid-mix (worst when the computer was short of memory). Loads now reuse the memory of the track they replace instead of grabbing hundreds of megabytes each time, and the switch to stems happens on the exact sample with no gap.
 
 - **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
