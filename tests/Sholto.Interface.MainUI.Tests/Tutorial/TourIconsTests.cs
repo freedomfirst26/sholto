@@ -28,7 +28,8 @@ public class TourIconsTests
     [InlineData("TourNotStartedGlyph")]
     [InlineData("TourEssentialGlyph")]
     [InlineData("TourTryGlyph")]
-    public void The_status_essential_and_try_glyphs_are_geometry_resources(string key) => AssertGlyph(key);
+    [InlineData("TourHelpGlyph")]
+    public void The_status_essential_try_and_help_glyphs_are_geometry_resources(string key) => AssertGlyph(key);
 
     [Fact]
     public void The_status_glyphs_differ_in_shape()

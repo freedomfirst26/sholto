@@ -27,6 +27,18 @@
                 <StreamGeometry x:Key="TopBarTearGlyph">F0 M9.5,1 L3,9 H7 L6,15 L13,6.5 H9 Z</StreamGeometry>
                 <StreamGeometry x:Key="TopBarChipGlyph">F0 M4,4H12V12H4Z M6,6V10H10V6Z M6,1.5H7V4H6Z M9,1.5H10V4H9Z M6,12H7V14.5H6Z M9,12H10V14.5H9Z M1.5,6H4V7H1.5Z M1.5,9H4V10H1.5Z M12,6H14.5V7H12Z M12,9H14.5V10H12Z</StreamGeometry>
             </DockPanel.Resources>
+            <!-- Help: the "?" at the far right opens the tour's menu, the same handler as Settings > Tour... (F1
+                 reaches the same menu through the tour's own keys). Hidden when the app was built without a tour.
+                 Plain chrome like the controller-guide button: transparent, no border, Fluent's hover. -->
+            <Button x:Name="TourHelpButton" guide:GuideTarget.Id="topbar.tour" DockPanel.Dock="Right"
+                    VerticalAlignment="Center" Margin="0,0,10,0"
+                    Background="Transparent" BorderThickness="0" Padding="2"
+                    Cursor="Hand" ToolTip.Tip="Tour (F1)" AutomationProperties.Name="Tour (F1)"
+                    IsVisible="{Binding Tutorial, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Click="OnTourClick">
+                <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                      Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource TourHelpGlyph}"/>
+            </Button>
             <TextBlock DockPanel.Dock="Right"
                        Text="{Binding DebugStats}"
                        IsVisible="{Binding DebugStatsVisible}"
