@@ -16,7 +16,7 @@ public class LayoutWizardModalTests
     public void Step_one_chrome_is_the_theme_step()
     {
         _rig.Open();
-        Assert.Equal("LAYOUT WIZARD · THEME", Wizard.Eyebrow);
+        Assert.Equal("LAYOUT WIZARD", Wizard.Eyebrow);
         Assert.Equal(ModalTone.Accent, Wizard.Tone);
         Assert.Equal("Choose a theme", Wizard.Title);
         Assert.StartsWith("Pick a theme to try it on", Wizard.Subtitle);
@@ -33,7 +33,7 @@ public class LayoutWizardModalTests
     public void Step_two_chrome_is_the_waveform_step()
     {
         _rig.OpenOnWaveform();
-        Assert.Equal("LAYOUT WIZARD · WAVEFORM", Wizard.Eyebrow);
+        Assert.Equal("LAYOUT WIZARD", Wizard.Eyebrow);
         Assert.Equal("Choose your waveform style", Wizard.Title);
         Assert.StartsWith("Applies to both decks", Wizard.Subtitle);
         Assert.Equal(new ModalButtons("Cancel", "← Back", "Apply"), Wizard.Buttons);

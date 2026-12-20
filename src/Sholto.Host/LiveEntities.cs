@@ -17,6 +17,7 @@ using Sholto.App.Decks;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
+using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -155,7 +156,7 @@ public sealed class LiveEntities(
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(_clock), _appThread,
-                themes, new ThemeOptionFactory(), _logs),
+                themes, new ThemeOptionFactory(), _logs, new WizardFactory()),
             new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory()),
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),

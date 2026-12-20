@@ -164,7 +164,7 @@ With no controller connected, a controller step also moves on when the DJ clicks
 | Per-key "shown" count | `Sholto.App/Lifecycle/HintCounter.cs:10-64` | Model for the progress store |
 | Modal frame, scrim, keys | `MainUI/Controls/Modal/ModalShell.axaml:75-82` | The tour menu |
 | Focus a control on open | `Controls/Modal/ModalShell.axaml.cs:38-49` | First menu row |
-| Numbered step bubbles | `MainUI/Views/LayoutWizardStepper.axaml:83-101` | Look for menu status |
+| Numbered step bubbles | `MainUI/Controls/Wizard/WizardStepTabs.axaml` | Look for menu status |
 | Toast (one line, 1.8 s) | `ViewModels/ToastViewModel.cs:24-28` | Not used |
 | Tooltips | 75 `ToolTip.Tip` in 8 MainUI files | Not used |
 | Accessible names | 13 `AutomationProperties` uses | Card sets its own |
