@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
 - Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
 
 ### Improved

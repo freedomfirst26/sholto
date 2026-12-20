@@ -33,7 +33,7 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
         var bars = new DeckBars(decks);
         var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks), transitionOptions);
         var transition = new TransitionConductor(decks, bars, plans, new GateAutomation(decks), magnet, recency, clock,
-            _publisher, transitionOptions);
+            _publisher, transitionOptions, _logs.Create("Transition"));
         return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition);
     }
 }
