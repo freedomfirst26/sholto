@@ -57,6 +57,10 @@ internal sealed class CueOutputRouter : SoundComponent
     /// locks, no allocation in <see cref="GenerateAudio"/>.</summary>
     private readonly ICallbackTimingRecorder? _timing;
 
+    /// <summary>Stamped around every callback (always, not only when timing is on) so the UI can pair a deck position with the moment it
+    /// was true. Two Volatile writes per callback; null in the offline renders.</summary>
+    private readonly IAudioCallbackStamp? _stamp;
+
     /// <summary>MASTER CUE: when true the post-fader master mix is also summed
     /// into the headphone cue (ch3-4), so you can monitor what's going to the
     /// speakers in your phones. Written from the UI thread, read once per buffer
@@ -80,9 +84,10 @@ internal sealed class CueOutputRouter : SoundComponent
 
     public CueOutputRouter(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, ICallbackTimingRecorder? timing, IMasterTap masterTap,
         bool masterCueActive = false, IAudioThreadPromoter? promoter = null, HeadphoneMixGains? headphoneMix = null,
-        float headroom = 1f, PeakLimiter? masterLimiter = null, PeakLimiter? cueLimiter = null)
+        float headroom = 1f, PeakLimiter? masterLimiter = null, PeakLimiter? cueLimiter = null, IAudioCallbackStamp? stamp = null)
         : base(engine, format)
     {
+        _stamp = stamp;
         // SoundFlow would take 3 dB off whatever this returns (its centre pan law); headroom is chosen on purpose above instead.
         this.UseUnityGain();
         _headroom = headroom;
@@ -109,7 +114,12 @@ internal sealed class CueOutputRouter : SoundComponent
     public AudioTimingSummary? GetTimingSummary() => _timing?.Summary();
 
     /// <summary>Records how long the callback that started at <paramref name="started"/> took. No-op when timing is off.</summary>
-    private void FinishTiming(long started, int frames) => _timing?.Finished(started, Stopwatch.GetTimestamp(), frames);
+    private void FinishTiming(long started, int frames)
+    {
+        long now = Stopwatch.GetTimestamp();
+        _timing?.Finished(started, now, frames);
+        _stamp?.End(now);
+    }
     protected override void GenerateAudio(Span<float> buffer, int channels) => Render(buffer, channels);
 
     /// <summary>The router's whole callback: pulls every deck, mixes both buses, applies the headroom and the limiters, feeds the
@@ -123,6 +133,7 @@ internal sealed class CueOutputRouter : SoundComponent
             _announced = true;
             _promoter?.Announce();
         }
+        _stamp?.Begin();
         int frames = channels > 0 ? buffer.Length / channels : 0;
         long started = 0;
         if (_timing is not null)

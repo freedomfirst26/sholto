@@ -1,3 +1,4 @@
+using Sholto.App.Audio;
 using Microsoft.Extensions.Options;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Guide;
@@ -55,7 +56,8 @@ public sealed class LiveEntities(
     IAppIconFactory iconFactory,
     IOptions<TutorialOptions> tutorial,
     IOptions<GuideOptions> guide,
-    ILogFactory logs) : ISholtoEntities, ILiveEntitySeeds
+    ILogFactory logs,
+    IAudioCallbackStamp? callbackStamp = null) : ISholtoEntities, ILiveEntitySeeds
 {
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
@@ -110,7 +112,7 @@ public sealed class LiveEntities(
             $"{nameof(UseThemeCatalog)} must be called before the application is created.");
         // The sessions publish the decks' state onto the bus from construction, so they are built here and
         // handed to the core (which drives them) and their view models (which project them).
-        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, _clock, _appThread, _publisher, _logs);
+        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, _clock, _appThread, _publisher, _logs, callbackStamp);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = l.CoreFactory.Build(deck1, deck2);

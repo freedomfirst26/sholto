@@ -9,6 +9,8 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The scrolling waveform, the overview and the platter now glide.** They used to move in 20 ms jumps and stall every sixth frame, which showed as a faint 10 Hz flicker while a track played; they now follow the audio smoothly every frame.
+
 - The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 
 ### New

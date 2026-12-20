@@ -9,9 +9,14 @@ namespace Sholto.Data;
 /// <param name="IsScrubbing">The jog wheel is being turned (the jog seek's flag).</param>
 /// <param name="IsScratching">A platter scratch is in flight.</param>
 /// <param name="MagneticGlowSec">Time of the beat that should glow green (magnetism active), or -1 for off.</param>
+/// <param name="AnchorTicks">Monotonic ticks (<see cref="IMonotonicClock"/>) at which <paramref name="PlayPosition"/> was true, from the audio
+/// callback; 0 when unknown.</param>
+/// <param name="IsAdvancing">The playhead moves on its own: playing, and not scrubbed or scratched. A drawer may extrapolate from the anchor.</param>
+/// <param name="PlayRatePerSec">How much <paramref name="PlayPosition"/> grows per second while advancing (speed over track seconds).</param>
 public readonly record struct DeckFrame(
     int Deck, double PlayPosition, double PlaybackSeconds, double PlaybackSpeed,
-    bool IsScrubbing, bool IsScratching, double MagneticGlowSec) : IStateEvent
+    bool IsScrubbing, bool IsScratching, double MagneticGlowSec,
+    long AnchorTicks = 0, bool IsAdvancing = false, double PlayRatePerSec = 0) : IStateEvent
 {
     public int Slot => Deck;
 }
