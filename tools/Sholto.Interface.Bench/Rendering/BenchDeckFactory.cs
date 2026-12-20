@@ -92,7 +92,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
             stemStep,
             new StemDecoder(decoder),
             new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands), new WaveformPeaksFactory()),
-            new VocalRegionAnalyzer(),
+            new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck")),
             new AnalysisReporter(Array.Empty<string>()),
             new FixedStemDevice(StemDevice.Cpu),
             new SemaphoreStemGate()),

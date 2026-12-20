@@ -74,7 +74,7 @@ public class StemAnalysisStageGateTests
             new WaveformPeakAnalyzer(
                 new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
                 new WaveformPeaksFactory()),
-            new VocalRegionAnalyzer(), new AnalysisReporter(Array.Empty<string>()),
+            new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), new RecordingLogFactory().Create("Deck")), new AnalysisReporter(Array.Empty<string>()),
             new FixedStemDevice(device), gate ?? new SemaphoreStemGate());
 
     private sealed class SilentStemDecoder : IStemDecoder
