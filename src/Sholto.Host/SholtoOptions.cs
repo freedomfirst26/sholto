@@ -110,6 +110,9 @@ public sealed class SholtoOptions
     /// <summary>How long the main window's toast stays up.</summary>
     public IOptions<ToastOptions> Toast { get; }
 
+    /// <summary>The frosted blur and light veil behind an open modal.</summary>
+    public IOptions<ModalBlurOptions> ModalBlur { get; }
+
     /// <summary>How long a first click on a rated song's stars waits for the confirming second click.</summary>
     public IOptions<RatingClickOptions> RatingClick { get; }
     public IOptions<WinMmMidiOptions> WinMmMidi { get; }
@@ -194,6 +197,7 @@ public sealed class SholtoOptions
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
         Toast = Options.Create(new ToastOptions());
+        ModalBlur = Options.Create(new ModalBlurOptions());
         RatingClick = Options.Create(new RatingClickOptions());
         WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());
