@@ -17,4 +17,8 @@ public interface IGridAdjustmentStore
     /// <summary>Upsert the adjustment for a track, stamped with <paramref name="gridVersion"/>.
     /// Pass bpmOverride=null to mean "use detected BPM" while still recording a phase offset.</summary>
     Task PutAsync(string filePath, double? bpmOverride, double offsetSec, int gridVersion);
+
+    /// <summary>The steady-tempo grid a library import (rekordbox) stored for the track, as (bpm, first
+    /// downbeat in track seconds), or null when none was imported.</summary>
+    Task<(double Bpm, double DownbeatSec)?> TryGetImportedAsync(string filePath);
 }
