@@ -4,6 +4,7 @@ using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Shell;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
@@ -24,7 +25,7 @@ public sealed class MainViewModelFactory(
     IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
     ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null,
     IOptions<ToastOptions>? toast = null, IFolderOpener? folderOpener = null,
-    IAutoGainChipStore? autoGainChip = null)
+    IAutoGainChipStore? autoGainChip = null, ICuePaneStore? cuePaneStore = null, IOptions<CuePaneOptions>? cuePane = null)
     : IMainViewModelFactory
 {
     private readonly IOptions<ToastOptions> _toast = toast ?? Options.Create(new ToastOptions());
@@ -54,6 +55,8 @@ public sealed class MainViewModelFactory(
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
+    private readonly ICuePaneStore? _cuePaneStore = cuePaneStore;
+    private readonly IOptions<CuePaneOptions> _cuePane = cuePane ?? Options.Create(new CuePaneOptions());
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -77,7 +80,17 @@ public sealed class MainViewModelFactory(
         {
             SearchColumns = _searchColumns,
             AutoGainChipStore = _autoGainChip,
+            CuePanes = CreateCuePanes(),
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, new FaceplateStepDriverFactory())),
         };
+    }
+
+    private (CuePaneViewModel Deck1, CuePaneViewModel Deck2) CreateCuePanes()
+    {
+        var time = new CueTimeText();
+        var left = new CueDeckCardViewModel(0, _subscriber, _sender, new MemoryCommands(0, _sender), time);
+        var right = new CueDeckCardViewModel(1, _subscriber, _sender, new MemoryCommands(1, _sender), time);
+        return (new CuePaneViewModel(left, "deck1", _cuePaneStore, _cuePane),
+            new CuePaneViewModel(right, "deck2", _cuePaneStore, _cuePane));
     }
 }

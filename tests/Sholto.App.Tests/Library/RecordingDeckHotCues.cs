@@ -17,6 +17,8 @@ internal sealed class RecordingDeckHotCues : IDeckHotCues
     }
 
     public void Delete(int deck, int pad) => Calls.Add($"delete {deck} {pad}");
+    public void SetAtPlayhead(int deck, int pad) { }
+    public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
 
     public Task ReloadAsync(int deck)
     {

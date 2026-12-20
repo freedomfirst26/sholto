@@ -1,4 +1,5 @@
 using Sholto.App.Library.Markers;
+using Sholto.Data;
 
 namespace Sholto.App.Decks;
 
@@ -20,6 +21,14 @@ public interface IDeckHotCues
     /// pauses or seeks back to the cue. Returns true when it did, so PLAY does nothing else; false when the deck had
     /// no preview in progress, so PLAY behaves as usual.</summary>
     bool LatchPreview(int deck);
+
+    /// <summary>Save a cue on an empty pad at the playhead (snapped when snapping is on), as an empty pad press
+    /// does. Nothing happens when the pad is set, no track is loaded or the cues were not read yet.</summary>
+    void SetAtPlayhead(int deck, int pad);
+
+    /// <summary>Rename and recolour the cue on a pad, keeping its position; a blank name clears it. Nothing
+    /// happens when the pad is empty.</summary>
+    void Update(int deck, int pad, CueColour colour, string? name);
 
     /// <summary>Delete the cue on a pad; nothing happens when it is empty.</summary>
     void Delete(int deck, int pad);

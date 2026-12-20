@@ -91,6 +91,7 @@ public sealed class DeckMemory : IDeckMemory
         _points[deck].Add(provisional);
         Publish(deck);
         _publisher.Publish(new MarkerAdded(deck, start, end is not null));
+        MirrorToOtherDeck(deck, trackId);
         Persist("save", async () =>
         {
             var saved = await store.AddAsync(trackId, start, end, colour);
@@ -190,6 +191,7 @@ public sealed class DeckMemory : IDeckMemory
         Sort(deck);
         Publish(deck);
         Persist("update", () => store.UpdateAsync(trackId, after with { Id = StoreIdOf(after.Id) }));
+        MirrorToOtherDeck(deck, trackId);
     }
 
     public void Delete(int deck, int id)
@@ -203,6 +205,19 @@ public sealed class DeckMemory : IDeckMemory
         if (_lastCalled[deck] == id) _lastCalled[deck] = null;
         Publish(deck);
         if (trackId != Guid.Empty) Persist("delete", () => store.DeleteAsync(trackId, StoreIdOf(id)));
+        MirrorToOtherDeck(deck, trackId);
+    }
+
+    /// <summary>The other deck holds the same track: it takes this deck's points, so neither list goes stale.</summary>
+    private void MirrorToOtherDeck(int deck, Guid trackId)
+    {
+        if (trackId == Guid.Empty) return;
+        var other = 1 - deck;
+        if (!_loaded[other] || TrackIdOf(_decks.DeckFor(other)) != trackId) return;
+        _points[other].Clear();
+        _points[other].AddRange(_points[deck]);
+        if (_lastCalled[other] is { } called && IndexOf(other, called) < 0) _lastCalled[other] = null;
+        Publish(other);
     }
 
     public Task ReloadAsync(int deck) => (uint)deck < Decks ? LoadForDeckAsync(deck) : Task.CompletedTask;
@@ -269,12 +284,15 @@ public sealed class DeckMemory : IDeckMemory
     /// <summary>The store answered a save: the point (if still shown, on the same track) takes the store's id.</summary>
     private void Confirm(int deck, Guid trackId, int provisionalId, int storeId)
     {
-        if (TrackIdOf(_decks.DeckFor(deck)) != trackId) return;
-        var index = IndexOf(deck, provisionalId);
-        if (index < 0) return;
-        _points[deck][index] = _points[deck][index] with { Id = storeId };
-        if (_lastCalled[deck] == provisionalId) _lastCalled[deck] = storeId;
-        Publish(deck);
+        for (var d = 0; d < Decks; d++)
+        {
+            if (TrackIdOf(_decks.DeckFor(d)) != trackId) continue;
+            var index = IndexOf(d, provisionalId);
+            if (index < 0) continue;
+            _points[d][index] = _points[d][index] with { Id = storeId };
+            if (_lastCalled[d] == provisionalId) _lastCalled[d] = storeId;
+            Publish(d);
+        }
     }
 
     /// <summary>The id the store knows a point by. Called inside the write queue, after any earlier save returned.</summary>
