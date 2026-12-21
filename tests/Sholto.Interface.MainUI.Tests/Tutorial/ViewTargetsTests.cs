@@ -14,6 +14,7 @@ public class ViewTargetsTests
         "deck", "deck.title", "deck.key", "deck.keylock", "deck.disc", "deck.bpm", "deck.stems", "deck.stemStatus",
         "deck.effects", "deck.waveform", "deck.minimap", "deck.tuner",
     })]
+    [InlineData("CuePane.axaml", new[] { "deck.cueTab" })]
     [InlineData("SearchOverlay.axaml", new[] { "search.query", "search.results", "search.slots", "search.rail" })]
     [InlineData("TrackListHeader.axaml", new[] { "library.saveAsCrate", "library.analyseTrackList" })]
     [InlineData("TrackListEmpty.axaml", new[] { "library.list" })]
