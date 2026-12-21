@@ -12,7 +12,6 @@ namespace Sholto.Interface.MainUI.ViewModels.Glance;
 /// The query and chips, the ranking requests, the rail's content and the Track List state are its
 /// collaborators', handed in through the constructor.</summary>
 public sealed class GlanceViewModel :
-    IGlanceViewModel,
     IFrameTickHandler,
     IEventHandler<LoadConfirmPending>,
     IEventHandler<LoadAccepted>,
@@ -23,7 +22,7 @@ public sealed class GlanceViewModel :
     IEventHandler<DeckContentChanged>,
     IEventHandler<DeckTempoChanged>,
     IEventHandler<CrateCreated>,
-    IEventHandler<TagCreated>
+    IEventHandler<TagCreated>, INotifyPropertyChanged
 {
     /// <summary>Frame order for the re-rank tick.</summary>
     public const int ClockOrder = 100;
@@ -37,7 +36,7 @@ public sealed class GlanceViewModel :
     private readonly IGlanceRail _rail;
     private readonly IGlanceTrackList _trackList;
     private readonly IGlanceRowSorter _sorter;
-    private readonly INewNameEntry _newName;
+    private readonly NewNameEntryViewModel _newName;
     private IReadOnlyList<GlanceRow> _relevanceRows = [];
     private TrackListSortColumn _sortColumn;
     private bool _sortAscending = true;
@@ -54,9 +53,9 @@ public sealed class GlanceViewModel :
 
     public GlanceViewModel(
         ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IFrameClock clock,
-        IGlanceRowSource rowSource, IGlanceHeaderViewModel header, IMotionPreference motion,
+        IGlanceRowSource rowSource, GlanceHeaderViewModel header, IMotionPreference motion,
         IGlanceChipEditor editor, IGlanceRankPipeline pipeline, IGlanceRail rail, IGlanceTrackList trackList,
-        IGlanceRowSorter sorter, INewNameEntry newName,
+        IGlanceRowSorter sorter, NewNameEntryViewModel newName,
         IRatingClickConfirm ratings,
         bool keyboardShortcutsEnabled, int trackListLandedFlashMs, double inListKeyOpacity = 1)
     {
@@ -104,7 +103,7 @@ public sealed class GlanceViewModel :
 
     public event Action? ResultsReplaced;
 
-    public IGlanceHeaderViewModel Header { get; }
+    public GlanceHeaderViewModel Header { get; }
 
     public bool IsOpen { get; private set; }
 
@@ -449,7 +448,7 @@ public sealed class GlanceViewModel :
         _sender.Send(new LoadSelectedIntoDeck(deck, Ui("load")));
     }
 
-    public INewNameEntry NewName => _newName;
+    public NewNameEntryViewModel NewName => _newName;
 
     public event Action<TrackRow>? ActionsRequested;
 

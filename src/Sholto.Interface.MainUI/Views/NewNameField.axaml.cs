@@ -23,7 +23,7 @@ public partial class NewNameField : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (DataContext is not INewNameEntry entry) return;
+        if (DataContext is not NewNameEntryViewModel entry) return;
         if (e.Key == Key.Enter) entry.Confirm();
         else if (e.Key == Key.Escape) entry.Cancel();
         else return;

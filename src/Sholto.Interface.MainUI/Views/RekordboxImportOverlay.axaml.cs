@@ -25,7 +25,7 @@ public partial class RekordboxImportOverlay : UserControl
     /// <summary>Copy list: the songs not found, one path per line, onto the clipboard.</summary>
     private async void OnCopyListClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not IRekordboxImportViewModel vm) return;
+        if (DataContext is not RekordboxImportViewModel vm) return;
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null) return;
         await clipboard.SetTextAsync(vm.NotFoundText);

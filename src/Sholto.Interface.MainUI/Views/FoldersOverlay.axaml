@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Sholto.Interface.MainUI.ViewModels"
              x:Class="Sholto.Interface.MainUI.Views.FoldersOverlay"
-             x:DataType="vm:IFoldersViewModel"
+             x:DataType="vm:FoldersViewModel"
              Focusable="False">
 
     <!-- The folder rows, the recording folder card and the working line only: ModalShell supplies the scrim, panel, title and buttons. -->
@@ -38,7 +38,7 @@
         </ItemsControl>
         <!-- Where mix recordings go: same row layout as above. Change… opens the OS folder picker, Open folder shows it
              in the file manager, Use default (only once a folder was chosen) goes back. Applies at once, no Continue. -->
-        <Border x:Name="RecordingFolderCard" DataContext="{Binding Recording}" x:DataType="vm:IRecordingFolderViewModel"
+        <Border x:Name="RecordingFolderCard" DataContext="{Binding Recording}" x:DataType="vm:RecordingFolderViewModel"
                 CornerRadius="10" BorderThickness="1" Padding="14,10"
                 BorderBrush="{DynamicResource SholtoBorder}"
                 Background="{DynamicResource SholtoSurface}">

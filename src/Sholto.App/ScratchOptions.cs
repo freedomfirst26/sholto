@@ -16,6 +16,10 @@ public sealed class ScratchOptions
     /// used as a seek (Shift fast-search, or a deck that can't scratch yet).</summary>
     public double TopPlatterSecsPerTick { get; set; } = 0.05;
 
+    /// <summary>How many times <see cref="TopPlatterSecsPerTick"/> a Shift + top-platter
+    /// tick moves (the silent fast search). 1.0 = the same distance as the plain seek.</summary>
+    public double ShiftSeekMultiplier { get; set; } = 1.0;
+
     /// <summary>Track-seconds moved per side-ring tick. The side ring is the
     /// slow, precise nudge; the top platter is the fast one.</summary>
     public double SideRingSecsPerTick { get; set; } = 0.00125;

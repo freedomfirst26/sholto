@@ -4,7 +4,7 @@ using Sholto.Interface.MainUI.Controls.Modal;
 namespace Sholto.Interface.MainUI.Controls.Wizard;
 
 /// <inheritdoc />
-public sealed class WizardViewModel : IWizard
+public sealed class WizardViewModel : INotifyPropertyChanged
 {
     private readonly IReadOnlyList<IWizardStep> _steps;
     private readonly Action _finish;

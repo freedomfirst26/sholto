@@ -12,6 +12,7 @@ public class ScratchOptionsDefaultsTests
         var o = new ScratchOptions();
 
         Assert.Equal(0.05, o.TopPlatterSecsPerTick);
+        Assert.Equal(1.0, o.ShiftSeekMultiplier);
         Assert.Equal(0.00125, o.SideRingSecsPerTick);
         Assert.Equal(2048, o.PlatterTicksPerRevolution);
         Assert.Equal(1.8, o.VinylRevolutionSeconds, 12);

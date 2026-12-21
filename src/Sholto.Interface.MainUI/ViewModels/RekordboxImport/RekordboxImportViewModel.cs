@@ -8,7 +8,7 @@ using Sholto.Interface.MainUI.Controls.Modal;
 namespace Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
 /// <inheritdoc />
-public sealed class RekordboxImportViewModel : IRekordboxImportViewModel, IEventHandler<RekordboxImportChanged>
+public sealed class RekordboxImportViewModel : IEventHandler<RekordboxImportChanged>, INotifyPropertyChanged, IModalContent
 {
     private RekordboxImportChanged? _last;
     private IReadOnlyList<RekordboxImportStat> _stats = [];

@@ -9,7 +9,7 @@ namespace Sholto.Interface.MainUI.ViewModels.Glance;
 /// collaborators and hands them in through the constructor.</summary>
 public sealed class GlanceViewModelFactory(
     ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
-    IFrameClock clock, IGlanceRowSource rowSource, ITagRecency tagRecency, IGlanceHeaderViewModel header,
+    IFrameClock clock, IGlanceRowSource rowSource, ITagRecency tagRecency, GlanceHeaderViewModel header,
     IMotionPreference motion, IOptions<GlanceViewOptions> options,
     IRatingClickConfirm ratings, ILogFactory logs) : IGlanceViewModelFactory
 {
@@ -20,7 +20,7 @@ public sealed class GlanceViewModelFactory(
     private readonly IFrameClock _clock = clock;
     private readonly IGlanceRowSource _rowSource = rowSource;
     private readonly ITagRecency _tagRecency = tagRecency;
-    private readonly IGlanceHeaderViewModel _header = header;
+    private readonly GlanceHeaderViewModel _header = header;
     private readonly IMotionPreference _motion = motion;
     private readonly IOptions<GlanceViewOptions> _options = options;
     private readonly IRatingClickConfirm _ratings = ratings;

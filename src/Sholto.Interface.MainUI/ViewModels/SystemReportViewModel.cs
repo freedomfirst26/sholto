@@ -7,7 +7,7 @@ using Sholto.Interface.MainUI.Controls.Modal;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <inheritdoc />
-public sealed class SystemReportViewModel : ISystemReportViewModel, IEventHandler<ResourcesChanged>, IEventHandler<GpuChanged>
+public sealed class SystemReportViewModel : IEventHandler<ResourcesChanged>, IEventHandler<GpuChanged>, INotifyPropertyChanged, IModalContent
 {
     private ResourcesChanged? _resources;
     private GpuChanged? _gpu;

@@ -14,8 +14,8 @@ public sealed class LoopNudgeMatrixTests
     private const int Ticks = 16;
     // Side ring: ScratchOptions.SideRingSecsPerTick (0.00125 s) per tick, the seek undamped (no magnet pull in a loop).
     private const long SideRingFrames = (long)(Ticks * 0.00125 * LoopNudgeRig.Rate);
-    // Shift + top platter: 2 x TopPlatterSecsPerTick (0.05 s) per tick.
-    private const long ShiftSearchFrames = (long)(Ticks * 0.05 * 2 * LoopNudgeRig.Rate);
+    // Shift + top platter: TopPlatterSecsPerTick * ShiftSeekMultiplier (0.05 s) per tick.
+    private const long ShiftSearchFrames = (long)(Ticks * 0.05 * 1.0 * LoopNudgeRig.Rate);
     private const long ToleranceFrames = 48;   // 1 ms
 
     public static TheoryData<string, bool, bool, bool, bool> Matrix()

@@ -5,7 +5,7 @@ using Avalonia.Interactivity;
 namespace Sholto.Interface.MainUI.Views;
 
 /// <summary>The Track List while it is empty: ghost rows (an add row over two faded rows) and the line that says how to fill it. Binds to an
-/// <c>ITrackListViewModel</c> for its visibility; a click on the mark raises <see cref="SearchRequested"/>.</summary>
+/// <c>TrackListViewModel</c> for its visibility; a click on the mark raises <see cref="SearchRequested"/>.</summary>
 public partial class TrackListEmpty : UserControl
 {
     public TrackListEmpty() => InitializeComponent();

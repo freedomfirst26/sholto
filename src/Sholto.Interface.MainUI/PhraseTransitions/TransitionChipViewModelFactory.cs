@@ -9,7 +9,7 @@ public sealed class TransitionChipViewModelFactory(IEventSubscriber subscriber, 
     private readonly bool _enabled = enabled;
 
     /// <summary>Disabled (Features.PhraseTransitions off): a chip on a silent bus, so it never shows.</summary>
-    public ITransitionChipViewModel Create() => new TransitionChipViewModel(_enabled ? _subscriber : new NoEvents());
+    public TransitionChipViewModel Create() => new TransitionChipViewModel(_enabled ? _subscriber : new NoEvents());
 
     private sealed class NoEvents : IEventSubscriber
     {

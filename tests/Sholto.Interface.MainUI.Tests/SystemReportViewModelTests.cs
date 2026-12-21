@@ -118,7 +118,7 @@ public class SystemReportViewModelTests
         Assert.True(_vm.IsOpen);
         _vm.Close();
         Assert.False(_vm.IsOpen);
-        Assert.Equal([nameof(ISystemReportViewModel.IsOpen), nameof(ISystemReportViewModel.IsOpen)], changes);
+        Assert.Equal([nameof(SystemReportViewModel.IsOpen), nameof(SystemReportViewModel.IsOpen)], changes);
     }
 
     [Fact]
@@ -134,12 +134,12 @@ public class SystemReportViewModelTests
         Assert.Equal(SystemReportCapabilityState.Ready, _vm.Capabilities[2].State);
         foreach (var name in new[]
                  {
-                     nameof(ISystemReportViewModel.Capabilities), nameof(ISystemReportViewModel.Headline),
-                     nameof(ISystemReportViewModel.VerdictTitle), nameof(ISystemReportViewModel.ReadyCount),
-                     nameof(ISystemReportViewModel.IsHealthy), nameof(ISystemReportViewModel.NeedsAttention),
-                     nameof(IModalContent.KeyHint), nameof(ISystemReportViewModel.ReadyNumber),
-                     nameof(ISystemReportViewModel.MissingNumber), nameof(ISystemReportViewModel.HasMissing),
-                     nameof(ISystemReportViewModel.RestartNote),
+                     nameof(SystemReportViewModel.Capabilities), nameof(SystemReportViewModel.Headline),
+                     nameof(SystemReportViewModel.VerdictTitle), nameof(SystemReportViewModel.ReadyCount),
+                     nameof(SystemReportViewModel.IsHealthy), nameof(SystemReportViewModel.NeedsAttention),
+                     nameof(IModalContent.KeyHint), nameof(SystemReportViewModel.ReadyNumber),
+                     nameof(SystemReportViewModel.MissingNumber), nameof(SystemReportViewModel.HasMissing),
+                     nameof(SystemReportViewModel.RestartNote),
                  })
             Assert.Contains(name, changes);
     }

@@ -9,24 +9,24 @@ namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <inheritdoc />
 public sealed class LayoutWizardViewModel(
-    IWaveformStyleViewModel waveformStyle,
+    WaveformStyleViewModel waveformStyle,
     IWaveformStyleOptionFactory options,
     IWaveformPreviewRenderer previews,
     IDemoWaveformFactory demo,
     IWaveformPreviewScroll scroll,
     IAppThread appThread,
-    IThemeViewModel themes,
+    ThemeViewModel themes,
     IThemeOptionFactory themeOptions,
     ILogFactory logs,
-    IWizardFactory wizards) : ILayoutWizardViewModel
+    IWizardFactory wizards) : IWizardModal, INotifyPropertyChanged
 {
-    private readonly IWaveformStyleViewModel _waveformStyle = waveformStyle;
+    private readonly WaveformStyleViewModel _waveformStyle = waveformStyle;
     private readonly IWaveformStyleOptionFactory _optionFactory = options;
     private readonly IWaveformPreviewRenderer _previews = previews;
     private readonly IDemoWaveformFactory _demo = demo;
     private readonly IWaveformPreviewScroll _scroll = scroll;
     private readonly IAppThread _appThread = appThread;
-    private readonly IThemeViewModel _themes = themes;
+    private readonly ThemeViewModel _themes = themes;
     private readonly IThemeOptionFactory _themeOptionFactory = themeOptions;
     private readonly IWizardFactory _wizardFactory = wizards;
     private readonly ILog _log = logs.Create("LayoutWizard");
@@ -38,7 +38,7 @@ public sealed class LayoutWizardViewModel(
     private const double StartFraction = 0.2;
 
     private readonly LayoutThemeStep _themeStep = new();
-    private IWizard? _wizard;
+    private WizardViewModel? _wizard;
 
     private bool _isOpen;
     private IReadOnlyList<WaveformStyleOption> _options = [];
@@ -54,9 +54,9 @@ public sealed class LayoutWizardViewModel(
 
     /// <summary>Navigation (current page, Back / Next, tabs, buttons) lives in the generic wizard; this class
     /// supplies the two pages and what Apply and Cancel do.</summary>
-    public IWizard Wizard => _wizard ??= BuildWizard();
+    public WizardViewModel Wizard => _wizard ??= BuildWizard();
 
-    private IWizard BuildWizard()
+    private WizardViewModel BuildWizard()
     {
         var wizard = _wizardFactory.Create([_themeStep, new LayoutWaveformStep()], Commit, Revert, "Apply");
         wizard.PropertyChanged += OnWizardMoved;
@@ -79,7 +79,7 @@ public sealed class LayoutWizardViewModel(
     /// <summary>A wizard move changed the page: everything derived from the step is re-read.</summary>
     private void OnWizardMoved(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(IWizard.CurrentIndex)) return;
+        if (e.PropertyName != nameof(WizardViewModel.CurrentIndex)) return;
         foreach (var name in (string[])[nameof(Step), nameof(IsWaveformStep), nameof(IsThemeStep), nameof(Eyebrow),
                      nameof(Title), nameof(Subtitle), nameof(KeyHint), nameof(Buttons), nameof(CanGoBack)])
             Notify(name);

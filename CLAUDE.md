@@ -160,6 +160,7 @@ Beat detection is in process (`Sholto.App.BeatTracking`: an independent C# imple
 ## Code conventions
 
 - No statics except extension methods and what the language or a framework forces (`Main`, `const`, Avalonia property registrations, EF migrations). Collaborators come in through constructors; anything built once comes from an injected factory instance, built at a composition root. Call sites never pass raw recipe arguments; a factory names the recipe (e.g. `BeatgridFactory.None()`).
+- Interfaces are for collaborators: services, factories, stores, painters, anything with behaviour a caller might substitute. Plain data and presentation types (view models, models, records, DTOs, POCOs) get no interface; inject and bind them as concrete types.
 - Prefer primary constructors: `public sealed class TagService(IDbContextFactory<SholtoDbContext> factory, TagNameNormalizer normalizer)` with `private readonly IDbContextFactory<SholtoDbContext> _factory = factory;`. Members use the `_field`, never the bare parameter (avoids the CS9124 capture-plus-store shape).
 - Do not use a primary constructor for: constructors with logic beyond assignment, classes with several constructors, private constructors, XAML-created controls, EF `DbContext`/converters.
 - One top-level type per file, named for the type.

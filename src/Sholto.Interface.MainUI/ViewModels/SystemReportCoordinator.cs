@@ -11,17 +11,17 @@ public sealed class SystemReportCoordinator : ISystemReportCoordinator
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public SystemReportCoordinator(ISystemReportViewModel systemReport)
+    public SystemReportCoordinator(SystemReportViewModel systemReport)
     {
         SystemReportModal = systemReport;
         SystemReportModal.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ISystemReportViewModel.IsOpen))
+            if (e.PropertyName == nameof(SystemReportViewModel.IsOpen))
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSystemReportOpen)));
         };
     }
 
-    public ISystemReportViewModel SystemReportModal { get; }
+    public SystemReportViewModel SystemReportModal { get; }
 
     public bool IsSystemReportOpen => SystemReportModal.IsOpen;
 

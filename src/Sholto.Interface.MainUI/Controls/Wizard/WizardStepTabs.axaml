@@ -71,8 +71,8 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- One tab per step of the bound IWizard. Back is always allowed; forward only when the pages before the
-         target are valid (IWizard.GoTo decides). A step's Summary is its tooltip. -->
+    <!-- One tab per step of the bound WizardViewModel. Back is always allowed; forward only when the pages before the
+         target are valid (WizardViewModel.GoTo decides). A step's Summary is its tooltip. -->
     <Border x:Name="Bar" Height="36" CornerRadius="9" Padding="3" BorderThickness="1"
             Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}">
         <ItemsControl ItemsSource="{Binding Tabs}">

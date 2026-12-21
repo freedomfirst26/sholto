@@ -39,8 +39,8 @@ public class MixRecordingViewModelTests
 
         Assert.True(_vm.IsRecording);
         Assert.Equal("1:02:03", _vm.ElapsedText);
-        Assert.Contains(nameof(IMixRecordingViewModel.IsRecording), changed);
-        Assert.Contains(nameof(IMixRecordingViewModel.ElapsedText), changed);
+        Assert.Contains(nameof(MixRecordingViewModel.IsRecording), changed);
+        Assert.Contains(nameof(MixRecordingViewModel.ElapsedText), changed);
     }
 
     [Fact]

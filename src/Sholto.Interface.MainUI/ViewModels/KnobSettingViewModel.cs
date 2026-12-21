@@ -5,7 +5,7 @@ using Sholto.Interface.MainUI.Controls.Knob;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <inheritdoc />
-public sealed class KnobSettingViewModel : IKnobSettingViewModel
+public sealed class KnobSettingViewModel : INotifyPropertyChanged
 {
     private readonly string _format;
     private readonly string _unit;

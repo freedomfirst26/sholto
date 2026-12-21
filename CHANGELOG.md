@@ -9,12 +9,16 @@ changed at the decks, not which class moved.
 
 ### New
 
+- **Section colours on the main waveform.** A thin band along the top of each deck's waveform shows the song's sections (intro, build, drop and so on) in the same colours as the section map, scrolling with the track, so you see a build or drop coming on the waveform too. No band until the track's sections are found.
 - **Manage your hot cues from a card on each deck.** A tab on each deck's right edge opens it: click the tab to slide out a card of eight big pads in full colour (4 × 2, like the controller). Click an empty pad to set a cue at the playhead; click a filled pad to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; hover a filled pad for the X that deletes that cue. A small icon on each filled pad switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the pad, then returns to the cue); it applies to the controller's pads too. Esc, clicking away or the tab again closes the card, and the tab only appears while a track is loaded. Hot cues can now carry a name, and the names from a rekordbox import come across.
 
 ### Improved
 
 - **Hot-cue pads show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering a pad shows what the icon does.
 - **A deck's hot-cue card opens by itself when you load a track with hot cues.** A track without hot cues leaves it closed; close it and it stays closed until the next load.
+- **Hot-cue names show on the waveform, and the labels are bigger.** A named hot cue's tab at the bottom of the scrolling waveform now grows to read "number name" (long names are cut with …; if two labels would collide, the earlier one shows just its number). Hot-cue tab text on the waveform and the labels on the overview strip are larger and easier to read.
+- **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot-cue pads.
+- **Shift + jog wheel search is half as fast**, so it is easier to land where you want.
 - **Hot-cue pad labels read on every colour.** Each pad's number and name use black or white, whichever is easier to read on that colour in the current theme, and sit on a small dark chip when neither is. Themes can set `padOutline` to change the outline of an empty pad.
 - **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
 - **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.

@@ -99,7 +99,7 @@ public partial class MainWindow : Window, IKeyboard
             Resources["SholtoWaveformStyle"] = vm.WaveformStyle.Shown;
             vm.WaveformStyle.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(IWaveformStyleViewModel.Shown))
+                if (e.PropertyName == nameof(WaveformStyleViewModel.Shown))
                     Resources["SholtoWaveformStyle"] = vm.WaveformStyle.Shown;
             };
             // Hand the view model the SAME FaceplateViewModel the mounted overlay

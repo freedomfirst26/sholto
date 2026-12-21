@@ -43,6 +43,10 @@
                                       LoopStartSec="{Binding LoopStartSec}"
                                       LoopEndSec="{Binding LoopEndSec}"
                                       IsGridNudged="{Binding IsGridNudged}"
+                                      Sections="{Binding Sections}"
+                                      FirstDownbeatSec="{Binding FirstDownbeatSec}"
+                                      BarPeriodSec="{Binding BarPeriodSec}"
+                                      MinimapPalette="{DynamicResource SholtoMinimapPalette}"
                                       Palette="{DynamicResource SholtoWaveformPalette}"
                                       StyleStrategy="{DynamicResource SholtoWaveformStyle}"/>
 

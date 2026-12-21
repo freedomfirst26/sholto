@@ -108,6 +108,11 @@ save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
 # Cue panels: both decks with their slide-out cue panels open (hot-cue pads only), 2x. Window coordinates measured
 # from the harness shot: deck 1's section map from y 296 to deck 2's bottom at 900. Re-measure when the deck layout changes.
 save(crop(load("cue-pane"),(0,296,1200,900),2),"cue-pane")
+# Hot-cue tab: deck 1's right edge with the tab closed, then the same spot with the pane slid out, stacked, 2x.
+# Window box (750,380)-(1200,580) measured from the harness shot; re-measure when the deck layout changes.
+t=crop(load("cue-tab"),(750,380,1200,580),2); o=crop(load("cue-pane"),(750,380,1200,580),2)
+c=Image.new("RGB",(t.width,t.height*2+12),BG); c.paste(t,(0,0)); c.paste(o,(0,t.height+12))
+save(c,"cue-tab")
 # Stem down greys its band: deck 1's disc and stem chips with every stem up, then with SHIFT + LOW turned to silence
 # (drums down: the bass glow goes grey), 2x. Window coordinates measured from the harness shot: deck 1's disc from
 # x 12, y 388 to the chips' bottom at y 560. Re-measure when the deck layout changes.
@@ -130,3 +135,6 @@ save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")
 save(crop(load("rekordbox-import"),(290,305,910,595),2),"rekordbox-import")
 # Track List strip with the analyse button part-way through a run (ring, stop square, count), 2x
 save(crop(load("tracklist-analyse"),(0,36,340,59),2),"tracklist-analyse")
+# Section colours on the main waveform: deck 1's minimap and waveform row, 2x. Window coordinates measured from the
+# harness shot: deck 1's minimap labels from y 296, the waveform row ending at y 584. Re-measure when the deck layout changes.
+save(crop(load("waveform-sections"),(0,296,1200,584),2),"waveform-sections")

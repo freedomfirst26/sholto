@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.Views;
 internal interface ISearchOverlayKeyHandler
 {
     /// <summary>Routes a key pressed in the box; marks it handled when it did something.</summary>
-    void OnKeyDown(IGlanceViewModel? glance, KeyEventArgs e);
+    void OnKeyDown(GlanceViewModel? glance, KeyEventArgs e);
 
     /// <summary>Swallows the character the previous Shift+1/Shift+2 would have typed.</summary>
     void OnTextInput(TextInputEventArgs e);

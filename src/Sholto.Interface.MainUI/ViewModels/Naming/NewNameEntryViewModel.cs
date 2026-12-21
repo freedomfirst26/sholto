@@ -4,9 +4,8 @@ using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.ViewModels.Naming;
 
-/// <inheritdoc cref="INewNameEntry"/>
 public sealed class NewNameEntryViewModel(IQueryAsker asker, ICommandSender sender, IAppThread appThread,
-    ITagRecency recency, INewNameValidator validator) : INewNameEntry
+    ITagRecency recency, INewNameValidator validator) : INotifyPropertyChanged
 {
     private const int TagLookupLimit = 50;
 

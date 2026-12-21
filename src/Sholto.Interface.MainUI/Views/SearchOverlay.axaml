@@ -576,7 +576,7 @@
                 <!-- Header strip: the two decks, wide. A click on a deck loads the highlighted song there. -->
                 <Border Grid.Row="0" Background="{DynamicResource SholtoSurface}"
                         BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,0,0,1"
-                        Padding="11,10" guide:GuideTarget.Id="search.slots" DataContext="{Binding Glance.Header}" x:DataType="glance:IGlanceHeaderViewModel">
+                        Padding="11,10" guide:GuideTarget.Id="search.slots" DataContext="{Binding Glance.Header}" x:DataType="glance:GlanceHeaderViewModel">
                     <ItemsControl ItemsSource="{Binding Slots}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>

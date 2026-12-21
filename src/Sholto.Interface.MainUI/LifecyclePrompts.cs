@@ -84,7 +84,7 @@ public sealed class LifecyclePrompts(
     // The Folders panel closed: a waiting device question opens now (see OnViewModelChanged).
     private void OnFoldersChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(IFoldersViewModel.IsOpen) || _viewModel.Folders.IsOpen) return;
+        if (e.PropertyName != nameof(FoldersViewModel.IsOpen) || _viewModel.Folders.IsOpen) return;
         if (_waitingDevice is not { } question) return;
         _waitingDevice = null;
         _appThread.Post(() => Handle(question));

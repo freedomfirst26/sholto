@@ -325,8 +325,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         ]));
         _publisher.Publish(new DeckHotCuesChanged(0,
         [
-            new HotCue(0, B(2), CueColour.Pink),
-            new HotCue(1, B(7), CueColour.Blue),
+            new HotCue(0, B(2), CueColour.Pink, "Drop"),
+            new HotCue(1, B(7), CueColour.Blue, "Vocal in"),
+            new HotCue(2, B(10), CueColour.Yellow),
         ]));
         _publisher.Publish(new DeckLoopChanged(0, true, B(-1), B(1)));
         Settle();

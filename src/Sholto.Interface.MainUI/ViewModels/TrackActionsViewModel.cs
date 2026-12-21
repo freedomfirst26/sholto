@@ -18,13 +18,13 @@ public sealed class TrackActionsViewModel : IModalContent
     private bool _isOpen;
     private int _selectedIndex;
 
-    public TrackActionsViewModel(INewNameEntry newName)
+    public TrackActionsViewModel(NewNameEntryViewModel newName)
     {
         NewName = newName;
         // The name field replaces the list and brings its own key hint.
         NewName.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName != nameof(INewNameEntry.IsOpen)) return;
+            if (e.PropertyName != nameof(NewNameEntryViewModel.IsOpen)) return;
             Notify(nameof(KeyHint));
             Notify(nameof(CapturesText));
         };
@@ -37,7 +37,7 @@ public sealed class TrackActionsViewModel : IModalContent
     public event Action<int>? Rated;
 
     /// <summary>The name field "New crate…" and "New tag…" open inside the menu.</summary>
-    public INewNameEntry NewName { get; }
+    public NewNameEntryViewModel NewName { get; }
 
     public bool IsOpen
     {
