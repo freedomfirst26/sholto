@@ -29,7 +29,18 @@ public class TutorialScriptContentTests
         Assert.Equal(
             ["screen", "library", "search", "organise", "load", "waveform", "tuner", "stems", "mixing", "settings", "controller"],
             _script.Chapters.Select(c => c.Id));
-        Assert.Equal(59, Steps.Count());
+        Assert.Equal(60, Steps.Count());
+    }
+
+    [Fact]
+    public void The_waveform_chapter_ends_by_pointing_at_the_hot_cue_tab()
+    {
+        var step = _script.Chapters.Single(c => c.Id == "waveform").Steps[^1];
+
+        Assert.Equal("waveform.hotcues", step.Id);
+        Assert.Equal("deck.cueTab", step.TargetId);
+        Assert.Equal(0, step.TargetDeck);
+        Assert.Contains("hot-cue", step.Body);
     }
 
     [Fact]
@@ -38,7 +49,7 @@ public class TutorialScriptContentTests
         Assert.Equal(
             ["screen", "library", "search", "load", "waveform", "controller"],
             _script.Chapters.Where(c => c.IsEssential).Select(c => c.Id));
-        Assert.Equal(37, _script.Chapters.Where(c => c.IsEssential).Sum(c => c.Steps.Count));
+        Assert.Equal(38, _script.Chapters.Where(c => c.IsEssential).Sum(c => c.Steps.Count));
     }
 
     [Fact]
