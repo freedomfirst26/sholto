@@ -216,7 +216,6 @@ quiet one turned up; hover the chip for the track's measured loudness. Auto gain
 works the same either way. The chip is also hidden while auto gain is off or the
 loudness isn't known yet.
 
-![With Show auto gain on: two decks, a loud master on Deck 1 turned down 3.5 dB, a quiet track on Deck 2 turned up 4.0 dB, each chip beside the key and Key lock padlock](../pictures/auto-gain.webp)
 
 ## Echo
 
