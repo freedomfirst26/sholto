@@ -118,7 +118,7 @@ It rebuilds each track's grid the way a deck does (cached analysis plus any save
 - a signed bar-error histogram from -8 to +8 (a spike at +4 is the "four bars late" fault) and a phase-error histogram modulo 8 bars;
 - the warning metric: the share of visible boundaries that sit 3 or more bars from the change they came from. It needs no labels.
 
-Tracks without markers or without a cached analysis are listed as skipped. The yardsticks (tolerances, the warning distance) are in `PhraseMetricsOptions`. The analyser itself is untouched: the command only watches it through `IPhraseSectionObserver`, which the app never sets.
+Tracks without markers or without a cached analysis are listed as skipped. The yardsticks (tolerances, the warning distance) are in `PhraseMetricsOptions`. The analyser itself is untouched: the command calls it directly and reads the change points it returns.
 
 ## Measuring how smoothly the jog wheel scrubs
 

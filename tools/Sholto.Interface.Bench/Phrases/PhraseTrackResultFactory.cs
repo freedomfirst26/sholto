@@ -10,12 +10,12 @@ public sealed class PhraseTrackResultFactory(IPhraseBoundaryMatcher matcher, IOp
     private readonly IPhraseBoundaryMatcher _matcher = matcher;
     private readonly PhraseMetricsOptions _options = options.Value;
 
-    public PhraseTrackResult Create(
-        string title, Beatgrid grid, IReadOnlyList<double> labelSecs, IReadOnlyList<SongSection> sections, PhraseSectionTrace? trace)
+    public PhraseTrackResult Create(string title, Beatgrid grid, IReadOnlyList<double> labelSecs, PhraseSectionAnalysis analysis)
     {
+        var sections = analysis.Sections;
         var boundaries = new List<PhraseBoundary>();
         for (int i = 1; i < sections.Count; i++)
-            boundaries.Add(BoundaryAt(grid, sections[i].StartBar, trace));
+            boundaries.Add(BoundaryAt(grid, sections[i].StartBar, analysis.Changes));
 
         var rows = labelSecs.Select(sec => RowFor(grid, sec, boundaries)).ToList();
 
@@ -24,10 +24,10 @@ public sealed class PhraseTrackResultFactory(IPhraseBoundaryMatcher matcher, IOp
         return new PhraseTrackResult(title, labelSecs, rows, boundaries, unmatched);
     }
 
-    private PhraseBoundary BoundaryAt(Beatgrid grid, int bar, PhraseSectionTrace? trace)
+    private PhraseBoundary BoundaryAt(Beatgrid grid, int bar, IReadOnlyList<PhraseChangePoint> changes)
     {
         // Several change points can snap to one line; the strongest is the one the boundary stands for.
-        var change = trace?.Changes.Where(c => c.SnappedBar == bar).OrderByDescending(c => c.Strength).Select(c => (PhraseChangePoint?)c).FirstOrDefault();
+        var change = changes.Where(c => c.SnappedBar == bar).OrderByDescending(c => c.Strength).Select(c => (PhraseChangePoint?)c).FirstOrDefault();
         return change is { } c
             ? new PhraseBoundary(bar, grid.DownbeatAt(bar), c.Bar, bar - c.Bar, c.Strength)
             : new PhraseBoundary(bar, grid.DownbeatAt(bar), null, null, null);
