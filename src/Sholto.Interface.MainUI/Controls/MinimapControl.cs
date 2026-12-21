@@ -33,12 +33,12 @@ public sealed class MinimapControl : Control
     private const double MarkerHalfWidth = 4;
     private const double MarkerHeight = MemoryMarkMetrics.MinimapCueHeight;
     private const double HotCueLineWidth = 2;
-    private const double HotCueTabWidth = 12;
-    private const double HotCueTabHeight = 10;
+    private const double HotCueTabWidth = 14;
+    private const double HotCueTabHeight = 13;
     private const double HotCueTabRadius = 2;
-    private const double HotCueNumberSize = 9;
-    private const double HotCueLabelSize = 9;
-    private const double HotCueLabelMaxWidth = 72;
+    private const double HotCueNumberSize = 11;
+    private const double HotCueLabelSize = 12;
+    private const double HotCueLabelMaxWidth = 96;
     private const double HotCueLabelPad = 3;
     private const double HotCueLabelGap = 2;
     private const int HotCueLabelRows = 3;
