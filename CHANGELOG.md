@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### New
 
+- **Section colours on the main waveform.** A thin band along the top of each deck's waveform shows the song's sections (intro, build, drop and so on) in the same colours as the section map, scrolling with the track, so you see a build or drop coming on the waveform too. No band until the track's sections are found.
 - **Manage your hot cues from a card on each deck.** A tab on each deck's right edge opens it: click the tab to slide out a card of eight big pads in full colour (4 × 2, like the controller). Click an empty pad to set a cue at the playhead; click a filled pad to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; hover a filled pad for the X that deletes that cue. A small icon on each filled pad switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the pad, then returns to the cue); it applies to the controller's pads too. Esc, clicking away or the tab again closes the card, and the tab only appears while a track is loaded. Hot cues can now carry a name, and the names from a rekordbox import come across.
 
 ### Improved

@@ -31,11 +31,12 @@ public sealed class WaveformControl : Control
     public WaveformControl()
     {
         _clashPainter = new WaveformClashPainter(_paints);
-        _blit = new WaveformBlitOperation(_paints, _snap, _clashPainter, _memoryPainter, _transitionPainter, new WaveformBeatGridLayout(),
+        _blit = new WaveformBlitOperation(_paints, _snap, _clashPainter, _memoryPainter, _transitionPainter, new WaveformBeatGridLayout(), _sectionPainter,
             _clock, new PlayheadExtrapolator(_extrapolation.MaxExtrapolationSec, _extrapolation.JumpSec, _clock.Frequency));
     }
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
     private readonly IWaveformMemoryPainter _memoryPainter = new WaveformMemoryPainter();
+    private readonly IWaveformSectionPainter _sectionPainter = new WaveformSectionPainter();
     // Forced field initialisers (XAML-created control): the draw-time clock and the extrapolation tuning at its defaults.
     private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
     private readonly PlayheadExtrapolationOptions _extrapolation = new();
@@ -69,6 +70,22 @@ public sealed class WaveformControl : Control
     /// with a star when active).</summary>
     public static readonly StyledProperty<MemoryPoint[]?> MemoryPointsProperty =
         AvaloniaProperty.Register<WaveformControl, MemoryPoint[]?>(nameof(MemoryPoints));
+
+    /// <summary>The song's sections in bars; with <see cref="FirstDownbeatSec"/> and <see cref="BarPeriodSec"/> they draw a thin
+    /// colour band along the top edge, in the minimap's section colours. Null or empty draws no band.</summary>
+    public static readonly StyledProperty<IReadOnlyList<DeckSection>?> SectionsProperty =
+        AvaloniaProperty.Register<WaveformControl, IReadOnlyList<DeckSection>?>(nameof(Sections));
+    public static readonly StyledProperty<double> FirstDownbeatSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double>(nameof(FirstDownbeatSec));
+    public static readonly StyledProperty<double> BarPeriodSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double>(nameof(BarPeriodSec));
+    /// <summary>The minimap's palette (bound via DynamicResource SholtoMinimapPalette): the section colours come from it.</summary>
+    public static readonly StyledProperty<MinimapPalette?> MinimapPaletteProperty =
+        AvaloniaProperty.Register<WaveformControl, MinimapPalette?>(nameof(MinimapPalette));
+    public IReadOnlyList<DeckSection>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
+    public double FirstDownbeatSec { get => GetValue(FirstDownbeatSecProperty); set => SetValue(FirstDownbeatSecProperty, value); }
+    public double BarPeriodSec { get => GetValue(BarPeriodSecProperty); set => SetValue(BarPeriodSecProperty, value); }
+    public MinimapPalette? MinimapPalette { get => GetValue(MinimapPaletteProperty); set => SetValue(MinimapPaletteProperty, value); }
 
     /// <summary>The deck's hot cues, each a line and a numbered tab in its colour.</summary>
     public static readonly StyledProperty<HotCue[]?> HotCuesProperty =
@@ -233,6 +250,10 @@ public sealed class WaveformControl : Control
         AffectsRender<WaveformControl>(VocalsActiveProperty);
         AffectsRender<WaveformControl>(MemoryPointsProperty);
         AffectsRender<WaveformControl>(HotCuesProperty);
+        AffectsRender<WaveformControl>(SectionsProperty);
+        AffectsRender<WaveformControl>(FirstDownbeatSecProperty);
+        AffectsRender<WaveformControl>(BarPeriodSecProperty);
+        AffectsRender<WaveformControl>(MinimapPaletteProperty);
         AffectsRender<WaveformControl>(PendingLoopInSecProperty);
         AffectsRender<WaveformControl>(RunningSavedLoopIdProperty);
         AffectsRender<WaveformControl>(CuePointSecProperty);
@@ -584,6 +605,9 @@ public sealed class WaveformControl : Control
             new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge),
             new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor),
+            MinimapPalette is { } mp
+                ? new WaveformSectionLayer(Sections, FirstDownbeatSec, BarPeriodSec, _sectionPainter.KindColours(mp), bgColor)
+                : default,
             AnchorTicks, IsAdvancing, PlayRatePerSec));
         context.Custom(_blit);
 

@@ -39,6 +39,7 @@ internal readonly record struct WaveformBlitFrame(
     WaveformClashLayer Clash,
     WaveformMemoryLayer Memory,
     WaveformTransitionLayer Transition,
+    WaveformSectionLayer Sections,
     long AnchorTicks = 0,
     bool IsAdvancing = false,
     double PlayRatePerSec = 0);
