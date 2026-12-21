@@ -125,7 +125,10 @@
         "keys": ["M"], "advance": "markerAdded", "advanceDeck": 0 },
       { "id": "waveform.markerSeen", "target": "deck.waveform", "deck": 0,
         "title": "Your memory cue",
-        "body": "The red line with a flag is your memory cue, saved with the song. Press [ or ] to jump between them." }
+        "body": "The red line with a flag is your memory cue, saved with the song. Press [ or ] to jump between them." },
+      { "id": "waveform.hotcues", "target": "deck.cueTab", "deck": 0,
+        "title": "The hot-cue tab",
+        "body": "Click the tab on the deck's right edge to slide out eight hot-cue pads. Click one to set a cue, click it again to name or colour it." }
     ] },
 
   { "id": "tuner", "title": "Beatgrid and BPM tuner", "icon": "TourTunerGlyph", "essential": false, "need": "deckLoaded",

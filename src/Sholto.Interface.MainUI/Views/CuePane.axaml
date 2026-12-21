@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
              xmlns:data="using:Sholto.Data"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.CuePane">
     <!-- DataContext: one deck's CuePaneViewModel. Sits over the deck's waveform area. A tab on the deck's right edge
          toggles the card of pads, which is docked beside it (left corners rounded) and slid in by the code-behind (no
@@ -65,7 +66,7 @@
         <Border Grid.Column="0" Width="16" Height="96" VerticalAlignment="Center" CornerRadius="8,0,0,8"
                 Background="{DynamicResource SholtoSurfaceRaised}"
                 BoxShadow="{DynamicResource SholtoDeckShadow}">
-            <Button x:Name="Tab" Classes="handle" Classes.open="{Binding IsOpen}" Click="OnTabClick"
+            <Button x:Name="Tab" guide:GuideTarget.Id="deck.cueTab" Classes="handle" Classes.open="{Binding IsOpen}" Click="OnTabClick"
                     ToolTip.Tip="{Binding TabTip}" Cursor="Hand" Padding="0" CornerRadius="8,0,0,8" BorderThickness="1.5,1.5,0,1.5"
                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
