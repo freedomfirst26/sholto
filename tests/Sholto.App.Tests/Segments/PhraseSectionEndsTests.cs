@@ -11,7 +11,7 @@ public sealed class PhraseSectionEndsTests
     private readonly Beatgrid _grid = new(0.0, 60.0 / 174, 4, 600);
     private readonly WaveformPeaks _peaks = new([0f], [0f], [0f], [0f], [0f], 1024, 48000);
 
-    private (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Run(SyntheticBarFeaturesBuilder b)
+    private PhraseSectionAnalysis Run(SyntheticBarFeaturesBuilder b)
     {
         var options = new PhraseSectionOptions();
         var analyzer = new PhraseSectionAnalyzer(new FixedBarFeatureExtractor(b.Build().Features), new PhraseSectionLabeler(options), options);
