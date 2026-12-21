@@ -75,6 +75,7 @@ public class SincVarispeedQualityTests(ITestOutputHelper output)
     [InlineData("stems", 0.94f)]
     [InlineData("stems", -2.5f)]
     [InlineData("stems", 8f)]
+    [Trait("Category", "Timing")]
     public void A_callback_costs_under_5_percent_of_its_budget(string kind, float speed)
     {
         var provider = Make(kind, Noise(30 * Rate));
