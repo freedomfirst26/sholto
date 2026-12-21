@@ -14,7 +14,7 @@ public class SectionLayoutFactoryTests
     private readonly SectionLayoutFactory _factory = new(new PhraseSectionAnalyzer(
         new BarFeatureExtractor(new PhraseSectionOptions()),
         new PhraseSectionLabeler(new PhraseSectionOptions()),
-        new PhraseSectionOptions()), new RecordingLogFactory().Create("Deck"));
+        new PhraseSectionOptions()), new PhraseStyleFactory(new PhraseStyleOptions()), new RecordingLogFactory().Create("Deck"));
 
     [Fact]
     public void A_128_bpm_track_gets_sections_on_a_1_875_second_bar_grid()
@@ -36,6 +36,19 @@ public class SectionLayoutFactoryTests
 
         Assert.Empty(layout.Sections);
         Assert.True(layout.Grid.IsEmpty);
+    }
+
+    [Fact]
+    public void The_genre_tag_reaches_the_analyzer_as_its_phrase_style()
+    {
+        var track = new SyntheticTrackBuilder(128).AddStandardStructure().Build();
+        var analyzer = new RecordingPhraseSectionAnalyzer();
+        var factory = new SectionLayoutFactory(analyzer, new PhraseStyleFactory(new PhraseStyleOptions()), new RecordingLogFactory().Create("Deck"));
+
+        factory.Create(track.Analysis, "Drum & Bass");
+        factory.Create(track.Analysis, "");
+
+        Assert.Equal(new[] { PhraseStyle.Dance, PhraseStyle.Unknown }, analyzer.Styles);
     }
 
     [Fact]

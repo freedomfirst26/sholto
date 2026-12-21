@@ -15,7 +15,7 @@ public sealed class PhraseSectionCoalesceTests
     {
         var options = new PhraseSectionOptions();
         var analyzer = new PhraseSectionAnalyzer(new FixedBarFeatureExtractor(b.Build().Features), new PhraseSectionLabeler(options), options);
-        return analyzer.Analyze(_peaks, _grid, 48000, "").Sections;
+        return analyzer.Analyze(_peaks, _grid, 48000, PhraseStyle.Unknown).Sections;
     }
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));

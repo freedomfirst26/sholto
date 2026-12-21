@@ -23,6 +23,7 @@ using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Shell;
+using Sholto.App.Analysis.Analyzers.Segments;
 
 namespace Sholto.Host;
 
@@ -116,7 +117,7 @@ public sealed class LiveEntities(
             $"{nameof(UseThemeCatalog)} must be called before the application is created.");
         // The sessions publish the decks' state onto the bus from construction, so they are built here and
         // handed to the core (which drives them) and their view models (which project them).
-        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, _clock, _appThread, _publisher, _logs, callbackStamp);
+        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, new PhraseStyleFactory(new PhraseStyleOptions()), _clock, _appThread, _publisher, _logs, callbackStamp);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = l.CoreFactory.Build(deck1, deck2);

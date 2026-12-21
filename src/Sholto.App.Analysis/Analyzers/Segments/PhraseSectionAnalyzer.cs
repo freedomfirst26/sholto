@@ -26,7 +26,7 @@ public sealed class PhraseSectionAnalyzer(
     private readonly IPhraseSectionLabeler _labeler = labeler;
     private readonly PhraseSectionOptions _options = options;
 
-    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre)
+    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, PhraseStyle style)
     {
         var none = new PhraseSectionAnalysis(new PhraseGrid(0, _options.PhraseBars), [], []);
         if (grid is null || grid.IsEmpty) return none;
@@ -53,7 +53,7 @@ public sealed class PhraseSectionAnalyzer(
         }
         var spans = ToSpans(cuts, end);
         spans = MergeShort(spans, f);
-        var labelled = _labeler.Label(f, spans, genre).ToList();
+        var labelled = _labeler.Label(f, spans, style).ToList();
         AlignEnds(labelled, phrases);
         return new PhraseSectionAnalysis(phrases, Coalesce(labelled, f), moves);
     }

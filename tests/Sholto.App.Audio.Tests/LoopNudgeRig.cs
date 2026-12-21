@@ -48,8 +48,8 @@ internal sealed class LoopNudgeRig : IDisposable
         var ports2 = new TestDeckFactory(_providers2).Create();
         Deck1 = (Deck)ports1.Tempo;
         Deck2 = (Deck)ports2.Tempo;
-        var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, Clock, appThread, bus, logs).Create(0);
-        var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, Clock, appThread, bus, logs).Create(1);
+        var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, new PhraseStyleFactory(new PhraseStyleOptions()), Clock, appThread, bus, logs).Create(0);
+        var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, new PhraseStyleFactory(new PhraseStyleOptions()), Clock, appThread, bus, logs).Create(1);
         Core = new CoreFactory(
             new TrackScanner(new FileRatingScale()), new NullKeyAnalysisStore(),
             new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),

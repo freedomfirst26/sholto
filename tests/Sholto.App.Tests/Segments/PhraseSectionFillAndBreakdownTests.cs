@@ -6,12 +6,12 @@ namespace Sholto.App.Tests.Segments;
 /// (Kasra, Limmz - No Mention: DROP 32 | BUILD 8 | DROP 24 around a one-bar fill, and its breakdown labelled BUILD 16).</summary>
 public sealed class PhraseSectionFillAndBreakdownTests
 {
-    private const string DrumAndBass = "Drum & Bass";
+    private const PhraseStyle DrumAndBass = PhraseStyle.Dance;
 
-    private SectionKind[] Kinds(SyntheticBarFeaturesBuilder b, string genre, PhraseSectionOptions? options = null)
+    private SectionKind[] Kinds(SyntheticBarFeaturesBuilder b, PhraseStyle style, PhraseSectionOptions? options = null)
     {
         var (features, spans) = b.Build();
-        return new PhraseSectionLabeler(options ?? new PhraseSectionOptions()).Label(features, spans, genre).Select(s => s.Kind).ToArray();
+        return new PhraseSectionLabeler(options ?? new PhraseSectionOptions()).Label(features, spans, style).Select(s => s.Kind).ToArray();
     }
 
     /// <summary>Intro 16, breakdown 16, then a 64-bar drop (bars 32-96) cut 24 | 8 | 32 the way the analyzer
@@ -21,10 +21,10 @@ public sealed class PhraseSectionFillAndBreakdownTests
 
     [Theory]
     [InlineData(DrumAndBass)]
-    [InlineData("")]
-    public void SixtyFourBarDrop_WithAOneBarFillAtBar31_IsOneDrop(string genre)
+    [InlineData(PhraseStyle.Unknown)]
+    public void SixtyFourBarDrop_WithAOneBarFillAtBar31_IsOneDrop(PhraseStyle style)
     {
-        var kinds = Kinds(DropWithFill(), genre);
+        var kinds = Kinds(DropWithFill(), style);
 
         Assert.Equal([SectionKind.Drop, SectionKind.Drop, SectionKind.Drop], kinds[2..5]);
     }
@@ -75,11 +75,11 @@ public sealed class PhraseSectionFillAndBreakdownTests
 
     [Theory]
     [InlineData(DrumAndBass)]
-    [InlineData("")]
-    public void Drop_Breakdown16_ThenDrop_ReadsDropBreakdownDrop(string genre)
+    [InlineData(PhraseStyle.Unknown)]
+    public void Drop_Breakdown16_ThenDrop_ReadsDropBreakdownDrop(PhraseStyle style)
     {
         // Highs low for 12 bars, then lifting into the drop: energy and bass fell, then rose.
-        var kinds = Kinds(DropBreakdownDrop(i => i < 12 ? 0.10f : 0.10f + 0.2f * (i - 11)), genre);
+        var kinds = Kinds(DropBreakdownDrop(i => i < 12 ? 0.10f : 0.10f + 0.2f * (i - 11)), style);
 
         Assert.Equal([SectionKind.Drop, SectionKind.Breakdown, SectionKind.Drop], kinds[2..5]);
     }

@@ -52,7 +52,7 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
         var sectionOptions = new PhraseSectionOptions();
         var sectionAnalyzer = new PhraseSectionAnalyzer(
             new BarFeatureExtractor(sectionOptions), new PhraseSectionLabeler(sectionOptions), sectionOptions);
-        var sessions = new DeckSessionFactory(capturingFactory, sectionAnalyzer, _clock, _appThread, _publisher, _logs);
+        var sessions = new DeckSessionFactory(capturingFactory, sectionAnalyzer, new PhraseStyleFactory(new PhraseStyleOptions()), _clock, _appThread, _publisher, _logs);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var reporter = new AnalysisReporter(new[] { AnalysisSteps.Beats });

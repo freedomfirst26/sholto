@@ -15,7 +15,7 @@ public sealed class PhraseSectionEndsTests
     {
         var options = new PhraseSectionOptions();
         var analyzer = new PhraseSectionAnalyzer(new FixedBarFeatureExtractor(b.Build().Features), new PhraseSectionLabeler(options), options);
-        return analyzer.Analyze(_peaks, _grid, 48000, "Drum & Bass");
+        return analyzer.Analyze(_peaks, _grid, 48000, PhraseStyle.Dance);
     }
 
     [Fact]

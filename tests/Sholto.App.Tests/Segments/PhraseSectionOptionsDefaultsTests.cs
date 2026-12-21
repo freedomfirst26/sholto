@@ -41,10 +41,5 @@ public sealed class PhraseSectionOptionsDefaultsTests
         Assert.Equal(0.7f, o.MaxDropShare);
         Assert.Equal(0.8f, o.IntroOutroLevel);
         Assert.Equal(0.2f, o.RepeatDistance);
-        Assert.Equal(new[]
-        {
-            "drum", "dnb", "jungle", "neurofunk", "liquid", "house", "techno", "trance", "dubstep", "garage",
-            "breakbeat", "breaks", "bassline", "hardstyle", "hardcore", "edm", "dance", "electro",
-        }, o.DanceGenres);
     }
 }

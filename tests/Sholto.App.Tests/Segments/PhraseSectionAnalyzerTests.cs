@@ -15,7 +15,7 @@ public sealed class PhraseSectionAnalyzerTests
     }
 
     private PhraseSectionAnalysis Run(SyntheticTrack t)
-        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, "");
+        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, PhraseStyle.Unknown);
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));
 
@@ -74,7 +74,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void NoBeatgrid_GivesNoSections()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (_, sections, _) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, "");
+        var (_, sections, _) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, PhraseStyle.Unknown);
         Assert.Empty(sections);
     }
 
@@ -92,7 +92,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void A_silent_or_gridless_track_reports_no_change_points()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var analysis = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, "");
+        var analysis = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, PhraseStyle.Unknown);
         Assert.Empty(analysis.Changes);
     }
 

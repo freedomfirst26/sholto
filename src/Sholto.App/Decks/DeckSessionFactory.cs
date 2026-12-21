@@ -9,6 +9,7 @@ namespace Sholto.App.Decks;
 public sealed class DeckSessionFactory(
     IDeckFactory decks,
     IPhraseSectionAnalyzer sectionAnalyzer,
+    IPhraseStyleFactory phraseStyles,
     IFrameClock clock,
     IAppThread appThread,
     IEventPublisher publisher,
@@ -17,7 +18,7 @@ public sealed class DeckSessionFactory(
 {
     private readonly IDeckFactory _decks = decks;
     private readonly ILog _deckLog = logs.Create("Deck");
-    private readonly ISectionLayoutFactory _sectionLayouts = new SectionLayoutFactory(sectionAnalyzer, logs.Create("Deck"));
+    private readonly ISectionLayoutFactory _sectionLayouts = new SectionLayoutFactory(sectionAnalyzer, phraseStyles, logs.Create("Deck"));
     private readonly IFrameClock _clock = clock;
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;

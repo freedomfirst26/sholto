@@ -6,6 +6,7 @@ using Sholto.App.Performance;
 using Sholto.App.Transitions;
 using Sholto.Data;
 using Sholto.Data.Transitions;
+using Sholto.App.Analysis.Analyzers.Segments;
 
 namespace Sholto.App.Tests;
 
@@ -163,7 +164,7 @@ internal sealed class TransitionSim
             ports.ScriptedPlayhead.PositionFrames = Math.Max(0, ports.ScriptedPlayhead.PositionFrames + (long)Math.Round(s * SampleRate));
             Seeks.Add((deck, s));
         };
-        var session = new DeckSessionFactory(new FixedDeckFactory(ports), new FixedPhaseSectionAnalyzer(phaseBar), Clock,
+        var session = new DeckSessionFactory(new FixedDeckFactory(ports), new FixedPhaseSectionAnalyzer(phaseBar), new PhraseStyleFactory(new PhraseStyleOptions()), Clock,
             new ImmediateAppThread(), new DataBus(new ThrowingFailureSink()), new RecordingLogFactory()).Create(deck);
         session.SetTempoRange(0.16);
         Load(session);

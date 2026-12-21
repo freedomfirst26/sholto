@@ -4,7 +4,7 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 public interface IPhraseSectionLabeler
 {
     /// <summary>Returns <paramref name="spans"/> (their Kind is ignored) with kinds assigned.
-    /// <paramref name="genre"/> is the track's genre tag ("" when unknown); a dance genre is never
+    /// <paramref name="style"/> is the labelling style the track's genre picks; <see cref="PhraseStyle.Dance"/> is never
     /// labelled Verse / Chorus.</summary>
-    IReadOnlyList<SongSection> Label(BarFeatures features, IReadOnlyList<SongSection> spans, string genre);
+    IReadOnlyList<SongSection> Label(BarFeatures features, IReadOnlyList<SongSection> spans, PhraseStyle style);
 }
