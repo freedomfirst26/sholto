@@ -4,7 +4,7 @@ namespace Sholto.App.Setup.Tests.Packaging;
 
 /// <summary>The docs, the site and the app's own messages point at <c>sholto-setup</c>: no page names a deleted
 /// installer script, the install doc carries the Windows one-liner, and the Linux one-liner reads the same in every place
-/// it is printed as in <c>get-sholto.sh</c> itself. <c>CHANGELOG.md</c> (released history) and <c>docs/plans/**</c> are
+/// it is printed as in <c>get-sholto.sh</c> itself. <c>CHANGELOG.md</c> (released history) is
 /// not scanned.</summary>
 public sealed class DocsInstallCommandsTests
 {
