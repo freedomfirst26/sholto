@@ -13,6 +13,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Hot-cue names show on the waveform, and the labels are bigger.** A named hot cue's tab at the bottom of the scrolling waveform now grows to read "number name" (long names are cut with …; if two labels would collide, the earlier one shows just its number). Hot-cue tab text on the waveform and the labels on the overview strip are larger and easier to read.
 - **Hot-cue pad labels read on every colour.** Each pad's number and name use black or white, whichever is easier to read on that colour in the current theme, and sit on a small dark chip when neither is. Themes can set `padOutline` to change the outline of an empty pad.
 - **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
 - **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.

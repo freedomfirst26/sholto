@@ -20,6 +20,9 @@ public sealed class MemoryMarkMetrics
     /// <summary>Height of a memory cue's flag.</summary>
     public const float FlagHeight = 11f;
 
+    /// <summary>Widest a named hot-cue tab may grow (number, space, name), to the right of its line.</summary>
+    public const float HotCueTabMaxWidth = 150f;
+
     /// <summary>Width of a running-loop drag handle, centred on the loop edge.</summary>
     public const float HandleWidth = 6f;
 
