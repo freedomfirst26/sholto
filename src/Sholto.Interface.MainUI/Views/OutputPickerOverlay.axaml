@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Sholto.Interface.MainUI.ViewModels"
              x:Class="Sholto.Interface.MainUI.Views.OutputPickerOverlay"
-             x:DataType="vm:IOutputPickerViewModel"
+             x:DataType="vm:OutputPickerViewModel"
              Focusable="False">
 
     <!-- The device list and the two-sound-cards warning only: ModalShell supplies the scrim, panel, eyebrow, headline,

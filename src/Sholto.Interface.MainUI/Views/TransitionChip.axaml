@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pt="using:Sholto.Interface.MainUI.PhraseTransitions"
              x:Class="Sholto.Interface.MainUI.Views.TransitionChip"
-             x:DataType="pt:ITransitionChipViewModel"
+             x:DataType="pt:TransitionChipViewModel"
              Focusable="False">
     <!-- The phrase-transition countdown in the sync strip. Icon first: a clock and the bars to the line, the four beat
          cells of the last bar, the mixing sliders, or the slashed circle when refused. Words only in the tooltip.

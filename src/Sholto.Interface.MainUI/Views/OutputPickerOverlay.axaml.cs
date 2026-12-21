@@ -12,7 +12,7 @@ public partial class OutputPickerOverlay : UserControl
 
     private void OnDeviceActivated(object? sender, TappedEventArgs e)
     {
-        if (DataContext is IOutputPickerViewModel picker) picker.Commit();
+        if (DataContext is OutputPickerViewModel picker) picker.Commit();
         e.Handled = true;
     }
 }

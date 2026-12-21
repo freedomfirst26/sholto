@@ -156,7 +156,7 @@ The Layout Wizard is the worked example.
 1. One class per page, implementing `IWizardStep`: `Id`, `Title`, `IconKey` (a `StreamGeometry` resource
    key, e.g. in `Themes/WizardIcons.axaml`), `IsValid` (raise `PropertyChanged` when it flips), optional
    `Summary` (the tab's tooltip) and `OnEnter` / `OnLeave`. See `LayoutThemeStep`.
-2. A view model implementing `IWizardModal` (an `IModalContent` plus `IWizard Wizard`). Build the wizard with
+2. A view model implementing `IWizardModal` (an `IModalContent` plus `WizardViewModel Wizard`). Build the wizard with
    the injected `IWizardFactory.Create(steps, finish, cancel, finishLabel)`; forward `Buttons` to
    `Wizard.Buttons`, `Confirm()` to `Next()` / `Finish()`, `Back()` and `Dismiss()` to the wizard, and raise
    `PropertyChanged` for Title / Subtitle / KeyHint / Buttons / CanGoBack when `Wizard.CurrentIndex` changes.

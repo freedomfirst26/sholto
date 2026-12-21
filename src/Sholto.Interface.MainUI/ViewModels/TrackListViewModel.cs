@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <summary>The Track List strip and its reorder drag. It subscribes to <see cref="TrackListChanged"/> (the App
 /// replays the current list to a late subscriber) and sends the remove and move commands. Events arrive on the
 /// UI thread, so state is set directly.</summary>
-public sealed class TrackListViewModel : ITrackListViewModel, IEventHandler<TrackListChanged>, IEventHandler<TrackListAnalysisProgressChanged>
+public sealed class TrackListViewModel : IEventHandler<TrackListChanged>, IEventHandler<TrackListAnalysisProgressChanged>, INotifyPropertyChanged
 {
     private readonly ICommandSender _sender;
     private IReadOnlyList<TrackListSourceChip> _sources = [];

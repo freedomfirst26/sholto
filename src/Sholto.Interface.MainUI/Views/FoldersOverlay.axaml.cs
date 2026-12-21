@@ -6,8 +6,8 @@ using Sholto.Interface.MainUI.ViewModels;
 namespace Sholto.Interface.MainUI.Views;
 
 /// <summary>The Folders modal's body: the Music and Analysis rows and the recording folder card. Each Change… opens the
-/// OS folder picker over the window and hands the pick to <see cref="IFoldersViewModel.Pick"/> (rows) or
-/// <see cref="IRecordingFolderViewModel.Pick"/> (recording folder).
+/// OS folder picker over the window and hands the pick to <see cref="FoldersViewModel.Pick"/> (rows) or
+/// <see cref="RecordingFolderViewModel.Pick"/> (recording folder).
 /// <see cref="Controls.Modal.ModalShell"/> supplies the scrim, panel, title and buttons.</summary>
 public partial class FoldersOverlay : UserControl
 {
@@ -15,7 +15,7 @@ public partial class FoldersOverlay : UserControl
 
     public FoldersOverlay() => InitializeComponent();
 
-    private IRecordingFolderViewModel? RecordingFolder => (DataContext as IFoldersViewModel)?.Recording;
+    private RecordingFolderViewModel? RecordingFolder => (DataContext as FoldersViewModel)?.Recording;
 
     private async void OnChangeRecordingFolderClick(object? sender, RoutedEventArgs e)
     {
@@ -41,7 +41,7 @@ public partial class FoldersOverlay : UserControl
 
     private async void OnChangeClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Button { DataContext: FolderRowViewModel row } || DataContext is not IFoldersViewModel vm) return;
+        if (sender is not Button { DataContext: FolderRowViewModel row } || DataContext is not FoldersViewModel vm) return;
         var top = TopLevel.GetTopLevel(this);
         if (top is null) return;
 

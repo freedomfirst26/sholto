@@ -15,7 +15,7 @@ public interface ITrackActionsCoordinator : INotifyPropertyChanged
     TrackActionsViewModel TrackActions { get; }
 
     /// <summary>The name field "New crate…" and "New tag…" in the action menu open.</summary>
-    Naming.INewNameEntry NewName { get; }
+    Naming.NewNameEntryViewModel NewName { get; }
     bool IsTrackActionsOpen { get; }
 
     /// <summary>The database is up (or not): build the tag editor and the crate picker once it is.</summary>

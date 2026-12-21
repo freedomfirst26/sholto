@@ -24,7 +24,7 @@ public partial class LayoutWizardOverlay : UserControl
     /// <summary>Keep the picked theme card in view when the arrow keys move it past the scroll edge.</summary>
     private void OnWizardChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(ILayoutWizardViewModel.SelectedTheme) || Wizard?.SelectedTheme is not { } picked)
+        if (e.PropertyName != nameof(LayoutWizardViewModel.SelectedTheme) || Wizard?.SelectedTheme is not { } picked)
             return;
         Dispatcher.UIThread.Post(() =>
         {
@@ -36,7 +36,7 @@ public partial class LayoutWizardOverlay : UserControl
         }, DispatcherPriority.Loaded);
     }
 
-    private ILayoutWizardViewModel? Wizard => DataContext as ILayoutWizardViewModel;
+    private LayoutWizardViewModel? Wizard => DataContext as LayoutWizardViewModel;
 
     private void OnCardPressed(object? sender, PointerPressedEventArgs e)
     {

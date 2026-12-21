@@ -10,8 +10,8 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// attempt (<see cref="MixRecordingStopped"/>) and a fallback to the default folder
 /// (<see cref="MixRecordingFolderUnavailable"/>) are told in one toast each; a toast naming a saved file opens its
 /// folder when clicked.</summary>
-public sealed class MixRecordingViewModel : IMixRecordingViewModel, IEventHandler<MixRecordingChanged>,
-    IEventHandler<MixRecordingStopped>, IEventHandler<MixRecordingFolderUnavailable>
+public sealed class MixRecordingViewModel : IEventHandler<MixRecordingChanged>,
+    IEventHandler<MixRecordingStopped>, IEventHandler<MixRecordingFolderUnavailable>, INotifyPropertyChanged
 {
     private const string ControlId = "record-mix";
     private const string Gesture = "click";

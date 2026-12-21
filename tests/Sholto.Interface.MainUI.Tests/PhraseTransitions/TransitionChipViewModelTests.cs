@@ -97,8 +97,8 @@ public class TransitionChipViewModelTests
         _bus.Publish(Changed(TransitionStage.Armed, barsToGo: 4, flashOn: true));
 
         Assert.True(chip.FlashOn);
-        Assert.Contains(nameof(ITransitionChipViewModel.FlashOn), changed);
-        Assert.Contains(nameof(ITransitionChipViewModel.Glyph), changed);
+        Assert.Contains(nameof(TransitionChipViewModel.FlashOn), changed);
+        Assert.Contains(nameof(TransitionChipViewModel.Glyph), changed);
     }
 
     [Theory]
@@ -121,7 +121,7 @@ public class TransitionChipViewModelTests
         Assert.Equal(TransitionChipGlyph.Clock, Chip().Glyph);
     }
 
-    private ITransitionChipViewModel Chip() => new TransitionChipViewModelFactory(_bus).Create();
+    private TransitionChipViewModel Chip() => new TransitionChipViewModelFactory(_bus).Create();
 
     private TransitionChanged Changed(TransitionStage stage, int barsToGo = 0, int beatsToGo = 0, bool flashOn = false,
         TransitionRefusal why = TransitionRefusal.None)

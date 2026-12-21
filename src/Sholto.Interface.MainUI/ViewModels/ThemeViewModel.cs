@@ -5,7 +5,7 @@ using Sholto.Interface.MainUI.Theming;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <inheritdoc />
-public sealed class ThemeViewModel : IThemeViewModel
+public sealed class ThemeViewModel : INotifyPropertyChanged
 {
     private readonly IThemeContext _context;
     private readonly IThemeCatalog _catalog;

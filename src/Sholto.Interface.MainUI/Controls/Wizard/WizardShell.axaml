@@ -5,7 +5,7 @@
              x:Class="Sholto.Interface.MainUI.Controls.Wizard.WizardShell"
              Focusable="False">
     <!-- The modal shell with the wizard's tab bar in its header (top right). The step content is Body; the
-         Back / Next / Finish bar is the modal's button bar, fed by IWizard.Buttons. -->
+         Back / Next / Finish bar is the modal's button bar, fed by WizardViewModel.Buttons. -->
     <modal:ModalShell x:Name="Shell">
         <modal:ModalShell.HeaderAccessory><w:WizardStepTabs x:Name="Tabs"/></modal:ModalShell.HeaderAccessory>
     </modal:ModalShell>

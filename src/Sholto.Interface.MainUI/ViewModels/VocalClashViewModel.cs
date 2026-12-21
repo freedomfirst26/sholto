@@ -4,8 +4,8 @@ using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>See <see cref="IVocalClashViewModel"/>. Fed by the App's <see cref="VocalClashWarning"/> (replayed on subscribe); the strings are rebuilt only when the warning changes.</summary>
-public sealed class VocalClashViewModel : IVocalClashViewModel, IEventHandler<VocalClashWarning>
+/// <summary>See <see cref="VocalClashViewModel"/>. Fed by the App's <see cref="VocalClashWarning"/> (replayed on subscribe); the strings are rebuilt only when the warning changes.</summary>
+public sealed class VocalClashViewModel : IEventHandler<VocalClashWarning>, INotifyPropertyChanged
 {
     private VocalClashWarning _warning;
     private string _text = string.Empty;

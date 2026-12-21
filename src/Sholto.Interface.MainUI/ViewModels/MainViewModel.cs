@@ -39,16 +39,16 @@ public sealed class MainViewModel :
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private readonly ILibraryRowsViewModel _rows;
+    private readonly LibraryRowsViewModel _rows;
 
     /// <summary>The visible library rows; the library list and the search overlay bind to it.</summary>
     public ObservableCollection<TrackRow> Tracks => _rows.Items;
 
     /// <summary>The Track List strip above the library list, and its reorder drag.</summary>
-    public ITrackListViewModel TrackList { get; }
+    public TrackListViewModel TrackList { get; }
 
     /// <summary>The Glance search overlay (Space).</summary>
-    public IGlanceViewModel Glance { get; }
+    public GlanceViewModel Glance { get; }
 
     /// <summary>The search table's column widths, kept between runs; null when nothing keeps them (the view then uses defaults).</summary>
     public ISearchColumnWidths? SearchColumns { get; init; }
@@ -60,7 +60,7 @@ public sealed class MainViewModel :
     public CuePane.CuePaneViewModel? CuePane2 => CuePanes?.Deck2;
 
     /// <summary>The replace-a-playing-deck warning, the undo toast and the undo confirmation.</summary>
-    public ILoadFeedbackViewModel LoadFeedback { get; }
+    public LoadFeedbackViewModel LoadFeedback { get; }
 
     /// <summary>The overlay is open. Setting it opens or closes <see cref="Glance"/>.</summary>
     public bool IsSearchOpen
@@ -94,8 +94,8 @@ public sealed class MainViewModel :
     // ---- Enter-mode: the track action menu + crate picker ----------------------
 
     public TrackActionsViewModel TrackActions => _trackActions.TrackActions;
-    public Naming.INewNameEntry NewName => _trackActions.NewName;
-    public IOutputPickerViewModel OutputPicker { get; }
+    public Naming.NewNameEntryViewModel NewName => _trackActions.NewName;
+    public OutputPickerViewModel OutputPicker { get; }
 
     /// <summary>Whether the output picker is showing (a pass-through to <see cref="OutputPicker"/>).</summary>
     public bool IsOutputPickerOpen => OutputPicker.IsOpen;
@@ -169,13 +169,13 @@ public sealed class MainViewModel :
         _toast.Show($"Couldn't load {e.Title} · Deck {e.Deck + 1}");
 
     /// <summary>The top bar's record button and elapsed time.</summary>
-    public IMixRecordingViewModel MixRecording { get; }
+    public MixRecordingViewModel MixRecording { get; }
 
     /// <summary>The top bar's resources dot (CPU and memory headroom).</summary>
-    public IResourcesViewModel ResourceHealth { get; }
+    public ResourcesViewModel ResourceHealth { get; }
 
     /// <summary>The top bar's dropout indicator (the audio tore).</summary>
-    public IDropoutViewModel Dropouts { get; }
+    public DropoutViewModel Dropouts { get; }
 
 
     private bool _isAutoGainOn;
@@ -240,8 +240,8 @@ public sealed class MainViewModel :
         return $"Track List analysis {verb} · {e.Done} of {e.Total} analysed{failed}";
     }
 
-    public IDeckViewModel Deck1 { get; }
-    public IDeckViewModel Deck2 { get; }
+    public DeckViewModel Deck1 { get; }
+    public DeckViewModel Deck2 { get; }
 
     private string? _debugStats;
     /// <summary>Top-bar CPU/RAM readout when SHOLTO_DEBUG_STATS=1. Null otherwise — the
@@ -294,7 +294,7 @@ public sealed class MainViewModel :
     // ---- Boot-time tool check: amber dot + system report ------------------------
 
     /// <summary>The system report modal (the amber status dot): one row per external tool and a headline.</summary>
-    public ISystemReportViewModel SystemReportModal => _systemReport.SystemReportModal;
+    public SystemReportViewModel SystemReportModal => _systemReport.SystemReportModal;
 
     /// <summary>The boot-time tool probe's result, published once at startup by the App side. Nothing here
     /// re-probes the filesystem, and availability deliberately never goes live (see ExternalToolFinder: a
@@ -323,23 +323,23 @@ public sealed class MainViewModel :
     public void CloseSystemReport() => SystemReportModal.Close();
 
     /// <summary>Which waveform style the decks draw (and the Layout Wizard's choice).</summary>
-    public IWaveformStyleViewModel WaveformStyle { get; }
+    public WaveformStyleViewModel WaveformStyle { get; }
 
     /// <summary>The Layout Wizard overlay (Settings ▸ Layout Wizard…).</summary>
-    public ILayoutWizardViewModel LayoutWizard { get; }
+    public LayoutWizardViewModel LayoutWizard { get; }
 
     /// <summary>Open the Layout Wizard. Its preview cards play a demo track in the current theme's colours.</summary>
     public void OpenLayoutWizard() => LayoutWizard.Open(Theme.Waveform);
 
     /// <summary>The Settings overlay (Settings ▸ Settings…): the backspin release knob.</summary>
-    public ISettingsViewModel Settings { get; }
+    public SettingsViewModel Settings { get; }
 
     /// <summary>The Folders panel (Settings ▸ Folders…, first run, upgrade, drive missing): the music and analysis folders.</summary>
-    public IFoldersViewModel Folders { get; }
+    public FoldersViewModel Folders { get; }
 
     /// <summary>The "Import from rekordbox" modal (Settings ▸ Import rekordbox library…): it follows the import's progress
     /// and shows what came across.</summary>
-    public IRekordboxImportViewModel RekordboxImport { get; }
+    public RekordboxImportViewModel RekordboxImport { get; }
 
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
     /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
@@ -420,38 +420,38 @@ public sealed class MainViewModel :
 
     public void OpenSettings() => Settings.Open();
 
-    private readonly IThemeViewModel _themes;
+    private readonly ThemeViewModel _themes;
     private readonly ICommandSender _sender;
     private readonly IToastViewModel _toast;
     private readonly ITrackActionsCoordinator _trackActions;
     private readonly ISystemReportCoordinator _systemReport;
     private readonly IFaceplateGuideCoordinator _faceplate;
 
-    public MainViewModel(IThemeViewModel themes,
-                         ILibraryRowsViewModel rows,
+    public MainViewModel(ThemeViewModel themes,
+                         LibraryRowsViewModel rows,
                          ICommandSender sender,
                          IEventSubscriber subscriber,
-                         IGlanceViewModel glance,
-                         ILoadFeedbackViewModel loadFeedback,
-                         IOutputPickerViewModel outputPicker,
-                         IDeckViewModel deck1,
-                         IDeckViewModel deck2,
-                         IWaveformStyleViewModel waveformStyle,
-                         ILayoutWizardViewModel layoutWizard,
-                         ISettingsViewModel settings,
-                         IFoldersViewModel folders,
-                         IRekordboxImportViewModel rekordboxImport,
-                         ITrackListViewModel trackList,
+                         GlanceViewModel glance,
+                         LoadFeedbackViewModel loadFeedback,
+                         OutputPickerViewModel outputPicker,
+                         DeckViewModel deck1,
+                         DeckViewModel deck2,
+                         WaveformStyleViewModel waveformStyle,
+                         LayoutWizardViewModel layoutWizard,
+                         SettingsViewModel settings,
+                         FoldersViewModel folders,
+                         RekordboxImportViewModel rekordboxImport,
+                         TrackListViewModel trackList,
                          IToastViewModel toast,
-                         IMixRecordingViewModel mixRecording,
-                         IResourcesViewModel resources,
-                         IDropoutViewModel dropouts,
+                         MixRecordingViewModel mixRecording,
+                         ResourcesViewModel resources,
+                         DropoutViewModel dropouts,
                          ITrackActionsCoordinator trackActions,
                          ISystemReportCoordinator systemReport,
                          IFaceplateGuideCoordinator faceplate,
-                         IPhaseMeterViewModel phaseMeter,
-                         IVocalClashViewModel vocalClash,
-                         ITransitionChipViewModel transitionChip)
+                         PhaseMeterViewModel phaseMeter,
+                         VocalClashViewModel vocalClash,
+                         TransitionChipViewModel transitionChip)
     {
         TransitionChip = transitionChip;
         PhaseMeter = phaseMeter;
@@ -459,7 +459,7 @@ public sealed class MainViewModel :
         TrackList = trackList;
         TrackList.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ITrackListViewModel.IsEmpty)) Notify(nameof(ShowTrackListEmpty));
+            if (e.PropertyName == nameof(TrackListViewModel.IsEmpty)) Notify(nameof(ShowTrackListEmpty));
         };
         rows.Items.CollectionChanged += (_, _) => Notify(nameof(ShowTrackListEmpty));
         WaveformStyle = waveformStyle;
@@ -490,7 +490,7 @@ public sealed class MainViewModel :
         // bindings; only a choice is sent to the App.
         _themes.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IThemeViewModel.Shown)) OnThemeShown();
+            if (e.PropertyName == nameof(ThemeViewModel.Shown)) OnThemeShown();
         };
 
         Glance = glance;
@@ -503,13 +503,13 @@ public sealed class MainViewModel :
         LoadFeedback = loadFeedback;
         Glance.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName != nameof(IGlanceViewModel.IsOpen)) return;
+            if (e.PropertyName != nameof(GlanceViewModel.IsOpen)) return;
             Notify(nameof(IsSearchOpen));
             Notify(nameof(ShowLoadWarning));
         };
         LoadFeedback.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ILoadFeedbackViewModel.HasWarning)) Notify(nameof(ShowLoadWarning));
+            if (e.PropertyName == nameof(LoadFeedbackViewModel.HasWarning)) Notify(nameof(ShowLoadWarning));
         };
         WireOutputPicker();
 
@@ -647,10 +647,10 @@ public sealed class MainViewModel :
         _sender.Send(new ChangeOutputDevice(new Origin(InterfaceIds.MainUI, "menu", "change-output-device")));
     }
 
-    public IDeckViewModel DeckFor(int deck) => deck == 1 ? Deck2 : Deck1;
+    public DeckViewModel DeckFor(int deck) => deck == 1 ? Deck2 : Deck1;
 
     /// <summary>The deck whose tune editor is open (deck 1 first), or null. The arrow keys tune this deck.</summary>
-    public IDeckViewModel? EditingDeck => Deck1.EditOpen ? Deck1 : Deck2.EditOpen ? Deck2 : null;
+    public DeckViewModel? EditingDeck => Deck1.EditOpen ? Deck1 : Deck2.EditOpen ? Deck2 : null;
 
     private double _crossfader = 0.5;
 
@@ -681,13 +681,13 @@ public sealed class MainViewModel :
     }
 
     /// <summary>The phase meter strip between the decks: beat counters and the offset gauge.</summary>
-    public IPhaseMeterViewModel PhaseMeter { get; }
+    public PhaseMeterViewModel PhaseMeter { get; }
 
     /// <summary>The vocal-clash badge in the sync strip, right of the offset text.</summary>
-    public IVocalClashViewModel VocalClash { get; }
+    public VocalClashViewModel VocalClash { get; }
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
-    public ITransitionChipViewModel TransitionChip { get; }
+    public TransitionChipViewModel TransitionChip { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>
