@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Harmony;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;

@@ -8,7 +8,7 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 public interface IUiHost
 {
     /// <summary>Mounts the UI and runs <paramref name="scenario"/> against it.</summary>
-    (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(Scenario scenario);
+    (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(BenchScenario scenario);
 
     /// <summary>Mounts the UI with no scenario run, ready to drive or capture.</summary>
     (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) Open();

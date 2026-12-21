@@ -1,5 +1,6 @@
 using Sholto.App.Audio.BatchAnalysis;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data;
 using Xunit;
 

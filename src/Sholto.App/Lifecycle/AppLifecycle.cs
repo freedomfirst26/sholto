@@ -6,7 +6,8 @@ using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
-using Sholto.App.Library.Rekordbox;
+using Sholto.App.Browsing;
+using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.Lifecycle.Folders;
 
 namespace Sholto.App.Lifecycle;

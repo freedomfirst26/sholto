@@ -216,7 +216,7 @@ public class ControllerModelTests
     public void SetPadPage_forces_the_hardware_into_the_apps_page_with_the_press_bytes()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
 
         controller.SetPadPage(1, PadPage.PadFx1);
 
@@ -226,7 +226,7 @@ public class ControllerModelTests
     [Fact]
     public void SetPadPage_lights_exactly_one_mode_button()
     {
-        var controller = new Controller(new FakeMidiConnection());
+        var controller = new ControllerSurface(new FakeMidiConnection());
 
         foreach (var page in Enum.GetValues<PadPage>())
         {
@@ -242,7 +242,7 @@ public class ControllerModelTests
     public void SetPadPage_forces_beat_jump_and_sampler_like_the_other_pages(PadPage page, byte note)
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
 
         controller.SetPadPage(0, page);
 
@@ -253,7 +253,7 @@ public class ControllerModelTests
     public void SetPadPage_repaints_the_decks_pads_of_every_page()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.SetPadLight(0, PadPage.HotCue, 2, PadLight.On);
         controller.SetPadLight(0, PadPage.Sampler, 4, PadLight.On);
         midi.Sent.Clear();
@@ -268,7 +268,7 @@ public class ControllerModelTests
     public void A_reconnect_reasserts_the_pad_and_mode_lights()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         controller.SetPadLight(1, PadPage.BeatJump, 3, PadLight.On);
         controller.SetPadPage(1, PadPage.BeatJump);
@@ -284,7 +284,7 @@ public class ControllerModelTests
     public void Dispose_darkens_every_pad()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.SetPadLight(0, PadPage.HotCue, 0, PadLight.On);
         midi.Sent.Clear();
 
@@ -317,7 +317,7 @@ public class ControllerModelTests
         // A repeated PAD FX1 press can step the device on to another page, so a page the
         // hardware itself just entered (a wire press) must not be forced a second time.
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         midi.Raise(new ControllerEvent.PadPageSelected(0, PadPage.PadFx1));
         midi.Sent.Clear();
@@ -332,7 +332,7 @@ public class ControllerModelTests
     {
         // Inspect: the DJ pressed PAD FX1, the App's table was off, its page stayed HotCue.
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         midi.Raise(new ControllerEvent.PadPageSelected(0, PadPage.PadFx1));
         midi.Sent.Clear();
@@ -346,7 +346,7 @@ public class ControllerModelTests
     public void After_a_reconnect_the_apps_page_is_forced_again()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         controller.SetPadPage(0, PadPage.PadFx1);
         midi.Sent.Clear();
@@ -364,7 +364,7 @@ public class ControllerModelTests
     public void A_cue_press_is_forwarded_without_the_controller_lighting_anything()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         var events = new List<ControllerEvent>();
         controller.Action += events.Add;
@@ -382,7 +382,7 @@ public class ControllerModelTests
     [Fact]
     public void Cue_lights_follow_the_set_calls_only()
     {
-        var controller = new Controller(new FakeMidiConnection());
+        var controller = new ControllerSurface(new FakeMidiConnection());
         controller.SetHeadphoneCueLight(1, true);
         controller.SetMasterCueLight(true);
         Assert.True(controller.Deck2Cue.IsLit);

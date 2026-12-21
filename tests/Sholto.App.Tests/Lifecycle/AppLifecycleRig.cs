@@ -8,7 +8,7 @@ using Sholto.App.Storage;
 using Sholto.Data;
 using Sholto.App.Decks;
 using Sholto.App.Glance;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Performance;

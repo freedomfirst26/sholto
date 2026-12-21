@@ -6,7 +6,7 @@ namespace Sholto.Interface.Bench.Controller;
 
 /// <summary>
 /// Turns one "gesture" <see cref="ScenarioAction"/> into the <see cref="ControllerEvent"/>
-/// it names — expressed in the same device-neutral vocabulary <see cref="Controller"/>
+/// it names — expressed in the same device-neutral vocabulary <see cref="ControllerSurface"/>
 /// (real hardware) or a mapping's <c>Translate</c> (raw MIDI, see the "midi" action)
 /// would have produced. Covers every <c>ControllerEvent</c> record. CUE presses are
 /// toggles (<c>CueToggle</c>, <c>MasterCuePressed</c>): the App owns the cue state.

@@ -65,7 +65,7 @@ internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHos
             Scenario JSON: { "actions": [ { "action": "load"|"gain"|"play"|"crossfader"|"wait"|
               "scan"|"key"|"click"|"screenshot"|"gesture"|"midi", ... } ] }.
               "gesture" drives the real controller input/command bus/performance stack with the real
-              window as the keyboard — see Scenario.cs and
+              window as the keyboard — see BenchScenario.cs and
               Sholto.Interface.Bench/Controller/ScenarioGestureFactory.cs for the field each
               ControllerEvent needs. "midi" translates a raw NoteEvent/CcEvent through the FLX-4
               mapping first, one layer above "gesture".

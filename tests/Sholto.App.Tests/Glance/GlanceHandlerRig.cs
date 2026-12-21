@@ -3,6 +3,7 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Decks;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data;
 
 namespace Sholto.App.Tests.Glance;

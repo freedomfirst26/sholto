@@ -1,4 +1,4 @@
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data.RekordboxImport;
 
 namespace Sholto.App.Tests;

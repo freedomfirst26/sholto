@@ -194,7 +194,7 @@ public class DdjFlx4ShiftPageTests
     public void Changing_to_beat_loop_relights_the_page_buttons_and_repaints_the_beat_loop_pads()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
         using var live = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
@@ -219,7 +219,7 @@ public class DdjFlx4ShiftPageTests
     public void Changing_to_a_page_with_no_job_repaints_its_pads_dark()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
         using var feedback = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
@@ -239,7 +239,7 @@ public class DdjFlx4ShiftPageTests
     public void A_shift_page_press_on_the_wire_is_remembered_so_the_apps_matching_page_is_not_forced_again()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         midi.Raise(new ControllerEvent.PadPageSelected(0, PadPage.BeatLoop));
         midi.Sent.Clear();

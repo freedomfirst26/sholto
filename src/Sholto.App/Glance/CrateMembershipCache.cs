@@ -1,4 +1,4 @@
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
 
 namespace Sholto.App.Glance;

@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data;
 using Sholto.App.Decks;
 

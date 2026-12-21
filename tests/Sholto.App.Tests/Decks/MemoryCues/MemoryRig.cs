@@ -7,6 +7,7 @@ using Sholto.App.Audio;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.App.Tests.Segments;
 using Sholto.Data;

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data;
 using Sholto.Interface.Faceplate;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
