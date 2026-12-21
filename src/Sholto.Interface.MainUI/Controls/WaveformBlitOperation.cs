@@ -17,7 +17,7 @@ namespace Sholto.Interface.MainUI.Controls;
 /// recording draws the newest frame, which is what is on screen next anyway.
 /// </summary>
 internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, WaveformClashPainter clashPainter,
-    IWaveformMemoryPainter memoryPainter, WaveformTransitionPainter transitionPainter, WaveformBeatGridLayout beatGrid,
+    IWaveformMemoryPainter memoryPainter, WaveformTransitionPainter transitionPainter, WaveformBeatGridLayout beatGrid, IWaveformSectionPainter sectionPainter,
     IMonotonicClock clock, PlayheadExtrapolator playhead) : ICustomDrawOperation
 {
     // Paints come from the control's WaveformPaints (per-thread cached, no per-frame allocation).
@@ -28,6 +28,7 @@ internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrol
     private readonly IWaveformMemoryPainter _memoryPainter = memoryPainter;
     private readonly WaveformTransitionPainter _transitionPainter = transitionPainter;
     private readonly WaveformBeatGridLayout _beatGrid = beatGrid;
+    private readonly IWaveformSectionPainter _sectionPainter = sectionPainter;
     private readonly IMonotonicClock _clock = clock;
     private readonly PlayheadExtrapolator _playhead = playhead;   // render thread only
     private readonly Lock _gate = new();
@@ -118,6 +119,19 @@ internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrol
                     else
                         canvas.DrawImage(tile, src, dst, _paints.BlitNearest);
                 }
+            }
+        }
+
+        // Section colour band along the top edge, under every overlay below (so beat ticks, loop brackets and cue tabs paint over it).
+        // Covers the whole width, the future side included; same time to screen mapping as the beatgrid.
+        if (f.Sections.Sections is { Count: > 0 })
+        {
+            var sref = (f.GridPeaks is { Min.Length: > 0 }) ? f.GridPeaks
+                     : (f.Peaks is { Min.Length: > 0 })     ? f.Peaks : null;
+            if (sref is not null)
+            {
+                double sspp = sref.SecondsPerPeak;
+                _sectionPainter.Draw(canvas, f.Sections, dstW, playPosition * sref.Min.Length * sspp, 1.0 / (sspp * peaksPerPixel));
             }
         }
 

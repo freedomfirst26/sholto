@@ -89,6 +89,7 @@ Each line: step id · target (`GuideTarget.Id`, deck) · advance · what the car
 - `waveform.sections` · `deck.minimap`, 0 · next · The whole song: INTRO, BUILD, DROP… sized in bars, with phrase lines.
 - `waveform.marker` · `deck.waveform`, 0 · markerAdded 0 · Press M to drop a marker where Deck 1 is playing.
 - `waveform.markerSeen` · `deck.waveform`, 0 · next · The pink line with a flag. Markers are saved with the song.
+- `waveform.hotcues` · `deck.cueTab`, 0 · next · The tab on the deck's right edge slides out the eight hot-cue pads (added after the plan; the tab is shown once a track is loaded).
 
 **7. Beatgrid and BPM tuner** (`tuner`, optional, needs Deck 1 loaded)
 - `tuner.open` · `deck.bpm`, 0 · tunerOpened 0 · Beat lines miss the kicks? Click the BPM, or press G.

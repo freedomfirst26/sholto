@@ -15,13 +15,13 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | Feature | What it does |
 |---|---|
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
-| **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars. |
+| **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
-| **Cue panels** | A tab on each deck's right edge slides out a card of its eight hot-cue pads in full colour: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. Hot cues show as numbered, named lines on the waveform and overview. |
+| **Cue panels** | A tab on each deck's right edge slides out a card of its eight hot-cue pads in full colour: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held (the tour points you at the tab). Hot cues show as numbered, named lines on the waveform and overview. |
 | **Coming from rekordbox** | Bring your playlists, hot cues, memory cues and beatgrids across from a rekordbox export. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Beat FX (echo, reverb, flanger, filter sweep) on the FLX4's BEAT FX section. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |

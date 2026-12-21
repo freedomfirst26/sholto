@@ -5,7 +5,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <inheritdoc />
-public sealed class WaveformStyleViewModel : IWaveformStyleViewModel
+public sealed class WaveformStyleViewModel : INotifyPropertyChanged
 {
     private readonly IWaveformStyles _styles;
     private readonly ICommandSender _sender;

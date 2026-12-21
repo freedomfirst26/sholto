@@ -55,7 +55,7 @@ public sealed class TrackActionsCoordinator : ITrackActionsCoordinator
 
     public TrackActionsViewModel TrackActions { get; }
 
-    public INewNameEntry NewName => TrackActions.NewName;
+    public NewNameEntryViewModel NewName => TrackActions.NewName;
 
     public bool IsTrackActionsOpen => TrackActions.IsOpen;
 

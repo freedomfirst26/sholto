@@ -8,8 +8,8 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <remarks>Follows <see cref="MixRecordingFolderChanged"/> (a state event, so the current folder arrives on subscribe)
 /// and <see cref="MixRecordingFolderUnavailable"/> (shown as the card's problem until the folder changes). A pick or
 /// Use default is only sent; the App's answer is what the card then shows.</remarks>
-public sealed class RecordingFolderViewModel : IRecordingFolderViewModel, IEventHandler<MixRecordingFolderChanged>,
-    IEventHandler<MixRecordingFolderUnavailable>
+public sealed class RecordingFolderViewModel : IEventHandler<MixRecordingFolderChanged>,
+    IEventHandler<MixRecordingFolderUnavailable>, INotifyPropertyChanged
 {
     private const string ControlId = "settings.recording-folder";
     private const string DefaultDetail = "The default folder.";

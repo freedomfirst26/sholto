@@ -38,7 +38,7 @@ public class WaveformStyleViewModelTests
         Assert.Same(Rgb, _vm.Shown);
         Assert.Same(Rgb, _vm.Chosen);
         Assert.Equal(["rgb"], _sent.Received.Select(c => c.Id));
-        Assert.Equal([nameof(IWaveformStyleViewModel.Shown), nameof(IWaveformStyleViewModel.Chosen)], _changed);
+        Assert.Equal([nameof(WaveformStyleViewModel.Shown), nameof(WaveformStyleViewModel.Chosen)], _changed);
     }
 
     [Fact]

@@ -225,7 +225,7 @@ public sealed class DdjFlx4Options
     public int JogTouchNote { get; set; } = 0x36;
     public int JogSideRingControl { get; set; } = 0x21;
     /// <summary>The firmware retransmits top-platter rotation on this CC while the
-    /// deck's Shift is held (captured via MIDI dump) — drives the 4× fast search.</summary>
+    /// deck's Shift is held (captured via MIDI dump) — drives the Shift fast search.</summary>
     public int JogTopPlatterShiftControl { get; set; } = 0x29;
     /// <summary>Center (rest) value of the jog CC — delta is measured from here.</summary>
     public int JogCenter { get; set; } = 64;

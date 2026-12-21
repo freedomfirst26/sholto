@@ -11,8 +11,8 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <remarks>Follows <see cref="AnalysisFolderChanged"/> (the panel closes) and <see cref="AnalysisFolderMoveProgress"/>
 /// (the status line) itself, as <see cref="SettingsViewModel"/> follows its state events, and asks the App
 /// <see cref="CheckFolders"/> through <see cref="IQueryAsker"/> after every pick; only the latest answer counts.</remarks>
-public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<AnalysisFolderChanged>,
-    IEventHandler<AnalysisFolderMoveProgress>
+public sealed class FoldersViewModel : IEventHandler<AnalysisFolderChanged>,
+    IEventHandler<AnalysisFolderMoveProgress>, INotifyPropertyChanged, IModalContent
 {
     private readonly ICommandSender _sender;
     private readonly IQueryAsker _asker;
@@ -30,7 +30,7 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
     private string? _stemsAt;
 
     public FoldersViewModel(IEventSubscriber subscriber, ICommandSender sender, IQueryAsker asker,
-        IFolderRowViewModelFactory rows, IRecordingFolderViewModel recording, IOptions<FoldersPanelOptions> options, ILogFactory logs)
+        IFolderRowViewModelFactory rows, RecordingFolderViewModel recording, IOptions<FoldersPanelOptions> options, ILogFactory logs)
     {
         _sender = sender;
         _asker = asker;
@@ -50,7 +50,7 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
 
     public FolderRowViewModel Analysis { get; }
 
-    public IRecordingFolderViewModel Recording { get; }
+    public RecordingFolderViewModel Recording { get; }
 
     public IReadOnlyList<FolderRowViewModel> Rows => _rows;
 

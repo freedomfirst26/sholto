@@ -359,7 +359,7 @@ public class LayoutWizardThemeStepTests
     public void Waveform_tab_jumps_forward_from_the_theme_page_and_Theme_tab_jumps_back()
     {
         _rig.Open();
-        ILayoutWizardViewModel tabs = Wizard;
+        LayoutWizardViewModel tabs = Wizard;
 
         tabs.Back(); // clicking the Theme tab while on Theme does nothing
         Assert.Equal(LayoutWizardStep.Theme, Wizard.Step);

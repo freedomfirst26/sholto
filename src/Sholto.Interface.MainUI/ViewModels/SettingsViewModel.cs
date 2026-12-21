@@ -11,11 +11,11 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// the current values arrive on subscribe). A user change is snapped and clamped by the knob's scale, shown at
 /// once and sent as <see cref="SetBackspinTime"/> / <see cref="SetBackspinDistance"/>; the App's echo then
 /// matches it and changes nothing.</remarks>
-public sealed class SettingsViewModel : ISettingsViewModel, IEventHandler<BackspinTimeChanged>,
-    IEventHandler<BackspinDistanceChanged>
+public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
+    IEventHandler<BackspinDistanceChanged>, INotifyPropertyChanged, IModalContent
 {
     private bool _isOpen;
-    private IKnobSettingViewModel _activeKnob;
+    private KnobSettingViewModel _activeKnob;
 
     public SettingsViewModel(IEventSubscriber subscriber, ICommandSender sender, IKnobScaleFactory scales)
     {
@@ -92,11 +92,11 @@ public sealed class SettingsViewModel : ISettingsViewModel, IEventHandler<Backsp
         }
     }
 
-    public IKnobSettingViewModel Time { get; }
+    public KnobSettingViewModel Time { get; }
 
-    public IKnobSettingViewModel Distance { get; }
+    public KnobSettingViewModel Distance { get; }
 
-    public IKnobSettingViewModel ActiveKnob
+    public KnobSettingViewModel ActiveKnob
     {
         get => _activeKnob;
         private set
