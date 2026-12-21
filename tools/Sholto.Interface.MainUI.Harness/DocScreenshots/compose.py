@@ -105,9 +105,6 @@ save(c,"auto-gain")
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
-# Cue panels: both decks with their slide-out cue panels open (hot-cue pads only), 2x. Window coordinates measured
-# from the harness shot: deck 1's section map from y 296 to deck 2's bottom at 900. Re-measure when the deck layout changes.
-save(crop(load("cue-pane"),(0,296,1200,900),2),"cue-pane")
 # Hot-cue tab: deck 1's right edge with the tab closed, then the same spot with the pane slid out, stacked, 2x.
 # Window box (750,380)-(1200,580) measured from the harness shot; re-measure when the deck layout changes.
 t=crop(load("cue-tab"),(750,380,1200,580),2); o=crop(load("cue-pane"),(750,380,1200,580),2)
