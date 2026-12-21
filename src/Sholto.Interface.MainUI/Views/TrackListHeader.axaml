@@ -4,7 +4,7 @@
              xmlns:chips="using:Sholto.Interface.MainUI.Controls.Chips"
              xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.TrackListHeader"
-             x:DataType="tl:ITrackListViewModel"
+             x:DataType="tl:TrackListViewModel"
              Focusable="False">
     <UserControl.Styles>
         <Style Selector="Button.crate:pointerover /template/ ContentPresenter, Button.crate:pressed /template/ ContentPresenter">

@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Counts <see cref="AudioDropout"/> events. While one is recent, a timer (off the app thread; each tick posts back) re-checks
 /// the flash and the count, so they age out; with none recent the timer is off.</summary>
-public sealed class DropoutViewModel : IDropoutViewModel, IEventHandler<AudioDropout>, IDisposable
+public sealed class DropoutViewModel : IEventHandler<AudioDropout>, IDisposable, INotifyPropertyChanged
 {
     private readonly IAppThread _appThread;
     private readonly TimeProvider _time;

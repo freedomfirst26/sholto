@@ -5,7 +5,7 @@ using Sholto.Data;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>See <see cref="IPhaseMeterViewModel"/>. Fed by the App's <see cref="PhaseMeterFrame"/>, replayed on subscribe.
+/// <summary>See <see cref="PhaseMeterViewModel"/>. Fed by the App's <see cref="PhaseMeterFrame"/>, replayed on subscribe.
 /// The strings are rebuilt only when the rounded millisecond value, its sign or <c>HasOffset</c> changes, so a steady
 /// frame allocates nothing.
 /// The beat counters show only while the bars are out of line (<see cref="BarsOff"/>): the gauge already shows beat phase,
@@ -13,7 +13,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// continuous bar-phase offset (a whole beat or more apart), not from comparing the two beat numbers, which disagree for a
 /// few milliseconds at every beat edge; it must also hold for <see cref="PhaseMeterDisplayOptions.BarsOffHoldBeats"/> full
 /// beats before the counters appear or go.</summary>
-public sealed class PhaseMeterViewModel : IPhaseMeterViewModel, IEventHandler<PhaseMeterFrame>
+public sealed class PhaseMeterViewModel : IEventHandler<PhaseMeterFrame>, INotifyPropertyChanged
 {
     /// <summary>The same value as the meter control's default TightMs: inside it the tooltip says "In time".</summary>
     private const int InTimeMs = 10;

@@ -3,7 +3,7 @@
              xmlns:tl="using:Sholto.Interface.MainUI.ViewModels"
              xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.TrackListEmpty"
-             x:DataType="tl:ITrackListViewModel"
+             x:DataType="tl:TrackListViewModel"
              guide:GuideTarget.Id="library.list"
              Focusable="False">
     <!-- The Track List while it holds no songs: an outlined add row above two faded rows (ghost rows), and the line that says how to fill it.

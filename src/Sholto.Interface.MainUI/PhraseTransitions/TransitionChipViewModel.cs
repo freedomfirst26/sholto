@@ -6,10 +6,10 @@ using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.PhraseTransitions;
 
-/// <summary>See <see cref="ITransitionChipViewModel"/>. Fed by <see cref="TransitionChanged"/> (a state event, so the
+/// <summary>See <see cref="TransitionChipViewModel"/>. Fed by <see cref="TransitionChanged"/> (a state event, so the
 /// last one replays on subscribe); every property is re-notified on each change, which the conductor publishes only
 /// when the stage, the count or the blink changes.</summary>
-public sealed class TransitionChipViewModel : ITransitionChipViewModel, IEventHandler<TransitionChanged>
+public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, INotifyPropertyChanged
 {
     private const int CellsPerBar = 4;
 

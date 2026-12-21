@@ -38,8 +38,8 @@ public partial class SystemReportOverlay : UserControl
         if (DataContext is INotifyPropertyChanged vm)
             vm.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName != nameof(ISystemReportViewModel.IsOpen)
-                    || vm is not ISystemReportViewModel { IsOpen: false }) return;
+                if (args.PropertyName != nameof(SystemReportViewModel.IsOpen)
+                    || vm is not SystemReportViewModel { IsOpen: false }) return;
                 foreach (var label in _copied) label.Text = CopyLabel;
                 _copied.Clear();
             };

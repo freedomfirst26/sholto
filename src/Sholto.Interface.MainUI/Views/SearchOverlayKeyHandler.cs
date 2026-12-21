@@ -19,7 +19,7 @@ internal sealed class SearchOverlayKeyHandler(TextBox queryBox) : ISearchOverlay
         return _queryBox.CaretIndex == length && _queryBox.SelectionStart == _queryBox.SelectionEnd;
     }
 
-    public void OnKeyDown(IGlanceViewModel? glance, KeyEventArgs e)
+    public void OnKeyDown(GlanceViewModel? glance, KeyEventArgs e)
     {
         // A swallow set by the previous key never outlives it, whether or not text input followed.
         _swallowNextText = false;

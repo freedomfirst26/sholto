@@ -67,7 +67,7 @@ public class SettingsViewModelTests
         Assert.True(_vm.IsOpen);
         _vm.Close();
         Assert.False(_vm.IsOpen);
-        Assert.Equal([nameof(ISettingsViewModel.IsOpen), nameof(ISettingsViewModel.IsOpen)], changes);
+        Assert.Equal([nameof(SettingsViewModel.IsOpen), nameof(SettingsViewModel.IsOpen)], changes);
     }
 
     [Fact]

@@ -4,7 +4,7 @@ using Sholto.Interface.MainUI.Controls.Chips;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>One source chip on the Track List strip: what brought songs in and how many it brought. The chip's ×
-/// removes the songs only that source brought (see <see cref="ITrackListViewModel.RemoveSource"/>).</summary>
+/// removes the songs only that source brought (see <see cref="TrackListViewModel.RemoveSource"/>).</summary>
 public sealed class TrackListSourceChip(TrackListSource source)
 {
     /// <summary>The source's identity, as the remove command wants it.</summary>

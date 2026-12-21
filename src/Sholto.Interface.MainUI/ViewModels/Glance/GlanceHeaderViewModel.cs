@@ -6,9 +6,8 @@ namespace Sholto.Interface.MainUI.ViewModels.Glance;
 
 /// <summary>The two LOAD TO slots and the ranking's reference deck. The slots are ticked by the frame clock while the overlay is open.</summary>
 public sealed class GlanceHeaderViewModel :
-    IGlanceHeaderViewModel,
     IFrameTickHandler,
-    IEventHandler<LoadConfirmPending>
+    IEventHandler<LoadConfirmPending>, INotifyPropertyChanged
 {
     /// <summary>Frame order: after the Glance view model's own tick.</summary>
     public const int ClockOrder = 110;

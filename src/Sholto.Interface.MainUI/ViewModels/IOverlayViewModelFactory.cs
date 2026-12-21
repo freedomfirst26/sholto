@@ -7,5 +7,5 @@ public interface IOverlayViewModelFactory
     CratePickerViewModel CratePicker();
 
     /// <summary>The inline name field for a new crate or tag.</summary>
-    Naming.INewNameEntry NewName();
+    Naming.NewNameEntryViewModel NewName();
 }

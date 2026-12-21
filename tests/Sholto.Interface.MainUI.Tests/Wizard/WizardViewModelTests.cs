@@ -11,7 +11,7 @@ public sealed class WizardViewModelTests
     private int _finished;
     private int _cancelled;
 
-    private IWizard Build() =>
+    private WizardViewModel Build() =>
         new WizardFactory().Create([_a, _b, _c], () => _finished++, () => _cancelled++, "Done");
 
     [Fact]

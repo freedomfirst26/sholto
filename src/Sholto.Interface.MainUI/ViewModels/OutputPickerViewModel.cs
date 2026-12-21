@@ -11,7 +11,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// returned task completes with the chosen device name, or null if the user cancelled. A press outside the panel
 /// cancels only when the user asked for the picker (the current device is connected); when the App needs an answer
 /// (first run, the saved device missing) it does nothing, the same rule as the Folders panel.</summary>
-public sealed class OutputPickerViewModel : IOutputPickerViewModel
+public sealed class OutputPickerViewModel : IModalContent, INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 

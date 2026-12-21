@@ -8,13 +8,13 @@ namespace Sholto.Interface.MainUI.Tutorial;
 /// <see cref="Changed"/> when any of them moves, and builds the guide's driver once its view model is attached.</summary>
 public sealed class TutorialStage : ITutorialStage
 {
-    private readonly IGlanceViewModel _glance;
-    private readonly IDeckViewModel _deck1;
-    private readonly IDeckViewModel _deck2;
+    private readonly GlanceViewModel _glance;
+    private readonly DeckViewModel _deck1;
+    private readonly DeckViewModel _deck2;
     private readonly IFaceplateGuideCoordinator _faceplate;
     private readonly IFaceplateStepDriverFactory _drivers;
 
-    public TutorialStage(IGlanceViewModel glance, IDeckViewModel deck1, IDeckViewModel deck2,
+    public TutorialStage(GlanceViewModel glance, DeckViewModel deck1, DeckViewModel deck2,
         IFaceplateGuideCoordinator faceplate, IFaceplateStepDriverFactory drivers)
     {
         _glance = glance;
@@ -48,12 +48,12 @@ public sealed class TutorialStage : ITutorialStage
 
     private void OnGlanceChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(IGlanceViewModel.IsOpen) or nameof(IGlanceViewModel.Query)) Changed?.Invoke();
+        if (e.PropertyName is nameof(GlanceViewModel.IsOpen) or nameof(GlanceViewModel.Query)) Changed?.Invoke();
     }
 
     private void OnDeckChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(IDeckViewModel.EditOpen)) Changed?.Invoke();
+        if (e.PropertyName == nameof(DeckViewModel.EditOpen)) Changed?.Invoke();
     }
 
     private void OnFaceplateChanged(object? sender, PropertyChangedEventArgs e)

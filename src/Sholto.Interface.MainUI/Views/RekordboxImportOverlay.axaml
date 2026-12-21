@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ri="using:Sholto.Interface.MainUI.ViewModels.RekordboxImport"
              x:Class="Sholto.Interface.MainUI.Views.RekordboxImportOverlay"
-             x:DataType="ri:IRekordboxImportViewModel"
+             x:DataType="ri:RekordboxImportViewModel"
              Focusable="False">
 
     <UserControl.Resources>
