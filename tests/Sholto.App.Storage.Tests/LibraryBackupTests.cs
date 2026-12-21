@@ -98,7 +98,7 @@ public class LibraryBackupTests
     {
         using var temp = new TempSqliteDatabase();
         await new ContextCapturingStorage().OpenAsync(temp.Path);
-        SqliteConnection.ClearAllPools();
+        SqliteConnection.ClearPool(new SqliteConnection($"Data Source={temp.Path}"));
 
         await new ContextCapturingStorage().OpenAsync(temp.Path);
 
@@ -113,7 +113,7 @@ public class LibraryBackupTests
         {
             var all = db.Database.GetMigrations().ToArray();
             await db.GetService<IMigrator>().MigrateAsync(all[^2]);
-            SqliteConnection.ClearAllPools();
+            SqliteConnection.ClearPool(new SqliteConnection($"Data Source={path}"));
             return (all[^2], all[^1]);
         }
     }
@@ -122,7 +122,7 @@ public class LibraryBackupTests
     {
         await using var db = new SholtoDbContext(((ISholtoDbContextOptionsFactory)new SholtoDbContextOptionsFactory()).Create(path));
         var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
-        SqliteConnection.ClearAllPools();
+        SqliteConnection.ClearPool(new SqliteConnection($"Data Source={path}"));
         return applied;
     }
 
