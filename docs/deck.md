@@ -216,7 +216,6 @@ quiet one turned up; hover the chip for the track's measured loudness. Auto gain
 works the same either way. The chip is also hidden while auto gain is off or the
 loudness isn't known yet.
 
-
 ## Echo
 
 A half-beat echo locked to the track's tempo, triggered from the controller —
