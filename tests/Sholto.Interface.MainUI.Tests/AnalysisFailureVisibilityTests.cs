@@ -3,6 +3,7 @@ using Sholto.App.Analysis.Reporting;
 using Sholto.App.Library;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.App.Browsing;
 
 namespace Sholto.Interface.MainUI.Tests;
 

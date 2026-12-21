@@ -2,6 +2,7 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.Data;
 using Sholto.App.Decks;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 
 namespace Sholto.App.Tests;
 
