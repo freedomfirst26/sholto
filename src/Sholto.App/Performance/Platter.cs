@@ -37,8 +37,8 @@ public sealed class Platter : IPlatter
         _scratch.Touch(command.Deck, command.Touching, command.Shifted);
     }
 
-    /// <summary>The platter turned. Shift + top platter is the silent 2x seek through the track,
-    /// bypassing the audible scratch. (The "4x" in the device mapping's comment is stale.)</summary>
+    /// <summary>The platter turned. Shift + top platter is the silent fast seek through the track,
+    /// bypassing the audible scratch.</summary>
     public void Handle(in TurnPlatter command)
     {
         var deck = command.Deck;
@@ -52,7 +52,7 @@ public sealed class Platter : IPlatter
 
         if (command.Shifted)
         {
-            _seek.Add(deck, command.Delta * _options.TopPlatterSecsPerTick * 2);
+            _seek.Add(deck, command.Delta * _options.TopPlatterSecsPerTick * _options.ShiftSeekMultiplier);
             _recency.MarkJogged(deck);
             return;
         }
