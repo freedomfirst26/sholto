@@ -1,0 +1,33 @@
+name: Set up Sholto
+description: .NET 10, the NuGet cache and the beat model. Run actions/checkout first; a local action needs the checkout.
+
+inputs:
+  model-dir:
+    description: Directory the beat model is saved to. A leading $HOME is expanded.
+    default: $HOME/.local/share/sholto/models
+
+runs:
+  using: composite
+  steps:
+    - name: Set up .NET 10
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - uses: actions/cache@v5
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+        restore-keys: nuget-${{ runner.os }}-
+
+    # The beat-tracker golden tests need the converted weights, and the release ships them. The same file and checksum
+    # as `just beat-model`; the default directory is where the locator looks (~/.local/share/sholto/models).
+    - name: Fetch the beat model
+      shell: bash
+      env:
+        MODEL_DIR: ${{ inputs.model-dir }}
+      run: |
+        dir="${MODEL_DIR/#\$HOME/$HOME}"
+        mkdir -p "$dir"
+        curl -fL --retry 3 -o "$dir/beat-this-final0.sbm" https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
+        echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  $dir/beat-this-final0.sbm" | sha256sum -c -
