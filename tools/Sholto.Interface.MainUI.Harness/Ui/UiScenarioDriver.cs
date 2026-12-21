@@ -343,8 +343,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         _publisher.Publish(new DeckHotCuesChanged(0,
         [
             new HotCue(0, 8, CueColour.Pink, "Intro"), new HotCue(1, 32, CueColour.Red, "Verse"),
-            new HotCue(2, 64.5, CueColour.Orange, "Drop"), new HotCue(3, 96, CueColour.Yellow, "Build"),
-            new HotCue(4, 120, CueColour.Green, "Break"), new HotCue(5, 152, CueColour.Aqua, "Vocal"),
+            new HotCue(2, 64.5, CueColour.Orange, "Bassline drop"), new HotCue(3, 96, CueColour.Yellow, "Second build"),
+            new HotCue(4, 120, CueColour.Green, "Break"), new HotCue(5, 152, CueColour.Aqua, "Vocal break"),
             new HotCue(6, 180, CueColour.Blue), new HotCue(7, 210, CueColour.Purple, "Outro"),
         ]));
         _publisher.Publish(new DeckMemoryChanged(0,
