@@ -1,5 +1,5 @@
 using Sholto.App.Library.Import;
-using Sholto.App.Library.Rekordbox;
+using Sholto.App.Browsing.Rekordbox;
 using Sholto.Data.RekordboxImport;
 
 namespace Sholto.App.Tests;

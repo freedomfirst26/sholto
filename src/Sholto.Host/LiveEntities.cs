@@ -27,7 +27,7 @@ using Sholto.Interface.MainUI.Shell;
 namespace Sholto.Host;
 
 /// <summary>The real assembly of the three entities: a real DDJ-FLX4
-/// <see cref="Controller"/>, the real <see cref="MainWindow"/> as the keyboard (raw key events, recognised into gestures by the composition root), and
+/// <see cref="ControllerSurface"/>, the real <see cref="MainWindow"/> as the keyboard (raw key events, recognised into gestures by the composition root), and
 /// a real <see cref="MainViewModel"/> over the headless core. Constructed by
 /// <c>Program.BuildAvaloniaApp</c> and handed to <c>App</c>'s constructor (Avalonia's
 /// <c>AppBuilder.Configure&lt;TApp&gt;(Func&lt;TApp&gt;)</c> overload makes that
@@ -185,7 +185,7 @@ public sealed class LiveEntities(
     }
 
     public IControlSurface CreateControlSurface() =>
-        _surface ??= new Sholto.Interface.Controller.Controller(
+        _surface ??= new Sholto.Interface.Controller.ControllerSurface(
             _midi ?? throw new InvalidOperationException(
                 $"{nameof(UseMidi)} must be called before the control surface is created."));
 }

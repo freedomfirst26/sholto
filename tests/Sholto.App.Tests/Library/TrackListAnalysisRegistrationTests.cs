@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.Data;
 using Xunit;
 

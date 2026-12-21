@@ -4,6 +4,7 @@ using Sholto.App.Analysis.Processing;
 using Sholto.App.Library.Crates;
 using Sholto.Data;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 
 namespace Sholto.App.Tests;
 

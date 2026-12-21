@@ -81,7 +81,7 @@ public sealed class UiHost(
     private readonly IDemoLibrary _demoLibrary = demoLibrary;
     private readonly TransitionWatch _transition = transition;
 
-    public (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(Scenario scenario)
+    public (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(BenchScenario scenario)
     {
         var (app, driver) = Mount();
 

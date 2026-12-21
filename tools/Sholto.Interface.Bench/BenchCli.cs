@@ -127,7 +127,7 @@ internal sealed class BenchCli(
             Scenario JSON: { "actions": [ { "action": "load"|"gain"|"play"|"crossfader"|"wait"|
               "scan"|"gesture"|"midi", ... } ] }. (key / click / screenshot are harness-only.)
               "gesture" drives the real controller input/command bus/performance stack —
-              see Scenario.cs and Sholto.Interface.Bench/Controller/ScenarioGestureFactory.cs for the
+              see BenchScenario.cs and Sholto.Interface.Bench/Controller/ScenarioGestureFactory.cs for the
               field each ControllerEvent needs. "midi" translates a raw NoteEvent/CcEvent
               through the FLX-4 mapping first, one layer above "gesture". Both, and "scan",
               are headless-only (they need the core + input stack, which only the headless

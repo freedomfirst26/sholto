@@ -130,7 +130,7 @@ public class KeyLockPadTests
     public void Key_lock_lights_pad_one_on_the_key_shift_note()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
         using var feedback = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));

@@ -5,7 +5,7 @@ namespace Sholto.Interface.Bench.Scenario;
 
 /// <summary>
 /// Interprets the deck-level actions (load, gain, play, crossfader, wait) of a
-/// <see cref="Scenario"/> against a set of real <see cref="Deck"/> objects. Deck-
+/// <see cref="BenchScenario"/> against a set of real <see cref="Deck"/> objects. Deck-
 /// level because that's the one type every host shares: <c>render</c>/<c>state</c>
 /// build theirs via <see cref="Sholto.Interface.Bench.Rendering.BenchDeck"/>, and <c>headless</c>
 /// drives the same type behind the core's deck sessions (backed by the same Deck class, different owner). This runner never knows
@@ -38,7 +38,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
     /// for something this host cannot do, not have it vanish quietly.</summary>
     public Action<ScenarioAction>? OnUiAction { get; init; }
 
-    public void Run(Scenario scenario)
+    public void Run(BenchScenario scenario)
     {
         foreach (var action in scenario.Actions) Execute(action);
     }

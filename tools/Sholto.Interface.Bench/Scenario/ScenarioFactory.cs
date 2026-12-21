@@ -16,14 +16,14 @@ public sealed class ScenarioFactory : IScenarioFactory
         AllowTrailingCommas = true,
     };
 
-    public Scenario CreateFromFile(string path) => Create(File.ReadAllText(path));
+    public BenchScenario CreateFromFile(string path) => Create(File.ReadAllText(path));
 
-    public Scenario Create(string json)
+    public BenchScenario Create(string json)
     {
-        Scenario? scenario;
+        BenchScenario? scenario;
         try
         {
-            scenario = JsonSerializer.Deserialize<Scenario>(json, JsonOptions);
+            scenario = JsonSerializer.Deserialize<BenchScenario>(json, JsonOptions);
         }
         catch (JsonException ex)
         {

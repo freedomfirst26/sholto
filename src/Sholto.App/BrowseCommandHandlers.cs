@@ -1,5 +1,5 @@
 using Sholto.Data;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Loading;
 
 namespace Sholto.App;

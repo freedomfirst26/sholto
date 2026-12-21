@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
