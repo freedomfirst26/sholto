@@ -41,6 +41,57 @@ public class CuePaneViewModelTests
         Assert.False(pane.IsOpen);
     }
 
+    private static void Load(CuePaneViewModel pane) =>
+        ((IEventHandler<DeckContentChanged>)pane.Card).Handle(new DeckContentChanged(0, new DeckTrack("/a.mp3", "T", "A", TimeSpan.FromMinutes(3)), DeckLoadState.Loaded, true, null));
+
+    private static void Cues(CuePaneViewModel pane, params HotCue[] cues) =>
+        ((IEventHandler<DeckHotCuesChanged>)pane.Card).Handle(new DeckHotCuesChanged(0, cues));
+
+    [Fact]
+    public void Loading_a_track_with_hot_cues_opens_the_pane()
+    {
+        var pane = Pane();
+        Load(pane);
+        Cues(pane, new HotCue(0, 10, CueColour.Pink, ""));
+        Assert.True(pane.IsOpen);
+    }
+
+    [Fact]
+    public void Loading_a_track_without_hot_cues_leaves_it_closed_and_closes_an_open_one()
+    {
+        var pane = Pane();
+        Load(pane);
+        Cues(pane);
+        Assert.False(pane.IsOpen);
+        pane.Toggle();
+        Load(pane);
+        ((IEventHandler<DeckContentChanged>)pane.Card).Handle(new DeckContentChanged(0, null, DeckLoadState.Loading, false, null));
+        Load(pane);
+        Cues(pane);
+        Assert.False(pane.IsOpen);
+    }
+
+    [Fact]
+    public void Closed_by_the_dj_stays_closed_when_a_cue_is_added_later()
+    {
+        var pane = Pane();
+        Load(pane);
+        Cues(pane, new HotCue(0, 10, CueColour.Pink, ""));
+        pane.Close();
+        Cues(pane, new HotCue(0, 10, CueColour.Pink, ""), new HotCue(1, 20, CueColour.Blue, ""));
+        Assert.False(pane.IsOpen);
+    }
+
+    [Fact]
+    public void Setting_the_first_cue_mid_set_does_not_open_the_pane()
+    {
+        var pane = Pane();
+        Load(pane);
+        Cues(pane);
+        Cues(pane, new HotCue(0, 10, CueColour.Pink, ""));
+        Assert.False(pane.IsOpen);
+    }
+
     [Fact]
     public void Starts_closed_toggles_and_closes()
     {
@@ -108,7 +159,7 @@ public class CuePaneViewModelTests
         IEventHandler<DeckHotCuesChanged> cues = pane.Card;
         cues.Handle(new DeckHotCuesChanged(0, [new HotCue(1, 5, CueColour.Pink)]));
         Assert.True(pad.IsPlayMode);
-        Assert.Equal("Play on click", pad.ModeTip);
+        Assert.Equal("Play mode: tap to jump and keep playing (click for Hold)", pad.ModeTip);
 
         pad.ToggleMode();
         Assert.Equal(HotCueTriggerMode.Hold, Assert.IsType<SetHotCueMode>(Assert.Single(sender.Sent)).Mode);
@@ -116,7 +167,7 @@ public class CuePaneViewModelTests
 
         cues.Handle(new DeckHotCuesChanged(0, [new HotCue(1, 5, CueColour.Pink, null, HotCueTriggerMode.Hold)]));
         Assert.True(pad.IsHoldMode);
-        Assert.Equal("Play while held", pad.ModeTip);
+        Assert.Equal("Hold mode: plays only while held (click for Play)", pad.ModeTip);
     }
 
     [Fact]
