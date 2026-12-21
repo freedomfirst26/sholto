@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # NuGet: root "/" covers Sholto.slnx and the Directory.Build.props.
+  # Minor and patch updates are bundled into one PR; majors (audio, Avalonia,
+  # EF) are left ungrouped so each major comes as its own PR.
+  - package-ecosystem: "nuget"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      nuget-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps"
+    groups:
+      actions:
+        patterns:
+          - "*"
