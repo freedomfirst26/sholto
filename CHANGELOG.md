@@ -13,6 +13,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot-cue pads.
 - **Shift + jog wheel search is half as fast**, so it is easier to land where you want.
 - **Hot-cue pad labels read on every colour.** Each pad's number and name use black or white, whichever is easier to read on that colour in the current theme, and sit on a small dark chip when neither is. Themes can set `padOutline` to change the outline of an empty pad.
 - **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
