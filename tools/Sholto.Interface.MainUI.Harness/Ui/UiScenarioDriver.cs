@@ -360,8 +360,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         ]));
         _publisher.Publish(new DeckMemoryChanged(1, [new MemoryPoint(1, 30, null, CueColour.Orange, "Mix out", false)]));
         Settle();
-        _vm.CuePane1?.Toggle();
-        _vm.CuePane2?.Toggle();
+        // A track with cues opens its panel by itself on load; open whichever is still shut.
+        if (_vm.CuePane1 is { IsOpen: false } pane1) pane1.Toggle();
+        if (_vm.CuePane2 is { IsOpen: false } pane2) pane2.Toggle();
         Settle();
     }
 

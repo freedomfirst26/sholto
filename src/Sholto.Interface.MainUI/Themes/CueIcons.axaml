@@ -2,8 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Hot-cue pad mode icons, 24x24, filled, geometry only (the colour comes from where they are used). -->
 
-    <!-- Plays on click: a play triangle (the pad jumps to the cue and the deck plays on). -->
-    <StreamGeometry x:Key="CuePlayTriggerIcon">M7,4 L20,12 L7,20Z</StreamGeometry>
-    <!-- Plays while held: a play triangle over a bar (the deck plays only as long as the pad is held). -->
-    <StreamGeometry x:Key="CuePlayHoldIcon">M8,1.5 L17.5,8 L8,14.5Z M4,18 H20 V22.5 H4Z</StreamGeometry>
+    <!-- Play mode (tap jumps and keeps playing): a solid play triangle. -->
+    <StreamGeometry x:Key="CuePlayTriggerIcon">M8,4.5 L20,12 L8,19.5Z</StreamGeometry>
+    <!-- Hold mode (plays only while held): a play triangle over a bar. -->
+    <StreamGeometry x:Key="CuePlayHoldIcon">M8,3 L18,9.5 L8,16Z M5,19 H19 V21.5 H5Z</StreamGeometry>
 </ResourceDictionary>

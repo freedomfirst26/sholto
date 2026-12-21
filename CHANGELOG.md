@@ -14,6 +14,8 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Hot-cue pads show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering a pad shows what the icon does.
+- **A deck's hot-cue card opens by itself when you load a track with hot cues.** A track without hot cues leaves it closed; close it and it stays closed until the next load.
 - **Hot-cue names show on the waveform, and the labels are bigger.** A named hot cue's tab at the bottom of the scrolling waveform now grows to read "number name" (long names are cut with …; if two labels would collide, the earlier one shows just its number). Hot-cue tab text on the waveform and the labels on the overview strip are larger and easier to read.
 - **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot-cue pads.
 - **Shift + jog wheel search is half as fast**, so it is easier to land where you want.

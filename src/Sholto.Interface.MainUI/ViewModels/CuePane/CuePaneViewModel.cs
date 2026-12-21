@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 /// <summary>One deck's hot-cue pane: a tab on the deck's right edge, and a card of
 /// the eight pads that slides in over the waveform from the deck's right edge (<see cref="CueDeckCardViewModel"/>).
 /// It overlays: the decks, waveforms and track list never move. The card
-/// closes on click-away, on Esc and when the track ejects. Open or closed is presentation state and is not kept.</summary>
+/// closes on click-away, on Esc and when the track ejects, and opens by itself on loading a track that has hot cues. Open or closed is presentation state and is not kept.</summary>
 public sealed class CuePaneViewModel : INotifyPropertyChanged
 {
     private readonly CuePaneOptions _options;
@@ -17,6 +17,9 @@ public sealed class CuePaneViewModel : INotifyPropertyChanged
     {
         _options = options.Value;
         Card = card;
+        // A freshly loaded track with hot cues opens the pane by itself; one without leaves it closed. Only the first
+        // snapshot after a load counts, so setting a cue mid-set never pops it open.
+        card.FirstCuesAfterLoad += count => SetOpen(count > 0);
         card.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(CueDeckCardViewModel.HasTrack))

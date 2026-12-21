@@ -38,7 +38,7 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     public HotCueTriggerMode Mode => _cue?.Mode ?? HotCueTriggerMode.Play;
     public bool IsPlayMode => Mode == HotCueTriggerMode.Play;
     public bool IsHoldMode => Mode == HotCueTriggerMode.Hold;
-    public string ModeTip => IsPlayMode ? "Play on click" : "Play while held";
+    public string ModeTip => IsPlayMode ? "Play mode: tap to jump and keep playing (click for Hold)" : "Hold mode: plays only while held (click for Play)";
 
     /// <summary>The mode icon clicked: ask the App to switch between Play and Hold.</summary>
     public void ToggleMode()
