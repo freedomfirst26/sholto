@@ -189,7 +189,6 @@ A static file server is enough: put the tarball built as `release.yml` builds it
 `releases/latest` file holding `{"tag_name":"<tag>","assets":[{"name":"sholto-linux-x64.tar.gz","browser_download_url":"http://127.0.0.1:8765/download/<tag>/sholto-linux-x64.tar.gz"}]}`,
 then serve the folder with `python3 -m http.server 8765 --bind 127.0.0.1` and run
 `cat get-sholto.sh | HOME=/tmp/fresh SHOLTO_SETUP_URL=file:///.../sholto-setup-linux-x64 SHOLTO_RELEASES_API=http://127.0.0.1:8765/releases bash -s -- --no-run`.
-The Linux run of this, step by step, is in `docs/plans/csharp-installer/e2e-linux.md`.
 
 ## Audio priority and timing (Linux and Windows)
 

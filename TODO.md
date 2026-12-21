@@ -12,7 +12,7 @@
       on WASAPI, where `PipeWireRouter` is a no-op). It stays as code; the maintainer tests it on his
       Windows PC with the FLX4 before the next release, and the docs keep saying "Windows is on the way"
       until he has. The PowerShell installers are gone: one C# installer, `sholto-setup`, installs on
-      both OSes (docs/plans/csharp-installer); on Windows it is unproven until that plan's Task 13 passes
+      both OSes; on Windows it is unproven until the installer's end-to-end run passes
       on his PC, and docs/install.md calls Windows a preview until then. The audit behind this is the "Sholto: which third-party pieces would not work on
       Windows today" plan (items B1-B12, C1-C8, findings at its end).
 

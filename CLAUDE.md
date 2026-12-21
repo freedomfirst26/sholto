@@ -243,6 +243,7 @@ Every builder runs the `ship-feature` skill (`.claude/skills/ship-feature/SKILL.
   The only exception is anything into `main` (release promote, hotfix): that stays a PR that
   The maintainer merges; agents print the commands and stop.
 - **Delete branches once merged.** After a PR into `develop` merges, delete its branch: remote with `gh pr merge --delete-branch` (or `gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`), then the local branch and worktree. Never delete a branch that has an open PR.
+- **Plans live on feature branches, never on `develop`.** Plans, specs and test-run logs live only on the feature branch that does the work (e.g. `docs/plans/<feature>/` on that branch). Remove them before the branch merges into `develop`; `develop` and `main` never carry plans. A builder whose plan is on another branch reads it with `git show origin/<branch>:<path>`.
 - **CI runs only before `main`**: on pushes to `release/**` and on the PR into `main`. It does not run
   for PRs into `develop` or pushes to `develop` and work branches. Anyone may run it by hand when a
   change is risky: `gh workflow run ci.yml --ref <branch>`.
