@@ -190,7 +190,7 @@ public partial class SearchOverlay : UserControl
     private void SyncChips()
     {
         if (Glance is not { } glance) return;
-        QueryBox.Watermark = glance.Chips.Count > 0 ? ChipWatermark : DefaultWatermark;
+        QueryBox.PlaceholderText = glance.Chips.Count > 0 ? ChipWatermark : DefaultWatermark;
         RemoveChipHint.IsVisible = glance.Chips.Count > 0;
         _results.SyncEmpty(glance);
     }

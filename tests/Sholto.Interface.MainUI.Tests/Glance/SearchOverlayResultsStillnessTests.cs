@@ -47,7 +47,7 @@ public class SearchOverlayResultsStillnessTests
     private static double RowTop(ListBox list)
     {
         var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
-        var root = (Visual)list.GetVisualRoot()!;
+        var root = TopLevel.GetTopLevel(list)!;
         return row.TranslatePoint(new Point(0, 0), root)!.Value.Y;
     }
 
