@@ -82,6 +82,14 @@ public sealed partial class GpuPackPinsTests
     }
 
     [Fact]
+    public void The_labels_name_the_pinned_major_versions()
+    {
+        Assert.Equal($"CUDA {Version("nvidia-cuda-runtime").Split('.')[0]}", _manifest.CudaLabel);
+        Assert.Equal($"cuDNN {Version("nvidia-cudnn-cu13").Split('.')[0]}", _manifest.CudnnLabel);
+        Assert.Equal("2 GB", _manifest.DownloadSize);
+    }
+
+    [Fact]
     public void A_missing_key_is_invalid_data()
     {
         Assert.Throws<InvalidDataException>(() => new GpuPackManifestFactory().Create("""{ "id": "x" }"""));

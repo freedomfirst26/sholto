@@ -13,6 +13,7 @@ public sealed class LinuxDesktopEntry(
     IDesktopEntryFactory entries,
     IProcessRunner runner,
     IExternalToolFinder finder,
+    SetupOptions options,
     string applicationsDir) : IAppMenuEntry
 {
     private const string FileName = "sholto.desktop";
@@ -24,13 +25,14 @@ public sealed class LinuxDesktopEntry(
     private readonly IDesktopEntryFactory _entries = entries;
     private readonly IProcessRunner _runner = runner;
     private readonly IExternalToolFinder _finder = finder;
+    private readonly SetupOptions _options = options;
     private readonly string _applicationsDir = applicationsDir;
 
     public void Write(InstallLayout layout)
     {
         Directory.CreateDirectory(_applicationsDir);
-        var hasIcon = File.Exists(_entries.IconPath(layout));
-        File.WriteAllText(Path.Combine(_applicationsDir, FileName), _entries.Create(layout, hasIcon));
+        var icon = Path.Combine(layout.AppDir, _options.IconFileName);
+        File.WriteAllText(Path.Combine(_applicationsDir, FileName), _entries.Create(layout, File.Exists(icon) ? icon : null));
 
         var updater = _finder.Locate(UpdateDatabase);
         if (updater is not null) _runner.Capture(updater, [_applicationsDir], TimeSpan.FromSeconds(UpdateDatabaseTimeoutSeconds));

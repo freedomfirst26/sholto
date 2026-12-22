@@ -4,11 +4,21 @@ namespace Sholto.App.Setup;
 /// A plain object with settable properties: the setup's composition root builds it, tests override single values.</summary>
 public sealed class SetupOptions
 {
+    private const string GitHubApi = "https://api.github.com/repos";
+    private const string GitHubSite = "https://github.com";
+    private const string Releases = "releases";
+
     /// <summary>The GitHub repository releases come from, as owner/name.</summary>
     public string Repository { get; set; } = "freedomfirst26/sholto";
 
     /// <summary>The GitHub REST endpoint that lists the repository's releases.</summary>
-    public string ReleasesApi { get; set; } = "https://api.github.com/repos/freedomfirst26/sholto/releases";
+    public string ReleasesApi
+    {
+        get => field ?? $"{GitHubApi}/{Repository}/{Releases}";
+        set;
+    }
+
+    public string ReleasesPage => $"{GitHubSite}/{Repository}/{Releases}";
 
     /// <summary>The User-Agent sent with every request (GitHub's API refuses requests without one).</summary>
     public string UserAgent { get; set; } = "sholto-setup";

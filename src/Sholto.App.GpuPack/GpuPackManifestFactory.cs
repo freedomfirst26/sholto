@@ -12,6 +12,9 @@ public sealed class GpuPackManifestFactory : IGpuPackManifestFactory
         return new GpuPackManifest(
             Text(root, "id"),
             Required(root, "minDriverMajor").GetInt32(),
+            Text(root, "cudaLabel"),
+            Text(root, "cudnnLabel"),
+            Text(root, "downloadSize"),
             Text(root, "onnxRuntimeVersion"),
             Required(root, "components").EnumerateArray()
                 .Select(c => new GpuPackComponent(Text(c, "name"), Text(c, "version"))).ToList(),

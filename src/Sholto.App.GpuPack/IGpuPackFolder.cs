@@ -8,7 +8,7 @@ public interface IGpuPackFolder
     string Target { get; }
 
     /// <summary>The pack folder, or null when it is not installed (no CUDA provider in it).</summary>
-    string? Folder { get; }
+    string? InstalledFolder { get; }
 
     /// <summary>The ONNX Runtime core library inside the pack (it must sit beside the provider), or null.</summary>
     string? CoreLibrary { get; }
@@ -18,4 +18,6 @@ public interface IGpuPackFolder
 
     /// <summary>The id in the pack's <c>PACK-ID</c> marker, trimmed of whitespace (LF or CRLF), or null when there is none.</summary>
     string? InstalledId { get; }
+
+    Task WriteIdAsync(string folder, string id, CancellationToken ct);
 }

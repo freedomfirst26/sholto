@@ -1,6 +1,9 @@
 {
   "id": "ort-1.32.0+cuda-13.5.76+cudnn-9.29.0.40",
   "minDriverMajor": 580,
+  "cudaLabel": "CUDA 13",
+  "cudnnLabel": "cuDNN 9",
+  "downloadSize": "2 GB",
   "onnxRuntimeVersion": "1.32.0",
   "components": [
     { "name": "nvidia-cuda-runtime", "version": "13.5.76" },

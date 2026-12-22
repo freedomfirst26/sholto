@@ -24,7 +24,7 @@ public sealed class LinuxDesktopEntryTests : IDisposable
         Entry(new StubToolFinder()).Write(Layout());
 
         var written = File.ReadAllText(Path.Combine(Applications, "sholto.desktop"));
-        Assert.Equal(_factory.Create(Layout(), hasIcon: false), written);
+        Assert.Equal(_factory.Create(Layout(), iconPath: null), written);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class LinuxDesktopEntryTests : IDisposable
         Assert.True(File.Exists(Path.Combine(Applications, "sholto.desktop")));
     }
 
-    private LinuxDesktopEntry Entry(StubToolFinder finder) => new(_factory, _runner, finder, Applications);
+    private LinuxDesktopEntry Entry(StubToolFinder finder) => new(_factory, _runner, finder, new SetupOptions(), Applications);
 
     private InstallLayout Layout() =>
         new(App, App, Path.Combine(App, ".version"), Path.Combine(App, "Sholto"), Path.Combine(App, "sholto-setup"));
