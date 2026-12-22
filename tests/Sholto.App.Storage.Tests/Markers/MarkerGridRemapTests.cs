@@ -40,11 +40,21 @@ public class MarkerGridRemapTests : IAsyncLifetime
         await _db.AddRowAsync(_db.TrackA, MarkerKind.Hot, 4, slot: 0);
         await _db.AddRowAsync(_db.TrackA, MarkerKind.Cue, 5);
 
-        await _store.RemapAsync(_db.TrackA, s => s + 1);
+        await _store.RemapAsync(_db.TrackA, s => s + 1, (_, end) => end + 1);
 
         Assert.Equal(
             [(MarkerKind.Memory, 2.0, null), (MarkerKind.Loop, 3.0, 4.0), (MarkerKind.Hot, 5.0, null), (MarkerKind.Cue, 6.0, null)],
             await RowsAsync(_db.TrackA));
+    }
+
+    [Fact]
+    public async Task RemapGivesTheEndTheOldStart()
+    {
+        await _db.AddRowAsync(_db.TrackA, MarkerKind.Loop, 2, 3);
+
+        await _store.RemapAsync(_db.TrackA, s => s + 10, (start, end) => start * 100 + end);
+
+        Assert.Equal([(MarkerKind.Loop, 12.0, 203.0)], await RowsAsync(_db.TrackA));
     }
 
     [Fact]
@@ -53,7 +63,7 @@ public class MarkerGridRemapTests : IAsyncLifetime
         await _db.AddRowAsync(_db.TrackA, MarkerKind.Memory, 1);
         await _db.AddRowAsync(_db.TrackB, MarkerKind.Memory, 1);
 
-        await _store.RemapAsync(_db.TrackA, s => s * 2);
+        await _store.RemapAsync(_db.TrackA, s => s * 2, (_, end) => end * 2);
 
         Assert.Equal([(MarkerKind.Memory, 1.0, null)], await RowsAsync(_db.TrackB));
     }
@@ -61,7 +71,7 @@ public class MarkerGridRemapTests : IAsyncLifetime
     [Fact]
     public async Task RemapOfATrackWithNoMarkersDoesNothing()
     {
-        await _store.RemapAsync(_db.TrackA, s => s + 1);
+        await _store.RemapAsync(_db.TrackA, s => s + 1, (_, end) => end + 1);
         Assert.Empty(await RowsAsync(_db.TrackA));
     }
 }

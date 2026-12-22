@@ -89,12 +89,13 @@ public sealed class CoreFactory(
             _logs.Create("Library"), _logs.Create("Tags"));
         var snap = new BeatSnap();
         var savedLoopBeats = new SavedLoopBeats();
+        var markerWrites = new MarkerWriteQueue();
         var memoryLog = _logs.Create("Memory");
-        var memory = new DeckMemory(decks, new DeckTrackSaves(decks, library, _appThread, memoryLog), _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, memoryLog);
-        var hotCues = new DeckHotCues(decks, new DeckTrackSaves(decks, library, _appThread, _logs.Create("HotCue")), _publisher, _hotCueOptions);
-        var cuePoint = new DeckCuePoint(decks, new DeckTrackSaves(decks, library, _appThread, _logs.Create("CuePoint")), _publisher, _frameClock, _cuePointOptions);
+        var memory = new DeckMemory(decks, new DeckTrackSaves(decks, library, _appThread, markerWrites, memoryLog), _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, memoryLog);
+        var hotCues = new DeckHotCues(decks, new DeckTrackSaves(decks, library, _appThread, markerWrites, _logs.Create("HotCue")), _publisher, _hotCueOptions);
+        var cuePoint = new DeckCuePoint(decks, new DeckTrackSaves(decks, library, _appThread, markerWrites, _logs.Create("CuePoint")), _publisher, _frameClock, _cuePointOptions);
         var reload = new DeckTrackDataReload(memory, hotCues, cuePoint, _appThread);
-        var gridFollower = new DeckGridFollower(decks, library, new MarkerGridMapping(), reload, _logs.Create("MarkerGrid"));
+        var gridFollower = new DeckGridFollower(decks, library, new MarkerGridMapping(), reload, markerWrites, _logs.Create("MarkerGrid"));
         var searchPick = new SearchPick(library);
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,

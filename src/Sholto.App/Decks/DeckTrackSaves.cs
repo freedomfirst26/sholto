@@ -4,17 +4,17 @@ using Sholto.Data.Timing;
 
 namespace Sholto.App.Decks;
 
-public sealed class DeckTrackSaves(IDecks decks, ILibrarySession library, IAppThread appThread, ILog log) : IDeckTrackSaves
+public sealed class DeckTrackSaves(IDecks decks, ILibrarySession library, IAppThread appThread, IMarkerWriteQueue writes, ILog log) : IDeckTrackSaves
 {
     private readonly IDecks _decks = decks;
     private readonly ILibrarySession _library = library;
     private readonly IAppThread _appThread = appThread;
+    private readonly IMarkerWriteQueue _writes = writes;
     private readonly ILog _log = log;
-    private Task _writes = Task.CompletedTask;
 
     public Guid TrackIdOf(int deck) => _library.LoadedTrackId(_decks.DeckFor(deck));
 
-    public void Persist(string op, Func<Task> write) => _writes = ChainAsync(_writes, op, write);
+    public void Persist(string op, Func<Task> write) => _ = PersistAsync(op, _writes.Enqueue(write));
 
     public async Task LoadAsync<T>(int deck, Func<Guid, Task<T>> read, Action<T> apply)
     {
@@ -22,7 +22,7 @@ public sealed class DeckTrackSaves(IDecks decks, ILibrarySession library, IAppTh
         {
             var trackId = TrackIdOf(deck);
             if (trackId == Guid.Empty) return;
-            await _writes;   // a save made just before this load must be read back
+            await _writes.Pending;   // a save made just before this load must be read back
             var saved = await read(trackId);
             await _appThread.InvokeAsync(() =>
             {
@@ -37,12 +37,11 @@ public sealed class DeckTrackSaves(IDecks decks, ILibrarySession library, IAppTh
         }
     }
 
-    private async Task ChainAsync(Task previous, string op, Func<Task> write)
+    private async Task PersistAsync(string op, Task write)
     {
-        await previous;   // never faults: every link catches
         try
         {
-            await write();
+            await write;
         }
         catch (Exception ex)
         {
