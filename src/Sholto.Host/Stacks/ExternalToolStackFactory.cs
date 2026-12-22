@@ -9,6 +9,10 @@ using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.BeatTracking;
 using Sholto.App.BeatTracking.Weights;
 using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Discovery;
+using Sholto.App.ExternalTools.Processes;
+using Sholto.App.ExternalTools.Realtime;
+using Sholto.App.ExternalTools.StemWorker;
 using Sholto.Data;
 using Sholto.Host.Configuration;
 

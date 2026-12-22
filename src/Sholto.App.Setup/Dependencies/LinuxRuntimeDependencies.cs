@@ -1,4 +1,4 @@
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.Setup.Output;
 using Sholto.App.Setup.Processes;
 
