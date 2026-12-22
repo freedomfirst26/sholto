@@ -3,7 +3,7 @@ namespace Sholto.Interface.Bench.Scratch;
 /// <summary>The scratch probe's track: both channels a straight line from <see cref="Low"/> to <see cref="High"/>
 /// over the whole track, so a linearly interpolated read at any fractional source frame plays exactly that frame's
 /// height, and the output can be read back as the position the needle was on.</summary>
-public sealed class PositionRamp
+public sealed class PositionRamp : IPositionRamp
 {
     private const float Low = -0.5f;
     private const float High = 0.5f;

@@ -11,7 +11,7 @@ internal sealed class FaceplateTestRig
 {
     public FaceplateTestRig()
     {
-        var doc = new FaceplateDocLoader().Load(new DdjFlx4Faceplate());
+        var doc = new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate());
         ViewModel = new FaceplateViewModel(doc, new RecordingCommandSender());
         var brushes = new FaceplateBrushes();
         var board = new FaceplateBoard(new Grid(), new ContentControl(), new Canvas(),

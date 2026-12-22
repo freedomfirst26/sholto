@@ -149,7 +149,7 @@ public sealed class DdjFlx4Options
     public int PadModeBeatLoopNote { get; set; } = 0x6D;
     public int PadModeKeyShiftNote { get; set; } = 0x6F;
     /// <summary>PAD FX1 page: note of pad 0; pad N = PadFx1NoteBase + N (captured: pads 1-3 →
-    /// 0x10/0x11/0x12). Pad 0 is the echo, pad 1 the roll, pad 2 the crush, pad 3 the trans (its note 0x13 follows the captured run, not yet confirmed on the unit); the rest are unmapped.</summary>
+    /// 0x10/0x11/0x12). Pad 0 is the echo, pad 1 the crush, pad 2 the roll, pad 3 the trans (its note 0x13 follows the captured run, not yet confirmed on the unit); the rest are unmapped.</summary>
     public int PadFx1NoteBase { get; set; } = 0x10;
 
     // --- Notes: loop section ---------------------------------------------------------

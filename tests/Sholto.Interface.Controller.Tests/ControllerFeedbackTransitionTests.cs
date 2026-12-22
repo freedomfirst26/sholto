@@ -13,7 +13,7 @@ public class ControllerFeedbackTransitionTests
 
     private ControllerFeedback Make()
     {
-        var feedback = new ControllerFeedback(_surface, _bus, _clock);
+        var feedback = new ControllerFeedback(_surface, _bus, new LoopLightBlinker(_surface, _clock));
         feedback.Subscribe();
         return feedback;
     }

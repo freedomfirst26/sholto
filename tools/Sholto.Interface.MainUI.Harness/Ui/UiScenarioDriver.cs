@@ -55,12 +55,15 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// <param name="showcase">Makes up the analysis an "analyse" step gives a loaded deck.</param>
 /// <param name="keys">Parses the Camelot codes of "analyse" and "row" steps.</param>
 /// <param name="publisher">The bus a "controller" step announces the controller's connection on.</param>
-/// <param name="uiClock">The clock the view models' per-frame work runs on, ticked while a step settles.</param>
 /// <param name="demoLibrary">The real library database the "scan" and "database" steps use, filled with made-up crates and tags.</param>
 /// <param name="transition">The last phrase-transition state the App published, for the "state" block and the step diffs.</param>
+/// <param name="settler">Lets posted work land between steps.</param>
+/// <param name="demos">Publishes the made-up state the demo click targets show.</param>
+/// <param name="tour">Drives the first-run tour.</param>
 public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, GestureHost gestureHost, CoreStack core, IReadOnlyList<Deck> decks,
     IScenarioGestureFactory gestureFactory, ICoreSnapshot snapshot, IStateDiff diff, IShowcaseAnalysisFactory showcase,
-    IKeyFactory keys, IEventPublisher publisher, ManualFrameClock uiClock, IDemoLibrary demoLibrary, TransitionWatch transition)
+    IKeyFactory keys, IEventPublisher publisher, IDemoLibrary demoLibrary, ITransitionWatch transition,
+    IUiSettler settler, IDemoStateSeeder demos, ITourDriver tour)
 {
     /// <summary>How long a screenshot lets background work (preview bakes, posted analysis events) land
     /// before it captures, ticking the performance clock so the decks' play positions are current.</summary>
@@ -72,12 +75,12 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>The click targets that drive the first-run tour start with this.</summary>
     private const string TourTargetPrefix = "Tutorial:";
 
-    private const string TourChapterPrefix = "Chapter:";
-
-    private const string TourStepPrefix = "Step:";
-
     /// <summary>A real pointer click on a button of the tour's card ("TourCard:BackButton", "TourCard:NextButton").</summary>
     private const string TourCardPrefix = "TourCard:";
+
+    private const string StarTargetPrefix = "Star:";
+
+    private const int StarCount = 5;
 
     private readonly MainWindow _window = window;
     private readonly MainViewModel _vm = vm;
@@ -89,9 +92,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     private readonly IShowcaseAnalysisFactory _showcase = showcase;
     private readonly IKeyFactory _keys = keys;
     private readonly IEventPublisher _publisher = publisher;
-    private readonly ManualFrameClock _uiClock = uiClock;
     private readonly IDemoLibrary _demoLibrary = demoLibrary;
-    private readonly TransitionWatch _transition = transition;
+    private readonly ITransitionWatch _transition = transition;
+    private readonly IUiSettler _settler = settler;
+    private readonly IDemoStateSeeder _demos = demos;
+    private readonly ITourDriver _tour = tour;
 
     /// <summary>The concrete Deck1 and Deck2 (index 0 and 1) this driver snapshots.</summary>
     public IReadOnlyList<Deck> Decks { get; } = decks;
@@ -134,7 +139,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 break;
             case "wait":
                 // The runner has already advanced the decks; this lets posted work land and ticks the clock.
-                Settle((int)(a.Seconds!.Value * 1000));
+                _settler.Settle((int)(a.Seconds!.Value * 1000));
                 break;
             case "click":
                 int index = a.Index ?? 0;
@@ -178,7 +183,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 Outcomes.Add(Track("database", "library database attached", () =>
                 {
                     RunPumping(_demoLibrary.SeedAsync(_core.Library));
-                    Settle();
+                    _settler.Settle();
                 }));
                 break;
             case "row":
@@ -298,72 +303,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         // harness plays no audio.
         analysis.Set(new StemPaths(Path.Combine(Path.GetTempPath(), "sholto-harness-showcase-stems")));
         if (vocals) analysis.Set<IReadOnlyList<VocalRegion>>(MadeUpVocals(seconds));
-        Settle();
-    }
-
-    /// <summary>Deck 1's memory as a DJ would have built it, for the docs picture ("MemoryDemo"): the harness has no
-    /// memory store, so the App's state events are published the way the memory and loop areas publish them. On the
-    /// beats round the playhead (the waveform shows about three bars): three memory cues (one named), two saved loops
-    /// (the later one active), two hot cues and a running 2-beat loop that is also a saved loop; then the memory panel
-    /// opens. Pause the deck first so the playhead stays inside the loop.</summary>
-    private void MemoryDemo()
-    {
-        var deck = Decks[0];
-        var basic = deck.Analysis.Basic ?? throw new InvalidOperationException("MemoryDemo needs an analysed deck 1.");
-        var beat = 60.0 / basic.Bpm;
-        var first = basic.DownbeatTimes.Length > 0 ? basic.DownbeatTimes[0] : 0;
-        var playhead = deck.PlayPosition * basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak; // PlayPosition is 0-1
-        var at = first + Math.Round((playhead - first) / beat) * beat; // the beat nearest the playhead
-        double B(double beats) => at + beats * beat;
-        _publisher.Publish(new DeckMemoryChanged(0,
-        [
-            new MemoryPoint(1, B(-2), null, CueColour.Red, null, false),
-            new MemoryPoint(2, B(-1), B(1), CueColour.Orange, null, false),
-            new MemoryPoint(3, B(3), null, CueColour.Green, "Vocal in", false),
-            new MemoryPoint(4, B(4), B(6), CueColour.Aqua, "Break", true),
-            new MemoryPoint(5, B(8), null, CueColour.Red, null, false),
-        ]));
-        _publisher.Publish(new DeckHotCuesChanged(0,
-        [
-            new HotCue(0, B(2), CueColour.Pink, "Drop"),
-            new HotCue(1, B(7), CueColour.Blue, "Vocal in"),
-            new HotCue(2, B(10), CueColour.Yellow),
-        ]));
-        _publisher.Publish(new DeckLoopChanged(0, true, B(-1), B(1)));
-        Settle();
-        if (_vm.Deck1 is not DeckViewModel deck1) throw new InvalidOperationException("MemoryDemo needs the real deck 1 view model.");
-        deck1.ToggleMemoryPanel();
-        Settle();
-    }
-
-    /// <summary>Both decks' cues as a DJ would have set them, for the cue-panel picture ("CuePanelsDemo"): the harness has no
-    /// cue store, so the App's state events are published (made-up positions and names), then both panels slide out.</summary>
-    private void CuePanelsDemo()
-    {
-        _publisher.Publish(new DeckHotCuesChanged(0,
-        [
-            new HotCue(0, 8, CueColour.Pink, "Intro"), new HotCue(1, 32, CueColour.Red, "Verse"),
-            new HotCue(2, 64.5, CueColour.Orange, "Bassline drop"), new HotCue(3, 96, CueColour.Yellow, "Second build"),
-            new HotCue(4, 120, CueColour.Green, "Break"), new HotCue(5, 152, CueColour.Aqua, "Vocal break"),
-            new HotCue(6, 180, CueColour.Blue), new HotCue(7, 210, CueColour.Purple, "Outro"),
-        ]));
-        _publisher.Publish(new DeckMemoryChanged(0,
-        [
-            new MemoryPoint(1, 16, null, CueColour.Red, "Vocal in", false),
-            new MemoryPoint(2, 120, 128, CueColour.Aqua, "Break loop", true),
-            new MemoryPoint(3, 190, null, CueColour.Green, null, false),
-        ]));
-        _publisher.Publish(new DeckHotCuesChanged(1,
-        [
-            new HotCue(0, 4, CueColour.Green), new HotCue(1, 48, CueColour.Yellow, "Chorus"),
-            new HotCue(4, 140, CueColour.Pink, "Switch"),
-        ]));
-        _publisher.Publish(new DeckMemoryChanged(1, [new MemoryPoint(1, 30, null, CueColour.Orange, "Mix out", false)]));
-        Settle();
-        // A track with cues opens its panel by itself on load; open whichever is still shut.
-        if (_vm.CuePane1 is { IsOpen: false } pane1) pane1.Toggle();
-        if (_vm.CuePane2 is { IsOpen: false } pane2) pane2.Toggle();
-        Settle();
+        _settler.Settle();
     }
 
     /// <summary>24 s of vocal from 20 s, repeating every 40 s, up to <paramref name="seconds"/>.</summary>
@@ -380,20 +320,6 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         MusicalKey? key = _keys.TryFromCamelot(camelot, out var k) ? k : null;
         _core.Library.ApplyReanalysis(Path.GetFullPath(track), bpm, key);
         Dispatcher.UIThread.RunJobs();
-    }
-
-    /// <summary>Lets posted work land: pumps the dispatcher and ticks the performance clock for
-    /// <paramref name="ms"/> milliseconds.</summary>
-    private void Settle(int ms = SettleMs)
-    {
-        var until = DateTime.UtcNow.AddMilliseconds(ms);
-        while (DateTime.UtcNow < until)
-        {
-            _gestureHost.Clock.Tick();
-            _uiClock.Tick();
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(10);
-        }
     }
 
     private InteractionOutcome Track(string action, string description, Action act)
@@ -513,7 +439,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             var parts = target["WindowSize:".Length..].Split('x');
             _window.Width = double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
             _window.Height = double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
-            Settle();
+            _settler.Settle();
             return;
         }
         if (target == "TourHelp")
@@ -521,7 +447,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             // The top bar's "?": a real click on the button, which opens the tour's menu as F1 and Settings ▸ Tour… do.
             var help = _window.FindControl<Button>("TourHelpButton") ?? throw new InvalidOperationException("TourHelpButton not found.");
             help.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Settle();
+            _settler.Settle();
             return;
         }
         if (target == "RecordMix")
@@ -534,33 +460,17 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target == "RekordboxImportDemo")
         {
-            // Settings ▸ Import rekordbox library… finished (the harness runs no import): made-up counts and three
-            // made-up rekordbox paths that are not in the demo library, never real ones. The modal opens on the event.
-            _publisher.Publish(new RekordboxImportChanged(
-                RekordboxImportPhase.Finished, 0, 0,
-                new RekordboxImportReport(
-                    SongsInFile: 21, SongsMatched: 18,
-                    NotFound:
-                    [
-                        "C:/Users/demo/Music/Promos/Tessellate - Copper Skyline (Original Mix).mp3",
-                        "C:/Users/demo/Music/Promos/Umbra Lane - Slow Comet.aiff",
-                        "E:/Crates/Vintage/Wren Calloway - Harbour Lights (1998 Remaster).flac",
-                    ],
-                    HotCuesAdded: 96, MemoryCuesAdded: 41, SavedLoopsAdded: 12, CuePointsSet: 15,
-                    GridsImported: 17, GridsSkipped: 1, RatingsSet: 14,
-                    CratesCreated: 5, CratesUpdated: 1, CrateSongsAdded: 63),
-                null));
-            Settle();
+            _demos.SeedRekordboxImport();
             return;
         }
         if (target == "CuePanelsDemo")
         {
-            CuePanelsDemo();
+            _demos.SeedCuePanels();
             return;
         }
         if (target == "MemoryDemo")
         {
-            MemoryDemo();
+            _demos.SeedMemory();
             return;
         }
         if (target == "CratePicker")
@@ -571,7 +481,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             var picker = _vm.CratePicker ?? throw new InvalidOperationException("CratePicker was not built.");
             var row = _vm.Tracks.FirstOrDefault() ?? throw new InvalidOperationException("CratePicker needs a scanned library first.");
             _vm.OpenCratePickerAsync(row).GetAwaiter().GetResult();
-            Settle();
+            _settler.Settle();
             picker.Options.Clear();
             foreach (var crate in new[] { ("All Tracks", 40), ("Warmup", 5), ("Peak Time", 9), ("Closing", 7) })
                 picker.Options.Add(new CratePickerOption(false, crate.Item1, 1, crate.Item2));
@@ -584,7 +494,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             // The scanned songs into the Track List, as a first launch's All Tracks does (the harness runs no lifecycle).
             foreach (var row in _vm.Tracks.ToList())
                 _core.TrackList.Handle(new LoadSongToTrackList(row.FilePath, new Origin(InterfaceIds.MainUI, "harness", "load-all")));
-            Settle();
+            _settler.Settle();
             return;
         }
         if (target.StartsWith("Header:", StringComparison.Ordinal))
@@ -598,27 +508,27 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException("The column header is not in the window's visual tree.");
             _window.MouseDown(at, MouseButton.Left);
             _window.MouseUp(at, MouseButton.Left);
-            Settle();
+            _settler.Settle();
             return;
         }
-        if (target.StartsWith("Star:", StringComparison.Ordinal))
+        if (target.StartsWith(StarTargetPrefix, StringComparison.Ordinal))
         {
             // A real click on a star in a Track List row ("Star:1:4" = the second row's fourth star).
             Dispatcher.UIThread.RunJobs();
-            var parts = target["Star:".Length..].Split(':');
+            var parts = target[StarTargetPrefix.Length..].Split(':');
             var rowIndex = int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
             var star = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
             var list = _window.FindControl<ListBox>("TrackList") ?? throw new InvalidOperationException("TrackList not found.");
             var rowControl = list.ContainerFromIndex(rowIndex) as Control
                 ?? throw new InvalidOperationException($"Track List row {rowIndex} is not realised.");
             var stars = rowControl.GetVisualDescendants().OfType<StarRatingControl>().Single();
-            var cell = stars.Bounds.Width / 5;
+            var cell = stars.Bounds.Width / StarCount;
             var at = stars.TranslatePoint(new Avalonia.Point((star - 0.5) * cell, stars.Bounds.Height / 2), _window)
                 ?? throw new InvalidOperationException("The stars are not in the window's visual tree.");
             _window.MouseMove(at);
             _window.MouseDown(at, MouseButton.Left);
             _window.MouseUp(at, MouseButton.Left);
-            Settle();
+            _settler.Settle();
             return;
         }
         if (target.StartsWith("SearchHeader:", StringComparison.Ordinal))
@@ -633,7 +543,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException("The search heading is not in the window's visual tree.");
             _window.MouseDown(at, MouseButton.Left);
             _window.MouseUp(at, MouseButton.Left);
-            Settle();
+            _settler.Settle();
             return;
         }
         if (target.StartsWith("SearchRailPlus:", StringComparison.Ordinal) || target == "SearchRowActions")
@@ -650,17 +560,17 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException("The button is not in the window's visual tree.");
             _window.MouseDown(at, MouseButton.Left);
             _window.MouseUp(at, MouseButton.Left);
-            Settle();
+            _settler.Settle();
             return;
         }
         if (target.StartsWith(TourCardPrefix, StringComparison.Ordinal))
         {
-            ClickTourCard(target[TourCardPrefix.Length..]);
+            _tour.ClickCard(target[TourCardPrefix.Length..]);
             return;
         }
         if (target.StartsWith(TourTargetPrefix, StringComparison.Ordinal))
         {
-            ClickTour(target);
+            _tour.Click(target[TourTargetPrefix.Length..], target);
             return;
         }
         if (target == "FaceplateButton")
@@ -696,82 +606,6 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         Dispatcher.UIThread.RunJobs();
     }
 
-    /// <summary>Drives the first-run tour the way its menu, F1 and the card's Next do ("Tutorial:Welcome",
-    /// "Tutorial:Menu", "Tutorial:Start", "Tutorial:Next", "Tutorial:Chapter:&lt;id&gt;", "Tutorial:Step:&lt;id&gt;").
-    /// "Tutorial:Step:&lt;id&gt;" plays the step's chapter and presses Next until that step shows, as a DJ reading
-    /// the cards would. A name the tour does not know throws rather than shooting the wrong card.</summary>
-    private void ClickTour(string target)
-    {
-        var tour = _vm.Tutorial ?? throw new InvalidOperationException("The harness built no tour (MainViewModel.Tutorial is null).");
-        var name = target[TourTargetPrefix.Length..];
-        switch (name)
-        {
-            case "Welcome":
-                tour.Menu.Open(TourMenuMood.Welcome);
-                break;
-            case "Menu":
-                tour.OpenMenu();
-                break;
-            case "Start":
-                tour.StartEssentials();
-                break;
-            case "Next":
-                tour.Next();
-                break;
-            default:
-                if (name.StartsWith(TourChapterPrefix, StringComparison.Ordinal))
-                    StartTourChapter(tour, name[TourChapterPrefix.Length..], target);
-                else if (name.StartsWith(TourStepPrefix, StringComparison.Ordinal))
-                    ShowTourStep(tour, name[TourStepPrefix.Length..], target);
-                else
-                    throw new InvalidOperationException($"unknown tour target \"{target}\"");
-                break;
-        }
-        Dispatcher.UIThread.RunJobs();
-    }
-
-    /// <summary>A real click at the centre of the named button on the tour's card, wherever it is on screen, so
-    /// whatever lies over it (or a disabled button) takes the click as it would for a DJ's mouse.</summary>
-    private void ClickTourCard(string buttonName)
-    {
-        Settle();
-        var layer = _window.GetVisualDescendants().OfType<GuideLayer>().FirstOrDefault()
-            ?? throw new InvalidOperationException("No GuideLayer in the window.");
-        var button = layer.FindControl<Button>(buttonName)
-            ?? throw new InvalidOperationException($"The tour card has no button \"{buttonName}\".");
-        // Clicked even when hidden or disabled: the outcome then shows the click moved nothing, as for a DJ.
-        Console.Error.WriteLine($"[tour card] {buttonName}: visible {button.IsEffectivelyVisible}, enabled {button.IsEffectivelyEnabled}");
-        var at = button.TranslatePoint(new Avalonia.Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window)
-            ?? throw new InvalidOperationException($"{buttonName} is not in the window's visual tree.");
-        _window.MouseDown(at, MouseButton.Left);
-        _window.MouseUp(at, MouseButton.Left);
-        Settle();
-    }
-
-    private void StartTourChapter(ITutorialViewModel tour, string chapterId, string target)
-    {
-        if (!tour.Script.Chapters.Any(c => c.Id == chapterId))
-            throw new InvalidOperationException($"unknown tour target \"{target}\": no chapter \"{chapterId}\"");
-        tour.StartChapter(chapterId);
-    }
-
-    private void ShowTourStep(ITutorialViewModel tour, string stepId, string target)
-    {
-        var chapter = tour.Script.Chapters.FirstOrDefault(c => c.Steps.Any(s => s.Id == stepId))
-            ?? throw new InvalidOperationException($"unknown tour target \"{target}\": no step \"{stepId}\"");
-        tour.StartChapter(chapter.Id);
-        Dispatcher.UIThread.RunJobs();
-        // A detour (a chapter that needs a loaded deck first) adds a card, so allow for one more than the chapter has.
-        for (var presses = 0; tour.CurrentStep?.Id != stepId; presses++)
-        {
-            if (!tour.IsShowing || presses > chapter.Steps.Count)
-                throw new InvalidOperationException(
-                    $"tour target \"{target}\": the tour stopped at \"{tour.CurrentStep?.Id}\" (showing: {tour.IsShowing}) before reaching it");
-            tour.Next();
-            Dispatcher.UIThread.RunJobs();
-        }
-    }
-
     /// <summary>Lets background work settle, renders one frame and writes it as a PNG. Requires the
     /// headless app to have been started with <c>UseHeadlessDrawing = false</c> (see
     /// <see cref="BenchHeadlessApp"/>) — otherwise <c>CaptureRenderedFrame</c> returns null. At a
@@ -783,7 +617,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (scale != 1) SetRenderScaling(scale);
         try
         {
-            Settle(settleMs);
+            _settler.Settle(settleMs);
             using var frame = _window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException(
                     "CaptureRenderedFrame returned null — headless drawing must be disabled (UseHeadlessDrawing = false) to get real pixels.");
@@ -814,7 +648,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// renderer. Headless software rendering, so read it as a before/after comparison, not an absolute.</summary>
     private void FrameTime(int frames)
     {
-        Settle(SettleMs);
+        _settler.Settle();
         using (_window.CaptureRenderedFrame()) { }   // warm-up: first frame builds caches
         var times = new List<double>(frames);
         for (var i = 0; i < frames; i++)

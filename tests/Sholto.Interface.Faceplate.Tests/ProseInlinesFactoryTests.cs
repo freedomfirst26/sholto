@@ -11,7 +11,7 @@ public class ProseInlinesFactoryTests
     private readonly ProseInlinesFactory _prose = new();
     private readonly ComboMarkerFormatter _comboMarkers = new();
 
-    private FaceplateDoc Doc() => new FaceplateDocLoader().Load(new DdjFlx4Faceplate());
+    private FaceplateDoc Doc() => new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate());
 
     [Fact]
     public void A_plain_string_with_no_markers_becomes_a_single_run()

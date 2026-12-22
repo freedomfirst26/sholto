@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
-using Sholto.App.Memory;
 using Sholto.Data;
 using Sholto.Interface.Bench.Rendering;
 using SoundFlow.Enums;
@@ -18,9 +17,10 @@ public sealed class LoadStallProbe(
     IBenchDeck benchDeck,
     IAudioFileDecoder decoder,
     IStemDecoder stemDecoder,
-    StemMixtureBalancer balancer,
+    IStemMixtureBalancer balancer,
     ICueOutputRouterFactory routers,
-    IGcLatencyPolicy gcPolicy,
+    IPlayingDecksGcLatencyFactory gcLatencies,
+    IPacedAudioThreadFactory audioThreads,
     IGcMeter gc,
     ISampleBufferPool samplePool,
     IOptions<LoadStallOptions> options) : ILoadStallProbe
@@ -28,27 +28,24 @@ public sealed class LoadStallProbe(
     private readonly IBenchDeck _benchDeck = benchDeck;
     private readonly IAudioFileDecoder _decoder = decoder;
     private readonly IStemDecoder _stemDecoder = stemDecoder;
-    private readonly StemMixtureBalancer _balancer = balancer;
+    private readonly IStemMixtureBalancer _balancer = balancer;
     private readonly ICueOutputRouterFactory _routers = routers;
-    private readonly IGcLatencyPolicy _gcPolicy = gcPolicy;
+    private readonly IPlayingDecksGcLatencyFactory _gcLatencies = gcLatencies;
+    private readonly IPacedAudioThreadFactory _audioThreads = audioThreads;
     private readonly IGcMeter _gc = gc;
     private readonly ISampleBufferPool _samplePool = samplePool;
     private readonly LoadStallOptions _options = options.Value;
     private readonly AudioFormat _format = new()
     {
-        SampleRate = AudioFileDecoder.TargetSampleRate, Channels = 2, Format = SampleFormat.F32,
+        SampleRate = AudioFileDecoder.TargetSampleRate, Channels = AudioFileDecoder.TargetChannels, Format = SampleFormat.F32,
     };
 
     /// <inheritdoc/>
-    public LoadStallReport Run(LoadStallFixture fixture)
+    public LoadStallReport Run(LoadStallFixture fixture, bool gcPolicyOff) => WithTwoDecks((router, deck1, deck2) =>
     {
-        var engine = _benchDeck.CreateEngine();
-        var deck1 = _benchDeck.Create(engine);
-        var deck2 = _benchDeck.Create(engine);
-        var gcLatency = new PlayingDecksGcLatency(_gcPolicy);
+        var gcLatency = _gcLatencies.Create(gcPolicyOff);
         try
         {
-            var router = _routers.Create(engine, _format, [deck1, deck2]);
             deck1.Load(fixture.PlayingTrack, _decoder.Decode(fixture.PlayingTrack), AudioFileDecoder.TargetSampleRate);
             deck1.Play();
             gcLatency.Handle(new DeckPlayStateChanged(1, PlayPhase.Playing, false));
@@ -60,7 +57,7 @@ public sealed class LoadStallProbe(
 
             var samples = new List<LoadStallSample>();
             long audioAllocated;
-            using (var audio = new PacedAudioThread(router, _format.Channels, _options.FramesPerCallback, _format.SampleRate))
+            using (var audio = _audioThreads.Create(router, _format.Channels, _options.FramesPerCallback, _format.SampleRate))
             {
                 audio.Start();
                 Thread.Sleep(_options.SettleTime);
@@ -89,47 +86,33 @@ public sealed class LoadStallProbe(
         finally
         {
             gcLatency.Handle(new DeckPlayStateChanged(1, PlayPhase.Stopped, false));
-            try { deck1.Unload(); }
-            finally { deck2.Unload(); }
         }
-    }
+    });
 
     /// <inheritdoc/>
-    public float[] RenderPlayingDeck(LoadStallFixture fixture, bool withLoads)
+    public float[] RenderPlayingDeck(LoadStallFixture fixture, bool withLoads) => WithTwoDecks((router, deck1, deck2) =>
     {
-        var engine = _benchDeck.CreateEngine();
-        var deck1 = _benchDeck.Create(engine);
-        var deck2 = _benchDeck.Create(engine);
-        try
-        {
-            var router = _routers.Create(engine, _format, [deck1, deck2]);
-            deck1.Load(fixture.PlayingTrack, _decoder.Decode(fixture.PlayingTrack), AudioFileDecoder.TargetSampleRate);
-            deck1.Play();
+        deck1.Load(fixture.PlayingTrack, _decoder.Decode(fixture.PlayingTrack), AudioFileDecoder.TargetSampleRate);
+        deck1.Play();
 
-            int channels = _format.Channels;
-            int frames = _options.FramesPerCallback;
-            int buffersPerLoad = Math.Max(1, (int)(_options.SettleTime.TotalSeconds * _format.SampleRate / frames));
-            int loads = _options.WarmupLoads + _options.Loads;
-            var output = new float[(loads + 1) * buffersPerLoad * frames * channels];
-            int at = 0;
-            for (int block = 0; block <= loads; block++)
-            {
-                if (block > 0 && withLoads) LoadWithStems(deck2, fixture);
-                for (int b = 0; b < buffersPerLoad; b++)
-                {
-                    var span = output.AsSpan(at, frames * channels);
-                    router.Process(span, channels);
-                    at += frames * channels;
-                }
-            }
-            return output;
-        }
-        finally
+        int channels = _format.Channels;
+        int frames = _options.FramesPerCallback;
+        int buffersPerLoad = Math.Max(1, (int)(_options.SettleTime.TotalSeconds * _format.SampleRate / frames));
+        int loads = _options.WarmupLoads + _options.Loads;
+        var output = new float[(loads + 1) * buffersPerLoad * frames * channels];
+        int at = 0;
+        for (int block = 0; block <= loads; block++)
         {
-            try { deck1.Unload(); }
-            finally { deck2.Unload(); }
+            if (block > 0 && withLoads) LoadWithStems(deck2, fixture);
+            for (int b = 0; b < buffersPerLoad; b++)
+            {
+                var span = output.AsSpan(at, frames * channels);
+                router.Process(span, channels);
+                at += frames * channels;
+            }
         }
-    }
+        return output;
+    });
 
     /// <inheritdoc/>
     public float[] RenderLoadedDeck(LoadStallFixture fixture, bool switchToStems)
@@ -169,6 +152,22 @@ public sealed class LoadStallProbe(
         finally
         {
             deck.Unload();
+        }
+    }
+
+    private T WithTwoDecks<T>(Func<CueOutputRouter, Deck, Deck, T> run)
+    {
+        var engine = _benchDeck.CreateEngine();
+        var deck1 = _benchDeck.Create(engine);
+        var deck2 = _benchDeck.Create(engine);
+        try
+        {
+            return run(_routers.Create(engine, _format, [deck1, deck2]), deck1, deck2);
+        }
+        finally
+        {
+            try { deck1.Unload(); }
+            finally { deck2.Unload(); }
         }
     }
 

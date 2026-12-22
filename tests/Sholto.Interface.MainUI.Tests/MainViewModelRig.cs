@@ -99,6 +99,6 @@ internal sealed class MainViewModelRig
         new([new ToolStatus("sholto-stems", ToolCapabilities.Stems, false, null, null)], SystemHealth.Degraded);
 
     public Sholto.Interface.Faceplate.ViewModels.FaceplateViewModel NewFaceplate() =>
-        new(new Sholto.Interface.Faceplate.Model.FaceplateDocLoader().Load(
+        new(new Sholto.Interface.Faceplate.Model.FaceplateDocLoader(new Sholto.Interface.Faceplate.Model.FaceplateDocFactory()).Load(
             new Sholto.Interface.Faceplate.Devices.DdjFlx4.DdjFlx4Faceplate()), Bus);
 }

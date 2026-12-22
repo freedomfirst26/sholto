@@ -9,4 +9,6 @@ public interface IFrameClock
     DateTime Now { get; }
 
     void Subscribe(IFrameTickHandler handler, int order);
+
+    void Unsubscribe(IFrameTickHandler handler);
 }

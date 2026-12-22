@@ -26,6 +26,9 @@ public sealed class AutoGainCommand(
 {
     // The proof's pass mark, from the feature's acceptance criterion.
     private const double PassSpreadLu = 1.0;
+    private const double DefaultSeconds = 20;
+    private const int BadArguments = 1;
+    private const int ProofFailed = 2;
 
     private readonly IAudioFileDecoder _decoder = decoder;
     private readonly ILoudnessAnalyzer _loudness = loudness;
@@ -43,10 +46,12 @@ public sealed class AutoGainCommand(
             if (args[i].StartsWith("--", StringComparison.Ordinal)) opt[args[i][2..]] = args[i + 1];
         if (!opt.TryGetValue("track", out var track1) || !opt.TryGetValue("track2", out var track2) || !opt.TryGetValue("out-dir", out var outDir))
         {
-            Console.Error.WriteLine("usage: autogain --track <a> --track2 <b> --out-dir <dir> [--duration 20]");
-            return 1;
+            Console.Error.WriteLine($"usage: autogain --track <a> --track2 <b> --out-dir <dir> [--duration {DefaultSeconds}]");
+            return BadArguments;
         }
-        double seconds = double.Parse(opt.GetValueOrDefault("duration", "20"), CultureInfo.InvariantCulture);
+        double seconds = opt.TryGetValue("duration", out var duration)
+            ? double.Parse(duration, CultureInfo.InvariantCulture)
+            : DefaultSeconds;
         Directory.CreateDirectory(outDir);
 
         var results = new[] { Prove(track1, 1, outDir, seconds), Prove(track2, 2, outDir, seconds) };
@@ -54,7 +59,7 @@ public sealed class AutoGainCommand(
         double? spreadOn = Spread(results[0].OutputLufsOn, results[1].OutputLufsOn);
         bool pass = spreadOn is { } s && s <= PassSpreadLu;
         _output.WriteLine(JsonSerializer.Serialize(new { tracks = results, spreadOffLu = spreadOff, spreadOnLu = spreadOn, passMarkLu = PassSpreadLu, pass }, _json));
-        return pass ? 0 : 2;
+        return pass ? 0 : ProofFailed;
     }
 
     private AutoGainTrackResult Prove(string track, int index, string outDir, double seconds)
@@ -74,7 +79,7 @@ public sealed class AutoGainCommand(
         try
         {
             ((IDeckEffects)deck).SetParam(TrimEffect.EffectKey, TrimEffect.AutoGainParamId, autoGainDb);
-            var format = new AudioFormat { SampleRate = AudioFileDecoder.TargetSampleRate, Channels = 2, Format = SampleFormat.F32 };
+            var format = new AudioFormat { SampleRate = AudioFileDecoder.TargetSampleRate, Channels = AudioFileDecoder.TargetChannels, Format = SampleFormat.F32 };
             _renderer.Render([deck], engine, format, TimeSpan.FromSeconds(seconds), wavPath);
         }
         finally { deck.Unload(); }

@@ -11,7 +11,7 @@ internal sealed class Flx4PipelineRig
     private readonly GestureCommandTranslator _translator;
 
     public Flx4PipelineRig() =>
-        _translator = new GestureCommandTranslator(_sender, Recognizer, new RecordingLogFactory().Create("Controller"));
+        _translator = new GestureCommandTranslator(_sender, Recognizer);
 
     public DdjFlx4Mapping Mapping { get; } = new();
 

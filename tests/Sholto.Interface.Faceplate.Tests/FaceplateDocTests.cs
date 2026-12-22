@@ -11,7 +11,7 @@ public class FaceplateDocTests
 {
     private readonly IGestureCatalog _catalog = new GestureCatalog();
 
-    private FaceplateDoc Flx4() => new FaceplateDocLoader().Load(new DdjFlx4Faceplate());
+    private FaceplateDoc Flx4() => new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate());
 
     [Fact]
     public void The_shipped_file_loads()

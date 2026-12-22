@@ -63,8 +63,6 @@ public sealed class LiveEntities(
     ILogFactory logs,
     IAudioCallbackStamp callbackStamp) : ISholtoEntities, ILiveEntitySeeds
 {
-    private const string PlayQueueGestureId = "play.queue";
-
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
     private readonly IOptions<ModalBlurOptions> _modalBlur = modalBlur;
@@ -184,8 +182,8 @@ public sealed class LiveEntities(
     {
         var device = new DdjFlx4Faceplate();
         var transitionsOn = _leaves?.Features.Value.PhraseTransitions ?? false;
-        var hiddenGestures = transitionsOn ? null : new HashSet<string> { PlayQueueGestureId };
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(hiddenGestures), _sender, _subscriber).Create(device);
+        var hiddenGestures = transitionsOn ? null : new HashSet<string> { SharedGestureIds.PlayQueue };
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory(hiddenGestures)), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
         return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs,

@@ -4,8 +4,8 @@ namespace Sholto.Interface.Bench.LoadStall;
 /// callback ever stalled and what each load cost the garbage collector.</summary>
 public interface ILoadStallProbe
 {
-    /// <summary>Runs the scenario once over <paramref name="fixture"/>.</summary>
-    LoadStallReport Run(LoadStallFixture fixture);
+    /// <summary>Runs the scenario once over <paramref name="fixture"/>; <paramref name="gcPolicyOff"/> leaves the GC alone.</summary>
+    LoadStallReport Run(LoadStallFixture fixture, bool gcPolicyOff);
 
     /// <summary>Renders deck 1 offline (no real-time thread) for the same number of buffers the scenario spans, with deck 2
     /// loading and switching to stems between buffers when <paramref name="withLoads"/> is true. Deck 2 never plays, so the

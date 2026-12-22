@@ -101,7 +101,7 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
                 return new Gesture(GestureIds.CueHeadphoneToggle, ct.Deck, evt);
 
             case ControllerEvent.MasterCuePressed:
-                return new Gesture(GestureIds.MasterCueToggle, -1, evt);
+                return new Gesture(GestureIds.MasterCueToggle, Origin.NoDeck, evt);
 
             case ControllerEvent.BeatSyncPressed bs:
                 return new Gesture(GestureIds.SyncPress, bs.Deck, evt);
@@ -217,13 +217,13 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
             // ---- the BEAT FX section: one unit for both decks, so every gesture is global (Deck -1). The FX SELECT
             // Shift chord arrives on its own note, so the event already says which way it steps.
             case ControllerEvent.BeatFxSelect fs:
-                return new Gesture(fs.Steps < 0 ? GestureIds.BeatFxSelectPrev : GestureIds.BeatFxSelectNext, -1, evt);
+                return new Gesture(fs.Steps < 0 ? GestureIds.BeatFxSelectPrev : GestureIds.BeatFxSelectNext, Origin.NoDeck, evt);
             case ControllerEvent.BeatFxOnOffPressed:
-                return new Gesture(GestureIds.BeatFxToggle, -1, evt);
+                return new Gesture(GestureIds.BeatFxToggle, Origin.NoDeck, evt);
             case ControllerEvent.BeatFxChannelSelected:
-                return new Gesture(GestureIds.BeatFxChannel, -1, evt);
+                return new Gesture(GestureIds.BeatFxChannel, Origin.NoDeck, evt);
             case ControllerEvent.BeatFxLevelMoved:
-                return new Gesture(GestureIds.BeatFxLevel, -1, evt);
+                return new Gesture(GestureIds.BeatFxLevel, Origin.NoDeck, evt);
 
             // ---- continuous controls
             case ControllerEvent.EqMoved eq:
@@ -241,13 +241,13 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
             case ControllerEvent.TempoMoved t:
                 return new Gesture(GestureIds.TempoMove, t.Deck, evt);
             case ControllerEvent.CrossfaderMoved:
-                return new Gesture(GestureIds.CrossfaderMove, -1, evt);
+                return new Gesture(GestureIds.CrossfaderMove, Origin.NoDeck, evt);
             case ControllerEvent.HeadphoneMixMoved:
-                return new Gesture(GestureIds.HeadphoneMixTurn, -1, evt);
+                return new Gesture(GestureIds.HeadphoneMixTurn, Origin.NoDeck, evt);
 
             // ---- browse
             case ControllerEvent.BrowseRotated:
-                return new Gesture(GestureIds.BrowseTurn, -1, evt);
+                return new Gesture(GestureIds.BrowseTurn, Origin.NoDeck, evt);
 
             case ControllerEvent.BrowsePressed:
                 // A press alone means nothing yet. It becomes "short" on release or
@@ -267,7 +267,7 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
                 _browsePressedAt = null;
                 _browsePressEvent = null;
                 _browseHoldFired = false;
-                return fired ? null : new Gesture(GestureIds.BrowsePressShort, -1, evt);
+                return fired ? null : new Gesture(GestureIds.BrowsePressShort, Origin.NoDeck, evt);
             }
 
             // ---- jog wheel
@@ -291,6 +291,6 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
         if (nowUtc - _browsePressedAt.Value < BrowseHold) return [];
 
         _browseHoldFired = true;
-        return [new Gesture(GestureIds.BrowsePressHold, -1, _browsePressEvent!)];
+        return [new Gesture(GestureIds.BrowsePressHold, Origin.NoDeck, _browsePressEvent!)];
     }
 }
