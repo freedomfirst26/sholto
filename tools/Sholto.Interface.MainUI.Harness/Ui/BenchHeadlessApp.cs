@@ -35,6 +35,7 @@ public sealed class BenchHeadlessApp : IBenchHeadlessApp
     {
         AppBuilder.Configure<Sholto.Interface.MainUI.App>()
             .UseSkia()
+            .UseHarfBuzz()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         return true;

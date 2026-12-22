@@ -45,7 +45,7 @@
     <!-- Needed directly to construct the SoundFlow engine/format for offline
          rendering (Bench builds its own deck format in BenchDeckFactory.DeckFormat,
          so it needs SoundFlow's types directly). Version pinned to match Sholto.App.Audio. -->
-    <PackageReference Include="SoundFlow" Version="1.4.1" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
   </ItemGroup>
 
 </Project>

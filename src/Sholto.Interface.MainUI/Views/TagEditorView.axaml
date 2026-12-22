@@ -14,7 +14,7 @@
         <TextBox x:Name="InputBox" Grid.Row="0"
                  modal:ModalShell.FocusOnOpen="True"
                  Text="{Binding Input, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 Watermark="Type a tag, press Tab to add…"
+                 PlaceholderText="Type a tag, press Tab to add…"
                  MaxLength="100"
                  FontSize="20" Padding="0,8"
                  BorderThickness="0"
