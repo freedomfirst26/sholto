@@ -154,6 +154,7 @@ public sealed class DspHygieneTests(ITestOutputHelper output)
 
     /// <summary>Not an assertion: time a 10 ms buffer of silence through each effect after its tail has died
     /// away, for the commit body. Subnormal arithmetic is slow on Intel (and cheaper on recent AMD).</summary>
+    [Trait("Category", "Timing")]
     [Theory]
     [MemberData(nameof(Effects))]
     public void Silence_after_a_tail_costs_what_silence_costs(string name)

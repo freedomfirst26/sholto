@@ -59,18 +59,16 @@ internal static class Program
             beatOptions, new DetectedBeatsFactory(new BeatTempoFitter(Options.Create(new BeatFitOptions()))), new BatchRunContext(), new PoolBackgroundWork());
         var beatDecoder = new AudioFileDecoder([new FallbackDecodeStrategy(new FfmpegDecodeStrategy("ffmpeg"), new Mp3DecodeStrategy(naudioDecoding)), new WavDecodeStrategy(naudioDecoding), new FfmpegDecodeStrategy("ffmpeg")]);
 
-        // The phrases command runs the real phrase-section analyser with a recorder watching it, over a library opened read-only.
+        // The phrases command runs the real phrase-section analyser directly, over a library opened read-only.
         var phraseOptions = new PhraseSectionOptions();
-        var phraseTrace = new PhraseTraceRecorder();
         var phraseAnalyzer = new PhraseSectionAnalyzer(
-            new BarFeatureExtractor(phraseOptions), new PhraseSectionLabeler(phraseOptions), phraseOptions, phraseTrace);
+            new BarFeatureExtractor(phraseOptions), new PhraseSectionLabeler(phraseOptions), phraseOptions);
         var metricsOptions = Options.Create(new PhraseMetricsOptions());
         var matcher = new PhraseBoundaryMatcher();
         var phrases = new PhrasesCommand(
             new LabelledTrackReader(),
             new AdjustedAnalysisFactory(),
-            new SectionLayoutFactory(phraseAnalyzer, new ConsoleLogFactory(TextWriter.Null).Create("Phrases")),
-            phraseTrace,
+            phraseAnalyzer,
             new PhraseTrackResultFactory(matcher, metricsOptions),
             new PhraseMetricsCalculator(matcher, metricsOptions),
             new PhraseReportFormatter(metricsOptions),
