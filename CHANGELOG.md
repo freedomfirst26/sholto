@@ -31,6 +31,8 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Tuning the BPM and then pressing Reset puts every cue and loop back where it was.** Cues late in a track used to come back a beat or more early, and a BPM change could turn a saved 4-beat loop into 3 or 5 beats; saved loops now always keep their length in beats.
+- A cue you save just before you nudge the grid or change the BPM now moves with the grid like the others.
 - **SHIFT + PLAY no longer lands a phrase late or early when a deck sits exactly on a phrase line.** A track cued on the line now comes in on that line.
 - The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
 - **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.

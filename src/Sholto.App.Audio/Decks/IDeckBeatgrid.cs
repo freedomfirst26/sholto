@@ -18,9 +18,12 @@ public interface IDeckBeatgrid
     event Action<bool>? GridNudgedChanged;
 
     /// <summary>The DJ adjusted the grid: a nudge, a fine nudge, a BPM edit, a two-point grid or a reset. Arguments
-    /// are the effective grid before and after. Raised on the calling thread once the new grid is published, and only
-    /// when the effective grid actually changed. Never raised by loading a track, by analysis landing, or by a saved
-    /// adjustment being applied on load, so a listener can move saved positions with the grid safely.</summary>
+    /// are the effective grid before and after: the same anchor with another tempo means the BPM was stepped, another
+    /// anchor with another tempo that the grid was laid afresh over the audio. Raised on the calling thread
+    /// once the new grid is published, and only when the effective grid actually changed. Never raised by loading a track, by analysis landing, or by a saved
+    /// adjustment being applied on load. A reset is raised as up to three steps, each starting where the last ended (the
+    /// tempo back, the phase back, then off a two-point or imported grid), so a listener can undo each edit in kind and
+    /// move saved positions with the grid safely.</summary>
     event Action<Beatgrid, Beatgrid>? GridAdjusted;
 
     /// <summary>Apply a saved/loaded adjustment. Safe to call before or after

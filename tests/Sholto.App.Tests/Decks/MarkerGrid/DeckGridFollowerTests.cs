@@ -42,7 +42,7 @@ public class DeckGridFollowerTests
         _follower = new DeckGridFollower(
             library.Decks, _library, new MarkerGridMapping(), new DeckTrackDataReload(
                 new ReloadLogMemory(_log), new ReloadLogHotCues(_log), new ReloadLogCuePoint(_log), new ImmediateAppThread()),
-            _logs.Create("MarkerGrid"));
+            new MarkerWriteQueue(), _logs.Create("MarkerGrid"));
     }
 
     private static void Load(IDeckSession deck, Track track)
@@ -62,6 +62,7 @@ public class DeckGridFollowerTests
         Assert.Equal(
             [$"remap {_library.TrackIdFor(Alpha.FilePath)}", "memory 1", "hot cues 1", "cue point 1"], _log);
         Assert.Equal(16.010, _store.LastMap!(16.0), 9);   // the remap moves positions with the grid
+        Assert.Equal(18.010, _store.LastMapEnd!(16.0, 18.0), 9);
     }
 
     [Fact]
@@ -116,9 +117,10 @@ public class DeckGridFollowerTests
         private readonly List<string> _log = log;
 
         public Func<double, double>? LastMap { get; private set; }
+        public Func<double, double, double>? LastMapEnd { get; private set; }
         public bool FailNext { get; set; }
 
-        public Task RemapAsync(Guid trackId, Func<double, double> map)
+        public Task RemapAsync(Guid trackId, Func<double, double> map, Func<double, double, double> mapEnd)
         {
             if (FailNext)
             {
@@ -127,6 +129,7 @@ public class DeckGridFollowerTests
             }
             _log.Add($"remap {trackId}");
             LastMap = map;
+            LastMapEnd = mapEnd;
             return Task.CompletedTask;
         }
     }

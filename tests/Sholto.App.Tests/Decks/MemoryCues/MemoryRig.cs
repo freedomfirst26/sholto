@@ -40,7 +40,7 @@ internal sealed class MemoryRig
         Bus.Subscribe(Published);
         Bus.Subscribe(Added);
         Memory = new DeckMemory(_library.Decks,
-            new DeckTrackSaves(_library.Decks, Library, new ImmediateAppThread(), Logs.Create("Memory")), new ImmediateAppThread(), Bus, new BeatSnap(), new SavedLoopBeats(),
+            new DeckTrackSaves(_library.Decks, Library, new ImmediateAppThread(), new MarkerWriteQueue(), Logs.Create("Memory")), new ImmediateAppThread(), Bus, new BeatSnap(), new SavedLoopBeats(),
             Options.Create(options ?? new MemoryCueOptions()), Logs.Create("Memory"));
         Arming = new ActiveLoopArming(_library.Decks, Memory, new SavedLoopBeats(), new IdleTransitionConductor(), Clock);
         Memory.Attach(Store);

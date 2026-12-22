@@ -4,6 +4,7 @@ namespace Sholto.App.Library.Markers;
 public interface IMarkerGridStore
 {
     /// <summary>Rewrite every marker of the track, of every kind (memory cues, saved loops, hot cues, the cue
-    /// point), through <paramref name="map"/>: the start and, for saved loops, the end. One save.</summary>
-    Task RemapAsync(Guid trackId, Func<double, double> map);
+    /// point), in one save: its position through <paramref name="map"/> and, for saved loops, its end through
+    /// <paramref name="mapEnd"/>, which is given the old start and the old end.</summary>
+    Task RemapAsync(Guid trackId, Func<double, double> map, Func<double, double, double> mapEnd);
 }

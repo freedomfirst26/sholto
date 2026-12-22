@@ -7,15 +7,17 @@ namespace Sholto.App.Decks.MarkerGrid;
 
 /// <summary>See <see cref="IDeckGridFollower"/>. On a deck's <c>GridAdjusted</c>, with a catalogued track loaded: one
 /// remap of the track's markers through <see cref="IMarkerGridMapping"/>, then a reload of the memory points, the hot
-/// cues and the cue point, in that order. Each adjustment's work is queued behind the previous one's, so quick nudges
-/// apply in the order made; failures are logged, never thrown.</summary>
+/// cues and the cue point, in that order. The remap joins the same queue as the cue saves at the moment of the
+/// adjustment, so quick nudges and saves apply in the order made; failures are logged, never thrown.</summary>
 public sealed class DeckGridFollower(
-    IDecks decks, ILibrarySession library, IMarkerGridMapping mapping, IDeckTrackDataReload reload, ILog log) : IDeckGridFollower
+    IDecks decks, ILibrarySession library, IMarkerGridMapping mapping, IDeckTrackDataReload reload,
+    IMarkerWriteQueue writes, ILog log) : IDeckGridFollower
 {
     private readonly IDecks _decks = decks;
     private readonly ILibrarySession _library = library;
     private readonly IMarkerGridMapping _mapping = mapping;
     private readonly IDeckTrackDataReload _reload = reload;
+    private readonly IMarkerWriteQueue _writes = writes;
     private readonly ILog _log = log;
     private IMarkerGridStore? _store;
     private Task _work = Task.CompletedTask;
@@ -34,15 +36,18 @@ public sealed class DeckGridFollower(
         if (store is null) return;
         var trackId = TrackIdOf(deck);
         if (trackId == Guid.Empty) return;   // not in the library: nothing is saved for it
-        _work = FollowAsync(_work, store, deck, trackId, before, after);
+        var remap = _writes.Enqueue(() => store.RemapAsync(trackId,
+            sec => _mapping.Map(sec, before, after),
+            (start, end) => _mapping.MapEnd(start, end, before, after)));
+        _work = FollowAsync(_work, remap, deck, trackId);
     }
 
-    private async Task FollowAsync(Task previous, IMarkerGridStore store, int deck, Guid trackId, Beatgrid before, Beatgrid after)
+    private async Task FollowAsync(Task previous, Task remap, int deck, Guid trackId)
     {
         await previous;   // never faults: every link catches
         try
         {
-            await store.RemapAsync(trackId, sec => _mapping.Map(sec, before, after));
+            await remap;
             await _reload.ReloadAsync(deck, () => TrackIdOf(deck) == trackId);
         }
         catch (Exception ex)
