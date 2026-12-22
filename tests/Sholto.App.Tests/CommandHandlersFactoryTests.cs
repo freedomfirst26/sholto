@@ -22,21 +22,6 @@ public class CommandHandlersFactoryTests
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         // The recording folder is chosen through the App's recording folder, which the host registers on the bus, not the factory above.
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
-        // Key lock's commands exist before their handlers (plan Task 2 vs Task 5); remove once the factory registers them.
-        registry.Register<SetKeyLock>(new PendingKeyLockHandler());
-        registry.Register<ToggleKeyLock>(new PendingKeyLockHandler());
-        // Saved loops' commands exist before their handlers (plan Task A1 vs B4/C1); remove once the factory registers them.
-        var pendingSavedLoops = new PendingSavedLoopsHandler();
-        registry.Register<PressLoopIn>(pendingSavedLoops);
-        registry.Register<PressLoopOut>(pendingSavedLoops);
-        registry.Register<Reloop>(pendingSavedLoops);
-        registry.Register<ToggleLoopAdjust>(pendingSavedLoops);
-        registry.Register<MoveLoopEdge>(pendingSavedLoops);
-        registry.Register<PressCueLoopCall>(pendingSavedLoops);
-        registry.Register<DeleteCalledMemory>(pendingSavedLoops);
-        registry.Register<CallMemoryPoint>(pendingSavedLoops);
-        registry.Register<UpdateMemoryPoint>(pendingSavedLoops);
-        registry.Register<DeleteMemoryPoint>(pendingSavedLoops);
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
         return (registry, bus);
@@ -61,7 +46,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(111, commands.Count);
+        Assert.Equal(109, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

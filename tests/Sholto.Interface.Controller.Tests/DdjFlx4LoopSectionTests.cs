@@ -1,6 +1,7 @@
 using Sholto.Data;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;
 
@@ -10,24 +11,11 @@ namespace Sholto.Interface.Controller.Tests;
 /// translator.</summary>
 public class DdjFlx4LoopSectionTests
 {
-    private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private readonly Flx4PipelineRig _flx4 = new();
 
-    private readonly DdjFlx4Mapping _mapping = new();
-    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
-    private readonly RecordingCommandSender _sender = new();
+    private ControllerEvent? Down(int channel, int key) => _flx4.Down(channel, key);
 
-    private ControllerEvent? Down(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 127, IsDown: true));
-
-    private object Send(int channel, int key)
-    {
-        _sender.Sent.Clear();
-        var evt = Down(channel, key);
-        Assert.NotNull(evt);
-        var gesture = _recognizer.Recognize(evt!, T0);
-        Assert.NotNull(gesture);
-        new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture!.Value);
-        return Assert.Single(_sender.Sent);
-    }
+    private object Send(int channel, int key) => Assert.Single(_flx4.Send(channel, key));
 
     [Fact]
     public void Note0x10OnDeck2Channel_IsLoopInDeck1() =>
@@ -62,7 +50,7 @@ public class DdjFlx4LoopSectionTests
     public void Releases_of_the_loop_section_send_nothing()
     {
         foreach (var key in new[] { 0x10, 0x11, 0x4C, 0x4E, 0x50, 0x51, 0x53, 0x3D, 0x3E })
-            Assert.Null(_mapping.Translate(new NoteEvent(1, key, 0, IsDown: false)));
+            Assert.Null(_flx4.Up(1, key));
     }
 
     [Fact]
@@ -124,7 +112,7 @@ public class DdjFlx4LoopSectionTests
     [Fact]
     public void The_recognizer_names_each_loop_section_event()
     {
-        string Id(ControllerEvent e) => _recognizer.Recognize(e, T0)!.Value.Id;
+        string Id(ControllerEvent e) => _flx4.Run(e).Gesture!.Value.Id;
         Assert.Equal("loop.in", Id(new ControllerEvent.LoopIn(0)));
         Assert.Equal("loop.out", Id(new ControllerEvent.LoopOut(1)));
         Assert.Equal("loop.in.shift", Id(new ControllerEvent.LoopAdjust(0, LoopEdge.In)));

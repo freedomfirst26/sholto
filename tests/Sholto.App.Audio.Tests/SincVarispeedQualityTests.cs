@@ -5,6 +5,7 @@ using Sholto.App.Analysis.Stems;
 using Sholto.TestSupport.Allocation;
 using SoundFlow.Interfaces;
 using Xunit.Abstractions;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -23,6 +24,7 @@ public class SincVarispeedQualityTests(ITestOutputHelper output)
     private const int MeasureFrames = 16384;
 
     private readonly ITestOutputHelper _output = output;
+    private readonly TestSignals _signals = new();
 
     public static TheoryData<string, float, double> Tones()
     {
@@ -38,7 +40,7 @@ public class SincVarispeedQualityTests(ITestOutputHelper output)
     [MemberData(nameof(Tones))]
     public void A_pitched_tone_loses_under_half_a_dB_and_keeps_SINAD_above_80_dB(string kind, float speed, double hz)
     {
-        var source = Sine((int)((SettleFrames + MeasureFrames) * 1.1) + 4096, hz, 0.5);
+        var source = _signals.SineFrames((int)((SettleFrames + MeasureFrames) * 1.1) + 4096, hz, 0.5);
         var provider = Make(kind, source);
         ((IVarispeedProvider)provider).SetSpeed(speed);
         var played = new float[SettleFrames + MeasureFrames];
@@ -78,7 +80,7 @@ public class SincVarispeedQualityTests(ITestOutputHelper output)
     [Trait("Category", "Timing")]
     public void A_callback_costs_under_5_percent_of_its_budget(string kind, float speed)
     {
-        var provider = Make(kind, Noise(30 * Rate));
+        var provider = Make(kind, _signals.NoiseFrames(30 * Rate, 4, 0.5f));
         if (speed < 0) provider.Seek(29 * Rate * 2);
         ((IVarispeedProvider)provider).SetSpeed(speed);
         var buffer = new float[BufferFrames * 2];
@@ -116,7 +118,7 @@ public class SincVarispeedQualityTests(ITestOutputHelper output)
     [InlineData("stems", -3f)]
     public void The_sinc_read_allocates_nothing(string kind, float speed)
     {
-        var provider = Make(kind, Noise(10 * Rate));
+        var provider = Make(kind, _signals.NoiseFrames(10 * Rate, 4, 0.5f));
         if (speed < 0) provider.Seek(9 * Rate * 2);
         ((IVarispeedProvider)provider).SetSpeed(speed);
         var buffer = new float[BufferFrames * 2];
@@ -176,25 +178,5 @@ public class SincVarispeedQualityTests(ITestOutputHelper output)
         var provider = new StemMixDataProvider(new StemSamples(quarter, quarter, quarter, quarter), Rate,
             Options.Create(new LoopOptions()));
         return provider;
-    }
-
-    private static float[] Sine(int frames, double hz, double amplitude)
-    {
-        var data = new float[frames * 2];
-        for (int f = 0; f < frames; f++)
-        {
-            float v = (float)(amplitude * Math.Sin(2 * Math.PI * hz * f / Rate));
-            data[f * 2] = v;
-            data[f * 2 + 1] = v;
-        }
-        return data;
-    }
-
-    private static float[] Noise(int frames)
-    {
-        var random = new Random(4);
-        var data = new float[frames * 2];
-        for (int i = 0; i < data.Length; i++) data[i] = (float)(random.NextDouble() - 0.5);
-        return data;
     }
 }

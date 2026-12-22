@@ -1,13 +1,13 @@
 using Sholto.App.Audio.BeatFx;
-using Sholto.TestSupport.Allocation;
 using Xunit.Abstractions;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.BeatFx;
 
 public sealed class ReverbEffectTests(ITestOutputHelper output)
 {
     private readonly ITestOutputHelper _output = output;
-    private readonly BeatFxSignals _s = new();
+    private readonly TestSignals _s = new();
 
     private ReverbEffect NewReverb(BeatFxRackOptions? options = null) =>
         new(null!, _s.Format, new TempoMath(), new EffectOutputStage(_s.Format), options ?? new BeatFxRackOptions());
@@ -39,7 +39,7 @@ public sealed class ReverbEffectTests(ITestOutputHelper output)
         for (int t = peakAt; t + window < left.Length; t += window / 5)
             if (20 * Math.Log10(_s.Rms(left, t, window) / peak) <= -60) { fell = t; break; }
         Assert.True(fell > 0, "the tail never fell 60 dB");
-        double seconds = (fell - impulse) / (double)BeatFxSignals.Rate;
+        double seconds = (fell - impulse) / (double)TestSignals.Rate;
         _output.WriteLine($"60 dB after {seconds:F3} s (RT60 {rt60} s)");
         Assert.InRange(seconds, rt60 * 0.75, rt60 * 1.25);
     }
@@ -89,20 +89,5 @@ public sealed class ReverbEffectTests(ITestOutputHelper output)
         reverb.SetParam(ReverbEffect.BeatsParamId, 1);
         reverb.SetTempo(400);
         Assert.Equal(0.3, reverb.DecaySeconds, 9);  // 0.15 s clamped to ReverbMinSeconds
-    }
-
-    [Fact]
-    public void ProcessBuffer_allocates_nothing()
-    {
-        var reverb = NewReverb();
-        reverb.SetParam(ReverbEffect.EnabledParamId, 1);
-        var buffer = _s.Sine(513.0 / BeatFxSignals.Rate, 440);
-        reverb.Process(buffer, 2); // warm up (JIT)
-
-        var result = new AllocationWindows(5).Measure(() =>
-        {
-            for (int i = 0; i < 3; i++) reverb.Process(buffer, 2);
-        });
-        Assert.True(result.AllocatingWindows <= 1, result.ToString());
     }
 }

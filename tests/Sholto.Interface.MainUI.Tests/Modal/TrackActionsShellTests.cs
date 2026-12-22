@@ -1,6 +1,4 @@
-using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Models;
@@ -34,18 +32,6 @@ public class TrackActionsShellTests
 
     private bool Route(Key key, KeyModifiers modifiers = KeyModifiers.None) => _router.Route(_menu, key, modifiers);
 
-    private void PressScrim(ModalShell shell)
-    {
-        var scrim = shell.FindControl<Grid>("Scrim")!;
-        var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        scrim.RaiseEvent(new Avalonia.Input.PointerPressedEventArgs(scrim, pointer, new Border(), default, 0,
-            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
-            KeyModifiers.None) { RoutedEvent = InputElement.PointerPressedEvent });
-    }
-
-    private void Click(ModalShell shell, string button) =>
-        shell.FindControl<Button>(button)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-
     [Fact]
     public void The_shell_shows_while_the_menu_is_open()
     {
@@ -72,7 +58,7 @@ public class TrackActionsShellTests
     {
         _menu.Open(_row);
 
-        PressScrim(_shell);
+        _shell.PressScrim();
 
         Assert.False(_menu.IsOpen);
     }
@@ -82,7 +68,7 @@ public class TrackActionsShellTests
     {
         _menu.Open(_row);
 
-        Click(_shell, "DismissButton");
+        _shell.Click("DismissButton");
 
         Assert.False(_menu.IsOpen);
     }

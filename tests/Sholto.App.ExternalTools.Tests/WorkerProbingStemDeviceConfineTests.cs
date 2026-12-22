@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using Sholto.App.Analysis.Stems;
 using Sholto.TestSupport.Logging;
 using Sholto.TestSupport.Platform;
+using Sholto.TestSupport.Processes;
 
 namespace Sholto.App.ExternalTools.Tests;
 

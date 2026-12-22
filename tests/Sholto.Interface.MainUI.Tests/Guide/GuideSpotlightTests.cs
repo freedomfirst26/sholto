@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Sholto.Interface.MainUI.Controls.Guide;
+using Sholto.Interface.MainUI.Tests.Tutorial;
 
 namespace Sholto.Interface.MainUI.Tests.Guide;
 
@@ -33,41 +34,22 @@ public class GuideSpotlightTests
                 IsMotionReduced = reducedMotion,
                 PulsePeriod = TimeSpan.FromMilliseconds(1100),
             };
-            Window = new Window { Width = 400, Height = 300, Content = new Panel { Children = { Backdrop, Spotlight } } };
-            Window.Show();
-            Dispatcher.UIThread.RunJobs();
+            Screen = new TourTestWindow(400, 300, new Panel { Children = { Backdrop, Spotlight } });
         }
 
-        public Window Window { get; }
+        public TourTestWindow Screen { get; }
         public Border Backdrop { get; }
         public GuideSpotlight Spotlight { get; }
 
         public Visual? HitAt(double x, double y)
         {
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-            return Window.InputHitTest(new Point(x, y)) as Visual;
+            Screen.Settle();
+            return Screen.Window.InputHitTest(new Point(x, y)) as Visual;
         }
 
-        public WriteableBitmap Frame(string name)
-        {
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-            var frame = Window.CaptureRenderedFrame()!;
-            frame.Save(Path.Combine(OutputFolder(), $"spotlight-{name}.png"));
-            return frame;
-        }
+        public WriteableBitmap Frame(string name) => Screen.Save($"spotlight-{name}.png");
 
-        public void Close() => Window.Close();
-    }
-
-    private static string OutputFolder()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Sholto.slnx"))) dir = dir.Parent;
-        var folder = Path.Combine(dir?.FullName ?? AppContext.BaseDirectory, "TestResults", "tour");
-        Directory.CreateDirectory(folder);
-        return folder;
+        public void Close() => Screen.Close();
     }
 
     private static Color PixelAt(WriteableBitmap frame, int x, int y)

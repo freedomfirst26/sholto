@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.Setup.Tests.Packaging;
 
@@ -12,7 +13,7 @@ public sealed class ReleaseScriptsTests
     [Fact]
     public void No_powershell_script_is_left()
     {
-        var scripts = PowerShellScripts(new DirectoryInfo(RepoRoot())).ToList();
+        var scripts = PowerShellScripts(new DirectoryInfo(new RepoFolder().Path)).ToList();
 
         Assert.True(scripts.Count == 0, "PowerShell scripts left: " + string.Join(", ", scripts));
     }
@@ -80,7 +81,7 @@ public sealed class ReleaseScriptsTests
     private IEnumerable<string> PowerShellScripts(DirectoryInfo folder)
     {
         foreach (var file in folder.EnumerateFiles("*.ps1"))
-            yield return Path.GetRelativePath(RepoRoot(), file.FullName);
+            yield return Path.GetRelativePath(new RepoFolder().Path, file.FullName);
         foreach (var child in folder.EnumerateDirectories())
         {
             if (_skippedFolders.Contains(child.Name)) continue;
@@ -90,15 +91,5 @@ public sealed class ReleaseScriptsTests
     }
 
     /// <summary>The file's text with CR stripped, so a CRLF checkout compares the same as LF.</summary>
-    private string Read(string file) => File.ReadAllText(Path.Combine(RepoRoot(), file)).Replace("\r", "");
-
-    private string RepoRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Sholto.slnx"))) return folder.FullName;
-        }
-
-        throw new DirectoryNotFoundException($"Sholto.slnx not found in or above {AppContext.BaseDirectory}.");
-    }
+    private string Read(string file) => File.ReadAllText(new RepoFolder().Combine(file)).Replace("\r", "");
 }

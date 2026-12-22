@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.GpuPack.Tests;
 
@@ -63,7 +64,7 @@ public sealed partial class GpuPackPinsTests
     [Fact]
     public void The_onnx_runtime_package_references_equal_the_pack_version()
     {
-        var root = RepoRoot();
+        var root = new RepoFolder().Path;
         var projects = new[]
         {
             Path.Combine(root, "src", "Sholto.StemWorker", "Sholto.StemWorker.csproj"),
@@ -97,16 +98,6 @@ public sealed partial class GpuPackPinsTests
     private string Version(string component) => _manifest.Components.Single(c => c.Name == component).Version;
 
     private string FileName(Uri url) => url.Segments[^1];
-
-    private string RepoRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Sholto.slnx"))) return folder.FullName;
-        }
-
-        throw new DirectoryNotFoundException($"Sholto.slnx not found in or above {AppContext.BaseDirectory}.");
-    }
 
     [GeneratedRegex("^[0-9a-f]{64}$")]
     private static partial Regex Sha256();

@@ -40,7 +40,7 @@ public sealed class HeadlessBeatFxRenderTests : IDisposable
     private readonly string _track = Path.Combine(Path.GetTempPath(), $"burst1k-{Guid.NewGuid():N}.wav");
     private readonly string _out = Path.Combine(Path.GetTempPath(), $"beatfx-{Guid.NewGuid():N}.wav");
 
-    public HeadlessBeatFxRenderTests() => new ToneBurstFixture(ToneHz, BurstSeconds, TrackSeconds).WriteWav(_track);
+    public HeadlessBeatFxRenderTests() => new ToneFixture(ToneHz, TrackSeconds, burstSeconds: BurstSeconds).WriteWav(_track);
 
     public void Dispose()
     {

@@ -335,28 +335,15 @@ public class ManualLoopControlTests
         Assert.False(rig.Control.TryAdjust(Deck, 1));
     }
 
-    [Fact]
-    public void SnapOff_UsesRawPlayhead()
+    [Theory]
+    [InlineData(false, true)]   // snap off
+    [InlineData(true, false)]   // no grid to snap to
+    public void WithoutSnapOrGrid_UsesRawPlayhead(bool snapToBeat, bool withGrid)
     {
-        var rig = new ManualLoopRig(new ManualLoopOptions { SnapToBeat = false });
-        rig.Load(ManualLoopRig.Alpha, 10.1);
-        rig.Control.PressIn(Deck);
-        rig.Park(11.93);
-
-        rig.Control.PressOut(Deck);
-
-        var (start, end, beats) = Assert.Single(rig.Recording.Engages);
-        Assert.Equal(10.1, start, 3);
-        Assert.Equal(11.93, end, 3);
-        Assert.Null(beats);
-    }
-
-    [Fact]
-    public void EmptyGrid_UsesRawPlayhead()
-    {
-        var rig = new ManualLoopRig();
-        rig.LoadWithoutGrid(ManualLoopRig.Alpha, 10.1);
-        Assert.True(rig.Deck1.SectionGrid.IsEmpty);
+        var rig = new ManualLoopRig(new ManualLoopOptions { SnapToBeat = snapToBeat });
+        if (withGrid) rig.Load(ManualLoopRig.Alpha, 10.1);
+        else rig.LoadWithoutGrid(ManualLoopRig.Alpha, 10.1);
+        Assert.Equal(!withGrid, rig.Deck1.SectionGrid.IsEmpty);
         rig.Control.PressIn(Deck);
         rig.Park(11.93);
 
