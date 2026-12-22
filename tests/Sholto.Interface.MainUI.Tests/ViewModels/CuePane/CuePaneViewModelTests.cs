@@ -28,7 +28,7 @@ public class CuePaneViewModelTests
     private static CuePaneViewModel Pane(RecordingSender? sender = null)
     {
         sender ??= new();
-        var card = new CueDeckCardViewModel(0, new NoEvents(), sender, new CueTimeText());
+        var card = new CueDeckCardViewModel(0, new NoEvents(), sender);
         return new CuePaneViewModel(card, Options.Create(new CuePaneOptions()));
     }
 

@@ -10,8 +10,7 @@ internal sealed class RecordingPeakAnalyzer(Func<bool> otherWorkStarted) : IWave
 {
     private readonly Func<bool> _otherWorkStarted = otherWorkStarted;
     private readonly WaveformPeakAnalyzer _real = new(
-        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
-        new WaveformPeaksFactory());
+        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
     public bool OtherWorkRanAlongside { get; private set; }
 
     public WaveformPeaks Compute(

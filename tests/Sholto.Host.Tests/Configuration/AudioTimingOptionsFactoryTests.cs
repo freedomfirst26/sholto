@@ -5,7 +5,7 @@ namespace Sholto.Host.Tests.Configuration;
 public class AudioTimingOptionsFactoryTests
 {
     private static bool Enabled(string? value) =>
-        new AudioTimingOptionsFactory(name => name == "SHOLTO_AUDIO_TIMING" ? value : null).Create().Enabled;
+        new EnvironmentOptionsFactory(name => name == "SHOLTO_AUDIO_TIMING" ? value : null).AudioTiming().Enabled;
 
     [Fact]
     public void Zero_turns_timing_off() => Assert.False(Enabled("0"));

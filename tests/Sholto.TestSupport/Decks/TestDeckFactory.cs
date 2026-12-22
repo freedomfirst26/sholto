@@ -54,8 +54,7 @@ internal sealed class TestDeckFactory : IDeckFactory
         var decoder = new AudioFileDecoder([]);
         var reporter = new AnalysisReporter(Array.Empty<string>());
         var peaks = new WaveformPeakAnalyzer(
-            new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
-            new WaveformPeaksFactory());
+            new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
         var stemStage = new StemAnalysisStage(
             new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory()),
             new StemDecoderBuilder().Build(decoder), peaks, new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), new RecordingLogFactory().Create("Deck")), reporter,

@@ -10,8 +10,7 @@ public class WaveformPeaksTests
 {
     // Built the way AnalysisStackFactory composes it.
     private readonly IWaveformPeakAnalyzer _analyzer = new WaveformPeakAnalyzer(
-        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
-        new WaveformPeaksFactory());
+        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
 
     [Fact]
     public void Compute_EmptySamples_ReturnsEmpty()

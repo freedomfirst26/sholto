@@ -3,12 +3,14 @@ using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Decks;
 
-/// <summary>Executes the on-screen deck tuning commands: the half/double BPM override, reset to analysis,
-/// the BPM and grid steppers, opening and closing the tune editor, and a grid click. Thin: each calls the
-/// matching method on the deck's session. Depends only on <see cref="IDecks"/>, so it is testable with a
+/// <summary>Executes the per-deck tuning, key lock and vocal-bar edits: the half/double BPM override, reset to analysis,
+/// the BPM and grid steppers, opening and closing the tune editor, a grid click, the key lock flip, and the hand edits of
+/// the green vocal bars ("Not vocals" on one bar and "Restore detected vocals"). Thin: each calls the
+/// matching method on the deck's session or its ports. Depends only on <see cref="IDecks"/>, so it is testable with a
 /// fake deck.</summary>
 public sealed class DeckTuningCommandHandlers(IDecks decks) :
     ICommandHandler<ChangeBpmMultiplier>,
@@ -17,7 +19,10 @@ public sealed class DeckTuningCommandHandlers(IDecks decks) :
     ICommandHandler<NudgeGridFine>,
     ICommandHandler<ToggleTuneEditor>,
     ICommandHandler<CloseTuneEditor>,
-    ICommandHandler<ClickGrid>
+    ICommandHandler<ClickGrid>,
+    ICommandHandler<ToggleKeyLock>,
+    ICommandHandler<EraseVocalRegion>,
+    ICommandHandler<RestoreVocalRegions>
 {
     private readonly IDecks _decks = decks;
 
@@ -44,4 +49,16 @@ public sealed class DeckTuningCommandHandlers(IDecks decks) :
     public void Handle(in CloseTuneEditor command) => _decks.DeckFor(command.Deck).CloseEdit();
 
     public void Handle(in ClickGrid command) => _decks.DeckFor(command.Deck).OnGridClick(command.Seconds);
+
+    /// <summary>The deck raises <see cref="DeckChange.KeyLock"/> (and so <see cref="DeckKeyLockChanged"/> on the bus)
+    /// only when the value changes.</summary>
+    public void Handle(in ToggleKeyLock command) => _decks.DeckFor(command.Deck).ToggleKeyLock();
+
+    /// <summary>The deck's vocal-edit port saves the edit and re-sets the bars; the waveform and the vocal-clash forecast
+    /// follow from the resulting vocal-regions change.</summary>
+    public void Handle(in EraseVocalRegion command) =>
+        _decks.DeckFor(command.Deck).VocalEdits.EraseVocalRegion(command.StartSec, command.EndSec);
+
+    public void Handle(in RestoreVocalRegions command) =>
+        _decks.DeckFor(command.Deck).VocalEdits.RestoreVocalRegions();
 }

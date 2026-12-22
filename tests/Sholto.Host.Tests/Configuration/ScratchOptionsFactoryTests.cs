@@ -6,7 +6,7 @@ namespace Sholto.Host.Tests.Configuration;
 public class ScratchOptionsFactoryTests
 {
     private static ScratchOptions Create(string? value) =>
-        new ScratchOptionsFactory(name => name == "SHOLTO_SCRATCH_LOG" ? value : null).Create();
+        new EnvironmentOptionsFactory(name => name == "SHOLTO_SCRATCH_LOG" ? value : null).Scratch();
 
     [Fact]
     public void One_turns_the_log_on() => Assert.True(Create("1").Log);

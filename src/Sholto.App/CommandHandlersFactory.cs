@@ -64,10 +64,6 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetHeadphoneMix>(transport);
         registry.Register<CycleTempoRange>(transport);
 
-        // Key lock flipped per deck; the lifecycle remembers it.
-        var keyLock = new KeyLockCommandHandlers(core.Decks);
-        registry.Register<ToggleKeyLock>(keyLock);
-
         // Record the master output to a WAV file, and stop.
         registry.Register<ToggleMixRecording>(_mixRecording);
 
@@ -84,14 +80,14 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         var beatArrowFocus = new BeatArrowFocus();
         var beatFx = new BeatFxLengths(core.Decks, _publisher, beatArrowFocus);
         var beatFxUnit = new BeatFxUnit(core.Decks, _publisher, _beatFxCatalog, _beatFxOptions, beatArrowFocus);
-        registry.Register<ChangeBeatFxLength>(new BeatFxCommandHandlers(beatFx, beatFxUnit, beatArrowFocus));
-        var beatFxUnitHandlers = new BeatFxUnitCommandHandlers(beatFxUnit);
-        registry.Register<ToggleBeatFx>(beatFxUnitHandlers);
-        registry.Register<StepBeatFxSelect>(beatFxUnitHandlers);
-        registry.Register<SetBeatFxLevel>(beatFxUnitHandlers);
-        registry.Register<NudgeBeatFxLevel>(beatFxUnitHandlers);
-        registry.Register<SetBeatFxChannel>(beatFxUnitHandlers);
-        registry.Register<CycleBeatFxChannel>(beatFxUnitHandlers);
+        var beatFxHandlers = new BeatFxCommandHandlers(beatFx, beatFxUnit, beatArrowFocus);
+        registry.Register<ChangeBeatFxLength>(beatFxHandlers);
+        registry.Register<ToggleBeatFx>(beatFxHandlers);
+        registry.Register<StepBeatFxSelect>(beatFxHandlers);
+        registry.Register<SetBeatFxLevel>(beatFxHandlers);
+        registry.Register<NudgeBeatFxLevel>(beatFxHandlers);
+        registry.Register<SetBeatFxChannel>(beatFxHandlers);
+        registry.Register<CycleBeatFxChannel>(beatFxHandlers);
         // The strip and the FX ON/OFF LED start from the defaults before anything is touched.
         beatFxUnit.Announce();
 
@@ -138,17 +134,16 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<UpdateMemoryPoint>(memory);
         registry.Register<DeleteMemoryPoint>(memory);
 
-        var browse = new BrowseCommandHandlers(core.Library);
-        registry.Register<RotateBrowse>(browse);
         registry.Register<SetSearchPick>(core.SearchPick);
         registry.Register<LoadSelectedIntoDeck>(core.Loader);
         registry.Register<UndoLastLoad>(core.Loader);
 
-        // The library commands and queries (selection, tags, crates) and the on-screen deck tuning.
+        // The library commands and queries (selection, browse knob, tags, crates) and the on-screen deck tuning.
         var membership = core.CrateMembership;
         var library = new LibraryCommandHandlers(core.Library, _appThread, _publisher, membership,
             _logs.Create("Tags"), _logs.Create("Crate"));
         registry.Register<SelectTrack>(library);
+        registry.Register<RotateBrowse>(library);
         registry.Register<SetTrackRating>(library);
         registry.Register<AddTagToTrack>(library);
         registry.Register<RemoveTagFromTrack>(library);
@@ -182,10 +177,6 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SortTrackList>(core.TrackList);
         registry.Register<ClearTrackList>(core.TrackList);
 
-        var vocalRegions = new DeckVocalRegionCommandHandlers(core.Decks);
-        registry.Register<EraseVocalRegion>(vocalRegions);
-        registry.Register<RestoreVocalRegions>(vocalRegions);
-
         var tuning = new DeckTuningCommandHandlers(core.Decks);
         registry.Register<ChangeBpmMultiplier>(tuning);
         registry.Register<ResetDeckToAnalysis>(tuning);
@@ -194,6 +185,10 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<ToggleTuneEditor>(tuning);
         registry.Register<CloseTuneEditor>(tuning);
         registry.Register<ClickGrid>(tuning);
+        // Key lock flipped per deck; the lifecycle remembers it.
+        registry.Register<ToggleKeyLock>(tuning);
+        registry.Register<EraseVocalRegion>(tuning);
+        registry.Register<RestoreVocalRegions>(tuning);
 
         registry.Register<ReportDeviceConnection>(new DeviceConnectionHandler(_publisher));
 
@@ -204,7 +199,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<TouchPlatter>(platter);
         registry.Register<TurnPlatter>(platter);
         if (transition is not null)
-            registry.Register<QueueTransition>(new QueueTransitionCommandHandler(transition));
+            registry.Register<QueueTransition>(transition);
         // How long a flung platter coasts after release (Settings ▸ Backspin release); the lifecycle saves it.
         registry.Register<SetBackspinTime>(core.BackspinFeel);
         registry.Register<SetBackspinDistance>(core.BackspinFeel);

@@ -57,7 +57,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
         var tagRecency = new Sholto.Interface.MainUI.Models.TagRecency();
         var rows = new LibraryRowsViewModel(subscriber, new TrackRowFactory(themeContext));
         var deckViewModels = new DeckViewModelFactory(
-            subscriber, sender, themeContext, options.Feature, options.DeckView, options.WaveformStyle, new NoPeaksFactory(),
+            subscriber, sender, themeContext, options.Feature, options.DeckView, options.WaveformStyle,
             new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);

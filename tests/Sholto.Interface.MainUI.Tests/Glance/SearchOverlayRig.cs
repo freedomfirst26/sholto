@@ -33,9 +33,9 @@ internal sealed class SearchOverlayRig
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
         var appThread = new ImmediateAppThread();
         var deck1 = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var deck2 = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
         Vm = new MainViewModelBuilder(bus, appThread, themes, new TagRecency(), Rig.Library, Rig.Glance, deck1, deck2, Rig.Ratings).Build();
         // The overlay draws from the theme's brushes, which the real window publishes to its resources.
         var window = new Window { Width = 1100, Height = 760 };

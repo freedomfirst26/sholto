@@ -24,7 +24,7 @@ public class DeckViewStemChipXamlTests
     {
         var bus = new DataBus(new ThrowingFailureSink());
         var deck = new DeckViewModelFactory(bus, bus, new ThemeStackFactory(new RecordingLogFactory()).Build().Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new FakeFrameClock()), new FakeFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new FakeFrameClock()), new FakeFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var view = new DeckView { DataContext = deck };
         var labels = view.GetLogicalDescendants().OfType<TextBlock>()
             .Select(t => t.Text).Where(t => t is "VOX" or "INST" or "DRMS").Select(t => t!).Distinct().ToArray();
@@ -39,7 +39,7 @@ public class DeckViewStemChipXamlTests
     {
         var bus = new DataBus(new ThrowingFailureSink());
         var deck = new DeckViewModelFactory(bus, bus, new ThemeStackFactory(new RecordingLogFactory()).Build().Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new FakeFrameClock()), new FakeFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new FakeFrameClock()), new FakeFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var view = new DeckView { DataContext = deck };
         var chip = view.GetLogicalDescendants().OfType<TextBlock>()
             .First(t => t.Text == label).GetLogicalParent() as Grid;

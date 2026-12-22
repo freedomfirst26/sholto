@@ -26,7 +26,7 @@ namespace Sholto.Host;
 /// bundled here was checked against that rule during the trunk hoist (2026-09-12): none
 /// constructs a window, a <c>Dispatcher</c>/<c>DispatcherTimer</c>, or touches Avalonia
 /// styles/themes/resources. <see cref="ThemeContext"/> (via the theme catalog) is the one leaf that does NOT
-/// belong here — <see cref="Theming.ThemeCatalogFactory"/> resolves bundled themes
+/// belong here — <see cref="Sholto.Interface.MainUI.Theming.ThemeStackFactory"/> resolves bundled themes
 /// through Avalonia's <c>AssetLoader</c> (<c>avares://</c>), which needs a live
 /// application — so it stays a field on <c>App</c>, built in
 /// <c>OnFrameworkInitializationCompleted</c> exactly as before.</para>

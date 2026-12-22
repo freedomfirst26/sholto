@@ -3,7 +3,7 @@ namespace Sholto.Interface.Controller.Model;
 /// <summary>A pressable button with no light. Input bubbles up via
 /// <see cref="Clicked"/> when the physical button is pressed. A button that also
 /// drives an LED is a <see cref="ButtonWithLight"/>.</summary>
-public class Button(string name) : DigitalControl(name)
+public class Button(string name) : DeviceControl(name)
 {
     /// <summary>Fired when the physical button is pressed. Bubbles up to the
     /// Controller, which decides what to tell the App (and, for a

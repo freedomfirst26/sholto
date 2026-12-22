@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Browsing;
 using Sholto.App.Decks;
+using Sholto.App.Glance;
 using Sholto.App.Library;
 using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Analysis;
@@ -8,6 +9,7 @@ using Sholto.Data.Library;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Tests.Loading;
 
@@ -28,6 +30,11 @@ public class SearchPickTests
     }
 
     private static SetSearchPick Pick(bool active, string? path) => new(active, path, From);
+
+    /// <summary>The handler of the browse knob's turn, over the rig's library.</summary>
+    private static LibraryCommandHandlers Browse(TrackLoaderRig rig) =>
+        new(rig.Library.Library, new ImmediateAppThread(), rig.Library.Bus, new CrateMembershipCache(rig.Library.Library),
+            new RecordingLogFactory().Create("Tags"), new RecordingLogFactory().Create("Crate"));
 
     /// <summary>Filters the library to Alpha only (so Bravo and Charlie are outside the visible rows) and
     /// highlights Alpha.</summary>
@@ -141,7 +148,7 @@ public class SearchPickTests
         var rig = new TrackLoaderRig(new FakeAudioFileDecoder());
         rig.Highlight(LibrarySessionRig.Alpha);
         var before = rig.Library.Library.SelectedIndex;
-        var browse = new BrowseCommandHandlers(rig.Library.Library);
+        var browse = Browse(rig);
         rig.Pick.Handle(Pick(true, LibrarySessionRig.Bravo.FilePath));
 
         browse.Handle(new RotateBrowse(-1, From));
@@ -155,7 +162,7 @@ public class SearchPickTests
         var rig = new TrackLoaderRig(new FakeAudioFileDecoder());
         rig.Highlight(LibrarySessionRig.Alpha);
         var before = rig.Library.Library.SelectedIndex;
-        var browse = new BrowseCommandHandlers(rig.Library.Library);
+        var browse = Browse(rig);
 
         browse.Handle(new RotateBrowse(-before, From));
         browse.Handle(new RotateBrowse(2, From));

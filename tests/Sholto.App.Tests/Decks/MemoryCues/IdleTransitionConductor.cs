@@ -9,7 +9,7 @@ internal sealed class IdleTransitionConductor : ITransitionConductor
 
     public void Start() { }
 
-    public void Toggle(int toDeck) { }
+    public void Handle(in QueueTransition command) { }
 
     public void OnFrame(DateTime now) { }
 }

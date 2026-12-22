@@ -1,4 +1,5 @@
 using Sholto.App.Performance;
+using Sholto.Data.Decks;
 using Sholto.Data.Library;
 
 namespace Sholto.App.Tests.Decks;
@@ -19,4 +20,6 @@ internal sealed class F9FakeMagnetSnap : IMagnetSnap
     }
 
     public bool SyncTo(int deck) => false;
+
+    public void Handle(in SyncDeck command) => SyncTo(command.Deck);
 }

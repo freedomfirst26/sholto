@@ -63,7 +63,7 @@ public sealed class InputStackFactory(
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, lifecycle,
             options.Feature.Value.PhraseTransitions ? performance.Transition : null);
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
-        gatedRegistry.Register<SyncDeck>(new SyncCommandHandler(performance.Magnet));
+        gatedRegistry.Register<SyncDeck>(performance.Magnet);
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.

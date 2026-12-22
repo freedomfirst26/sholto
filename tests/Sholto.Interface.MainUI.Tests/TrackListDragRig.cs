@@ -72,7 +72,7 @@ internal sealed class TrackListDragRig
         var rows = new LibraryRowsViewModel(bus, new TrackRowFactory(themes.Context));
         var clock = new FakeFrameClock();
         var deckViewModels = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions()), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()),
-            new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
+            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1 = deckViewModels.Create(0);
         var deck2 = deckViewModels.Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);

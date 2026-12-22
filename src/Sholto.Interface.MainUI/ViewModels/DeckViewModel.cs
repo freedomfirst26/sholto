@@ -77,7 +77,6 @@ public sealed class DeckViewModel :
     private readonly ITransitionWindowFactory _transitionWindows;
     private readonly IRideAlongProjector _rideAlong;
     private readonly MemoryPanelViewModel _memoryPanel;
-    private readonly IDeckKeyLockCommands _keyLock;
 
     // Property names announced together, in the order the bindings are told.
     private readonly string[] _contentNames =
@@ -178,12 +177,10 @@ public sealed class DeckViewModel :
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
         IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
         ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
-        IDeckKeyLockCommands keyLock,
         IMonotonicClock? monotonic = null, IPlayheadExtrapolator? discPlayhead = null)
     {
         _monotonic = monotonic ?? new StopwatchMonotonicClock();
         _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);
-        _keyLock = keyLock;
         _memoryPanel = memoryPanel;
         _memoryPanel.PropertyChanged += (_, e) =>
         {
@@ -254,7 +251,7 @@ public sealed class DeckViewModel :
     public void RestoreVocalRegions() => _editor.RestoreVocalRegions();
 
     /// <summary>The lock beside the key chip: flip this deck's Key lock.</summary>
-    public void ToggleKeyLock() => _keyLock.ToggleKeyLock();
+    public void ToggleKeyLock() => _editor.ToggleKeyLock();
 
     // ---- Memory panel and mouse editing (see MemoryPanelViewModel) ------------------------------
     /// <summary>The memory panel over the disc and the chip that opens it.</summary>
