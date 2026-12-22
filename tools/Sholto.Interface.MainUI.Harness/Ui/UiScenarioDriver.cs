@@ -557,6 +557,26 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _settler.Settle();
             return;
         }
+        if (target.StartsWith("SearchRail:", StringComparison.Ordinal))
+        {
+            // A real click on a crate or tag in the search rail ("SearchRail:Peak time"): it becomes the search's chip.
+            Dispatcher.UIThread.RunJobs();
+            var name = target["SearchRail:".Length..];
+            var overlay = _window.GetVisualDescendants().OfType<Sholto.Interface.MainUI.Views.SearchOverlay>().First();
+            var entry = overlay.GetVisualDescendants().OfType<ListBoxItem>().FirstOrDefault(i => i.IsEffectivelyVisible && i.DataContext switch
+                {
+                    Sholto.Interface.MainUI.ViewModels.Glance.GlanceRailCrate crate => crate.Name == name,
+                    Sholto.Interface.MainUI.ViewModels.Glance.GlanceRailTag tag => tag.Name == name,
+                    _ => false,
+                })
+                ?? throw new InvalidOperationException($"No crate or tag named {name} in the search rail.");
+            var at = entry.TranslatePoint(new Avalonia.Point(entry.Bounds.Width / 3, entry.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The rail entry is not in the window's visual tree.");
+            _window.MouseDown(at, MouseButton.Left);
+            _window.MouseUp(at, MouseButton.Left);
+            _settler.Settle();
+            return;
+        }
         if (target.StartsWith("SearchRailPlus:", StringComparison.Ordinal) || target == "SearchRowActions")
         {
             // A real click on the "+" beside a rail heading ("SearchRailPlus:CRATES"), or on the highlighted search row's "..." key.

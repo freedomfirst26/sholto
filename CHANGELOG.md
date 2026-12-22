@@ -30,12 +30,12 @@ changed at the decks, not which class moved.
 ### Improved
 
 - **Hot cues show as a list, so full cue names are readable.** The hot-cue card is now eight rows (slot 1 at the top) instead of pads, and the tab shows how many cues are set.
-- **Hot-cue pads show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering a pad shows what the icon does.
+- **Hot cues in the list show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering an icon shows what it does.
 - **A deck's hot-cue card opens by itself when you load a track with hot cues.** A track without hot cues leaves it closed; close it and it stays closed until the next load.
 - **Hot-cue names show on the waveform, and the labels are bigger.** A named hot cue's tab at the bottom of the scrolling waveform now grows to read "number name" (long names are cut with …; if two labels would collide, the earlier one shows just its number). Hot-cue tab text on the waveform and the labels on the overview strip are larger and easier to read.
-- **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot-cue pads.
+- **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot cues.
 - **Shift + jog wheel search is half as fast**, so it is easier to land where you want.
-- **Hot-cue pad labels read on every colour.** Each pad's number and name use black or white, whichever is easier to read on that colour in the current theme, and sit on a small dark chip when neither is. Themes can set `padOutline` to change the outline of an empty pad.
+- **Hot-cue numbers read on every colour.** Each number in the hot-cue list uses black or white, whichever is easier to read on that cue's colour in the current theme. Themes can set `padOutline` to change the outline of an empty slot's number.
 - **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
 - **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.
 - **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.

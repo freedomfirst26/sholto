@@ -29,7 +29,7 @@ save(crop(load("wiz-theme"),(130,140,1070,760),2),"wizard-theme")
 save(crop(load("wiz-wave"),(130,186,1070,713),2),"wizard-waveform")
 # waveform style cards close-up. 2x: a modal shot at 3x draws the dialog at 1x in the corner and the rest black.
 # Window coordinates: the two style cards, from the top of the cards to the bottom of the legends.
-save(crop(load("wiz-wave"),(170,306,1030,596),2),"wizard-waveform-closeup")
+save(crop(load("wiz-wave"),(170,311,1030,601),2),"wizard-waveform-closeup")
 # Window rows (1x) of the layout, top down: top bar + hint, column headers, track list, then per deck a
 # section map strip above the waveform row. DECK1_WAVE is the deck 1 waveform row, below its section map.
 DECK1_WAVE=(402,618)
@@ -52,23 +52,25 @@ for n,b,(tx,ty) in boxes:
     l,t,r,bb=d.textbbox((tx*s,ty*s),str(n),font=f); d.rectangle((l-10,t-8,r+10,bb+8),fill=(0,0,0)); d.text((tx*s,ty*s),str(n),font=f,fill=Y)
 save(an,"sholto-guide-annotated")
 # live theme try-on animation
-frames=[Image.open(f"{R}/tryon-{i:02d}.png").convert("RGB").resize((960,720),Image.LANCZOS) for i in range(11)]
+frames=[Image.open(f"{R}/tryon-{i:02d}.png").convert("RGB").resize((640,480),Image.LANCZOS) for i in range(11)]
 path=f"{P}/theme-tryon.webp"; frames[0].save(path,"WEBP",save_all=True,append_images=frames[1:],duration=1100,loop=0,quality=80,method=6)
 print("theme-tryon", os.path.getsize(path)//1024,"KB")
-# Glance deck slots: the header strip, full width, 52 px slots, 2x, one deck playing with the other empty (the target), then the same deck loaded and paused
-box=(96,112,1104,182)
+# Glance deck slots: the header strip, full width, 2x, one deck playing with the other empty (the target), then the same deck loaded and paused
+box=(66,70,1134,150)
 a=crop(load("slots-one-deck"),box,2)
 d=crop(load("slots-paused"),box,2)
 c=Image.new("RGB",(a.width,a.height*2+8),BG); c.paste(a,(0,0)); c.paste(d,(0,a.height+8))
 save(c,"glance-slots")
 # Glance row actions: the side list's top and the first rows, the highlighted one showing its load keys, 2x
-save(crop(load("row-actions-keys"),(92,240,1013,420),2),"glance-row-actions")
-# Glance chips: the query box with a crate and a tag chip, the rail's active items and the narrowed list, 2x
-save(crop(load("glance-chips-hero-both"),(100,180,1100,580),2),"glance-chips")
+save(crop(load("row-actions-keys"),(50,210,1150,390),2),"glance-row-actions")
+# Glance chips: the query box with a crate chip and a typed tag, the rail's active crate and the narrowed list, 2x.
+# Search window coordinates measured from the harness shot: the panel runs x 60-1140, y 68-832; deck slots to y 152, query
+# box y 161-203, column headings from y 212. Re-measure when the search window changes
+save(crop(load("glance-chips-hero-both"),(50,152,1150,552),2),"glance-chips")
 # Glance Track List: the rail with the Track List pinned above CRATES, 2x
-save(crop(load("glance-track-list"),(100,180,520,520),2),"glance-track-list")
-save(crop(load("glance-initials"),(100,180,1100,580),2),"glance-initials")
-save(crop(load("glance-tokens"),(100,180,1100,580),2),"glance-tokens")
+save(crop(load("glance-track-list"),(50,152,470,492),2),"glance-track-list")
+save(crop(load("glance-initials"),(50,152,1150,452),2),"glance-initials")
+save(crop(load("glance-tokens"),(50,152,1150,452),2),"glance-tokens")
 # Settings ▸ Platter feel: the whole panel (the Backspin time and Backspin distance knobs), 2x. Window coordinates measured from the harness shot: the panel runs x 301-899, y 236-659.
 save(crop(load("settings-platter"),(290,226,910,670),2),"settings-platter-feel")
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. The toast
@@ -86,9 +88,9 @@ save(crop(load("tracklist-empty"),(300,70,900,300),2),"tracklist-empty")
 # System report: the whole panel (verdict banner, three capability cards), 2x
 save(crop(load("system-report"),(280,113,920,787),2),"system-report")
 # The tour: the library.headers step, its amber ring round the column headings and the card below them, 24 px of
-# margin round both, 2x. Measured from the harness shot (window coordinates): the ring runs the full width from y 38
-# to 84, the card from y 113 to 266. Re-measure when the layout or the card changes.
-save(crop(load("tour-library"),(0,38-24,1200,266+24),2),"tour-library")
+# margin round both, 2x. Measured from the harness shot (window coordinates): the ring runs the full width from y 62
+# to 108, the card from y 137 to 290. Re-measure when the layout or the card changes.
+save(crop(load("tour-library"),(0,62-24,1200,290+24),2),"tour-library")
 # Key lock: each deck's title, key chip and lock, deck 1 (Key lock off, open padlock) above deck 2 (on, closed padlock
 # in the accent), 2x. Window coordinates measured from the harness shot: the deck 1 key chip is centred on y 498, deck 2's on
 # y 814 (each crop takes the title above it). Re-measure when the deck layout changes.
@@ -100,10 +102,13 @@ save(c,"key-lock")
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
 # Hot-cue tab: deck 1's right edge with the tab closed, then the same spot with the pane slid out, stacked, 2x.
-# Window box (750,380)-(1200,580) measured from the harness shot; re-measure when the deck layout changes.
-t=crop(load("cue-tab"),(750,380,1200,580),2); o=crop(load("cue-pane"),(750,380,1200,580),2)
+# Window coordinates measured from the harness shot: the pane and its tab run x 966-1200, y 364-566, the memory chip from
+# x 874, the waveform row ends at y 582. Re-measure when the deck layout changes.
+t=crop(load("cue-tab"),(860,364,1200,582),2); o=crop(load("cue-pane"),(860,364,1200,582),2)
 c=Image.new("RGB",(t.width,t.height*2+12),BG); c.paste(t,(0,0)); c.paste(o,(0,t.height+12))
 save(c,"cue-tab")
+# The controller guide, whole window, 1x
+save(load("faceplate"),"sholto-faceplate")
 # Stem down greys its band: deck 1's disc and stem chips with every stem up, then with SHIFT + LOW turned to silence
 # (drums down: the bass glow goes grey), 2x. Window coordinates measured from the harness shot: deck 1's disc from
 # x 12, y 388 to the chips' bottom at y 560. Re-measure when the deck layout changes.
@@ -120,12 +125,12 @@ c=Image.new("RGB",(bs[0].width,sum(b.height for b in bs)+16),BG)
 for i,b in enumerate(bs): c.paste(b,(0,i*(b.height+8)))
 save(c,"vocal-clash-badges")
 # Star ratings: the Track List's Track to Rating columns, rows 1-4; the second row (rated 3) shows an armed 5-star change.
-save(crop(load("rating-confirm"),(390,44,1200,176),2),"rating-confirm")
+save(crop(load("rating-confirm"),(390,68,1200,200),2),"rating-confirm")
 # Import from rekordbox: the modal in its Finished state (summary chips, the songs not in the music folder), 2x. Window
 # coordinates measured from the harness shot: the panel runs x 301-899, y 316-584. Re-measure when the modal changes.
 save(crop(load("rekordbox-import"),(290,305,910,595),2),"rekordbox-import")
 # Track List strip with the analyse button part-way through a run (ring, stop square, count), 2x
-save(crop(load("tracklist-analyse"),(0,36,340,59),2),"tracklist-analyse")
+save(crop(load("tracklist-analyse"),(0,34,340,66),2),"tracklist-analyse")
 # Section colours on the main waveform: deck 1's minimap and waveform row, 2x. Window coordinates measured from the
 # harness shot: deck 1's minimap labels from y 296, the waveform row ending at y 584. Re-measure when the deck layout changes.
 save(crop(load("waveform-sections"),(0,296,1200,584),2),"waveform-sections")

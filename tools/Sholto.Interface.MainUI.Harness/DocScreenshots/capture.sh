@@ -17,7 +17,9 @@ done < "$HERE/tracks.tsv"
 python3 "$HERE/scenarios.py" "$WORK" "$HERO"
 dotnet build "$ROOT/tools/Sholto.Interface.MainUI.Harness" -nologo -v q -m:2 -nodeReuse:false -p:UseSharedCompilation=false
 for s in "$WORK"/sc/*.json; do
-  dotnet run --no-build --project "$ROOT/tools/Sholto.Interface.MainUI.Harness" -- ui --scenario "$s" > "${s%.json}.out"
+  dotnet run --no-build --project "$ROOT/tools/Sholto.Interface.MainUI.Harness" -- ui --scenario "$s" > "${s%.json}.out" 2>&1
+  # A scenario that breaks off half-way still exits 0, leaving its last screenshots untaken.
+  if grep "^error:" "${s%.json}.out"; then echo "scenario failed: $s" >&2; exit 1; fi
 done
 python3 "$HERE/compose.py" "$WORK" "$ROOT/pictures"
 echo "raw captures in $WORK/raw"

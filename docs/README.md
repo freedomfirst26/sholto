@@ -17,7 +17,7 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 5. **Disc, BPM and stem chips** — the spinning platter, its progress ring, the BPM, and VOX / INST / DRMS. → [deck.md](deck.md#stems)
 6. **Track title and key chip** — what's loaded, its Camelot key, the Key lock padlock and, if you tick Settings ▸ Show auto gain on the decks, the auto gain chip (how much the track is turned up or down to match the other deck; hover the title for it otherwise). → [deck.md](deck.md#key-chip-and-camelot)
 7. **Waveform** — the scrolling track: frequency bands, beatgrid, vocals, loops, memory cues, saved loops and hot cues; the memory chip under it opens the memory panel. → [deck.md](deck.md#waveform)
-8. **Hot-cue tab** — the small tab on each deck's right edge (once a track is loaded) that slides out the eight hot-cue pads: click an empty pad to set a cue, click a filled one to name or colour it, and pick Play or Hold for each. → [features.md](features.md#reading-your-tracks)
+8. **Hot-cue tab** — the coloured tab on each deck's right edge (once a track is loaded), showing how many hot cues are set. Click it to slide out the list of eight: click an empty row to set a cue, click a set one to name or colour it, and pick Play or Hold for each. → [features.md](features.md#reading-your-tracks)
 
 There are two decks. Deck 1 is the upper pair (4–8), Deck 2 the lower one.
 

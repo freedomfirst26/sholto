@@ -84,6 +84,10 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
+Some published pictures show real tracks, so the script can't retake them: `sholto-hero`, `themes-montage`,
+`magnet-snap` (it writes demo-track versions of these three; don't commit those) and `waveform-3band`. `stem-eq`, an
+animation of a real track, has no scenario either.
+
 ## The website
 
 `site/` is the static site that `pages.yml` publishes to https://freedomfirst26.github.io/sholto/
