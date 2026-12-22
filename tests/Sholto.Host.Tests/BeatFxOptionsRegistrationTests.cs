@@ -1,5 +1,6 @@
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.BeatFx;
+using Sholto.Host.Configuration;
 
 namespace Sholto.Host.Tests;
 

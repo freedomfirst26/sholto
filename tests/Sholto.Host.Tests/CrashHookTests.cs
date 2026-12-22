@@ -1,4 +1,5 @@
-using Sholto.Host;
+using Sholto.Host.Crash;
+
 
 namespace Sholto.Host.Tests;
 

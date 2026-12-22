@@ -293,7 +293,7 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.ExternalTools
 
-### src/Sholto.App.ExternalTools/ProcessOutputTail.cs
+### src/Sholto.App.ExternalTools/Processes/ProcessOutputTail.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -641,8 +641,8 @@ the constructor into a field, never per block or per sample.
 | File:line | Verdict | Reason |
 |---|---|---|
 | `src/Sholto.App.Analysis/EngineAudio.cs:3` | n/a | Doc comment mentioning `const`. |
-| `src/Sholto.App.ExternalTools/ExternalToolCatalog.cs:11` | n/a | Doc comment mentioning `const`. |
-| `src/Sholto.App.ExternalTools/ExternalToolOptions.cs:39` | n/a | Doc comment mentioning `const`. |
+| `src/Sholto.App.ExternalTools/Discovery/ExternalToolCatalog.cs:11` | n/a | Doc comment mentioning `const`. |
+| `src/Sholto.App.ExternalTools/Discovery/ExternalToolOptions.cs:39` | n/a | Doc comment mentioning `const`. |
 
 ## Follow-ups (move verdicts not done here)
 

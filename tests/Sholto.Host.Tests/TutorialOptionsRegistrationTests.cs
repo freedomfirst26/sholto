@@ -1,3 +1,5 @@
+using Sholto.Host.Configuration;
+
 namespace Sholto.Host.Tests;
 
 /// <summary>The tour's options are registered in <see cref="SholtoOptions"/> at their defaults.</summary>

@@ -4,7 +4,6 @@ using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.Data;
-using Sholto.Host;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
@@ -14,6 +13,8 @@ using Sholto.Interface.MainUI.Views;
 using Sholto.App.Analysis.Harmony;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
+using Sholto.Host.Configuration;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 

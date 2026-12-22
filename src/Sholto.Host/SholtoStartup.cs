@@ -12,6 +12,9 @@ using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Host.Configuration;
+using Sholto.Host.Platform;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 

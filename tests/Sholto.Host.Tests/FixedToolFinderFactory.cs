@@ -1,3 +1,5 @@
+using Sholto.Host.Stacks;
+
 namespace Sholto.Host.Tests;
 
 /// <summary>An <see cref="IExternalToolFinderFactory"/> whose finder knows exactly the tools

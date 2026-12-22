@@ -1,5 +1,6 @@
 using Sholto.App.Audio;
 using Sholto.Data;
+using Sholto.Host.Configuration;
 
 namespace Sholto.Host.Tests;
 

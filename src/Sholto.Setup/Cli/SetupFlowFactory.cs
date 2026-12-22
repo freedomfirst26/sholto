@@ -1,4 +1,5 @@
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Discovery;
+using Sholto.App.ExternalTools.Realtime;
 using Sholto.App.GpuPack;
 using Sholto.App.Setup;
 using Sholto.App.Setup.AppMenu;

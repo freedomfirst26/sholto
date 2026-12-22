@@ -1,4 +1,4 @@
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Realtime;
 
 namespace Sholto.App.Setup.Tests.Realtime;
 
