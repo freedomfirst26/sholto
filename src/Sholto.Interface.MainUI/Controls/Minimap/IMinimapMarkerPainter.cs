@@ -1,5 +1,5 @@
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Cues;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.Controls.Minimap;

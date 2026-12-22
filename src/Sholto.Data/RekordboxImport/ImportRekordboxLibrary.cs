@@ -1,3 +1,5 @@
+using Sholto.Data.Messaging;
+
 namespace Sholto.Data.RekordboxImport;
 
 /// <summary>Import the rekordbox collection XML at <paramref name="XmlPath"/> (rekordbox: File ▸ Export Collection

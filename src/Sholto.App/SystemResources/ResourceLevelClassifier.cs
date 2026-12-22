@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Health;
 
 namespace Sholto.App.SystemResources;
 

@@ -1,6 +1,6 @@
 using Sholto.App.Decks;
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Xunit;
 
 namespace Sholto.App.Tests;

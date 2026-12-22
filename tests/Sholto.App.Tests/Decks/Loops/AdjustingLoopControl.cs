@@ -1,5 +1,5 @@
 using Sholto.App.Decks.Loops;
-using Sholto.Data;
+using Sholto.Data.Loops;
 
 namespace Sholto.App.Tests;
 

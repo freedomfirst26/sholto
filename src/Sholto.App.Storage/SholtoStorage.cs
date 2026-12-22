@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Sholto.App.Storage.Backup;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage;
 

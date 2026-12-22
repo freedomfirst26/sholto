@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
-             xmlns:data="using:Sholto.Data"
+             xmlns:data="using:Sholto.Data.Mixer"
              xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.CuePane">
     <!-- DataContext: one deck's CuePaneViewModel. Sits over the deck's waveform area. A tab on the deck's right edge

@@ -1,7 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;

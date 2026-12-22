@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Surface;
 using Xunit;
 
 namespace Sholto.App.Tests;

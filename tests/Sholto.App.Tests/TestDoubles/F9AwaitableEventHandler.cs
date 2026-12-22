@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Tests;
 

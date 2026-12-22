@@ -1,5 +1,6 @@
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Tutorial;
 
 namespace Sholto.App.Lifecycle;
 

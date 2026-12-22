@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
-using Sholto.Data;
+using Sholto.Data.Mixer;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 

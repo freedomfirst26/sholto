@@ -1,5 +1,9 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Sholto.TestSupport.Platform.Repository;

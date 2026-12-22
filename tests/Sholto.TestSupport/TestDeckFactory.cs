@@ -11,7 +11,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio;
 using Sholto.App.Audio.TimeStretch;
-using Sholto.Data;
+using Sholto.Data.Timing;
 
 namespace Sholto.TestSupport;
 

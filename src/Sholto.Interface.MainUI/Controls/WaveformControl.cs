@@ -8,7 +8,12 @@ using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loops;
+using Sholto.Data.Timing;
+using Sholto.Data.VocalClash;
 using Sholto.Interface.MainUI.Controls.MemoryMarks;
 using Sholto.Interface.MainUI.Controls.Playhead;
 

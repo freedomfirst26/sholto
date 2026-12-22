@@ -1,5 +1,5 @@
 using Sholto.App.Dsp;
-using Sholto.Data;
+using Sholto.Data.Messaging;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Mixer;
@@ -26,7 +26,7 @@ public sealed class MixerSession(IDecks decks, ICrossfadeCurve crossfade, IEvent
             _decks.Deck1.SetCrossfadeGain(gainA);
             _decks.Deck2.SetCrossfadeGain(gainB);
             CrossfaderChanged?.Invoke();
-            _publisher.Publish(new Sholto.Data.CrossfaderChanged(_crossfader));
+            _publisher.Publish(new Sholto.Data.Mixer.CrossfaderChanged(_crossfader));
         }
     }
 }

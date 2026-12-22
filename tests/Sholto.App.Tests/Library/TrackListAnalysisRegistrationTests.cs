@@ -3,9 +3,11 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
+using Sholto.Data.Analysis;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.App.Commands;
 using Sholto.App.Glance;
-using Sholto.Data;
 using Xunit;
 
 namespace Sholto.App.Tests.Library;

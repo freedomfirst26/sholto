@@ -1,6 +1,10 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

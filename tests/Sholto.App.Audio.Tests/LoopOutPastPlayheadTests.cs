@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Loops;
 using Xunit;
 
 namespace Sholto.App.Audio.Tests;

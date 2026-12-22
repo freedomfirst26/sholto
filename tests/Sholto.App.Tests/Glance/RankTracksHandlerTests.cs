@@ -1,7 +1,9 @@
 using Sholto.App.Library;
 using System.Diagnostics;
 using Sholto.App.Glance;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Mixer;
+using Sholto.Data.Tracklist;
 using Microsoft.Extensions.Options;
 
 namespace Sholto.App.Tests.Glance;

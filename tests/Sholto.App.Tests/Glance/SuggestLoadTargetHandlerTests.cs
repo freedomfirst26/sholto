@@ -1,6 +1,6 @@
 using Sholto.App.Library;
 using Sholto.App.Glance;
-using Sholto.Data;
+using Sholto.Data.Loading;
 
 namespace Sholto.App.Tests.Glance;
 

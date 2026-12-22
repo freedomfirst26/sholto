@@ -1,4 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

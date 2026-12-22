@@ -1,4 +1,7 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 using Sholto.App.Mixer;
 
 namespace Sholto.App.Decks;

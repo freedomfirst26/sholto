@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Audio.Tests;
 

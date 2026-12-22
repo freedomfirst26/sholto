@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
 using Sholto.TestSupport;

@@ -4,7 +4,12 @@ using Sholto.App.Library;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

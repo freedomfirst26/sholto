@@ -1,5 +1,8 @@
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using System.Globalization;
 
 namespace Sholto.App.Lifecycle;

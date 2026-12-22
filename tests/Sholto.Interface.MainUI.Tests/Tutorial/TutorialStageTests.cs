@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Decks;
 using Sholto.Interface.Faceplate.ViewModels;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Tutorial;

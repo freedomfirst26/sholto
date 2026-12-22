@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 

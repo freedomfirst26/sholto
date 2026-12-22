@@ -1,3 +1,5 @@
+using Sholto.Data.Timing;
+
 namespace Sholto.Data.Tests;
 
 public sealed class ManualFrameClockTests

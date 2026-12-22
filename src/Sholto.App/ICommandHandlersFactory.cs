@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
 using Sholto.App.Commands;
 using Sholto.App.Mixer;
 using Sholto.App.Lifecycle;

@@ -1,5 +1,5 @@
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Messaging;
 
 namespace Sholto.Interface.Keyboard;
 

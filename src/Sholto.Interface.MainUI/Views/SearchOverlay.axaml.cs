@@ -8,7 +8,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;

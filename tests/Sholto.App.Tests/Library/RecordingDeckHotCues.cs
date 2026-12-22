@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
@@ -20,7 +20,7 @@ internal sealed class RecordingDeckHotCues : IDeckHotCues
     public void Delete(int deck, int pad) => Calls.Add($"delete {deck} {pad}");
     public void SetMode(int deck, int pad, HotCueTriggerMode mode) => Calls.Add($"mode {deck} {pad} {mode}");
     public void SetAtPlayhead(int deck, int pad) { }
-    public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
+    public void Update(int deck, int pad, Sholto.Data.Mixer.CueColour colour, string? name) { }
 
     public Task ReloadAsync(int deck)
     {

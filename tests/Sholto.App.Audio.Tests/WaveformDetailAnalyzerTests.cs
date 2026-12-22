@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
 
 namespace Sholto.App.Audio.Tests;
 

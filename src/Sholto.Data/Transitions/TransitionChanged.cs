@@ -1,3 +1,5 @@
+using Sholto.Data.Messaging;
+
 namespace Sholto.Data.Transitions;
 
 /// <summary>The phrase transition's state. State, a singleton (slot 0): there is at most one transition.

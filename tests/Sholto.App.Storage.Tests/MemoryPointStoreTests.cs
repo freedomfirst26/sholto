@@ -1,7 +1,8 @@
 using Sholto.App.Library.Markers;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Entities;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Mixer;
 using Sholto.App.Storage.Tests.Fixtures;
 
 namespace Sholto.App.Storage.Tests;

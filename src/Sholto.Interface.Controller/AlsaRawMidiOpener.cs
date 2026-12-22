@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.Interface.Controller;
 

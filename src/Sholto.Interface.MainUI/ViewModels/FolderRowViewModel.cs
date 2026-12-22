@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Folders;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

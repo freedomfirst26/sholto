@@ -1,5 +1,8 @@
 using Sholto.Interface.MainUI.Controls.Chips;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests;

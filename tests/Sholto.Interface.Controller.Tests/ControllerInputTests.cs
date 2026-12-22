@@ -1,4 +1,9 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller.Gestures;
 
 namespace Sholto.Interface.Controller.Tests;

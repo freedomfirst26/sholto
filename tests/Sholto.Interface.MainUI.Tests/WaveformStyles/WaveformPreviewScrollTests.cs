@@ -1,5 +1,5 @@
 using Sholto.TestSupport.Allocation;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.WaveformStyles;

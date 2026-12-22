@@ -1,5 +1,8 @@
 using Sholto.App.Audio.BatchAnalysis;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.App.Library;
 
 namespace Sholto.App.Browsing;

@@ -1,6 +1,9 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Browsing;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 

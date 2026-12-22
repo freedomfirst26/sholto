@@ -4,7 +4,8 @@ using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library.Import;
 using Sholto.App.Library.Rekordbox;
 using Sholto.App.Browsing.Rekordbox;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Mixer;
 
 namespace Sholto.App.Tests;
 

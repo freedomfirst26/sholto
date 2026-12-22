@@ -1,3 +1,5 @@
+using Sholto.Data.Messaging;
+
 namespace Sholto.Data.BeatFx;
 
 /// <summary>Set the Beat FX unit's LEVEL/DEPTH, the wet/dry mix, from 0 (dry) to 1 (full wet). The App clamps

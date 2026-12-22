@@ -5,7 +5,9 @@ using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Performance;
 using Sholto.App.Transitions;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.Data.Transitions;
 
 namespace Sholto.App.Tests;

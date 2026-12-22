@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Decks;
 using Sholto.Interface.MainUI.Controls.Minimap;
 
 namespace Sholto.Interface.MainUI.Tests.Minimap;

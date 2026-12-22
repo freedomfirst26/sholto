@@ -2,7 +2,8 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library.Import;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Mixer;
 using Sholto.App.Library.Rekordbox;
 
 namespace Sholto.App.Browsing.Rekordbox;

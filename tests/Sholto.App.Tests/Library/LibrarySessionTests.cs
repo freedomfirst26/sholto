@@ -2,7 +2,8 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Library.Crates;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 

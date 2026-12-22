@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Lifecycle.Folders;
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

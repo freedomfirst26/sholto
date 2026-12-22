@@ -1,5 +1,5 @@
+using Sholto.Data.Health;
 using Sholto.App.ExternalTools.Checks;
-using Sholto.Data;
 
 namespace Sholto.App.ExternalTools.Discovery;
 
