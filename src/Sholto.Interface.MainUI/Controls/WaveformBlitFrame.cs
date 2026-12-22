@@ -3,6 +3,7 @@ using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using SkiaSharp;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 namespace Sholto.Interface.MainUI.Controls;
 

@@ -1,7 +1,7 @@
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.Minimap;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>Finds the memory mark under the mouse (see <see cref="IMemoryHitTester"/>). The waveform uses the
 /// painter's layout and <see cref="MemoryMarkMetrics"/>; the minimap the strip's own time→x mapping.</summary>
