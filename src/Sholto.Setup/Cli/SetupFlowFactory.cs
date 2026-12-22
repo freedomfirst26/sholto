@@ -3,6 +3,7 @@ using Sholto.App.GpuPack;
 using Sholto.App.Setup;
 using Sholto.App.Setup.AppMenu;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Dependencies;
 using Sholto.App.Setup.Downloads;
 using Sholto.App.Setup.Flow;
@@ -29,9 +30,6 @@ public sealed class SetupFlowFactory(
     TextReader input,
     bool interactive) : ISetupFlowFactory
 {
-    private const string LinuxLimitsDir = "/etc/security/limits.d";
-    private const string LinuxGroupFile = "/etc/group";
-    private const string LinuxProcSelfStatus = "/proc/self/status";
     private const string ApplicationsFolder = "applications";
 
     private readonly SetupOptions _options = options;
@@ -47,25 +45,31 @@ public sealed class SetupFlowFactory(
         var runner = new ProcessRunner();
         var finder = new ExternalToolFinder(new ExternalToolOptionsFactory(new ExternalToolCatalog()).FromEnvironment());
         var userName = Environment.UserName;
-        var downloader = new VerifiedDownloader(_http, console, _options);
+        var cleaner = new ScratchCleaner();
+        var downloader = new VerifiedDownloader(_http, cleaner, console, _options);
         var zip = new ZipEntryExtractor(new GlobRegexFactory());
         var manifest = new GpuPackManifestFactory().Create(new GpuPackManifestResource().Read());
+        var pack = new GpuPackFolderFactory().Create(manifest);
+        var driver = new NvidiaSmiDriverProbe(runner, _options);
+        var version = new InstalledVersion();
 
         return new SetupFlow(
-            new GitHubReleaseFinder(_http, console, _options, _options.LinuxArchive),
+            new GitHubReleaseFinder(_http, console, new ReleaseAssetFactory(), _options),
             _layouts,
             new RunningAppGuard(new SystemProcessList()),
-            new AppFolderInstaller(downloader, new TarGzExtractor(), console, _options),
+            new AppFolderInstaller(downloader, new TarGzExtractor(), version, cleaner, console, _options),
+            version,
             new LinuxRuntimeDependencies(runner, finder, console, _options),
-            new GpuPackInstaller(manifest, manifest.Linux, new GpuPackFolderFactory().Create(manifest),
-                new NvidiaSmiDriverProbe(runner, _options), downloader, zip, console),
-            new LinuxRealtimeGroupOffer(new PipeWireRealtimeGroup(LinuxLimitsDir),
-                new LinuxGroupMembership(LinuxGroupFile, LinuxProcSelfStatus, userName), runner, console, userName),
-            new LinuxDesktopEntry(new DesktopEntryFactory(_options), runner, finder,
+            new GpuPackInstaller(manifest, pack, driver, downloader, zip, cleaner, console),
+            new GpuPackStatus(manifest, pack, driver),
+            new LinuxRealtimeGroupOffer(new PipeWireRealtimeGroup(PipeWireRealtimeGroup.SystemLimitsDir),
+                new LinuxGroupMembership(LinuxGroupMembership.SystemGroupFile, LinuxGroupMembership.SystemProcSelfStatus, userName),
+                runner, console, userName),
+            new LinuxDesktopEntry(new DesktopEntryFactory(_options), runner, finder, _options,
                 Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), ApplicationsFolder)),
             new AppLauncher(),
             new StemSelfTest(runner, console, _options, ExternalToolNames.StemWorker),
-            new GpuPinChecker(manifest, downloader, zip, console),
+            new GpuPinChecker(manifest, downloader, zip, cleaner, console),
             console);
     }
 

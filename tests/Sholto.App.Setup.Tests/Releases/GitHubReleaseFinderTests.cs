@@ -23,7 +23,7 @@ public sealed class GitHubReleaseFinderTests
     private readonly RecordingConsole _console = new();
 
     private GitHubReleaseFinder Finder(string archive = Archive) =>
-        new(new HttpClient(_handler), _console, new SetupOptions(), archive);
+        new(new HttpClient(_handler), _console, new ReleaseAssetFactory(), new SetupOptions { LinuxArchive = archive });
 
     [Fact]
     public async Task Latest_picks_the_asset_named_exactly()

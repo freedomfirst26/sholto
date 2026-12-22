@@ -1,5 +1,6 @@
 using Sholto.App.ExternalTools;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Downloads;
 using Sholto.App.Setup.Output;
 
@@ -9,7 +10,7 @@ namespace Sholto.App.Setup.Releases;
 /// volume, so every final step is a rename), checks it holds Sholto, then puts it in place: each file
 /// is renamed over its old copy (safe for a running executable; never copied over) and the scripts older releases shipped are removed. The stage and the download are always deleted.</summary>
 public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExtractor tar,
-    ISetupConsole console, SetupOptions options) : IAppFolderInstaller
+    IInstalledVersion version, IScratchCleaner cleaner, ISetupConsole console, SetupOptions options) : IAppFolderInstaller
 {
     private const string StagePrefix = "app-new-";
     private const string TarGzExtension = ".tar.gz";
@@ -18,6 +19,8 @@ public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExt
 
     private readonly IVerifiedDownloader _downloader = downloader;
     private readonly ITarGzExtractor _tar = tar;
+    private readonly IInstalledVersion _version = version;
+    private readonly IScratchCleaner _cleaner = cleaner;
     private readonly ISetupConsole _console = console;
     private readonly SetupOptions _options = options;
 
@@ -44,12 +47,13 @@ public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExt
             }
 
             // From here the old app changes: an interrupted update must be redone by the next run.
-            File.Delete(layout.VersionFile);
+            _version.Clear(layout);
             return Overlay(stage, layout);
         }
         finally
         {
-            Remove(download, stage);
+            Report(download, _cleaner.DeleteFile(download));
+            Report(stage, _cleaner.DeleteFolder(stage));
         }
     }
 
@@ -102,19 +106,8 @@ public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExt
         return true;
     }
 
-    private void Remove(params string[] paths)
+    private void Report(string path, string? problem)
     {
-        foreach (var path in paths)
-        {
-            try
-            {
-                if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
-                else File.Delete(path);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _console.Info($"could not remove {path}: {ex.Message}");
-            }
-        }
+        if (problem is not null) _console.Info($"could not remove {path}: {problem}");
     }
 }

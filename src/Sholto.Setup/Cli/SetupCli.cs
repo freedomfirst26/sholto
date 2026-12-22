@@ -1,3 +1,4 @@
+using Sholto.App.ExternalTools;
 using Sholto.App.Setup;
 using Sholto.App.Setup.Releases;
 
@@ -17,8 +18,6 @@ public sealed class SetupCli(
     string appFolder,
     string? sholtoDir) : ISetupCli
 {
-    private const string AppName = "Sholto";
-
     /// <summary>The usage text, as the spec's command line has it.</summary>
     public const string Usage = """
         Usage: sholto-setup [install | deps | verify | check-pins] [options]
@@ -83,5 +82,5 @@ public sealed class SetupCli(
     /// this program.</summary>
     private string AppDir(SetupRequest request) => request.Dir is null ? _appFolder : _layouts.Create(request.Dir).AppDir;
 
-    private bool BesideSholto() => File.Exists(Path.Combine(_appFolder, AppName));
+    private bool BesideSholto() => File.Exists(Path.Combine(_appFolder, ExternalToolNames.App));
 }

@@ -6,9 +6,6 @@ namespace Sholto.App.Setup.AppMenu;
 public interface IDesktopEntryFactory
 {
     /// <summary>The entry for the app in <paramref name="layout"/>; an <c>Icon=</c> line only when
-    /// <paramref name="hasIcon"/>.</summary>
-    string Create(InstallLayout layout, bool hasIcon);
-
-    /// <summary>Where the entry's icon is in <paramref name="layout"/> (it may not exist).</summary>
-    string IconPath(InstallLayout layout);
+    /// <paramref name="iconPath"/> is given.</summary>
+    string Create(InstallLayout layout, string? iconPath);
 }

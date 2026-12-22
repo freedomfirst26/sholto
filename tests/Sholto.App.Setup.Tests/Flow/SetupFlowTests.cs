@@ -20,8 +20,8 @@ public sealed class SetupFlowTests : IDisposable
         _layout = new InstallLayout(_root.Path, _root.Path, Path.Combine(_root.Path, ".version"),
             Path.Combine(_root.Path, "Sholto"), Path.Combine(_root.Path, "sholto-setup"));
         _steps = new RecordingSetupSteps(_layout);
-        _flow = new SetupFlow(_steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps,
-            _console);
+        _flow = new SetupFlow(_steps, _steps, _steps, _steps, new InstalledVersion(), _steps, _steps, _steps, _steps, _steps,
+            _steps, _steps, _steps, _console);
     }
 
     public void Dispose() => _root.Dispose();

@@ -1,5 +1,6 @@
 using Sholto.App.GpuPack;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Gpu;
 using Sholto.App.Setup.Processes;
 using Sholto.App.Setup.Tests.Fakes;
@@ -26,8 +27,11 @@ public sealed class GpuPackInstallerTests : IDisposable
     private GpuPackPlatform Linux => _manifest.Linux;
 
     private GpuPackInstaller Installer() =>
-        new(_manifest, Linux, new GpuPackFolder(Linux, Target), new NvidiaSmiDriverProbe(_runner, new SetupOptions()),
-            _downloader, new ZipEntryExtractor(new GlobRegexFactory()), _console);
+        new(_manifest, new GpuPackFolder(Linux, Target), new NvidiaSmiDriverProbe(_runner, new SetupOptions()),
+            _downloader, new ZipEntryExtractor(new GlobRegexFactory()), new ScratchCleaner(), _console);
+
+    private string Status() =>
+        new GpuPackStatus(_manifest, new GpuPackFolder(Linux, Target), new NvidiaSmiDriverProbe(_runner, new SetupOptions())).Status();
 
     private void Driver(string output) => _runner.Script("nvidia-smi", new ProcessResult(0, output));
 
@@ -129,6 +133,7 @@ public sealed class GpuPackInstallerTests : IDisposable
         Assert.Empty(Directory.GetDirectories(Target));
         Assert.Equal(_manifest.Id + "\n", File.ReadAllText(Path.Combine(Target, "PACK-ID")));
         Assert.Equal(_manifest.Id, new GpuPackFolder(Linux, Target).InstalledId);
+        Assert.Equal("info: Installing the GPU pack (about 2 GB: ONNX Runtime CUDA provider, CUDA 13 and cuDNN 9, fetched from NVIDIA's and Microsoft's own feeds)...", _console.Lines[0]);
         Assert.Equal($"ok: GPU pack installed at {Target}", _console.Lines[^1]);
         AssertNothingLeftBeside();
     }
@@ -231,15 +236,15 @@ public sealed class GpuPackInstallerTests : IDisposable
     public void Status_names_each_state()
     {
         _runner.Missing("nvidia-smi");
-        Assert.Equal("no NVIDIA GPU driver", Installer().Status());
+        Assert.Equal("no NVIDIA GPU driver", Status());
 
         Driver("575.64.03\n");
-        Assert.Equal("NVIDIA driver 575 is older than 580", Installer().Status());
+        Assert.Equal("NVIDIA driver 575 is older than 580", Status());
 
         Driver("580.95.05\n");
-        Assert.Equal("GPU pack not installed", Installer().Status());
+        Assert.Equal("GPU pack not installed", Status());
 
         OldPack(_manifest.Id + "\r\n");
-        Assert.Equal($"GPU pack installed ({_manifest.Id})", Installer().Status());
+        Assert.Equal($"GPU pack installed ({_manifest.Id})", Status());
     }
 }

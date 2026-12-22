@@ -1,5 +1,6 @@
 using Sholto.App.GpuPack;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Downloads;
 using Sholto.App.Setup.Output;
 
@@ -12,24 +13,24 @@ namespace Sholto.App.Setup.Gpu;
 /// written over a pack without its libraries. On any failure the old pack is untouched, and nothing is left behind.</summary>
 public sealed class GpuPackInstaller(
     GpuPackManifest manifest,
-    GpuPackPlatform platform,
     IGpuPackFolder folder,
     IGpuDriverProbe driver,
     IVerifiedDownloader downloader,
     IZipEntryExtractor zip,
+    IScratchCleaner cleaner,
     ISetupConsole console) : IGpuPackInstaller
 {
-    private const string MarkerFileName = "PACK-ID";
     private const string DownloadPrefix = "gpu-download-";
     private const string StagePrefix = "gpu-stage-";
     private const string OldPrefix = "gpu-old-";
 
     private readonly GpuPackManifest _manifest = manifest;
-    private readonly GpuPackPlatform _platform = platform;
+    private readonly GpuPackPlatform _platform = manifest.Linux;
     private readonly IGpuPackFolder _folder = folder;
     private readonly IGpuDriverProbe _driver = driver;
     private readonly IVerifiedDownloader _downloader = downloader;
     private readonly IZipEntryExtractor _zip = zip;
+    private readonly IScratchCleaner _cleaner = cleaner;
     private readonly ISetupConsole _console = console;
 
     public async Task<GpuPackOutcome> InstallAsync(bool skip, CancellationToken ct)
@@ -48,7 +49,7 @@ public sealed class GpuPackInstaller(
         }
         if (version < _manifest.MinDriverMajor)
         {
-            _console.Info($"NVIDIA driver {version} is older than {_manifest.MinDriverMajor} (CUDA 13) — stems will be separated on the CPU.");
+            _console.Info($"NVIDIA driver {version} is older than {_manifest.MinDriverMajor} ({_manifest.CudaLabel}) — stems will be separated on the CPU.");
             return GpuPackOutcome.Skipped;
         }
 
@@ -59,7 +60,7 @@ public sealed class GpuPackInstaller(
             return GpuPackOutcome.AlreadyInstalled;
         }
 
-        _console.Info("Installing the GPU pack (about 2 GB: ONNX Runtime CUDA provider, CUDA 13 and cuDNN 9, fetched from NVIDIA's and Microsoft's own feeds)...");
+        _console.Info($"Installing the GPU pack (about {_manifest.DownloadSize}: ONNX Runtime CUDA provider, {_manifest.CudaLabel} and {_manifest.CudnnLabel}, fetched from NVIDIA's and Microsoft's own feeds)...");
         var parent = Path.GetDirectoryName(target) ?? target;
         var unique = Guid.NewGuid().ToString("N");
         var downloads = Path.Combine(parent, DownloadPrefix + unique);
@@ -78,7 +79,7 @@ public sealed class GpuPackInstaller(
                 if (!await FetchWheelAsync(wheel, downloads, stage, ct).ConfigureAwait(false)) return Failed(wheel.Name);
             }
 
-            await File.WriteAllTextAsync(Path.Combine(stage, MarkerFileName), _manifest.Id + "\n", ct).ConfigureAwait(false);
+            await _folder.WriteIdAsync(stage, _manifest.Id, ct).ConfigureAwait(false);
             if (!SwapIn(stage, target, Path.Combine(parent, OldPrefix + unique))) return Failed(target);
 
             _console.Ok($"GPU pack installed at {target}");
@@ -90,17 +91,9 @@ public sealed class GpuPackInstaller(
         }
         finally
         {
-            Delete(downloads);
-            Delete(stage);
+            _cleaner.DeleteFolder(downloads);
+            _cleaner.DeleteFolder(stage);
         }
-    }
-
-    public string Status()
-    {
-        var version = _driver.MajorVersion();
-        if (version is null) return "no NVIDIA GPU driver";
-        if (version < _manifest.MinDriverMajor) return $"NVIDIA driver {version} is older than {_manifest.MinDriverMajor}";
-        return _folder.InstalledId == _manifest.Id ? $"GPU pack installed ({_manifest.Id})" : "GPU pack not installed";
     }
 
     private async Task<bool> FetchOnnxRuntimeAsync(string downloads, string stage, CancellationToken ct)
@@ -155,7 +148,7 @@ public sealed class GpuPackInstaller(
             if (hadOld) Directory.Move(aside, target);
             return false;
         }
-        if (hadOld) Delete(aside);
+        if (hadOld) _cleaner.DeleteFolder(aside);
         return true;
     }
 
@@ -163,19 +156,5 @@ public sealed class GpuPackInstaller(
     {
         _console.Warn($"GPU pack: {name} failed — stems stay on the CPU");
         return GpuPackOutcome.Failed;
-    }
-
-    private void Delete(string path)
-    {
-        try
-        {
-            if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
     }
 }

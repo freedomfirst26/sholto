@@ -3,6 +3,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Text;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Downloads;
 using Sholto.App.Setup.Releases;
 using Sholto.App.Setup.Tests.Fakes;
@@ -46,7 +47,7 @@ public sealed class AppFolderInstallerTests : IDisposable
     }
 
     private AppFolderInstaller Installer() =>
-        new(_downloader, new FrameworkTarGz(), _console, new SetupOptions());
+        new(_downloader, new FrameworkTarGz(), new InstalledVersion(), new ScratchCleaner(), _console, new SetupOptions());
 
     private InstallLayout LinuxLayout()
     {

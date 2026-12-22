@@ -1,4 +1,4 @@
-namespace Sholto.App.Setup.Realtime;
+namespace Sholto.App.ExternalTools;
 
 /// <summary>Where the user stands with a group.</summary>
 public enum GroupMembershipState

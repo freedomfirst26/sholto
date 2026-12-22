@@ -1,3 +1,4 @@
+using Sholto.App.ExternalTools;
 using Sholto.App.Setup.Realtime;
 using Sholto.App.Setup.Tests.Fakes;
 
