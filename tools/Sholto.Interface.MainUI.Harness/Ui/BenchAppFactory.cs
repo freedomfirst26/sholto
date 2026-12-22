@@ -6,7 +6,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
 using Sholto.Data;
-using Sholto.Host;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Faceplate;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
@@ -18,6 +17,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Host.Configuration;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
