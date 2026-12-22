@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Markers;
 
 /// <summary>SQLite-backed store for per-track manual beatgrid corrections
 /// (BPM override + phase offset). Tiny rows, keyed by track path. A missing

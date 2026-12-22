@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Markers;
-using Sholto.App.Storage;
 using Sholto.App.Storage.Entities;
+using Sholto.App.Storage.Markers;
 using Sholto.App.Storage.Tests.Fixtures;
 
 namespace Sholto.App.Storage.Tests;

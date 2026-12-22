@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Markers;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.Data;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Markers;
 
 /// <summary>Hot cues stored as <see cref="MarkerKind.Hot"/> <see cref="Marker"/>s with a pad slot and colour.
 /// Short-lived contexts per call.</summary>

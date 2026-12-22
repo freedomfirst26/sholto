@@ -4,7 +4,7 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Data;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Analysis;
 
 /// <summary>
 /// Compact binary serialization for BasicAnalysis. Each float array is written

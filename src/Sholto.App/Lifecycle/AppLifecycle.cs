@@ -1,6 +1,5 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.ExternalTools;
-using Sholto.App.Storage;
 using Sholto.Data;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
@@ -9,6 +8,7 @@ using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Lifecycle;
 

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// Builds everything <see cref="SholtoStorage"/> would otherwise construct itself: the

@@ -1,7 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// Applies the SQLite pragmas that make a pooled, multi-connection desktop app

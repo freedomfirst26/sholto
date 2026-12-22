@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// Maps every <see cref="Guid"/> key/FK to lowercase "D" text.

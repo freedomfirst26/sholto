@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Tags;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// Single DbContext for the Sholto library database. Owned indirectly through

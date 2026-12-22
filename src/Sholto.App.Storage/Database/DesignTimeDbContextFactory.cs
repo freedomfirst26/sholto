@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 // Only used by `dotnet ef migrations` / `dotnet ef database update` at design time.
 // In production the context is built inside SholtoStorage.OpenAsync.

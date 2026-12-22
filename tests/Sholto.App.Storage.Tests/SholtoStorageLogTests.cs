@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
+using Sholto.App.Storage.Database;
 using Sholto.Data;
 
 namespace Sholto.App.Storage.Tests;

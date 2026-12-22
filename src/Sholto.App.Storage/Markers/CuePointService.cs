@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Markers;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Markers;
 
 /// <summary>The cue point stored as the track's single <see cref="MarkerKind.Cue"/> <see cref="Marker"/>.
 /// Short-lived contexts per call.</summary>

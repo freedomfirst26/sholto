@@ -2,7 +2,7 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Analysis;
 
 /// <summary>
 /// Tiny binary serializer for <see cref="KeyAnalysis"/>. The record holds one

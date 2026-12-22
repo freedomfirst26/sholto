@@ -2,7 +2,7 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Storage;
+using Sholto.App.Storage.Analysis;
 using Sholto.App.Storage.Entities;
 using Sholto.Data;
 

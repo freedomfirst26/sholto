@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Catalog;
+using Sholto.App.Storage.Database;
 using EfTrack = Sholto.App.Storage.Entities.Track;
 using LibTrack = Sholto.App.Library.Track;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Library;
 
 /// <summary>Track catalog backed by the <c>Tracks</c> table. Short-lived context per call.</summary>
 internal sealed class SqliteTrackCatalog(IDbContextFactory<SholtoDbContext> factory) : ITrackCatalog

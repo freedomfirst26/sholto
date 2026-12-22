@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Crates;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Library;
 
 /// <summary>CRUD for <see cref="Crate"/>s and their track membership. Short-lived
 /// contexts per call, mirroring <see cref="TagService"/>.</summary>

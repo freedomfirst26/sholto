@@ -4,6 +4,7 @@ using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
 using Sholto.App.Library.Tags;
 using Sholto.App.Storage;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 

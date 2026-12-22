@@ -2,10 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.Data;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Analysis;
 
 /// <summary>SQLite-backed store for KeyAnalysis — the system of record, not a
 /// cache; see <see cref="IKeyAnalysisStore"/>. Same shape as
