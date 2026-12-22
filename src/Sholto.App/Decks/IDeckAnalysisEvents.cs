@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 
 namespace Sholto.App.Decks;
 
@@ -15,8 +16,8 @@ public interface IDeckAnalysisEvents
 
     /// <summary>Follow the loading port's current analysis, detaching the one followed before. Call at
     /// start-up and after each load, because the player swaps in a fresh analysis per track.
-    /// <paramref name="genre"/> is the loaded track's genre tag ("" for none), which picks the section labels.</summary>
-    void Rebind(string genre);
+    /// <paramref name="style"/> is the loaded track's music style (<see cref="MusicStyle.Unknown"/> with no track), which picks the section labels.</summary>
+    void Rebind(MusicStyle style);
 
     /// <summary>Drop the section layout (a new track is loading) and raise <see cref="DeckChange.Sections"/>.</summary>
     void ClearLayout();

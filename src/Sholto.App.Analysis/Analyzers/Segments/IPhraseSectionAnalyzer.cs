@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Analysis.Analyzers.Segments;
@@ -8,8 +9,8 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 /// <see cref="SongSection"/>s on phrase lines.</summary>
 public interface IPhraseSectionAnalyzer : IAnalyzer
 {
-    /// <summary>Returns the phrase grid and sections, with bars counted from the grid's first
-    /// downbeat. An empty grid gives a default grid and no sections. <paramref name="genre"/> is the
-    /// track's genre tag ("" when unknown), which picks the label vocabulary.</summary>
-    (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre);
+    /// <summary>Returns the <see cref="PhraseSectionAnalysis"/> (phrase grid and sections), with bars counted from the grid's first
+    /// downbeat. An empty grid gives a default grid and no sections. <paramref name="style"/> is the
+    /// track's music style, which picks how the sections are labelled.</summary>
+    PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, MusicStyle style);
 }

@@ -13,7 +13,7 @@
             <TextBlock Text="{Binding Heading}" FontSize="10" FontWeight="Bold" LetterSpacing="1.3"
                        Foreground="{DynamicResource SholtoAccent}"/>
             <TextBox x:Name="NameBox" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                     Watermark="{Binding Watermark}" FontSize="14" Padding="8,5"
+                     PlaceholderText="{Binding Watermark}" FontSize="14" Padding="8,5"
                      Foreground="{DynamicResource SholtoTextBright}"
                      AutomationProperties.Name="Name"/>
             <TextBlock Text="{Binding Error}" FontSize="11.5" TextWrapping="Wrap"

@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Music;
+
 namespace Sholto.App.Analysis.Analyzers.Segments;
 
 /// <summary>Tunable thresholds for <see cref="PhraseSectionAnalyzer"/>. Every default is a
@@ -82,7 +84,7 @@ public sealed record PhraseSectionOptions
     public bool RisingExcludesDrop { get; init; } = true;
 
     /// <summary>A Drop needs a "release" before it: the previous section lacks kick or bass (below this) or its high
-    /// band rises by at least <see cref="RisingHigh"/>; for a dance genre (<see cref="DanceGenres"/>) it is also enough
+    /// band rises by at least <see cref="RisingHigh"/>; for a dance genre (<see cref="MusicStyle.Dance"/>) it is also enough
     /// that the previous section is not at drop-level energy (low below <see cref="DropLowLevel"/> or high below
     /// <see cref="DropHighLevel"/>). Also the bass level below which a section after a drop is a Breakdown.</summary>
     public float ReleaseMax { get; init; } = 0.5f;
@@ -111,13 +113,4 @@ public sealed record PhraseSectionOptions
 
     /// <summary>Songs with no drop: two sections whose features differ by less than this (largest per-feature gap) repeat each other.</summary>
     public float RepeatDistance { get; init; } = 0.2f;
-
-    /// <summary>Genre tags that mean dance music: a track whose genre contains one of these (case and punctuation
-    /// ignored, so "Drum & Bass", "drum and bass" and "DnB" all match) is never labelled Verse or Chorus, only
-    /// Intro / Build / Drop / Breakdown / Outro or the neutral Section. An empty or other genre keeps the song labels.</summary>
-    public IReadOnlyList<string> DanceGenres { get; init; } =
-    [
-        "drum", "dnb", "jungle", "neurofunk", "liquid", "house", "techno", "trance", "dubstep", "garage",
-        "breakbeat", "breaks", "bassline", "hardstyle", "hardcore", "edm", "dance", "electro",
-    ];
 }

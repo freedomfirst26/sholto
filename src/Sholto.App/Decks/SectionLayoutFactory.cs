@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Decks;
@@ -12,7 +13,7 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
     private readonly ILog _log = log;
     private readonly SectionLayout _empty = new(new Beatgrid(0, 0, 4, 0), new PhraseGrid(0), []);
 
-    public SectionLayout Create(BasicAnalysis basic, string genre)
+    public SectionLayout Create(BasicAnalysis basic, MusicStyle style)
     {
         var grid = GridOf(basic);
         SectionLayout layout;
@@ -22,11 +23,11 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
         }
         else
         {
-            var (phrases, sections) = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, genre);
-            layout = new SectionLayout(grid, phrases, sections);
+            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, style);
+            layout = new SectionLayout(grid, analysis.Phrases, analysis.Sections);
         }
         _log.Info($"song sections: {layout.Sections.Count} " +
-            $"(peaks={basic.Peaks.Min.Length}, downbeats={basic.DownbeatTimes.Length}, phase={layout.Phrases.PhaseBar})");
+            $"(peaks={basic.Peaks.Min.Length}, downbeats={basic.DownbeatTimes.Length}, phase={layout.Phrases.PhaseBar}, style={style})");
         return layout;
     }
 

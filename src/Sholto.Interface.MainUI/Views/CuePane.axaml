@@ -87,7 +87,7 @@
                             <FlyoutBase.AttachedFlyout>
                                 <Flyout Placement="Top" ShowMode="Standard" FlyoutPresenterClasses="cuepop">
                                     <StackPanel Width="228" Spacing="10">
-                                        <TextBox x:Name="PadNameBox" Classes="name" Text="{Binding EditName, Mode=TwoWay}" Watermark="Name" MaxLength="32" KeyDown="OnPadNameKeyDown">
+                                        <TextBox x:Name="PadNameBox" Classes="name" Text="{Binding EditName, Mode=TwoWay}" PlaceholderText="Name" MaxLength="32" KeyDown="OnPadNameKeyDown">
                                             <TextBox.InnerRightContent>
                                                 <Button Classes="clear" IsVisible="{Binding HasEditName}" Click="OnPadClearNameClick" ToolTip.Tip="Clear name">
                                                     <PathIcon Data="{StaticResource MemoryDeleteIcon}" Width="9" Height="9"/>

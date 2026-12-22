@@ -20,10 +20,11 @@ namespace Sholto.Interface.MainUI.Tests;
 /// so there is no window where a second thread can reach
 /// <c>Themes.Classic</c> before setup completes.
 ///
-/// Root cause of past mass failures: Avalonia 11.3 creates <c>Dispatcher.UIThread</c> lazily, and the
-/// first thread to touch it owns it. If setup won that race, every other worker failed with "Call from
-/// invalid thread" then "No themes loaded". <see cref="AvaloniaDispatcherPin"/> reads it at module load;
-/// the first statement of setup reads it again as a guard.
+/// Avalonia 12 ties every <c>AvaloniaObject</c> to the thread that built it, and the headless platform no
+/// longer treats every thread as the UI thread. Brushes and themes are shared between tests, so every test
+/// must run on the one thread that owns <c>Dispatcher.UIThread</c>. <c>xunit.runner.json</c> arranges that:
+/// <c>maxParallelThreads: 1</c> with the <c>aggressive</c> algorithm is a single dedicated worker thread, where
+/// the default <c>conservative</c> one only limits concurrency and still hops between pool threads.
 /// </summary>
 internal static class AvaloniaTestApp
 {
@@ -35,6 +36,7 @@ internal static class AvaloniaTestApp
         // screen, and MouseDown/MouseMove/MouseUp reach it as real input.
         AppBuilder.Configure<Sholto.Interface.MainUI.App>()
             .UseSkia()
+            .UseHarfBuzz()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         // Avalonia's asset loader fills its assembly cache on first use without a lock, so concurrent first

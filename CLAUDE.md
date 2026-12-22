@@ -1,6 +1,6 @@
 # Sholto — project guide for Claude
 
-Sholto is a 2-deck DJ application: .NET 10 + AvaloniaUI 11, targeting the Pioneer
+Sholto is a 2-deck DJ application: .NET 10 + AvaloniaUI 12, targeting the Pioneer
 DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio) and 64-bit Windows 10/11
 (FLX4 MIDI over WinMM through NAudio.Midi, `src/Sholto.Interface.Controller/WinMm/`).
 Local library, offline analysis, no cloud. On Windows the library database is at

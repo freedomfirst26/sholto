@@ -41,9 +41,9 @@
 
   <ItemGroup>
     <!-- Drives the real Avalonia UI tree with no display for the `ui` and `screenshot`
-         subcommands. Pinned to match the Avalonia version the app itself uses (11.3.15)
+         subcommands. Pinned to match the Avalonia version the app itself uses (12.2.2)
          rather than floating to latest. -->
-    <PackageReference Include="Avalonia.Headless" Version="11.3.15" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
   </ItemGroup>
 
 </Project>

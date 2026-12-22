@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Tests.Segments;
@@ -15,7 +16,7 @@ public sealed class PhraseSectionCoalesceTests
     {
         var options = new PhraseSectionOptions();
         var analyzer = new PhraseSectionAnalyzer(new FixedBarFeatureExtractor(b.Build().Features), new PhraseSectionLabeler(options), options);
-        return analyzer.Analyze(_peaks, _grid, 48000, "").Sections;
+        return analyzer.Analyze(_peaks, _grid, 48000, MusicStyle.Unknown).Sections;
     }
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));

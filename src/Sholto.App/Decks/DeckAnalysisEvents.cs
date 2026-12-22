@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
 using Sholto.Data;
@@ -19,8 +20,8 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
     // The TrackAnalysis instance we are subscribed to, so we can unsubscribe when Loading.Analysis is
     // replaced (each BeginLoad creates a fresh TrackAnalysis on the player).
     private TrackAnalysis? _subscribedAnalysis;
-    // The loaded track's genre tag, which picks the section label vocabulary.
-    private string _genre = "";
+    // The loaded track's music style, which picks how its sections are labelled.
+    private MusicStyle _style = MusicStyle.Unknown;
 
     public event Action<DeckChange>? Changed;
 
@@ -30,9 +31,9 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
     /// again after each load, because the player swaps in a fresh <see cref="TrackAnalysis"/> instance per
     /// track. The previously-subscribed instance is detached, otherwise old completed analyses would still
     /// notify against the wrong deck state and handlers would leak.</summary>
-    public void Rebind(string genre)
+    public void Rebind(MusicStyle style)
     {
-        _genre = genre;
+        _style = style;
         if (_subscribedAnalysis is not null)
         {
             _subscribedAnalysis.BasicReady -= OnBasicReady;
@@ -68,7 +69,7 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
         var basic = _loading.Analysis.Basic;
         if (basic is not null)
         {
-            _layout = _sectionLayouts.Create(basic, _genre);
+            _layout = _sectionLayouts.Create(basic, _style);
             Raise(DeckChange.Sections);
         }
         Raise(DeckChange.BasicReady);
