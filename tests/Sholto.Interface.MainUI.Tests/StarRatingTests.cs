@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 

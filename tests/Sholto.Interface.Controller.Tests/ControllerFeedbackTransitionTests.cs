@@ -2,6 +2,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Data.Transitions;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;
 

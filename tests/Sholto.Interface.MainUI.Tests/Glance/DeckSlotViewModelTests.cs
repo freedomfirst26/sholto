@@ -1,3 +1,4 @@
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.TestSupport.Allocation;
 using Microsoft.Extensions.Options;
 using Avalonia.Media;

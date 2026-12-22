@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using Sholto.Data.Library;
 using Sholto.Data.Loading;
 using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;

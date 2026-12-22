@@ -240,7 +240,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     private GestureOutcome Midi(ScenarioAction a)
     {
         var before = Snapshot();
-        Sholto.Interface.Controller.ControllerEvent? evt = a.Note is { } note
+        Sholto.Interface.Controller.Midi.ControllerEvent? evt = a.Note is { } note
             ? _gestureHost.SendMidiNote(a.MidiChannel!.Value, note, a.Velocity ?? (a.IsDown ?? true ? 127 : 0), a.IsDown ?? true)
             : _gestureHost.SendMidiCc(a.MidiChannel!.Value, a.Cc!.Value, a.CcValue!.Value);
         var after = Snapshot();

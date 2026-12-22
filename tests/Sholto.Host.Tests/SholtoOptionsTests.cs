@@ -7,7 +7,7 @@ public class SholtoOptionsTests
 {
     [Fact]
     public void Phrase_transitions_are_off_by_default() =>
-        Assert.False(new Sholto.Interface.MainUI.FeatureOptions().PhraseTransitions);
+        Assert.False(new Sholto.Interface.MainUI.Configuration.FeatureOptions().PhraseTransitions);
 
     [Fact]
     public void The_feature_flag_is_read_from_settings_json_without_a_rebuild()
@@ -31,7 +31,7 @@ public class SholtoOptionsTests
     [Fact]
     public void The_glance_slot_and_the_platter_share_one_fallback_tempo()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions());
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions());
 
         Assert.Equal(120, options.Scratch.Value.FallbackBpm);
         Assert.Equal(options.Scratch.Value.FallbackBpm, options.GlanceView.Value.FallbackBpm);
@@ -40,7 +40,7 @@ public class SholtoOptionsTests
     [Fact]
     public void The_analysis_folder_options_default_to_a_sholto_analysis_folder_and_a_one_gibibyte_margin()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).AnalysisFolder.Value;
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).AnalysisFolder.Value;
 
         Assert.Equal("Sholto Analysis", options.FolderName);
         Assert.Equal(1L << 30, options.FreeSpaceMargin);
@@ -48,12 +48,12 @@ public class SholtoOptionsTests
 
     [Fact]
     public void The_folders_panel_estimates_175_mebibytes_of_stems_per_track() =>
-        Assert.Equal(175L * 1024 * 1024, new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).FoldersPanel.Value.StemBytesPerTrackEstimate);
+        Assert.Equal(175L * 1024 * 1024, new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).FoldersPanel.Value.StemBytesPerTrackEstimate);
 
     [Fact]
     public void The_toast_options_are_registered_at_their_defaults()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).Toast.Value;
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).Toast.Value;
 
         Assert.Equal(1800, options.BriefMilliseconds);
         Assert.Equal(6000, options.ActionMilliseconds);
@@ -62,7 +62,7 @@ public class SholtoOptionsTests
     [Fact]
     public void The_manual_loop_options_are_registered_at_their_defaults()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).ManualLoop.Value;
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).ManualLoop.Value;
 
         Assert.True(options.SnapToBeat);
         Assert.Equal(0.010, options.MinLengthSec);
@@ -72,7 +72,7 @@ public class SholtoOptionsTests
     [Fact]
     public void The_memory_cue_options_are_registered_at_their_defaults()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).MemoryCue.Value;
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).MemoryCue.Value;
 
         Assert.True(options.SnapToBeat);
         Assert.Equal(CueColour.Red, options.DefaultCueColour);
@@ -83,7 +83,7 @@ public class SholtoOptionsTests
     [Fact]
     public void The_rekordbox_import_options_are_registered_at_their_defaults()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).RekordboxImport.Value;
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).RekordboxImport.Value;
 
         Assert.Equal(2.0, options.DurationToleranceSec);
         Assert.Equal(0.05, options.ConstantTempoToleranceBpm);

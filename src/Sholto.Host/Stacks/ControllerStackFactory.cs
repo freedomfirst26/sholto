@@ -2,6 +2,7 @@ using Sholto.App.Audio;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Data.Logging;
+using Sholto.Interface.Controller.Midi;
 
 namespace Sholto.Host.Stacks;
 

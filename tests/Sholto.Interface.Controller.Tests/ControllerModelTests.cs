@@ -2,6 +2,7 @@ using Sholto.Data.Surface;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Midi;
 using Xunit;
 using Sholto.Interface.Controller.Model;
 

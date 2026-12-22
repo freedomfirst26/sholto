@@ -1,5 +1,6 @@
 using Sholto.Data.Surface;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;

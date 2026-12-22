@@ -1,4 +1,4 @@
-using Sholto.Interface.MainUI;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests;

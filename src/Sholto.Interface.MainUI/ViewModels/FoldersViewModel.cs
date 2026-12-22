@@ -6,6 +6,7 @@ using Sholto.Data.Folders;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;

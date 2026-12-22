@@ -5,6 +5,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Timing;
 using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;

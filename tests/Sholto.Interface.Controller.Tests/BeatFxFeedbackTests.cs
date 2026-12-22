@@ -1,3 +1,4 @@
+using Sholto.Interface.Controller.Model;
 using Sholto.TestSupport.Allocation;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Messaging;

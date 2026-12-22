@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.ViewModels.Naming;
 

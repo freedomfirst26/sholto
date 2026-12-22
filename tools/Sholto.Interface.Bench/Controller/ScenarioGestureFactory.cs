@@ -2,6 +2,8 @@ using Sholto.Interface.Bench.Scenario;
 using Sholto.Data.Cues;
 using Sholto.Data.Surface;
 using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench.Controller;
 

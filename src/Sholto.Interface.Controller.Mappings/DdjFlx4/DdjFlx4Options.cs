@@ -1,3 +1,5 @@
+using Sholto.Interface.Controller.Midi;
+
 namespace Sholto.Interface.Controller.Mappings.DdjFlx4;
 
 /// <summary>

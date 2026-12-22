@@ -1,5 +1,6 @@
 using Sholto.App.Audio;
 using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 
 namespace Sholto.Host.Stacks;
 

@@ -13,6 +13,7 @@ using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench.Headless;
 
