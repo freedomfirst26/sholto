@@ -1,4 +1,4 @@
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Discovery;
 
 namespace Sholto.App.Setup.Tests.Dependencies;
 

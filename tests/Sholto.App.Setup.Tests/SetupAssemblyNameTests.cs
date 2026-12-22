@@ -1,5 +1,5 @@
 using System.Xml.Linq;
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Discovery;
 using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.Setup.Tests;

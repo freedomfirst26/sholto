@@ -1,4 +1,4 @@
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.Setup.Archives;
 using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Downloads;
