@@ -14,7 +14,7 @@ public sealed class PhraseSectionAnalyzerTests
         return new PhraseSectionAnalyzer(new BarFeatureExtractor(options), new PhraseSectionLabeler(options), options);
     }
 
-    private (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Run(SyntheticTrack t)
+    private PhraseSectionAnalysis Run(SyntheticTrack t)
         => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, "");
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));
