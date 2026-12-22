@@ -9,6 +9,7 @@ using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
+using Sholto.App.Loading;
 using Sholto.Data;
 
 namespace Sholto.App.Tests;

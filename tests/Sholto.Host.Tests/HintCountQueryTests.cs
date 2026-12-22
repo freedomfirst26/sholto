@@ -1,4 +1,6 @@
 using Sholto.Data;
+using Sholto.Host.Crash;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host.Tests;
 

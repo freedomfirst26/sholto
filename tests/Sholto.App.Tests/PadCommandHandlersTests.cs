@@ -1,5 +1,8 @@
+using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Library;
+using Sholto.App.Mixer;
+using Sholto.App.Performance;
 using Sholto.App.Tests.Segments;
 using Sholto.Data;
 

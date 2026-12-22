@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
+using Sholto.App.Commands;
+using Sholto.App.Glance;
 using Sholto.Data;
 using Xunit;
 

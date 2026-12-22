@@ -13,6 +13,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
+using Sholto.App.Loading;
 using Sholto.App.Performance;
 using Sholto.Data;
 using Sholto.TestSupport;

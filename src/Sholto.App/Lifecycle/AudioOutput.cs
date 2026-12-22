@@ -2,6 +2,7 @@ using Sholto.App.Audio;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
 using Sholto.App.Decks;
+using Sholto.App.Mixer;
 using Sholto.Data;
 using SoundFlow.Structs;
 

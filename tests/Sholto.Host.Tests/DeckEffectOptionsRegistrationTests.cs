@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Effects;
+using Sholto.Host.Configuration;
 
 
 namespace Sholto.Host.Tests;

@@ -6,6 +6,7 @@ using Sholto.App.Audio.PipeWire;
 using Sholto.App.Decks;
 using Sholto.App.ExternalTools.Checks;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Mixer;
 using Sholto.App.Settings;
 using Sholto.Data;
 using SoundFlow.Structs;
