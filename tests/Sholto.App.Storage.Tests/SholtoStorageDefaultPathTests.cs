@@ -10,6 +10,7 @@ public class SholtoStorageDefaultPathTests
         new DatabaseStackFactory(new KeyFactory(), new RecordingLogFactory()),
         new SholtoDbContextOptionsFactory(),
         new LibraryBackup(),
+        new LibraryLocation(),
         new RecordingLogFactory());
 
     [Fact]

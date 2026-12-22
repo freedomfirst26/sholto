@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Threading.Channels;
 
@@ -14,15 +13,17 @@ public sealed class DailyLogFile : ILogLineSink, IDisposable
 {
     private readonly string _folder;
     private readonly TimeProvider _time;
+    private readonly IDailyLogNames _names;
     private readonly Channel<string> _queue;
     private readonly Task _writer;
-    private string? _openDate;
+    private string? _openName;
     private StreamWriter? _file;
 
-    public DailyLogFile(ICrashLogLocator logsFolder, TimeProvider time)
+    public DailyLogFile(ICrashLogLocator logsFolder, TimeProvider time, IDailyLogNames names)
     {
         _folder = logsFolder.LogsFolder;
         _time = time;
+        _names = names;
         // Unbounded and multi-writer: TryWrite always succeeds without waiting, whoever calls it.
         _queue = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true });
         _writer = Task.Run(DrainAsync);
@@ -30,7 +31,7 @@ public sealed class DailyLogFile : ILogLineSink, IDisposable
 
     public void Append(string line)
     {
-        var stamp = _time.GetUtcNow().UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+        var stamp = _names.Stamp(_time.GetUtcNow().UtcDateTime);
         _queue.Writer.TryWrite(stamp + " " + line);
     }
 
@@ -64,15 +65,15 @@ public sealed class DailyLogFile : ILogLineSink, IDisposable
     // The line starts with its UTC date (yyyy-MM-dd), which names the file.
     private StreamWriter FileFor(string line)
     {
-        var date = line[..10];
-        if (_file is not null && date == _openDate)
+        var name = _names.FileNameFor(line);
+        if (_file is not null && name == _openName)
             return _file;
         Close();
         Directory.CreateDirectory(_folder);
-        var stream = new FileStream(Path.Combine(_folder, $"sholto-{date}.log"), FileMode.Append, FileAccess.Write,
+        var stream = new FileStream(Path.Combine(_folder, name), FileMode.Append, FileAccess.Write,
             FileShare.ReadWrite | FileShare.Delete);
         _file = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        _openDate = date;
+        _openName = name;
         return _file;
     }
 
@@ -81,6 +82,6 @@ public sealed class DailyLogFile : ILogLineSink, IDisposable
         try { _file?.Dispose(); }
         catch (IOException) { }
         _file = null;
-        _openDate = null;
+        _openName = null;
     }
 }

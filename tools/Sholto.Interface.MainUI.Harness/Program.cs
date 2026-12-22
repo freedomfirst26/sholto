@@ -14,6 +14,7 @@ using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Keyboard;
+using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
@@ -36,7 +37,7 @@ internal static class Program
     {
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        var options = new SholtoOptions(logs);
+        var options = new SholtoOptions(logs, new FeatureOptions());
         var decoder = new NoOpAudioFileDecoder();
         var stemStep = new NoOpStemAnalysisStep();
         var analysisProvider = new AnalysisProvider(
@@ -68,7 +69,7 @@ internal static class Program
         var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
         var coreFactory = new HeadlessCoreFactory(benchDeck, deckFactory, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
         // Disposed when Main returns: deletes the temp library database the scans filled.
-        using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs));
+        using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs));
         var uiHost = new UiHost(
             new BenchAppFactory(headlessApp, coreFactory, bus, bus, bus, options, appThread, logs),
             deckAdvance,

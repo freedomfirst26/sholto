@@ -15,12 +15,13 @@ namespace Sholto.App.Storage;
 /// through <see cref="ILibraryBackup"/> first; if the backup fails, nothing is migrated.
 /// </summary>
 public sealed class SholtoStorage(
-    IDatabaseStackFactory databases, ISholtoDbContextOptionsFactory contextOptions, ILibraryBackup backup, ILogFactory logs)
+    IDatabaseStackFactory databases, ISholtoDbContextOptionsFactory contextOptions, ILibraryBackup backup, ILibraryLocation location, ILogFactory logs)
     : ISholtoStorage
 {
     private readonly IDatabaseStackFactory _databases = databases;
     private readonly ISholtoDbContextOptionsFactory _contextOptions = contextOptions;
     private readonly ILibraryBackup _backup = backup;
+    private readonly ILibraryLocation _location = location;
     private readonly ILog _log = logs.Create("Storage");
 
     public async Task<DatabaseStack> OpenAsync(
@@ -75,8 +76,5 @@ public sealed class SholtoStorage(
     }
 
     /// <summary>Default library database path: <c>~/.local/share/sholto/library.db</c>.</summary>
-    public string DefaultDbPath() =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".local", "share", "sholto", "library.db");
+    public string DefaultDbPath() => _location.DefaultDbPath();
 }

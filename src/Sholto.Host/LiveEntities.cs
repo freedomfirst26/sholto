@@ -59,12 +59,17 @@ public sealed class LiveEntities(
     IOptions<TutorialOptions> tutorial,
     IOptions<GuideOptions> guide,
     IOptions<ModalBlurOptions> modalBlur,
+    IOptions<MusicStyleOptions> musicStyle,
     ILogFactory logs,
-    IAudioCallbackStamp? callbackStamp = null) : ISholtoEntities, ILiveEntitySeeds
+    IAudioCallbackStamp callbackStamp) : ISholtoEntities, ILiveEntitySeeds
 {
+    private const string PlayQueueGestureId = "play.queue";
+
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
     private readonly IOptions<ModalBlurOptions> _modalBlur = modalBlur;
+    private readonly IOptions<MusicStyleOptions> _musicStyle = musicStyle;
+    private readonly IAudioCallbackStamp _callbackStamp = callbackStamp;
     private readonly ILogFactory _logs = logs;
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -116,7 +121,7 @@ public sealed class LiveEntities(
             $"{nameof(UseThemeCatalog)} must be called before the application is created.");
         // The sessions publish the decks' state onto the bus from construction, so they are built here and
         // handed to the core (which drives them) and their view models (which project them).
-        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, new MusicStyleFactory(new MusicStyleOptions()), _clock, _appThread, _publisher, _logs, callbackStamp);
+        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, new MusicStyleFactory(_musicStyle.Value), _clock, _appThread, _publisher, _logs, _callbackStamp);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = l.CoreFactory.Build(deck1, deck2);
@@ -178,7 +183,9 @@ public sealed class LiveEntities(
     private MainWindow BuildWindow()
     {
         var device = new DdjFlx4Faceplate();
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader((_leaves?.Features.Value.PhraseTransitions ?? false) ? null : new HashSet<string> { "play.queue" }), _sender, _subscriber).Create(device);
+        var transitionsOn = _leaves?.Features.Value.PhraseTransitions ?? false;
+        var hiddenGestures = transitionsOn ? null : new HashSet<string> { PlayQueueGestureId };
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(hiddenGestures), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
         return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs, _modalBlur) { DataContext = Application };

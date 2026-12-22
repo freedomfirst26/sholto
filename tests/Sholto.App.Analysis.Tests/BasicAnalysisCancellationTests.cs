@@ -29,7 +29,7 @@ public class BasicAnalysisCancellationTests
         var beats = new CancellableBeatStep();
         var peaks = new RecordingPeakAnalyzer(() => beats.Started);
         var stage = new BasicAnalysisStage(
-            beats, peaks, new FakeDetailAnalyzer(), new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))), reporter, new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer());
+            beats, peaks, new FakeDetailAnalyzer(), new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))), reporter, new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer(), new Sholto.App.Analysis.Scheduling.PoolBackgroundWork());
         using var cts = new CancellationTokenSource();
 
         var request = stage.Begin(path, cts.Token);

@@ -19,7 +19,6 @@ public sealed class DatabaseStackFactory(IKeyFactory keyFactory, ILogFactory log
         var basicAnalysisSerializer = new BasicAnalysisSerializer();
         var keySerializer = new KeyAnalysisSerializer(_keyFactory);
         var dbLog = _logs.Create("DB");
-        var markers = new MarkerService(contexts);
         return new DatabaseStack(
             tags: new TagService(contexts, new TagNameNormalizer()),
             crates: new CrateService(contexts),
@@ -32,8 +31,8 @@ public sealed class DatabaseStackFactory(IKeyFactory keyFactory, ILogFactory log
             keyAnalyses: new SqliteKeyAnalysisStore(contexts, keySerializer, dbLog),
             gridAdjustments: new SqliteGridAdjustmentStore(contexts),
             vocalRegionEdits: new SqliteVocalRegionEditStore(contexts),
-            memoryPoints: markers,
-            markerGrid: markers,
-            libraryImports: new LibraryImportService(contexts));
+            memoryPoints: new SqliteMemoryPointStore(contexts),
+            markerGrid: new SqliteMarkerGridStore(contexts),
+            libraryImports: new SqliteLibraryImportStore(contexts));
     }
 }

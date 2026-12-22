@@ -14,7 +14,7 @@ public class MarkerGridRemapTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _db.OpenAsync();
-        _store = new MarkerService(_db.Factory);
+        _store = new SqliteMarkerGridStore(_db.Factory);
     }
 
     public ValueTask DisposeAsync()

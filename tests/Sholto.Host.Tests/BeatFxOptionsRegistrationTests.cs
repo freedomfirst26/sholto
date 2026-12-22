@@ -9,7 +9,7 @@ public class BeatFxOptionsRegistrationTests
     [Fact]
     public void Beat_fx_options_are_registered_with_their_defaults()
     {
-        var registered = new SholtoOptions(new RecordingLogFactory()).BeatFx.Value;
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).BeatFx.Value;
         var fresh = new BeatFxOptions();
 
         Assert.Equal(fresh.DefaultEffectId, registered.DefaultEffectId);
@@ -21,7 +21,7 @@ public class BeatFxOptionsRegistrationTests
     [Fact]
     public void Beat_fx_rack_options_are_registered_with_their_defaults()
     {
-        var registered = new SholtoOptions(new RecordingLogFactory()).BeatFxRack.Value;
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).BeatFxRack.Value;
         var fresh = new BeatFxRackOptions();
 
         Assert.Equal(fresh.TailSeconds, registered.TailSeconds);

@@ -6,12 +6,12 @@ using Sholto.Data;
 
 namespace Sholto.App.Storage.Tests;
 
-public class LibraryImportServiceTests : IAsyncLifetime
+public class SqliteLibraryImportStoreTests : IAsyncLifetime
 {
     private const double Tolerance = 0.001;
     private readonly TempSqliteDatabase _db = new();
     private IDbContextFactory<SholtoDbContext> _factory = null!;
-    private LibraryImportService _service = null!;
+    private SqliteLibraryImportStore _service = null!;
     private Guid _a;
     private Guid _b;
     private Guid _c;
@@ -19,7 +19,7 @@ public class LibraryImportServiceTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _factory = await new ContextCapturingStorage().OpenAsync(_db.Path);
-        _service = new LibraryImportService(_factory);
+        _service = new SqliteLibraryImportStore(_factory);
         await using var db = _factory.CreateDbContext();
         var a = new Track { Path = "/music/a.flac", Title = "A", Artist = "X" };
         var b = new Track { Path = "/music/b.flac", Title = "B", Artist = "X" };
