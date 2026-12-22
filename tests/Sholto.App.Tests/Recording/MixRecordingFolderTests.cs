@@ -13,7 +13,7 @@ public class MixRecordingFolderTests
     private readonly QueuedAppThread _thread = new();
 
     private MixRecordingFolder Folder(ISettingPreference preference) =>
-        new(preference, new FakeMixRecordingPaths(), _publisher, _thread, new RecordingLogFactory());
+        new(new PersistedChoice(preference, _thread, new RecordingLogFactory().Create("MixRecordingFolder")), new FakeMixRecordingPaths(), _publisher, _thread, new RecordingLogFactory());
 
     private static SetMixRecordingFolder Choose(string? folder) => new(folder, new Origin("test", "settings", "pick"));
 

@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
 
@@ -9,34 +8,28 @@ namespace Sholto.App.Decks;
 /// a track that loads, a grid that arrives late or a jog that moves the playhead all show without extra wiring.</summary>
 public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
 {
-    private const int Decks = 2;
     private const int ClockOrder = 50;   // the App core acts before the interfaces (100+)
 
     private readonly IDecks _decks;
-    private readonly ILibrarySession _library;
-    private readonly IAppThread _appThread;
+    private readonly IDeckTrackSaves _saves;
     private readonly IEventPublisher _publisher;
     private readonly CuePointOptions _options;
-    private readonly ILog _log;
-    private readonly double?[] _saved = new double?[Decks];
-    private readonly bool[] _loaded = new bool[Decks];
-    private readonly bool[] _previewing = new bool[Decks];
-    private readonly bool[] _held = new bool[Decks];
-    private readonly double?[] _publishedPosition = new double?[Decks];
-    private readonly bool[] _publishedLight = new bool[Decks];
+    private readonly double?[] _saved = new double?[IDecks.Count];
+    private readonly bool[] _loaded = new bool[IDecks.Count];
+    private readonly bool[] _previewing = new bool[IDecks.Count];
+    private readonly bool[] _held = new bool[IDecks.Count];
+    private readonly double?[] _publishedPosition = new double?[IDecks.Count];
+    private readonly bool[] _publishedLight = new bool[IDecks.Count];
     private ICuePointStore? _store;
-    private Task _writes = Task.CompletedTask;
 
     public DeckCuePoint(
-        IDecks decks, ILibrarySession library, IAppThread appThread, IEventPublisher publisher,
-        IFrameClock clock, IOptions<CuePointOptions> options, ILog log)
+        IDecks decks, IDeckTrackSaves saves, IEventPublisher publisher,
+        IFrameClock clock, IOptions<CuePointOptions> options)
     {
         _decks = decks;
-        _library = library;
-        _appThread = appThread;
+        _saves = saves;
         _publisher = publisher;
         _options = options.Value;
-        _log = log;
         _decks.Deck1.LoadStateChanged += s => OnLoadState(0, s);
         _decks.Deck2.LoadStateChanged += s => OnLoadState(1, s);
         clock.Subscribe(this, ClockOrder);
@@ -51,7 +44,7 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
 
     public void Press(int deck, bool pressed)
     {
-        if ((uint)deck >= Decks) return;
+        if ((uint)deck >= IDecks.Count) return;
         var session = _decks.DeckFor(deck);
         if (!pressed)
         {
@@ -85,16 +78,16 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
 
     public bool LatchPreview(int deck)
     {
-        if ((uint)deck >= Decks || !_previewing[deck]) return false;
+        if ((uint)deck >= IDecks.Count || !_previewing[deck]) return false;
         _previewing[deck] = false;   // the release now finds no preview: the deck plays on
         return true;
     }
 
-    public Task ReloadAsync(int deck) => (uint)deck < Decks ? LoadForDeckAsync(deck) : Task.CompletedTask;
+    public Task ReloadAsync(int deck) => (uint)deck < IDecks.Count ? LoadForDeckAsync(deck) : Task.CompletedTask;
 
     public void OnFrame(DateTime now)
     {
-        for (var deck = 0; deck < Decks; deck++) Refresh(deck, _decks.DeckFor(deck), now);
+        for (var deck = 0; deck < IDecks.Count; deck++) Refresh(deck, _decks.DeckFor(deck), now);
     }
 
     private void Release(int deck, IDeckSession session)
@@ -116,9 +109,9 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
         double position = PositionToSave(session);
         _saved[deck] = position;
         var store = _store;
-        var trackId = TrackIdOf(session);
+        var trackId = _saves.TrackIdOf(deck);
         if (store is null || trackId == Guid.Empty) return;
-        _writes = ChainAsync(_writes, () => store.SetAsync(trackId, position));
+        _saves.Persist("save", () => store.SetAsync(trackId, position));
     }
 
     private double PositionToSave(IDeckSession session)
@@ -183,45 +176,11 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
         _ = LoadForDeckAsync(deck);
     }
 
-    private async Task LoadForDeckAsync(int deck)
-    {
-        try
+    private Task LoadForDeckAsync(int deck) => _store is { } store
+        ? _saves.LoadAsync(deck, store.GetAsync, saved =>
         {
-            var store = _store;
-            if (store is null) return;
-            var session = _decks.DeckFor(deck);
-            var trackId = TrackIdOf(session);
-            if (trackId == Guid.Empty) return;
-            await _writes;   // a cue point set just before this load must be read back
-            var saved = await store.GetAsync(trackId);
-            await _appThread.InvokeAsync(() =>
-            {
-                // Another track may have started loading while the store answered.
-                if (TrackIdOf(session) != trackId) return;
-                _saved[deck] = saved;
-                _loaded[deck] = true;
-            });
-        }
-        catch (Exception ex)
-        {
-            // CUE stays locked: a press must not overwrite a cue point that could not be read.
-            _log.Error($"load failed: {ex.Message}");
-        }
-    }
-
-    private async Task ChainAsync(Task previous, Func<Task> write)
-    {
-        await previous;   // never faults: every link catches
-        try
-        {
-            await write();
-        }
-        catch (Exception ex)
-        {
-            _log.Error($"save failed: {ex.Message}");
-        }
-    }
-
-    private Guid TrackIdOf(IDeckSession session) =>
-        session.LoadedTrack is { } track ? _library.TrackIdFor(track.FilePath) : Guid.Empty;
+            _saved[deck] = saved;
+            _loaded[deck] = true;
+        })
+        : Task.CompletedTask;
 }

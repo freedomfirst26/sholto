@@ -23,9 +23,9 @@ public class MagnetSnapLinkTests
     private readonly List<MagnetLink> _links = [];
     private readonly MagnetismOptions _options = new();
 
-    private MagnetSnap Magnet(DeckSessionRig deck1, DeckSessionRig deck2)
+    private IMagnetSnap Magnet(DeckSessionRig deck1, DeckSessionRig deck2)
     {
-        var magnet = new MagnetSnap(new TwoDecks(deck1.Session, deck2.Session), _recency, new BeatPositionReader(), _clock,
+        var magnet = new MagnetSnapFactory().Create(new TwoDecks(deck1.Session, deck2.Session), _recency, new BeatPositionReader(), _clock,
             Options.Create(_options), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
         magnet.LinkChanged += _links.Add;
         return magnet;

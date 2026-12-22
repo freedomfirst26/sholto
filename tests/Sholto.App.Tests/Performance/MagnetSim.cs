@@ -10,7 +10,7 @@ internal sealed class MagnetSim
     public DeckSessionRig D1, D2;
     public SettableFrameClock Clock = new();
     public StubJogRecency Rec = new();
-    public MagnetSnap M;
+    public IMagnetSnap M;
     public List<string> Links = new();
     public List<(int deck, double sec, double t)> Seeks = new();
     public double T;
@@ -33,7 +33,7 @@ internal sealed class MagnetSim
         D1.Session.SetTempoRange(range);
         D2.Session.SetTempoRange(range);
         Wire(D1, 1); Wire(D2, 2);
-        M = new MagnetSnap(new MagnetSimDecks(D1.Session, D2.Session), Rec, new BeatPositionReader(), Clock,
+        M = new MagnetSnapFactory().Create(new MagnetSimDecks(D1.Session, D2.Session), Rec, new BeatPositionReader(), Clock,
             Options.Create(opt ?? new MagnetismOptions()), Logs.Create("Magnet"), new BarPhaseError());
         Action onRead = () =>
         {

@@ -29,7 +29,8 @@ public sealed class DeckSession : IDeckSession
     private readonly IAppThread _appThread;
     private readonly IEventPublisher _publisher;
     private readonly ILog _log;
-    private readonly IAudioCallbackStamp? _callbackStamp;
+    private readonly IDeckHeldEffects _heldEffects;
+    private readonly IAudioCallbackStamp _callbackStamp;
 
     private Track? _loadedTrack;
     private DeckLoadState _loadState = DeckLoadState.Idle;
@@ -38,8 +39,8 @@ public sealed class DeckSession : IDeckSession
     private bool _isScratching;
     private double _magneticGlowSec = -1;
 
-    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents,
-        IMusicStyleFactory styles, IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp? callbackStamp = null)
+    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents, IDeckHeldEffects heldEffects,
+        IMusicStyleFactory styles, IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp callbackStamp)
     {
         _callbackStamp = callbackStamp;
         Index = index;
@@ -58,6 +59,8 @@ public sealed class DeckSession : IDeckSession
         _playPhase.Changed += Raise;
         _analysisEvents = analysisEvents;
         _analysisEvents.Changed += Raise;
+        _heldEffects = heldEffects;
+        _heldEffects.Changed += Raise;
         _styles = styles;
         _appThread = appThread;
         _publisher = publisher;
@@ -71,11 +74,7 @@ public sealed class DeckSession : IDeckSession
         // Publish the full starting picture so a subscriber that joins later is replayed it.
         _playPhase.PublishCurrent();
         _stemMix.PublishCurrent();
-        PublishEcho();
-        PublishRoll();
-        PublishCrush();
-        PublishTrans();
-        PublishPadEffects();
+        _heldEffects.PublishCurrent();
     }
 
     public int Index { get; }
@@ -175,17 +174,8 @@ public sealed class DeckSession : IDeckSession
         // in parallel so the published state matches.
         Reset.ResetControls();
         _stemMix.ResetForNewTrack();
-        // ResetControls also switches the echo off on the audio side; say so.
-        PublishEcho();
-        // ...and the roll, which it flushes the same way.
-        _rollActive = false;
-        PublishRoll();
-        _crushActive = false;
-        PublishCrush();
-        _transActive = false;
-        PublishTrans();
-        _padEffects.Clear();
-        PublishPadEffects();
+        // ResetControls also switches every held effect off on the audio side; say so.
+        _heldEffects.ResetForNewTrack();
         Loading.BeginLoad(track.FilePath);
         // Loading.Analysis was just replaced with a fresh instance; hook onto it so the new track's
         // analyses reach this session, not the previous track's stale subscription.
@@ -306,12 +296,6 @@ public sealed class DeckSession : IDeckSession
     private void PublishAnchoredPosition()
     {
         var stamp = _callbackStamp;
-        if (stamp is null)
-        {
-            _hasAnchor = false;
-            PlayPosition = Playhead.PlayPosition;
-            return;
-        }
         long before = stamp.Sequence;
         long ticks = stamp.Ticks;
         double position = Playhead.PlayPosition;
@@ -322,21 +306,6 @@ public sealed class DeckSession : IDeckSession
         _hasAnchor = ticks != 0 && PlayRatePerSec > 0;
         PlayPosition = position;
     }
-
-    private void PublishEcho() => _publisher.Publish(new EchoChanged(Index, Effects.EchoActive));
-
-    private void PublishRoll() => _publisher.Publish(new RollChanged(Index, _rollActive));
-
-    private void PublishCrush() => _publisher.Publish(new CrushChanged(Index, _crushActive));
-
-    private void PublishTrans() => _publisher.Publish(new TransChanged(Index, _transActive));
-
-    private void PublishPadEffects()
-    {
-        foreach (var id in PadEffectKeys) _publisher.Publish(new PadEffectChanged(Index, id, _padEffects.Contains(id)));
-    }
-
-    private readonly string[] PadEffectKeys = [PadEffectIds.Reverb, PadEffectIds.Flanger, PadEffectIds.FilterSweep];
 
     // ---- Beat positions ------------------------------------------------------------------------
     public double NearestDownbeatSec() => NearestIn(Analysis.Basic?.DownbeatTimes);
@@ -534,69 +503,35 @@ public sealed class DeckSession : IDeckSession
         set => Mixer.CueActive = value;
     }
 
-    private bool _rollActive;
-
     /// <summary>The deck's beat-repeat roll on/off state (the "roll" effect's enable parameter).</summary>
     public bool RollActive
     {
-        get => _rollActive;
-        set
-        {
-            Effects.SetParam("roll", 0, value ? 1 : 0);
-            _rollActive = value;
-            PublishRoll();
-        }
+        get => _heldEffects.RollActive;
+        set => _heldEffects.RollActive = value;
     }
-
-    private bool _crushActive;
 
     /// <summary>The deck's bitcrusher on/off state (the "crush" effect's enable parameter).</summary>
     public bool CrushActive
     {
-        get => _crushActive;
-        set
-        {
-            Effects.SetParam("crush", 0, value ? 1 : 0);
-            _crushActive = value;
-            PublishCrush();
-        }
+        get => _heldEffects.CrushActive;
+        set => _heldEffects.CrushActive = value;
     }
-
-    private bool _transActive;
 
     /// <summary>The deck's trans (beat gate) on/off state (the "trans" effect's enable parameter).</summary>
     public bool TransActive
     {
-        get => _transActive;
-        set
-        {
-            Effects.SetParam("trans", 0, value ? 1 : 0);
-            _transActive = value;
-            PublishTrans();
-        }
+        get => _heldEffects.TransActive;
+        set => _heldEffects.TransActive = value;
     }
 
-    private readonly HashSet<string> _padEffects = [];
+    public bool IsPadEffectActive(string effectId) => _heldEffects.IsPadEffectActive(effectId);
 
-    public bool IsPadEffectActive(string effectId) => _padEffects.Contains(effectId);
-
-    public void SetPadEffectActive(string effectId, bool on)
-    {
-        if (Array.IndexOf(PadEffectKeys, effectId) < 0) return;
-        Effects.SetParam(effectId, 0, on ? 1 : 0);
-        if (on) _padEffects.Add(effectId); else _padEffects.Remove(effectId);
-        _publisher.Publish(new PadEffectChanged(Index, effectId, on));
-    }
+    public void SetPadEffectActive(string effectId, bool on) => _heldEffects.SetPadEffectActive(effectId, on);
 
     /// <summary>The deck's beat-synced echo on/off state.</summary>
     public bool EchoActive
     {
-        get => Effects.EchoActive;
-        set
-        {
-            Effects.SetEcho(value);
-            Raise(DeckChange.Echo);
-            PublishEcho();
-        }
+        get => _heldEffects.EchoActive;
+        set => _heldEffects.EchoActive = value;
     }
 }

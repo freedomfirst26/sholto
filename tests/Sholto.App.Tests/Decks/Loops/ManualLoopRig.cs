@@ -27,7 +27,7 @@ internal sealed class ManualLoopRig
         Deck1 = new DeckSessionRig(new LoopSeekPorts(_ports1, Transport, Looping)).Session;
         Deck2 = new DeckSessionRig(new LoopSeekPorts(ports2, new SeekRecordingTransport(ports2), new RecordingLooping())).Session;
         Bus.Subscribe(Edits);
-        Control = new ManualLoopControl(new DeckPair(Deck1, Deck2), new BeatSnap(), Bus,
+        Control = new ManualLoopControl(new DeckPair(Deck1, Deck2), new BeatSnap(), new Sholto.App.Decks.MemoryCues.SavedLoopBeats(), Bus,
             Options.Create(options ?? new ManualLoopOptions()), Logs.Create("ManualLoop"));
     }
 
