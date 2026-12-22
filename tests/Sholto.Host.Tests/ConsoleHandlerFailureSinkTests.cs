@@ -1,4 +1,5 @@
 using Sholto.Data;
+using Sholto.Host.Logging;
 
 namespace Sholto.Host.Tests;
 
