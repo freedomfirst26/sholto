@@ -357,15 +357,14 @@ hidden while the bars line up or either deck is stopped.
 ## Section map
 
 The strip above each waveform is the whole song at a glance. A row of section
-names (**INTRO**, **BUILD**, **DROP**, **BREAK**, **VERSE**, **CHORUS**,
-**BRIDGE**, **OUTRO**) sits over a coloured underline per section, each block sized
+names (**INTRO**, **BUILD**, **DROP**, **BREAK**,
+**OUTRO**) sits over a coloured underline per section, each block sized
 by its length in bars and labelled with it (for example **DROP 16**). Faint phrase
 lines mark every 8, 16 and 32 bars, so you can see where the next phrase starts. The
 intro starts and the outro ends on a phrase line, so their lengths count whole phrases
-even when the file has a little silence at the start or a short tail at the end. Tracks
-tagged with a dance genre (drum & bass, jungle, house, techno, trance, dubstep, garage and
-the like) are only ever labelled **INTRO**, **BUILD**, **DROP**, **BREAK** and **OUTRO**,
-never **VERSE** or **CHORUS**, and two-step drum & bass drops are recognised. Below it
+even when the file has a little silence at the start or a short tail at the end. Every
+track is labelled by the same rules, whatever its genre tag says; a part that is none of
+these is a plain section, a coloured block with no name. Two-step drum & bass drops are recognised. Below it
 the entire track is drawn in your waveform style (3-BAND or RGB) on a faint tint
 of the section's colour. What you have already played is dimmed, a line marks
 where you are, coloured

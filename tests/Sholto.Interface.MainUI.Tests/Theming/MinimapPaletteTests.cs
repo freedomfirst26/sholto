@@ -45,8 +45,6 @@ public class MinimapPaletteTests
               "buildUp":   "#222222",
               "drop":      "#333333",
               "breakdown": "#444444",
-              "verse":     "#555555",
-              "chorus":    "#666666",
               "bridge":    "#777777",
               "outro":     "#888888"
             }
@@ -63,8 +61,6 @@ public class MinimapPaletteTests
         Assert.Equal(Color.Parse("#222222"), m.BuildUp);
         Assert.Equal(Color.Parse("#333333"), m.Drop);
         Assert.Equal(Color.Parse("#444444"), m.Breakdown);
-        Assert.Equal(Color.Parse("#555555"), m.Verse);
-        Assert.Equal(Color.Parse("#666666"), m.Chorus);
         Assert.Equal(Color.Parse("#777777"), m.Bridge);
         Assert.Equal(Color.Parse("#888888"), m.Outro);
     }
@@ -83,6 +79,16 @@ public class MinimapPaletteTests
         Assert.Equal(Color.Parse("#34F0C6"), m.Bridge);   // mint
         Assert.Equal(Color.Parse("#7C5CFF"), m.BuildUp);  // primary
         Assert.Equal(Color.Parse("#404040"), m.Intro);    // border
+    }
+
+    [Fact]
+    public void OldThemeWithVerseAndChorusColours_StillLoads()
+    {
+        var theme = _themeFactory.Create(ThemeJson("""
+            "minimap": { "verse": "#555555", "chorus": "#666666", "drop": "#FF0000" }
+            """));
+
+        Assert.Equal(Color.Parse("#FF0000"), theme.Minimap.Drop);
     }
 
     [Fact]
@@ -106,8 +112,6 @@ public class MinimapPaletteTests
         Assert.Equal(withNone.Minimap.Intro, withPartial.Minimap.Intro);
         Assert.Equal(withNone.Minimap.BuildUp, withPartial.Minimap.BuildUp);
         Assert.Equal(withNone.Minimap.Breakdown, withPartial.Minimap.Breakdown);
-        Assert.Equal(withNone.Minimap.Verse, withPartial.Minimap.Verse);
-        Assert.Equal(withNone.Minimap.Chorus, withPartial.Minimap.Chorus);
         Assert.Equal(withNone.Minimap.Bridge, withPartial.Minimap.Bridge);
         Assert.Equal(withNone.Minimap.Outro, withPartial.Minimap.Outro);
     }

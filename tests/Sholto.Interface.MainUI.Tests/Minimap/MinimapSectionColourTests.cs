@@ -28,8 +28,8 @@ public sealed class MinimapSectionColourTests
         {
             ["intro"] = _codec.Encode(m.Intro), ["buildUp"] = _codec.Encode(m.BuildUp),
             ["drop"] = _codec.Encode(m.Drop), ["breakdown"] = _codec.Encode(m.Breakdown),
-            ["outro"] = _codec.Encode(m.Outro), ["chorus"] = _codec.Encode(m.Chorus),
-            ["verse"] = _codec.Encode(m.Verse), ["bridge"] = _codec.Encode(m.Bridge),
+            ["outro"] = _codec.Encode(m.Outro),
+            ["bridge"] = _codec.Encode(m.Bridge),
         };
     }
 
@@ -43,15 +43,11 @@ public sealed class MinimapSectionColourTests
 
     [Theory, MemberData(nameof(Themes))]
     public void ArrangementKinds_AreApart(string theme) =>
-        AssertPairsApart(Kinds(theme), "intro", "buildUp", "drop", "breakdown", "outro", "chorus");
+        AssertPairsApart(Kinds(theme), "intro", "buildUp", "drop", "breakdown", "outro");
 
     [Theory, MemberData(nameof(Themes))]
-    public void SongKinds_AreApart(string theme) =>
-        AssertPairsApart(Kinds(theme), "intro", "verse", "chorus", "outro");
-
-    [Theory, MemberData(nameof(Themes))]
-    public void VerseChorusBridgeBuild_AreApart(string theme) =>
-        AssertPairsApart(Kinds(theme), "verse", "chorus", "bridge", "buildUp");
+    public void BridgeAndBuild_AreApart(string theme) =>
+        AssertPairsApart(Kinds(theme), "bridge", "buildUp");
 
     [Theory, MemberData(nameof(Themes))]
     public void Drop_IsFarFromEveryOtherKind(string theme)

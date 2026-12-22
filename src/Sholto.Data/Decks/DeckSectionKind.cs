@@ -8,9 +8,7 @@ public enum DeckSectionKind
     Build,
     Drop,
     Breakdown,
-    Verse,
-    Chorus,
-    Bridge,
+    Bridge = 6,   // 4 and 5 were Verse and Chorus; the other kinds keep their numbers
     Outro,
     /// <summary>Neutral section in a song with no drops.</summary>
     Section,

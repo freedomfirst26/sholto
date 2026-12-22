@@ -24,15 +24,13 @@ public sealed class MinimapPaletteFactory : IMinimapPaletteFactory
         var label     = textBright;
         var divider   = WithAlpha(bgDeep, 0xB0);
         var drop      = accent;
-        var chorus    = Blend(accent, mint, 0.30);
         var buildUp   = primary;
-        var verse     = Blend(primary, border, 0.50);
         var breakdown = Blend(accent, primary, 0.50);
         var bridge    = mint;
         var intro     = border;
         var outro     = Blend(border, bgDeep, 0.50);
 
         return new MinimapPalette(backdrop, playhead, label, divider,
-            intro, buildUp, drop, breakdown, verse, chorus, bridge, outro, transition);
+            intro, buildUp, drop, breakdown, bridge, outro, transition);
     }
 }

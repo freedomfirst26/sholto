@@ -16,9 +16,9 @@ namespace Sholto.App.Tests;
 
 public class CommandHandlersFactoryTests
 {
-    private static (RecordingCommandRegistry Registry, DataBus Bus) RegisterAll()
+    private static (RecordingCommandRegistry Registry, DataBus Bus) RegisterAll(bool rekordboxImport = true)
     {
-        var rig = new PerformanceRig();
+        var rig = new PerformanceRig(rekordboxImport: rekordboxImport);
         var bus = new DataBus(new ThrowingFailureSink());
         var cue = new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus);
         var registry = new RecordingCommandRegistry();
@@ -59,6 +59,23 @@ public class CommandHandlersFactoryTests
             .ToHashSet();
         Assert.Equal(109, commands.Count);
         Assert.Equal(commands, registry.Registered);
+    }
+
+    [Fact]
+    public void With_the_rekordbox_import_off_its_command_has_no_handler_and_every_other_one_does()
+    {
+        var (on, _) = RegisterAll();
+        var (off, _) = RegisterAll(rekordboxImport: false);
+
+        Assert.Equal([typeof(Sholto.Data.RekordboxImport.ImportRekordboxLibrary)], on.Registered.Except(off.Registered));
+        Assert.Empty(off.Registered.Except(on.Registered));
+    }
+
+    [Fact]
+    public void With_the_rekordbox_import_off_the_core_builds_no_import()
+    {
+        Assert.Null(new HeadlessCore(rekordboxImport: false).Core.RekordboxImport);
+        Assert.NotNull(new HeadlessCore().Core.RekordboxImport);
     }
 
     [Fact]

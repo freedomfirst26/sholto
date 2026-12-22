@@ -112,7 +112,7 @@ good theme file, and every older theme keeps working unchanged.
 
 `"minimap"` colours the section-map strip: `backdrop`, `playhead`, `label`,
 `divider`, and one colour each for `intro`, `buildUp`, `drop`, `breakdown`,
-`verse`, `chorus`, `bridge` and `outro`.
+`bridge` and `outro`.
 The bundled themes carry section colours picked from each band's own palette, so
 a drop is always the loudest colour on the strip. A theme of your own that leaves
 those keys out gets section colours derived from its accent, primary and mint.

@@ -87,10 +87,10 @@ save(crop(load("tour-help"),(1005,0,1200,32),2),"tour-help")
 save(crop(load("tracklist-empty"),(300,70,900,300),2),"tracklist-empty")
 # System report: the whole panel (verdict banner, three capability cards), 2x
 save(crop(load("system-report"),(280,113,920,787),2),"system-report")
-# The tour: the library.headers step, its amber ring round the column headings and the card below them, 24 px of
-# margin round both, 2x. Measured from the harness shot (window coordinates): the ring runs the full width from y 62
-# to 108, the card from y 137 to 290. Re-measure when the layout or the card changes.
-save(crop(load("tour-library"),(0,62-24,1200,290+24),2),"tour-library")
+# The tour: the library.headers step, its amber ring round the column headings and the card below them, with 24 px of
+# margin above and 6 px below (the section map starts there), 2x. Measured from the harness shot (window coordinates):
+# the ring runs the full width from y 62 to 108, the card from y 137 to 290. Re-measure when the layout or the card changes.
+save(crop(load("tour-library"),(0,62-24,1200,290+6),2),"tour-library")
 # Key lock: each deck's title, key chip and lock, deck 1 (Key lock off, open padlock) above deck 2 (on, closed padlock
 # in the accent), 2x. Window coordinates measured from the harness shot: the deck 1 key chip is centred on y 498, deck 2's on
 # y 814 (each crop takes the title above it). Re-measure when the deck layout changes.
@@ -126,9 +126,6 @@ for i,b in enumerate(bs): c.paste(b,(0,i*(b.height+8)))
 save(c,"vocal-clash-badges")
 # Star ratings: the Track List's Track to Rating columns, rows 1-4; the second row (rated 3) shows an armed 5-star change.
 save(crop(load("rating-confirm"),(390,68,1200,200),2),"rating-confirm")
-# Import from rekordbox: the modal in its Finished state (summary chips, the songs not in the music folder), 2x. Window
-# coordinates measured from the harness shot: the panel runs x 301-899, y 316-584. Re-measure when the modal changes.
-save(crop(load("rekordbox-import"),(290,305,910,595),2),"rekordbox-import")
 # Track List strip with the analyse button part-way through a run (ring, stop square, count), 2x
 save(crop(load("tracklist-analyse"),(0,34,340,66),2),"tracklist-analyse")
 # Section colours on the main waveform: deck 1's minimap and waveform row, 2x. Window coordinates measured from the

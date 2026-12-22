@@ -186,7 +186,9 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             stack.TrackScanner, stack.AnalysisStack.KeyStore, stack.ToolStack.StemCache, stack.AnalysisStack.Reporter,
             stack.AnalysisStack.KeyAnalyzer, stack.Decoder, stack.Crossfade, appThread, bus, frameClock,
             new GatedStemSeparator(stack.ToolStack.Stems, stack.StemGate, stack.AnalysisStack.Reporter), options.Load, options.HotCue, logs,
-            options.ManualLoop, options.MemoryCue, options.RekordboxImport, options.AutoGain, samplePool,
+            options.ManualLoop, options.MemoryCue,
+            // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
+            options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, samplePool,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,
@@ -204,7 +206,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, options.MusicStyle, logs, callbackStamp);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),

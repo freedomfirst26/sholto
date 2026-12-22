@@ -1,6 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Analysis.Music;
 using Sholto.Data.Appearance;
 
 namespace Sholto.App.Analysis.Analyzers.Segments;
@@ -31,7 +30,7 @@ public sealed class PhraseSectionAnalyzer(
     private readonly IPhraseSectionLabeler _labeler = labeler;
     private readonly PhraseSectionOptions _options = options;
 
-    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, MusicStyle style)
+    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate)
     {
         var none = new PhraseSectionAnalysis(new PhraseGrid(0, _options.PhraseBars), [], []);
         if (grid is null || grid.IsEmpty) return none;
@@ -58,7 +57,7 @@ public sealed class PhraseSectionAnalyzer(
         }
         var spans = ToSpans(cuts, end);
         spans = MergeShort(spans, f);
-        var labelled = _labeler.Label(f, spans, style).ToList();
+        var labelled = _labeler.Label(f, spans).ToList();
         AlignEnds(labelled, phrases);
         return new PhraseSectionAnalysis(phrases, Coalesce(labelled, f), moves);
     }

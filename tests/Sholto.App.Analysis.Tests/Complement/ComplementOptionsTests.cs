@@ -34,9 +34,7 @@ public class ComplementOptionsTests
         Assert.Equal([SectionKind.Build, SectionKind.Drop], pairs[SectionKind.Build]);
         Assert.Equal([SectionKind.Drop, SectionKind.Build], pairs[SectionKind.Drop]);
         Assert.Equal([SectionKind.Build, SectionKind.Breakdown], pairs[SectionKind.Breakdown]);
-        Assert.Equal([SectionKind.Verse, SectionKind.Chorus], pairs[SectionKind.Verse]);
-        Assert.Equal([SectionKind.Chorus, SectionKind.Verse], pairs[SectionKind.Chorus]);
-        Assert.Equal([SectionKind.Chorus, SectionKind.Build], pairs[SectionKind.Bridge]);
+        Assert.Equal([SectionKind.Build], pairs[SectionKind.Bridge]);
         Assert.Equal([SectionKind.Intro, SectionKind.Build], pairs[SectionKind.Outro]);
         Assert.Equal([SectionKind.Section], pairs[SectionKind.Section]);
     }

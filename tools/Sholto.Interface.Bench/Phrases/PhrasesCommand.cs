@@ -1,5 +1,4 @@
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Analysis.Music;
 using Sholto.App.Storage.Labelled;
 
 namespace Sholto.Interface.Bench.Phrases;
@@ -46,7 +45,7 @@ public sealed class PhrasesCommand(
             var grid = basic.TrackGrid();
             if (grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
 
-            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, MusicStyle.Unknown);
+            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate);
             var result = _results.Create(track.Title, grid, track.MarkerSecs, analysis);
             measured.Add(result);
             _output.Write(_formatter.FormatTrack(result));

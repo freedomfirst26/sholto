@@ -1,4 +1,3 @@
-using Sholto.App.Analysis.Music;
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Timing;
 using Sholto.Interface.Controller.Midi;
@@ -63,14 +62,12 @@ public sealed class LiveEntities(
     IOptions<TutorialOptions> tutorial,
     IOptions<GuideOptions> guide,
     IOptions<ModalBlurOptions> modalBlur,
-    IOptions<MusicStyleOptions> musicStyle,
     ILogFactory logs,
     IAudioCallbackStamp callbackStamp) : ISholtoEntities, ILiveEntitySeeds
 {
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
     private readonly IOptions<ModalBlurOptions> _modalBlur = modalBlur;
-    private readonly IOptions<MusicStyleOptions> _musicStyle = musicStyle;
     private readonly IAudioCallbackStamp _callbackStamp = callbackStamp;
     private readonly ILogFactory _logs = logs;
     private readonly ICommandSender _sender = sender;
@@ -123,7 +120,7 @@ public sealed class LiveEntities(
             $"{nameof(UseThemeCatalog)} must be called before the application is created.");
         // The sessions publish the decks' state onto the bus from construction, so they are built here and
         // handed to the core (which drives them) and their view models (which project them).
-        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, new MusicStyleFactory(_musicStyle.Value), _clock, _appThread, _publisher, _logs, _callbackStamp);
+        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, _clock, _appThread, _publisher, _logs, _callbackStamp);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = l.CoreFactory.Build(deck1, deck2);
@@ -172,7 +169,7 @@ public sealed class LiveEntities(
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
-            l.CuePane).Create();
+            l.CuePane, l.Features).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

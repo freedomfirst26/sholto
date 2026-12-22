@@ -225,13 +225,8 @@ a+=[{"action":"click","target":"FaceplateButton"},{"action":"wait","seconds":0.6
     {"action":"wait","seconds":0.6},shot("tour-controller"),esc]
 a+=tour_finish("screen")+tour_finish("library")+[tour("Menu"),{"action":"wait","seconds":0.6},shot("tour-menu")]
 write("tour",a)
-# Settings ▸ Import rekordbox library…: the modal in its Finished state. The "RekordboxImportDemo" click target publishes
-# a made-up finished import (counts and three made-up rekordbox paths not in the demo library), 2x. Cropped by compose.py.
-a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
-a+=[{"action":"click","target":"RekordboxImportDemo"},{"action":"wait","seconds":0.6},shot("rekordbox-import")]
-write("rekordbox-import",a)
 
 # Section band on the main waveform: deck 1 playing with the made-up sections' colours as a thin band along the top of the
-# waveform, the next section coming up on both it and the minimap (the harness's made-up sections are verse and chorus). 2x, cropped by compose.py to deck 1's minimap and waveform.
-a=base(x_sec=34, y_sec=5, theme=hero)[:-1]+[{"action":"wait","seconds":0.6},shot("waveform-sections")]
+# waveform, the next section coming up on both it and the minimap (a plain section, then a drop). 2x, cropped by compose.py to deck 1's minimap and waveform.
+a=base(x_sec=56, y_sec=5, theme=hero)[:-1]+[{"action":"wait","seconds":0.6},shot("waveform-sections")]
 write("waveform-sections",a)

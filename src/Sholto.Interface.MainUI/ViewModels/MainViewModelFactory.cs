@@ -27,7 +27,7 @@ public sealed class MainViewModelFactory(
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
     ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers, IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
     IToastDelay toastDelay, IFolderOpener folderOpener,
-    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane)
+    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
@@ -59,6 +59,7 @@ public sealed class MainViewModelFactory(
     private readonly IFaceplateStepDriverFactory _stepDrivers = stepDrivers;
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
     private readonly IOptions<CuePaneOptions> _cuePane = cuePane;
+    private readonly IOptions<FeatureOptions> _features = features;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -83,6 +84,7 @@ public sealed class MainViewModelFactory(
             SearchColumns = _searchColumns,
             AutoGainChipStore = _autoGainChip,
             CuePanes = CreateCuePanes(),
+            ShowRekordboxImport = _features.Value.RekordboxImport,
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, _stepDrivers)),
         };
     }

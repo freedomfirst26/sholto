@@ -1,6 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Analysis.Music;
 
 namespace Sholto.App.Tests.Segments;
 
@@ -16,7 +15,7 @@ public sealed class PhraseSectionAnalyzerTests
     }
 
     private PhraseSectionAnalysis Run(SyntheticTrack t)
-        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, MusicStyle.Unknown);
+        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate);
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));
 
@@ -54,28 +53,17 @@ public sealed class PhraseSectionAnalyzerTests
     [Fact]
     public void FlatLoudSong_IsNotOneDrop()
     {
-        var t = new SyntheticTrackBuilder(Bpm).Add(SectionKind.Chorus, 64).Build();
+        var t = new SyntheticTrackBuilder(Bpm).Add(SectionKind.Drop, 64).Build();
         var (_, sections, _) = Run(t);
         Assert.DoesNotContain(sections, s => s.Kind == SectionKind.Drop);
         Assert.Equal(SectionKind.Section, Assert.Single(sections).Kind);
     }
 
     [Fact]
-    public void RepeatingVerseChorusSong_HasNoDrops_AndChorusIsTheLouderBlock()
-    {
-        var b = new SyntheticTrackBuilder(Bpm);
-        for (int i = 0; i < 3; i++) b.Add(SectionKind.Verse, 16).Add(SectionKind.Chorus, 16);
-        var (_, sections, _) = Run(b.Build());
-        Assert.DoesNotContain(sections, s => s.Kind == SectionKind.Drop);
-        Assert.All(sections.Where(s => s.StartBar % 32 == 0), s => Assert.True(s.Kind is SectionKind.Verse or SectionKind.Intro));
-        Assert.All(sections.Where(s => s.StartBar % 32 == 16), s => Assert.Equal(SectionKind.Chorus, s.Kind));
-    }
-
-    [Fact]
     public void NoBeatgrid_GivesNoSections()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (_, sections, _) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, MusicStyle.Unknown);
+        var (_, sections, _) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate);
         Assert.Empty(sections);
     }
 
@@ -93,7 +81,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void A_silent_or_gridless_track_reports_no_change_points()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var analysis = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, MusicStyle.Unknown);
+        var analysis = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate);
         Assert.Empty(analysis.Changes);
     }
 

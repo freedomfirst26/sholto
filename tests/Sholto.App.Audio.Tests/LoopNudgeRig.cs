@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Analysis.Music;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
@@ -59,8 +58,8 @@ internal sealed class LoopNudgeRig : IDisposable
         var ports2 = new TestDeckFactory(_providers2).Create();
         Deck1 = (Deck)ports1.Tempo;
         Deck2 = (Deck)ports2.Tempo;
-        var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, new MusicStyleFactory(new MusicStyleOptions()), Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(0);
-        var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, new MusicStyleFactory(new MusicStyleOptions()), Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(1);
+        var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(0);
+        var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(1);
         Core = new CoreFactory(
             new TrackScanner(new FileRatingScale()), new NullKeyAnalysisStore(),
             new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
