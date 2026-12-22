@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data;
-using Sholto.App;
+using Sholto.App.Commands;
+using Sholto.App.Mixer;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.BeatFx;
 using Sholto.App.Decks;

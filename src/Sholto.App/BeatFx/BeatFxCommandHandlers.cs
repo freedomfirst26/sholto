@@ -1,7 +1,6 @@
-using Sholto.App.BeatFx;
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.BeatFx;
 
 /// <summary>Executes the BEAT arrow commands: halve or double the length of whatever was touched last, the Beat FX unit's
 /// selected effect or the deck's selected pad beat effect.</summary>

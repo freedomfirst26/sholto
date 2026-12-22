@@ -5,6 +5,7 @@ using Sholto.App.Audio;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
 using Sholto.App.Performance;

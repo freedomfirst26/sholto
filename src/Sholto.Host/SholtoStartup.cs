@@ -5,6 +5,7 @@ using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.App;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Recording;
 using Sholto.App.Settings;
 using Sholto.App.SystemResources;

@@ -21,6 +21,7 @@ using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
+using Sholto.App.Loading;
 using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests;

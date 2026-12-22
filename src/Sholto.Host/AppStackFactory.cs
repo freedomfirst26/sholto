@@ -21,6 +21,7 @@ using Sholto.Interface.Keyboard;
 using Sholto.App;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
 using Sholto.App.Settings;

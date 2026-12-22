@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.Commands;
 
 /// <summary>The App's Inspect mode: the one source of truth for whether the guide is explaining controls
 /// instead of the controls acting. Changed only by the <see cref="SetInspectMode"/> command.</summary>

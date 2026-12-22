@@ -1,8 +1,7 @@
-using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.BeatFx;
 
 /// <summary>Keeps each deck's selected beat effect and the length of each, drives the effect's Beats parameter through
 /// the generic SetParam seam and publishes <see cref="BeatFxLengthChanged"/>. Range comes from the effect's own

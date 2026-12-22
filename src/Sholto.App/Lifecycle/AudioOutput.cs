@@ -1,5 +1,6 @@
 using Sholto.App.Audio;
 using Sholto.App.Decks;
+using Sholto.App.Mixer;
 using Sholto.Data;
 using SoundFlow.Structs;
 

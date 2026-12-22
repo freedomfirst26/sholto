@@ -1,8 +1,10 @@
 using Sholto.Data;
 using Sholto.Interface.Controller;
 using Sholto.App;
+using Sholto.App.Commands;
 using Sholto.App.Lifecycle;
 using Sholto.App.Memory;
+using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.Controller.Gestures;

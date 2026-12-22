@@ -3,6 +3,7 @@ using Sholto.Interface.Controller;
 using Sholto.Interface.Keyboard;
 using Sholto.App;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 
 namespace Sholto.Host;
 

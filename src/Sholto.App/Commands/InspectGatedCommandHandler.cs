@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.Commands;
 
 /// <summary>Wraps one command's handler with the Inspect gate. Outside Inspect it is one bool check
 /// and the call through, no allocation. In Inspect, a command whose origin is one of the gated
