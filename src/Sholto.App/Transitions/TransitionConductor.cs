@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio;
 using Sholto.App.Decks;
-using Sholto.App.Library;
 using Sholto.App.Performance;
 using Sholto.Data;
 using Sholto.Data.Transitions;
@@ -19,32 +17,25 @@ public sealed class TransitionConductor : ITransitionConductor
 {
     private const int Order = 5;
 
-    // A bar read from a whole-sample position is off by up to half a sample (about 5e-6 bar at 124 BPM), so a
-    // deck placed on bar 16 can read 15.99999. Comparisons give way by this much: far above that, far below a frame.
-    private const double BarEpsilon = 1e-4;
-
     // A whole-bar seek has landed once the deck moved at least this share of the seek.
     private const double SeekLandedShare = 0.5;
 
     // Frames to wait for a whole-bar seek to land before checking again.
     private const int SeekLandFrames = 2;
 
-    // The blink is lit for this share of its period.
-    private const double FlashDuty = 0.5;
-
     private readonly IDecks _decks;
     private readonly IDeckBars _bars;
     private readonly ITransitionPlanFactory _plans;
     private readonly ITransitionAutomation _automation;
     private readonly IMagnetSnap _magnet;
-    private readonly IJogRecencyReader _recency;
+    private readonly ITakeOverWatch _takeOver;
+    private readonly ITransitionChangedFactory _changes;
     private readonly IFrameClock _clock;
     private readonly IEventPublisher _publisher;
     private readonly ILog _log;
     private readonly int _preRollBars;
     private readonly double _barToleranceBars;
-    private readonly double _armedBlinkBeats;
-    private readonly double _preRollBlinkBeats;
+    private readonly double _barReadToleranceBars;
     private readonly TimeSpan _refusedHold;
 
     private TransitionStage _stage = TransitionStage.Idle;
@@ -53,11 +44,6 @@ public sealed class TransitionConductor : ITransitionConductor
     private TransitionRefusal _why;
     private DateTime _refusedAt;
 
-    // What the DJ had when the transition was queued; a change is the DJ taking over.
-    private double _cueSec;
-    private Track? _toTrack;
-    private DateTime _queuedAt;
-    private LoopRegion? _fromLoop, _toLoop;
     private bool _started;
 
     // A whole-bar correction in flight on the incoming deck.
@@ -69,7 +55,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private TransitionChanged _last;
 
     public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionAutomation automation,
-        IMagnetSnap magnet, IJogRecencyReader recency, IFrameClock clock, IEventPublisher publisher,
+        IMagnetSnap magnet, ITakeOverWatch takeOver, ITransitionChangedFactory changes, IFrameClock clock, IEventPublisher publisher,
         IOptions<TransitionOptions> options, ILog log)
     {
         _log = log;
@@ -78,14 +64,14 @@ public sealed class TransitionConductor : ITransitionConductor
         _plans = plans;
         _automation = automation;
         _magnet = magnet;
-        _recency = recency;
+        _takeOver = takeOver;
+        _changes = changes;
         _clock = clock;
         _publisher = publisher;
         var o = options.Value;
         _preRollBars = o.PreRollBars;
         _barToleranceBars = o.BarCheckToleranceBars;
-        _armedBlinkBeats = o.ArmedBlinkBeats;
-        _preRollBlinkBeats = o.PreRollBlinkBeats;
+        _barReadToleranceBars = o.BarReadToleranceBars;
         _refusedHold = TimeSpan.FromSeconds(o.RefusedHoldSec);
     }
 
@@ -159,16 +145,10 @@ public sealed class TransitionConductor : ITransitionConductor
 
     private void Arm(TransitionPlan plan)
     {
-        var from = _decks.DeckFor(plan.FromDeck);
-        var to = _decks.DeckFor(plan.ToDeck);
         _plan = plan;
         _stage = TransitionStage.Armed;
         _why = TransitionRefusal.None;
-        _cueSec = to.PlaybackSeconds;
-        _toTrack = to.LoadedTrack;
-        _queuedAt = _clock.Now;
-        _fromLoop = from.Looping.ActiveLoop;
-        _toLoop = to.Looping.ActiveLoop;
+        _takeOver.Baseline(plan);
         _started = false;
         _seekPending = false;
         Info($"plan: deck {plan.ToDeck + 1} in at bar {plan.ToBar}, exit deck {plan.FromDeck + 1} line bar {plan.FromBar}, "
@@ -192,14 +172,14 @@ public sealed class TransitionConductor : ITransitionConductor
     private void FrameArmed()
     {
         var plan = _plan!;
-        if (TookOver(plan))
+        if (_takeOver.TookOver(plan, _started))
         {
             Cancel();
             return;
         }
 
         double barA = _bars.Bar(plan.FromDeck);
-        if (barA >= plan.FromBar - BarEpsilon)
+        if (barA >= plan.FromBar - _barReadToleranceBars)
         {
             // Reached the line before the incoming deck could pre-roll (its entry is too early in the track):
             // start it on the line. Past the line by more than the tolerance is a jump: plan again.
@@ -214,7 +194,7 @@ public sealed class TransitionConductor : ITransitionConductor
             return;
         }
 
-        if (barA < plan.FromBar - _preRollBars - BarEpsilon) return;
+        if (barA < plan.FromBar - _preRollBars - _barReadToleranceBars) return;
         double barB = plan.ToBar - (plan.FromBar - barA);
         if (_bars.Seconds(plan.ToDeck, barB) < 0) return;
         StartPreRoll(plan, barB);
@@ -223,14 +203,14 @@ public sealed class TransitionConductor : ITransitionConductor
     private void FramePreRoll()
     {
         var plan = _plan!;
-        if (TookOver(plan))
+        if (_takeOver.TookOver(plan, _started))
         {
             Cancel();
             return;
         }
 
         double barA = _bars.Bar(plan.FromDeck);
-        if (barA >= plan.FromBar - BarEpsilon)
+        if (barA >= plan.FromBar - _barReadToleranceBars)
         {
             if (barA - plan.FromBar <= _barToleranceBars)
             {
@@ -330,23 +310,6 @@ public sealed class TransitionConductor : ITransitionConductor
 
     // ---- Endings -------------------------------------------------------------------------------------------
 
-    /// <summary>The DJ took over: the outgoing deck stopped or was unloaded, the incoming one was unloaded,
-    /// loaded with another track or played or paused by hand, or either deck was jogged, scratched or looped.</summary>
-    private bool TookOver(TransitionPlan plan)
-    {
-        var from = _decks.DeckFor(plan.FromDeck);
-        var to = _decks.DeckFor(plan.ToDeck);
-        if (!from.IsLoaded || !from.Loading.IsPlaying) return true;
-        if (!to.IsLoaded || !ReferenceEquals(to.LoadedTrack, _toTrack)) return true;
-        if (to.Loading.IsPlaying != _started) return true;
-        if (_recency.LastJogAt1 > _queuedAt || _recency.LastJogAt2 > _queuedAt) return true;
-        if (from.IsScratching || to.IsScratching) return true;
-        if (NewLoop(from.Looping.ActiveLoop, _fromLoop) || NewLoop(to.Looping.ActiveLoop, _toLoop)) return true;
-        return false;
-    }
-
-    private bool NewLoop(LoopRegion? now, LoopRegion? atQueue) => now is not null && now != atQueue;
-
     private void Cancel()
     {
         Info("cancelled");
@@ -374,9 +337,9 @@ public sealed class TransitionConductor : ITransitionConductor
         _started = false;
         _seekPending = false;
         var to = _decks.DeckFor(plan.ToDeck);
-        if (!to.IsLoaded || !ReferenceEquals(to.LoadedTrack, _toTrack)) return;
+        if (!_takeOver.HoldsQueuedTrack(to)) return;
         if (to.Loading.IsPlaying) to.TogglePlay();
-        SeekTo(to, _cueSec);
+        SeekTo(to, _takeOver.CueSec);
     }
 
     private void SeekTo(IDeckSession deck, double seconds) => deck.Transport.SeekRelative(seconds - deck.PlaybackSeconds);
@@ -395,37 +358,10 @@ public sealed class TransitionConductor : ITransitionConductor
         _publisher.Publish(e);
     }
 
-    private TransitionChanged Snapshot()
+    private TransitionChanged Snapshot() => _stage switch
     {
-        if (_stage == TransitionStage.Idle)
-            return new TransitionChanged(TransitionStage.Idle, -1, -1, 0, 0, 0, 0, 0, false, TransitionRefusal.None);
-        if (_stage == TransitionStage.Refused)
-            return new TransitionChanged(TransitionStage.Refused, 1 - _refusedToDeck, _refusedToDeck, 0, 0, 0, 0, 0, false, _why);
-
-        var plan = _plan!;
-        int length = _automation.LengthBars;
-        int barsToGo = 0, beatsToGo = 0;
-        bool flash = false;
-        if (_stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running)
-        {
-            double barA = _bars.Bar(plan.FromDeck);
-            int beatsPerBar = Math.Max(1, _bars.BeatsPerBar(plan.FromDeck));
-            double left = _stage == TransitionStage.Running ? length - (barA - plan.FromBar) : plan.FromBar - barA;
-            barsToGo = Math.Max(0, (int)Math.Ceiling(left - BarEpsilon));
-            if (barsToGo == 1) beatsToGo = Math.Max(0, (int)Math.Ceiling(left * beatsPerBar - BarEpsilon));
-            if (_stage != TransitionStage.Running)
-                flash = FlashOn(barA * beatsPerBar, _stage == TransitionStage.Armed ? _armedBlinkBeats : _preRollBlinkBeats);
-        }
-        return new TransitionChanged(_stage, plan.FromDeck, plan.ToDeck, plan.FromBar, plan.ToBar, length,
-            barsToGo, beatsToGo, flash, TransitionRefusal.None);
-    }
-
-    /// <summary>Lit for the first half of every <paramref name="periodBeats"/>, on the outgoing deck's beat, so
-    /// the blink keeps time with the music.</summary>
-    private bool FlashOn(double beat, double periodBeats)
-    {
-        if (periodBeats <= 0) return true;
-        double phase = beat / periodBeats;
-        return phase - Math.Floor(phase) < FlashDuty;
-    }
+        TransitionStage.Idle => _changes.CreateIdle(),
+        TransitionStage.Refused => _changes.CreateRefused(_refusedToDeck, _why),
+        _ => _changes.Create(_stage, _plan!),
+    };
 }

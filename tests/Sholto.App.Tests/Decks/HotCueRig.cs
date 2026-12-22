@@ -30,9 +30,11 @@ internal sealed class HotCueRig
         Deck2 = new DeckSessionRig(new SeekRecordingPorts(ports2, Transports[1])).Session;
         _library = new LibrarySessionRig(Deck1, Deck2, Alpha, Bravo);
         _library.Scan();
-        CuePoint = new DeckCuePoint(_library.Decks, Library, new ImmediateAppThread(), Bus, Clock, Options.Create(new CuePointOptions()), Logs.Create("CuePoint"));
-        HotCues = new DeckHotCues(_library.Decks, Library, new ImmediateAppThread(), Bus, Options.Create(options ?? new HotCueOptions()), Logs.Create("HotCue"));
+        CuePoint = new DeckCuePoint(_library.Decks, Saves("CuePoint"), Bus, Clock, Options.Create(new CuePointOptions()));
+        HotCues = new DeckHotCues(_library.Decks, Saves("HotCue"), Bus, Options.Create(options ?? new HotCueOptions()));
     }
+
+    private DeckTrackSaves Saves(string logName) => new(_library.Decks, Library, new ImmediateAppThread(), Logs.Create(logName));
 
     public IDeckSession Deck1 { get; }
     public IDeckSession Deck2 { get; }

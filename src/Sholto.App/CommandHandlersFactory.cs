@@ -11,24 +11,19 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Performance;
-using Sholto.App.Recording;
 using Sholto.Data.BeatFx;
 
 namespace Sholto.App;
 
 /// <summary>Builds every command and query handler and registers them on the bus.</summary>
-/// <param name="beatJumpOptions">The BEAT JUMP size bounds; null takes <see cref="BeatJumpOptions"/>' defaults.</param>
-/// <param name="mixRecording">Records the mix on <see cref="ToggleMixRecording"/>; null records nothing.</param>
-/// <param name="beatFxCatalog">The Beat FX unit's effects; null takes the fixed <see cref="BeatFxCatalog"/>.</param>
-/// <param name="beatFxOptions">The Beat FX unit's defaults and level step; null takes <see cref="BeatFxOptions"/>' defaults.</param>
 public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher publisher, IHintCounter hintCounter, IOptions<GlanceOptions> glanceOptions,
-    ILogFactory logs, IOptions<BeatJumpOptions>? beatJumpOptions = null, ICommandHandler<ToggleMixRecording>? mixRecording = null,
-    IBeatFxCatalog? beatFxCatalog = null, IOptions<BeatFxOptions>? beatFxOptions = null) : ICommandHandlersFactory
+    ILogFactory logs, IOptions<BeatJumpOptions> beatJumpOptions, ICommandHandler<ToggleMixRecording> mixRecording,
+    IBeatFxCatalog beatFxCatalog, IOptions<BeatFxOptions> beatFxOptions) : ICommandHandlersFactory
 {
-    private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions ?? Options.Create(new BeatJumpOptions());
-    private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording ?? new NullMixRecording();
-    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog ?? new BeatFxCatalog();
-    private readonly IOptions<BeatFxOptions> _beatFxOptions = beatFxOptions ?? Options.Create(new BeatFxOptions());
+    private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions;
+    private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording;
+    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
+    private readonly IOptions<BeatFxOptions> _beatFxOptions = beatFxOptions;
     private readonly IHintCounter _hintCounter = hintCounter;
     private readonly IOptions<GlanceOptions> _glanceOptions = glanceOptions;
     private readonly IAppThread _appThread = appThread;

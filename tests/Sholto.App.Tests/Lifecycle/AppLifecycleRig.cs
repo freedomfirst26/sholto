@@ -85,7 +85,8 @@ internal sealed class AppLifecycleRig
             Library.Bus, Options.Create(new AutoGainOptions()));
         AutoGain.Start();
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
-        DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Library.Bus,
+        DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2),
+            new DeckTrackSaves(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Logs.Create("Memory")), appThread, Library.Bus,
             new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), Logs.Create("Memory"));
         var folderOptions = Options.Create(new AnalysisFolderOptions());
         Folders = new LibraryFolders(
@@ -98,8 +99,9 @@ internal sealed class AppLifecycleRig
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
-            new KeyLockSettings(Database, new DeckPair(Library.Deck1, Library.Deck2), appThread, Logs),
-            new AutoGainSettings(Database, AutoGain, appThread, Logs),
+            new KeyLockSettings(new DeckPair(Library.Deck1, Library.Deck2),
+                [SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "0", "KeyLock"), SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "1", "KeyLock")]),
+            new AutoGainSettings(AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
             new TrackListPersistence(
                 Database, Library.Library, TrackListPreference, LegacyShortlistPreference, TrackList, Codec, appThread,
                 Logs.Create("TrackList"), Logs.Create("Shortlist")),
@@ -112,6 +114,9 @@ internal sealed class AppLifecycleRig
         Library.Bus.Subscribe(ThemeFound);
         Library.Bus.Subscribe(WaveformStyleFound);
     }
+
+    private PersistedSwitch SavedSwitch(string key, string logName) =>
+        new(new PersistedChoice(new SettingPreference(Database, key), _appThread, Logs.Create(logName)));
 
     public const string ControllerCard = "DDJ-FLX4 Analog";
 

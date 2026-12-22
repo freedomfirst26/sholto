@@ -38,8 +38,9 @@ public class DeckGridFollowerTests
         _library = library.Library;
         _logs = library.Logs;
         _follower = new DeckGridFollower(
-            library.Decks, _library, new MarkerGridMapping(), new ReloadLogMemory(_log), new ReloadLogHotCues(_log), new ReloadLogCuePoint(_log),
-            new ImmediateAppThread(), _logs.Create("MarkerGrid"));
+            library.Decks, _library, new MarkerGridMapping(), new DeckTrackDataReload(
+                new ReloadLogMemory(_log), new ReloadLogHotCues(_log), new ReloadLogCuePoint(_log), new ImmediateAppThread()),
+            _logs.Create("MarkerGrid"));
     }
 
     private static void Load(IDeckSession deck, Track track)

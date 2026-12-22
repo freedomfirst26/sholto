@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Transitions;
 using Sholto.App.VocalClash;
 
@@ -17,14 +18,14 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
     public PerformanceStack Build(IDecks decks, IPlaybackRequests playback,
         IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions,
         IOptions<TransitionOptions> transitionOptions, IFrameClock clock,
-        IManualLoopControl manualLoop)
+        IManualLoopControl manualLoop, IDeckMemory memory)
     {
         var recency = new JogRecency(clock, scratchOptions);
         var seek = new JogSeek(decks, recency);
         var scratch = new ScratchEngine(decks, playback, recency, clock, scratchOptions, _logs.Create("scratch"));
         var positions = new BeatPositionReader();
         var barPhase = new BarPhaseError();
-        var magnet = new MagnetSnap(decks, recency, positions, clock, magnetismOptions, _logs.Create("Magnet"), barPhase);
+        var magnet = new MagnetSnapFactory().Create(decks, recency, positions, clock, magnetismOptions, _logs.Create("Magnet"), barPhase);
         var platter = new Platter(decks, scratch, seek, recency, scratchOptions, manualLoop);
         var tick = new PerformanceTick(clock, decks, magnet, seek, scratch);
         var phaseMeter = new PhaseMeter(clock, decks, positions, recency, _publisher, barPhase, magnet);
@@ -32,8 +33,10 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
             new VocalClashForecaster(vocalClashOptions), _publisher, vocalClashOptions);
         var bars = new DeckBars(decks);
         var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks), transitionOptions);
-        var transition = new TransitionConductor(decks, bars, plans, new GateAutomation(decks), magnet, recency, clock,
-            _publisher, transitionOptions, _logs.Create("Transition"));
+        var automation = new GateAutomation(decks);
+        var transition = new TransitionConductor(decks, bars, plans, automation, magnet, new TakeOverWatch(decks, recency, clock),
+            new TransitionChangedFactory(bars, automation, transitionOptions), clock, _publisher, transitionOptions, _logs.Create("Transition"));
+        _ = new ActiveLoopArming(decks, memory, new SavedLoopBeats(), transition, clock);
         return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition);
     }
 }
