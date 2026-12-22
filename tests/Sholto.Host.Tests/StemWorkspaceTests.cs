@@ -4,6 +4,8 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.ToolBoundary;
 using Xunit;
+using Sholto.Host.Configuration;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host.Tests;
 

@@ -1,4 +1,5 @@
 using Sholto.App;
+using Sholto.Host.Configuration;
 
 namespace Sholto.Host.Tests;
 
