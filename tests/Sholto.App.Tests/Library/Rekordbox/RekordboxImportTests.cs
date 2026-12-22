@@ -1,7 +1,7 @@
 using Sholto.App.Browsing;
 using Sholto.Data.RekordboxImport;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>The rekordbox import handler end to end over made-up songs: what it publishes, what it writes, what it
 /// refuses.</summary>

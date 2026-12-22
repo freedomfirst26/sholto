@@ -1,7 +1,7 @@
 using Sholto.App.Performance;
 using Sholto.Data.Library;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A magnet snap that does nothing but let the test raise its link event.</summary>
 internal sealed class F9FakeMagnetSnap : IMagnetSnap

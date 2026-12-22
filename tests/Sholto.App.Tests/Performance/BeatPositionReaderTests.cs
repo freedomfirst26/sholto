@@ -1,7 +1,7 @@
 using Sholto.App.Performance;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Beats every 0.5 s from 1.0 s (120 BPM), downbeats every 2.0 s from 1.0 s.</summary>
 public class BeatPositionReaderTests

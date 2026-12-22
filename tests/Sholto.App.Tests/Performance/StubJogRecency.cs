@@ -1,6 +1,6 @@
 using Sholto.App.Performance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Jog recency the test sets.</summary>
 internal sealed class StubJogRecency : IJogRecencyReader

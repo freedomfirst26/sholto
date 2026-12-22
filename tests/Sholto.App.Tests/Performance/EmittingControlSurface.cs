@@ -3,7 +3,7 @@ using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
 using Sholto.Interface.Controller;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>A control surface that emits whatever the test hands it; its lights are no-ops.</summary>
 internal sealed class EmittingControlSurface : IControlSurface

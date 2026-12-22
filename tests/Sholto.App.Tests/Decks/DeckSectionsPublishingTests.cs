@@ -7,7 +7,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The phrase grid and sections a deck session computes on BasicReady and publishes on the bus.</summary>
 public class DeckSectionsPublishingTests

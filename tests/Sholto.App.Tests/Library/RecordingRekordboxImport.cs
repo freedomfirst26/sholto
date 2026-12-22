@@ -2,7 +2,7 @@ using Sholto.App.Library.Import;
 using Sholto.App.Browsing.Rekordbox;
 using Sholto.Data.RekordboxImport;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>A rekordbox import that records the store it was attached to and imports nothing.</summary>
 internal sealed class RecordingRekordboxImport : IRekordboxImport

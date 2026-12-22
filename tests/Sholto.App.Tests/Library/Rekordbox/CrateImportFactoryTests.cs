@@ -1,7 +1,7 @@
 using Sholto.App.Library.Rekordbox;
 using Sholto.App.Browsing.Rekordbox;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>rekordbox playlists become crates of matched songs.</summary>
 public class CrateImportFactoryTests

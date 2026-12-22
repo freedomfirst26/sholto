@@ -1,6 +1,6 @@
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The BEAT JUMP size options keep their documented defaults.</summary>
 public class BeatJumpOptionsTests

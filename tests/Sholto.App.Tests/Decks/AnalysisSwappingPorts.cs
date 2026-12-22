@@ -6,7 +6,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The scripted ports with the loading swapped for one that replaces the track analysis on every
 /// load, as the real player does.</summary>

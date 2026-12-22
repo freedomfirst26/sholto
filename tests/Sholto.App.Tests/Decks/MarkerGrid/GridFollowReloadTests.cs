@@ -2,7 +2,7 @@ using Sholto.App.Decks;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MarkerGrid;
 
 /// <summary>After the grid follower rewrote a track's positions in the store, <see cref="IDeckHotCues.ReloadAsync"/> and
 /// <see cref="IDeckCuePoint.ReloadAsync"/> show where they went.</summary>

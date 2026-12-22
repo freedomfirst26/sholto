@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
+using Sholto.App.Tests.Library;
+using Sholto.App.Tests.Loading;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Cues;
 using Sholto.Data.Library;
 using Sholto.Data.Loading;
@@ -15,7 +18,7 @@ using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The facts the App publishes for interfaces to show: the controller connecting or dropping, the
 /// magnet becoming eligible, the crossfader moving, a track failing to load and a marker being dropped.

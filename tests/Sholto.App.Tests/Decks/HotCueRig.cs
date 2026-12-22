@@ -5,11 +5,12 @@ using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
+using Sholto.App.Tests.Library;
 using Sholto.App.Tests.Segments;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Two deck sessions whose transport records its seeks (and moves the scripted playhead), a library
 /// that has scanned the three rig tracks, and a <see cref="DeckHotCues"/> over a <see cref="FakeHotCueStore"/>.</summary>

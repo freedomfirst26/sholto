@@ -5,7 +5,7 @@ using SoundFlow.Structs;
 using Sholto.App.Audio.Loading;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Track loading that hands out a fresh <see cref="TrackAnalysis"/> after every load and unload, as
 /// the real player does (the scripted loading never swaps), so a test can see what a session does with the

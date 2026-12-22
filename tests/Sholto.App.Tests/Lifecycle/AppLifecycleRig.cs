@@ -4,6 +4,9 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Settings;
+using Sholto.App.Tests.Library;
+using Sholto.App.Tests.Loading;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Appearance;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;
@@ -18,7 +21,7 @@ using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Performance;
 using Sholto.App.Storage.Database;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The production <see cref="AppLifecycle"/> over a <see cref="LibrarySessionRig"/>'s library, a fake
 /// database (with every port faked in memory, or unavailable), settings preferences over it, fake output

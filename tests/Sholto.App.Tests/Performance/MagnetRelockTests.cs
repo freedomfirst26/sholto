@@ -1,7 +1,7 @@
 using Sholto.App.Performance;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The magnet re-locks after a break while the decks are in time, a one-step fader wobble does not break it, the
 /// half-bar alignment factor, and BEAT SYNC that does not drift or seek needlessly.</summary>

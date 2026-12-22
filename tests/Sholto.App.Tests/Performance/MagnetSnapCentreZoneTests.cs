@@ -1,10 +1,11 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Decks;
 using Sholto.TestSupport;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The centre-zone snap: both decks playing, bar-phase error inside the zone for the dwell, no jog needed.</summary>
 public class MagnetSnapCentreZoneTests

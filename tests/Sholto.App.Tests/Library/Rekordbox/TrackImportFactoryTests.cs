@@ -7,7 +7,7 @@ using Sholto.App.Browsing.Rekordbox;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>Each kind of rekordbox mark lands where the import plan says.</summary>
 public class TrackImportFactoryTests

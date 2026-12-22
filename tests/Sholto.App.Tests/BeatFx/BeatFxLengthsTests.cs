@@ -5,7 +5,7 @@ using Sholto.Data.BeatFx;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.BeatFx;
 
 /// <summary>The BEAT arrows' target: which beat effect is selected, how halving and doubling walk its length, and that the
 /// length reaches the effect's Beats parameter and the bus.</summary>

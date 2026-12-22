@@ -2,7 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Hot cues that do nothing, for tests of something else.</summary>
 internal sealed class NullDeckHotCues : IDeckHotCues

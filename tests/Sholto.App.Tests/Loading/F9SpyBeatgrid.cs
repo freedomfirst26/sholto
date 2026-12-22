@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Audio.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>A beatgrid that records the calls it gets and does nothing else.</summary>
 internal sealed class F9SpyBeatgrid : IDeckBeatgrid

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Sholto.Data.Timing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.TestDoubles;
 
 /// <summary>An app thread that is one real, dedicated thread running posted work in order, like the UI
 /// thread in the app. For tests of flows that start on the thread pool and publish on the bus, which

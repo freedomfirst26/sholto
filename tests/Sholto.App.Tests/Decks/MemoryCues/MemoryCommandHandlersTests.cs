@@ -4,7 +4,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 /// <summary>The memory commands reach the deck memory, and CUE/LOOP CALL halves / doubles a running loop instead.</summary>
 public class MemoryCommandHandlersTests

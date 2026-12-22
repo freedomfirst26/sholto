@@ -4,7 +4,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Key lock through the bus commands: each deck on its own, an event only on a real change, and a
 /// track load leaves it alone. The decks start on (the deck's default) for every test.</summary>

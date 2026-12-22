@@ -1,7 +1,7 @@
 using Sholto.App.Lifecycle;
 using Sholto.Data.Tutorial;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 public class TutorialProgressCodecTests
 {

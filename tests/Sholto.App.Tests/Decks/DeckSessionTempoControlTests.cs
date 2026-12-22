@@ -5,7 +5,7 @@ using Sholto.Data.Appearance;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Tempo range, magnet adjustment and BPM multiplier handling of the deck session.</summary>
 public class DeckSessionTempoControlTests

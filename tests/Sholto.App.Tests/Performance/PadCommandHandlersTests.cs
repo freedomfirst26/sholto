@@ -3,7 +3,10 @@ using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Decks;
+using Sholto.App.Tests.Library;
 using Sholto.App.Tests.Segments;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
@@ -11,7 +14,7 @@ using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The stem pads through the real deck sessions: a toggle mutes the stem on the session, publishes
 /// it and pushes it to that deck's audio exactly once.</summary>

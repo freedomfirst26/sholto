@@ -1,4 +1,4 @@
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>Bars and phrase lines are read from the deck's current grid.</summary>
 public class PhraseLinesTests

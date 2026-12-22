@@ -1,7 +1,7 @@
 using Sholto.App.Decks;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The hot-cue options keep their documented defaults.</summary>
 public class HotCueOptionsTests

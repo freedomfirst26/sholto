@@ -6,7 +6,7 @@ using Sholto.Data.Stems;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Stem mute and level handling of the deck session, published and pushed to the audio.</summary>
 public class DeckSessionStemMixTests

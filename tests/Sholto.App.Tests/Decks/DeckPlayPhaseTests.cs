@@ -4,7 +4,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.TestSupport;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A deck's transport phase and end-of-track flash, over a settable clock and a real bus.</summary>
 public class DeckPlayPhaseTests

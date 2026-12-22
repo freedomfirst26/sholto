@@ -3,7 +3,7 @@ using Sholto.App.VocalClash;
 using Sholto.Data.VocalClash;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 /// <summary>The vocal-clash projection at 120 BPM (a bar is 2 s, 32 bars = 64 s).</summary>
 public class VocalClashForecasterTests

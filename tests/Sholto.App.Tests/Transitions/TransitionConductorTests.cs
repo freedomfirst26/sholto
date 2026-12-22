@@ -1,7 +1,7 @@
 using Sholto.Data.Library;
 using Sholto.Data.Transitions;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>The phrase-queued start: deck A (0) plays, deck B (1) is queued onto A's next phrase line. Both decks at
 /// 124 BPM with phrase lines every 8 bars from bar 0 unless stated.</summary>

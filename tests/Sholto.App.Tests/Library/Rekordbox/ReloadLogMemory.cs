@@ -2,7 +2,7 @@ using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library.Markers;
 using Sholto.Data.Cues;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>Deck memory that writes each reload to a shared log and does nothing else.</summary>
 internal sealed class ReloadLogMemory(List<string> log) : IDeckMemory

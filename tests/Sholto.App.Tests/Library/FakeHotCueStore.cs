@@ -1,7 +1,7 @@
 using Sholto.App.Library.Markers;
 using Sholto.Data.Cues;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Hot cues held in memory, per track.</summary>
 internal sealed class FakeHotCueStore : IHotCueStore

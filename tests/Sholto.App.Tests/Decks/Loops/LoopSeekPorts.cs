@@ -6,7 +6,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>The scripted ports with the transport swapped for one that records seeks and the looping swapped for
 /// a scripted one.</summary>

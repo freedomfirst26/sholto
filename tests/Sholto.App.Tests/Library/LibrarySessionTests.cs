@@ -7,7 +7,7 @@ using Sholto.Data.Library;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>The library session on its own, with no view model and no Avalonia: scan and hydration from
 /// fake stores, the browse selection, tag and crate filters, BPM multiplier persistence, played tracking,

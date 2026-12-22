@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Desk log 2026-12-20: "[Magnet] snap: delta=0.0000s | refBpm=172.000 adjBpm=172.000" dozens of times in a
 /// row, and one "+0.0200s" straight after by "-0.0200s". A lock is made once and held: over 10 s of 60 Hz frames, with

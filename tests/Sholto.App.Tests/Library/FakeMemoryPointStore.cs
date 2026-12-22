@@ -2,7 +2,7 @@ using Sholto.App.Library.Markers;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Memory cues and saved loops held in memory, per track, ids counting up from 1.</summary>
 internal sealed class FakeMemoryPointStore : IMemoryPointStore

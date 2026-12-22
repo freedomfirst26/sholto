@@ -1,6 +1,6 @@
 using Sholto.App.Decks.Loops;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>The manual loop options keep their documented defaults.</summary>
 public class ManualLoopOptionsTests

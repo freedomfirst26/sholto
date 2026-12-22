@@ -1,3 +1,4 @@
+using Sholto.App.Tests.TestDoubles;
 using Sholto.TestSupport.Allocation;
 using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
@@ -7,7 +8,7 @@ using Sholto.Data.Surface;
 using Sholto.App.Commands;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Inspect;
 
 /// <summary>The Inspect gate on the bus path: while Inspect is on, the controller's and keyboard's commands
 /// are echoed as <see cref="CommandReceived"/> instead of executed; every other origin always runs.</summary>

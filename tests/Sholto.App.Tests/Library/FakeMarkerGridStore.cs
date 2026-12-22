@@ -1,6 +1,6 @@
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Records each remap's track; moves nothing.</summary>
 internal sealed class FakeMarkerGridStore : IMarkerGridStore

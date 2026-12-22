@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Transitions;
 using Sholto.Data.Transitions;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>Where a phrase transition leaves the playing deck A and which bar of the paused deck B lands there,
 /// and when it is refused. Both decks at 124 BPM with phrase lines every 8 bars from bar 0 unless stated.</summary>

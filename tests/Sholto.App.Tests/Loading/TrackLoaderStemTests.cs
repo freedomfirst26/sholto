@@ -6,7 +6,7 @@ using Sholto.App.Library;
 using Sholto.Data.Analysis;
 using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>Re-analysing a track also separates its stems, so the row ends up ticked (tempo, beats AND stems).</summary>
 public class TrackLoaderStemTests

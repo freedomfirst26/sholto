@@ -1,7 +1,7 @@
 using Sholto.App.Audio.Decks;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>A deck's loop the test engages directly (the real one needs stems loaded); halving and doubling do
 /// nothing.</summary>

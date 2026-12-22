@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Library.Rekordbox;
 using Sholto.App.Browsing.Rekordbox;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>Only a steady 4/4 rekordbox grid comes across, anchored on a downbeat.</summary>
 public class ImportedGridFactoryTests

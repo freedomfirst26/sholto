@@ -1,6 +1,6 @@
 using Sholto.App.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The load windows keep the values they had before they became options.</summary>
 public class LoadOptionsTests

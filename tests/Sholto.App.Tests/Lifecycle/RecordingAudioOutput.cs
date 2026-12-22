@@ -1,7 +1,7 @@
 using MasterRoute = Sholto.App.Audio.Output.MasterRoute;
 using Sholto.App.Lifecycle;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>Records what the lifecycle asked the audio engine to do. Each start or switch reports master on
 /// the device asked for (on the controller when none), unless <see cref="NextRoute"/> says otherwise.</summary>

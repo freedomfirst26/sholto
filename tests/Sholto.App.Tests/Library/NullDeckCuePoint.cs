@@ -1,7 +1,7 @@
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>A cue point that does nothing, for tests of something else.</summary>
 internal sealed class NullDeckCuePoint : IDeckCuePoint

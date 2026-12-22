@@ -1,13 +1,14 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Decks;
+using Sholto.App.Tests.Performance;
 using Sholto.App.VocalClash;
 using Sholto.Data.Messaging;
 using Sholto.Data.VocalClash;
 using Sholto.TestSupport;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 /// <summary>The vocal clash is raised only while both decks can be heard singing: real decks, the real snapshot reader
 /// and the real forecaster. Both decks play at 120 BPM from 3 s with vocals over 20-30 s, an audible clash ahead.</summary>

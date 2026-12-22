@@ -2,7 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>Deck hot cues that write each reload to a shared log and do nothing else.</summary>
 internal sealed class ReloadLogHotCues(List<string> log) : IDeckHotCues

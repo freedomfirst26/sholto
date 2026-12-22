@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Tests.Loading;
 using Sholto.Data.Analysis;
 using Sholto.Data.Appearance;
 using Sholto.Data.Cues;
@@ -8,7 +9,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The tune-editor commands against two real deck sessions whose beatgrids are spies: the BPM
 /// multiplier ops change the multiplier as the session does, the grid commands reach the beatgrid of the

@@ -3,7 +3,7 @@ using Sholto.App.Decks;
 using Sholto.App.Performance;
 using Sholto.TestSupport;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 internal sealed class MagnetSim
 {

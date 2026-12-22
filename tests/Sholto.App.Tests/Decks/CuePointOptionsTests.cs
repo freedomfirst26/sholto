@@ -1,6 +1,6 @@
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The cue-point options keep their documented defaults.</summary>
 public class CuePointOptionsTests

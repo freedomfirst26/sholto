@@ -6,7 +6,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>A real deck's ports with the loop replaced by a <see cref="SettableLooping"/>.</summary>
 internal sealed class LoopablePorts(IDeckPorts inner) : IDeckPorts

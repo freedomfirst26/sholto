@@ -1,3 +1,6 @@
+using Sholto.App.Tests.Decks;
+using Sholto.App.Tests.Performance;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Decks;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;

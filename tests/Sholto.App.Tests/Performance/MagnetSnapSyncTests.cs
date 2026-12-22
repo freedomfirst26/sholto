@@ -7,7 +7,7 @@ using Sholto.App.Performance;
 using Sholto.TestSupport;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>BEAT SYNC: <see cref="MagnetSnap.SyncTo"/> matches the pressed deck's tempo and phase-aligns its grid to the other deck.</summary>
 public class MagnetSnapSyncTests

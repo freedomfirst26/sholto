@@ -8,7 +8,7 @@ using Sholto.App.Tests.Segments;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>Two real deck sessions whose transport records its seeks (and moves the scripted playhead) and whose
 /// loop engine is scripted, with a <see cref="ManualLoopControl"/> over them. Deck 1 loads with a 120 BPM grid

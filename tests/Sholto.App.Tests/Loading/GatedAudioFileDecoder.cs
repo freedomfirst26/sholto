@@ -2,7 +2,7 @@ using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Audio.Decoding;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>A decoder whose decode of each file blocks until the test releases that file, so a test chooses the
 /// order in which decodes complete.</summary>

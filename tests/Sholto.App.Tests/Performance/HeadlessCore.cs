@@ -13,7 +13,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.App.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>A real headless <see cref="CoreStack"/> built from the Sholto.App factories: real pure-compute
 /// collaborators, no database, no audio device, no stems on disk, decks from <see cref="TestDeckFactory"/>.

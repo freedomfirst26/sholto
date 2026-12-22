@@ -2,7 +2,7 @@ using Sholto.App.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Stems;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A deck's three stem groups: mute flags, levels pushed to the audio, and what is published.</summary>
 public class DeckStemMixTests

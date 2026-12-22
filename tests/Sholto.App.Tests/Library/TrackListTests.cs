@@ -5,7 +5,7 @@ using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tracklist;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>The Track List over a real library session: what each load appends, de-duplication and source
 /// counts, removal, moving, clearing, and how the shown rows (and the highlight) follow.</summary>

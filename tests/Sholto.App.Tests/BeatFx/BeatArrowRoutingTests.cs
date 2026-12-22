@@ -3,6 +3,8 @@ using Sholto.App.Audio.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Library;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Messaging;
 using Sholto.Data.PadEffects;

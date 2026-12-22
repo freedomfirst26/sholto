@@ -6,7 +6,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Every way of loading a track resolves its genre tag to a <see cref="MusicStyle"/>, which its sections are labelled in.</summary>
 public class DeckSessionMusicStyleTests

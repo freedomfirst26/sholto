@@ -1,12 +1,13 @@
 using Sholto.App.Glance;
 using Sholto.App.Library.Tags;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.App.Browsing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>The library commands against a real library session over fake tag and crate services: selection
 /// (clamped or as given), the tag and crate filters, and the tag and crate edits with the facts they publish

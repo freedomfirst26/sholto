@@ -5,7 +5,7 @@ using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.App.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The confirm guard (a load onto a playing deck needs a second request within 3 s) and undo (the last
 /// load can be reverted for 10 s), driven through <c>LoadSelectedIntoDeck</c> and <c>UndoLastLoad</c>.</summary>

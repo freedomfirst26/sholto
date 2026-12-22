@@ -1,7 +1,7 @@
 using Sholto.App.Audio.Output;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>Lists the devices it was given and counts how often it was asked.</summary>
 internal sealed class FakeAudioOutputEnumerator(params AudioDevice[] devices) : IAudioOutputEnumerator

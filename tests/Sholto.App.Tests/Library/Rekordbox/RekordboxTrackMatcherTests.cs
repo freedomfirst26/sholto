@@ -4,7 +4,7 @@ using Sholto.App.Library.Rekordbox;
 using Sholto.App.Browsing.Rekordbox;
 using Sholto.Data.Library;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>Finding rekordbox songs in the library: exact path, then case, then file name and folders, then length.</summary>
 public class RekordboxTrackMatcherTests

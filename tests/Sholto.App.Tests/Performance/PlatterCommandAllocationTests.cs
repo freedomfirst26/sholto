@@ -7,7 +7,7 @@ using Sholto.Data.Timing;
 using Xunit;
 using Sholto.Interface.Controller.Gestures;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The jog is the hottest path (~100 Hz): a platter turn from the controller side, through
 /// recognition, translation, the bus and the platter's seek accumulator, must allocate nothing per

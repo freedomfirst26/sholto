@@ -1,11 +1,12 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Settings;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Folders;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Tracklist;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The Track List saved and restored at startup, and the one-time migration of the retired shortlist into it.</summary>
 public class TrackListPersistenceTests

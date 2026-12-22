@@ -1,10 +1,11 @@
 using Sholto.App.Audio.Output;
 using Sholto.App.Lifecycle;
 using Sholto.App.Settings;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Messaging;
 using Sholto.Data.Output;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The output-device choices of the startup sequence: saved device, picker, fallback and the menu.</summary>
 public class OutputDeviceChooserTests

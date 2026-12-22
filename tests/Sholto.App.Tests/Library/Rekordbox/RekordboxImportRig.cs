@@ -4,12 +4,13 @@ using Sholto.App.Library;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library.Rekordbox;
 using Sholto.App.Browsing.Rekordbox;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Messaging;
 using Sholto.Data.RekordboxImport;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>The production <see cref="RekordboxImport"/> over a <see cref="LibrarySessionRig"/>'s library (songs
 /// /music/a.mp3, b.mp3 and c.mp3), the real reader, matcher and factories, a recording import store, and deck

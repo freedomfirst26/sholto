@@ -7,7 +7,7 @@ using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The one track loader: the LOAD buttons, the keyboard's 1 and 2 and the search overlay all send
 /// <c>LoadSelectedIntoDeck</c>; the browse knob held and a library double-click both send

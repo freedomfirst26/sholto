@@ -1,6 +1,6 @@
 using Sholto.App.Library.Import;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>An import store that writes nothing and reports nothing written.</summary>
 internal sealed class FakeLibraryImportStore : ILibraryImportStore

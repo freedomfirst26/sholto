@@ -1,7 +1,7 @@
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Pins the platter-feel defaults.</summary>
 public class ScratchOptionsDefaultsTests

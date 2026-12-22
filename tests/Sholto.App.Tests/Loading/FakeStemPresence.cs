@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Stems;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>A stem cache that holds exactly the files it is told about.</summary>
 internal sealed class FakeStemPresence(params string[] cached) : IStemPresence

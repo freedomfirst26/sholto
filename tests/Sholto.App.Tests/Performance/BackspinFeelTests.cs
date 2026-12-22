@@ -5,7 +5,7 @@ using Sholto.Data.PadEffects;
 using Sholto.Data.Surface;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 public class BackspinFeelTests
 {

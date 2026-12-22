@@ -4,7 +4,7 @@ using Sholto.App.Library;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Fader pickup and channel gain on the deck session: an unmeasured fader plays at unity.</summary>
 public class DeckSessionGainTests

@@ -1,8 +1,9 @@
 using Sholto.App.Library.Markers;
+using Sholto.App.Tests.Library;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 /// <summary>Memory points in memory whose writes can be held pending and released by the test, so a track change
 /// can land while a save is in flight. Completion sources run continuations inline.</summary>

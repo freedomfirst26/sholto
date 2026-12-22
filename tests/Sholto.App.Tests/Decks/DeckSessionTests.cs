@@ -9,7 +9,7 @@ using Sholto.Data.Stems;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The deck session's own logic, with no view model and no Avalonia: the CanPlay gate on
 /// TogglePlay, fader pickup (an unmeasured fader plays at unity), the end-of-track flash phase read off

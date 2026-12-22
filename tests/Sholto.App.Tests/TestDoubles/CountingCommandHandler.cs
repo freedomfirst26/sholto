@@ -1,6 +1,6 @@
 using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.TestDoubles;
 
 /// <summary>A command handler that only counts how many commands reached it; allocates nothing per call.</summary>
 internal sealed class CountingCommandHandler<T> : ICommandHandler<T> where T : struct, ICommand

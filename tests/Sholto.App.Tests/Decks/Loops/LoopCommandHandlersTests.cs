@@ -4,7 +4,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.App.Decks.Loops;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary><see cref="ToggleBeatLoop"/> through the real deck sessions: the 4 BEAT button's whole bars and
 /// the BEAT LOOP pads' 1/4 to 32 beats reach the named deck's loop at their length.</summary>

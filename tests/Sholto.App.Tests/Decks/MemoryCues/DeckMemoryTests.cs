@@ -2,7 +2,7 @@ using Sholto.App.Decks.MemoryCues;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 /// <summary>Memory cues and saved loops of a deck through real sessions: list, save (MEMORY), call, delete, edit.</summary>
 public class DeckMemoryTests

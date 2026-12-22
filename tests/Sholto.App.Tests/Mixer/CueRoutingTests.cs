@@ -1,3 +1,5 @@
+using Sholto.App.Tests.Performance;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.TestSupport.Allocation;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
@@ -5,7 +7,7 @@ using Sholto.Data.Surface;
 using Sholto.App.Mixer;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Mixer;
 
 public class CueRoutingTests
 {

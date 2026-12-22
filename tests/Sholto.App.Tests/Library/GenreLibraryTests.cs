@@ -6,7 +6,7 @@ using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tracklist;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Genres come from the catalogue rows: the SearchGenres query lists and orders them, and
 /// LoadGenreToTrackList appends exactly the rows of one genre under the source key genre:&lt;lower&gt;.</summary>

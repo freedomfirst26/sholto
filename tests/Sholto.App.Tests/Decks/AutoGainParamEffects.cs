@@ -1,7 +1,7 @@
 using Sholto.App.Audio.Effects;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Deck effects that remember the last auto gain sent to TRIM (a real deck with no audio engine drops it).</summary>
 internal sealed class AutoGainParamEffects(IDeckEffects inner) : IDeckEffects

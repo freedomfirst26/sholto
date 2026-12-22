@@ -1,7 +1,7 @@
 using Sholto.App.Lifecycle.Folders;
 using Sholto.Data.Folders;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>The music and analysis folders at startup and when the user changes them: which row is in which
 /// state, what is asked, what an answer does, and what is never created.</summary>
