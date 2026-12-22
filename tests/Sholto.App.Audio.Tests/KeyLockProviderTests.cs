@@ -310,6 +310,7 @@ public class KeyLockProviderTests
         Assert.True(result.AllocatingWindows <= 1, result.ToString());
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public void Four_stems_stretched_cost_under_5_percent()
     {
