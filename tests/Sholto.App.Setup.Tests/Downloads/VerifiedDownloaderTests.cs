@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Downloads;
 using Sholto.App.Setup.Tests.Fakes;
 
@@ -137,7 +138,7 @@ public sealed class VerifiedDownloaderTests : IDisposable
         Assert.Equal(1, stalling.Requests);
     }
 
-    private VerifiedDownloader Downloader(HttpMessageHandler handler) => new(new HttpClient(handler), _console, _options);
+    private VerifiedDownloader Downloader(HttpMessageHandler handler) => new(new HttpClient(handler), new ScratchCleaner(), _console, _options);
 
     /// <summary>Answers 200 with one byte, then a body that never sends another until cancelled.</summary>
     private sealed class StallingHandler(Action? onFirstByte = null) : HttpMessageHandler

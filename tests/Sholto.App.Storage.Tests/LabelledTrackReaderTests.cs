@@ -10,7 +10,7 @@ namespace Sholto.App.Storage.Tests;
 
 public sealed class LabelledTrackReaderTests
 {
-    private readonly LabelledTrackReader _reader = new();
+    private readonly LabelledTrackReader _reader = new(new BasicAnalysisSerializer(), new LibraryLocation());
 
     private async Task<Guid> SeedAsync(string dbPath, string crateName)
     {

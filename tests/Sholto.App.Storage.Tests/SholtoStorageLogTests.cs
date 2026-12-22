@@ -13,7 +13,7 @@ public class SholtoStorageLogTests
         using var temp = new TempSqliteDatabase();
         var logs = new RecordingLogFactory();
         var storage = new SholtoStorage(
-            new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs);
+            new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs);
 
         await storage.OpenAsync(temp.Path);
 

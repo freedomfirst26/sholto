@@ -14,7 +14,7 @@ public class MemoryPointStoreTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _db.OpenAsync();
-        _store = new MarkerService(_db.Factory);
+        _store = new SqliteMemoryPointStore(_db.Factory);
     }
 
     public ValueTask DisposeAsync()

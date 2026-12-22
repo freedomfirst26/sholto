@@ -14,7 +14,7 @@ public sealed class GpuPackFolderTests : IDisposable
         var folder = new GpuPackFolder(_manifest.Linux, _root);
 
         Assert.Equal(_root, folder.Target);
-        Assert.Null(folder.Folder);
+        Assert.Null(folder.InstalledFolder);
         Assert.Null(folder.CoreLibrary);
         Assert.Empty(folder.RuntimeLibraries);
     }
@@ -24,7 +24,7 @@ public sealed class GpuPackFolderTests : IDisposable
     {
         var folder = new GpuPackFolder(_manifest.Linux, Path.Combine(_root, "absent"));
 
-        Assert.Null(folder.Folder);
+        Assert.Null(folder.InstalledFolder);
         Assert.Null(folder.InstalledId);
     }
 
@@ -38,7 +38,7 @@ public sealed class GpuPackFolderTests : IDisposable
         foreach (var library in libraries) File.WriteAllText(Path.Combine(_root, library), "");
         var folder = new GpuPackFolder(platform, _root);
 
-        Assert.Equal(_root, folder.Folder);
+        Assert.Equal(_root, folder.InstalledFolder);
         Assert.Equal(Path.Combine(_root, platform.CoreLibrary), folder.CoreLibrary);
         Assert.Equal(libraries.AsEnumerable().Reverse().Select(l => Path.Combine(_root, l)), folder.RuntimeLibraries);
     }
@@ -52,6 +52,16 @@ public sealed class GpuPackFolderTests : IDisposable
         File.WriteAllText(Path.Combine(_root, "PACK-ID"), _manifest.Id + ending);
 
         Assert.Equal(_manifest.Id, new GpuPackFolder(_manifest.Linux, _root).InstalledId);
+    }
+
+    [Fact]
+    public async Task A_written_id_reads_back()
+    {
+        var folder = new GpuPackFolder(_manifest.Linux, _root);
+
+        await folder.WriteIdAsync(_root, _manifest.Id, CancellationToken.None);
+
+        Assert.Equal(_manifest.Id, folder.InstalledId);
     }
 
     [Fact]

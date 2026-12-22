@@ -26,7 +26,7 @@ namespace Sholto.App.Storage;
 /// Version 9 appends the integrated loudness:
 ///   i32 loudnessPresent (0/1), then if 1: f64 loudnessLufs
 /// </summary>
-internal sealed class BasicAnalysisSerializer : IBasicAnalysisSerializer
+public sealed class BasicAnalysisSerializer : IBasicAnalysisSerializer
 {
     // v2: BPM from the mean (not median) of madmom's inter-beat gaps — the median
     //     biased quantized beat times high (174 DnB read 176.5).

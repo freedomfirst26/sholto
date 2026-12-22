@@ -5,6 +5,7 @@ using Sholto.App.Audio.BeatFx;
 using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;
+using Sholto.App.Analysis.Music;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
@@ -56,6 +57,8 @@ public sealed class SholtoOptions
 
     /// <summary>How the green vocal bars are found and which are thrown out as bleed or noise.</summary>
     public IOptions<VocalRegionOptions> VocalRegion { get; }
+
+    public IOptions<MusicStyleOptions> MusicStyle { get; }
 
     /// <summary>Timing of the phrase transition (SHIFT + PLAY).</summary>
     public IOptions<TransitionOptions> Transition { get; }
@@ -153,15 +156,16 @@ public sealed class SholtoOptions
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
     /// environment override is reported through <paramref name="logs"/>.</summary>
-    public SholtoOptions(ILogFactory logs)
+    public SholtoOptions(ILogFactory logs, FeatureOptions features)
     {
-        Feature = Options.Create(new FeatureOptionsLoader(logs, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "sholto", "settings.json")).Load());
+        Feature = Options.Create(features);
         Controllers = Options.Create(new ControllerMappingsOptions());
         // The one place the SHOLTO_SCRATCH_LOG and SHOLTO_AUDIO_TIMING environment switches are read.
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
         VocalRegion = Options.Create(new VocalRegionOptions());
+        MusicStyle = Options.Create(new MusicStyleOptions());
         Transition = Options.Create(new TransitionOptions());
         Glance = Options.Create(new GlanceOptions());
         WaveformBands = Options.Create(new WaveformBandOptions());

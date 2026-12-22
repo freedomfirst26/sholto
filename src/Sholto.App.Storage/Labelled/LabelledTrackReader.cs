@@ -6,12 +6,12 @@ namespace Sholto.App.Storage.Labelled;
 /// <inheritdoc cref="ILabelledTrackReader"/>
 /// <remarks>Plain SQL over a read-only connection rather than the EF context, because opening the context migrates the
 /// file. The column names are those of the EF model (guids as lowercase text, marker kinds as their names).</remarks>
-public sealed class LabelledTrackReader : ILabelledTrackReader
+public sealed class LabelledTrackReader(IBasicAnalysisSerializer serializer, ILibraryLocation location) : ILabelledTrackReader
 {
-    private readonly IBasicAnalysisSerializer _serializer = new BasicAnalysisSerializer();
+    private readonly IBasicAnalysisSerializer _serializer = serializer;
+    private readonly ILibraryLocation _location = location;
 
-    public string DefaultDbPath() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share", "sholto", "library.db");
+    public string DefaultDbPath() => _location.DefaultDbPath();
 
     public IReadOnlyList<LabelledTrack> ReadCrate(string dbPath, string crateName)
     {

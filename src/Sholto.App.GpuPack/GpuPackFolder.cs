@@ -9,14 +9,14 @@ public sealed class GpuPackFolder(GpuPackPlatform platform, string target) : IGp
 
     public string Target => _target;
 
-    public string? Folder =>
+    public string? InstalledFolder =>
         Directory.Exists(_target) && File.Exists(Path.Combine(_target, _platform.ProviderLibrary)) ? _target : null;
 
     public string? CoreLibrary
     {
         get
         {
-            var path = Folder is null ? null : Path.Combine(Folder, _platform.CoreLibrary);
+            var path = InstalledFolder is null ? null : Path.Combine(InstalledFolder, _platform.CoreLibrary);
             return path is not null && File.Exists(path) ? path : null;
         }
     }
@@ -25,7 +25,7 @@ public sealed class GpuPackFolder(GpuPackPlatform platform, string target) : IGp
     {
         get
         {
-            var folder = Folder;
+            var folder = InstalledFolder;
             if (folder is null) return [];
             var found = new List<string>();
             foreach (var pattern in _platform.LoadOrder)
@@ -44,4 +44,7 @@ public sealed class GpuPackFolder(GpuPackPlatform platform, string target) : IGp
             return id.Length == 0 ? null : id;
         }
     }
+
+    public Task WriteIdAsync(string folder, string id, CancellationToken ct) =>
+        File.WriteAllTextAsync(Path.Combine(folder, MarkerFileName), id + "\n", ct);
 }

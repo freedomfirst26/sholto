@@ -28,7 +28,7 @@ public sealed class BeatAnalyzerFactory(HttpClient http) : IBeatAnalyzerFactory
         var networks = new BeatNetworkFactory(new Gemm(), math, new AttentionKernel(math), new RotaryTableFactory());
         var log = new ConsoleBeatLog();
         // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
-        var pack = new GpuPackFolderFactory().Create(new GpuPackManifestFactory().Create(new GpuPackManifestResource().Read()));
+        var pack = new GpuPackFolderFactory().Create();
         var gpu = new GpuBeatNetworkFactory(new OnnxRuntimeActivator(pack), options, log, AppContext.BaseDirectory);
         var loader = new BeatNetworkLoader(
             locator, new BeatModelDownloader(_http), new BeatModelFileReader(),

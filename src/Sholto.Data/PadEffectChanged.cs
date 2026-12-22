@@ -4,7 +4,7 @@ namespace Sholto.Data;
 public readonly record struct PadEffectChanged(int Deck, string EffectId, bool On) : IStateEvent
 {
     /// <summary>One slot per deck and effect, so each keeps its own replayed value.</summary>
-    public int Slot => Deck * 3 + EffectId switch
+    public int Slot => Deck * PadEffectIds.Count + EffectId switch
     {
         PadEffectIds.Flanger => 1,
         PadEffectIds.FilterSweep => 2,

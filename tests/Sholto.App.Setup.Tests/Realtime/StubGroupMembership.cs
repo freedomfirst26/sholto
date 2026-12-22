@@ -1,4 +1,4 @@
-using Sholto.App.Setup.Realtime;
+using Sholto.App.ExternalTools;
 
 namespace Sholto.App.Setup.Tests.Realtime;
 
@@ -8,4 +8,6 @@ public sealed class StubGroupMembership(GroupMembershipState state) : IGroupMemb
     private readonly GroupMembershipState _state = state;
 
     public GroupMembershipState For(string group) => _state;
+
+    public bool IsListed(string group) => _state == GroupMembershipState.ListedNotInSession;
 }
