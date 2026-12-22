@@ -24,7 +24,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void StandardStructure_IsRecoveredExactly()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (phrases, sections) = Run(t);
+        var (phrases, sections, _) = Run(t);
         Assert.Equal(0, phrases.PhaseBar);
         Assert.Equal(Describe(t.Sections), Describe(sections));
     }
@@ -35,7 +35,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void LeadIn_PhaseIsFound_AndBoundariesLandOnPhrases(int leadIn)
     {
         var t = new SyntheticTrackBuilder(Bpm).WithLeadIn(leadIn).AddStandardStructure().Build();
-        var (phrases, sections) = Run(t);
+        var (phrases, sections, _) = Run(t);
         Assert.Equal(leadIn, phrases.PhaseBar);
         Assert.Equal(Describe(t.Sections), Describe(sections));
         Assert.All(sections, s => Assert.True(phrases.IsPhraseLine(s.StartBar)));
@@ -45,7 +45,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void LoudBuild_ThenLouderDrop_DropStartsAtSecondPhrase()
     {
         var t = new SyntheticTrackBuilder(Bpm).WithLoudBuild().AddStandardStructure().Build();
-        var (_, sections) = Run(t);
+        var (_, sections, _) = Run(t);
         var firstDrop = sections.First(s => s.Kind == SectionKind.Drop);
         Assert.Equal(First(t, SectionKind.Drop).StartBar, firstDrop.StartBar);
         Assert.Equal(SectionKind.Build, sections.First(s => s.EndBar == firstDrop.StartBar).Kind);
@@ -55,7 +55,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void FlatLoudSong_IsNotOneDrop()
     {
         var t = new SyntheticTrackBuilder(Bpm).Add(SectionKind.Chorus, 64).Build();
-        var (_, sections) = Run(t);
+        var (_, sections, _) = Run(t);
         Assert.DoesNotContain(sections, s => s.Kind == SectionKind.Drop);
         Assert.Equal(SectionKind.Section, Assert.Single(sections).Kind);
     }
@@ -65,7 +65,7 @@ public sealed class PhraseSectionAnalyzerTests
     {
         var b = new SyntheticTrackBuilder(Bpm);
         for (int i = 0; i < 3; i++) b.Add(SectionKind.Verse, 16).Add(SectionKind.Chorus, 16);
-        var (_, sections) = Run(b.Build());
+        var (_, sections, _) = Run(b.Build());
         Assert.DoesNotContain(sections, s => s.Kind == SectionKind.Drop);
         Assert.All(sections.Where(s => s.StartBar % 32 == 0), s => Assert.True(s.Kind is SectionKind.Verse or SectionKind.Intro));
         Assert.All(sections.Where(s => s.StartBar % 32 == 16), s => Assert.Equal(SectionKind.Chorus, s.Kind));
@@ -75,15 +75,33 @@ public sealed class PhraseSectionAnalyzerTests
     public void NoBeatgrid_GivesNoSections()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (_, sections) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, MusicStyle.Unknown);
+        var (_, sections, _) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, MusicStyle.Unknown);
         Assert.Empty(sections);
+    }
+
+    [Fact]
+    public void Every_interior_section_starts_on_a_reported_change_point()
+    {
+        var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
+        var (_, sections, changes) = Run(t);
+        Assert.True(sections.Count > 1);
+        for (int i = 1; i < sections.Count; i++)
+            Assert.Contains(changes, c => c.SnappedBar == sections[i].StartBar);
+    }
+
+    [Fact]
+    public void A_silent_or_gridless_track_reports_no_change_points()
+    {
+        var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
+        var analysis = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, MusicStyle.Unknown);
+        Assert.Empty(analysis.Changes);
     }
 
     [Fact]
     public void BreakdownWithoutBass_BetweenDrops_IsBreakdown()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (_, sections) = Run(t);
+        var (_, sections, _) = Run(t);
         var breakdown = First(t, SectionKind.Breakdown);
         var found = sections.Single(s => s.StartBar == breakdown.StartBar);
         Assert.Equal(SectionKind.Breakdown, found.Kind);
@@ -98,7 +116,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void TwentyBarBreakdown_FirstDropStaysAt32_AndBreakdownAt64()
     {
         var t = WithBreakdown(0, 20);
-        var (_, sections) = Run(t);
+        var (_, sections, _) = Run(t);
         Assert.Equal(32, sections.First(s => s.Kind == SectionKind.Drop).StartBar);
         Assert.Equal(64, sections.First(s => s.Kind == SectionKind.Breakdown).StartBar);
     }
@@ -113,7 +131,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void EverySectionStart_IsWithinTwoBarsOfARealChange(int leadIn, int breakdownBars)
     {
         var t = WithBreakdown(leadIn, breakdownBars);
-        var (phrases, sections) = Run(t);
+        var (phrases, sections, _) = Run(t);
         var truth = t.Sections.Select(s => s.StartBar).ToArray();
         // The first section starts on the phrase line at or before the music start (or at the music start
         // when that line would be before bar 0), so it always covers the start of the music.
