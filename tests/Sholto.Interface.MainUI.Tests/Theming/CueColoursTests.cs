@@ -10,34 +10,15 @@ namespace Sholto.Interface.MainUI.Tests.Theming;
 /// and the brushes factory publishes each as a <c>SholtoCue…</c> resource.</summary>
 public sealed class CueColoursTests
 {
-    private const string ThemeWithoutCues = """
-        {
-          "name": "Cue Test", "bgDeep": "#111111", "surface": "#1A1A1A", "surfaceRaised": "#222222",
-          "border": "#333333", "primary": "#00FFCC", "accent": "#FFC700", "accentBg": "#33FFC700",
-          "mint": "#FFFFFF", "textBright": "#EEEEEE", "textMuted": "#888888", "playedFadeColor": "#111111",
-          "waveformPalette": "Bands",
-          "camelotPalette": { "hueOffset": 0, "saturation": 0.78, "majorLightness": 0.55, "minorLightness": 0.42,
-                              "onChipForeground": "#101820" }
-        }
-        """;
+    private readonly TestThemes _themes = new();
 
     private readonly string[] _defaults =
         ["#FF4FA3", "#E62828", "#FF8C2A", "#FFD63D", "#34F06F", "#2BD9C9", "#3D8BFF", "#9A6BFF"];
 
-    public CueColoursTests() => AvaloniaTestApp.EnsureStarted();
-
-    private SholtoThemeFactory Factory()
-    {
-        var stack = new ThemeStackFactory(new RecordingLogFactory()).Build();
-        return new SholtoThemeFactory(
-            new WaveformPaletteFactory(new TestWaveformPresets().Create(), stack.Defaults), new MinimapPaletteFactory(),
-            stack.Defaults);
-    }
-
     [Fact]
     public void DefaultsGiveEightCueColours()
     {
-        var theme = Factory().Create(ThemeWithoutCues);
+        var theme = _themes.Create();
 
         Assert.Equal(Enum.GetValues<CueColour>().Length, theme.Waveform.Cues.Count);
         Assert.Equal(_defaults.Select(Color.Parse), theme.Waveform.Cues);
@@ -46,8 +27,9 @@ public sealed class CueColoursTests
     [Fact]
     public void ThemeOverridesOneCueColour()
     {
-        var json = ThemeWithoutCues.TrimEnd().TrimEnd('}') + """, "cues": { "red": "#112233" } }""";
-        var theme = Factory().Create(json);
+        var theme = _themes.Create("""
+            "cues": { "red": "#112233" }
+            """);
 
         for (var i = 0; i < _defaults.Length; i++)
         {
@@ -67,7 +49,7 @@ public sealed class CueColoursTests
     [Fact]
     public void The_brushes_factory_publishes_one_brush_per_cue_colour()
     {
-        var theme = Factory().Create(ThemeWithoutCues);
+        var theme = _themes.Create();
         var resources = new ThemeBrushesFactory().Create(theme);
 
         foreach (var colour in Enum.GetValues<CueColour>())

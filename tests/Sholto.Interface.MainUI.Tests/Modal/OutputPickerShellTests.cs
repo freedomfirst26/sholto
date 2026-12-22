@@ -1,6 +1,4 @@
-using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.ViewModels;
@@ -28,18 +26,6 @@ public class OutputPickerShellTests
 
     private bool Route(Key key) => _router.Route(_picker, key, KeyModifiers.None);
 
-    private void PressScrim(ModalShell shell)
-    {
-        var scrim = shell.FindControl<Grid>("Scrim")!;
-        var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        scrim.RaiseEvent(new Avalonia.Input.PointerPressedEventArgs(scrim, pointer, new Border(), default, 0,
-            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
-            KeyModifiers.None) { RoutedEvent = InputElement.PointerPressedEvent });
-    }
-
-    private void Click(ModalShell shell, string button) =>
-        shell.FindControl<Button>(button)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-
     [Fact]
     public async Task Escape_cancels_and_closes()
     {
@@ -58,7 +44,7 @@ public class OutputPickerShellTests
     {
         var ask = _picker.AskAsync(Devices, "Speakers");
 
-        Click(_shell, "DismissButton");
+        _shell.Click("DismissButton");
 
         Assert.Null(await ask);
         Assert.False(_picker.IsOpen);
@@ -69,7 +55,7 @@ public class OutputPickerShellTests
     {
         var ask = _picker.AskAsync(Devices, "Speakers");
 
-        PressScrim(_shell);
+        _shell.PressScrim();
 
         Assert.Null(await ask);
         Assert.False(_picker.IsOpen);
@@ -80,7 +66,7 @@ public class OutputPickerShellTests
     {
         _ = _picker.AskAsync(Devices, null);
 
-        PressScrim(_shell);
+        _shell.PressScrim();
 
         Assert.True(_picker.IsOpen);
     }
@@ -102,7 +88,7 @@ public class OutputPickerShellTests
     {
         var ask = _picker.AskAsync(Devices, "Speakers");
 
-        Click(_shell, "PrimaryButton");
+        _shell.Click("PrimaryButton");
 
         Assert.Equal("Speakers", await ask);
     }

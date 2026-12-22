@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio;
 using Sholto.App.Lifecycle;
@@ -17,6 +16,7 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
+using Sholto.Interface.MainUI.Tests.HeadlessWindows;
 
 namespace Sholto.Interface.MainUI.Tests.Tutorial;
 
@@ -78,16 +78,7 @@ internal sealed class TourWindowRig
     }
 
     /// <summary>Runs layout and the dispatcher until the window is still.</summary>
-    public void Settle()
-    {
-        for (var i = 0; i < 4; i++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            Window.UpdateLayout();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        }
-        Dispatcher.UIThread.RunJobs();
-    }
+    public void Settle() => Window.Settle();
 
     public void Close() => Window.Close();
 

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.Setup.Tests.Packaging;
 
@@ -18,7 +19,7 @@ public sealed class DocsInstallCommandsTests
     [Fact]
     public void No_doc_names_a_deleted_script()
     {
-        var root = RepoRoot();
+        var root = new RepoFolder().Path;
         foreach (var file in _docs.Select(doc => Path.Combine(root, doc)).Concat(SourceFiles(root)))
         {
             var text = File.ReadAllText(file);
@@ -33,7 +34,7 @@ public sealed class DocsInstallCommandsTests
     [Fact]
     public void Install_doc_shows_the_windows_one_liner()
     {
-        var install = File.ReadAllText(Path.Combine(RepoRoot(), "docs", "install.md"));
+        var install = File.ReadAllText(new RepoFolder().Combine("docs", "install.md"));
 
         Assert.Contains("releases/latest/download/sholto-setup-windows-x64.exe", install);
         Assert.Contains("sholto-setup.exe install", install);
@@ -42,7 +43,7 @@ public sealed class DocsInstallCommandsTests
     [Fact]
     public void The_linux_one_liner_is_the_same_everywhere()
     {
-        var root = RepoRoot();
+        var root = new RepoFolder().Path;
         var usage = _linuxOneLiner.Match(File.ReadAllText(Path.Combine(root, "get-sholto.sh")));
         Assert.True(usage.Success, "get-sholto.sh has no curl … | bash usage line");
 
@@ -69,15 +70,5 @@ public sealed class DocsInstallCommandsTests
     {
         var parts = Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar);
         return parts.Contains("bin") || parts.Contains("obj");
-    }
-
-    private string RepoRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "Sholto.slnx"))) return folder.FullName;
-        }
-
-        throw new DirectoryNotFoundException($"Sholto.slnx not found in or above {AppContext.BaseDirectory}.");
     }
 }

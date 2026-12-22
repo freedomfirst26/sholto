@@ -1,26 +1,20 @@
 using Sholto.Data;
 using Sholto.Data.BeatFx;
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;
 
 /// <summary>The BEAT FX section: event → gesture (deckless) → Beat FX command, stamped with the guide's control id.</summary>
 public class BeatFxGestureTests
 {
-    private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-
-    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
-    private readonly RecordingCommandSender _sender = new();
-    private readonly GestureCommandTranslator _translator;
-
-    public BeatFxGestureTests() => _translator = new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller"));
+    private readonly Flx4PipelineRig _flx4 = new();
 
     private (Gesture Gesture, object Command) Run(ControllerEvent evt)
     {
-        var gesture = _recognizer.Recognize(evt, T0);
+        var (gesture, commands) = _flx4.Run(evt);
         Assert.NotNull(gesture);
-        _translator.Translate(gesture.Value);
-        return (gesture.Value, Assert.Single(_sender.Sent));
+        return (gesture.Value, Assert.Single(commands));
     }
 
     private static Origin Expected(string control, string gesture) =>
@@ -73,7 +67,7 @@ public class BeatFxGestureTests
     [Fact]
     public void Shift_held_does_not_change_the_beat_fx_gestures()
     {
-        _recognizer.Recognize(new ControllerEvent.DeckShift(0, true), T0);
+        _flx4.Run(new ControllerEvent.DeckShift(0, true));
         var (g, _) = Run(new ControllerEvent.BeatFxOnOffPressed());
         Assert.Equal("beatfx.toggle", g.Id);
     }

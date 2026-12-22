@@ -139,49 +139,30 @@ public class DeckMemoryTests
         Assert.Equal(stored, Assert.Single(rig.Latest));
     }
 
-    [Fact]
-    public void CallNext_SkipsPointUnderPlayhead()
+    [Theory]
+    [InlineData(10.02, CallDirection.Next)]     // skips the point under the playhead
+    [InlineData(25, CallDirection.Previous)]    // the last point behind
+    public void Call_GoesToTheNearestPointInItsDirection(double playheadSec, CallDirection direction)
     {
         _rig.Seed(MemoryRig.Alpha, 10);
         _rig.Seed(MemoryRig.Alpha, 20);
-        _rig.Load(MemoryRig.Alpha, playheadSec: 10.02);
+        _rig.Load(MemoryRig.Alpha, playheadSec);
 
-        _rig.Memory.Call(0, CallDirection.Next);
+        _rig.Memory.Call(0, direction);
 
         Assert.Equal(20.0, _rig.Deck1.PlaybackSeconds, 3);
     }
 
-    [Fact]
-    public void CallPrevious_GoesToTheLastPointBehind()
+    [Theory]
+    [InlineData(10.01, CallDirection.Previous)]   // at the first point
+    [InlineData(30, CallDirection.Next)]          // after the last point: no wrap
+    public void Call_WithNoPointInItsDirection_DoesNothing(double playheadSec, CallDirection direction)
     {
         _rig.Seed(MemoryRig.Alpha, 10);
         _rig.Seed(MemoryRig.Alpha, 20);
-        _rig.Load(MemoryRig.Alpha, playheadSec: 25);
+        _rig.Load(MemoryRig.Alpha, playheadSec);
 
-        _rig.Memory.Call(0, CallDirection.Previous);
-
-        Assert.Equal(20.0, _rig.Deck1.PlaybackSeconds, 3);
-    }
-
-    [Fact]
-    public void CallPrevious_AtFirstPoint_DoesNothing()
-    {
-        _rig.Seed(MemoryRig.Alpha, 10);
-        _rig.Seed(MemoryRig.Alpha, 20);
-        _rig.Load(MemoryRig.Alpha, playheadSec: 10.01);
-
-        _rig.Memory.Call(0, CallDirection.Previous);
-
-        Assert.Empty(_rig.Transport.Seeks);
-    }
-
-    [Fact]
-    public void CallNext_AfterTheLastPoint_DoesNotWrap()
-    {
-        _rig.Seed(MemoryRig.Alpha, 10);
-        _rig.Load(MemoryRig.Alpha, playheadSec: 30);
-
-        _rig.Memory.Call(0, CallDirection.Next);
+        _rig.Memory.Call(0, direction);
 
         Assert.Empty(_rig.Transport.Seeks);
     }

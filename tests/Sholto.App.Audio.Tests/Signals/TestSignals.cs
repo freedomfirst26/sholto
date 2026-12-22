@@ -2,10 +2,10 @@ using SoundFlow.Abstracts;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 
-namespace Sholto.App.Audio.Tests.BeatFx;
+namespace Sholto.App.Audio.Tests.Signals;
 
-/// <summary>Stereo test signals and measurements shared by the Beat FX tests. Buffers are interleaved stereo.</summary>
-internal sealed class BeatFxSignals
+/// <summary>Stereo test signals and measurements shared by the audio tests. Buffers are interleaved stereo.</summary>
+internal sealed class TestSignals
 {
     public const int Rate = 48000;
     public const int Block = 512;
@@ -16,19 +16,24 @@ internal sealed class BeatFxSignals
 
     public float[] Silence(double seconds) => new float[Frames(seconds) * 2];
 
-    public float[] Noise(double seconds, int seed, float amplitude = 0.3f)
+    public float[] Noise(double seconds, int seed, float amplitude = 0.3f) => NoiseFrames(Frames(seconds), seed, amplitude);
+
+    public float[] NoiseFrames(int frames, int seed, float amplitude)
     {
         var rng = new Random(seed);
-        var x = new float[Frames(seconds) * 2];
+        var x = new float[frames * 2];
         for (int i = 0; i < x.Length; i++) x[i] = (float)((rng.NextDouble() * 2 - 1) * amplitude);
         return x;
     }
 
-    public float[] Sine(double seconds, double hz, float amplitude = 0.5f, int startFrame = 0)
+    public float[] Sine(double seconds, double hz, float amplitude = 0.5f, int startFrame = 0) =>
+        SineFrames(Frames(seconds), hz, amplitude, startFrame: startFrame);
+
+    public float[] SineFrames(int frames, double hz, double amplitude = 0.5, int rate = Rate, int startFrame = 0)
     {
-        var x = new float[Frames(seconds) * 2];
-        for (int i = 0; i < x.Length / 2; i++)
-            x[2 * i] = x[2 * i + 1] = (float)(amplitude * Math.Sin(2 * Math.PI * hz * (startFrame + i) / Rate));
+        var x = new float[frames * 2];
+        for (int i = 0; i < frames; i++)
+            x[2 * i] = x[2 * i + 1] = (float)(amplitude * Math.Sin(2 * Math.PI * hz * (startFrame + i) / rate));
         return x;
     }
 
@@ -44,10 +49,12 @@ internal sealed class BeatFxSignals
         return output;
     }
 
-    public float[] Left(float[] stereo)
+    public float[] Left(float[] stereo) => Left(stereo, 0, stereo.Length / 2);
+
+    public float[] Left(float[] stereo, int startFrame, int frames)
     {
-        var l = new float[stereo.Length / 2];
-        for (int i = 0; i < l.Length; i++) l[i] = stereo[2 * i];
+        var l = new float[frames];
+        for (int i = 0; i < l.Length; i++) l[i] = stereo[2 * (startFrame + i)];
         return l;
     }
 

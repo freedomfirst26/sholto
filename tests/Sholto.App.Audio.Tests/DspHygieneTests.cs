@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Reflection;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
@@ -151,26 +150,6 @@ public sealed class DspHygieneTests(ITestOutputHelper output)
 
         var subnormal = SubnormalFields(effect);
         Assert.True(subnormal.Count == 0, $"{name}: subnormal state in {string.Join(", ", subnormal)}");
-    }
-
-    /// <summary>Not an assertion: time a 10 ms buffer of silence through each effect after its tail has died
-    /// away, for the commit body. Subnormal arithmetic is slow on Intel (and cheaper on recent AMD).</summary>
-    [Theory]
-    [MemberData(nameof(Effects))]
-    public void Silence_after_a_tail_costs_what_silence_costs(string name)
-    {
-        var (effect, release) = Engaged(name);
-        long cursor = 0;
-        Run(effect, 2.0, Tone, ref cursor);
-        release();
-        Run(effect, 60.0, _ => 0f, ref cursor);
-
-        var sw = Stopwatch.StartNew();
-        Run(effect, 10.0, _ => 0f, ref cursor);
-        sw.Stop();
-        double usPerBuffer = sw.Elapsed.TotalMicroseconds / (10.0 * Rate / Block);
-        _output.WriteLine($"{name}: {usPerBuffer:F2} us per 10 ms stereo buffer of silence after the tail");
-        Assert.Empty(SubnormalFields(effect));
     }
 
     private static (SoundModifier Effect, Action Release) Engaged(string name)

@@ -1,5 +1,6 @@
 using Sholto.App.Audio.BeatFx;
 using SoundFlow.Abstracts;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.BeatFx;
 
@@ -7,7 +8,7 @@ namespace Sholto.App.Audio.Tests.BeatFx;
 /// included.</summary>
 public sealed class DeckMixerTempoBeatFxTests
 {
-    private readonly BeatFxSignals _s = new();
+    private readonly TestSignals _s = new();
 
     [Fact]
     public void A_tempo_push_reaches_every_tempo_synced_effect_and_the_rack()

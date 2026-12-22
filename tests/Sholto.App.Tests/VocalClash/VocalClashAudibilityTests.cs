@@ -12,13 +12,6 @@ namespace Sholto.App.Tests;
 /// and the real forecaster. Both decks play at 120 BPM from 3 s with vocals over 20-30 s, an audible clash ahead.</summary>
 public class VocalClashAudibilityTests
 {
-    private sealed class TwoDecks(IDeckSession deck1, IDeckSession deck2) : IDecks
-    {
-        public IDeckSession Deck1 { get; } = deck1;
-        public IDeckSession Deck2 { get; } = deck2;
-        public IDeckSession DeckFor(int deck) => deck == 0 ? Deck1 : Deck2;
-    }
-
     private readonly PhaseDeckRig _rig = new();
     private readonly DataBus _bus = new(new ThrowingFailureSink());
     private readonly RecordingHandler<VocalClashSpansChanged> _spans = new();
@@ -35,7 +28,7 @@ public class VocalClashAudibilityTests
         _bus.Subscribe(_spans);
         _bus.Subscribe(_warnings);
         var options = Options.Create(new VocalClashOptions());
-        _monitor = new VocalClashMonitor(_clock, new TwoDecks(_a, _b), new DeckVocalSnapshotReader(options), new VocalClashForecaster(options), _bus, options);
+        _monitor = new VocalClashMonitor(_clock, new DeckPair(_a, _b), new DeckVocalSnapshotReader(options), new VocalClashForecaster(options), _bus, options);
     }
 
     private IDeckSession Singer(bool stems)
@@ -119,7 +112,7 @@ public class VocalClashAudibilityTests
     {
         var plain = Singer(stems: false);
         var options = Options.Create(new VocalClashOptions());
-        var monitor = new VocalClashMonitor(_clock, new TwoDecks(_a, plain), new DeckVocalSnapshotReader(options), new VocalClashForecaster(options), _bus, options);
+        var monitor = new VocalClashMonitor(_clock, new DeckPair(_a, plain), new DeckVocalSnapshotReader(options), new VocalClashForecaster(options), _bus, options);
         monitor.OnFrame(_clock.Now);
         Assert.Equal(VocalClashState.Ahead, _warnings.Received[^1].State);
 

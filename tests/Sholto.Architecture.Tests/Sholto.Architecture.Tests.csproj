@@ -23,6 +23,7 @@
        Sholto.Host (the exe, assembly "Sholto") is deliberately not referenced: it is the composition root and
        may reference everything. Sholto.Interface.MainUI and Sholto.Interface.Bench are, so their references can be checked. -->
   <ItemGroup>
+    <ProjectReference Include="..\Sholto.TestSupport.Platform\Sholto.TestSupport.Platform.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
