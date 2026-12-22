@@ -29,7 +29,7 @@ public sealed class CoreStack(
     IManualLoopControl manualLoop,
     IDeckGridFollower gridFollower,
     ICrateMembershipCache crateMembership,
-    IRekordboxImport rekordboxImport,
+    IRekordboxImport? rekordboxImport,
     IDeckAutoGain autoGain)
 {
     public IDecks Decks { get; } = decks;
@@ -55,8 +55,8 @@ public sealed class CoreStack(
     /// <summary>The crate membership snapshot Glance scopes with; whatever changes a crate invalidates it.</summary>
     public ICrateMembershipCache CrateMembership { get; } = crateMembership;
 
-    /// <summary>Settings ▸ Import rekordbox library…</summary>
-    public IRekordboxImport RekordboxImport { get; } = rekordboxImport;
+    /// <summary>Settings ▸ Import rekordbox library…; null while the import is switched off.</summary>
+    public IRekordboxImport? RekordboxImport { get; } = rekordboxImport;
 
     /// <summary>Levels each deck by its track's measured loudness, under TRIM (Settings ▸ Auto gain).</summary>
     public IDeckAutoGain AutoGain { get; } = autoGain;

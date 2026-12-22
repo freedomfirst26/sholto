@@ -37,6 +37,9 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
 
     public ITutorialViewModelFactory? Tutorial { get; init; }
 
+    /// <summary>The feature flags; their defaults unless a test turns one on.</summary>
+    public FeatureOptions Features { get; init; } = new();
+
     public MainViewModel Build()
     {
         var logs = new RecordingLogFactory();
@@ -78,6 +81,7 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
             new ToastDelay(Options.Create(new ToastOptions())),
             FolderOpener,
             autoGainChip: null,
-            Options.Create(new CuePaneOptions())).Create();
+            Options.Create(new CuePaneOptions()),
+            Options.Create(Features)).Create();
     }
 }

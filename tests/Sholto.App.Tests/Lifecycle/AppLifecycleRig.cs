@@ -60,7 +60,8 @@ internal sealed class AppLifecycleRig
         string? musicDirOverride = null,
         string? analysisDirOverride = null,
         AudioDevice[]? devices = null,
-        SystemCheck? systemCheck = null)
+        SystemCheck? systemCheck = null,
+        bool rekordboxImport = true)
     {
         // A rig given a music override is not about the folders question, so the analysis folder is fixed too
         // (a temp folder) unless a test gives one: otherwise a fresh install would ask for it.
@@ -104,7 +105,7 @@ internal sealed class AppLifecycleRig
             Library.Library, Database, appThread, Library.Bus, musicDirOverride, analysisDirOverride,
             Directory.CreateTempSubdirectory("sholto-legacy-").FullName, Logs.Create("Library"), Logs.Create("Folders"));
         Lifecycle = new AppLifecycle(
-            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, RekordboxImport,
+            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, rekordboxImport ? RekordboxImport : null,
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
