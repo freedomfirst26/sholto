@@ -5,7 +5,7 @@ namespace Sholto.App.Browsing.Rekordbox;
 public sealed class RekordboxImportOptions
 {
     /// <summary>How far, in seconds, a library song's length may be from rekordbox's TotalTime and still split a tie
-    /// between same-name songs.</summary>
+    /// between same-name songs, or confirm a same-name song that shares no folder.</summary>
     public double DurationToleranceSec { get; set; } = 2.0;
 
     /// <summary>How far, in BPM, a grid's tempo points may drift from the first and still count as a steady tempo.</summary>

@@ -32,7 +32,7 @@ public sealed class GitHubReleaseFinderTests
 
         var asset = await Finder().FindAsync(null, CancellationToken.None);
 
-        Assert.Equal(new ReleaseAsset("v1.4.2", new Uri("https://example.test/v1.4.2/sholto-linux-x64.tar.gz")), asset);
+        Assert.Equal(new ReleaseAsset("v1.4.2", new Uri("https://example.test/v1.4.2/sholto-linux-x64.tar.gz"), null), asset);
     }
 
     [Fact]

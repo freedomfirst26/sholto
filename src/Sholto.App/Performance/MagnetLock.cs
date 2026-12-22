@@ -114,11 +114,10 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
         double target = leaderBpm;
         if (pf.Valid && pl.Valid)
         {
-            double errBeats = _barPhase.Beats(pf, pl);
             if (leaderJumped)
             {
                 // The leader beat-jumped: carry the follower to the leader's bar phase (plus the held offset) and keep the lock.
-                follower.Transport.SeekRelative((errBeats - _offsetBeats) * SecondsPerMinute / follower.SourceBpm);
+                follower.Transport.SeekRelative(_barPhase.BeatsFromHeld(pf, pl, _offsetBeats) * SecondsPerMinute / follower.SourceBpm);
                 _settleUntil = now + _options.LockSettle;
                 _nudge = 0;
             }
@@ -127,10 +126,10 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
                 if (_reanchor)
                 {
                     _reanchor = false;
-                    _offsetBeats = errBeats;
-                    _log.Info($"hold: offset {errBeats * MsPerMinute / leaderBpm:F1} ms after the loop");
+                    _offsetBeats = _barPhase.Beats(pf, pl);
+                    _log.Info($"hold: offset {_offsetBeats * MsPerMinute / leaderBpm:F1} ms after the loop");
                 }
-                double errMs = (errBeats - _offsetBeats) * MsPerMinute / leaderBpm;
+                double errMs = _barPhase.BeatsFromHeld(pf, pl, _offsetBeats) * MsPerMinute / leaderBpm;
                 if (Math.Abs(errMs) > _options.HoldBreakMs) return "phase ran away";
                 double want = Math.Clamp(errMs * _options.HoldGainPerMs, -_options.HoldNudgeCap, _options.HoldNudgeCap);
                 _nudge += (want - _nudge) * (1 - Math.Exp(-dt / _options.HoldSmoothSec));

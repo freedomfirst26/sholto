@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Formats.Tar;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using Sholto.App.Setup.Archives;
 using Sholto.App.Setup.Cleanup;
@@ -57,7 +58,7 @@ public sealed class AppFolderInstallerTests : IDisposable
     }
 
     private static readonly ReleaseAsset LinuxAsset =
-        new("v1.5.0", new Uri("https://example.test/v1.5.0/sholto-linux-x64.tar.gz"));
+        new("v1.5.0", new Uri("https://example.test/v1.5.0/sholto-linux-x64.tar.gz"), null);
 
     private static byte[] TarGz(UnixFileMode mode, params (string Name, string Text)[] entries)
     {
@@ -204,5 +205,41 @@ public sealed class AppFolderInstallerTests : IDisposable
         Assert.Equal("v1.4.2", File.ReadAllText(layout.VersionFile));
         Assert.Empty(Leftovers(layout.Root));
         Assert.Contains("warn: could not download v1.5.0 - nothing was changed", _console.Lines);
+    }
+
+    /// <summary>The whole path: GitHub's release answer, the real download, the install.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_archive_is_checked_against_the_checksum_GitHub_publishes(bool genuine)
+    {
+        const string url = "https://example.test/v1.5.0/sholto-linux-x64.tar.gz";
+        var options = new SetupOptions();
+        var layout = LinuxLayout();
+        Write(layout.AppExecutable, "old");
+        var published = TarGz(UnixFileMode.UserRead | UnixFileMode.UserWrite, ("Sholto", "new"));
+        var served = genuine ? published : TarGz(UnixFileMode.UserRead | UnixFileMode.UserWrite, ("Sholto", "tampered"));
+        var handler = new StubHttpHandler();
+        handler.Add(options.ReleasesApi + "/latest", $$"""
+            {
+              "tag_name": "v1.5.0",
+              "assets": [
+                { "name": "{{options.LinuxArchive}}", "browser_download_url": "{{url}}",
+                  "digest": "sha256:{{Convert.ToHexStringLower(SHA256.HashData(published))}}" }
+              ]
+            }
+            """);
+        handler.Add(url, served);
+        var http = new HttpClient(handler);
+        var asset = await new GitHubReleaseFinder(http, _console, new ReleaseAssetFactory(), options).FindAsync(null, CancellationToken.None);
+        var installer = new AppFolderInstaller(new VerifiedDownloader(http, new ScratchCleaner(), _console, options),
+            new FrameworkTarGz(), new InstalledVersion(), new ScratchCleaner(), _console, options);
+
+        var installed = await installer.InstallAsync(asset!, layout, CancellationToken.None);
+
+        Assert.Equal(genuine ? "new" : "old", File.ReadAllText(layout.AppExecutable));
+        Assert.Equal(genuine, installed);
+        Assert.Equal(!genuine, _console.Lines.Any(l => l.StartsWith("warn: checksum mismatch", StringComparison.Ordinal)));
+        Assert.Empty(Leftovers(layout.Root));
     }
 }

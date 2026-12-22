@@ -22,6 +22,7 @@ internal sealed class TrackAnalysisRunRig
     public QueuedAppThread AppThread { get; } = new();
     public List<bool> BasicOnAppThread { get; } = [];
     public List<bool> StemsOnAppThread { get; } = [];
+    public RecordingLogFactory Logs { get; } = new();
     public TrackAnalysisRun Run { get; }
 
     /// <param name="stemsOverlap">True for stem worker confirmed on CUDA; false (CPU) keeps stems serial after basic.</param>
@@ -45,7 +46,7 @@ internal sealed class TrackAnalysisRunRig
                 .CreateStems(s, AudioFileDecoder.TargetSampleRate),
             onStemsReady: (_, s) => { StemsReady.Add(s); StemsOnAppThread.Add(AppThread.IsCurrent); },
             stemMixture: new StemMixtureBalancer(),
-            log: new RecordingLogFactory().Create("Deck"));
+            log: Logs.Create("Deck"));
     }
 
     /// <summary>What <c>TrackLoading.BeginLoad</c> does to the run: a fresh <see cref="TrackAnalysis"/>, then
