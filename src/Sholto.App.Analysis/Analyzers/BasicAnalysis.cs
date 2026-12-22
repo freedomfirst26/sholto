@@ -24,4 +24,19 @@ public sealed record BasicAnalysis(
     double[]? RawBeatTimes = null,
     double[]? RawDownbeatTimes = null,
     GridHealth? GridHealth = null,
-    double? LoudnessLufs = null);
+    double? LoudnessLufs = null)
+{
+    /// <summary>The constant-spacing grid behind the analysis arrays, as long as the peaks (the track).</summary>
+    public Beatgrid TrackGrid() =>
+        new(BeatTimes, DownbeatTimes, Bpm, Peaks.Min.Length * Peaks.SecondsPerPeak);
+
+    public Beatgrid AdjustedGrid(Beatgrid detected, double? bpmOverride, double offsetSec, double durationSec)
+    {
+        if (durationSec <= 0) durationSec = BeatTimes.Length > 0 ? BeatTimes[^1] + 1 : 1;
+
+        // No override → keep the detected period untouched rather than
+        // round-tripping it through BPM and back.
+        var baseline = bpmOverride is { } bpm ? detected.AtBpm(bpm) : detected;
+        return (baseline with { DurationSec = durationSec }).ShiftedBy(offsetSec);
+    }
+}

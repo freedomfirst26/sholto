@@ -11,7 +11,7 @@ public sealed class LoadStallTests(LoadStallRig rig) : IClassFixture<LoadStallRi
     [Trait("Category", "Timing")]
     public void Loading_a_track_and_its_stems_never_stalls_the_playing_deck()
     {
-        var report = _rig.Probe.Run(_rig.Fixture);
+        var report = _rig.Probe.Run(_rig.Fixture, gcPolicyOff: false);
         string detail = string.Join(Environment.NewLine, report.Lines());
 
         Assert.True(report.Timing.Callbacks > 100, detail);

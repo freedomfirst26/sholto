@@ -1,4 +1,5 @@
 using Avalonia.Input;
+using Sholto.Data;
 
 namespace Sholto.Interface.Keyboard;
 
@@ -18,7 +19,7 @@ internal sealed class KeyboardGestureRecognizer(bool phraseTransitions) : IKeybo
     {
         var ctrl = (key.Modifiers & KeyModifiers.Control) != 0;
         var shift = (key.Modifiers & KeyModifiers.Shift) != 0;
-        if (key.Key == Key.Z) return ctrl && !shift ? new KeyboardGesture(KeyboardGestureIds.LoadUndo, -1, "key.ctrl+z") : null;
+        if (key.Key == Key.Z) return ctrl && !shift ? new KeyboardGesture(KeyboardGestureIds.LoadUndo, Origin.NoDeck, "key.ctrl+z") : null;
         var shiftDeck = shift ? 1 : 0;
         if (key.Key == Key.T)
             return _phraseTransitions && (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
@@ -37,21 +38,21 @@ internal sealed class KeyboardGestureRecognizer(bool phraseTransitions) : IKeybo
             Key.P => new KeyboardGesture(KeyboardGestureIds.PlayPress, shiftDeck, "key.p"),
             Key.M => new KeyboardGesture(KeyboardGestureIds.MarkerAdd, shiftDeck, "key.m"),
             Key.C => new KeyboardGesture(KeyboardGestureIds.HeadphoneCueToggle, shiftDeck, "key.c"),
-            Key.G => new KeyboardGesture(KeyboardGestureIds.GridEditOpen, -1, "key.g"),
+            Key.G => new KeyboardGesture(KeyboardGestureIds.GridEditOpen, Origin.NoDeck, "key.g"),
             _ => null,
         };
     }
 
     private KeyboardGesture? BeatFx(Key key) => key switch
     {
-        Key.F => new KeyboardGesture(KeyboardGestureIds.BeatFxToggle, -1, "key.f"),
-        Key.E => new KeyboardGesture(KeyboardGestureIds.BeatFxSelectPrevious, -1, "key.e"),
-        Key.R => new KeyboardGesture(KeyboardGestureIds.BeatFxSelectNext, -1, "key.r"),
-        Key.OemComma => new KeyboardGesture(KeyboardGestureIds.BeatFxShorter, -1, "key.,"),
-        Key.OemPeriod => new KeyboardGesture(KeyboardGestureIds.BeatFxLonger, -1, "key.."),
-        Key.OemMinus => new KeyboardGesture(KeyboardGestureIds.BeatFxLevelDown, -1, "key.-"),
-        Key.OemPlus => new KeyboardGesture(KeyboardGestureIds.BeatFxLevelUp, -1, "key.="),
-        Key.V => new KeyboardGesture(KeyboardGestureIds.BeatFxChannel, -1, "key.v"),
+        Key.F => new KeyboardGesture(KeyboardGestureIds.BeatFxToggle, Origin.NoDeck, "key.f"),
+        Key.E => new KeyboardGesture(KeyboardGestureIds.BeatFxSelectPrevious, Origin.NoDeck, "key.e"),
+        Key.R => new KeyboardGesture(KeyboardGestureIds.BeatFxSelectNext, Origin.NoDeck, "key.r"),
+        Key.OemComma => new KeyboardGesture(KeyboardGestureIds.BeatFxShorter, Origin.NoDeck, "key.,"),
+        Key.OemPeriod => new KeyboardGesture(KeyboardGestureIds.BeatFxLonger, Origin.NoDeck, "key.."),
+        Key.OemMinus => new KeyboardGesture(KeyboardGestureIds.BeatFxLevelDown, Origin.NoDeck, "key.-"),
+        Key.OemPlus => new KeyboardGesture(KeyboardGestureIds.BeatFxLevelUp, Origin.NoDeck, "key.="),
+        Key.V => new KeyboardGesture(KeyboardGestureIds.BeatFxChannel, Origin.NoDeck, "key.v"),
         _ => null,
     };
 

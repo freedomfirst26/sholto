@@ -48,11 +48,12 @@ namespace Sholto.Interface.Bench.Rendering;
 /// <param name="appThread">The app thread every deck marshals onto.</param>
 /// <param name="logs">The log factory every deck's diagnostics go through.</param>
 public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisStep stemStep, IAnalysisProvider analysisProvider,
-    IOptions<WaveformBandOptions> waveformBands, IAppThread appThread, ILogFactory logs, IKeyAnalysisStore? keyStore = null)
+    IOptions<WaveformBandOptions> waveformBands, IAppThread appThread, ILogFactory logs, IKeyAnalysisStore keyStore,
+    IBeatFxCatalog beatFxCatalog)
     : IBenchDeckFactory
 {
-    // No key cache unless one is given (the load-stall scenario gives an in-memory one, as the library database would be).
-    private readonly IKeyAnalysisStore _keyStore = keyStore ?? new NullKeyAnalysisStore();
+    private readonly IKeyAnalysisStore _keyStore = keyStore;
+    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
     private readonly ILogFactory _logs = logs;
     private readonly BeatgridFactory _beatgrids = new();
     // Providers stretch at the default KeyLockOptions (each gets its own stretcher), and every deck
@@ -63,9 +64,6 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
 
     // The Beat FX rack's sound at its defaults, as SholtoOptions registers them.
     private readonly IOptions<BeatFxRackOptions> _beatFxRack = Options.Create(new BeatFxRackOptions());
-
-    /// <inheritdoc/>
-    public IBeatFxCatalog BeatFxCatalog { get; } = new BeatFxCatalog();
 
     /// <summary>The format every Bench deck is attached with: 48 kHz stereo F32,
     /// the same deck format <see cref="AudioEngine"/> uses.</summary>
@@ -107,8 +105,8 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         keyAnalyzer: new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
         beatgrids: _beatgrids,
         // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
-        // trim -> EQ -> pad FX -> Beat FX rack -> COLOR filter, the rack built from this factory's one catalogue.
-        effectFactories: new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), BeatFxCatalog, _beatFxRack).DeckChain,
+        // trim -> EQ -> pad FX -> Beat FX rack -> COLOR filter, the rack built from the injected catalogue.
+        effectFactories: new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _beatFxCatalog, _beatFxRack).DeckChain,
         playbackProviders: _playbackProviders,
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),

@@ -25,7 +25,7 @@ public class MainViewModelFaceplateGuideTests
     public void Closing_the_guide_turns_inspect_off_at_the_start_of_the_collapse()
     {
         var overlay = new Sholto.Interface.Faceplate.ViewModels.FaceplateViewModel(
-            new Sholto.Interface.Faceplate.Model.FaceplateDocLoader().Load(
+            new Sholto.Interface.Faceplate.Model.FaceplateDocLoader(new Sholto.Interface.Faceplate.Model.FaceplateDocFactory()).Load(
                 new Sholto.Interface.Faceplate.Devices.DdjFlx4.DdjFlx4Faceplate()), rig.Bus);
         rig.Vm.AttachFaceplate(overlay);
         var inspect = rig.Record<SetInspectMode>();

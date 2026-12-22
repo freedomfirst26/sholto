@@ -6,7 +6,7 @@ namespace Sholto.Interface.Bench.LoadStall;
 /// <summary>A stand-in sound card: a dedicated thread that pulls one buffer from the router every period, in real time, the
 /// way the device's callback does. A GC that suspends the process delays the next pull, which the router's own timing
 /// recorder sees as a late callback, exactly as on a real device. Allocates nothing per callback.</summary>
-public sealed class PacedAudioThread : IDisposable
+public sealed class PacedAudioThread : IPacedAudioThread
 {
     private readonly SoundComponent _router;
     private readonly int _channels;

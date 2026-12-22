@@ -2,7 +2,9 @@ using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.Data;
 using Sholto.Interface.Bench.Headless;
@@ -19,15 +21,17 @@ public sealed class ScratchProbeTestFactory
     {
         var appThread = new ImmediateAppThread();
         var decoder = new AudioFileDecoder([]);
+        var beatFxCatalog = new BeatFxCatalog();
         var deckFactory = new BenchDeckFactory(
             decoder,
             new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()),
-            appThread, new RecordingLogFactory());
+            appThread, new RecordingLogFactory(), new NullKeyAnalysisStore(), beatFxCatalog);
         var hosts = new HeadlessHostFactory(new BenchDeck(deckFactory), deckFactory, decoder, new DeckAdvance(deckFactory),
-            appThread, new EqualPowerCrossfade(), new RecordingLogFactory());
+            appThread, new EqualPowerCrossfade(), new RecordingLogFactory(), beatFxCatalog);
+        var probeOptions = Options.Create(new ScratchProbeOptions());
         return new ScratchProbe(hosts, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())), deckFactory,
-            new PositionRamp(), Options.Create(new ScratchOptions()), Options.Create(new ScratchProbeOptions()));
+            new PositionRamp(), new HandScriptFactory(), new ScratchMeter(probeOptions), Options.Create(new ScratchOptions()), probeOptions);
     }
 }

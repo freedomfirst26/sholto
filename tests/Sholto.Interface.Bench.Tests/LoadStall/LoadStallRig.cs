@@ -4,6 +4,7 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Audio;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.Memory;
 using Sholto.Interface.Bench.LoadStall;
 using Sholto.Interface.Bench.Rendering;
@@ -24,11 +25,12 @@ public sealed class LoadStallRig : IDisposable
         var deckFactory = new BenchDeckFactory(decoder, new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
             Options.Create(new WaveformBandOptions()), new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory(),
-            new PreparedKeyAnalysisStore());
+            new PreparedKeyAnalysisStore(), new BeatFxCatalog());
         Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool), new StemMixtureBalancer(),
             new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
-            new GcLatencyPolicy(), new GcMeter(), pool, Options.Create(Settings));
-        Fixture = new LoadStallFixtureFactory(new SyntheticTrackWriter()).Create(_dir, Settings);
+            new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(), new GcMeter(), pool, Options.Create(Settings));
+        Fixture = new LoadStallFixtureFactory().Create(_dir, Settings);
+        new LoadStallFixtureWriter(new SyntheticTrackWriter()).Write(Fixture, Settings);
     }
 
     public LoadStallOptions Settings { get; } = new();

@@ -11,7 +11,9 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Performance;
+using Sholto.App.Transitions;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App;
 
@@ -31,7 +33,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
     private readonly ILogFactory _logs = logs;
 
     public void Register(ICommandRegistry registry, IQueryRegistry queries, CoreStack core, ICueRouting cueRouting,
-        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle)
+        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle, ITransitionConductor? transition)
     {
         var transport = new TransportCommandHandlers(core.Decks, core.Playback, cueRouting, core.CuePoint);
         registry.Register<TogglePlay>(transport);
@@ -181,6 +183,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
 
         registry.Register<TouchPlatter>(platter);
         registry.Register<TurnPlatter>(platter);
+        if (transition is not null)
+            registry.Register<QueueTransition>(new QueueTransitionCommandHandler(transition));
         // How long a flung platter coasts after release (Settings ▸ Backspin release); the lifecycle saves it.
         registry.Register<SetBackspinTime>(core.BackspinFeel);
         registry.Register<SetBackspinDistance>(core.BackspinFeel);

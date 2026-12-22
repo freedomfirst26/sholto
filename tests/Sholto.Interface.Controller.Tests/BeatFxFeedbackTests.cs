@@ -17,7 +17,7 @@ public class BeatFxFeedbackTests
 
     private ControllerFeedback Make(ControllerSurface controller)
     {
-        var feedback = new ControllerFeedback(controller, _bus, _clock);
+        var feedback = new ControllerFeedback(controller, _bus, new LoopLightBlinker(controller, _clock));
         feedback.Subscribe();
         return feedback;
     }
@@ -48,7 +48,7 @@ public class BeatFxFeedbackTests
     public void Reapply_repaints_the_light()
     {
         var surface = new RecordingControlSurface();
-        using var feedback = new ControllerFeedback(surface, _bus, _clock);
+        using var feedback = new ControllerFeedback(surface, _bus, new LoopLightBlinker(surface, _clock));
         feedback.Subscribe();
         _bus.Publish(State(on: true));
         surface.BeatFxOn = false;

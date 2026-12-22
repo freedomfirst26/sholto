@@ -11,4 +11,8 @@ internal sealed class SettableFrameClock : IFrameClock
     public void Subscribe(IFrameTickHandler handler, int order)
     {
     }
+
+    public void Unsubscribe(IFrameTickHandler handler)
+    {
+    }
 }

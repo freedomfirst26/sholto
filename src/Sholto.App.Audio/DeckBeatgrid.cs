@@ -214,12 +214,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         if (detected is null || detected.Bpm <= 0) return;
 
         double durationSec = _sampleCount() / (double)AudioFileDecoder.TargetSampleRate;
-        if (durationSec <= 0) durationSec = detected.BeatTimes.Length > 0 ? detected.BeatTimes[^1] + 1 : 1;
-
-        // No override → keep the detected period untouched rather than
-        // round-tripping it through BPM and back.
-        var baseline = _bpmOverride is { } bpm ? _detected.AtBpm(bpm) : _detected;
-        _effective = (baseline with { DurationSec = durationSec }).ShiftedBy(_offsetSec);
+        _effective = detected.AdjustedGrid(_detected, _bpmOverride, _offsetSec, durationSec);
 
         var (beats, downs) = _effective.Materialise();
         if (downs.Length == 0) return;

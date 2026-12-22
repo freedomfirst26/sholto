@@ -3,7 +3,6 @@ using Sholto.App;
 using Sholto.App.Lifecycle;
 using Sholto.App.Performance;
 using Sholto.App.Transitions;
-using Sholto.Data.Transitions;
 using Sholto.App.VocalClash;
 using Sholto.Data;
 using Sholto.Interface.Bench.Controller;
@@ -56,13 +55,12 @@ public sealed class HeadlessInputStackFactory(
         var inspectMode = new InspectMode(_publisher);
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
-        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle);
-        gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
+        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition);
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
-        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, gestures.Clock);
+        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, new LoopLightBlinker(gestures.Surface, gestures.Clock));
         feedback.Subscribe();
 
         _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();

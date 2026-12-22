@@ -63,7 +63,7 @@ public class TutorialScriptContentTests
     [Fact]
     public void Every_control_is_a_DDJ_FLX4_control()
     {
-        var doc = new FaceplateDocLoader().Load(new DdjFlx4Faceplate());
+        var doc = new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate());
         var known = doc.Controls.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
 
         var controls = Steps.Where(s => s.ControlId is not null).Select(s => s.ControlId!).ToList();

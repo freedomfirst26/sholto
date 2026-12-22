@@ -57,4 +57,19 @@ public sealed class ManualFrameClockTests
 
         Assert.Throws<InvalidOperationException>(() => clock.Advance(TimeSpan.FromMilliseconds(16)));
     }
+
+    [Fact]
+    public void An_unsubscribed_handler_is_not_ticked_and_the_others_still_are()
+    {
+        var clock = new ManualFrameClock();
+        var ticked = new List<string>();
+        var leaving = new LambdaFrameHandler(_ => ticked.Add("leaving"));
+        clock.Subscribe(leaving, 0);
+        clock.Subscribe(new LambdaFrameHandler(_ => ticked.Add("staying")), 1);
+
+        clock.Unsubscribe(leaving);
+        clock.Tick();
+
+        Assert.Equal(["staying"], ticked);
+    }
 }

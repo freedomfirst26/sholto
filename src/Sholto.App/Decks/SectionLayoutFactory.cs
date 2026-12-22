@@ -15,7 +15,7 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
 
     public SectionLayout Create(BasicAnalysis basic, MusicStyle style)
     {
-        var grid = GridOf(basic);
+        var grid = basic.TrackGrid();
         SectionLayout layout;
         if (grid.IsEmpty)
         {
@@ -32,9 +32,4 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
     }
 
     public SectionLayout Empty() => _empty;
-
-    /// <summary>The constant-spacing grid behind the analysis arrays, as long as the peaks (the track).</summary>
-    private Beatgrid GridOf(BasicAnalysis basic) =>
-        new(basic.BeatTimes, basic.DownbeatTimes, basic.Bpm,
-            basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak);
 }

@@ -17,7 +17,7 @@ public class FaceplateCommandReceivedTests
 
     public FaceplateCommandReceivedTests()
     {
-        _vm = new FaceplateViewModel(new FaceplateDocLoader().Load(new DdjFlx4Faceplate()), _sender);
+        _vm = new FaceplateViewModel(new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate()), _sender);
         _vm.BlinkRequested += _blinked.Add;
     }
 
@@ -211,7 +211,7 @@ public class FaceplateCommandReceivedTests
     public void A_view_model_subscribed_to_the_bus_follows_inspect_mode_and_echoed_commands()
     {
         var bus = new DataBus(new ThrowingFailureSink());
-        var overlayDocLoader = new FaceplateDocLoader();
+        var overlayDocLoader = new FaceplateDocLoader(new FaceplateDocFactory());
         // The overlay itself needs Avalonia; build the
         // view model and subscribe it the way FaceplateOverlayFactory does.
         var vm = new FaceplateViewModel(overlayDocLoader.Load(new DdjFlx4Faceplate()), bus);

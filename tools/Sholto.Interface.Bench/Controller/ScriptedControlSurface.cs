@@ -45,6 +45,7 @@ public sealed class ScriptedControlSurface : IControlSurface
     public void SetHeadphoneCueLight(int deck, bool on) { }
     public void SetTransportCueLight(int deck, bool on) { }
     public void SetMasterCueLight(bool on) { }
+    public void SetBeatFxLight(bool on) { }
     public void SetPadPage(int deck, PadPage page) { }
 
     public void Dispose() { }

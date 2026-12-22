@@ -39,7 +39,7 @@ internal sealed class TourWindowRig
         var app = new TestMainViewModelFactory(tours).Create(new AudioFileDecoder([]));
         Vm = app.Vm;
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), app.Bus, app.Bus).Create(new DdjFlx4Faceplate());
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), app.Bus, app.Bus).Create(new DdjFlx4Faceplate());
         Window = new MainWindow(overlay, themes.Catalog, Router, new AppIconFactory(), new ThemeBrushesFactory(),
             new RecordingLogFactory(), new ModalScrimBrushFactory(Options.Create(new ModalBlurOptions())), new ModalBlurFactory(Options.Create(new ModalBlurOptions()))) { DataContext = Vm };
         Window.Show();

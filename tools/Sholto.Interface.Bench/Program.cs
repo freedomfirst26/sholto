@@ -1,27 +1,37 @@
 using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Scheduling;
+using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.BeatTracking;
 using Sholto.App.GpuPack;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
+using Sholto.App.Memory;
 using Sholto.App.Performance;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Labelled;
 using Sholto.Data;
+using Sholto.Interface.Bench.AutoGain;
+using Sholto.Interface.Bench.Beats;
 using Sholto.Interface.Bench.Behaviour;
+using Sholto.Interface.Bench.Channels;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Headless;
+using Sholto.Interface.Bench.LoadStall;
 using Sholto.Interface.Bench.Phrases;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Bench.Sound;
+using Sholto.Interface.Bench.Stems;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 
@@ -48,12 +58,17 @@ internal static class Program
         var appThread = new ImmediateAppThread();
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread, logs);
+        var beatFxCatalog = new BeatFxCatalog();
+        var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread, logs,
+            new NullKeyAnalysisStore(), beatFxCatalog);
         var benchDeck = new BenchDeck(deckFactory);
         var crossfade = new EqualPowerCrossfade();
         var deckAdvance = new DeckAdvance(deckFactory);
 
-        var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs).Create();
+        var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs, beatFxCatalog).Create();
+        var ledBus = new DataBus(new BenchHandlerFailureSink());
+        var ledSurface = new ScriptedControlSurface();
+        var ledFeedback = new ControllerFeedback(ledSurface, ledBus, new LoopLightBlinker(ledSurface, new ManualFrameClock()));
 
         // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
         var gpuPack = new GpuPackFolderFactory().Create();
@@ -78,25 +93,27 @@ internal static class Program
             new PhraseReportFormatter(metricsOptions),
             Console.Out);
 
-        var offlineRenderer = new OfflineRenderer(benchDeck, crossfade, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())));
+        var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
+        var offlineRenderer = new OfflineRenderer(benchDeck, crossfade, routers);
         var soundMeter = new FfmpegSoundMeter();
         // The auto gain proof decodes like the beats command (ffmpeg first) so FLAC and friends work too.
-        var autoGain = new Sholto.Interface.Bench.AutoGain.AutoGainCommand(
-            beatDecoder, new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer(),
+        var autoGain = new AutoGainCommand(
+            beatDecoder, new LoudnessAnalyzer(),
             new AutoGainLevel(Options.Create(new AutoGainOptions())), benchDeck, offlineRenderer, soundMeter, Console.Out);
 
         // The load-stall scenario: deck 1 plays in real time while deck 2 loads a long track and its stems, as the app does.
-        var loadStallOptions = new Sholto.Interface.Bench.LoadStall.LoadStallOptions();
-        var samplePool = new Sholto.App.Analysis.Samples.SampleBufferPool(Options.Create(new Sholto.App.Analysis.Samples.SampleBufferPoolOptions()));
-        var loadStall = new Sholto.Interface.Bench.LoadStall.LoadStallCommand(
-            new Sholto.Interface.Bench.LoadStall.LoadStallProbe(
+        var loadStallOptions = new LoadStallOptions();
+        var samplePool = new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
+        var loadStall = new LoadStallCommand(
+            new LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
-                    logs, new Sholto.Interface.Bench.LoadStall.PreparedKeyAnalysisStore())),
+                    logs, new PreparedKeyAnalysisStore(), beatFxCatalog)),
                 decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool), new StemMixtureBalancer(),
-                new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
-                args.Contains("--gc-policy-off") ? new Sholto.Interface.Bench.LoadStall.NoGcLatencyPolicy() : new Sholto.App.Memory.GcLatencyPolicy(),
-                new Sholto.Interface.Bench.LoadStall.GcMeter(), samplePool, Options.Create(loadStallOptions)),
-            new Sholto.Interface.Bench.LoadStall.LoadStallFixtureFactory(new Sholto.Interface.Bench.LoadStall.SyntheticTrackWriter()),
+                routers,
+                new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(),
+                new GcMeter(), samplePool, Options.Create(loadStallOptions)),
+            new LoadStallFixtureFactory(),
+            new LoadStallFixtureWriter(new SyntheticTrackWriter()),
             loadStallOptions, Console.Out);
 
         return new BenchCli(
@@ -107,11 +124,12 @@ internal static class Program
             deckAdvance,
             headlessHost,
             crossfade,
-            new InputLatencyBenchmark(headlessHost),
-            new Beats.BeatsCommand(beatDecoder, beatTracking.Analyzer),
-            new Stems.StemsCommand(),
+            new InputLatencyBenchmark(headlessHost, ledBus, ledFeedback),
+            new BeatsCommand(beatDecoder, beatTracking.Analyzer),
+            new StemsCommand(),
             phrases,
-            new Channels.ChannelTestCommand(new Channels.SingleChannelToneFactory(), Console.Out),
+            new ChannelTestCommand(new ChannelTestArgumentsFactory(), new MiniAudioPlaybackEngineFactory(), new PlaybackDevicePicker(),
+                new SingleChannelToneFactory(), Console.Out),
             autoGain,
             loadStall).Run(args);
     }

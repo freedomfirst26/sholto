@@ -1,3 +1,5 @@
+using Sholto.Data;
+
 namespace Sholto.Interface.Keyboard;
 
 /// <summary>The keyboard's gestures. Play, load and the loop and memory keys share their ids with the
@@ -6,26 +8,26 @@ namespace Sholto.Interface.Keyboard;
 /// the others (Key lock's K among them: the FLX4's is a KEY SHIFT pad) exist only on the keyboard.</summary>
 internal static class KeyboardGestureIds
 {
-    public const string PlayPress = "play.press";
-    public const string PlayQueue = "play.queue";
-    public const string LoadPress = "load.press";
+    public const string PlayPress = SharedGestureIds.PlayPress;
+    public const string PlayQueue = SharedGestureIds.PlayQueue;
+    public const string LoadPress = SharedGestureIds.LoadPress;
     public const string MarkerAdd = "marker.add";
     public const string GridEditOpen = "gridedit.open";
     public const string LoadUndo = "load.undo";
     public const string HeadphoneCueToggle = "headphonecue.toggle";
-    public const string LoopIn = "loop.in";
-    public const string LoopOut = "loop.out";
-    public const string Reloop = "beatloop.shift";
-    public const string CueLoopCallPrevious = "cueloopcall.prev";
-    public const string CueLoopCallNext = "cueloopcall.next";
-    public const string DeleteCalledMemory = "cueloopcall.prev.shift";
+    public const string LoopIn = SharedGestureIds.LoopIn;
+    public const string LoopOut = SharedGestureIds.LoopOut;
+    public const string Reloop = SharedGestureIds.Reloop;
+    public const string CueLoopCallPrevious = SharedGestureIds.CueLoopCallPrevious;
+    public const string CueLoopCallNext = SharedGestureIds.CueLoopCallNext;
+    public const string DeleteCalledMemory = SharedGestureIds.DeleteCalledMemory;
     public const string KeyLockToggle = "keylock.toggle";
-    public const string BeatFxToggle = "beatfx.toggle";
-    public const string BeatFxSelectPrevious = "beatfx.select.prev";
-    public const string BeatFxSelectNext = "beatfx.select.next";
-    public const string BeatFxShorter = "beatfx.shorter";
-    public const string BeatFxLonger = "beatfx.longer";
+    public const string BeatFxToggle = SharedGestureIds.BeatFxToggle;
+    public const string BeatFxSelectPrevious = SharedGestureIds.BeatFxSelectPrevious;
+    public const string BeatFxSelectNext = SharedGestureIds.BeatFxSelectNext;
+    public const string BeatFxShorter = SharedGestureIds.BeatFxShorter;
+    public const string BeatFxLonger = SharedGestureIds.BeatFxLonger;
     public const string BeatFxLevelDown = "beatfx.level.down";
     public const string BeatFxLevelUp = "beatfx.level.up";
-    public const string BeatFxChannel = "beatfx.channel";
+    public const string BeatFxChannel = SharedGestureIds.BeatFxChannel;
 }
