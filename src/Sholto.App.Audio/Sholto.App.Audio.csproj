@@ -16,9 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NAudio" Version="2.3.0" />
+    <PackageReference Include="NAudio" Version="2.4.0" />
+    <!-- NAudio 2.4 no longer pulls NAudio.Wasapi in for plain net6.0+ targets; WasapiEndpointFormatProbe needs it. -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
     <PackageReference Include="NLayer.NAudioSupport" Version="1.4.0" />
-    <PackageReference Include="SoundFlow" Version="1.4.1" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
   </ItemGroup>
 
   <PropertyGroup>
