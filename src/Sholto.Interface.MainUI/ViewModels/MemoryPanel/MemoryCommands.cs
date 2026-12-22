@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.ViewModels;
+namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 /// <summary>Sends one deck's memory-point commands (see <see cref="IMemoryCommands"/>).</summary>
 public sealed class MemoryCommands(int deck, ICommandSender sender) : IMemoryCommands

@@ -1,4 +1,4 @@
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>What a mark the memory painter places on the waveform stands for.</summary>
 public enum MemoryMarkKind

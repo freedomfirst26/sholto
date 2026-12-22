@@ -4,7 +4,9 @@ using Sholto.Interface.MainUI.Shell;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>The Folders panel's Recording folder card: where mix recordings are saved, a Change… that picks another
+/// folder, an Open folder that shows it in the file manager, and Use default. The folder is the App's; this only
+/// mirrors it.</summary>
 /// <remarks>Follows <see cref="MixRecordingFolderChanged"/> (a state event, so the current folder arrives on subscribe)
 /// and <see cref="MixRecordingFolderUnavailable"/> (shown as the card's problem until the folder changes). A pick or
 /// Use default is only sent; the App's answer is what the card then shows.</remarks>

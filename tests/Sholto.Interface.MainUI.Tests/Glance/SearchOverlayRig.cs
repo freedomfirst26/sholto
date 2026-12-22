@@ -35,35 +35,7 @@ internal sealed class SearchOverlayRig
             Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var deck2 = new DeckViewModelFactory(bus, bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
             Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
-        var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
-        var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
-        var overlays = new OverlayViewModelFactory(new TagRecency(), bus, bus, bus, appThread);
-        Vm = new MainViewModelFactory(
-            themeViewModel,
-            overlays,
-            Rig.Library,
-            bus,
-            bus,
-            appThread,
-            Rig.Glance,
-            new LoadFeedbackViewModel(bus, bus),
-            new TrackActionsViewModel(overlays.NewName()),
-            new OutputPickerViewModel(),
-            deck1,
-            deck2,
-            waveformStyle,
-            new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
-                new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
-            new SettingsViewModel(bus, bus, new KnobScaleFactory()),
-            new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
-                new RecordingFolderViewModel(bus, bus, new FakeFolderOpener()),
-                Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(bus, bus),
-            new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
-                new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
-                new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus, Rig.Ratings), new TransitionChipViewModelFactory(bus)).Create();
+        Vm = new MainViewModelBuilder(bus, appThread, themes, new TagRecency(), Rig.Library, Rig.Glance, deck1, deck2, Rig.Ratings).Build();
         // The overlay draws from the theme's brushes, which the real window publishes to its resources.
         var window = new Window { Width = 1100, Height = 760 };
         window.Resources.MergedDictionaries.Add(new ThemeBrushesFactory().Create(themes.Catalog.All[0]));

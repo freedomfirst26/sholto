@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.ViewModels;
+namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 /// <summary>One row of the memory panel: a memory cue or a saved loop as the App last described it, plus the row's
 /// own presentation state (renaming, picking a colour). Every change is a command; the row changes when the App

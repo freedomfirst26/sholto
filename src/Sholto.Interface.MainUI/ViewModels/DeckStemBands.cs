@@ -5,14 +5,17 @@ namespace Sholto.Interface.MainUI.ViewModels;
 public sealed class DeckStemBands(double downLevel) : IDeckStemBands
 {
     private const int Stems = 3;
+    private const int Drums = 0;
+    private const int Vocals = 1;
+    private const int Instrumental = 2;
 
     private readonly double _downLevel = downLevel;
     private readonly bool[] _muted = new bool[Stems];
     private readonly double[] _level = [1.0, 1.0, 1.0];
 
-    public bool LowDown => Down(0);
-    public bool MidDown => Down(2);
-    public bool HighDown => Down(1);
+    public bool LowDown => Down(Drums);
+    public bool MidDown => Down(Instrumental);
+    public bool HighDown => Down(Vocals);
 
     public string? Tip
     {

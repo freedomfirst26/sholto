@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
@@ -7,9 +8,16 @@ namespace Sholto.Interface.MainUI.Controls;
 
 internal sealed class WaveformPaletteSync : IWaveformPaletteSync
 {
+    // A neutral section is a quiet tint of the label colour, as on the minimap.
+    private const byte NeutralAlpha = 0x55;
+
     private WaveformPalette? _baked;
     private WaveformPalette? _penFor;
     private IPen? _pen;
+    private WaveformPalette? _cueColoursFor;
+    private SKColor[] _cueColours = [];
+    private MinimapPalette? _kindColoursFor;
+    private SKColor[] _kindColours = [];
 
     public void MarkBaked(WaveformPalette palette) => _baked = palette;
 
@@ -33,5 +41,30 @@ internal sealed class WaveformPaletteSync : IWaveformPaletteSync
             _penFor = p;
         }
         return _pen;
+    }
+
+    public SKColor[] CueColours(WaveformPalette palette)
+    {
+        if (ReferenceEquals(palette, _cueColoursFor)) return _cueColours;
+        var colours = new SKColor[palette.Cues.Count];
+        for (var i = 0; i < colours.Length; i++) colours[i] = ToSk(palette.Cues[i]);
+        _cueColours = colours;
+        _cueColoursFor = palette;
+        return colours;
+    }
+
+    public SKColor[] SectionKindColours(MinimapPalette palette)
+    {
+        if (ReferenceEquals(_kindColoursFor, palette)) return _kindColours;
+        var kinds = Enum.GetValues<DeckSectionKind>();
+        var colours = new SKColor[kinds.Length];
+        foreach (var kind in kinds)
+        {
+            var c = ToSk(palette.For(kind));
+            colours[(int)kind] = kind == DeckSectionKind.Section ? c.WithAlpha(NeutralAlpha) : c;
+        }
+        _kindColoursFor = palette;
+        _kindColours = colours;
+        return colours;
     }
 }

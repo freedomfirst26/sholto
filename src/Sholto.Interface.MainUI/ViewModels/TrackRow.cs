@@ -107,7 +107,7 @@ public sealed class TrackRow : INotifyPropertyChanged
         0 => "Click again to clear the rating",
         { } n => $"Click again to change rating to {n}★",
         null when _rating == 0 => "Rate this song",
-        _ => $"{_rating} of 5 stars (click a star twice to change it)",
+        _ => $"{_rating} of {StarRatingExtensions.MaxStars} stars (click a star twice to change it)",
     };
 
     private bool _stemsReady;
