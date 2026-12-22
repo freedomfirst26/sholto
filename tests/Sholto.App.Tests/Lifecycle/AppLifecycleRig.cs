@@ -94,7 +94,7 @@ internal sealed class AppLifecycleRig
         AutoGain.Start();
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
         DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2),
-            new DeckTrackSaves(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Logs.Create("Memory")), appThread, Library.Bus,
+            new DeckTrackSaves(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, new MarkerWriteQueue(), Logs.Create("Memory")), appThread, Library.Bus,
             new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), Logs.Create("Memory"));
         var folderOptions = Options.Create(new AnalysisFolderOptions());
         Folders = new LibraryFolders(

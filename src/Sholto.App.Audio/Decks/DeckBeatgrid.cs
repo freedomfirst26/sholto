@@ -114,6 +114,11 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     private double? _bpmOverride;            // null = use the detected BPM
     private double _offsetSec;               // phase shift applied to the whole grid
 
+    // The grid saved positions were last matched to the audio on, when that is not the detected one: a two-point or an
+    // imported grid. BPM steps on top of it carry positions by beat number, so ResetGrid undoes those steps first and
+    // only then goes back to the detection by nearest beat. Null = the detected grid.
+    private Beatgrid? _matchedGrid;
+
     /// <summary>Effective BPM: explicit override if any, else the detected
     /// tempo.</summary>
     private double EffectiveBpm => _bpmOverride ?? _detected.Bpm;
@@ -128,6 +133,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         _effective = _emptyGrid;
         _bpmOverride = null;
         _offsetSec = 0.0;
+        _matchedGrid = null;
         SetGridNudged(false);
     }
 
@@ -167,7 +173,10 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
                 // Bail if the user swapped tracks while we were reading.
                 if (path != _currentFilePath()) return;
                 if (adj is not null)
+                {
                     ApplyGridAdjustment(adj.Value.BpmOverride, adj.Value.OffsetSec);
+                    await RecoverMatchedGridAsync(path);
+                }
                 else
                     await ApplyImportedGridAsync(path);
             }
@@ -189,8 +198,27 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         double? bpmOverride = Math.Abs(grid.Bpm - _detected.Bpm) < SameBpmTolerance ? null : grid.Bpm;
         double offsetSec = grid.DownbeatSec - _detected.AnchorSec;
         ApplyGridAdjustment(bpmOverride, offsetSec);
+        _matchedGrid = _effective;
         await _gridStore.PutAsync(path, bpmOverride, offsetSec, BeatgridAnalyzer.GridVersion);
         _log.Info($"imported grid applied: {grid.Bpm:F2} BPM, downbeat {grid.DownbeatSec:F3}s");
+    }
+
+    /// <summary>Work out <see cref="_matchedGrid"/> for an adjustment saved in an earlier session, which kept only the
+    /// override and the offset: a downbeat moved by more than a bar came from two clicked points; a tempo nearer the
+    /// imported one than the detected one started from the import; anything else is BPM steps and nudges.</summary>
+    private async Task RecoverMatchedGridAsync(string path)
+    {
+        if (_bpmOverride is not { } bpm) return;   // the detected tempo: nothing to tell apart
+        var loaded = _effective;
+        if (Math.Abs(_offsetSec) > loaded.BarPeriodSec)
+        {
+            _matchedGrid = loaded;
+            return;
+        }
+        var imp = await _gridStore.TryGetImportedAsync(path);
+        if (imp is not { } grid || path != _currentFilePath() || _matchedGrid is not null) return;
+        if (Math.Abs(bpm - grid.Bpm) < Math.Abs(bpm - _detected.Bpm))
+            _matchedGrid = loaded.AtBpm(grid.Bpm).PivotedAt(grid.DownbeatSec);
     }
 
     /// <inheritdoc/>
@@ -198,6 +226,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     {
         _bpmOverride = bpmOverride;
         _offsetSec = offsetSec;
+        _matchedGrid = null;
         bool adjusted = bpmOverride is not null || Math.Abs(offsetSec) > NoOffsetToleranceSec;
         SetGridNudged(adjusted);
         RegenerateGrid();
@@ -244,7 +273,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         _bpmOverride = Math.Abs(next - detectedBpm) < SameBpmTolerance ? null : next;
         RegenerateGrid();
         AfterAdjustment();
-        RaiseGridAdjusted(before);
+        RaiseGridAdjusted(before, _effective);
         _log.Info($"BPM {(_bpmOverride is null ? "→ detected" : $"override → {_bpmOverride:F2}")} (Δ{deltaBpm:+0.00;-0.00})");
     }
 
@@ -261,7 +290,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         _offsetSec += delta;
         RegenerateGrid();
         AfterAdjustment();
-        RaiseGridAdjusted(before);
+        RaiseGridAdjusted(before, _effective);
         _log.Info($"grid offset {beats:+#;-#;0} beat ({_offsetSec*1000:+0.0;-0.0} ms total)");
     }
 
@@ -274,7 +303,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         _offsetSec += seconds;
         RegenerateGrid();
         AfterAdjustment();
-        RaiseGridAdjusted(before);
+        RaiseGridAdjusted(before, _effective);
         _log.Info($"grid offset fine ({_offsetSec*1000:+0.0;-0.0} ms total)");
     }
 
@@ -301,8 +330,9 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         _bpmOverride = Math.Abs(newBpm - detectedBpm) < SameBpmTolerance ? null : newBpm;
         _offsetSec = tA - _detected.AnchorSec;   // make tA a downbeat
         RegenerateGrid();
+        _matchedGrid = _effective;
         AfterAdjustment();
-        RaiseGridAdjusted(before);
+        RaiseGridRefitted(before, _effective);
         _log.Info($"two-point grid: {bars} bar(s) in {span:F3}s → {newBpm:F3} BPM, anchor {tA:F3}s");
     }
 
@@ -317,17 +347,33 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         string? path = _currentFilePath();
         if (path is not null)
             _ = _gridStore.PutAsync(path, null, 0.0, BeatgridAnalyzer.GridVersion);
-        RaiseGridAdjusted(before);
+        // Undo in steps, so a listener can undo each: the BPM steps (same anchor), the nudges (same tempo), then a
+        // two-point or imported grid. Steps that change nothing are not raised.
+        var matched = (_matchedGrid ?? _effective) with { DurationSec = _effective.DurationSec };
+        _matchedGrid = null;
+        var tempoUndone = before with { BeatPeriodSec = matched.BeatPeriodSec, DurationSec = matched.DurationSec };
+        RaiseGridAdjusted(before, tempoUndone);
+        RaiseGridAdjusted(tempoUndone, matched);
+        RaiseGridRefitted(matched, _effective);
         _log.Info("grid reset to detected");
     }
 
-    /// <summary>Tell <see cref="GridAdjusted"/> listeners the DJ moved the grid from <paramref name="before"/>, when the
-    /// effective grid really changed. Only the DJ's own adjustments call this; loading and analysis never do.</summary>
-    private void RaiseGridAdjusted(Beatgrid before)
+    /// <summary>Tell <see cref="GridAdjusted"/> listeners the DJ moved the grid from <paramref name="before"/> to
+    /// <paramref name="after"/>, when the two really differ. Only the DJ's own adjustments
+    /// call this; loading and analysis never do.</summary>
+    private void RaiseGridAdjusted(Beatgrid before, Beatgrid after)
     {
-        var after = _effective;
         if (before == after) return;
         GridAdjusted?.Invoke(before, after);
+    }
+
+    /// <summary>As <see cref="RaiseGridAdjusted"/>, for a grid laid afresh over the audio (two points, or off a two-point
+    /// or imported grid) rather than stepped in tempo. Listeners tell the two apart by the anchor, so when the old and
+    /// new downbeats happen to coincide the old grid is named by its next downbeat: the same grid, another anchor.</summary>
+    private void RaiseGridRefitted(Beatgrid before, Beatgrid after)
+    {
+        bool looksLikeTempoStep = before.AnchorSec == after.AnchorSec && before.BeatPeriodSec != after.BeatPeriodSec;
+        RaiseGridAdjusted(looksLikeTempoStep ? before.ShiftedBy(before.BarPeriodSec) : before, after);
     }
 
     /// <summary>Mark nudged + persist the (override, offset) pair. Clears the

@@ -36,7 +36,9 @@ internal sealed class HotCueRig
         HotCues = new DeckHotCues(_library.Decks, Saves("HotCue"), Bus, Options.Create(options ?? new HotCueOptions()));
     }
 
-    private DeckTrackSaves Saves(string logName) => new(_library.Decks, Library, new ImmediateAppThread(), Logs.Create(logName));
+    private readonly MarkerWriteQueue _writes = new();
+
+    private DeckTrackSaves Saves(string logName) => new(_library.Decks, Library, new ImmediateAppThread(), _writes, Logs.Create(logName));
 
     public IDeckSession Deck1 { get; }
     public IDeckSession Deck2 { get; }

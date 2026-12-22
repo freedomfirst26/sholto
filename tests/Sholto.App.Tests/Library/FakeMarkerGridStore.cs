@@ -7,7 +7,7 @@ internal sealed class FakeMarkerGridStore : IMarkerGridStore
 {
     public List<Guid> Remapped { get; } = [];
 
-    public Task RemapAsync(Guid trackId, Func<double, double> map)
+    public Task RemapAsync(Guid trackId, Func<double, double> map, Func<double, double, double> mapEnd)
     {
         Remapped.Add(trackId);
         return Task.CompletedTask;
