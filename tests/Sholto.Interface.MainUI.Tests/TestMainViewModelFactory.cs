@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Music;
+using Sholto.App.Audio.Decoding;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
@@ -18,7 +19,6 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
-using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.Interface.MainUI.PhraseTransitions;

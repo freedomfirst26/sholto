@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Mixing;
+
 namespace Sholto.App.Audio.Tests.Recording;
 
 /// <summary>Gain staging that leaves the router's output as mixed: no headroom, no look-ahead delay, a ceiling no test signal

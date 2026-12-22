@@ -1,5 +1,7 @@
 using System.Threading;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;

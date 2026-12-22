@@ -1,4 +1,6 @@
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Scratching;
 using Sholto.TestSupport;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;

@@ -193,7 +193,7 @@ public class MagnetSnapLinkTests
         var magnet = Magnet(deck1, deck2);
         magnet.SyncTo(1);
         magnet.Update();
-        loop.ActiveLoop = new Sholto.App.Audio.LoopRegion(0, RecordingLooping.SamplesPerBar);
+        loop.ActiveLoop = new Sholto.App.Audio.Decks.LoopRegion(0, RecordingLooping.SamplesPerBar);
         Advance(deck1, deck2, 50);
         magnet.Update();
         ((ScriptedPorts)deck2.Ports).ScriptedPlayhead.PositionFrames -= (long)(1.99 * 0.5 * 48000);

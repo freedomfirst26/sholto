@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Effects;
+
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>Test double for <see cref="IEffectDsp"/>: doubles the signal and counts calls.</summary>

@@ -49,7 +49,7 @@ public class MagnetSnapCentreZoneTests
     {
         // Desk bug 2026-12-20: a half-bar loop's bar phase jumps at every wrap, and each re-armed snap seeked the
         // looping deck, up to half a bar, out past loop-out.
-        var loop = new RecordingLooping { ActiveLoop = new Sholto.App.Audio.LoopRegion(0, RecordingLooping.SamplesPerBar) };
+        var loop = new RecordingLooping { ActiveLoop = new Sholto.App.Audio.Decks.LoopRegion(0, RecordingLooping.SamplesPerBar) };
         var deck1 = _decks.Create(120, 1.0, 3.0, looping: loopingDeck == 1 ? loop : null);
         var deck2 = _decks.Create(120, 1.0, 3.020, looping: loopingDeck == 2 ? loop : null);
         var magnet = Magnet(deck1, deck2);

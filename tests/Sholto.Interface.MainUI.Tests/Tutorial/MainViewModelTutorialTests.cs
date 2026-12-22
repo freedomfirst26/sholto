@@ -1,4 +1,4 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 

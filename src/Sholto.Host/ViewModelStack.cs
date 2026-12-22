@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.App.Library;
 using Sholto.App;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;

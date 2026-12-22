@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
 using Sholto.Data;
 

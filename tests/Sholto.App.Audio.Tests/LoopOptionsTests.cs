@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Decks;
+
 namespace Sholto.App.Audio.Tests;
 
 public class LoopOptionsTests

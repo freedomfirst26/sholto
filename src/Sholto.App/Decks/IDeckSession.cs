@@ -2,7 +2,8 @@ using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Harmony;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Loading;
 using Sholto.App.Library;
 using Sholto.Data;
 

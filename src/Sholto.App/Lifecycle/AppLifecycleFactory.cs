@@ -1,6 +1,8 @@
 using System.Globalization;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.PipeWire;
 using Sholto.App.Decks;
 using Sholto.App.ExternalTools;
 using Sholto.App.Lifecycle.Folders;

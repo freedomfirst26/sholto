@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
 
 namespace Sholto.App.Audio.Golden;
 

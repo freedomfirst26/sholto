@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Effects;
+
 namespace Sholto.App.Audio.BeatFx;
 
 /// <summary>The fixed Beat FX catalogue: Echo → Reverb → Flanger → Filter (FX SELECT wraps after Filter). Echo's beat range

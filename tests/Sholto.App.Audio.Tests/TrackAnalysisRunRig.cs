@@ -1,3 +1,6 @@
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Stems;
 using Sholto.TestSupport;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis;

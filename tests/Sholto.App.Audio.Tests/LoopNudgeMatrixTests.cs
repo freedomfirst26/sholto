@@ -137,7 +137,7 @@ public sealed class LoopNudgeMatrixTests
         Assert.Equal(loop, rig.Deck2.ActiveLoop);
     }
 
-    private static void AssertInside(LoopNudgeRig rig, Sholto.App.Audio.LoopRegion loop)
+    private static void AssertInside(LoopNudgeRig rig, Sholto.App.Audio.Decks.LoopRegion loop)
     {
         long pos = rig.Deck2.PositionFrames * 2;
         Assert.True(pos >= loop.StartSample && pos < loop.EndSample,

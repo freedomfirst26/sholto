@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
 
 namespace Sholto.TestSupport;

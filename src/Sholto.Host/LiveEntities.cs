@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Music;
-using Sholto.App.Audio;
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Timing;
 using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Guide;

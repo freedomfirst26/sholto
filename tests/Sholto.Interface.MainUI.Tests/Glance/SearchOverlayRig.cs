@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Avalonia.Controls;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;

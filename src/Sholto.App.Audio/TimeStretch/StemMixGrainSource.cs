@@ -1,4 +1,5 @@
 using System.Numerics;
+using Sholto.App.Audio.Stems;
 
 namespace Sholto.App.Audio.TimeStretch;
 

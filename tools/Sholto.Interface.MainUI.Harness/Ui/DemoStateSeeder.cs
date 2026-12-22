@@ -1,4 +1,4 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.Data;
 using Sholto.Data.RekordboxImport;
 using Sholto.Interface.MainUI.ViewModels;

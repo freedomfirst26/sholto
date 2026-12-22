@@ -1,7 +1,12 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Dropouts;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.Timing;
 using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;

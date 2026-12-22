@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Pooling;
+using Sholto.App.Audio.Decoding;
 
 namespace Sholto.App.Audio.Tests.Pooling;
 

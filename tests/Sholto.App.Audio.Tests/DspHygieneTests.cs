@@ -1,5 +1,8 @@
 using System.Reflection;
-using Sholto.App.Audio;
+using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
 using SoundFlow.Abstracts;
 using SoundFlow.Enums;

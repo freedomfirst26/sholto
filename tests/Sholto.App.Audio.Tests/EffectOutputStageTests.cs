@@ -1,6 +1,7 @@
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Xunit;
+using Sholto.App.Audio.Effects;
 
 namespace Sholto.App.Audio.Tests;
 

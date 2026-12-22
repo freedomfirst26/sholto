@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Output;
+
 namespace Sholto.App.Audio.Tests;
 
 public class AudioOutputOptionsTests

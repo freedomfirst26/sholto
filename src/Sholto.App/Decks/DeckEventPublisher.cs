@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Loading;
 using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.App.Browsing;

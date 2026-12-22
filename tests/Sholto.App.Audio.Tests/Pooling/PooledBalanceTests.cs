@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Stems;
 
 namespace Sholto.App.Audio.Tests.Pooling;
 

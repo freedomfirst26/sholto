@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Tempo;
 
 namespace Sholto.App.Audio.Resampling;
 

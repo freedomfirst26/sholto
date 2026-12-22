@@ -1,4 +1,5 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Timing;
+
 namespace Sholto.Host;
 
 /// <summary>Builds the <see cref="AudioTimingOptions"/>: on, unless the <c>SHOLTO_AUDIO_TIMING</c>

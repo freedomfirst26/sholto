@@ -1,6 +1,6 @@
 using Avalonia.Threading;
 using Sholto.App;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.Data;

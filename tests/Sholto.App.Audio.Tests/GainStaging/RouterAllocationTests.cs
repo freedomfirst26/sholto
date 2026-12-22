@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Tests.Headphones;
+using Sholto.App.Audio.Timing;
 using Sholto.TestSupport.Allocation;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;

@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Tempo;
+
 namespace Sholto.App.Audio.Tests;
 
 public class VarispeedOptionsTests

@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Music;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.Data;
 using Sholto.App.Decks;
 

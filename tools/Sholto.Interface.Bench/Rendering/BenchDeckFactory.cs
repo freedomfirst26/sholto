@@ -1,3 +1,9 @@
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 using Sholto.Data;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stems;

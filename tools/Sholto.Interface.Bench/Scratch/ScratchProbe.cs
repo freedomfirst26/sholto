@@ -1,8 +1,8 @@
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 

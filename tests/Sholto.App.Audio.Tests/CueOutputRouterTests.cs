@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Output;
 using Sholto.TestSupport.Allocation;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;

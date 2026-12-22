@@ -1,6 +1,10 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.TestSupport;
 using Sholto.TestSupport.Allocation;

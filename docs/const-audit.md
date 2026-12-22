@@ -174,7 +174,7 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.Audio
 
-### src/Sholto.App.Audio/EchoEffect.cs
+### src/Sholto.App.Audio/Effects/EchoEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -183,26 +183,26 @@ the constructor into a field, never per block or per sample.
 | 63 | `Dry = 1.0f` | keep | Maths: unity dry path, not a mix choice. |
 | 67 | `CapacitySeconds = 4.0` | move → `EffectOptions` | Capacity, duplicated in `BeatRepeatEffect.cs:50`. |
 
-### src/Sholto.App.Audio/BeatRepeatEffect.cs
+### src/Sholto.App.Audio/BeatFx/BeatRepeatEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 50 | `CapacitySeconds = 4.0` | move → `EffectOptions` | Capacity, duplicated in `EchoEffect.cs:67`. |
 
-### src/Sholto.App.Audio/StemFadeIn.cs
+### src/Sholto.App.Audio/Stems/StemFadeIn.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 18 | `FadeFrames = 256` | move → `DeclickOptions` (new, Sholto.App.Audio), read once in ctor | De-click fade length, duplicated in `ScratchDataProvider.cs:48`. |
 
-### src/Sholto.App.Audio/ScratchDataProvider.cs
+### src/Sholto.App.Audio/Scratching/ScratchDataProvider.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 36 | `NoPendingSeek = long.MinValue` | keep | Sentinel. |
 | 48 | `FadeFrames = 256` | move → `DeclickOptions`, read once in ctor | De-click fade length, duplicated in `StemFadeIn.cs:18`. |
 
-### src/Sholto.App.Audio/StemMixDataProvider.cs
+### src/Sholto.App.Audio/Stems/StemMixDataProvider.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -210,7 +210,7 @@ the constructor into a field, never per block or per sample.
 | 32 | `Drums = 0, Vocals = 1, Bass = 2, Other = 3` | keep | Format fact: stem buffer indices. |
 | 48 | `NoPendingSeek = long.MinValue` | keep | Sentinel. |
 
-### src/Sholto.App.Audio/DjFilter.cs
+### src/Sholto.App.Audio/Mixing/DjFilter.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -222,7 +222,7 @@ the constructor into a field, never per block or per sample.
 | 61 | `Q = 2.0f` | keep | Maths: filter coefficient (resonance) the drive was voiced against. |
 | 69 | `Drive = 2.0f` | keep | Maths: filter coefficient paired with Q. |
 
-### src/Sholto.App.Audio/BiquadEq3Band.cs
+### src/Sholto.App.Audio/Mixing/BiquadEq3Band.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -231,21 +231,21 @@ the constructor into a field, never per block or per sample.
 | 87 | `bwQ = 0.7071068f` | keep | Maths: 1/√2 Butterworth Q. |
 | 113 | `GainSmoothAlpha = 0.00045f` | keep | Maths: filter coefficient for click-free gain changes. |
 
-### src/Sholto.App.Audio/AudioFileDecoder.cs
+### src/Sholto.App.Audio/Decoding/AudioFileDecoder.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 27 | `TargetSampleRate = EngineAudio.SampleRate` | keep | Format fact: alias of the engine sample rate. |
 | 28 | `TargetChannels = 2` | keep | Format fact: stereo decode. |
 
-### src/Sholto.App.Audio/PipeWireRouter.cs
+### src/Sholto.App.Audio/PipeWire/PipeWireRouter.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 167 | `attempts = 10` | move → `AudioRoutingOptions` (new, Sholto.App.Audio) | Retry count a developer tunes for slow PipeWire startups. |
 | 168 | `delayMs = 300` | move → `AudioRoutingOptions` | Retry timing, as attempts. |
 
-### src/Sholto.App.Audio/EffectOutputStage.cs
+### src/Sholto.App.Audio/Effects/EffectOutputStage.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -253,19 +253,19 @@ the constructor into a field, never per block or per sample.
 | 28 | `ScratchFrames = 256` | keep | Buffer layout: scratch buffer size. |
 | 30 | `Normal = 0, FadingOut = 1, FadingIn = 2` | keep | Sentinel state values. |
 
-### src/Sholto.App.Audio/DeckEffect.cs
+### src/Sholto.App.Audio/Effects/DeckEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 38 | `MixParamId = 100` | keep | Protocol fact: parameter id. |
 
-### src/Sholto.App.Audio/DeckMixer.cs
+### src/Sholto.App.Audio/Decks/DeckMixer.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 39 | `DefaultBpm = 128.0` | keep | Sentinel fallback before analysis, already the single definition shared by echo and roll. |
 
-### src/Sholto.App.Audio/DeckLooping.cs
+### src/Sholto.App.Audio/Decks/DeckLooping.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|

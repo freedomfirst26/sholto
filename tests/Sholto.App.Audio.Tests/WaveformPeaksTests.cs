@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Xunit;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Audio.Decoding;
 using Sholto.Data;
 
 namespace Sholto.App.Audio.Tests;

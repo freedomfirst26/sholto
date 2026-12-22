@@ -1,5 +1,6 @@
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Mixing;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Tests.Headphones;
