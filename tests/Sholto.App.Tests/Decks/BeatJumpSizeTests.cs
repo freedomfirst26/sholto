@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Each deck's BEAT JUMP scale starts at 1, halves and doubles on its own, and stops at the bounds.</summary>
 public class BeatJumpSizeTests

@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Performance;
 using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>While a deck is in loop IN / OUT ADJUST the jog moves the loop edge only: no silent seek, no
 /// scratch, and a touch does not grab.</summary>

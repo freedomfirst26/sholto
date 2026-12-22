@@ -1,6 +1,6 @@
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 internal sealed class MagnetSimDecks(IDeckSession deck1, IDeckSession deck2) : IDecks
 {

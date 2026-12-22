@@ -4,13 +4,14 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decoding;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.App.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.App.Decks;
 using Sholto.App.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The production <see cref="TrackLoader"/> over a scanned <see cref="LibrarySessionRig"/> (the three
 /// tracks, none selected yet), a fake decoder and key analyzer, and a deck 1 whose re-analysis provider is

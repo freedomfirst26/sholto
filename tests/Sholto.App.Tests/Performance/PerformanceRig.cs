@@ -4,7 +4,7 @@ using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The performance buckets over a real headless core (<see cref="HeadlessCore"/>) and a manual clock, with each
 /// bucket reachable by its public surface (the production factory hides the shared jog recency).</summary>

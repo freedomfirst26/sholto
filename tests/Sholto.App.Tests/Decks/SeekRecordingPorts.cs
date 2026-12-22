@@ -6,7 +6,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The scripted ports with the transport swapped for one that records seeks.</summary>
 internal sealed class SeekRecordingPorts(ScriptedPorts inner, ITransportControl transport) : IDeckPorts

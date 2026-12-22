@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 internal sealed class MagnetSim
 {

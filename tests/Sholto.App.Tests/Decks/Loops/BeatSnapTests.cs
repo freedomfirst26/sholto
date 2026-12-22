@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>Snapping a position to a 120 BPM grid (a beat every 0.5 s, anchored at 0.2 s).</summary>
 public class BeatSnapTests

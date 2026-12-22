@@ -2,13 +2,14 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Browsing;
 using Sholto.App.Decks;
 using Sholto.App.Library;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Analysis;
 using Sholto.Data.Library;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The search pick: while the Glance overlay is active, load, re-analyse and the browse knob act on the
 /// pick, not the library selection; per-deck load generation; <see cref="LoadAccepted"/>.</summary>

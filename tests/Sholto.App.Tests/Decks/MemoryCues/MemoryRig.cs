@@ -6,13 +6,15 @@ using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
+using Sholto.App.Tests.Decks.Loops;
+using Sholto.App.Tests.Library;
 using Sholto.App.Tests.Segments;
 using Sholto.Data.Cues;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Timing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 /// <summary>Two real deck sessions whose transport records its seeks (and moves the scripted playhead) and whose loop
 /// engine is scripted, a library that has scanned the two rig tracks, a <see cref="DeckMemory"/> over a store and an

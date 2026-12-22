@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Tests.Library;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>A <see cref="LibraryFolders"/> over a real session, real stem gate and analysis folder, in-memory
 /// preferences and (unless given another) the real mover and rename. Every event it publishes is recorded; a

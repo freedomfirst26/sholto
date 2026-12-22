@@ -1,7 +1,7 @@
 using Sholto.App.Library.Markers;
 using Sholto.Data.Cues;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Hot cues in memory whose list and write calls can be held pending and released by the test, so ordering
 /// is deterministic. Completion sources run continuations inline, so a synchronous test sees the whole chain.</summary>

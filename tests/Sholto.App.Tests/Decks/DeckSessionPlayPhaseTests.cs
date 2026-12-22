@@ -1,3 +1,4 @@
+using Sholto.App.Tests.TestDoubles;
 using Sholto.TestSupport.Allocation;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
@@ -7,7 +8,7 @@ using Sholto.Data.Decks;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The end-of-track flash and play-phase events of the deck session, read off the frame clock.</summary>
 public class DeckSessionPlayPhaseTests

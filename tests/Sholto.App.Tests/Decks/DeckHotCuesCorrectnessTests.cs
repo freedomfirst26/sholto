@@ -2,7 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Logging;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Hot-cue correctness against stores that hold or fail their calls. These are synchronous on purpose:
 /// the awaited store tasks resume inline on the test thread when the test releases them, so no sleeps are needed.</summary>

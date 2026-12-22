@@ -1,10 +1,11 @@
 using Sholto.App.Decks;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Decks;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The phase meter over two decks at 120 BPM (beats every 0.5 s).</summary>
 public class PhaseMeterTests

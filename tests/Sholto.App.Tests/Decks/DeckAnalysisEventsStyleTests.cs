@@ -5,7 +5,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.Timing;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The sections are labelled for the loaded track's music style: the style given at the last rebind reaches the layout.</summary>
 public class DeckAnalysisEventsStyleTests

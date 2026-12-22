@@ -1,7 +1,7 @@
 using Sholto.App.Transitions;
 using Sholto.Data.Transitions;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 internal sealed class IdleTransitionConductor : ITransitionConductor
 {

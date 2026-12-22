@@ -2,7 +2,7 @@ using Sholto.App.Decks.Loops;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>Manual LOOP IN / LOOP OUT, RELOOP and the edge adjust on a real deck session at 120 BPM (a beat every
 /// 0.5 s from 0 s) over a scripted loop engine.</summary>

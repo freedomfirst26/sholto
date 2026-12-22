@@ -1,4 +1,4 @@
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 /// <summary>The active saved loop engages when the playhead crosses its start going forward.</summary>
 public class ActiveLoopArmingTests

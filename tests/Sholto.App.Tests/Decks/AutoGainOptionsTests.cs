@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 public class AutoGainOptionsTests
 {

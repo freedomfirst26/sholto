@@ -3,6 +3,8 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
+using Sholto.App.Tests.Performance;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Analysis;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;

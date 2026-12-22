@@ -6,7 +6,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Auto gain levels each deck by its track's measured loudness as the analysis lands, follows the on/off
 /// setting, and resets on a new load.</summary>

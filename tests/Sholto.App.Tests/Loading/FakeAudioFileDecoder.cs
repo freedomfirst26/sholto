@@ -2,7 +2,7 @@ using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Audio.Decoding;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>Decodes nothing: returns a fixed buffer, or throws, and remembers what it was asked to decode.</summary>
 internal sealed class FakeAudioFileDecoder(Exception? failure = null) : IAudioFileDecoder

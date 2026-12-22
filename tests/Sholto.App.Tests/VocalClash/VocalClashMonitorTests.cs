@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
+using Sholto.App.Tests.Performance;
 using Sholto.App.VocalClash;
 using Sholto.Data.Messaging;
 using Sholto.Data.VocalClash;
 using Sholto.TestSupport.Allocation;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 /// <summary>The vocal-clash monitor over two scripted decks at 120 BPM.</summary>
 public class VocalClashMonitorTests

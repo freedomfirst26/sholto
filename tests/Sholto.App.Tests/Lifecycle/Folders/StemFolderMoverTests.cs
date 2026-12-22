@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle.Folders;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>Moving the stems to a new analysis folder: a rename when it can be, copy-verify-delete across
 /// drives, and never losing the source before the commit.</summary>

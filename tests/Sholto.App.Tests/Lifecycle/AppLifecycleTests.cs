@@ -2,7 +2,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Settings;
 using Sholto.Data.Health;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The startup sequence on its own, with no window and no Avalonia: which questions the App asks
 /// and when, what it persists, and what it does when the library database is there or is not. The numbered

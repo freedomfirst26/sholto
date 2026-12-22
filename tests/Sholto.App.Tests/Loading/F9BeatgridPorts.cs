@@ -6,7 +6,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The given ports with the beatgrid replaced, so a test sees what the tune editor asks of it.</summary>
 internal sealed class F9BeatgridPorts(IDeckPorts inner, IDeckBeatgrid beatgrid) : IDeckPorts

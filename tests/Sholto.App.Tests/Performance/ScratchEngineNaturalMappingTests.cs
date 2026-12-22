@@ -3,7 +3,7 @@ using Sholto.App.Performance;
 using Sholto.Data.Timing;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The platter maps 1:1 to the audio: one revolution (2048 top-surface ticks) moves one virtual-vinyl revolution
 /// at 33⅓ rpm (1.8 s of audio), with no gain on the way and no momentum added on release.</summary>

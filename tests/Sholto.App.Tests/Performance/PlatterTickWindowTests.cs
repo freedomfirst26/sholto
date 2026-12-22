@@ -1,7 +1,7 @@
 using Sholto.App.Performance;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The platter's speed measured from the jog messages' own timing, independent of when a frame samples it.</summary>
 public class PlatterTickWindowTests

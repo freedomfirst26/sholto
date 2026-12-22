@@ -1,7 +1,7 @@
 using Sholto.App.Decks.MemoryCues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MemoryCues;
 
 /// <summary>The memory cue options keep their documented defaults.</summary>
 public class MemoryCueOptionsTests

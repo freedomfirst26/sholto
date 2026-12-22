@@ -4,13 +4,14 @@ using Sholto.App.Analysis.Music;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Performance;
 using Sholto.App.Transitions;
 using Sholto.Data.Appearance;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Data.Transitions;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>Two analysed decks for the phrase transition tests: deck A (deck 0) and deck B (deck 1), both loaded,
 /// each with a 4/4 grid and phrase lines every 8 bars from its phase bar, on a settable clock. Positions are set

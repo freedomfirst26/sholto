@@ -1,7 +1,7 @@
 using Sholto.App.Decks.Loops;
 using Sholto.Data.Loops;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>An <see cref="IManualLoopControl"/> scripted to be adjusting (or not), recording the jog ticks it is
 /// offered.</summary>

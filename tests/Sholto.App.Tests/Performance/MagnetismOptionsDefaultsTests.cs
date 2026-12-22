@@ -1,6 +1,6 @@
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The magnet's snap thresholds and bar window keep the values they had as consts in
 /// <c>MagnetSnap</c>.</summary>

@@ -4,11 +4,12 @@ using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
+using Sholto.App.Tests.Library;
 using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>PLAY presses through <see cref="PlaybackRequests"/>: a hot-cue preview in progress is latched and nothing
 /// else happens; with no preview, a playing scratch-capable deck brakes and any other deck toggles play.</summary>

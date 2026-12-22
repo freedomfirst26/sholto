@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Music;
 using Sholto.Data.Appearance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A phrase analyzer that records the music style of every call and finds no sections.</summary>
 internal sealed class RecordingPhraseSectionAnalyzer : IPhraseSectionAnalyzer

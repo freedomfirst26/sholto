@@ -1,7 +1,7 @@
 using Sholto.App.Decks;
 using Sholto.App.VocalClash;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 /// <summary>Returns the snapshot a test scripted for each deck session.</summary>
 internal sealed class FakeDeckVocalSnapshotReader : IDeckVocalSnapshotReader

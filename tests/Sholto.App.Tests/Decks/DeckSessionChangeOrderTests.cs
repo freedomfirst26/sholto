@@ -10,7 +10,7 @@ using Sholto.App.Decks;
 using Sholto.App.Library;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The exact <see cref="DeckChange"/> sequence a deck session raises for loads, analysis landing and
 /// markers, so a restructuring of the session cannot reorder or drop a notification.</summary>

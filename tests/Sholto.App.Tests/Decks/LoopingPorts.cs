@@ -6,7 +6,7 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The scripted ports with the looping swapped for a recording one.</summary>
 internal sealed class LoopingPorts(ScriptedPorts inner, IDeckLooping looping) : IDeckPorts

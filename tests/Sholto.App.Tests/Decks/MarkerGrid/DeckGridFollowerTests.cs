@@ -4,9 +4,11 @@ using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
+using Sholto.App.Tests.Library.Rekordbox;
+using Sholto.App.Tests.Loading;
 using Sholto.Data.Timing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MarkerGrid;
 
 /// <summary>The grid follower over two real deck sessions whose grids the test adjusts: one remap of the track's saved
 /// positions, then the memory points, hot cues and cue point re-read, in that order; nothing for an uncatalogued track,

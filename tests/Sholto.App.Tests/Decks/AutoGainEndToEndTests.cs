@@ -5,7 +5,7 @@ using Sholto.App.Decks;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The feature's acceptance criterion, in process: two tracks 10 dB apart in loudness, of different timbre,
 /// measured by the analyser, levelled by the default options and played through the deck's real TRIM effect, come out

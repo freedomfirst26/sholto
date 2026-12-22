@@ -1,7 +1,7 @@
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Managing hot cues from the cue pane: set at the playhead, rename and recolour, and both decks on one track.</summary>
 public class DeckHotCuesManageTests

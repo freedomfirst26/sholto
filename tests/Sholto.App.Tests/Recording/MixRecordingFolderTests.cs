@@ -1,5 +1,6 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Recording;
+using Sholto.App.Tests.Lifecycle.Folders;
 using Sholto.Data.Messaging;
 using Sholto.Data.Recording;
 

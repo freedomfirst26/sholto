@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Reporting;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>Always finds the key it was given.</summary>
 internal sealed class FakeKeyAnalyzer(Key? key) : IKeyAnalyzer

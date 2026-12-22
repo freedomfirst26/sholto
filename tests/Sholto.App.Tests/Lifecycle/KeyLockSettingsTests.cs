@@ -1,6 +1,6 @@
 using Sholto.App.Settings;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>Each deck's Key lock restored at startup and saved on a later choice, one key per deck.</summary>
 public class KeyLockSettingsTests

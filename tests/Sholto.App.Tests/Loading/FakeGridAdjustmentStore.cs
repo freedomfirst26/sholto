@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Stores;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>No grid adjustments are ever stored; the imported grid is whatever <see cref="Imported"/> is set to.</summary>
 internal sealed class FakeGridAdjustmentStore : IGridAdjustmentStore

@@ -2,7 +2,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>An <see cref="IDeckLooping"/> that keeps a loop of whole bars of <see cref="SamplesPerBar"/>
 /// samples from sample 0, halves and doubles it, and records every call, so the beat-length loop built on

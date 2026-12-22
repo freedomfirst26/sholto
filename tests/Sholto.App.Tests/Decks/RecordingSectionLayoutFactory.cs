@@ -4,7 +4,7 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Music;
 using Sholto.App.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A section layout factory that records the music style of every layout it is asked for and answers an empty layout.</summary>
 internal sealed class RecordingSectionLayoutFactory : ISectionLayoutFactory

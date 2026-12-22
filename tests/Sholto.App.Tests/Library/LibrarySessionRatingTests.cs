@@ -6,7 +6,7 @@ using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tracklist;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Star ratings in the library session and the Track List's Rating sort.</summary>
 public class LibrarySessionRatingTests

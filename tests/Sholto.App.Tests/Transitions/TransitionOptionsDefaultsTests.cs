@@ -1,6 +1,6 @@
 using Sholto.App.Transitions;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>The phrase transition's timing options keep their documented defaults.</summary>
 public class TransitionOptionsDefaultsTests

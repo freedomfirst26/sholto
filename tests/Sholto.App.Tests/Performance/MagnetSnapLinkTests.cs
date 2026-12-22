@@ -1,10 +1,11 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
+using Sholto.App.Tests.Decks;
 using Sholto.Data.Library;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The magnet link: Off, Eligible and Locked, and what takes a lock away.</summary>
 public class MagnetSnapLinkTests

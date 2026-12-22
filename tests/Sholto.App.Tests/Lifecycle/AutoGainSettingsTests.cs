@@ -3,7 +3,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>Auto gain on/off restored at startup and saved on a later choice.</summary>
 public class AutoGainSettingsTests

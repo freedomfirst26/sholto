@@ -1,6 +1,6 @@
 using Sholto.App.Transitions;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Transitions;
 
 /// <summary>Phase 1's gate: the incoming deck silent through the pre-roll, open on the line.</summary>
 public class GateAutomationTests

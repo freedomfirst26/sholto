@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.Data.Appearance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Builds deck sessions with a beat grid at a scripted position, for the phase meter and link tests.</summary>
 internal sealed class PhaseDeckRig

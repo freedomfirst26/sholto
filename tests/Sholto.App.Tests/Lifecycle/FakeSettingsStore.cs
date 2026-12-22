@@ -1,6 +1,6 @@
 using Sholto.App.Settings;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>Settings held in memory.</summary>
 internal sealed class FakeSettingsStore : ISettingsStore

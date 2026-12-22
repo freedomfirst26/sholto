@@ -1,7 +1,7 @@
 using Sholto.App.Audio.Decks;
 
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.Loops;
 
 /// <summary>A loop engine on a deck with no stems: every loop is refused, so no loop ever runs. Counts the
 /// engage attempts.</summary>

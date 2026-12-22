@@ -1,10 +1,11 @@
 using Sholto.App.Audio.Output;
 using Sholto.App.Settings;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;
 using Sholto.Data.Output;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The folders questions of the startup sequence, through the whole lifecycle: first run, an unreachable
 /// (unmounted) folder, the environment overrides, the menu, and the folders question coming before the output

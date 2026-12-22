@@ -1,8 +1,9 @@
 using Sholto.App.Decks;
+using Sholto.App.Tests.Library;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The eight hot-cue pads of a deck through real sessions: set, jump, preview, delete, reload.</summary>
 public class DeckHotCuesTests

@@ -1,7 +1,7 @@
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>A deck cue point that writes each reload to a shared log and does nothing else.</summary>
 internal sealed class ReloadLogCuePoint(List<string> log) : IDeckCuePoint

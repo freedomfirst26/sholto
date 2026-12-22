@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Decks.MarkerGrid;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks.MarkerGrid;
 
 /// <summary>Where a saved position goes when the DJ adjusts the grid: with the beat line it sits nearest.</summary>
 public class MarkerGridMappingTests

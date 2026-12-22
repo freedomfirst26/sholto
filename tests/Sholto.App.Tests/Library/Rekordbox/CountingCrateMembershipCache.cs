@@ -1,7 +1,7 @@
 using Sholto.App.Glance;
 using Sholto.App.Library.Crates;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>A crate membership cache that counts its invalidations and holds no crates.</summary>
 internal sealed class CountingCrateMembershipCache : ICrateMembershipCache

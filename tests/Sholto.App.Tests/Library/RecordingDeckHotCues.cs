@@ -2,7 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Records the hot-cue calls it gets.</summary>
 internal sealed class RecordingDeckHotCues : IDeckHotCues

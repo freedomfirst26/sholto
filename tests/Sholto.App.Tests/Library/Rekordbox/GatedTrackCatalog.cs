@@ -1,7 +1,7 @@
 using Sholto.App.Library;
 using Sholto.App.Library.Catalog;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>A track catalog whose upsert waits for <see cref="Release"/>, so a scan stays in progress.</summary>
 internal sealed class GatedTrackCatalog(ITrackCatalog inner) : ITrackCatalog

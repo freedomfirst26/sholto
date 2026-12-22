@@ -2,7 +2,7 @@ using Sholto.App.Mixer;
 using Sholto.App.Dsp;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Mixer;
 
 /// <summary>The headphones MIX knob's curve: the crossfader's equal-power one, exact at both ends.</summary>
 public class MasterCueOutputTests

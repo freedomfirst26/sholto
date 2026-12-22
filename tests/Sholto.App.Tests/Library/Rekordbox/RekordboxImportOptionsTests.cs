@@ -1,6 +1,6 @@
 using Sholto.App.Browsing.Rekordbox;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>The rekordbox import options keep their documented defaults.</summary>
 public class RekordboxImportOptionsTests

@@ -5,7 +5,7 @@ using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Output;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The App says <see cref="StartupSettled"/> once, after the folders and output-device questions are over,
 /// whether starting audio worked or not.</summary>

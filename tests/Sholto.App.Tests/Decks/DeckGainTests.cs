@@ -2,7 +2,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A deck's channel fader x crossfade gain, applied to its mixer.</summary>
 public class DeckGainTests

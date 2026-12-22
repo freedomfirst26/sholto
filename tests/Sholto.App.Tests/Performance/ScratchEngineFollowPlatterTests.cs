@@ -1,7 +1,7 @@
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Releasing the platter while it still spins: the audio keeps following the platter (playback suspended)
 /// until its speed settles, then hands back with no jump.</summary>

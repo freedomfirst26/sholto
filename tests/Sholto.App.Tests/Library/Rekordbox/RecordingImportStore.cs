@@ -1,6 +1,6 @@
 using Sholto.App.Library.Import;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>An import store that keeps every batch it is given and reports each item as written. Built gated, it
 /// holds the first track batch until <see cref="Release"/>.</summary>

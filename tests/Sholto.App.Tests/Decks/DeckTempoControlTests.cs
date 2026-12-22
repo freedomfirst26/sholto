@@ -3,7 +3,7 @@ using Sholto.Data.Appearance;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>One deck's tempo control on its own: the BPM multiplier and what it asks the owner to persist,
 /// the magnet flag, and the range stops.</summary>

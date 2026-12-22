@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stores;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>Remembers every key written through it.</summary>
 internal sealed class RecordingKeyAnalysisStore : IKeyAnalysisStore
