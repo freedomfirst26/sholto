@@ -163,6 +163,7 @@ public sealed class WaveformBeatGridLayoutTests(ITestOutputHelper output)
 
     /// <summary>Times one deck's frame of beat-grid layout, old full walk vs the windowed walk, at the default zoom
     /// (1280 px wide, 1.5 peaks per pixel at 150 peaks/s, about 13 s on screen), for the commit body.</summary>
+    [Trait("Category", "Timing")]
     [Theory]
     [MemberData(nameof(Tracks))]
     public void Windowed_layout_is_much_faster_than_the_full_walk(string name, double seconds)

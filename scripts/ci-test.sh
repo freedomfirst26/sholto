@@ -40,7 +40,7 @@ parallel() {
 }
 
 timing() {
-  for name in Sholto.App.Tests Sholto.Interface.MainUI.Tests Sholto.App.Audio.Tests; do
+  for name in Sholto.App.Tests Sholto.Interface.MainUI.Tests Sholto.App.Audio.Tests Sholto.Interface.Bench.Tests; do
     dotnet test "tests/$name" -c Release --no-build --nologo --blame-hang-timeout 5m \
       --filter "Category=Timing" \
       --logger "trx;LogFileName=$name.timing.trx" --results-directory TestResults \

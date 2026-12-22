@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 
 namespace Sholto.App.Tests.Segments;
 
@@ -15,7 +16,7 @@ public sealed class PhraseSectionAnalyzerTests
     }
 
     private PhraseSectionAnalysis Run(SyntheticTrack t)
-        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, "");
+        => Create().Analyze(t.Analysis.Peaks, t.Grid, SampleRate, MusicStyle.Unknown);
 
     private string Describe(IEnumerable<SongSection> s) => string.Join(" ", s.Select(x => $"{x.Kind}@{x.StartBar}+{x.Bars}"));
 
@@ -74,7 +75,7 @@ public sealed class PhraseSectionAnalyzerTests
     public void NoBeatgrid_GivesNoSections()
     {
         var t = new SyntheticTrackBuilder(Bpm).AddStandardStructure().Build();
-        var (_, sections) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, "");
+        var (_, sections) = Create().Analyze(t.Analysis.Peaks, new Beatgrid(0, 0, 4, 0), SampleRate, MusicStyle.Unknown);
         Assert.Empty(sections);
     }
 
