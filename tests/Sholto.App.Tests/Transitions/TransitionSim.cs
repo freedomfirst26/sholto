@@ -43,13 +43,13 @@ internal sealed class TransitionSim
         SetGrid(0, bpmA, FirstDownbeatSec);
         SetGrid(1, bpmB, FirstDownbeatSec);
         Bars = new DeckBars(Decks);
-        Lines = new PhraseLines(Decks);
+        var options = Options.Create(Transition);
+        Lines = new PhraseLines(Decks, options);
         Recency = new JogRecency(Clock, Options.Create(new ScratchOptions()));
         Magnet = new MagnetSnapFactory().Create(Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
             new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Subscribe(_events);
-        var options = Options.Create(Transition);
         var automation = new GateAutomation(Decks);
         Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
             automation, Magnet, new TakeOverWatch(Decks, Recency, Clock), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
