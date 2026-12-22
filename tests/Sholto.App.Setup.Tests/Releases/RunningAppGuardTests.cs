@@ -8,7 +8,7 @@ public sealed class RunningAppGuardTests
     private static readonly string App = Path.Combine(Root, "app");
 
     private static readonly InstallLayout Layout = new(Root, App, Path.Combine(Root, ".version"),
-        Path.Combine(App, "Sholto.exe"), Path.Combine(App, "sholto-setup.exe"), ReplaceWholeAppDir: true);
+        Path.Combine(App, "Sholto"), Path.Combine(App, "sholto-setup"));
 
     private sealed class FixedProcessList(params string[] paths) : IProcessList
     {
@@ -26,33 +26,32 @@ public sealed class RunningAppGuardTests
     [Fact]
     public void A_sholto_under_the_app_folder_is_running()
     {
-        var processes = new FixedProcessList(Path.Combine(App, "Sholto.exe"));
+        var processes = new FixedProcessList(Path.Combine(App, "Sholto"));
 
-        Assert.True(new RunningAppGuard(processes, windows: false).IsRunningFrom(Layout));
+        Assert.True(new RunningAppGuard(processes).IsRunningFrom(Layout));
         Assert.Equal("Sholto", processes.AskedFor);
     }
 
     [Fact]
     public void A_sholto_elsewhere_does_not_count()
     {
-        var processes = new FixedProcessList(Path.Combine(Path.GetTempPath(), "dev", "Sholto.exe"),
-            Path.Combine(Root, "app-old", "Sholto.exe"));
+        var processes = new FixedProcessList(Path.Combine(Path.GetTempPath(), "dev", "Sholto"),
+            Path.Combine(Root, "app-old", "Sholto"));
 
-        Assert.False(new RunningAppGuard(processes, windows: false).IsRunningFrom(Layout));
+        Assert.False(new RunningAppGuard(processes).IsRunningFrom(Layout));
     }
 
     [Fact]
     public void No_sholto_is_not_running()
     {
-        Assert.False(new RunningAppGuard(new FixedProcessList(), windows: false).IsRunningFrom(Layout));
+        Assert.False(new RunningAppGuard(new FixedProcessList()).IsRunningFrom(Layout));
     }
 
     [Fact]
-    public void Windows_path_comparison_ignores_case()
+    public void Paths_compare_with_case()
     {
-        var path = Path.Combine(App, "Sholto.exe").ToUpperInvariant();
+        var path = Path.Combine(App, "Sholto").ToUpperInvariant();
 
-        Assert.True(new RunningAppGuard(new FixedProcessList(path), windows: true).IsRunningFrom(Layout));
-        Assert.False(new RunningAppGuard(new FixedProcessList(path), windows: false).IsRunningFrom(Layout));
+        Assert.False(new RunningAppGuard(new FixedProcessList(path)).IsRunningFrom(Layout));
     }
 }

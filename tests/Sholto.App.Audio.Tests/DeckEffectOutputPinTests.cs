@@ -149,9 +149,9 @@ public class DeckEffectOutputPinTests
     ];
 
     // Linux only: the input Tone() goes through MathF.Sin and the filter through MathF.Tanh/Tan/Exp/Log,
-    // i.e. the platform maths library (glibc libm here, the UCRT on Windows, which rounds differently).
+    // i.e. the platform maths library (glibc libm here; another one rounds differently).
     // The pins were captured on glibc 2.39, so they hold on Linux only; CI pins its ubuntu leg to 24.04.
-    [LinuxOnlyTheory("The pins depend on the platform maths library (glibc 2.39 libm): Windows' UCRT sinf/tanhf round differently.")]
+    [LinuxOnlyTheory("The pins depend on the platform maths library (glibc 2.39 libm).")]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]

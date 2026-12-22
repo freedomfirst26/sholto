@@ -28,14 +28,11 @@ public sealed class GpuPackFolderTests : IDisposable
         Assert.Null(folder.InstalledId);
     }
 
-    [Theory]
-    [InlineData(GpuPackOs.Linux,
-        new[] { "libcudnn.so.9", "libcurand.so.10", "libcufft.so.12", "libcublas.so.13", "libcublasLt.so.13", "libnvJitLink.so.13", "libcudart.so.13" })]
-    [InlineData(GpuPackOs.Windows,
-        new[] { "cudnn64_9.dll", "curand64_10.dll", "cufft64_12.dll", "cublas64_13.dll", "cublasLt64_13.dll", "nvJitLink_130_0.dll", "cudart64_13.dll" })]
-    public void With_the_provider_it_finds_the_core_and_the_libraries_in_load_order(GpuPackOs os, string[] libraries)
+    [Fact]
+    public void With_the_provider_it_finds_the_core_and_the_libraries_in_load_order()
     {
-        var platform = _manifest.For(os);
+        string[] libraries = ["libcudnn.so.9", "libcurand.so.10", "libcufft.so.12", "libcublas.so.13", "libcublasLt.so.13", "libnvJitLink.so.13", "libcudart.so.13"];
+        var platform = _manifest.Linux;
         File.WriteAllText(Path.Combine(_root, platform.ProviderLibrary), "");
         File.WriteAllText(Path.Combine(_root, platform.CoreLibrary), "");
         foreach (var library in libraries) File.WriteAllText(Path.Combine(_root, library), "");
@@ -43,7 +40,7 @@ public sealed class GpuPackFolderTests : IDisposable
 
         Assert.Equal(_root, folder.Folder);
         Assert.Equal(Path.Combine(_root, platform.CoreLibrary), folder.CoreLibrary);
-        Assert.Equal(libraries.Reverse().Select(l => Path.Combine(_root, l)), folder.RuntimeLibraries);
+        Assert.Equal(libraries.AsEnumerable().Reverse().Select(l => Path.Combine(_root, l)), folder.RuntimeLibraries);
     }
 
     [Theory]
@@ -60,6 +57,6 @@ public sealed class GpuPackFolderTests : IDisposable
     [Fact]
     public void No_marker_means_no_installed_id()
     {
-        Assert.Null(new GpuPackFolder(_manifest.Windows, _root).InstalledId);
+        Assert.Null(new GpuPackFolder(_manifest.Linux, _root).InstalledId);
     }
 }

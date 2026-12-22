@@ -4,7 +4,7 @@ Sholto itself is licensed under the [GNU GPL, version 3 or later](LICENSE) from 
 It depends on the software below, each under its own license. Nothing here is
 redistributed by Sholto unless the "Shipped" column says so — the external
 tools, and the optional NVIDIA GPU pack, are fetched and installed separately by
-the installer, `sholto-setup`, on Linux and Windows, and invoked as processes.
+the installer, `sholto-setup`, and invoked as processes.
 
 ## Beat detection: Beat This! (built in)
 
@@ -115,7 +115,6 @@ SOFTWARE.
 | Avalonia (+ Desktop, Skia, Themes.Fluent, Fonts.Inter) | UI toolkit | MIT |
 | SoundFlow | audio engine (miniaudio) | MIT |
 | NAudio | WAV / MP3 decoding | MIT |
-| NAudio.Midi | DDJ-FLX4 MIDI on Windows (WinMM) | MIT |
 | NLayer.NAudioSupport | MP3 decoding | MIT |
 | z440.atl.core | audio tag reading | MIT |
 | Microsoft.Extensions.Options | configuration | MIT |

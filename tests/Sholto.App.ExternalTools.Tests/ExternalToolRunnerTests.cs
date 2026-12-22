@@ -2,7 +2,6 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.TestSupport.Platform;
-using Sholto.TestSupport.Processes;
 
 namespace Sholto.App.ExternalTools.Tests;
 
@@ -16,7 +15,7 @@ public class ExternalToolRunnerTests
     public ExternalToolRunnerTests()
     {
         _runner = new ExternalToolRunner(_outcomes);
-        var finder = new ExternalToolFinder(new ExternalToolOptionsFactory(new ExternalToolCatalog()).ForCurrentPlatform());
+        var finder = new ExternalToolFinder(new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux());
         _shPath = finder.Locate("sh");
         _shAvailable = _shPath is not null;
     }
@@ -215,20 +214,19 @@ public class ExternalToolRunnerTests
     }
 
     [Fact]
-    public async Task Confines_the_tool_before_tracking_it_and_releases_it_last()
+    public async Task Tracks_the_tool_while_it_runs_and_releases_it_after()
     {
         if (!_shAvailable) return;
 
         var events = new List<string>();
-        var runner = new ExternalToolRunner(
-            _outcomes, pauser: new RecordingBatchPauser(events), confiner: new RecordingProcessConfiner(events));
+        var runner = new ExternalToolRunner(_outcomes, pauser: new RecordingBatchPauser(events));
         var tool = new ShTool(_outcomes) { Script = "echo hello" };
 
         var outcome = await runner.RunAsync(
             tool, _shPath, new ToolInput("/music/track.mp3", "/tmp"), new AnalysisReporter(Array.Empty<string>()));
 
         Assert.True(outcome.IsSuccess);
-        Assert.Equal(["confine", "track", "release-track", "release-confine"], events);
+        Assert.Equal(["track", "release-track"], events);
     }
 
     private sealed class MissingBinaryTool(IToolOutcomeFactory outcomes) : IToolDefinition<string>

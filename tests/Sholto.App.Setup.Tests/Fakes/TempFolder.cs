@@ -20,7 +20,7 @@ public sealed class TempFolder : IDisposable
         }
         catch (IOException)
         {
-            // A file still open (Windows) must not fail the test that used the folder; the temp folder is cleaned eventually.
+            // A file still open must not fail the test that used the folder; the temp folder is cleaned eventually.
         }
         catch (UnauthorizedAccessException)
         {

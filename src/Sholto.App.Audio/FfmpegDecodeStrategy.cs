@@ -22,15 +22,12 @@ namespace Sholto.App.Audio;
 public sealed class FfmpegDecodeStrategy(
     string ffmpegPath,
     IBackgroundCommandFactory? background = null,
-    IBatchRunContext? batch = null,
-    IProcessConfiner? confiner = null) : IAudioDecodeStrategy
+    IBatchRunContext? batch = null) : IAudioDecodeStrategy
 {
     // A decode inside a Track List analysis runs at idle priority. A decode for a track the DJ is loading does not:
     // they are waiting on it.
     private readonly IBackgroundCommandFactory? _background = background;
     private readonly IBatchRunContext? _batch = batch;
-    // On Windows the batch decode is lowered after it starts; Linux's exec wrapper already lowered it.
-    private readonly IProcessConfiner _confiner = confiner ?? new NoProcessConfiner();
 
     // Resolved once at bootstrap (App.axaml.cs, via ExternalToolFinder) and handed
     // in as a plain value — this class does no lookup of its own.
@@ -115,7 +112,6 @@ public sealed class FfmpegDecodeStrategy(
         }
 
         using (proc)
-        using (inBackground ? _confiner.Confine(proc) : null)
         {
             // Read stderr on its own task so a chatty stderr pipe can't fill up and
             // deadlock against stdout while we're still reading it.

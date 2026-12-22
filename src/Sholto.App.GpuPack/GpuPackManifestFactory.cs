@@ -15,8 +15,7 @@ public sealed class GpuPackManifestFactory : IGpuPackManifestFactory
             Text(root, "onnxRuntimeVersion"),
             Required(root, "components").EnumerateArray()
                 .Select(c => new GpuPackComponent(Text(c, "name"), Text(c, "version"))).ToList(),
-            Platform(Required(root, "linux")),
-            Platform(Required(root, "windows")));
+            Platform(Required(root, "linux")));
     }
 
     private GpuPackPlatform Platform(JsonElement element) => new(

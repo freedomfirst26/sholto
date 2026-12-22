@@ -4,7 +4,7 @@ using Sholto.TestSupport.Platform.Repository;
 namespace Sholto.App.Setup.Tests.Packaging;
 
 /// <summary>The release ships sholto-setup and nothing else installs: no PowerShell script is left, release.yml publishes
-/// the installer for both platforms under the asset names the bootstrap and the docs use, the archive names it publishes
+/// the installer under the asset names the bootstrap and the docs use, the archive names it publishes
 /// are the ones <see cref="SetupOptions"/> downloads, and the two remaining Linux scripts only hand over to sholto-setup.</summary>
 public sealed class ReleaseScriptsTests
 {

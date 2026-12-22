@@ -16,26 +16,14 @@ public sealed class SetupOptions
     /// <summary>The version-less Linux release asset.</summary>
     public string LinuxArchive { get; set; } = "sholto-linux-x64.tar.gz";
 
-    /// <summary>The version-less Windows release asset.</summary>
-    public string WindowsArchive { get; set; } = "sholto-windows-x64.zip";
-
     /// <summary>The apt packages the app needs at run time on Linux.</summary>
     public IReadOnlyList<string> AptPackages { get; set; } = ["ffmpeg", "libpulse0", "libfontconfig1", "libglib2.0-0"];
 
     /// <summary>Where the system's 64-bit libraries live on Debian/Ubuntu (libpulse is looked for here).</summary>
     public string LinuxLibraryDir { get; set; } = "/usr/lib/x86_64-linux-gnu";
 
-    /// <summary>The winget package that provides ffmpeg on Windows.</summary>
-    public string FfmpegWingetId { get; set; } = "Gyan.FFmpeg";
-
     /// <summary>The install folder on Linux, under the home folder.</summary>
     public string LinuxInstallFolder { get; set; } = "sholto";
-
-    /// <summary>The install folder on Windows, under LocalApplicationData.</summary>
-    public string WindowsInstallFolder { get; set; } = "Sholto";
-
-    /// <summary>The folder inside the Windows install folder that holds the app (replaced whole on update).</summary>
-    public string WindowsAppFolder { get; set; } = "app";
 
     /// <summary>The file in the install folder that records the installed release tag.</summary>
     public string VersionFileName { get; set; } = ".version";
@@ -48,9 +36,6 @@ public sealed class SetupOptions
 
     /// <summary>The Linux app-menu entry's comment.</summary>
     public string MenuComment { get; set; } = "DJ software for the Pioneer DDJ-FLX4";
-
-    /// <summary>The Windows Start-menu shortcut's description.</summary>
-    public string ShortcutDescription { get; set; } = "Sholto DJ";
 
     /// <summary>The Linux app-menu entry's categories.</summary>
     public string DesktopCategories { get; set; } = "AudioVideo;Audio;Music;";

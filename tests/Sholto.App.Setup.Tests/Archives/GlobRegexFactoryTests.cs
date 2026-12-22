@@ -16,12 +16,12 @@ public sealed class GlobRegexFactoryTests
         Assert.Equal(expected, _factory.Create("nvidia/**/lib/*.so*").IsMatch(path));
 
     [Theory]
-    [InlineData("nvidia/cu13/bin/x86_64/cudart64_13.dll", true)]
-    [InlineData("nvidia/cudnn/bin/cudnn64_9.dll", true)]
-    [InlineData("nvidia/cudnn/bin/cudnn64_9.lib", false)]
-    [InlineData("nvidia/cudnn/include/cudnn64_9.dll", false)]
-    public void Dll_glob_reaches_nested_bin_folders(string path, bool expected) =>
-        Assert.Equal(expected, _factory.Create("nvidia/**/bin/**/*.dll").IsMatch(path));
+    [InlineData("nvidia/cu13/bin/x86_64/libcudart.so", true)]
+    [InlineData("nvidia/cudnn/bin/libcudnn.so", true)]
+    [InlineData("nvidia/cudnn/bin/libcudnn.a", false)]
+    [InlineData("nvidia/cudnn/include/libcudnn.so", false)]
+    public void A_second_double_star_reaches_nested_folders(string path, bool expected) =>
+        Assert.Equal(expected, _factory.Create("nvidia/**/bin/**/*.so").IsMatch(path));
 
     [Theory]
     [InlineData("runtimes/linux-x64/native/libonnxruntime.so", true)]

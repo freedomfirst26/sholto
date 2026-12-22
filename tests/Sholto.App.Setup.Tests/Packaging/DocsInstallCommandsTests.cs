@@ -4,7 +4,7 @@ using Sholto.TestSupport.Platform.Repository;
 namespace Sholto.App.Setup.Tests.Packaging;
 
 /// <summary>The docs, the site and the app's own messages point at <c>sholto-setup</c>: no page names a deleted
-/// installer script, the install doc carries the Windows one-liner, and the Linux one-liner reads the same in every place
+/// installer script, and the Linux one-liner reads the same in every place
 /// it is printed as in <c>get-sholto.sh</c> itself. <c>CHANGELOG.md</c> (released history) is
 /// not scanned.</summary>
 public sealed class DocsInstallCommandsTests
@@ -29,15 +29,6 @@ public sealed class DocsInstallCommandsTests
                     $"{Path.GetRelativePath(root, file)} still names {name}");
             }
         }
-    }
-
-    [Fact]
-    public void Install_doc_shows_the_windows_one_liner()
-    {
-        var install = File.ReadAllText(new RepoFolder().Combine("docs", "install.md"));
-
-        Assert.Contains("releases/latest/download/sholto-setup-windows-x64.exe", install);
-        Assert.Contains("sholto-setup.exe install", install);
     }
 
     [Fact]

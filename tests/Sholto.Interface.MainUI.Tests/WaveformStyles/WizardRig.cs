@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.WaveformStyles;
@@ -28,7 +27,7 @@ internal sealed class WizardRig
         Themes = new ThemeViewModel(Context, Catalog, Bus, new RecordingLogFactory());
         Wizard = new LayoutWizardViewModel(Style, new WaveformStyleOptionFactory(), new CountingPreviewRenderer(),
             new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), new ImmediateAppThread(),
-            Themes, new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory());
+            Themes, new ThemeOptionFactory(), new RecordingLogFactory());
     }
 
     public ThemeCatalog Catalog { get; }
