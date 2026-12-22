@@ -4,7 +4,6 @@ using Sholto.Data.Appearance;
 using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
-using Sholto.TestSupport;
 using Xunit;
 
 namespace Sholto.App.Tests.Performance;

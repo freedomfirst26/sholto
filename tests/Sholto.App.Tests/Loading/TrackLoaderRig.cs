@@ -5,7 +5,6 @@ using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Tests.TestDoubles;
-using Sholto.TestSupport;
 using Sholto.App.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;

@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Stems;
 
-namespace Sholto.App.Analysis.Tests;
+namespace Sholto.App.Analysis.Tests.Stems;
 
 public class AnalysisFolderTests
 {

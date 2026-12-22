@@ -80,12 +80,12 @@ public class MagnetHoldChurnTests
         Run(s, 2);
         for (int i = 0; i < relocks; i++)
         {
-            ((Sholto.TestSupport.ScriptedPorts)s.D1.Ports).Spy.Pause();
-            ((Sholto.TestSupport.ScriptedPorts)s.D2.Ports).Spy.Pause();
+            ((Sholto.TestSupport.Decks.ScriptedPorts)s.D1.Ports).Spy.Pause();
+            ((Sholto.TestSupport.Decks.ScriptedPorts)s.D2.Ports).Spy.Pause();
             Run(s, 0.1);
             Assert.False(s.M.IsLocked);
-            ((Sholto.TestSupport.ScriptedPorts)s.D1.Ports).Spy.Play();
-            ((Sholto.TestSupport.ScriptedPorts)s.D2.Ports).Spy.Play();
+            ((Sholto.TestSupport.Decks.ScriptedPorts)s.D1.Ports).Spy.Play();
+            ((Sholto.TestSupport.Decks.ScriptedPorts)s.D2.Ports).Spy.Play();
             Run(s, 2);
         }
 

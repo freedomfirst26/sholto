@@ -19,7 +19,11 @@
     <Using Include="Xunit" />
     <Using Include="Sholto.App.ExternalTools.Checks" />
     <Using Include="Sholto.App.ExternalTools.Discovery" />
-    <Using Include="Sholto.TestSupport" />
+    <Using Include="Sholto.TestSupport.Decks" />
+    <Using Include="Sholto.TestSupport.Diagnostics" />
+    <Using Include="Sholto.TestSupport.Library" />
+    <Using Include="Sholto.TestSupport.Timing" />
+    <Using Include="Sholto.TestSupport.Tools" />
     <Using Include="Sholto.TestSupport.Logging" />
   </ItemGroup>
 

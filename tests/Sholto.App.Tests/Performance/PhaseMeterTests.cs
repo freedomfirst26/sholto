@@ -3,7 +3,6 @@ using Sholto.App.Performance;
 using Sholto.App.Tests.Decks;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
-using Sholto.TestSupport;
 using Xunit;
 
 namespace Sholto.App.Tests.Performance;

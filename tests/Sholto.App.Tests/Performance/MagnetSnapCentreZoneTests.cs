@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
 using Sholto.App.Tests.Decks;
-using Sholto.TestSupport;
 using Xunit;
 
 namespace Sholto.App.Tests.Performance;
