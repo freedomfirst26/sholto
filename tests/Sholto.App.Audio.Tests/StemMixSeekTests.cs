@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Xunit;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Stems;
 
 namespace Sholto.App.Audio.Tests;
 

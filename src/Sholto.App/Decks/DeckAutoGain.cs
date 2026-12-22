@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Effects;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 

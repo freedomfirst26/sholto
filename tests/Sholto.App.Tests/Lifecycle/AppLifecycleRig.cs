@@ -1,8 +1,8 @@
+using Sholto.App.Audio.Output;
 using Sholto.App.Decks.MemoryCues;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
 using Sholto.App.Settings;
 using Sholto.Data.Appearance;
 using Sholto.Data.Folders;

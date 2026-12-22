@@ -2,7 +2,6 @@ using Sholto.TestSupport.Allocation;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
 using Sholto.Data.Cues;

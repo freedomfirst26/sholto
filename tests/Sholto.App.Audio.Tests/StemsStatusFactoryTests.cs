@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Processing;
+using Sholto.App.Audio.Stems;
 using Sholto.Data.Stems;
 
 namespace Sholto.App.Audio.Tests;

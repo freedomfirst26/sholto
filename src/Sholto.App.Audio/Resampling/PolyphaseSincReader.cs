@@ -1,6 +1,9 @@
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
 
 namespace Sholto.App.Audio.Resampling;

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Processing;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Browsing;

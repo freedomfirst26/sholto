@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Effects;
+
 namespace Sholto.App.Audio.Tests.BeatFx;
 
 /// <summary>A chain effect that records every tempo pushed to it and leaves the sound alone.</summary>

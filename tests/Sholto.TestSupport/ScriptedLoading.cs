@@ -2,8 +2,8 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Reporting;
-using Sholto.App.Audio;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Loading;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.TestSupport;

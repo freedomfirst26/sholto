@@ -5,7 +5,7 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.Data.Analysis;

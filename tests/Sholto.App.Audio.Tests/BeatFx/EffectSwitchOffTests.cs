@@ -1,4 +1,5 @@
 using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.BeatFx;

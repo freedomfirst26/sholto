@@ -1,4 +1,5 @@
 using Xunit;
+using Sholto.App.Audio.Output;
 
 namespace Sholto.App.Audio.Tests;
 

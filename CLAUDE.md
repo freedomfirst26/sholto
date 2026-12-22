@@ -103,7 +103,7 @@ Audio goes to the DDJ-FLX4 over OSS when it is connected, so to prove sound reco
 
 ## Analysis pipeline (event-driven)
 
-`Sholto.App.Audio/TrackAnalysis.cs` fires a **typed event per analysis stage**, then a
+`Sholto.App.Audio/Loading/TrackAnalysis.cs` fires a **typed event per analysis stage**, then a
 generic `AnyReady`. UI ViewModels subscribe to only the events they depend on and
 re-notify just the affected bindings (cause→effect is explicit):
 

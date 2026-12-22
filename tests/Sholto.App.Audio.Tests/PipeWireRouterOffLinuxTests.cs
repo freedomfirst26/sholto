@@ -1,4 +1,6 @@
 using Xunit;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.PipeWire;
 
 namespace Sholto.App.Audio.Tests;
 

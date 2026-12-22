@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 
 namespace Sholto.Interface.Bench.LoadStall;
 

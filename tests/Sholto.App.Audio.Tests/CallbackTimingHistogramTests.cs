@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Timing;
+
 namespace Sholto.App.Audio.Tests;
 
 public class CallbackTimingHistogramTests

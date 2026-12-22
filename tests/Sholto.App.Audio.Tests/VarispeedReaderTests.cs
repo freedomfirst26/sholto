@@ -1,6 +1,10 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using SoundFlow.Interfaces;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests;

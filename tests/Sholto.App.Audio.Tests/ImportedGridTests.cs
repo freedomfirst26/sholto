@@ -1,6 +1,8 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Xunit;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Loading;
 
 namespace Sholto.App.Audio.Tests;
 

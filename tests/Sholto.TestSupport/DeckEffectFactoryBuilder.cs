@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio;
 using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Tempo;
 
 namespace Sholto.TestSupport;
 

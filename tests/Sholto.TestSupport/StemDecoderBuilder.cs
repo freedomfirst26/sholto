@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Stems;
 
 namespace Sholto.TestSupport;
 

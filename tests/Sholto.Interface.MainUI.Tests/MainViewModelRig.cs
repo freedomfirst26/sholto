@@ -5,7 +5,6 @@ using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.Data.Decks;
 using Sholto.Data.Health;

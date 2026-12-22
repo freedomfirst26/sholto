@@ -1,4 +1,7 @@
 using System.Threading;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;

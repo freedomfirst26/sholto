@@ -2,6 +2,7 @@ using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Xunit;
+using Sholto.App.Audio.Output;
 
 namespace Sholto.App.Audio.Tests;
 

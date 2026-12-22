@@ -1,4 +1,6 @@
 using Xunit;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Mixing;
 
 namespace Sholto.App.Audio.Tests.GainStaging;
 

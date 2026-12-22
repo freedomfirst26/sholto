@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
 using Sholto.TestSupport;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;

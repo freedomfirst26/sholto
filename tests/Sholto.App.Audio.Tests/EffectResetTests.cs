@@ -1,6 +1,11 @@
+using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Tempo;
 using Sholto.TestSupport;
 using System.Diagnostics;
-using Sholto.App.Audio;
 using SoundFlow.Abstracts;
 using SoundFlow.Enums;
 using SoundFlow.Structs;

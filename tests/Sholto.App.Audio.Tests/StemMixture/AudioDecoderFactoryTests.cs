@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Decoding;
+
 namespace Sholto.App.Audio.Tests.StemMixture;
 
 public class AudioDecoderFactoryTests

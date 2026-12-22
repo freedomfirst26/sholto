@@ -5,7 +5,6 @@ using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.Data.Cues;
 using Sholto.Data.Library;

@@ -1,4 +1,5 @@
 using Xunit;
+using Sholto.App.Audio.Scratching;
 
 namespace Sholto.App.Audio.Tests;
 

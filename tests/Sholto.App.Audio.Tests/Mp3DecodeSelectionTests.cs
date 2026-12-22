@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.TestSupport.Platform;
 using Xunit;
 

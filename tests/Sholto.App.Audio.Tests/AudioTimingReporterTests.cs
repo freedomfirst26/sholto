@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Timing;
 using Sholto.TestSupport.Logging;
 
 namespace Sholto.App.Audio.Tests;

@@ -1,4 +1,4 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.Data.Logging;
 
 namespace Sholto.Host.Configuration;

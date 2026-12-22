@@ -3,7 +3,7 @@ using System.Text;
 
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Beats;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 
 namespace Sholto.Interface.Bench.Beats;
 

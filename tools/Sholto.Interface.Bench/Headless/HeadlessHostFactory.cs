@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Options;
 using Sholto.App;
-using Sholto.App.Audio;
 using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Glance;

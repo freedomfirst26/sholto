@@ -1,5 +1,10 @@
 using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 
 namespace Sholto.TestSupport;
 

@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
+using Sholto.App.Audio.Timing;
 using Sholto.App.Dsp;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;

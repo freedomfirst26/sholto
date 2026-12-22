@@ -2,8 +2,8 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
 using Sholto.App.Audio.BatchAnalysis;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
 using Sholto.Data.Logging;
 

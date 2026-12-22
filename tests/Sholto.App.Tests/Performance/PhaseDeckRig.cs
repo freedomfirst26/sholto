@@ -10,7 +10,7 @@ internal sealed class PhaseDeckRig
     /// <summary>A deck at <paramref name="bpm"/> with beats from <paramref name="firstBeat"/> (4 per bar), playing, at the given position;
     /// <paramref name="looping"/> replaces the deck's loops when given.</summary>
     public DeckSessionRig Create(double bpm, double firstBeat, double positionSeconds, bool withBeats = true,
-        Sholto.App.Audio.IDeckLooping? looping = null)
+        Sholto.App.Audio.Decks.IDeckLooping? looping = null)
     {
         double period = 60.0 / bpm;
         var beats = withBeats ? Enumerable.Range(0, 800).Select(i => firstBeat + i * period).ToArray() : [];

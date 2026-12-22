@@ -1,4 +1,6 @@
 using Sholto.App.Analysis.Pooling;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Timing;
 using Sholto.App.Dsp;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
@@ -13,7 +15,6 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Recording;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
-using Sholto.App.Audio;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.BeatFx;

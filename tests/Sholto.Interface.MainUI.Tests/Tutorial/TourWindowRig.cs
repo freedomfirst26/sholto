@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Lifecycle;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;

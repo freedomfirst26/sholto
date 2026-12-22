@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Effects;
+
 namespace Sholto.App.Audio.BeatFx;
 
 /// <summary>Parameter ids of the per-deck <c>beatfx</c> rack, for <see cref="DeckEffect.SetParam"/>. Protocol facts, so

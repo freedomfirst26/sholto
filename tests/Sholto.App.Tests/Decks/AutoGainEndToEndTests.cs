@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Loudness;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Effects;
 using Sholto.App.Decks;
 using SoundFlow.Enums;
 using SoundFlow.Structs;

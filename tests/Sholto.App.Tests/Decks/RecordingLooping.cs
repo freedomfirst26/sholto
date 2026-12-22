@@ -1,4 +1,6 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+
 
 namespace Sholto.App.Tests;
 

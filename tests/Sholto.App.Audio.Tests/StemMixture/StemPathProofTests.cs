@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Stems;
 using Sholto.TestSupport;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;

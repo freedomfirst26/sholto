@@ -1,5 +1,8 @@
 using Sholto.App.Audio;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.PipeWire;
 
 namespace Sholto.App;
 

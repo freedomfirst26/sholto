@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Timing;
 
 namespace Sholto.App.Audio.Tests.Recording;
 

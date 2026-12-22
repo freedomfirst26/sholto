@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Mixing;
 using Sholto.TestSupport.Allocation;
 using Xunit;
 

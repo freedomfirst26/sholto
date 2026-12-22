@@ -1,6 +1,11 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Timing;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.App.Dsp;
 

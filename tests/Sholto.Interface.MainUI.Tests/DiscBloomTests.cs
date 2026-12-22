@@ -5,7 +5,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.Data.Analysis;
 using Sholto.Data.Appearance;

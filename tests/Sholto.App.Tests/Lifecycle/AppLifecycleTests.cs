@@ -1,5 +1,4 @@
 using Sholto.App.Lifecycle;
-using Sholto.App.Audio;
 using Sholto.App.Settings;
 using Sholto.Data.Health;
 
