@@ -5,9 +5,9 @@ namespace Sholto.App.Analysis.Analyzers.Vocals;
 
 /// <summary>Lays a track's saved hand edits over its detected vocal bars, in the order the edits were made: an erase
 /// cuts its span out of every bar (splitting one if it falls inside), an add joins its span to the bars.</summary>
-public sealed class VocalRegionEditApplier : IVocalRegionEditApplier
+public sealed class VocalRegionsFactory : IVocalRegionsFactory
 {
-    public IReadOnlyList<VocalRegion> Apply(IReadOnlyList<VocalRegion> detected, IReadOnlyList<VocalRegionChange> edits)
+    public IReadOnlyList<VocalRegion> Create(IReadOnlyList<VocalRegion> detected, IReadOnlyList<VocalRegionChange> edits)
     {
         if (edits.Count == 0) return detected;
         var regions = detected.ToList();
