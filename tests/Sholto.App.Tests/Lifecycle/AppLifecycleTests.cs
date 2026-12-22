@@ -68,6 +68,18 @@ public class AppLifecycleTests
     }
 
     [Fact]
+    public async Task With_the_rekordbox_import_off_the_database_still_attaches_the_rest()
+    {
+        var rig = new AppLifecycleRig(musicDirOverride: NewMusicDir(), rekordboxImport: false);
+
+        rig.Lifecycle.Start();
+        await rig.Database.Opened;
+
+        Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);
+        Assert.Null(rig.RekordboxImport.Attached);
+    }
+
+    [Fact]
     public async Task Without_the_database_none_of_that_is_attached()
     {
         var rig = new AppLifecycleRig(databaseAvailable: false, musicDirOverride: NewMusicDir());
