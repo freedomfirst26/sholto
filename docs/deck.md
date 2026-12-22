@@ -297,8 +297,8 @@ name.
   that is running, else the point you last jumped to, else one right at the playhead;
   otherwise nothing.
 - **Active loop:** star one saved loop per track and it switches on by itself when
-  the track plays forward into it with no loop running (not while a phrase-queued
-  start is under way).
+  the track plays forward into it with no loop running (not while an optional
+  phrase-queued start, off by default, is under way).
 
 **The memory panel.** The memory chip under the waveform shows a pin with the
 number of memory cues and a loop with the number of saved loops; click it and the

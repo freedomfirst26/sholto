@@ -58,7 +58,7 @@ Transport is controller-only: nothing on screen starts, stops, or jumps the musi
 | **1** / **2** | Load the highlighted track onto Deck 1 / Deck 2 |
 | **Enter** | Open the actions menu for the highlighted track |
 | **P** / **Shift + P** | Play or pause Deck 1 / Deck 2 |
-| **T** / **Shift + T** | Bring Deck 1 / Deck 2 in on the playing deck's next phrase, in time; press again to cancel |
+| **T** / **Shift + T** | Bring Deck 1 / Deck 2 in on the playing deck's next phrase, in time; press again to cancel. Off by default: does nothing until you turn on [Phrase-queued start](features.md) |
 | **M** / **Shift + M** | MEMORY on Deck 1 / Deck 2: save the running loop as a saved loop, otherwise a memory cue at the playhead |
 | **I** / **Shift + I** | LOOP IN on Deck 1 / Deck 2: mark where a loop starts (with a loop running, move its start here) |
 | **O** / **Shift + O** | LOOP OUT on Deck 1 / Deck 2: end the loop here and start looping (with a loop running, move its end here) |
