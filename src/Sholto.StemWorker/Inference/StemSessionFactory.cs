@@ -47,7 +47,7 @@ public sealed class StemSessionFactory(StemWorkerOptions options, IGpuPackFolder
 
     private bool TryAppendCuda(SessionOptions sessionOptions)
     {
-        if (_pack.Folder is null) return false;
+        if (_pack.InstalledFolder is null) return false;
         foreach (var library in _pack.RuntimeLibraries) NativeLibrary.TryLoad(library, out _);
         try
         {

@@ -7,4 +7,6 @@ public static class PadEffectIds
     public const string Reverb = "reverb";
     public const string Flanger = "flanger";
     public const string FilterSweep = "filtersweep";
+
+    public const int Count = 3;
 }

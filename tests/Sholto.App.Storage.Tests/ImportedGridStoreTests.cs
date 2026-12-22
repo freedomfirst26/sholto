@@ -18,7 +18,7 @@ public class ImportedGridStoreTests
             db.Tracks.Add(track);
             await db.SaveChangesAsync();
         }
-        var import = new LibraryImportService(factory);
+        var import = new SqliteLibraryImportStore(factory);
         var store = new SqliteGridAdjustmentStore(factory);
 
         Assert.Equal(1, (await import.ApplyTracksAsync([new TrackImport(track.Id, [], [], null, 124, 0.25)], 0.001)).GridsStored);
@@ -41,7 +41,7 @@ public class ImportedGridStoreTests
             await db.SaveChangesAsync();
         }
 
-        var outcome = await new LibraryImportService(factory).ApplyTracksAsync([new TrackImport(track.Id, [], [], null, 124, null)], 0.001);
+        var outcome = await new SqliteLibraryImportStore(factory).ApplyTracksAsync([new TrackImport(track.Id, [], [], null, 124, null)], 0.001);
 
         Assert.Equal(0, outcome.GridsStored);
         Assert.Null(await new SqliteGridAdjustmentStore(factory).TryGetImportedAsync("/music/a.flac"));

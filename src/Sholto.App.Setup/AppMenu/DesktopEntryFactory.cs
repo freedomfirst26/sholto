@@ -16,7 +16,7 @@ public sealed class DesktopEntryFactory(SetupOptions options) : IDesktopEntryFac
 
     private readonly SetupOptions _options = options;
 
-    public string Create(InstallLayout layout, bool hasIcon)
+    public string Create(InstallLayout layout, string? iconPath)
     {
         var text = new StringBuilder();
         text.Append("[Desktop Entry]\n");
@@ -25,13 +25,11 @@ public sealed class DesktopEntryFactory(SetupOptions options) : IDesktopEntryFac
         text.Append($"Comment={_options.MenuComment}\n");
         text.Append($"Exec={ExecArgument(layout.AppExecutable)}\n");
         text.Append($"Path={layout.AppDir}\n");
-        if (hasIcon) text.Append($"Icon={IconPath(layout)}\n");
+        if (iconPath is not null) text.Append($"Icon={iconPath}\n");
         text.Append("Terminal=false\n");
         text.Append($"Categories={_options.DesktopCategories}\n");
         return text.ToString();
     }
-
-    public string IconPath(InstallLayout layout) => Path.Combine(layout.AppDir, _options.IconFileName);
 
     private string ExecArgument(string path)
     {

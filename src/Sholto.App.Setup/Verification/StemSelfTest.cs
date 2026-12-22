@@ -10,6 +10,7 @@ public sealed class StemSelfTest(IProcessRunner runner, ISetupConsole console, S
 {
     private const string SelfTestArgument = "--self-test";
     private const string OkPrefix = "self-test ok";
+    private const string WeightsSize = "84 MB";
 
     private readonly IProcessRunner _runner = runner;
     private readonly ISetupConsole _console = console;
@@ -21,7 +22,7 @@ public sealed class StemSelfTest(IProcessRunner runner, ISetupConsole console, S
         var worker = Path.Combine(appDir, _stemWorkerFileName);
         if (!File.Exists(worker)) return new SelfTestResult(false, "sholto-stems not found beside Sholto");
 
-        _console.Info("Verifying stem separation with a real test run (the first run downloads Meta's htdemucs weights, 84 MB)...");
+        _console.Info($"Verifying stem separation with a real test run (the first run downloads Meta's htdemucs weights, {WeightsSize})...");
         var result = _runner.Capture(worker, [SelfTestArgument], _options.SelfTestTimeout);
         var last = LastLine(result?.Output);
         if (result?.ExitCode == 0 && last.StartsWith(OkPrefix, StringComparison.Ordinal))

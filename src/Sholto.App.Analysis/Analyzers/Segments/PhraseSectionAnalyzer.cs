@@ -23,6 +23,10 @@ public sealed class PhraseSectionAnalyzer(
     IPhraseSectionLabeler labeler,
     PhraseSectionOptions options) : IPhraseSectionAnalyzer
 {
+    private const double BarCentre = 0.5;
+    private const double KernelBarsPerSigma = 4.0;
+    private const int DistanceFeatures = 5;
+
     private readonly IBarFeatureExtractor _extractor = extractor;
     private readonly IPhraseSectionLabeler _labeler = labeler;
     private readonly PhraseSectionOptions _options = options;
@@ -115,7 +119,7 @@ public sealed class PhraseSectionAnalyzer(
         int n = end - start, w = _options.NoveltyBars;
         var feats = new[] { f.Low, f.Mid, f.High, f.Kick, f.Bass, f.Flux };
         var weights = _options.NoveltyWeights;
-        var kernel = Enumerable.Range(0, w).Select(i => Math.Exp(-Math.Pow(i + 0.5, 2) / (2 * Math.Pow(w / 4.0, 2)))).ToArray();
+        var kernel = Enumerable.Range(0, w).Select(i => Math.Exp(-Math.Pow(i + BarCentre, 2) / (2 * Math.Pow(w / KernelBarsPerSigma, 2)))).ToArray();
         var nov = new float[n];
         for (int b = 1; b < n; b++)
         {
@@ -232,16 +236,16 @@ public sealed class PhraseSectionAnalyzer(
     {
         float[] Mean(SongSection s)
         {
-            var m = new float[5];
+            var m = new float[DistanceFeatures];
             for (int i = s.StartBar; i < s.EndBar && i < f.Bars; i++)
             {
                 m[0] += f.Low[i]; m[1] += f.Mid[i]; m[2] += f.High[i]; m[3] += f.Kick[i]; m[4] += f.Bass[i];
             }
-            for (int k = 0; k < 5; k++) m[k] /= Math.Max(1, s.Bars);
+            for (int k = 0; k < DistanceFeatures; k++) m[k] /= Math.Max(1, s.Bars);
             return m;
         }
         var x = Mean(a); var y = Mean(b);
-        float d = 0; for (int k = 0; k < 5; k++) d += MathF.Abs(x[k] - y[k]);
+        float d = 0; for (int k = 0; k < DistanceFeatures; k++) d += MathF.Abs(x[k] - y[k]);
         return d;
     }
 }

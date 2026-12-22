@@ -1,5 +1,6 @@
 using Sholto.App.GpuPack;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Downloads;
 using Sholto.App.Setup.Output;
 
@@ -13,6 +14,7 @@ public sealed class GpuPinChecker(
     GpuPackManifest manifest,
     IVerifiedDownloader downloader,
     IZipEntryExtractor zip,
+    IScratchCleaner cleaner,
     ISetupConsole console) : IGpuPinChecker
 {
     private const string TempPrefix = "sholto-pins-";
@@ -20,6 +22,7 @@ public sealed class GpuPinChecker(
     private readonly GpuPackManifest _manifest = manifest;
     private readonly IVerifiedDownloader _downloader = downloader;
     private readonly IZipEntryExtractor _zip = zip;
+    private readonly IScratchCleaner _cleaner = cleaner;
     private readonly ISetupConsole _console = console;
 
     public async Task<bool> CheckAsync(CancellationToken ct)
@@ -38,7 +41,7 @@ public sealed class GpuPinChecker(
         }
         finally
         {
-            Delete(temp);
+            _cleaner.DeleteFolder(temp);
         }
     }
 
@@ -78,21 +81,7 @@ public sealed class GpuPinChecker(
         finally
         {
             if (File.Exists(file)) File.Delete(file);
-            Delete(scratch);
-        }
-    }
-
-    private void Delete(string path)
-    {
-        try
-        {
-            if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
+            _cleaner.DeleteFolder(scratch);
         }
     }
 }

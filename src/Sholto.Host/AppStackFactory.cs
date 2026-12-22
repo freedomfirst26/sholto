@@ -36,6 +36,9 @@ namespace Sholto.Host;
 /// file is written beside the crash logs.</summary>
 public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFactory
 {
+    private const string SettingsFolderName = "sholto";
+    private const string SettingsFileName = "settings.json";
+
     private readonly ICrashLogLocator _logsFolder = logsFolder;
 
     public AppStack Create()
@@ -45,12 +48,14 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         var keyFactory = new KeyFactory();
         // The app's one log factory: every logging assembly's entry type below gets it. Each line goes to the console
         // and, UTC-stamped, to today's sholto-<date>.log in the logs folder (written off-thread; flushed at exit).
-        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System);
+        var logNames = new DailyLogNames();
+        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System, logNames);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => logFile.Dispose();
         var logs = new TeeLogFactory(new ConsoleLogFactory(Console.Out), logFile);
-        var options = new SholtoOptions(logs);
+        var options = new SholtoOptions(logs, new FeatureOptionsReader(logs, new FeatureOptionsFactory(), Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFolderName, SettingsFileName)).Read());
         // Old daily log files go in the background, so start-up never waits on the disk.
-        var logRetention = new LogFileRetention(_logsFolder, TimeProvider.System, options.LogFile);
+        var logRetention = new LogFileRetention(_logsFolder, TimeProvider.System, logNames, options.LogFile);
         _ = Task.Run(logRetention.Prune);
         // The app thread (the UI thread), shared by the decks, the entities and the input stack.
         var appThread = new AvaloniaAppThread();
@@ -96,7 +101,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
                 batchPauser),
             new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, options.VocalRegion, backgroundWork, logs),
             beatTracking.Analyzer,
-            new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs),
+            new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs),
             appThread,
             options.Loop,
             options.Varispeed,
@@ -181,7 +186,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, options.MusicStyle, logs, callbackStamp);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),

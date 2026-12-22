@@ -21,7 +21,7 @@ public sealed class DailyLogFileTests : IDisposable
         var logs = Path.Combine(_root, "sholto", "logs");
         var console = new StringWriter();
         var time = new FixedTime(new DateTimeOffset(2026, 12, 20, 22, 15, 30, 250, TimeSpan.FromHours(-3)));
-        var file = new DailyLogFile(new CrashLogLocator(logs), time);
+        var file = new DailyLogFile(new CrashLogLocator(logs), time, new DailyLogNames());
         var factory = new TeeLogFactory(new ConsoleLogFactory(console), file);
 
         factory.Create("Dropout").Info("late callback 12.3 ms");
@@ -44,13 +44,13 @@ public sealed class DailyLogFileTests : IDisposable
     [Fact]
     public void A_later_session_the_same_day_appends_and_the_next_utc_day_starts_a_new_file()
     {
-        var day1 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero)));
+        var day1 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero)), new DailyLogNames());
         day1.Append("[A] first");
         day1.Dispose();
-        var again = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 23, 0, 0, TimeSpan.Zero)));
+        var again = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 23, 0, 0, TimeSpan.Zero)), new DailyLogNames());
         again.Append("[A] second");
         again.Dispose();
-        var day2 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 21, 0, 0, 1, TimeSpan.Zero)));
+        var day2 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 21, 0, 0, 1, TimeSpan.Zero)), new DailyLogNames());
         day2.Append("[A] third");
         day2.Dispose();
 
@@ -73,7 +73,7 @@ public sealed class DailyLogFileTests : IDisposable
         foreach (var name in names)
             File.WriteAllText(Path.Combine(_root, name), "x");
         var retention = new LogFileRetention(new CrashLogLocator(_root),
-            new FixedTime(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero)), Options.Create(new LogFileOptions()));
+            new FixedTime(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero)), new DailyLogNames(), Options.Create(new LogFileOptions()));
 
         retention.Prune();
 
@@ -86,7 +86,7 @@ public sealed class DailyLogFileTests : IDisposable
     public void Retention_of_a_missing_folder_does_nothing()
     {
         new LogFileRetention(new CrashLogLocator(Path.Combine(_root, "absent")), TimeProvider.System,
-            Options.Create(new LogFileOptions())).Prune();
+            new DailyLogNames(), Options.Create(new LogFileOptions())).Prune();
 
         Assert.False(Directory.Exists(_root));
     }

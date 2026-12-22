@@ -11,6 +11,7 @@ using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Performance;
+using Sholto.App.Storage;
 using Sholto.App.Storage.Labelled;
 using Sholto.Data;
 using Sholto.Interface.Bench.Behaviour;
@@ -66,7 +67,7 @@ internal static class Program
         var metricsOptions = Options.Create(new PhraseMetricsOptions());
         var matcher = new PhraseBoundaryMatcher();
         var phrases = new PhrasesCommand(
-            new LabelledTrackReader(),
+            new LabelledTrackReader(new BasicAnalysisSerializer(), new LibraryLocation()),
             new AdjustedAnalysisFactory(),
             phraseAnalyzer,
             new PhraseTrackResultFactory(matcher, metricsOptions),

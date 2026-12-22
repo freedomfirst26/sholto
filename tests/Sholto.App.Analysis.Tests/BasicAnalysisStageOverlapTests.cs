@@ -12,7 +12,7 @@ public class BasicAnalysisStageOverlapTests
         var beats = new GatedBeatStep();
         var peaks = new RecordingPeakAnalyzer(() => beats.Started);
         var stage = new BasicAnalysisStage(
-            beats, peaks, new FakeDetailAnalyzer(), new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))), new AnalysisReporter(Array.Empty<string>()), new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer());
+            beats, peaks, new FakeDetailAnalyzer(), new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))), new AnalysisReporter(Array.Empty<string>()), new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer(), new Sholto.App.Analysis.Scheduling.PoolBackgroundWork());
 
         var run = stage.RunAsync(new DecodedTrack("/music/a.mp3", new float[4096], 48000, 2));
 

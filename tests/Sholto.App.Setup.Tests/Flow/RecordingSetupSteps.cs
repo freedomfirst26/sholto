@@ -11,7 +11,7 @@ namespace Sholto.App.Setup.Tests.Flow;
 /// one ordered <see cref="Log"/> ("guard", "find", "folder", "runtime", "gpu", "realtime", "menu", "launch", "stems",
 /// "report", "status", "pins"). Results are settable; the defaults are the happy path.</summary>
 public sealed class RecordingSetupSteps(InstallLayout layout) : IReleaseFinder, IInstallLayoutFactory, IRunningAppGuard,
-    IAppFolderInstaller, IRuntimeDependencies, IGpuPackInstaller, IRealtimeGroupOffer, IAppMenuEntry, IAppLauncher,
+    IAppFolderInstaller, IRuntimeDependencies, IGpuPackInstaller, IGpuPackStatus, IRealtimeGroupOffer, IAppMenuEntry, IAppLauncher,
     IStemSelfTest, IGpuPinChecker
 {
     private readonly InstallLayout _layout = layout;

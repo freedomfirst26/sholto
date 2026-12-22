@@ -29,4 +29,6 @@ public static class ExternalToolNames
     /// <summary>The installer and updater: the bundled <c>sholto-setup</c>, found beside the Sholto executable and also
     /// published as its own release asset. The app points at it for installing tools and the GPU pack.</summary>
     public const string Setup = "sholto-setup";
+
+    public const string App = "Sholto";
 }

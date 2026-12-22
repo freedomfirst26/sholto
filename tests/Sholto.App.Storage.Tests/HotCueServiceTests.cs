@@ -92,7 +92,7 @@ public class HotCueServiceTests : IAsyncLifetime
     [Fact]
     public async Task Memory_markers_are_not_listed_as_hot_cues()
     {
-        await new MarkerService(_db.Factory).AddAsync(_db.TrackA, 7.0);
+        await new SqliteMemoryPointStore(_db.Factory).AddAsync(_db.TrackA, 7.0, null, CueColour.Red);
         Assert.Empty(await _service.ListAsync(_db.TrackA));
     }
 }
