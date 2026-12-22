@@ -1,5 +1,6 @@
 using Sholto.App.Audio.BeatFx;
 using SoundFlow.Abstracts;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.BeatFx;
 
@@ -7,7 +8,7 @@ namespace Sholto.App.Audio.Tests.BeatFx;
 /// an effect change, and on through a track load.</summary>
 public sealed class BeatFxRackTests
 {
-    private readonly BeatFxSignals _s = new();
+    private readonly TestSignals _s = new();
 
     private List<SoundModifier> DeckChain() =>
         new DeckEffectFactory(new TempoMath()).DeckChain.Select(f => f(null!, _s.Format)).ToList();
@@ -143,7 +144,7 @@ public sealed class BeatFxRackTests
     {
         var rack = NewRack();
         rack.SetParam(BeatFxParamIds.Enabled, 1);
-        var buffer = _s.Sine(513.0 / BeatFxSignals.Rate, 440);
+        var buffer = _s.Sine(513.0 / TestSignals.Rate, 440);
         rack.Process(buffer, 2); // warm up (JIT)
         rack.SetParam(BeatFxParamIds.Select, 1);
         rack.Process(buffer, 2);

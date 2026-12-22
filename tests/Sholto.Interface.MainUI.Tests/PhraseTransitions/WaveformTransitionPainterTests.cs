@@ -6,6 +6,7 @@ using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tests.PixelReading;
 
 namespace Sholto.Interface.MainUI.Tests.PhraseTransitions;
 
@@ -42,19 +43,6 @@ public sealed class WaveformTransitionPainterTests
         return rtb;
     }
 
-    private Color At(RenderTargetBitmap rtb, int x, int y)
-    {
-        var native = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
-        try
-        {
-            rtb.CopyPixels(new PixelRect(x, y, 1, 1), native, 4, 4);
-            var px = new byte[4];
-            System.Runtime.InteropServices.Marshal.Copy(native, px, 0, 4);
-            return Color.FromRgb(px[2], px[1], px[0]);   // BGRA
-        }
-        finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(native); }
-    }
-
     private byte[] Pixels(RenderTargetBitmap rtb)
     {
         var bytes = new byte[W * H * 4];
@@ -75,8 +63,8 @@ public sealed class WaveformTransitionPainterTests
     {
         var rtb = Render(new WaveformTransitionWindow(TransitionStage.Armed, LineSec, LineSec, 8, 0, IsOutgoing: true));
 
-        Assert.Equal(Opaque(_palette.Transition), At(rtb, 400, H / 2));
-        Assert.NotEqual(Opaque(_palette.Transition), At(rtb, 410, H / 2));
+        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
+        Assert.NotEqual(Opaque(_palette.Transition), rtb.At(410, H / 2));
     }
 
     [Fact]
@@ -85,10 +73,10 @@ public sealed class WaveformTransitionPainterTests
         var plain = Render(null);
         var rtb = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, EndSec, 8, 0, IsOutgoing: false));
 
-        Assert.NotEqual(At(plain, 450, H / 2), At(rtb, 450, H / 2));   // inside the window
-        Assert.Equal(At(plain, 520, H / 2), At(rtb, 520, H / 2));      // after its end
-        Assert.Equal(At(plain, 350, H / 2), At(rtb, 350, H / 2));      // before the line
-        Assert.Equal(Opaque(_palette.Transition), At(rtb, 400, H / 2));
+        Assert.NotEqual(plain.At(450, H / 2), rtb.At(450, H / 2));   // inside the window
+        Assert.Equal(plain.At(520, H / 2), rtb.At(520, H / 2));      // after its end
+        Assert.Equal(plain.At(350, H / 2), rtb.At(350, H / 2));      // before the line
+        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
     }
 
     [Fact]
@@ -98,10 +86,10 @@ public sealed class WaveformTransitionPainterTests
         var outgoing = Render(new WaveformTransitionWindow(TransitionStage.Armed, LineSec, LineSec, 8, 0, IsOutgoing: true));
         var incoming = Render(new WaveformTransitionWindow(TransitionStage.PreRoll, LineSec, LineSec, 1, 3, IsOutgoing: false));
 
-        Assert.Equal(Opaque(_palette.Transition), At(outgoing, 393, 1));      // badge on the top edge, left of the line
-        Assert.Equal(At(plain, 393, H - 2), At(outgoing, 393, H - 2));
-        Assert.Equal(Opaque(_palette.Transition), At(incoming, 393, H - 1));  // the incoming deck's on the bottom edge
-        Assert.Equal(At(plain, 393, 1), At(incoming, 393, 1));
+        Assert.Equal(Opaque(_palette.Transition), outgoing.At(393, 1));      // badge on the top edge, left of the line
+        Assert.Equal(plain.At(393, H - 2), outgoing.At(393, H - 2));
+        Assert.Equal(Opaque(_palette.Transition), incoming.At(393, H - 1));  // the incoming deck's on the bottom edge
+        Assert.Equal(plain.At(393, 1), incoming.At(393, 1));
     }
 
     [Fact]
@@ -110,8 +98,8 @@ public sealed class WaveformTransitionPainterTests
         var plain = Render(null);
         var rtb = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, LineSec, 8, 0, IsOutgoing: true));
 
-        Assert.Equal(At(plain, 393, 1), At(rtb, 393, 1));
-        Assert.Equal(Opaque(_palette.Transition), At(rtb, 400, H / 2));
+        Assert.Equal(plain.At(393, 1), rtb.At(393, 1));
+        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
     }
 
     [Theory]

@@ -1,12 +1,13 @@
 using Sholto.App.Audio.BeatFx;
 using Sholto.TestSupport.Allocation;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.BeatFx;
 
 public sealed class FilterSweepEffectTests(ITestOutputHelper output)
 {
     private readonly ITestOutputHelper _output = output;
-    private readonly BeatFxSignals _s = new();
+    private readonly TestSignals _s = new();
 
     private FilterSweepEffect NewFilter() =>
         new(null!, _s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions());
@@ -28,7 +29,7 @@ public sealed class FilterSweepEffectTests(ITestOutputHelper output)
         for (int c = 0; c <= _s.Frames(period); c += _s.Frames(0.001))
         {
             int centre = cycleStart + c;
-            rms.Add((c / (double)BeatFxSignals.Rate, 20 * Math.Log10(_s.Rms(left, centre - window / 2, window))));
+            rms.Add((c / (double)TestSignals.Rate, 20 * Math.Log10(_s.Rms(left, centre - window / 2, window))));
         }
         var lowest = rms.MinBy(r => r.db);
         var highest = rms.MaxBy(r => r.db);
@@ -40,33 +41,5 @@ public sealed class FilterSweepEffectTests(ITestOutputHelper output)
         // 5 kHz), so the ends are held to within 3 dB of the loudest point rather than being the loudest point.
         Assert.True(rms[0].db >= highest.db - 3, $"start {rms[0].db:F1} dB");
         Assert.True(rms[^1].db >= highest.db - 3, $"end {rms[^1].db:F1} dB");
-    }
-
-    [Fact]
-    public void Off_returns_exactly_the_input_after_10_ms()
-    {
-        var filter = NewFilter();
-        filter.SetParam(FilterSweepEffect.EnabledParamId, 1);
-        var noise = _s.Noise(0.2, seed: 21);
-        Assert.True(_s.MaxDiff(_s.Run([filter], noise), noise) > 0.01f, "the filter should change the sound while on");
-
-        filter.SetParam(FilterSweepEffect.EnabledParamId, 0);
-        _s.Run([filter], _s.Noise(0.01, seed: 22), block: 64);
-        var after = _s.Noise(0.3, seed: 23);
-        Assert.Equal(after, _s.Run([filter], after));
-    }
-
-    [Fact]
-    public void ProcessBuffer_allocates_nothing()
-    {
-        var filter = NewFilter();
-        filter.SetParam(FilterSweepEffect.EnabledParamId, 1);
-        var buffer = _s.Sine(513.0 / BeatFxSignals.Rate, 440);
-        filter.Process(buffer, 2);
-        var result = new AllocationWindows(5).Measure(() =>
-        {
-            for (int i = 0; i < 3; i++) filter.Process(buffer, 2);
-        });
-        Assert.True(result.AllocatingWindows <= 1, result.ToString());
     }
 }

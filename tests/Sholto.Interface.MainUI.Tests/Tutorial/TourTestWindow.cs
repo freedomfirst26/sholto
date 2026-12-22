@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.TestSupport.Logging;
+using Sholto.Interface.MainUI.Tests.HeadlessWindows;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.Interface.MainUI.Tests.Tutorial;
 
@@ -25,31 +27,22 @@ internal sealed class TourTestWindow
     public Window Window { get; }
 
     /// <summary>Runs layout and the dispatcher until the window is still.</summary>
-    public void Settle()
-    {
-        for (var i = 0; i < 4; i++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            Window.UpdateLayout();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        }
-        Dispatcher.UIThread.RunJobs();
-    }
+    public void Settle() => Window.Settle();
 
-    public void Save(string name)
+    /// <summary>Saves the settled frame and returns it.</summary>
+    public WriteableBitmap Save(string name)
     {
         Settle();
         var frame = Window.CaptureRenderedFrame()!;
         frame.Save(Path.Combine(OutputFolder(), name));
+        return frame;
     }
 
     public void Close() => Window.Close();
 
     private string OutputFolder()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Sholto.slnx"))) dir = dir.Parent;
-        var folder = Path.Combine(dir?.FullName ?? AppContext.BaseDirectory, "TestResults", "tour");
+        var folder = new RepoFolder().Combine("TestResults", "tour");
         Directory.CreateDirectory(folder);
         return folder;
     }

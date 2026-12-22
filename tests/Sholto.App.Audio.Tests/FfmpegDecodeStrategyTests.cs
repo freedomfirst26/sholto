@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Sholto.App.Analysis.Scheduling;
 using Xunit;
+using Sholto.TestSupport.Processes;
 
 namespace Sholto.App.Audio.Tests;
 

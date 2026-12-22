@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.StemMixture;
 
@@ -15,6 +16,7 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
     private readonly ITestOutputHelper _output = output;
     private readonly string _dir = Directory.CreateTempSubdirectory("sholto-stem-proof-").FullName;
     private readonly FloatWavFile _wav = new();
+    private readonly TestSignals _signals = new();
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
@@ -24,18 +26,6 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
     // What develop decoded a WAV with before: NAudio's managed reader and WDL resampler.
     private static AudioFileDecoder OldWavPath() =>
         new([new WavDecodeStrategy(new NAudioDecoding())]);
-
-    private static float[] Tone(int frames, double hz, double amp, int rate, double phase = 0)
-    {
-        var a = new float[frames * 2];
-        for (int i = 0; i < frames; i++)
-        {
-            float s = (float)(amp * Math.Sin(2 * Math.PI * hz * i / rate + phase));
-            a[2 * i] = s;
-            a[2 * i + 1] = s;
-        }
-        return a;
-    }
 
     private static float[] Add(params float[][] parts)
     {
@@ -103,16 +93,16 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         var rng = new Random(3);
         var noise = new float[frames * 2];
         for (int i = 0; i < noise.Length; i++) noise[i] = (float)((rng.NextDouble() * 2 - 1) * 0.05);
-        var bass = Tone(frames, 55, 0.3, SourceRate);
-        var vocals = Add(Tone(frames, 440, 0.1, SourceRate), Tone(frames, 3000, 0.05, SourceRate));
+        var bass = _signals.SineFrames(frames, 55, 0.3, SourceRate);
+        var vocals = Add(_signals.SineFrames(frames, 440, 0.1, SourceRate), _signals.SineFrames(frames, 3000, 0.05, SourceRate));
         var drums = noise;
-        var other = Add(Tone(frames, 12000, 0.05, SourceRate), Tone(frames, 16000, 0.05, SourceRate));
+        var other = Add(_signals.SineFrames(frames, 12000, 0.05, SourceRate), _signals.SineFrames(frames, 16000, 0.05, SourceRate));
         string originalPath = Path.Combine(_dir, "original.wav");
         _wav.Write(originalPath, Add(drums, vocals, bass, other), SourceRate);
 
         // The model's estimate: each stem a little off, and the 16 kHz partial lost.
         var paths = WriteStems(Scale(drums, 0.9f), Scale(vocals, 0.95f), Scale(bass, 1.05f),
-            Tone(frames, 12000, 0.04, SourceRate));
+            _signals.SineFrames(frames, 12000, 0.04, SourceRate));
 
         var lineup = NewLineup();
         float[] original = lineup.Decode(originalPath);
@@ -140,7 +130,7 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         if (!new FfmpegOnPath().Available()) return;
 
         const int frames = SourceRate * 3;
-        var tone = Tone(frames, 16000, 0.5, SourceRate);
+        var tone = _signals.SineFrames(frames, 16000, 0.5, SourceRate);
         string originalPath = Path.Combine(_dir, "original.wav");
         _wav.Write(originalPath, tone, SourceRate);
         var silence = new float[tone.Length];

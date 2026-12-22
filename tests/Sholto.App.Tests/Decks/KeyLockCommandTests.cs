@@ -87,7 +87,7 @@ public class KeyLockCommandTests
     {
         var events = Watch(_deck1);
 
-        _handlers.Handle(new SetKeyLock(0, true, Keyboard));
+        _deck1.Session.SetKeyLock(true);
 
         Assert.True(_deck1.Session.KeyLock);
         Assert.Empty(events.Received);
@@ -95,23 +95,11 @@ public class KeyLockCommandTests
     }
 
     [Fact]
-    public void Setting_it_off_turns_it_off()
-    {
-        var events = Watch(_deck1);
-
-        _handlers.Handle(new SetKeyLock(0, false, Keyboard));
-
-        Assert.False(_deck1.Session.KeyLock);
-        Assert.Equal([new DeckKeyLockChanged(0, false)], events.Received);
-        Assert.Equal([false], _chosen1);
-    }
-
-    [Fact]
     public void Deck_2_is_addressed_by_index_1()
     {
         var events = Watch(_deck2);
 
-        _handlers.Handle(new SetKeyLock(1, false, Keyboard));
+        _handlers.Handle(new ToggleKeyLock(1, Keyboard));
 
         Assert.True(_deck1.Session.KeyLock);
         Assert.False(_deck2.Session.KeyLock);
@@ -122,7 +110,7 @@ public class KeyLockCommandTests
     [Fact]
     public void Loading_a_track_does_not_change_it()
     {
-        _handlers.Handle(new SetKeyLock(0, false, Keyboard));
+        _handlers.Handle(new ToggleKeyLock(0, Keyboard));
         var events = Watch(_deck1);
         var track = new Track("/music/a.mp3", "A", "Artist", TimeSpan.FromMinutes(3));
 

@@ -11,6 +11,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using SkiaSharp;
+using Sholto.Interface.MainUI.Tests.PixelReading;
 
 namespace Sholto.Interface.MainUI.Tests.Minimap;
 
@@ -482,24 +483,11 @@ public class MinimapControlTests
         var rtb = new RenderTargetBitmap(new PixelSize(600, 64));
         using (var ctx = rtb.CreateDrawingContext()) c.Render(ctx);
 
-        Color At(int x)
-        {
-            var native = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
-            try
-            {
-                rtb.CopyPixels(new PixelRect(x, 32, 1, 1), native, 4, 4);
-                var px = new byte[4];
-                System.Runtime.InteropServices.Marshal.Copy(native, px, 0, 4);
-                return Color.FromRgb(px[2], px[1], px[0]);   // BGRA
-            }
-            finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(native); }
-        }
-
         var head = _palette.Playhead; var halo = _palette.Backdrop;
-        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), At(298));
-        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), At(299));
-        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), At(300));
-        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), At(301));
+        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), rtb.At(298, 32));
+        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), rtb.At(299, 32));
+        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), rtb.At(300, 32));
+        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), rtb.At(301, 32));
     }
 
     [Fact]
@@ -521,24 +509,11 @@ public class MinimapControlTests
         Color Cue(CueColour colour) { var k = _wave.Cues[(int)colour]; return Color.FromRgb(k.R, k.G, k.B); }
         int X(double sec) => (int)Math.Round(sec * perSec);
 
-        Assert.Equal(Cue(CueColour.Red), At(rtb, X(5.0), 1));                 // memory cue: a triangle on the top edge
-        Assert.Equal(Cue(CueColour.Aqua), At(rtb, X(9.0), 63));               // active saved loop: a full-colour bar on the bottom edge
-        Assert.NotEqual(Cue(CueColour.Orange), At(rtb, X(18.0), 63));         // inactive saved loop: dimmed
-        Assert.NotEqual(At(rtb, X(18.0), 50), At(rtb, X(18.0), 63));          //   but drawn
-        Assert.Contains(Cue(CueColour.Green), new[] { X(15.0) - 1, X(15.0), X(15.0) + 1 }.Select(px => At(rtb, px, 20)));   // hot cue: a full-height line in its colour (2 px, so one column is whole)
-    }
-
-    private Color At(RenderTargetBitmap rtb, int x, int y)
-    {
-        var native = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
-        try
-        {
-            rtb.CopyPixels(new PixelRect(x, y, 1, 1), native, 4, 4);
-            var px = new byte[4];
-            System.Runtime.InteropServices.Marshal.Copy(native, px, 0, 4);
-            return Color.FromRgb(px[2], px[1], px[0]);   // BGRA
-        }
-        finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(native); }
+        Assert.Equal(Cue(CueColour.Red), rtb.At(X(5.0), 1));                 // memory cue: a triangle on the top edge
+        Assert.Equal(Cue(CueColour.Aqua), rtb.At(X(9.0), 63));               // active saved loop: a full-colour bar on the bottom edge
+        Assert.NotEqual(Cue(CueColour.Orange), rtb.At(X(18.0), 63));         // inactive saved loop: dimmed
+        Assert.NotEqual(rtb.At(X(18.0), 50), rtb.At(X(18.0), 63));          //   but drawn
+        Assert.Contains(Cue(CueColour.Green), new[] { X(15.0) - 1, X(15.0), X(15.0) + 1 }.Select(px => rtb.At(px, 20)));   // hot cue: a full-height line in its colour (2 px, so one column is whole)
     }
 
     private byte[] Pixels(MinimapControl c)

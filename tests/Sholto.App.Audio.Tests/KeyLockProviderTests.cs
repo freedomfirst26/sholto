@@ -5,6 +5,7 @@ using Sholto.App.Audio.TimeStretch;
 using Sholto.TestSupport;
 using Sholto.TestSupport.Allocation;
 using SoundFlow.Interfaces;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -27,6 +28,7 @@ public class KeyLockProviderTests
     };
 
     private readonly PitchMeter _meter = new();
+    private readonly TestSignals _signals = new();
 
     private static ISoundDataProvider Make(string kind, float[] interleaved, bool keyLock)
     {
@@ -50,18 +52,6 @@ public class KeyLockProviderTests
 
     private static IVarispeedProvider Vp(ISoundDataProvider provider) => (IVarispeedProvider)provider;
 
-    private static float[] Sine(int frames, double hz, double amplitude = 0.5)
-    {
-        var data = new float[frames * 2];
-        for (int f = 0; f < frames; f++)
-        {
-            float v = (float)(amplitude * Math.Sin(2 * Math.PI * hz * f / Rate));
-            data[2 * f] = v;
-            data[2 * f + 1] = v;
-        }
-        return data;
-    }
-
     /// <summary>Reads <paramref name="buffers"/> full buffers and returns the left channel.</summary>
     private static float[] ReadLeft(ISoundDataProvider provider, int buffers)
     {
@@ -84,7 +74,7 @@ public class KeyLockProviderTests
 
     private double MeasureHz(string kind, float speed, bool keyLock)
     {
-        var provider = Make(kind, Sine(4 * Rate, 1000), keyLock);
+        var provider = Make(kind, _signals.SineFrames(4 * Rate, 1000), keyLock);
         Vp(provider).SetSpeed(speed);
         var left = ReadLeft(provider, 2 * Rate / BufferFrames);
         return _meter.DominantHz(left.AsSpan(SkipFrames), Rate, 800, 1300);
@@ -110,7 +100,7 @@ public class KeyLockProviderTests
     [MemberData(nameof(Providers))]
     public void Ramping_speed_while_stretched_keeps_position_exact(string kind)
     {
-        var provider = Make(kind, Sine(4 * Rate, 1000), keyLock: true);
+        var provider = Make(kind, _signals.SineFrames(4 * Rate, 1000), keyLock: true);
         var buffer = new float[BufferFrames * 2];
         double expected = 0;
         float last = float.NaN;
@@ -134,7 +124,7 @@ public class KeyLockProviderTests
     [MemberData(nameof(Providers))]
     public void Unity_with_key_lock_on_is_bit_exact(string kind)
     {
-        var source = Noise(Rate);
+        var source = _signals.NoiseFrames(Rate, 1234, 0.5f);
         var provider = Make(kind, source, keyLock: true);
         Vp(provider).SetSpeed(1f);
         var buffer = new float[BufferFrames * 2];
@@ -149,7 +139,7 @@ public class KeyLockProviderTests
     [MemberData(nameof(Providers))]
     public void Scratch_provider_unity_after_an_excursion_is_bit_exact(string kind)
     {
-        var source = Noise(Rate);
+        var source = _signals.NoiseFrames(Rate, 1234, 0.5f);
         var provider = Make(kind, source, keyLock: false);
         var buffer = new float[BufferFrames * 2];
 
@@ -171,7 +161,7 @@ public class KeyLockProviderTests
     [MemberData(nameof(Providers))]
     public void Toggling_key_lock_does_not_click(string kind)
     {
-        var provider = Make(kind, Sine(4 * Rate, 100), keyLock: true);
+        var provider = Make(kind, _signals.SineFrames(4 * Rate, 100), keyLock: true);
         Vp(provider).SetSpeed(1.05f);
         var left = new List<float>();
         for (int b = 0; b < 40; b++)
@@ -189,7 +179,7 @@ public class KeyLockProviderTests
     {
         foreach (float speed in new[] { -1.0f, 0.3f, 3.0f })
         {
-            var source = Sine(4 * Rate, 1000);
+            var source = _signals.SineFrames(4 * Rate, 1000);
             var on = Make(kind, source, keyLock: true);
             var off = Make(kind, source, keyLock: false);
             on.Seek(2 * Rate * 2);
@@ -200,7 +190,7 @@ public class KeyLockProviderTests
         }
 
         // Crossing the top of the range (vinyl above it, stretched below) declicks like any mode switch.
-        var crossing = Make(kind, Sine(10 * Rate, 100), keyLock: true);
+        var crossing = Make(kind, _signals.SineFrames(10 * Rate, 100), keyLock: true);
         var signal = new List<float>();
         for (int b = 0; b < 24; b++)
         {
@@ -235,7 +225,7 @@ public class KeyLockProviderTests
     [MemberData(nameof(Providers))]
     public void End_of_track_while_stretched_ends_the_stream(string kind)
     {
-        var provider = Make(kind, Sine(10_000, 1000), keyLock: true);
+        var provider = Make(kind, _signals.SineFrames(10_000, 1000), keyLock: true);
         bool ended = false;
         provider.EndOfStreamReached += (_, _) => ended = true;
         provider.Seek((10_000 - 100) * 2);
@@ -253,8 +243,8 @@ public class KeyLockProviderTests
     [Fact]
     public void Stem_gains_apply_while_stretched()
     {
-        var drums = Sine(4 * Rate, 1000);
-        var vocals = Sine(4 * Rate, 1500);
+        var drums = _signals.SineFrames(4 * Rate, 1000);
+        var vocals = _signals.SineFrames(4 * Rate, 1500);
         var silent = new float[drums.Length];
         var keyLockOptions = Options.Create(new KeyLockOptions());
         var provider = new StemMixDataProvider(new StemSamples(drums, vocals, silent, silent), Rate,
@@ -275,7 +265,7 @@ public class KeyLockProviderTests
     {
         const long loopStartFrame = Rate;
         const long loopFrames = 12_345;
-        var provider = (StemMixDataProvider)Make("stems", Sine(4 * Rate, 100), keyLock: true);
+        var provider = (StemMixDataProvider)Make("stems", _signals.SineFrames(4 * Rate, 100), keyLock: true);
         var loop = new LoopRegion(loopStartFrame * 2, (loopStartFrame + loopFrames) * 2);
         provider.BuildLoopTail(loop.EndSample);
         provider.SetLoop(loop);
@@ -297,7 +287,7 @@ public class KeyLockProviderTests
     [MemberData(nameof(Providers))]
     public void Key_locked_read_allocates_nothing(string kind)
     {
-        var provider = Make(kind, Sine(20 * Rate, 1000), keyLock: true);
+        var provider = Make(kind, _signals.SineFrames(20 * Rate, 1000), keyLock: true);
         Vp(provider).SetSpeed(1.08f);
         var buffer = new float[BufferFrames * 2];
         provider.ReadBytes(buffer); // warm up (JIT)
@@ -316,7 +306,7 @@ public class KeyLockProviderTests
     {
         var keyLockOptions = Options.Create(new KeyLockOptions());
         var provider = new StemMixDataProvider(
-            new StemSamples(Sine(12 * Rate, 100), Sine(12 * Rate, 1000), Sine(12 * Rate, 300), Noise(12 * Rate, 0.2f)),
+            new StemSamples(_signals.SineFrames(12 * Rate, 100), _signals.SineFrames(12 * Rate, 1000), _signals.SineFrames(12 * Rate, 300), _signals.NoiseFrames(12 * Rate, 1234, 0.2f)),
             Rate, Options.Create(new LoopOptions()), Options.Create(new VarispeedOptions()),
             new KeyLockStretcherFactory(keyLockOptions).Create(), keyLockOptions);
         provider.SetKeyLock(true);
@@ -329,13 +319,5 @@ public class KeyLockProviderTests
         clock.Stop();
 
         Assert.True(clock.ElapsedMilliseconds < 500, $"10 s of four stems at 1.08x took {clock.ElapsedMilliseconds} ms");
-    }
-
-    private static float[] Noise(int frames, float amplitude = 0.5f)
-    {
-        var random = new Random(1234);
-        var data = new float[frames * 2];
-        for (int i = 0; i < data.Length; i++) data[i] = (float)(random.NextDouble() * 2 - 1) * amplitude;
-        return data;
     }
 }

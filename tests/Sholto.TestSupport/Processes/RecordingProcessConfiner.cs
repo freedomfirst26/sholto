@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 using Sholto.App.Analysis.Scheduling;
 
-namespace Sholto.App.ExternalTools.Tests;
+namespace Sholto.TestSupport.Processes;
 
 /// <summary>Records each confinement and its release as "confine" and "release-confine" in a shared event list.</summary>
 internal sealed class RecordingProcessConfiner(List<string> events) : IProcessConfiner

@@ -37,14 +37,10 @@ public class RekordboxImportViewModelTests
         _bus.Publish(new RekordboxImportChanged(phase, done, total, report, error));
 
     [Fact]
-    public void It_starts_closed()
+    public void It_starts_closed_and_idle_keeps_it_closed()
     {
         Assert.False(_vm.IsOpen);
-    }
 
-    [Fact]
-    public void Idle_keeps_it_closed()
-    {
         Publish(RekordboxImportPhase.Idle);
 
         Assert.False(_vm.IsOpen);
@@ -182,74 +178,50 @@ public class RekordboxImportViewModelTests
         Assert.Empty(_toasts);
     }
 
-    [Fact]
-    public void Close_returns_to_closed()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Close_and_dismiss_both_close_it(bool dismiss)
     {
         Publish(RekordboxImportPhase.Finished, report: Report());
 
-        _vm.Close();
+        if (dismiss) _vm.Dismiss();
+        else _vm.Close();
 
         Assert.False(_vm.IsOpen);
     }
 
-    [Fact]
-    public void Dismiss_closes_it_too()
+    [Theory]
+    [InlineData(RekordboxImportPhase.Writing)]    // the same run goes on
+    [InlineData(RekordboxImportPhase.Finished)]   // the same ending is repeated
+    public void It_stays_closed_until_another_run(RekordboxImportPhase closedAt)
     {
-        Publish(RekordboxImportPhase.Failed, error: "boom");
-
-        _vm.Dismiss();
-
-        Assert.False(_vm.IsOpen);
-    }
-
-    [Fact]
-    public void It_stays_closed_while_the_same_run_goes_on()
-    {
-        Publish(RekordboxImportPhase.Writing, 1, 10);
+        var report = Report();
+        Publish(closedAt, 1, 10, closedAt == RekordboxImportPhase.Finished ? report : null);
         _vm.Close();
 
-        Publish(RekordboxImportPhase.Writing, 2, 10);
-        Publish(RekordboxImportPhase.Finished, report: Report());
+        if (closedAt == RekordboxImportPhase.Writing) Publish(RekordboxImportPhase.Writing, 2, 10);
+        Publish(RekordboxImportPhase.Finished, 1, 10, report);
 
         Assert.False(_vm.IsOpen);
         Assert.True(_vm.IsFinished);
         Assert.Single(_toasts);
     }
 
-    [Fact]
-    public void It_stays_closed_after_a_repeat_of_the_same_ending()
+    [Theory]
+    [InlineData(RekordboxImportPhase.Finished, null, RekordboxImportPhase.Reading, null, "Reading your collection…")]
+    [InlineData(RekordboxImportPhase.Failed, "first", RekordboxImportPhase.Failed, "second", "")]
+    public void The_next_run_or_a_second_failure_opens_it_again(
+        RekordboxImportPhase ending, string? endingError, RekordboxImportPhase next, string? nextError, string statusLine)
     {
-        var report = Report();
-        Publish(RekordboxImportPhase.Finished, report: report);
+        Publish(ending, report: ending == RekordboxImportPhase.Finished ? Report() : null, error: endingError);
         _vm.Close();
 
-        Publish(RekordboxImportPhase.Finished, report: report);
-
-        Assert.False(_vm.IsOpen);
-    }
-
-    [Fact]
-    public void The_next_run_opens_it_again()
-    {
-        Publish(RekordboxImportPhase.Finished, report: Report());
-        _vm.Close();
-
-        Publish(RekordboxImportPhase.Reading);
+        Publish(next, error: nextError);
 
         Assert.True(_vm.IsOpen);
-        Assert.Equal("Reading your collection…", _vm.StatusLine);
-    }
-
-    [Fact]
-    public void A_second_failure_opens_it_again()
-    {
-        Publish(RekordboxImportPhase.Failed, error: "first");
-        _vm.Close();
-
-        Publish(RekordboxImportPhase.Failed, error: "second");
-
-        Assert.True(_vm.IsOpen);
-        Assert.Equal("second", _vm.ErrorText);
+        Assert.Equal(statusLine, _vm.StatusLine);
+        Assert.Equal(nextError ?? "", _vm.ErrorText);
     }
 
     [Fact]

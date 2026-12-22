@@ -47,9 +47,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetHeadphoneMix>(transport);
         registry.Register<CycleTempoRange>(transport);
 
-        // Key lock on, off or flipped per deck; the lifecycle remembers it.
+        // Key lock flipped per deck; the lifecycle remembers it.
         var keyLock = new KeyLockCommandHandlers(core.Decks);
-        registry.Register<SetKeyLock>(keyLock);
         registry.Register<ToggleKeyLock>(keyLock);
 
         // Record the master output to a WAV file, and stop.
@@ -76,7 +75,6 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<NudgeBeatFxLevel>(beatFxUnitHandlers);
         registry.Register<SetBeatFxChannel>(beatFxUnitHandlers);
         registry.Register<CycleBeatFxChannel>(beatFxUnitHandlers);
-        registry.Register<StepBeatFxBeats>(beatFxUnitHandlers);
         // The strip and the FX ON/OFF LED start from the defaults before anything is touched.
         beatFxUnit.Announce();
 

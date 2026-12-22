@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Views;
 
@@ -26,18 +25,6 @@ public class TagEditorShellTests
     private bool Route(Key key) => _router.Route(_rig.Vm, key, KeyModifiers.None);
 
     private Task OpenAsync() => _rig.Vm.OpenForAsync(_rig.TrackId, "Artist", "Title");
-
-    private void PressScrim(ModalShell shell)
-    {
-        var scrim = shell.FindControl<Grid>("Scrim")!;
-        var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        scrim.RaiseEvent(new Avalonia.Input.PointerPressedEventArgs(scrim, pointer, new Border(), default, 0,
-            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
-            KeyModifiers.None) { RoutedEvent = InputElement.PointerPressedEvent });
-    }
-
-    private void Click(ModalShell shell, string button) =>
-        shell.FindControl<Button>(button)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
     [Fact]
     public async Task The_input_box_is_the_focus_target_and_the_shell_shows_while_open()
@@ -66,7 +53,7 @@ public class TagEditorShellTests
     {
         await OpenAsync();
 
-        PressScrim(_shell);
+        _shell.PressScrim();
 
         Assert.False(_rig.Vm.IsOpen);
     }
@@ -77,7 +64,7 @@ public class TagEditorShellTests
         await OpenAsync();
         _rig.Vm.Input = "uncommitted";
 
-        Click(_shell, "DismissButton");
+        _shell.Click("DismissButton");
 
         Assert.False(_rig.Vm.IsOpen);
         Assert.Empty(_rig.Adds.Received);

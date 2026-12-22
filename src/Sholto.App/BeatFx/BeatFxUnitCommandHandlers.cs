@@ -10,8 +10,7 @@ public sealed class BeatFxUnitCommandHandlers(IBeatFxUnit unit) :
     ICommandHandler<SetBeatFxLevel>,
     ICommandHandler<NudgeBeatFxLevel>,
     ICommandHandler<SetBeatFxChannel>,
-    ICommandHandler<CycleBeatFxChannel>,
-    ICommandHandler<StepBeatFxBeats>
+    ICommandHandler<CycleBeatFxChannel>
 {
     private readonly IBeatFxUnit _unit = unit;
 
@@ -26,6 +25,4 @@ public sealed class BeatFxUnitCommandHandlers(IBeatFxUnit unit) :
     public void Handle(in SetBeatFxChannel command) => _unit.SetChannel(command.Channel);
 
     public void Handle(in CycleBeatFxChannel command) => _unit.CycleChannel();
-
-    public void Handle(in StepBeatFxBeats command) => _unit.StepBeats(command.Steps);
 }

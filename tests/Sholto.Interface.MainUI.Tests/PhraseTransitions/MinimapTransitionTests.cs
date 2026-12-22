@@ -6,6 +6,7 @@ using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tests.PixelReading;
 
 namespace Sholto.Interface.MainUI.Tests.PhraseTransitions;
 
@@ -50,19 +51,6 @@ public sealed class MinimapTransitionTests
         return (rtb, h);
     }
 
-    private Color At(RenderTargetBitmap rtb, int x, int y)
-    {
-        var native = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
-        try
-        {
-            rtb.CopyPixels(new PixelRect(x, y, 1, 1), native, 4, 4);
-            var px = new byte[4];
-            System.Runtime.InteropServices.Marshal.Copy(native, px, 0, 4);
-            return Color.FromRgb(px[2], px[1], px[0]);   // BGRA
-        }
-        finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(native); }
-    }
-
     private Color Opaque(Color c) => Color.FromRgb(c.R, c.G, c.B);
 
     private double Sec(int x) => x * _secs / W;
@@ -74,13 +62,13 @@ public sealed class MinimapTransitionTests
         var (rtb, _) = Render(Sec(400), Sec(500));
         var colour = Opaque(_palette.Transition);
 
-        Assert.Equal(colour, At(rtb, 400, h / 2));      // left edge
-        Assert.Equal(colour, At(rtb, 499, h / 2));      // right edge
-        Assert.Equal(colour, At(rtb, 450, 0));          // top bar
-        Assert.Equal(colour, At(rtb, 450, h - 1));      // bottom bar
-        Assert.NotEqual(At(plain, 450, h / 2), At(rtb, 450, h / 2));   // tinted inside
-        Assert.Equal(At(plain, 520, h / 2), At(rtb, 520, h / 2));      // untouched after the end
-        Assert.Equal(At(plain, 380, h / 2), At(rtb, 380, h / 2));      // and before the line
+        Assert.Equal(colour, rtb.At(400, h / 2));      // left edge
+        Assert.Equal(colour, rtb.At(499, h / 2));      // right edge
+        Assert.Equal(colour, rtb.At(450, 0));          // top bar
+        Assert.Equal(colour, rtb.At(450, h - 1));      // bottom bar
+        Assert.NotEqual(plain.At(450, h / 2), rtb.At(450, h / 2));   // tinted inside
+        Assert.Equal(plain.At(520, h / 2), rtb.At(520, h / 2));      // untouched after the end
+        Assert.Equal(plain.At(380, h / 2), rtb.At(380, h / 2));      // and before the line
     }
 
     [Fact]
@@ -89,8 +77,8 @@ public sealed class MinimapTransitionTests
         var (plain, h) = Render(null, null);
         var (rtb, _) = Render(Sec(400), Sec(400));
 
-        Assert.Equal(Opaque(_palette.Transition), At(rtb, 400, h / 2));
-        Assert.Equal(At(plain, 410, 0), At(rtb, 410, 0));
+        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, h / 2));
+        Assert.Equal(plain.At(410, 0), rtb.At(410, 0));
     }
 
     [Fact]
@@ -99,6 +87,6 @@ public sealed class MinimapTransitionTests
         var (plain, h) = Render(null, null);
         var (rtb, _) = Render(null, Sec(500));
 
-        for (int x = 0; x < W; x += 25) Assert.Equal(At(plain, x, h / 2), At(rtb, x, h / 2));
+        for (int x = 0; x < W; x += 25) Assert.Equal(plain.At(x, h / 2), rtb.At(x, h / 2));
     }
 }
