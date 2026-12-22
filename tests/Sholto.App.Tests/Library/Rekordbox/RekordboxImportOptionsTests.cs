@@ -14,5 +14,6 @@ public class RekordboxImportOptionsTests
         Assert.Equal(0.05, options.ConstantTempoToleranceBpm);
         Assert.Equal(0.001, options.SamePointToleranceSec);
         Assert.Equal(200, options.BatchSize);
+        Assert.Equal(["CD", "Disc", "Disk"], options.DiscFolderWords);
     }
 }

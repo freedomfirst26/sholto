@@ -1,3 +1,4 @@
+using Sholto.Data.Timing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Decks.MemoryCues;
 using Microsoft.Extensions.Options;
@@ -90,7 +91,7 @@ internal sealed class AppLifecycleRig
         Library.Bus.Subscribe(BackspinDistanceAnnounced);
         BackspinFeel = new BackspinFeel(Library.Bus);
         AutoGain = new DeckAutoGain(new DeckPair(Library.Deck1, Library.Deck2), new AutoGainLevel(Options.Create(new AutoGainOptions())),
-            Library.Bus, Options.Create(new AutoGainOptions()));
+            Library.Bus, new ManualFrameClock(), Options.Create(new AutoGainOptions()));
         AutoGain.Start();
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
         DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2),

@@ -7,7 +7,8 @@ namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 /// flag in its colour with its name beside the flag; a saved loop a bracket bar along the top (outlined and dim
 /// when inactive, filled with a star when active); a hot cue a line and a numbered tab on the bottom edge; the
 /// pending loop-in a dashed line with an arrow tab, in the loop colour. Paints, paths and the layout list are
-/// cached per render thread, so a steady frame allocates nothing once warm.</summary>
+/// cached per render thread, and each pad's fitted label with its width until the cue is renamed, so a steady frame
+/// allocates nothing once warm.</summary>
 internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
 {
     private const float BracketTop = MemoryMarkMetrics.BracketTop;
@@ -35,6 +36,9 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
     private const int PadCount = MemoryMarkMetrics.HotCuePadCount;
 
     private readonly string[] _padLabels;
+    // Each pad's last named label, fitted and measured. An entry never changes and is swapped whole, so the UI and render
+    // threads can share it.
+    private readonly HotCueTabLabel?[] _namedLabels = new HotCueTabLabel?[PadCount];
     private readonly ThreadLocal<List<MemoryMark>> _marks = new(() => new List<MemoryMark>(32));
     private readonly ThreadLocal<SKPaint> _fill = new(() => new SKPaint { Style = SKPaintStyle.Fill, IsAntialias = true });
     private readonly ThreadLocal<SKPaint> _stroke = new(() => new SKPaint { Style = SKPaintStyle.Stroke, IsAntialias = false });
@@ -83,7 +87,7 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
                 var named = !string.IsNullOrWhiteSpace(c.Name);
                 if (x < -(named ? MemoryMarkMetrics.HotCueTabMaxWidth : TabW) || x > width + LineEdgeW) continue;
                 var label = c.Pad is >= 0 and < PadCount ? _padLabels[c.Pad] : null;
-                if (named && label is not null) label = FitTabLabel(label, c.Name!.Trim());
+                if (named && label is not null) label = NamedLabel(c.Pad, c.Name!).Label;
                 marks.Add(new MemoryMark(MemoryMarkKind.HotCue, c.Pad, x, x, c.Colour, label, false, false));
             }
             ResolveTabOverlap(marks, firstHot);
@@ -96,6 +100,25 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
         }
         return marks;
     }
+
+    /// <summary>The pad's label for this cue name: fitted once, then reused until the name changes.</summary>
+    private HotCueTabLabel NamedLabel(int pad, string name)
+    {
+        if (_namedLabels[pad] is { } known && known.Name == name) return known;
+        var label = FitTabLabel(_padLabels[pad], name.Trim());
+        return _namedLabels[pad] = new HotCueTabLabel(name, label, MeasureTabText(label));
+    }
+
+    private float MeasureTabText(string label)
+    {
+        var text = _text.Value!;
+        text.TextSize = TabTextSize;
+        return text.MeasureText(label);
+    }
+
+    /// <summary>The width of a hot-cue mark's text: the pad's kept one when that is the label it shows.</summary>
+    private float LabelWidth(int pad, string label) =>
+        _namedLabels[pad] is { } known && ReferenceEquals(known.Label, label) ? known.TextWidth : MeasureTabText(label);
 
     /// <summary>"number name", the name ellipsised so the tab stays within <see cref="MemoryMarkMetrics.HotCueTabMaxWidth"/>.</summary>
     private string FitTabLabel(string number, string name)
@@ -113,27 +136,32 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
         return number;
     }
 
-    private float TabWidth(string label)
-    {
-        if (label.Length <= 1) return TabW;
-        var text = _text.Value!;
-        text.TextSize = TabTextSize;
-        return Math.Max(TabW, text.MeasureText(label) + 2 * TabPad);
-    }
+    private float TabWidth(string label, float textWidth) => label.Length <= 1 ? TabW : Math.Max(TabW, textWidth + 2 * TabPad);
 
     /// <summary>A named tab that would run into the next hot cue's tab falls back to its number only.</summary>
     private void ResolveTabOverlap(List<MemoryMark> marks, int first)
     {
-        var order = new List<int>();
-        for (var i = first; i < marks.Count; i++) order.Add(i);
-        order.Sort((a, b) => marks[a].X.CompareTo(marks[b].X));
-        for (var k = 0; k + 1 < order.Count; k++)
+        for (var i = first; i < marks.Count; i++)
         {
-            var m = marks[order[k]];
+            var m = marks[i];
             if (m.Label is not { Length: > 1 } label) continue;
-            if (m.X + TabWidth(label) + NameGap > marks[order[k + 1]].X)
-                marks[order[k]] = m with { Label = _padLabels[m.Id] };
+            if (m.X + TabWidth(label, LabelWidth(m.Id, label)) + NameGap > NextTabX(marks, first, i))
+                marks[i] = m with { Label = _padLabels[m.Id] };
         }
+    }
+
+    /// <summary>Where the next hot cue to the right of mark <paramref name="index"/> sits (of two on the same spot, the later
+    /// in the list counts as next), or infinity when it is the last. At most eight cues, so no sorted copy is needed.</summary>
+    private float NextTabX(List<MemoryMark> marks, int first, int index)
+    {
+        var x = marks[index].X;
+        var next = float.PositiveInfinity;
+        for (var i = first; i < marks.Count; i++)
+        {
+            var other = marks[i].X;
+            if ((other > x || (other == x && i > index)) && other < next) next = other;
+        }
+        return next;
     }
 
     /// <summary>The colour a mark is drawn in: its cue colour, dimmed for a saved loop that is neither active
@@ -228,15 +256,15 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
         DrawLine(canvas, mark.X, 0, height, colour, layer.Edge);
         var fill = _fill.Value!;
         fill.Color = colour;
-        var tabW = mark.Label is { } l ? TabWidth(l) : TabW;
+        var textW = mark.Label is { } l ? LabelWidth(mark.Id, l) : 0f;
+        var tabW = mark.Label is { } t ? TabWidth(t, textW) : TabW;
         canvas.DrawRect(mark.X, height - TabH, tabW, TabH, fill);
         if (mark.Label is { } label)
         {
             var text = _text.Value!;
             text.TextSize = TabTextSize;
             text.Color = layer.Background;
-            var w = text.MeasureText(label);
-            canvas.DrawText(label, mark.X + (tabW - w) / 2f, height - (TabH - TabTextSize) / 2f - 2f, text);
+            canvas.DrawText(label, mark.X + (tabW - textW) / 2f, height - (TabH - TabTextSize) / 2f - 2f, text);
         }
     }
 

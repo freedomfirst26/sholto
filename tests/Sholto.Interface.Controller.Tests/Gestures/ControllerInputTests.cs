@@ -1,4 +1,5 @@
 using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
@@ -115,5 +116,36 @@ public class ControllerInputTests
         _thread.RunPosted();
 
         Assert.Single(_sender.Sent);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Shift_held_when_the_usb_drops_is_let_go_so_a_pad_does_not_delete_its_cue(int shiftDeck)
+    {
+        _surface.Emit(new ControllerEvent.DeckShift(shiftDeck, Pressed: true));
+        _surface.EmitConnection(false);   // the release never arrives
+        _surface.EmitConnection(true);
+        _surface.Emit(new ControllerEvent.HotCuePad(0, 2, false, true));
+        _thread.RunPosted();
+
+        Assert.IsType<PressHotCue>(_sender.Sent[^1]);
+    }
+
+    [Fact]
+    public void A_usb_drop_reports_the_held_shift_as_released_once_and_nothing_when_none_is_held()
+    {
+        _surface.EmitConnection(false);
+        _thread.RunPosted();
+        Assert.Empty(_sender.Sent);
+
+        _surface.Emit(new ControllerEvent.DeckShift(1, Pressed: true));
+        _surface.EmitConnection(false);
+        _surface.EmitConnection(true);
+        _thread.RunPosted();
+
+        Assert.Equal(2, _sender.Sent.Count);
+        var released = Assert.IsType<ReportControl>(_sender.Sent[1]);
+        Assert.Equal((false, new Origin(InterfaceIds.Controller, "deck.shift", "shift.release", 1)), (released.Pressed, released.Origin));
     }
 }

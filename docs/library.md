@@ -150,7 +150,8 @@ songs it could not find. **Copy list** copies them, so you can go and look for t
 music; it matches each rekordbox song to a song Sholto already has. It tries the
 exact path first, then the file name with the folders above it (so a drive that
 rekordbox saw as `E:\` and Linux mounts somewhere else still matches), then the song's
-length to tell same-named files apart. A song it cannot find is listed in the report
+length to tell same-named files apart. A disc folder such as `CD1` or `Disc 2` is not
+enough on its own, because many albums have one: the length has to agree too. A song it cannot find is listed in the report
 and left out; put it in your music folder and import again.
 
 **What comes across:**

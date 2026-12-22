@@ -14,21 +14,21 @@ namespace Sholto.App.Tests.Library.Rekordbox;
 
 /// <summary>The production <see cref="RekordboxImport"/> over a <see cref="LibrarySessionRig"/>'s library (songs
 /// /music/a.mp3, b.mp3 and c.mp3), the real reader, matcher and factories, a recording import store, and deck
-/// reloads written to <see cref="Reloads"/>. The app thread is immediate.</summary>
+/// reloads written to <see cref="Reloads"/>. The app thread is immediate unless one is given.</summary>
 internal sealed class RekordboxImportRig
 {
     public static readonly Origin From = new(InterfaceIds.Bench, "test", "import");
 
     private readonly string _folder = Directory.CreateTempSubdirectory("sholto-rekordbox-").FullName;
 
-    public RekordboxImportRig(int batchSize = 200, bool gatedStore = false)
+    public RekordboxImportRig(int batchSize = 200, bool gatedStore = false, IAppThread? appThread = null)
     {
         Store = new RecordingImportStore(gatedStore);
         var options = Options.Create(new RekordboxImportOptions { BatchSize = batchSize });
         Import = new RekordboxImport(
             Library.Library, new DeckPair(Library.Deck1, Library.Deck2), new DeckTrackDataReload(
                 new ReloadLogMemory(Reloads), new ReloadLogHotCues(Reloads), new ReloadLogCuePoint(Reloads), new ImmediateAppThread()),
-            Membership, new ImmediateAppThread(), Library.Bus, new RekordboxCollectionFactory(),
+            Membership, appThread ?? new ImmediateAppThread(), Library.Bus, new RekordboxCollectionFactory(),
             new RekordboxTrackMatcher(options),
             new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(options),
                 Options.Create(new HotCueOptions()), Options.Create(new MemoryCueOptions())),

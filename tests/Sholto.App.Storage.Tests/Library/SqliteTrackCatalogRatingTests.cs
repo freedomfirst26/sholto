@@ -71,4 +71,21 @@ public class SqliteTrackCatalogRatingTests
 
         Assert.Equal(5, Assert.Single(await catalog.ListAsync()).Track.Rating);
     }
+
+    [Fact]
+    public async Task Filling_many_ratings_sets_the_unrated_tracks_clamped_and_keeps_the_rated_one()
+    {
+        var (catalog, file, db) = await OpenAsync();
+        using var _ = db;
+        var folder = Path.GetDirectoryName(file)!;
+        var files = new[] { file, Path.Combine(folder, "b.mp3"), Path.Combine(folder, "c.mp3") };
+        foreach (var f in files) await File.WriteAllBytesAsync(f, [1]);
+        var ids = (await catalog.UpsertAsync([.. files.Select(f => Song(f))])).PathToId;
+        await catalog.SetRatingAsync(ids[files[1]], 2);
+
+        await catalog.FillRatingsAsync([(ids[files[0]], 4), (ids[files[1]], 5), (ids[files[2]], 9), (Guid.NewGuid(), 3)]);
+
+        var stored = (await catalog.ListAsync()).ToDictionary(t => t.Id, t => t.Track.Rating);
+        Assert.Equal([4, 2, 5], files.Select(f => stored[ids[f]]));
+    }
 }
