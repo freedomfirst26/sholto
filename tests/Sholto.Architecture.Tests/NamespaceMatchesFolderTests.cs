@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Sholto.Architecture.Tests;
 
-/// <summary>Every src file declares the namespace of its folder: the project folder name plus the dotted sub-folder path.</summary>
+/// <summary>Every file in src, tests and tools declares the namespace of its folder: the project folder name plus the dotted sub-folder path.</summary>
 public sealed partial class NamespaceMatchesFolderTests
 {
     private readonly SourceFiles _sources = new();
@@ -10,13 +10,16 @@ public sealed partial class NamespaceMatchesFolderTests
     [GeneratedRegex(@"^\s*namespace\s+([\w.]+)\s*[;{]?\s*$", RegexOptions.Multiline)]
     private static partial Regex NamespaceLine();
 
-    [Fact]
-    public void Every_source_file_declares_the_namespace_of_its_folder()
+    [Theory]
+    [InlineData("src")]
+    [InlineData("tests")]
+    [InlineData("tools")]
+    public void Every_source_file_declares_the_namespace_of_its_folder(string area)
     {
-        var files = _sources.All();
+        var files = _sources.Under(area);
         Assert.NotEmpty(files);
 
-        var offenders = Offenders(Path.Combine(_sources.RepoRoot(), "src"), files);
+        var offenders = Offenders(Path.Combine(_sources.RepoRoot(), area), files);
 
         Assert.True(offenders.Count == 0,
             "Files whose namespace differs from their folder:" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
