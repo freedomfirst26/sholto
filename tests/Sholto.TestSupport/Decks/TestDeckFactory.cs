@@ -1,0 +1,73 @@
+using Sholto.App.Analysis.Stems;
+using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Analyzers.Beats;
+using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Analyzers.Vocals;
+using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Stages;
+using Sholto.App.Analysis.Stores;
+using Sholto.App.Analysis.ToolBoundary;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.TimeStretch;
+using Sholto.Data.Timing;
+using Sholto.TestSupport.Tools;
+
+namespace Sholto.TestSupport.Decks;
+
+/// <summary>Builds a deck through the real <see cref="DeckFactory"/>, wired as
+/// SholtoStackFactory wires it, except that every collaborator that would reach a
+/// subprocess, the database or a basic-analysis run is its inert stand-in
+/// (<see cref="NullExternalTool"/>, the Null* stores, an analysis provider that throws).
+/// The tests using it never run analysis, so none of those is reached. A test that loads a
+/// track (attached to an engine) can hand in its own <see cref="IPlaybackProviderFactory"/> to
+/// see the providers the deck builds.</summary>
+internal sealed class TestDeckFactory : IDeckFactory
+{
+    private readonly IPlaybackProviderFactory _providers;
+    private readonly bool _liveChain;
+
+    /// <summary>Decks whose providers are the real ones at default options.</summary>
+    public TestDeckFactory()
+        : this(new PlaybackProviderFactoryBuilder().Build())
+    {
+    }
+
+    public TestDeckFactory(IPlaybackProviderFactory providers)
+    {
+        _providers = providers;
+    }
+
+    /// <param name="liveChain">True builds the deck with the app's own chain (<see cref="DeckEffectFactory.DeckChain"/>: TRIM
+    /// first, as SholtoStackFactory wires it); false the bare effect chain, as before.</param>
+    public TestDeckFactory(IPlaybackProviderFactory providers, bool liveChain)
+    {
+        _providers = providers;
+        _liveChain = liveChain;
+    }
+
+    public IDeckPorts Create()
+    {
+        var decoder = new AudioFileDecoder([]);
+        var reporter = new AnalysisReporter(Array.Empty<string>());
+        var peaks = new WaveformPeakAnalyzer(
+            new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
+            new WaveformPeaksFactory());
+        var stemStage = new StemAnalysisStage(
+            new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory()),
+            new StemDecoderBuilder().Build(decoder), peaks, new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), new RecordingLogFactory().Create("Deck")), reporter,
+            new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
+        var decks = new DeckFactory(
+            decoder, stemStage, reporter,
+            new AnalysisProvider((_, _) =>
+                throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
+            new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
+            _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
+            new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
+            new RecordingLogFactory());
+        return decks.Create();
+    }
+}

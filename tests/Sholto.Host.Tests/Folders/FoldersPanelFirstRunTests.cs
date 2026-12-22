@@ -6,7 +6,7 @@ using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Shell;
 using Sholto.Interface.MainUI.ViewModels;
 
-namespace Sholto.Host.Tests;
+namespace Sholto.Host.Tests.Folders;
 
 /// <summary>The first-run Folders panel wired to the real <see cref="FolderCheck"/>: picking a music folder
 /// must light up Continue, or show red text saying why not.</summary>

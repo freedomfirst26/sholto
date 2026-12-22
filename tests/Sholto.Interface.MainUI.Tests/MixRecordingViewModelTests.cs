@@ -2,7 +2,6 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Recording;
 using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.TestSupport;
 
 namespace Sholto.Interface.MainUI.Tests;
 

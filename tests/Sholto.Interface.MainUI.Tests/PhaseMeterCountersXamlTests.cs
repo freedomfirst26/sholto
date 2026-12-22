@@ -10,7 +10,6 @@ using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.PhaseMeter;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.TestSupport;
 using Xunit;
 
 namespace Sholto.Interface.MainUI.Tests;

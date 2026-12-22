@@ -5,7 +5,7 @@ using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Tests.Headphones;
 using Sholto.App.Audio.Timing;
-using Sholto.TestSupport;
+using Sholto.TestSupport.Decks;
 using SoundFlow.Backends.MiniAudio;
 using SfMixer = SoundFlow.Components.Mixer;
 using SoundFlow.Enums;
