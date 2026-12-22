@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Analysis.Analyzers.Segments;
@@ -28,9 +29,9 @@ public sealed class PhraseSectionAnalyzer(
     private readonly PhraseSectionOptions _options = options;
     private readonly IPhraseSectionObserver? _observer = observer;
 
-    public (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre)
+    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, MusicStyle style)
     {
-        var none = (new PhraseGrid(0, _options.PhraseBars), (IReadOnlyList<SongSection>)[]);
+        var none = new PhraseSectionAnalysis(new PhraseGrid(0, _options.PhraseBars), []);
         if (grid is null || grid.IsEmpty) return none;
         var f = _extractor.Extract(peaks, grid, sampleRate);
         if (f.Bars < 2) return none;
@@ -56,9 +57,9 @@ public sealed class PhraseSectionAnalyzer(
         _observer?.Observe(new PhraseSectionTrace(start, novelty, moves!, phrases));
         var spans = ToSpans(cuts, end);
         spans = MergeShort(spans, f);
-        var labelled = _labeler.Label(f, spans, genre).ToList();
+        var labelled = _labeler.Label(f, spans, style).ToList();
         AlignEnds(labelled, phrases);
-        return (phrases, Coalesce(labelled, f));
+        return new PhraseSectionAnalysis(phrases, Coalesce(labelled, f));
     }
 
     /// <summary>Moves the first section's start back to the phrase line at or before it (when that line is

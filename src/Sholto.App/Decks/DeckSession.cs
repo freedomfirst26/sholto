@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Music;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
@@ -25,6 +26,7 @@ public sealed class DeckSession : IDeckSession
     private readonly IDeckTempoControl _tempoControl;
     private readonly IDeckPlayPhase _playPhase;
     private readonly IDeckAnalysisEvents _analysisEvents;
+    private readonly IMusicStyleFactory _styles;
     private readonly IAppThread _appThread;
     private readonly IEventPublisher _publisher;
     private readonly ILog _log;
@@ -38,7 +40,7 @@ public sealed class DeckSession : IDeckSession
     private double _magneticGlowSec = -1;
 
     public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents,
-        IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp? callbackStamp = null)
+        IMusicStyleFactory styles, IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp? callbackStamp = null)
     {
         _callbackStamp = callbackStamp;
         Index = index;
@@ -57,11 +59,12 @@ public sealed class DeckSession : IDeckSession
         _playPhase.Changed += Raise;
         _analysisEvents = analysisEvents;
         _analysisEvents.Changed += Raise;
+        _styles = styles;
         _appThread = appThread;
         _publisher = publisher;
         _log = log;
 
-        _analysisEvents.Rebind("");
+        _analysisEvents.Rebind(MusicStyle.Unknown);
         Looping.LoopChanged += OnLoopChanged;
         Beatgrid.GridNudgedChanged += OnGridNudgedChanged;
         Mixer.CueChanged += OnCueChanged;
@@ -186,7 +189,7 @@ public sealed class DeckSession : IDeckSession
         Loading.BeginLoad(track.FilePath);
         // Loading.Analysis was just replaced with a fresh instance; hook onto it so the new track's
         // analyses reach this session, not the previous track's stale subscription.
-        _analysisEvents.Rebind(track.Genre);
+        _analysisEvents.Rebind(_styles.Create(track.Genre));
         LoadedTrack = track;
         _tempoControl.RestoreMultiplier(bpmMultiplier);
         IsPlaying = false;
@@ -202,7 +205,7 @@ public sealed class DeckSession : IDeckSession
     public void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0)
     {
         Loading.LoadStreaming(filePath);
-        _analysisEvents.Rebind(track.Genre);
+        _analysisEvents.Rebind(_styles.Create(track.Genre));
         LoadedTrack = track;
         LoadState = DeckLoadState.Loaded;
         _tempoControl.RestoreMultiplier(bpmMultiplier);
@@ -221,7 +224,7 @@ public sealed class DeckSession : IDeckSession
         Loading.Load(filePath, audio);
         // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
         // per-type events from the new instance reach the session.
-        _analysisEvents.Rebind(track.Genre);
+        _analysisEvents.Rebind(_styles.Create(track.Genre));
         LoadedTrack = track;
         LoadState = DeckLoadState.Loaded;
         // Apply any persisted half / double override for this track. RestoreMultiplier does not raise

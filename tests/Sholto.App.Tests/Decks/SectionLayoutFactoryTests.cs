@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Music;
 using Sholto.App.Decks;
 using Sholto.App.Tests.Segments;
 using Sholto.Data;
@@ -21,7 +22,7 @@ public class SectionLayoutFactoryTests
     {
         var track = new SyntheticTrackBuilder(128).AddStandardStructure().Build();
 
-        var layout = _factory.Create(track.Analysis, "");
+        var layout = _factory.Create(track.Analysis, MusicStyle.Unknown);
 
         Assert.NotEmpty(layout.Sections);
         Assert.Equal(1.875, layout.Grid.BarPeriodSec, 6);
@@ -32,10 +33,23 @@ public class SectionLayoutFactoryTests
     {
         var peaks = new WaveformPeaks(Min: [-0.5f], Max: [0.5f], Low: [0.1f], Mid: [0.2f], High: [0.3f], SamplesPerPeak: 1024, SampleRate: 48000);
 
-        var layout = _factory.Create(new BasicAnalysis(peaks, 0, [], []), "");
+        var layout = _factory.Create(new BasicAnalysis(peaks, 0, [], []), MusicStyle.Unknown);
 
         Assert.Empty(layout.Sections);
         Assert.True(layout.Grid.IsEmpty);
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Dance)]
+    [InlineData(MusicStyle.Unknown)]
+    public void The_style_reaches_the_analyzer(MusicStyle style)
+    {
+        var analyzer = new RecordingPhraseSectionAnalyzer();
+        var track = new SyntheticTrackBuilder(128).AddStandardStructure().Build();
+
+        new SectionLayoutFactory(analyzer, new RecordingLogFactory().Create("Deck")).Create(track.Analysis, style);
+
+        Assert.Equal([style], analyzer.Styles);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 
 namespace Sholto.App.Tests.Segments;
 
@@ -6,10 +7,10 @@ namespace Sholto.App.Tests.Segments;
 /// plus the one-bar last span that used to crash the labeller.</summary>
 public sealed class PhraseSectionBuildStartTests
 {
-    private static SectionKind[] Kinds(SyntheticBarFeaturesBuilder b, string genre)
+    private static SectionKind[] Kinds(SyntheticBarFeaturesBuilder b, MusicStyle style)
     {
         var (features, spans) = b.Build();
-        return new PhraseSectionLabeler(new PhraseSectionOptions()).Label(features, spans, genre).Select(s => s.Kind).ToArray();
+        return new PhraseSectionLabeler(new PhraseSectionOptions()).Label(features, spans, style).Select(s => s.Kind).ToArray();
     }
 
     /// <summary>Intro, groove, a riser (high up, no sub), then a drop whose first 16 bars have quieter hats.</summary>
@@ -22,7 +23,7 @@ public sealed class PhraseSectionBuildStartTests
     [Fact]
     public void Dnb_DropStartsWhereTheBassComesIn_AndTheBuildCoversTheWholeRiser()
     {
-        var kinds = Kinds(BurningBabylon(), "Drum & Bass");
+        var kinds = Kinds(BurningBabylon(), MusicStyle.Dance);
 
         Assert.Equal([SectionKind.Intro, SectionKind.Section, SectionKind.Build, SectionKind.Build,
             SectionKind.Drop, SectionKind.Drop, SectionKind.Drop, SectionKind.Outro], kinds);
@@ -31,7 +32,7 @@ public sealed class PhraseSectionBuildStartTests
     [Fact]
     public void WithoutADanceGenre_QuietHatsStillMissTheDropLevel()
     {
-        Assert.NotEqual(SectionKind.Drop, Kinds(BurningBabylon(), "")[4]);
+        Assert.NotEqual(SectionKind.Drop, Kinds(BurningBabylon(), MusicStyle.Unknown)[4]);
     }
 
     [Fact]
@@ -39,7 +40,7 @@ public sealed class PhraseSectionBuildStartTests
     {
         var (features, spans) = new SyntheticBarFeaturesBuilder().Intro(8).Add(1, .45f, .30f, .30f, .5f, .3f).Build();
 
-        var sections = new PhraseSectionLabeler(new PhraseSectionOptions()).Label(features, spans, "");
+        var sections = new PhraseSectionLabeler(new PhraseSectionOptions()).Label(features, spans, MusicStyle.Unknown);
 
         Assert.Equal(2, sections.Count);
     }
