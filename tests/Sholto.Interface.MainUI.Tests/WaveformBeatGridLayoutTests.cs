@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Sholto.Interface.MainUI.Controls;
-using Xunit.Abstractions;
 
 namespace Sholto.Interface.MainUI.Tests;
 

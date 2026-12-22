@@ -11,24 +11,21 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Performance;
-using Sholto.App.Recording;
+using Sholto.App.Transitions;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App;
 
 /// <summary>Builds every command and query handler and registers them on the bus.</summary>
-/// <param name="beatJumpOptions">The BEAT JUMP size bounds; null takes <see cref="BeatJumpOptions"/>' defaults.</param>
-/// <param name="mixRecording">Records the mix on <see cref="ToggleMixRecording"/>; null records nothing.</param>
-/// <param name="beatFxCatalog">The Beat FX unit's effects; null takes the fixed <see cref="BeatFxCatalog"/>.</param>
-/// <param name="beatFxOptions">The Beat FX unit's defaults and level step; null takes <see cref="BeatFxOptions"/>' defaults.</param>
 public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher publisher, IHintCounter hintCounter, IOptions<GlanceOptions> glanceOptions,
-    ILogFactory logs, IOptions<BeatJumpOptions>? beatJumpOptions = null, ICommandHandler<ToggleMixRecording>? mixRecording = null,
-    IBeatFxCatalog? beatFxCatalog = null, IOptions<BeatFxOptions>? beatFxOptions = null) : ICommandHandlersFactory
+    ILogFactory logs, IOptions<BeatJumpOptions> beatJumpOptions, ICommandHandler<ToggleMixRecording> mixRecording,
+    IBeatFxCatalog beatFxCatalog, IOptions<BeatFxOptions> beatFxOptions) : ICommandHandlersFactory
 {
-    private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions ?? Options.Create(new BeatJumpOptions());
-    private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording ?? new NullMixRecording();
-    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog ?? new BeatFxCatalog();
-    private readonly IOptions<BeatFxOptions> _beatFxOptions = beatFxOptions ?? Options.Create(new BeatFxOptions());
+    private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions;
+    private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording;
+    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
+    private readonly IOptions<BeatFxOptions> _beatFxOptions = beatFxOptions;
     private readonly IHintCounter _hintCounter = hintCounter;
     private readonly IOptions<GlanceOptions> _glanceOptions = glanceOptions;
     private readonly IAppThread _appThread = appThread;
@@ -36,7 +33,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
     private readonly ILogFactory _logs = logs;
 
     public void Register(ICommandRegistry registry, IQueryRegistry queries, CoreStack core, ICueRouting cueRouting,
-        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle)
+        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle, ITransitionConductor? transition)
     {
         var transport = new TransportCommandHandlers(core.Decks, core.Playback, cueRouting, core.CuePoint);
         registry.Register<TogglePlay>(transport);
@@ -47,9 +44,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetHeadphoneMix>(transport);
         registry.Register<CycleTempoRange>(transport);
 
-        // Key lock on, off or flipped per deck; the lifecycle remembers it.
+        // Key lock flipped per deck; the lifecycle remembers it.
         var keyLock = new KeyLockCommandHandlers(core.Decks);
-        registry.Register<SetKeyLock>(keyLock);
         registry.Register<ToggleKeyLock>(keyLock);
 
         // Record the master output to a WAV file, and stop.
@@ -76,7 +72,6 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<NudgeBeatFxLevel>(beatFxUnitHandlers);
         registry.Register<SetBeatFxChannel>(beatFxUnitHandlers);
         registry.Register<CycleBeatFxChannel>(beatFxUnitHandlers);
-        registry.Register<StepBeatFxBeats>(beatFxUnitHandlers);
         // The strip and the FX ON/OFF LED start from the defaults before anything is touched.
         beatFxUnit.Announce();
 
@@ -188,6 +183,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
 
         registry.Register<TouchPlatter>(platter);
         registry.Register<TurnPlatter>(platter);
+        if (transition is not null)
+            registry.Register<QueueTransition>(new QueueTransitionCommandHandler(transition));
         // How long a flung platter coasts after release (Settings ▸ Backspin release); the lifecycle saves it.
         registry.Register<SetBackspinTime>(core.BackspinFeel);
         registry.Register<SetBackspinDistance>(core.BackspinFeel);

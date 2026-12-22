@@ -7,6 +7,8 @@ namespace Sholto.App.ExternalTools;
 /// </summary>
 public sealed class PipeWireRealtimeGroup(string limitsDir) : IPipeWireRealtimeGroup
 {
+    public const string SystemLimitsDir = "/etc/security/limits.d";
+
     private const string LimitsPattern = "*pw*rlimits*";
 
     private readonly string _limitsDir = limitsDir;

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tests.Theming;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -108,26 +109,13 @@ public sealed class ThemeBrushesFactoryTests
     [Fact]
     public void Apply_ThemeWithoutLoad_PublishesDefaultLoadColours()
     {
-        AvaloniaTestApp.EnsureStarted();
-        var stack = new ThemeStackFactory(new RecordingLogFactory()).Build();
-        var factory = new SholtoThemeFactory(
-            new WaveformPaletteFactory(new TestWaveformPresets().Create(), stack.Defaults), new MinimapPaletteFactory(),
-            stack.Defaults);
-        var theme = factory.Create("""
-            {
-              "name": "No Load", "bgDeep": "#111111", "surface": "#1A1A1A", "surfaceRaised": "#222222",
-              "border": "#333333", "primary": "#00FFCC", "accent": "#FFC700", "accentBg": "#33FFC700",
-              "mint": "#FFFFFF", "textBright": "#EEEEEE", "textMuted": "#888888", "playedFadeColor": "#111111",
-              "waveformPalette": "Bands",
-              "camelotPalette": { "hueOffset": 0, "saturation": 0.78, "majorLightness": 0.55, "minorLightness": 0.42,
-                                  "onChipForeground": "#101820" }
-            }
-            """);
+        var themes = new TestThemes();
+        var theme = themes.Create();
         var host = new Border();
         Apply(host.Resources, theme);
-        Assert.True(stack.Defaults.TryGetColor("load.deck1", out var d1));
-        Assert.True(stack.Defaults.TryGetColor("load.deck2", out var d2));
-        Assert.True(stack.Defaults.TryGetColor("load.trackList", out var dl));
+        Assert.True(themes.Defaults.TryGetColor("load.deck1", out var d1));
+        Assert.True(themes.Defaults.TryGetColor("load.deck2", out var d2));
+        Assert.True(themes.Defaults.TryGetColor("load.trackList", out var dl));
         Assert.Equal(d1, LoadColour(host, "SholtoLoadDeck1"));
         Assert.Equal(d2, LoadColour(host, "SholtoLoadDeck2"));
         Assert.Equal(dl, LoadColour(host, "SholtoLoadTrackList"));

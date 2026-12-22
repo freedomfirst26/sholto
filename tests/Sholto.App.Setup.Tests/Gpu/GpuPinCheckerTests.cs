@@ -1,5 +1,6 @@
 using Sholto.App.GpuPack;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Gpu;
 using Sholto.App.Setup.Tests.Fakes;
 
@@ -14,16 +15,16 @@ public sealed class GpuPinCheckerTests
     private readonly RecordingConsole _console = new();
 
     private GpuPinChecker Checker() =>
-        new(_manifest, _downloader, new ZipEntryExtractor(new GlobRegexFactory()), _console);
+        new(_manifest, _downloader, new ZipEntryExtractor(new GlobRegexFactory()), new ScratchCleaner(), _console);
 
-    private void ServeAll(GpuPackOs os)
+    private void ServeAll()
     {
-        var platform = _manifest.For(os);
+        var platform = _manifest.Linux;
         _downloader.Serve(platform.OnnxRuntime.Url, [.. platform.OnnxRuntimeEntries.Select(e => (e, "ort"))]);
         foreach (var wheel in platform.Wheels)
         {
-            var library = os == GpuPackOs.Windows ? $"nvidia/cu13/bin/x86_64/{wheel.Name}.dll" : $"nvidia/cu13/lib/lib{wheel.Name}.so.13";
-            var second = os == GpuPackOs.Windows ? $"nvidia/cu13/bin/{wheel.Name}-2.dll" : $"nvidia/cu13/lib/lib{wheel.Name}-2.so.13";
+            var library = $"nvidia/cu13/lib/lib{wheel.Name}.so.13";
+            var second = $"nvidia/cu13/lib/lib{wheel.Name}-2.so.13";
             _downloader.Serve(wheel.Url, (library, "lib"), (second, "lib"), ("nvidia/cu13/include/x.h", "header"));
         }
     }
@@ -38,15 +39,13 @@ public sealed class GpuPinCheckerTests
         });
     }
 
-    [Theory]
-    [InlineData(GpuPackOs.Linux)]
-    [InlineData(GpuPackOs.Windows)]
-    public async Task Every_file_matching_passes_with_one_ok_line_per_file(GpuPackOs os)
+    [Fact]
+    public async Task Every_file_matching_passes_with_one_ok_line_per_file()
     {
-        ServeAll(os);
-        var platform = _manifest.For(os);
+        ServeAll();
+        var platform = _manifest.Linux;
 
-        Assert.True(await Checker().CheckAsync(os, CancellationToken.None));
+        Assert.True(await Checker().CheckAsync(CancellationToken.None));
 
         var expected = new[] { $"ok: {platform.OnnxRuntime.Name}: ok, 3 libraries" }
             .Concat(platform.Wheels.Select(w => $"ok: {w.Name}: ok, 2 libraries"));
@@ -58,11 +57,11 @@ public sealed class GpuPinCheckerTests
     [Fact]
     public async Task A_wheel_with_one_library_says_library()
     {
-        ServeAll(GpuPackOs.Linux);
+        ServeAll();
         var runtime = _manifest.Linux.Wheels[0];
         _downloader.Serve(runtime.Url, ("nvidia/cuda_runtime/lib/libcudart.so.13", "one"));
 
-        Assert.True(await Checker().CheckAsync(GpuPackOs.Linux, CancellationToken.None));
+        Assert.True(await Checker().CheckAsync(CancellationToken.None));
 
         Assert.Contains($"ok: {runtime.Name}: ok, 1 library", _console.Lines);
     }
@@ -70,11 +69,11 @@ public sealed class GpuPinCheckerTests
     [Fact]
     public async Task One_mismatch_fails_and_names_the_file_but_checks_the_rest()
     {
-        ServeAll(GpuPackOs.Linux);
+        ServeAll();
         var cublas = _manifest.Linux.Wheels[2];
         _downloader.Fail(cublas.Url);
 
-        Assert.False(await Checker().CheckAsync(GpuPackOs.Linux, CancellationToken.None));
+        Assert.False(await Checker().CheckAsync(CancellationToken.None));
 
         Assert.Contains(_console.Lines, l => l.StartsWith($"warn: {cublas.Name}: ", StringComparison.Ordinal));
         Assert.Equal(1 + _manifest.Linux.Wheels.Count, _downloader.Destinations.Count);
@@ -85,23 +84,23 @@ public sealed class GpuPinCheckerTests
     [Fact]
     public async Task A_wheel_with_no_matching_library_fails()
     {
-        ServeAll(GpuPackOs.Windows);
-        var cudnn = _manifest.Windows.Wheels[^1];
-        _downloader.Serve(cudnn.Url, ("nvidia/cudnn/lib/cudnn64_9.dll", "in the wrong folder"));
+        ServeAll();
+        var cudnn = _manifest.Linux.Wheels[^1];
+        _downloader.Serve(cudnn.Url, ("nvidia/cudnn/bin/libcudnn.so.9", "in the wrong folder"));
 
-        Assert.False(await Checker().CheckAsync(GpuPackOs.Windows, CancellationToken.None));
+        Assert.False(await Checker().CheckAsync(CancellationToken.None));
 
-        Assert.Contains($"warn: {cudnn.Name}: 0 libraries match {_manifest.Windows.WheelLibraryPattern}, need 1", _console.Lines);
+        Assert.Contains($"warn: {cudnn.Name}: 0 libraries match {_manifest.Linux.WheelLibraryPattern}, need 1", _console.Lines);
         AssertNothingLeft();
     }
 
     [Fact]
     public async Task A_nupkg_missing_an_entry_fails()
     {
-        ServeAll(GpuPackOs.Linux);
+        ServeAll();
         _downloader.Serve(_manifest.Linux.OnnxRuntime.Url, (_manifest.Linux.OnnxRuntimeEntries[0], "core only"));
 
-        Assert.False(await Checker().CheckAsync(GpuPackOs.Linux, CancellationToken.None));
+        Assert.False(await Checker().CheckAsync(CancellationToken.None));
 
         Assert.Contains(_console.Lines, l => l.StartsWith($"warn: {_manifest.Linux.OnnxRuntime.Name}: 1 libraries", StringComparison.Ordinal));
         AssertNothingLeft();

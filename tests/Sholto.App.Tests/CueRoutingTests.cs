@@ -34,31 +34,17 @@ public class CueRoutingTests
         Assert.Equal([new PadPageChanged(0, PadPage.HotCue), new PadPageChanged(1, PadPage.HotCue)], page.Received);
     }
 
-    [Fact]
-    public void Start_publishes_the_headphone_mix_fully_on_CUE()
-    {
-        _routing.Start();
-        var mix = new RecordingHandler<HeadphoneMixChanged>();
-        using var a = _bus.Subscribe(mix);
-
-        Assert.Equal([new HeadphoneMixChanged(0)], mix.Received);
-    }
-
     [Theory]
     [InlineData(0.0, 0.0)]
     [InlineData(0.5, 0.5)]
     [InlineData(1.0, 1.0)]
     [InlineData(-0.2, 0.0)]
     [InlineData(1.4, 1.0)]
-    public void Turning_the_headphone_mix_reaches_the_output_and_publishes_the_clamped_position(double turned, double expected)
+    public void Turning_the_headphone_mix_reaches_the_output_clamped(double turned, double expected)
     {
-        var mix = new RecordingHandler<HeadphoneMixChanged>();
-        using var a = _bus.Subscribe(mix);
-
         _routing.SetHeadphoneMix(turned);
 
         Assert.Equal(expected, _master.LastHeadphoneMix);
-        Assert.Equal(new HeadphoneMixChanged(expected), mix.Received[^1]);
     }
 
     [Fact]

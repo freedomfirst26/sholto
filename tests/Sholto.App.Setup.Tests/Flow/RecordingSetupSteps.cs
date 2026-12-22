@@ -1,4 +1,3 @@
-using Sholto.App.GpuPack;
 using Sholto.App.Setup.AppMenu;
 using Sholto.App.Setup.Dependencies;
 using Sholto.App.Setup.Gpu;
@@ -12,7 +11,7 @@ namespace Sholto.App.Setup.Tests.Flow;
 /// one ordered <see cref="Log"/> ("guard", "find", "folder", "runtime", "gpu", "realtime", "menu", "launch", "stems",
 /// "report", "status", "pins"). Results are settable; the defaults are the happy path.</summary>
 public sealed class RecordingSetupSteps(InstallLayout layout) : IReleaseFinder, IInstallLayoutFactory, IRunningAppGuard,
-    IAppFolderInstaller, IRuntimeDependencies, IGpuPackInstaller, IRealtimeGroupOffer, IAppMenuEntry, IAppLauncher,
+    IAppFolderInstaller, IRuntimeDependencies, IGpuPackInstaller, IGpuPackStatus, IRealtimeGroupOffer, IAppMenuEntry, IAppLauncher,
     IStemSelfTest, IGpuPinChecker
 {
     private readonly InstallLayout _layout = layout;
@@ -95,7 +94,7 @@ public sealed class RecordingSetupSteps(InstallLayout layout) : IReleaseFinder, 
         return StemResult;
     }
 
-    public Task<bool> CheckAsync(GpuPackOs os, CancellationToken ct)
+    public Task<bool> CheckAsync(CancellationToken ct)
     {
         _log.Add("pins");
         return Task.FromResult(PinsMatch);

@@ -20,7 +20,7 @@ public sealed class StemWorkerCliFactory : IStemWorkerCliFactory
         var http = new HttpClient { Timeout = options.DownloadTimeout };
         var model = new StemModelPreparer(options, locator, new StemManifestFactory(), new StemModelDownloader(http), new StemWeightsWriter());
         // The pack folder is the one sholto-setup installs to and the beat tracker reads (SHOLTO_GPU_DIR overrides it).
-        var pack = new GpuPackFolderFactory().Create(new GpuPackManifestFactory().Create(new GpuPackManifestResource().Read()));
+        var pack = new GpuPackFolderFactory().Create();
         var sessions = new StemSessionFactory(options, pack, new OnnxRuntimeLoader(pack));
         var fft = new RealFft(HtdemucsShape.NFft);
         var planner = new SegmentPlanner();

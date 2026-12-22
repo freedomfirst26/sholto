@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -173,10 +174,7 @@ public class CuePaneViewModelTests
     [Fact]
     public void The_popover_has_no_save_or_delete_buttons()
     {
-        var dir = AppContext.BaseDirectory;
-        while (dir is not null && !File.Exists(Path.Combine(dir, "Sholto.slnx"))) dir = Path.GetDirectoryName(dir);
-        Assert.NotNull(dir);
-        var xaml = File.ReadAllText(Path.Combine(dir, "src", "Sholto.Interface.MainUI", "Views", "CuePane.axaml"));
+        var xaml = File.ReadAllText(new RepoFolder().Combine("src", "Sholto.Interface.MainUI", "Views", "CuePane.axaml"));
         Assert.DoesNotContain("Content=\"Save\"", xaml);
         Assert.DoesNotContain("Content=\"Delete\"", xaml);
     }

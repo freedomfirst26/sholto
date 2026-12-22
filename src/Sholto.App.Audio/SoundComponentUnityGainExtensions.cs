@@ -10,16 +10,18 @@ namespace Sholto.App.Audio;
 /// </summary>
 public static class SoundComponentUnityGainExtensions
 {
+    private const float CentrePan = 0.5f;
+
     /// <summary>Centre the pan and pick the Volume whose centre-pan factor rounds to exactly 1f.</summary>
     public static void UseUnityGain(this SoundComponent component)
     {
         // SoundFlow's own arithmetic: factor = Volume * MathF.Sqrt(1f - pan). The float that lands on 1f is 1.4142137f,
         // not MathF.Sqrt(2f) (that gives 0.99999994f), so step to it from 1/factor.
-        float panFactor = MathF.Sqrt(1f - 0.5f);
+        float panFactor = MathF.Sqrt(1f - CentrePan);
         float volume = 1f / panFactor;
         while (volume * panFactor < 1f) volume = MathF.BitIncrement(volume);
         while (volume * panFactor > 1f) volume = MathF.BitDecrement(volume);
-        component.Pan = 0.5f;
+        component.Pan = CentrePan;
         component.Volume = volume;
     }
 }

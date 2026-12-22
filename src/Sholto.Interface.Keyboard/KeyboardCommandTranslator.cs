@@ -37,8 +37,8 @@ internal sealed class KeyboardCommandTranslator(ICommandSender sender) : IKeyboa
             case KeyboardGestureIds.BeatFxToggle: _sender.Send(new ToggleBeatFx(origin)); break;
             case KeyboardGestureIds.BeatFxSelectPrevious: _sender.Send(new StepBeatFxSelect(-1, origin)); break;
             case KeyboardGestureIds.BeatFxSelectNext: _sender.Send(new StepBeatFxSelect(+1, origin)); break;
-            case KeyboardGestureIds.BeatFxShorter: _sender.Send(new ChangeBeatFxLength(-1, -1, origin)); break;
-            case KeyboardGestureIds.BeatFxLonger: _sender.Send(new ChangeBeatFxLength(-1, +1, origin)); break;
+            case KeyboardGestureIds.BeatFxShorter: _sender.Send(new ChangeBeatFxLength(Origin.NoDeck, -1, origin)); break;
+            case KeyboardGestureIds.BeatFxLonger: _sender.Send(new ChangeBeatFxLength(Origin.NoDeck, +1, origin)); break;
             case KeyboardGestureIds.BeatFxLevelDown: _sender.Send(new NudgeBeatFxLevel(-1, origin)); break;
             case KeyboardGestureIds.BeatFxLevelUp: _sender.Send(new NudgeBeatFxLevel(+1, origin)); break;
             case KeyboardGestureIds.BeatFxChannel: _sender.Send(new CycleBeatFxChannel(origin)); break;

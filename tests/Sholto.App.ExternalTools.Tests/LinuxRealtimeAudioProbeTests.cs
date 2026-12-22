@@ -24,7 +24,7 @@ public sealed class LinuxRealtimeAudioProbeTests : IDisposable
     public void Reports_nothing_without_pipewire()
     {
         Directory.CreateDirectory(Path.Combine(_root, "proc"));
-        var probe = new LinuxRealtimeAudioProbe(Path.Combine(_root, "proc"), _root, _root, "tester");
+        var probe = Create(Path.Combine(_root, "proc"), _root, _root);
         Assert.Equal(RealtimeAudioState.NotApplicable, probe.Probe().State);
     }
 
@@ -44,6 +44,10 @@ public sealed class LinuxRealtimeAudioProbeTests : IDisposable
         File.WriteAllText(Path.Combine(limits, "25-pw-rlimits.conf"), "# c\n@pipewire   - rtprio  95\n");
         var groups = Path.Combine(_root, "group");
         File.WriteAllText(groups, $"pipewire:x:121:{members}\n");
-        return new LinuxRealtimeAudioProbe(proc, limits, groups, "tester");
+        return Create(proc, limits, groups);
     }
+
+    private LinuxRealtimeAudioProbe Create(string proc, string limits, string groups) =>
+        new(proc, new PipeWireRealtimeGroup(limits),
+            new LinuxGroupMembership(groups, Path.Combine(proc, "self", "status"), "tester"));
 }

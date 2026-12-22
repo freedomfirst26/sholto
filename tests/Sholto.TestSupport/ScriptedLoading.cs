@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Audio;
 using SoundFlow.Structs;
@@ -36,6 +37,13 @@ internal sealed class ScriptedLoading(ITrackLoading inner, IAnalysisProvider? an
     public void LoadStreaming(string filePath) => IsLoaded = true;
 
     public void Load(string filePath, float[] stereoSamples, int sampleRate) => IsLoaded = true;
+
+    public void Load(string filePath, AudioSamples audio)
+    {
+        var exact = audio.Samples.ToExactArray();
+        audio.Samples.Release();
+        Load(filePath, exact, audio.SampleRate);
+    }
 
     public void Unload()
     {

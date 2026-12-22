@@ -1,5 +1,6 @@
 using Sholto.App.GpuPack;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Gpu;
 using Sholto.App.Setup.Processes;
 using Sholto.App.Setup.Tests.Fakes;
@@ -25,33 +26,26 @@ public sealed class GpuPackInstallerTests : IDisposable
 
     private GpuPackPlatform Linux => _manifest.Linux;
 
-    private GpuPackInstaller Installer(GpuPackPlatform? platform = null)
-    {
-        var chosen = platform ?? Linux;
-        return new GpuPackInstaller(_manifest, chosen, new GpuPackFolder(chosen, Target),
-            new NvidiaSmiDriverProbe(_runner, new SetupOptions()), _downloader,
-            new ZipEntryExtractor(new GlobRegexFactory()), _console);
-    }
+    private GpuPackInstaller Installer() =>
+        new(_manifest, new GpuPackFolder(Linux, Target), new NvidiaSmiDriverProbe(_runner, new SetupOptions()),
+            _downloader, new ZipEntryExtractor(new GlobRegexFactory()), new ScratchCleaner(), _console);
+
+    private string Status() =>
+        new GpuPackStatus(_manifest, new GpuPackFolder(Linux, Target), new NvidiaSmiDriverProbe(_runner, new SetupOptions())).Status();
 
     private void Driver(string output) => _runner.Script("nvidia-smi", new ProcessResult(0, output));
 
     /// <summary>Serves the nupkg with every entry it should have, and each wheel with a library under the pattern's
     /// folder plus a header the pattern must not take.</summary>
-    private void ServeTheWholePack(GpuPackPlatform platform, bool nested = false)
+    private void ServeTheWholePack()
     {
-        _downloader.Serve(platform.OnnxRuntime.Url,
-            [.. platform.OnnxRuntimeEntries.Select(e => (e, "ort " + e)), ("lib/netstandard2.0/Microsoft.ML.OnnxRuntime.dll", "managed")]);
-        foreach (var wheel in platform.Wheels) _downloader.Serve(wheel.Url, Wheel(platform, wheel.Name, nested));
+        _downloader.Serve(Linux.OnnxRuntime.Url,
+            [.. Linux.OnnxRuntimeEntries.Select(e => (e, "ort " + e)), ("lib/netstandard2.0/Microsoft.ML.OnnxRuntime.dll", "managed")]);
+        foreach (var wheel in Linux.Wheels) _downloader.Serve(wheel.Url, Wheel(wheel.Name));
     }
 
-    private (string Path, string Content)[] Wheel(GpuPackPlatform platform, string name, bool nested)
-    {
-        var windows = platform == _manifest.Windows;
-        var library = windows
-            ? $"nvidia/cu13/bin/{(nested ? "x86_64/" : "")}{name}64_13.dll"
-            : $"nvidia/cu13/lib/lib{name}.so.13";
-        return [(library, "lib " + name), ($"nvidia/cu13/include/{name}.h", "header")];
-    }
+    private (string Path, string Content)[] Wheel(string name) =>
+        [($"nvidia/cu13/lib/lib{name}.so.13", "lib " + name), ($"nvidia/cu13/include/{name}.h", "header")];
 
     private void OldPack(string id)
     {
@@ -126,7 +120,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     [Fact]
     public async Task A_fresh_install_lands_flat_with_the_marker()
     {
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
 
         var outcome = await Installer().InstallAsync(skip: false, CancellationToken.None);
 
@@ -139,21 +133,8 @@ public sealed class GpuPackInstallerTests : IDisposable
         Assert.Empty(Directory.GetDirectories(Target));
         Assert.Equal(_manifest.Id + "\n", File.ReadAllText(Path.Combine(Target, "PACK-ID")));
         Assert.Equal(_manifest.Id, new GpuPackFolder(Linux, Target).InstalledId);
+        Assert.Equal("info: Installing the GPU pack (about 2 GB: ONNX Runtime CUDA provider, CUDA 13 and cuDNN 9, fetched from NVIDIA's and Microsoft's own feeds)...", _console.Lines[0]);
         Assert.Equal($"ok: GPU pack installed at {Target}", _console.Lines[^1]);
-        AssertNothingLeftBeside();
-    }
-
-    [Fact]
-    public async Task A_windows_wheel_nested_a_level_deeper_still_installs()
-    {
-        var windows = _manifest.Windows;
-        ServeTheWholePack(windows, nested: true);
-
-        var outcome = await Installer(windows).InstallAsync(skip: false, CancellationToken.None);
-
-        Assert.Equal(GpuPackOutcome.Installed, outcome);
-        Assert.True(File.Exists(Path.Combine(Target, "nvidia-cudnn-cu1364_13.dll")));
-        Assert.Equal(Path.Combine(Target, windows.CoreLibrary), new GpuPackFolder(windows, Target).CoreLibrary);
         AssertNothingLeftBeside();
     }
 
@@ -161,7 +142,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     public async Task It_replaces_an_older_pack()
     {
         OldPack("ort-1.22.0+cuda-12.9+cudnn-9.10");
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
 
         var outcome = await Installer().InstallAsync(skip: false, CancellationToken.None);
 
@@ -174,7 +155,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     [Fact]
     public async Task It_stages_beside_the_target()
     {
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
 
         await Installer().InstallAsync(skip: false, CancellationToken.None);
 
@@ -193,7 +174,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     {
         OldPack("ort-1.22.0+cuda-12.9+cudnn-9.10\n");
         var before = Snapshot(Target);
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
         var fifth = Linux.Wheels[3]; // the nupkg is the 1st file
         _downloader.Fail(fifth.Url);
 
@@ -209,7 +190,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     [Fact]
     public async Task A_wheel_with_no_matching_library_fails_and_writes_no_marker()
     {
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
         var cudnn = Linux.Wheels[^1];
         _downloader.Serve(cudnn.Url, ("nvidia/cu13/include/x.h", "header"));
 
@@ -225,7 +206,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     [Fact]
     public async Task A_nupkg_missing_an_entry_fails()
     {
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
         _downloader.Serve(Linux.OnnxRuntime.Url,
             [.. Linux.OnnxRuntimeEntries.Where(e => !e.EndsWith(Linux.ProviderLibrary, StringComparison.Ordinal)).Select(e => (e, "ort"))]);
 
@@ -241,7 +222,7 @@ public sealed class GpuPackInstallerTests : IDisposable
     [Fact]
     public async Task Cancelling_cleans_up_and_rethrows()
     {
-        ServeTheWholePack(Linux);
+        ServeTheWholePack();
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
@@ -255,15 +236,15 @@ public sealed class GpuPackInstallerTests : IDisposable
     public void Status_names_each_state()
     {
         _runner.Missing("nvidia-smi");
-        Assert.Equal("no NVIDIA GPU driver", Installer().Status());
+        Assert.Equal("no NVIDIA GPU driver", Status());
 
         Driver("575.64.03\n");
-        Assert.Equal("NVIDIA driver 575 is older than 580", Installer().Status());
+        Assert.Equal("NVIDIA driver 575 is older than 580", Status());
 
         Driver("580.95.05\n");
-        Assert.Equal("GPU pack not installed", Installer().Status());
+        Assert.Equal("GPU pack not installed", Status());
 
         OldPack(_manifest.Id + "\r\n");
-        Assert.Equal($"GPU pack installed ({_manifest.Id})", Installer().Status());
+        Assert.Equal($"GPU pack installed ({_manifest.Id})", Status());
     }
 }

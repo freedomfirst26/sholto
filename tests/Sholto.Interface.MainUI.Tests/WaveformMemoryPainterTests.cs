@@ -2,6 +2,7 @@ using Sholto.Data;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using SkiaSharp;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -18,7 +19,7 @@ public class WaveformMemoryPainterTests
     private readonly WaveformMemoryPainter _painter = new();
     private readonly SKColor[] _cues;
 
-    public WaveformMemoryPainterTests() => _cues = _painter.CueColours(new TestWaveformPalette().Create());
+    public WaveformMemoryPainterTests() => _cues = new WaveformPaletteSync().CueColours(new TestWaveformPalette().Create());
 
     private WaveformMemoryLayer Layer(MemoryPoint[]? points = null, HotCue[]? hotCues = null, double? pendingIn = null,
         double? loopStart = null, double? loopEnd = null, int? running = null) =>
@@ -158,17 +159,6 @@ public class WaveformMemoryPainterTests
 
         Assert.Equal(1, named);
         Assert.Equal(0, bare);
-    }
-
-    [Fact]
-    public void The_cue_colours_are_the_theme_s_eight_in_enum_order()
-    {
-        var palette = new TestWaveformPalette().Create();
-        var colours = _painter.CueColours(palette);
-
-        Assert.Equal(8, colours.Length);
-        var red = palette.Cues[(int)CueColour.Red];
-        Assert.Equal(new SKColor(red.R, red.G, red.B, red.A), colours[(int)CueColour.Red]);
     }
 
     [Fact]

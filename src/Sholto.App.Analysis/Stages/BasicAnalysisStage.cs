@@ -22,10 +22,10 @@ public sealed class BasicAnalysisStage(
     IBeatgridAnalyzer beatgridAnalyzer,
     IAnalysisReporter reporter,
     ILoudnessAnalyzer loudnessAnalyzer,
-    IBackgroundWork? background = null) : IBasicAnalysisStage
+    IBackgroundWork background) : IBasicAnalysisStage
 {
     // The peaks are CPU work that must yield to the audio thread: idle threads, not the shared pool.
-    private readonly IBackgroundWork _background = background ?? new PoolBackgroundWork();
+    private readonly IBackgroundWork _background = background;
     private readonly IBeatAnalyzer _beatAnalyzer = beatAnalyzer;
     private readonly IWaveformPeakAnalyzer _peakAnalyzer = peakAnalyzer;
     private readonly IWaveformDetailAnalyzer _detailAnalyzer = detailAnalyzer;

@@ -14,8 +14,7 @@ public sealed class GitHubReleaseFinderTests
           "tag_name": "{{tag}}",
           "assets": [
             { "name": "sholto-{{tag}}-linux-x64.tar.gz", "browser_download_url": "https://example.test/{{tag}}/versioned.tar.gz" },
-            { "name": "sholto-linux-x64.tar.gz", "browser_download_url": "https://example.test/{{tag}}/sholto-linux-x64.tar.gz" },
-            { "name": "sholto-windows-x64.zip", "browser_download_url": "https://example.test/{{tag}}/sholto-windows-x64.zip" }
+            { "name": "sholto-linux-x64.tar.gz", "browser_download_url": "https://example.test/{{tag}}/sholto-linux-x64.tar.gz" }
           ]
         }
         """;
@@ -24,7 +23,7 @@ public sealed class GitHubReleaseFinderTests
     private readonly RecordingConsole _console = new();
 
     private GitHubReleaseFinder Finder(string archive = Archive) =>
-        new(new HttpClient(_handler), _console, new SetupOptions(), archive);
+        new(new HttpClient(_handler), _console, new ReleaseAssetFactory(), new SetupOptions { LinuxArchive = archive });
 
     [Fact]
     public async Task Latest_picks_the_asset_named_exactly()
@@ -41,11 +40,11 @@ public sealed class GitHubReleaseFinderTests
     {
         _handler.Add(Api + "/tags/v1.5.0-rc.1", Release("v1.5.0-rc.1"));
 
-        var asset = await Finder("sholto-windows-x64.zip").FindAsync("v1.5.0-rc.1", CancellationToken.None);
+        var asset = await Finder().FindAsync("v1.5.0-rc.1", CancellationToken.None);
 
         Assert.Equal(1, _handler.RequestsTo(Api + "/tags/v1.5.0-rc.1"));
         Assert.Equal("v1.5.0-rc.1", asset?.Tag);
-        Assert.Equal("https://example.test/v1.5.0-rc.1/sholto-windows-x64.zip", asset?.Url.ToString());
+        Assert.Equal("https://example.test/v1.5.0-rc.1/sholto-linux-x64.tar.gz", asset?.Url.ToString());
     }
 
     [Fact]

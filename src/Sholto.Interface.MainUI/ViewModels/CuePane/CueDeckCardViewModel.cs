@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 
@@ -11,7 +12,7 @@ namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler<DeckHotCuesChanged>,
     IEventHandler<DeckContentChanged>
 {
-    private const int PadCount = 8;
+    private const int PadCount = MemoryMarkMetrics.HotCuePadCount;
 
     private readonly int _deck;
     private readonly ICommandSender _sender;

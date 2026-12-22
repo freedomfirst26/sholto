@@ -1,6 +1,6 @@
 namespace Sholto.App.Setup.Processes;
 
-/// <summary>Starts other programs (apt, winget, sudo, the app's self-test).</summary>
+/// <summary>Starts other programs (apt, sudo, the app's self-test).</summary>
 public interface IProcessRunner
 {
     /// <summary>Runs <paramref name="fileName"/> attached to this console, so it can prompt. Returns its exit code,

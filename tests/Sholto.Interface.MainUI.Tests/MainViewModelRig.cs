@@ -9,7 +9,6 @@ using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.PhraseTransitions;
@@ -44,35 +43,10 @@ internal sealed class MainViewModelRig
         var glance = new GlanceViewModelFactory(Bus, Bus, Bus, appThread, clock, rows, recency,
             new GlanceHeaderViewModel(clocks, clock, Bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
             new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
-        var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), Bus);
-        var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, Bus, new RecordingLogFactory());
-        Vm = new MainViewModelFactory(
-            themeViewModel,
-            new OverlayViewModelFactory(recency, Bus, Bus, Bus, appThread),
-            rows,
-            Bus,
-            Bus,
-            appThread,
-            glance,
-            new LoadFeedbackViewModel(Bus, Bus),
-            new TrackActionsViewModel(new OverlayViewModelFactory(recency, Bus, Bus, Bus, appThread).NewName()),
-            new OutputPickerViewModel(),
-            deck1,
-            deck2,
-            waveformStyle,
-            new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
-                new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory()),
-            new SettingsViewModel(Bus, Bus, new KnobScaleFactory()),
-            new FoldersViewModel(Bus, Bus, Bus, new FolderRowViewModelFactory(),
-                new RecordingFolderViewModel(Bus, Bus, new FakeFolderOpener()),
-                Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(Bus, Bus),
-            new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
-                new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
-                new AlwaysHintPolicy()),
-            new TrackListViewModel(Bus, Bus, ratings), new TransitionChipViewModelFactory(Bus),
-            folderOpener: FolderOpener).Create();
+        Vm = new MainViewModelBuilder(Bus, appThread, themes, recency, rows, glance, deck1, deck2, ratings)
+        {
+            FolderOpener = FolderOpener,
+        }.Build();
         Vm.PropertyChanged += (_, e) => Changed.Add(e.PropertyName);
 
         // The search overlay and overlay factory ask these once the database is attached.
@@ -125,6 +99,6 @@ internal sealed class MainViewModelRig
         new([new ToolStatus("sholto-stems", ToolCapabilities.Stems, false, null, null)], SystemHealth.Degraded);
 
     public Sholto.Interface.Faceplate.ViewModels.FaceplateViewModel NewFaceplate() =>
-        new(new Sholto.Interface.Faceplate.Model.FaceplateDocLoader().Load(
+        new(new Sholto.Interface.Faceplate.Model.FaceplateDocLoader(new Sholto.Interface.Faceplate.Model.FaceplateDocFactory()).Load(
             new Sholto.Interface.Faceplate.Devices.DdjFlx4.DdjFlx4Faceplate()), Bus);
 }

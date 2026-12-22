@@ -40,16 +40,16 @@ public sealed class SholtoStackFactory(
     IOptions<KeyLockOptions> keyLockOptions,
     IBeatFxCatalog beatFxCatalog,
     IOptions<BeatFxRackOptions> beatFxRackOptions,
+    IOptions<TrimOptions> trimOptions,
+    IOptions<EffectDriveOptions> effectDriveOptions,
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
-    IProcessConfiner confiner,
     IBufferPool<float> samplePool) : ISholtoStackFactory
 {
     // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
     private readonly IBufferPool<float> _samplePool = samplePool;
-    private readonly IProcessConfiner _confiner = confiner;
     private readonly IBackgroundWork _background = background;
     private readonly IBatchRunContext _batchContext = batchContext;
     private readonly IBackgroundCommandFactory _backgroundCommands = backgroundCommands;
@@ -63,6 +63,8 @@ public sealed class SholtoStackFactory(
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
     private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
     private readonly IOptions<BeatFxRackOptions> _beatFxRackOptions = beatFxRackOptions;
+    private readonly IOptions<TrimOptions> _trimOptions = trimOptions;
+    private readonly IOptions<EffectDriveOptions> _effectDriveOptions = effectDriveOptions;
     private readonly ILogFactory _logs = logs;
     private readonly ILog _log = logs.Create("Tools");
 
@@ -98,7 +100,7 @@ public sealed class SholtoStackFactory(
             Format = SampleFormat.F32,
         };
         var flacStrategy = new FlacDecodeStrategy(deckFormat);
-        var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext, _confiner);
+        var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext);
         // ffmpeg first for MP3, WAV/AIFF and FLAC (stems included), in-process decoders as
         // fallbacks; see AudioDecoderFactory for the lineup and why.
         var decoder = new AudioDecoderFactory().Create(ffmpegStrategy, flacStrategy, naudioDecoding);
@@ -134,11 +136,9 @@ public sealed class SholtoStackFactory(
             analysisStack.GridStore,
             analysisStack.KeyAnalyzer,
             analysisStack.BeatgridFactory,
-            // The ordered post-mix effect chain — EQ, filter, echo, in
-            // that order — is decided here at the composition root, not
-            // inside Deck/DeckFactory. See DeckEffectFactory's doc:
-            // a 4th effect is one more entry in that list, no change here.
-            new DeckEffectFactory(new TempoMath(), beatFxCatalog: _beatFxCatalog, beatFxOptions: _beatFxRackOptions).DeckChain,
+            // The ordered post-mix effect chain is decided here at the
+            // composition root, not inside Deck/DeckFactory. See DeckEffectFactory.
+            new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _beatFxCatalog, _beatFxRackOptions).DeckChain,
             // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
             new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
                 new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),

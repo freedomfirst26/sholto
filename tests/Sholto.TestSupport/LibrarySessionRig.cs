@@ -30,22 +30,34 @@ internal sealed class LibrarySessionRig
 
     /// <param name="deck1Provider">Replaces deck 1's analysis provider (the one a forced re-analysis uses), or null.</param>
     public LibrarySessionRig(IAppThread appThread, IAnalysisProvider? deck1Provider, params Track[] tracks)
+        : this(appThread, new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create(), deck1Provider)).Session,
+            new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create())).Session, tracks)
+    {
+    }
+
+    /// <summary>The library over the caller's own deck sessions.</summary>
+    public LibrarySessionRig(IDeckSession deck1, IDeckSession deck2, params Track[] tracks)
+        : this(new ImmediateAppThread(), deck1, deck2, tracks)
+    {
+    }
+
+    private LibrarySessionRig(IAppThread appThread, IDeckSession deck1, IDeckSession deck2, Track[] tracks)
     {
         Tracks = tracks.Length > 0 ? tracks : [Alpha, Bravo, Charlie];
-        Deck1 = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create(), deck1Provider)).Session;
-        Deck2 = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create())).Session;
+        Deck1 = deck1;
+        Deck2 = deck2;
         Reporter = new AnalysisReporter(new[] { AnalysisSteps.Beats });
         Bus = new DataBus(new ThrowingFailureSink());
-        var decks = new DeckPair(Deck1, Deck2);
+        Decks = new DeckPair(Deck1, Deck2);
         var catalog = new LibraryCatalog(Bus);
         LibraryCatalog = catalog;
         var seeds = new LibrarySeeds(catalog);
-        var wiring = new LibraryDeckWiring(catalog, decks, new Session(), Reporter, appThread, Logs.Create("DB"));
+        var wiring = new LibraryDeckWiring(catalog, Decks, new Session(), Reporter, appThread, Logs.Create("DB"));
         Library = new LibrarySession(
             new FakeTrackScanner(Tracks),
             new NullKeyAnalysisStore(),
             new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
-            decks,
+            Decks,
             catalog,
             wiring,
             seeds,
@@ -58,6 +70,7 @@ internal sealed class LibrarySessionRig
     public Track[] Tracks { get; }
     public IDeckSession Deck1 { get; }
     public IDeckSession Deck2 { get; }
+    public DeckPair Decks { get; }
     public AnalysisReporter Reporter { get; }
     public DataBus Bus { get; }
     /// <summary>Every line the library session and its wiring wrote.</summary>
@@ -79,6 +92,9 @@ internal sealed class LibrarySessionRig
             tags ?? new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
             new FakeBasicAnalysisStore(bpms ?? new Dictionary<string, double>()),
             multipliers ?? Multipliers);
+
+    /// <summary>Scans <see cref="Tracks"/> over empty stores, so each track has a row and an id.</summary>
+    public void Scan() => Library.ScanAsync("/music", Stack()).GetAwaiter().GetResult();
 
     /// <summary>The row for a track, as the session now holds it.</summary>
     public TrackSummary Row(Track track) => Library.Rows.Single(r => r.FilePath == track.FilePath);

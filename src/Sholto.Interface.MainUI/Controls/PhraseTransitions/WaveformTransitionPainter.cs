@@ -8,7 +8,7 @@ namespace Sholto.Interface.MainUI.Controls.PhraseTransitions;
 /// in PreRoll, a countdown badge beside the line: the bars to go, or in the last bar four beat cells with the beats to go
 /// lit. The badge sits on the top edge for the outgoing deck and on the bottom edge for the incoming one. Idle, Done,
 /// Cancelled and Refused draw nothing. Paints are cached per render thread; nothing is allocated per frame once warm.</summary>
-internal sealed class WaveformTransitionPainter
+internal sealed class WaveformTransitionPainter : IWaveformTransitionPainter
 {
     private const float LineW = 3f;
     private const byte TintAlpha = 0x30;
@@ -29,7 +29,6 @@ internal sealed class WaveformTransitionPainter
     });
     private readonly string[] _counts = Enumerable.Range(0, CachedCounts).Select(n => n.ToString()).ToArray();
 
-    /// <summary>x = (seconds - centreSec) * pxPerSec + width / 2, the same mapping as the vocal lane and the clash layer.</summary>
     public void Draw(SKCanvas canvas, in WaveformTransitionLayer layer, float width, float height, double centreSec, double pxPerSec)
     {
         if (layer.Window is not { } w || !Shows(w.Stage)) return;

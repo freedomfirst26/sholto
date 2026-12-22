@@ -76,7 +76,7 @@ public sealed class GoldenAudioTests
         finally { File.Delete(outPath); }
     }
 
-    [LinuxOnlyFact("filter.wav depends on the platform maths library (glibc 2.39 libm's tanhf/tanf/expf/logf); Windows' UCRT rounds differently.")]
+    [LinuxOnlyFact("filter.wav depends on the platform maths library (glibc 2.39 libm's tanhf/tanf/expf/logf).")]
     public void FilterSweep_MatchesReference()
     {
         string outPath = TempWav();

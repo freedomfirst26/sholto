@@ -20,17 +20,17 @@ public sealed class DesktopEntryFactoryTests
             "Icon=/home/a/sholto/sholto.png\n" +
             "Terminal=false\n" +
             "Categories=AudioVideo;Audio;Music;\n",
-            _factory.Create(Layout("/home/a/sholto"), hasIcon: true));
+            _factory.Create(Layout("/home/a/sholto"), iconPath: "/home/a/sholto/sholto.png"));
     }
 
     [Fact]
     public void Icon_is_written_only_with_an_icon() =>
-        Assert.DoesNotContain("Icon=", _factory.Create(Layout("/home/a/sholto"), hasIcon: false));
+        Assert.DoesNotContain("Icon=", _factory.Create(Layout("/home/a/sholto"), iconPath: null));
 
     [Fact]
     public void A_path_with_a_space_is_quoted_in_Exec()
     {
-        var entry = _factory.Create(Layout("/home/a b/sholto"), hasIcon: false);
+        var entry = _factory.Create(Layout("/home/a b/sholto"), iconPath: null);
 
         Assert.Contains("Exec=\"/home/a b/sholto/Sholto\"\n", entry);
         Assert.Contains("Path=/home/a b/sholto\n", entry);
@@ -38,12 +38,8 @@ public sealed class DesktopEntryFactoryTests
 
     [Fact]
     public void A_dollar_in_a_quoted_Exec_is_escaped() =>
-        Assert.Contains("Exec=\"/home/a $b/Sholto\"".Replace("$", "\\\\$"), _factory.Create(Layout("/home/a $b"), hasIcon: false));
-
-    [Fact]
-    public void The_icon_sits_in_the_app_folder() =>
-        Assert.Equal("/home/a/sholto/sholto.png", _factory.IconPath(Layout("/home/a/sholto")));
+        Assert.Contains("Exec=\"/home/a $b/Sholto\"".Replace("$", "\\\\$"), _factory.Create(Layout("/home/a $b"), iconPath: null));
 
     private static InstallLayout Layout(string root) =>
-        new(root, root, root + "/.version", root + "/Sholto", root + "/sholto-setup", ReplaceWholeAppDir: false);
+        new(root, root, root + "/.version", root + "/Sholto", root + "/sholto-setup");
 }

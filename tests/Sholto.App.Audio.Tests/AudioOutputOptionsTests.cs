@@ -1,5 +1,3 @@
-using SoundFlow.Backends.MiniAudio.Enums;
-
 namespace Sholto.App.Audio.Tests;
 
 public class AudioOutputOptionsTests
@@ -10,6 +8,5 @@ public class AudioOutputOptionsTests
         var options = new AudioOutputOptions();
         Assert.Equal(20, options.PeriodMs);
         Assert.Equal(3, options.Periods);
-        Assert.Equal(ShareMode.Shared, options.ShareMode);
     }
 }

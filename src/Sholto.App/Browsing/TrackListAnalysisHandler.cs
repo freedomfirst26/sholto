@@ -17,7 +17,7 @@ namespace Sholto.App.Browsing;
 /// the run, since the stop button leaves with it. A song that is also on a deck can have its spinner cleared by
 /// the batch: rare, accepted.</para>
 /// </summary>
-public sealed class TrackListAnalysisHandler : ICommandHandler<AnalyzeTrackList>, ICommandHandler<CancelTrackListAnalysis>, IDisposable
+public sealed class TrackListAnalysisHandler : ITrackListAnalysis, IDisposable
 {
     private readonly ITrackList _trackList;
     private readonly ILibraryCatalog _catalog;

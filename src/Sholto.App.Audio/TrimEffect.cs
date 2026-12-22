@@ -1,4 +1,5 @@
 using System.Threading;
+using Sholto.App.Dsp;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
@@ -87,7 +88,7 @@ public sealed class TrimEffect : DeckEffect
     public void SetAutoGainDb(double db)
     {
         if (double.IsNaN(db)) return;
-        Volatile.Write(ref _autoGain, (float)Math.Pow(10.0, Math.Clamp(db, -AutoGainLimitDb, AutoGainLimitDb) / 20.0));
+        Volatile.Write(ref _autoGain, (float)Math.Clamp(db, -AutoGainLimitDb, AutoGainLimitDb).DbToGain());
         PublishTarget();
     }
 
@@ -99,7 +100,7 @@ public sealed class TrimEffect : DeckEffect
     /// <summary>The linear gain of a knob position.</summary>
     private float GainFor(double position) =>
         position >= DefaultPosition
-            ? (float)Math.Pow(10.0, _maxDb * (position - DefaultPosition) * 2.0 / 20.0)
+            ? (float)(_maxDb * (position - DefaultPosition) * 2.0).DbToGain()
             : (float)(position * 2.0);
 
     /// <inheritdoc/>

@@ -3,6 +3,7 @@ using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

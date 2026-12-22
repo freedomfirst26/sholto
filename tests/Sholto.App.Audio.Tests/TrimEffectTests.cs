@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio;
 using SoundFlow.Enums;
@@ -10,7 +11,7 @@ public sealed class TrimEffectTests
     private static readonly AudioFormat Format = new() { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
 
     private static DeckEffect NewTrim() =>
-        (DeckEffect)new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions())).DeckChain[0](null!, Format);
+        (DeckEffect)new DeckEffectFactoryBuilder().Build().DeckChain[0](null!, Format);
 
     private static float SettledGain(double position)
     {
@@ -28,7 +29,7 @@ public sealed class TrimEffectTests
     [Fact]
     public void The_deck_chain_starts_with_trim_and_the_plain_chain_is_unchanged()
     {
-        var factory = new DeckEffectFactory(new TempoMath());
+        var factory = new DeckEffectFactoryBuilder().Build();
         Assert.Equal(factory.Chain.Count + 2, factory.DeckChain.Count); // + TRIM and the Beat FX rack
         Assert.Equal(TrimEffect.EffectKey, ((DeckEffect)factory.DeckChain[0](null!, Format)).EffectId);
         Assert.Equal("eq3", ((DeckEffect)factory.Chain[0](null!, Format)).EffectId);

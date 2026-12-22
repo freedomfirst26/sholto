@@ -1,5 +1,5 @@
+using Sholto.App.Audio;
 using Microsoft.Extensions.Options;
-using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
 
@@ -11,14 +11,13 @@ namespace Sholto.App.Decks.MemoryCues;
 /// replaces it when the write returns, and a later edit of the provisional id reaches the store under the real one.</summary>
 public sealed class DeckMemory : IDeckMemory
 {
-    private const int Decks = 2;
     // Two loop edges this close are the same edge.
     private const double SameEdgeSec = 1e-3;
     // A start or end moved by less than this was not moved (it is not snapped again).
     private const double UnmovedSec = 1e-9;
 
     private readonly IDecks _decks;
-    private readonly ILibrarySession _library;
+    private readonly IDeckTrackSaves _saves;
     private readonly IAppThread _appThread;
     private readonly IEventPublisher _publisher;
     private readonly IBeatSnap _snap;
@@ -26,20 +25,19 @@ public sealed class DeckMemory : IDeckMemory
     private readonly MemoryCueOptions _options;
     private readonly ILog _log;
     private readonly List<MemoryPoint>[] _points = [[], []];
-    private readonly bool[] _loaded = new bool[Decks];
-    private readonly int?[] _lastCalled = new int?[Decks];
+    private readonly bool[] _loaded = new bool[IDecks.Count];
+    private readonly int?[] _lastCalled = new int?[IDecks.Count];
     // Provisional id → the store's id; written and read only inside the write queue, one link at a time.
     private readonly Dictionary<int, int> _storeIds = [];
     private int _nextProvisionalId = -1;
     private IMemoryPointStore? _store;
-    private Task _writes = Task.CompletedTask;
 
     public DeckMemory(
-        IDecks decks, ILibrarySession library, IAppThread appThread, IEventPublisher publisher, IBeatSnap snap,
+        IDecks decks, IDeckTrackSaves saves, IAppThread appThread, IEventPublisher publisher, IBeatSnap snap,
         ISavedLoopBeats beats, IOptions<MemoryCueOptions> options, ILog log)
     {
         _decks = decks;
-        _library = library;
+        _saves = saves;
         _appThread = appThread;
         _publisher = publisher;
         _snap = snap;
@@ -60,22 +58,22 @@ public sealed class DeckMemory : IDeckMemory
         if (_decks.Deck2.LoadState == DeckLoadState.Loaded) OnLoadState(1, DeckLoadState.Loaded);
     }
 
-    public IReadOnlyList<MemoryPoint> PointsOf(int deck) => (uint)deck < Decks ? _points[deck] : [];
+    public IReadOnlyList<MemoryPoint> PointsOf(int deck) => (uint)deck < IDecks.Count ? _points[deck] : [];
 
     public void Save(int deck)
     {
         var store = _store;
-        if (store is null || (uint)deck >= Decks || !_loaded[deck]) return;
+        if (store is null || (uint)deck >= IDecks.Count || !_loaded[deck]) return;
         var session = _decks.DeckFor(deck);
         if (!session.IsLoaded) return;
-        var trackId = TrackIdOf(session);
+        var trackId = _saves.TrackIdOf(deck);
         if (trackId == Guid.Empty) return;
 
         var looping = session.Looping;
         double start;
         double? end;
         CueColour colour;
-        if (looping.ActiveLoopStartSec is { } loopStart && looping.ActiveLoopEndSec is { } loopEnd)
+        if (looping.ActiveLoopStartSec() is { } loopStart && looping.ActiveLoopEndSec() is { } loopEnd)
         {
             if (_points[deck].Exists(p => SameLoop(p, loopStart, loopEnd))) return;
             (start, end, colour) = (loopStart, loopEnd, _options.DefaultLoopColour);
@@ -92,7 +90,7 @@ public sealed class DeckMemory : IDeckMemory
         Publish(deck);
         _publisher.Publish(new MarkerAdded(deck, start, end is not null));
         MirrorToOtherDeck(deck, trackId);
-        Persist("save", async () =>
+        _saves.Persist("save", async () =>
         {
             var saved = await store.AddAsync(trackId, start, end, colour);
             _storeIds[provisional.Id] = saved.Id;
@@ -102,7 +100,7 @@ public sealed class DeckMemory : IDeckMemory
 
     public void Call(int deck, CallDirection direction)
     {
-        if ((uint)deck >= Decks) return;
+        if ((uint)deck >= IDecks.Count) return;
         var session = _decks.DeckFor(deck);
         if (!session.IsLoaded) return;
         var playhead = session.PlaybackSeconds;
@@ -123,7 +121,7 @@ public sealed class DeckMemory : IDeckMemory
 
     public void CallPoint(int deck, int id)
     {
-        if ((uint)deck >= Decks) return;
+        if ((uint)deck >= IDecks.Count) return;
         var session = _decks.DeckFor(deck);
         if (!session.IsLoaded) return;
         var index = IndexOf(deck, id);
@@ -132,12 +130,12 @@ public sealed class DeckMemory : IDeckMemory
 
     public void DeleteCalled(int deck)
     {
-        if ((uint)deck >= Decks) return;
+        if ((uint)deck >= IDecks.Count) return;
         var session = _decks.DeckFor(deck);
         if (!session.IsLoaded) return;
         var points = _points[deck];
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is { } start && looping.ActiveLoopEndSec is { } end)
+        if (looping.ActiveLoopStartSec() is { } start && looping.ActiveLoopEndSec() is { } end)
         {
             var running = points.FindIndex(p => SameLoop(p, start, end));
             if (running >= 0)
@@ -165,9 +163,9 @@ public sealed class DeckMemory : IDeckMemory
     public void Update(int deck, MemoryPoint point)
     {
         var store = _store;
-        if (store is null || (uint)deck >= Decks) return;
+        if (store is null || (uint)deck >= IDecks.Count) return;
         var session = _decks.DeckFor(deck);
-        var trackId = TrackIdOf(session);
+        var trackId = _saves.TrackIdOf(deck);
         if (trackId == Guid.Empty) return;
         var points = _points[deck];
         var index = IndexOf(deck, point.Id);
@@ -190,21 +188,21 @@ public sealed class DeckMemory : IDeckMemory
         points[index] = after;
         Sort(deck);
         Publish(deck);
-        Persist("update", () => store.UpdateAsync(trackId, after with { Id = StoreIdOf(after.Id) }));
+        _saves.Persist("update", () => store.UpdateAsync(trackId, after with { Id = StoreIdOf(after.Id) }));
         MirrorToOtherDeck(deck, trackId);
     }
 
     public void Delete(int deck, int id)
     {
         var store = _store;
-        if (store is null || (uint)deck >= Decks) return;
+        if (store is null || (uint)deck >= IDecks.Count) return;
         var index = IndexOf(deck, id);
         if (index < 0) return;
-        var trackId = TrackIdOf(_decks.DeckFor(deck));
+        var trackId = _saves.TrackIdOf(deck);
         _points[deck].RemoveAt(index);
         if (_lastCalled[deck] == id) _lastCalled[deck] = null;
         Publish(deck);
-        if (trackId != Guid.Empty) Persist("delete", () => store.DeleteAsync(trackId, StoreIdOf(id)));
+        if (trackId != Guid.Empty) _saves.Persist("delete", () => store.DeleteAsync(trackId, StoreIdOf(id)));
         MirrorToOtherDeck(deck, trackId);
     }
 
@@ -213,14 +211,14 @@ public sealed class DeckMemory : IDeckMemory
     {
         if (trackId == Guid.Empty) return;
         var other = 1 - deck;
-        if (!_loaded[other] || TrackIdOf(_decks.DeckFor(other)) != trackId) return;
+        if (!_loaded[other] || _saves.TrackIdOf(other) != trackId) return;
         _points[other].Clear();
         _points[other].AddRange(_points[deck]);
         if (_lastCalled[other] is { } called && IndexOf(other, called) < 0) _lastCalled[other] = null;
         Publish(other);
     }
 
-    public Task ReloadAsync(int deck) => (uint)deck < Decks ? LoadForDeckAsync(deck) : Task.CompletedTask;
+    public Task ReloadAsync(int deck) => (uint)deck < IDecks.Count ? LoadForDeckAsync(deck) : Task.CompletedTask;
 
     private void CallPoint(int deck, IDeckSession session, MemoryPoint point)
     {
@@ -251,42 +249,26 @@ public sealed class DeckMemory : IDeckMemory
         Publish(deck);
     }
 
-    private async Task LoadForDeckAsync(int deck)
+    private Task LoadForDeckAsync(int deck) => _store is { } store
+        ? _saves.LoadAsync(deck, store.ListAsync, saved => Show(deck, saved))
+        : Task.CompletedTask;
+
+    private void Show(int deck, IReadOnlyList<MemoryPoint> saved)
     {
-        try
-        {
-            var store = _store;
-            if (store is null) return;
-            var session = _decks.DeckFor(deck);
-            var trackId = TrackIdOf(session);
-            if (trackId == Guid.Empty) return;
-            await _writes;   // a point saved just before this load must be listed
-            var saved = await store.ListAsync(trackId);
-            await _appThread.InvokeAsync(() =>
-            {
-                // Another track may have started loading while the store answered.
-                if (TrackIdOf(session) != trackId) return;
-                _points[deck].Clear();
-                _points[deck].AddRange(saved);
-                Sort(deck);
-                if (_lastCalled[deck] is { } called && IndexOf(deck, called) < 0) _lastCalled[deck] = null;
-                _loaded[deck] = true;
-                Publish(deck);
-            });
-        }
-        catch (Exception ex)
-        {
-            // MEMORY stays locked: a save must not duplicate points that could not be read.
-            _log.Error($"load failed: {ex.Message}");
-        }
+        _points[deck].Clear();
+        _points[deck].AddRange(saved);
+        Sort(deck);
+        if (_lastCalled[deck] is { } called && IndexOf(deck, called) < 0) _lastCalled[deck] = null;
+        _loaded[deck] = true;
+        Publish(deck);
     }
 
     /// <summary>The store answered a save: the point (if still shown, on the same track) takes the store's id.</summary>
     private void Confirm(int deck, Guid trackId, int provisionalId, int storeId)
     {
-        for (var d = 0; d < Decks; d++)
+        for (var d = 0; d < IDecks.Count; d++)
         {
-            if (TrackIdOf(_decks.DeckFor(d)) != trackId) continue;
+            if (_saves.TrackIdOf(d) != trackId) continue;
             var index = IndexOf(d, provisionalId);
             if (index < 0) continue;
             _points[d][index] = _points[d][index] with { Id = storeId };
@@ -297,22 +279,6 @@ public sealed class DeckMemory : IDeckMemory
 
     /// <summary>The id the store knows a point by. Called inside the write queue, after any earlier save returned.</summary>
     private int StoreIdOf(int id) => id < 0 && _storeIds.TryGetValue(id, out var stored) ? stored : id;
-
-    /// <summary>Queues a store write behind every earlier one, so writes reach the store in the order they were made.</summary>
-    private void Persist(string op, Func<Task> write) => _writes = ChainAsync(_writes, op, write);
-
-    private async Task ChainAsync(Task previous, string op, Func<Task> write)
-    {
-        await previous;   // never faults: every link catches
-        try
-        {
-            await write();
-        }
-        catch (Exception ex)
-        {
-            _log.Error($"{op} failed: {ex.Message}");
-        }
-    }
 
     private double Snapped(IDeckSession session, double sec)
     {
@@ -327,9 +293,6 @@ public sealed class DeckMemory : IDeckMemory
     private int IndexOf(int deck, int id) => _points[deck].FindIndex(p => p.Id == id);
 
     private void Sort(int deck) => _points[deck].Sort((a, b) => a.StartSec != b.StartSec ? a.StartSec.CompareTo(b.StartSec) : a.Id.CompareTo(b.Id));
-
-    private Guid TrackIdOf(IDeckSession session) =>
-        session.LoadedTrack is { } track ? _library.TrackIdFor(track.FilePath) : Guid.Empty;
 
     private void Publish(int deck)
     {

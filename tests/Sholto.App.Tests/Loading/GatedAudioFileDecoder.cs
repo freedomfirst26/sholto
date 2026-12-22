@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Pooling;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Audio;
 
 namespace Sholto.App.Tests;
@@ -25,4 +27,7 @@ internal sealed class GatedAudioFileDecoder : IAudioFileDecoder
             return gate;
         }
     }
+
+    public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
+        new(pool.Adopt(Decode(filePath)), AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels);
 }

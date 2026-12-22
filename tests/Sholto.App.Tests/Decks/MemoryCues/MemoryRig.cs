@@ -1,8 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Processing;
-using Sholto.App.Analysis.Reporting;
-using Sholto.App.Analysis.Stems;
-using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MemoryCues;
@@ -23,6 +20,7 @@ internal sealed class MemoryRig
     public static readonly Track Bravo = new("/music/b.mp3", "Bravo", "Abe", TimeSpan.FromMinutes(4));
 
     private readonly ScriptedPorts _ports1;
+    private readonly LibrarySessionRig _library;
 
     public MemoryRig(IMemoryPointStore? store = null, MemoryCueOptions? options = null)
     {
@@ -31,23 +29,15 @@ internal sealed class MemoryRig
         Transport = new SeekRecordingTransport(_ports1);
         Deck1 = new DeckSessionRig(new LoopSeekPorts(_ports1, Transport, Looping)).Session;
         Deck2 = new DeckSessionRig(new LoopSeekPorts(ports2, new SeekRecordingTransport(ports2), new RecordingLooping())).Session;
-        var decks = new DeckPair(Deck1, Deck2);
-        var catalog = new LibraryCatalog(Bus);
-        var wiring = new LibraryDeckWiring(
-            catalog, decks, new Session(), new AnalysisReporter(new[] { AnalysisSteps.Beats }), new ImmediateAppThread(), Logs.Create("DB"));
-        Library = new LibrarySession(
-            new FakeTrackScanner([Alpha, Bravo]), new NullKeyAnalysisStore(),
-            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
-            decks, catalog, wiring, new LibrarySeeds(catalog), new ImmediateAppThread(), Bus, Logs.Create("Library"), Logs.Create("Tags"));
-        Library.ScanAsync("/music", new LibraryStack(
-            new FakeTrackCatalog(), new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
-            new FakeBasicAnalysisStore(new Dictionary<string, double>()), new FakeTempoMultiplierStore())).GetAwaiter().GetResult();
+        _library = new LibrarySessionRig(Deck1, Deck2, Alpha, Bravo);
+        _library.Scan();
         Store = store ?? new FakeMemoryPointStore();
         Bus.Subscribe(Published);
         Bus.Subscribe(Added);
-        Memory = new DeckMemory(decks, Library, new ImmediateAppThread(), Bus, new BeatSnap(), new SavedLoopBeats(),
+        Memory = new DeckMemory(_library.Decks,
+            new DeckTrackSaves(_library.Decks, Library, new ImmediateAppThread(), Logs.Create("Memory")), new ImmediateAppThread(), Bus, new BeatSnap(), new SavedLoopBeats(),
             Options.Create(options ?? new MemoryCueOptions()), Logs.Create("Memory"));
-        Arming = new ActiveLoopArming(decks, Memory, new SavedLoopBeats(), Clock);
+        Arming = new ActiveLoopArming(_library.Decks, Memory, new SavedLoopBeats(), new IdleTransitionConductor(), Clock);
         Memory.Attach(Store);
     }
 
@@ -55,9 +45,9 @@ internal sealed class MemoryRig
     public IDeckSession Deck2 { get; }
     public RecordingLooping Looping { get; } = new();
     public SeekRecordingTransport Transport { get; }
-    public DataBus Bus { get; } = new(new ThrowingFailureSink());
-    public RecordingLogFactory Logs { get; } = new();
-    public LibrarySession Library { get; }
+    public DataBus Bus => _library.Bus;
+    public RecordingLogFactory Logs => _library.Logs;
+    public LibrarySession Library => _library.Library;
     public IMemoryPointStore Store { get; }
     public RecordingHandler<DeckMemoryChanged> Published { get; } = new();
     public RecordingHandler<MarkerAdded> Added { get; } = new();

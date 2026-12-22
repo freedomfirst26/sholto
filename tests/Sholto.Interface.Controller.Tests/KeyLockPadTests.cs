@@ -2,6 +2,7 @@ using Sholto.Data;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;
 
@@ -12,44 +13,30 @@ public class KeyLockPadTests
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     private readonly DdjFlx4Options _o = new();
-    private readonly DdjFlx4Mapping _mapping = new();
-    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
-    private readonly RecordingCommandSender _sender = new();
-
-    private ControllerEvent? Down(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 127, IsDown: true));
-    private ControllerEvent? Up(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 0, IsDown: false));
-
-    private IReadOnlyList<object> Send(int channel, int key, bool down = true)
-    {
-        _sender.Sent.Clear();
-        var evt = down ? Down(channel, key) : Up(channel, key);
-        if (evt is not null && _recognizer.Recognize(evt, T0) is { } gesture)
-            new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture);
-        return [.. _sender.Sent];
-    }
+    private readonly Flx4PipelineRig _flx4 = new();
 
     [Fact]
     public void Pad_one_on_deck_one_is_a_key_shift_pad_press()
     {
-        Assert.Equal(new ControllerEvent.KeyShiftPad(0, 0, true), Down(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase));
+        Assert.Equal(new ControllerEvent.KeyShiftPad(0, 0, true), _flx4.Down(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase));
     }
 
     [Fact]
     public void Pad_one_on_deck_two_is_a_key_shift_pad_press()
     {
-        Assert.Equal(new ControllerEvent.KeyShiftPad(1, 0, true), Down(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase));
+        Assert.Equal(new ControllerEvent.KeyShiftPad(1, 0, true), _flx4.Down(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase));
     }
 
     [Fact]
     public void Releasing_pad_one_sends_nothing()
     {
-        Assert.Empty(Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase, down: false));
+        Assert.Empty(_flx4.Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase, down: false));
     }
 
     [Fact]
     public void Pad_one_toggles_key_lock_from_pad_one()
     {
-        var toggle = Assert.IsType<ToggleKeyLock>(Assert.Single(Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase)));
+        var toggle = Assert.IsType<ToggleKeyLock>(Assert.Single(_flx4.Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase)));
 
         Assert.Equal(0, toggle.Deck);
         Assert.Equal("deck.pad.1", toggle.Origin.ControlId);
@@ -60,7 +47,7 @@ public class KeyLockPadTests
     [Fact]
     public void Pad_one_on_deck_two_toggles_deck_twos_key_lock()
     {
-        Assert.Equal(1, Assert.IsType<ToggleKeyLock>(Assert.Single(Send(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase))).Deck);
+        Assert.Equal(1, Assert.IsType<ToggleKeyLock>(Assert.Single(_flx4.Send(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase))).Deck);
     }
 
     [Theory]
@@ -73,8 +60,8 @@ public class KeyLockPadTests
     [InlineData(7)]
     public void Pads_two_to_eight_send_no_command(int pad)
     {
-        Assert.Empty(Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase + pad));
-        Assert.Empty(Send(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase + pad));
+        Assert.Empty(_flx4.Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase + pad));
+        Assert.Empty(_flx4.Send(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase + pad));
     }
 
     [Fact]
@@ -82,7 +69,7 @@ public class KeyLockPadTests
     {
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(surface, bus, new ManualFrameClock(T0));
+        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)));
         feedback.Subscribe();
 
         bus.Publish(new DeckKeyLockChanged(0, true));
@@ -98,7 +85,7 @@ public class KeyLockPadTests
     {
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(surface, bus, new ManualFrameClock(T0));
+        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)));
         feedback.Subscribe();
 
         bus.Publish(new DeckKeyLockChanged(0, true));
@@ -116,7 +103,7 @@ public class KeyLockPadTests
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Publish(new DeckKeyLockChanged(1, true));
-        using var feedback = new ControllerFeedback(surface, bus, new ManualFrameClock(T0));
+        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)));
 
         feedback.Subscribe();
         Assert.Equal(PadLight.On, surface.Pads[1, (int)PadPage.KeyShift, 0]);
@@ -133,7 +120,7 @@ public class KeyLockPadTests
         var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
+        using var feedback = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)));
         feedback.Subscribe();
         midi.Sent.Clear();
 

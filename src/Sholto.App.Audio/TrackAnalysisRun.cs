@@ -52,7 +52,7 @@ internal sealed class TrackAnalysisRun(
     IKeyAnalysisStore keyStore,
     IKeyAnalyzer keyAnalyzer,
     IVocalRegionEditStore vocalEdits,
-    VocalRegionEditApplier vocalEditApplier,
+    IVocalRegionEditApplier vocalEditApplier,
     IStemStage stems,
     IAnalysisReporter reporter,
     IStemsStatusFactory stemsStatus,
@@ -62,14 +62,14 @@ internal sealed class TrackAnalysisRun(
     Action<long> setSampleCount,
     Func<StemSamples, StemMixDataProvider> buildStemProvider,
     Action<StemMixDataProvider, StemSamples> onStemsReady,
-    StemMixtureBalancer stemMixture,
+    IStemMixtureBalancer stemMixture,
     ILog log) : ITrackAnalysisRun
 {
     private readonly IAudioFileDecoder _decoder = decoder;
     private readonly IKeyAnalysisStore _keyStore = keyStore;
     private readonly IKeyAnalyzer _keyAnalyzer = keyAnalyzer;
     private readonly IVocalRegionEditStore _vocalEdits = vocalEdits;
-    private readonly VocalRegionEditApplier _vocalEditApplier = vocalEditApplier;
+    private readonly IVocalRegionEditApplier _vocalEditApplier = vocalEditApplier;
 
     // The vocal bars the detector found for the track on the deck, and its path, for re-applying the DJ's edits. App thread only.
     private IReadOnlyList<VocalRegion> _detectedVocals = [];
@@ -96,7 +96,7 @@ internal sealed class TrackAnalysisRun(
     private readonly Action<long> _setSampleCount = setSampleCount;
     private readonly Func<StemSamples, StemMixDataProvider> _buildStemProvider = buildStemProvider;
     private readonly Action<StemMixDataProvider, StemSamples> _onStemsReady = onStemsReady;
-    private readonly StemMixtureBalancer _stemMixture = stemMixture;
+    private readonly IStemMixtureBalancer _stemMixture = stemMixture;
 
     /// <inheritdoc/>
     public IAnalysisProvider AnalysisProvider { get; } = analysisProvider;

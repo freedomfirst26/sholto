@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Sholto.App.Audio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
@@ -11,7 +12,7 @@ public class ColorFilterStacksWithBeatFxTests
     private static readonly AudioFormat Format = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
     private static List<DeckEffect> BuildDeckChain() =>
-        new DeckEffectFactory(new TempoMath()).DeckChain.Select(f => (DeckEffect)f(null!, Format)).ToList();
+        new DeckEffectFactoryBuilder().Build().DeckChain.Select(f => (DeckEffect)f(null!, Format)).ToList();
 
     [Fact]
     public void The_color_filter_comes_after_every_beat_fx_in_the_deck_chain()

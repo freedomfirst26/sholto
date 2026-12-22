@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.Data;
 
 namespace Sholto.App.Decks.Loops;
@@ -12,22 +13,22 @@ public sealed class ManualLoopControl : IManualLoopControl
 {
     // Two positions closer than this are the same position (well under one sample at 48 kHz).
     private const double SameSec = 1e-6;
-    // A loop length within this of a whole number of beats counts as whole beats.
-    private const double WholeBeatToleranceSec = 1e-3;
 
     private readonly IDecks _decks;
     private readonly IBeatSnap _snap;
+    private readonly ISavedLoopBeats _beats;
     private readonly IEventPublisher _publisher;
     private readonly ManualLoopOptions _options;
     private readonly ILog _log;
-    private readonly double?[] _pendingIn = new double?[2];
+    private readonly double?[] _pendingIn = new double?[IDecks.Count];
     private readonly LoopEdge[] _adjusting = [LoopEdge.None, LoopEdge.None];
-    private readonly LastLoop?[] _lastLoop = new LastLoop?[2];
+    private readonly LastLoop?[] _lastLoop = new LastLoop?[IDecks.Count];
 
-    public ManualLoopControl(IDecks decks, IBeatSnap snap, IEventPublisher publisher, IOptions<ManualLoopOptions> options, ILog log)
+    public ManualLoopControl(IDecks decks, IBeatSnap snap, ISavedLoopBeats beats, IEventPublisher publisher, IOptions<ManualLoopOptions> options, ILog log)
     {
         _decks = decks;
         _snap = snap;
+        _beats = beats;
         _publisher = publisher;
         _options = options.Value;
         _log = log;
@@ -44,7 +45,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         var session = _decks.DeckFor(deck);
         var (inSec, snapped) = SnapPlayhead(session);
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is not null && looping.ActiveLoopEndSec is { } end)
+        if (looping.ActiveLoopStartSec() is not null && looping.ActiveLoopEndSec() is { } end)
         {
             Resize(deck, session, inSec, end, snapped);
             return;
@@ -59,7 +60,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
         var (outSec, snapped) = SnapPlayhead(session);
-        if (looping.ActiveLoopStartSec is { } start && looping.ActiveLoopEndSec is not null)
+        if (looping.ActiveLoopStartSec() is { } start && looping.ActiveLoopEndSec() is not null)
         {
             Resize(deck, session, start, outSec, snapped);
             return;
@@ -79,7 +80,7 @@ public sealed class ManualLoopControl : IManualLoopControl
             snapped = true;
         }
 
-        looping.EngageLoop(inSec, outSec, snapped ? WholeBeats(session, inSec, outSec) : null);
+        looping.EngageLoop(inSec, outSec, snapped ? _beats.WholeBeats(session.SectionGrid, inSec, outSec) : null);
         // Engaged or refused (no stems), the pending loop-in is spent: nothing is left blinking.
         _pendingIn[deck] = null;
         Publish(deck);
@@ -91,14 +92,14 @@ public sealed class ManualLoopControl : IManualLoopControl
     {
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is { } start)
+        if (looping.ActiveLoopStartSec() is { } start)
         {
             session.Transport.SeekRelative(start - session.PlaybackSeconds);
             return;
         }
         if (_lastLoop[deck] is not { } last) return;
         looping.EngageLoop(last.StartSec, last.EndSec, last.Beats);
-        if (looping.ActiveLoopStartSec is { } engaged) session.Transport.SeekRelative(engaged - session.PlaybackSeconds);
+        if (looping.ActiveLoopStartSec() is { } engaged) session.Transport.SeekRelative(engaged - session.PlaybackSeconds);
     }
 
     public void ToggleAdjust(int deck, LoopEdge edge)
@@ -114,7 +115,7 @@ public sealed class ManualLoopControl : IManualLoopControl
     {
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
-        if (edge == LoopEdge.None || looping.ActiveLoopStartSec is not { } start || looping.ActiveLoopEndSec is not { } end) return;
+        if (edge == LoopEdge.None || looping.ActiveLoopStartSec() is not { } start || looping.ActiveLoopEndSec() is not { } end) return;
         var snapped = _options.SnapToBeat && !session.SectionGrid.IsEmpty;
         var to = snapped ? _snap.Nearest(session.SectionGrid, sec) : sec;
         if (edge == LoopEdge.In) Resize(deck, session, to, end, snapped);
@@ -127,7 +128,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         if (edge == LoopEdge.None) return false;
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is not { } start || looping.ActiveLoopEndSec is not { } end)
+        if (looping.ActiveLoopStartSec() is not { } start || looping.ActiveLoopEndSec() is not { } end)
         {
             _adjusting[deck] = LoopEdge.None;
             Publish(deck);
@@ -150,7 +151,7 @@ public sealed class ManualLoopControl : IManualLoopControl
             _log.Write(LogLevel.Info, $"deck {deck + 1}: loop edge move to {start:0.000}–{end:0.000} s refused (shorter than {_options.MinLengthSec} s)");
             return;
         }
-        var beats = snapped && !session.SectionGrid.IsEmpty ? WholeBeats(session, start, end) : null;
+        var beats = snapped ? _beats.WholeBeats(session.SectionGrid, start, end) : null;
         session.Looping.ResizeLoop(start, end, beats);
         JumpBackIfPast(session, start, end);
     }
@@ -172,21 +173,12 @@ public sealed class ManualLoopControl : IManualLoopControl
         return (_snap.Nearest(grid, playhead), true);
     }
 
-    /// <summary>The loop's length in whole beats, or null when it is not a whole number of beats.</summary>
-    private double? WholeBeats(IDeckSession session, double start, double end)
-    {
-        var grid = session.SectionGrid;
-        if (grid.IsEmpty) return null;
-        var beats = Math.Round((end - start) / grid.BeatPeriodSec);
-        return beats >= 1 && Math.Abs(end - start - beats * grid.BeatPeriodSec) <= WholeBeatToleranceSec ? beats : null;
-    }
-
     private void OnLoopChanged(int deck, LoopRegion? region)
     {
         var looping = _decks.DeckFor(deck).Looping;
         if (region is not null)
         {
-            if (looping.ActiveLoopStartSec is { } start && looping.ActiveLoopEndSec is { } end)
+            if (looping.ActiveLoopStartSec() is { } start && looping.ActiveLoopEndSec() is { } end)
                 _lastLoop[deck] = new LastLoop(start, end, looping.ActiveLoopBeats);
             if (_pendingIn[deck] is null) return;
             _pendingIn[deck] = null;   // a loop engaged from elsewhere spends the pending loop-in

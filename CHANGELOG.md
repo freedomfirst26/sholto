@@ -25,6 +25,10 @@ changed at the decks, not which class moved.
 - **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.
 - **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.
 
+### Changed
+
+- Windows code removed from the main line; it is parked on branch park/windows.
+
 ### Fixed
 
 - The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
@@ -104,12 +108,13 @@ changed at the decks, not which class moved.
 
 ### Housekeeping
 
-- **Changed: Windows is no longer built or tested in CI or releases.** Releases are Linux only for now; the Windows code stays in the app for when it returns. The private-name check also no longer runs on GitHub.
+- **Changed: Windows is no longer built or tested in CI or releases.** Releases are Linux only for now. The private-name check also no longer runs on GitHub.
 
 - **The website has new pages for DJs coming from rekordbox, DDJ-FLX4 owners on Linux and anyone after stems on Linux, plus a fair Sholto and Mixxx comparison.** Links to the site now show a picture card when shared.
 - **One installer, `sholto-setup`, now sets Sholto up on Linux.** It installs the tools Sholto needs; run it again any time to re-check them.
 - Groundwork so Sholto could run on other systems later; Linux is the only supported system.
 - A developer test tool can play a tone on one output channel at a time, to check which socket each channel reaches.
+- The automated tests moved to a newer test framework.
 
 ### Docs
 

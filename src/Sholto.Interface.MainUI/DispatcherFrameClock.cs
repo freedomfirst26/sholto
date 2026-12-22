@@ -21,4 +21,6 @@ public sealed class DispatcherFrameClock : IFrameClock
         _timer.Tick += (_, _) => _handlers.Dispatch(Now);
         _timer.Start();
     }
+
+    public void Unsubscribe(IFrameTickHandler handler) => _handlers.Remove(handler);
 }

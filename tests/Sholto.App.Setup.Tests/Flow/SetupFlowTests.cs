@@ -18,16 +18,16 @@ public sealed class SetupFlowTests : IDisposable
     public SetupFlowTests()
     {
         _layout = new InstallLayout(_root.Path, _root.Path, Path.Combine(_root.Path, ".version"),
-            Path.Combine(_root.Path, "Sholto"), Path.Combine(_root.Path, "sholto-setup"), false);
+            Path.Combine(_root.Path, "Sholto"), Path.Combine(_root.Path, "sholto-setup"));
         _steps = new RecordingSetupSteps(_layout);
-        _flow = new SetupFlow(_steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps, _steps,
-            _console);
+        _flow = new SetupFlow(_steps, _steps, _steps, _steps, new InstalledVersion(), _steps, _steps, _steps, _steps, _steps,
+            _steps, _steps, _steps, _console);
     }
 
     public void Dispose() => _root.Dispose();
 
     private static SetupRequest Request(SetupVerb verb = SetupVerb.Install, bool noGpu = false, bool noStems = false,
-        bool noRun = false) => new(verb, "/some/dir", "v1.5.0", false, noGpu, noStems, noRun, null);
+        bool noRun = false) => new(verb, "/some/dir", "v1.5.0", false, noGpu, noStems, noRun);
 
     private string? VersionFile => File.Exists(_layout.VersionFile) ? File.ReadAllText(_layout.VersionFile).Trim() : null;
 
@@ -250,7 +250,7 @@ public sealed class SetupFlowTests : IDisposable
     {
         _steps.PinsMatch = match;
 
-        Assert.Equal(expected, await _flow.CheckPinsAsync(GpuPackOs.Windows, CancellationToken.None));
+        Assert.Equal(expected, await _flow.CheckPinsAsync(CancellationToken.None));
         Assert.Equal(["pins"], _steps.Log);
     }
 }

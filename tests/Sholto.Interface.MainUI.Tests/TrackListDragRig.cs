@@ -12,7 +12,6 @@ using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -76,34 +75,10 @@ internal sealed class TrackListDragRig
         var glance = new GlanceViewModelFactory(bus, bus, bus, appThread, clock, rows, recency,
             new GlanceHeaderViewModel(clocks, clock, bus, new DeckSlotFactory(clocks, new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions()))),
             new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
-        var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
-        var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
-        var vm = new MainViewModelFactory(
-            themeViewModel,
-            new OverlayViewModelFactory(recency, bus, bus, bus, appThread),
-            rows,
-            bus,
-            bus,
-            appThread,
-            glance,
-            new LoadFeedbackViewModel(bus, bus),
-            new TrackActionsViewModel(new OverlayViewModelFactory(recency, bus, bus, bus, appThread).NewName()),
-            new OutputPickerViewModel(),
-            deck1,
-            deck2,
-            waveformStyle,
-            new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
-                new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory()),
-            new SettingsViewModel(bus, bus, new KnobScaleFactory()),
-            new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
-                new RecordingFolderViewModel(bus, bus, new FakeFolderOpener()),
-                Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(bus, bus),
-            new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
-                new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
-                new AlwaysHintPolicy()),
-            new TrackListViewModel(sender, bus, ratings), new TransitionChipViewModelFactory(bus)).Create();
+        var vm = new MainViewModelBuilder(bus, appThread, themes, recency, rows, glance, deck1, deck2, ratings)
+        {
+            TrackListSender = sender,
+        }.Build();
 
         // The App side: the library scanned, then the real Track List holding the three songs in order.
         await library.Library.ScanAsync("/music", library.Stack());
@@ -112,9 +87,10 @@ internal sealed class TrackListDragRig
         var origin = new Origin(InterfaceIds.MainUI, "test", "load");
         foreach (var path in new[] { A, B, C }) list.Handle(new LoadSongToTrackList(path, origin));
 
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), bus, bus)
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), bus, bus)
             .Create(new DdjFlx4Faceplate());
-        var window = new MainWindow(overlay, themes.Catalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), new RecordingLogFactory()) { DataContext = vm };
+        var window = new MainWindow(overlay, themes.Catalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), new RecordingLogFactory(),
+            new ModalScrimBrushFactory(Options.Create(new ModalBlurOptions())), new ModalBlurFactory(Options.Create(new ModalBlurOptions()))) { DataContext = vm };
         return new TrackListDragRig(library, sender, list, vm, window, clock, ratings);
     }
 }

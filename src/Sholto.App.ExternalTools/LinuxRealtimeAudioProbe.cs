@@ -6,36 +6,21 @@ namespace Sholto.App.ExternalTools;
 /// means policy 1 (SCHED_FIFO) or 2 (SCHED_RR). When it is not, the fix is the group the distro's PipeWire limits
 /// file (<c>/etc/security/limits.d/*pw*rlimits*</c>, a line <c>@group - rtprio N</c>) grants real-time to, so the
 /// command names the group that file really names (pipewire on Ubuntu/Debian, audio or realtime elsewhere).
-/// The limits-file read is <see cref="IPipeWireRealtimeGroup"/>, shared with sholto-setup's offer.
+/// The limits-file read is <see cref="IPipeWireRealtimeGroup"/> and the group-file read <see cref="IGroupMembership"/>, both shared with
+/// sholto-setup's offer.
 /// Reads files only; the roots are parameters so a test can point them at a fake tree.
 /// </summary>
-public sealed class LinuxRealtimeAudioProbe : IRealtimeAudioProbe
+public sealed class LinuxRealtimeAudioProbe(string procRoot, IPipeWireRealtimeGroup group, IGroupMembership membership)
+    : IRealtimeAudioProbe
 {
+    public const string SystemProcRoot = "/proc";
+
     private const int SchedFifo = 1;
     private const int SchedRr = 2;
 
-    private readonly string _procRoot;
-    private readonly IPipeWireRealtimeGroup _group;
-    private readonly string _groupFile;
-    private readonly string _userName;
-
-    public LinuxRealtimeAudioProbe()
-        : this("/proc", "/etc/security/limits.d", "/etc/group", Environment.UserName)
-    {
-    }
-
-    public LinuxRealtimeAudioProbe(string procRoot, string limitsDir, string groupFile, string userName)
-        : this(procRoot, new PipeWireRealtimeGroup(limitsDir), groupFile, userName)
-    {
-    }
-
-    public LinuxRealtimeAudioProbe(string procRoot, IPipeWireRealtimeGroup group, string groupFile, string userName)
-    {
-        _procRoot = procRoot;
-        _group = group;
-        _groupFile = groupFile;
-        _userName = userName;
-    }
+    private readonly string _procRoot = procRoot;
+    private readonly IPipeWireRealtimeGroup _group = group;
+    private readonly IGroupMembership _membership = membership;
 
     public RealtimeAudioReport Probe()
     {
@@ -90,12 +75,7 @@ public sealed class LinuxRealtimeAudioProbe : IRealtimeAudioProbe
     {
         if (group is null) return null;
         // Already listed in the group file but not in this session: only a fresh log-in is needed.
-        var listed = SafeLines(_groupFile).Any(l =>
-        {
-            var p = l.Split(':');
-            return p.Length >= 4 && p[0] == group && p[3].Split(',').Contains(_userName);
-        });
-        return listed ? null : _group.FixCommand(group);
+        return _membership.IsListed(group) ? null : _group.FixCommand(group);
     }
 
     private string? ReadFirstLine(string path)

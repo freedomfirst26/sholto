@@ -14,7 +14,6 @@ using Sholto.Interface.Faceplate.Model;
 using Sholto.Interface.Faceplate.Views;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -93,7 +92,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), _logs, new WizardFactory()),
+                themeViewModel, new ThemeOptionFactory(), _logs),
             new SettingsViewModel(subscriber, sender, new KnobScaleFactory()),
             new FoldersViewModel(subscriber, sender, asker, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(subscriber, sender, folderOpener), options.FoldersPanel, _logs),
@@ -101,12 +100,14 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber), tutorial: tour,
-            folderOpener: folderOpener).Create();
+            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
+            options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(), options.PhaseMeterDisplay,
+            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane).Create();
 
         var device = new DdjFlx4Faceplate();
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), sender, subscriber).Create(device);
-        var window = new MainWindow(overlay, themeCatalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), _logs) { DataContext = vm };
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), sender, subscriber).Create(device);
+        var window = new MainWindow(overlay, themeCatalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), _logs,
+            new ModalScrimBrushFactory(options.ModalBlur), new ModalBlurFactory(options.ModalBlur)) { DataContext = vm };
         return new BenchApp(vm, window, headless.Deck1, headless.Deck2, headless.Core, uiClock);
     }
 

@@ -27,7 +27,7 @@ namespace Sholto.App.Audio;
 /// The press/release ramp snaps onto 0 or 1 (<see cref="SmoothingExtensions.SmoothToward"/>), so released it
 /// is exactly dry instead of carrying a subnormal repeat gain.
 /// </summary>
-public sealed class BeatRepeatEffect : DeckEffect
+public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => "roll";

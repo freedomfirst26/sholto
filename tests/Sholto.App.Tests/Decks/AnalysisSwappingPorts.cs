@@ -17,6 +17,7 @@ internal sealed class AnalysisSwappingPorts(ScriptedPorts inner) : IDeckPorts
     public IDeckMixer Mixer => _inner.Mixer;
     public IDeckEffects Effects => _inner.Effects;
     public IStemControl Stems => _inner.Stems;
+    public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckPlayhead Playhead => _inner.Playhead;
     public IDeckReset Reset => _inner.Reset;

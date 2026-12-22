@@ -1,4 +1,5 @@
 using System.Threading;
+using Sholto.App.Dsp;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
@@ -35,9 +36,6 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
     private readonly int[] _allpassTuning = [556, 441, 341, 225];
     private const int StereoSpread = 23;
     private const float AllpassGain = 0.5f;
-
-    // Adding then subtracting this flushes denormals out of the comb filter memory once a tail has decayed.
-    private const float DenormalGuard = 1e-18f;
 
     private readonly EffectParam[] _paramTable;
     private readonly int _sampleRate;
@@ -187,8 +185,7 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
                     var line = _combLine[idx];
                     int pos = _combPos[idx];
                     float o = line[pos];
-                    float store = o * undamp + _combStore[idx] * damp;
-                    store = store + DenormalGuard - DenormalGuard;
+                    float store = (o * undamp + _combStore[idx] * damp).FlushDenormal();
                     _combStore[idx] = store;
                     line[pos] = input + store * Volatile.Read(ref _combFeedback[idx]);
                     if (++pos == line.Length) pos = 0;

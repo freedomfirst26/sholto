@@ -44,14 +44,8 @@ public interface ITrackLoading
     /// </summary>
     void Load(string filePath, float[] stereoSamples, int sampleRate);
 
-    /// <summary>Load decoded audio from a (pooled) buffer. The deck takes the caller's reference and releases it when the track comes off;
-    /// by default the buffer's samples are copied to an exact array for <see cref="Load(string, float[], int)"/>.</summary>
-    void Load(string filePath, AudioSamples audio)
-    {
-        var exact = audio.Samples.ToExactArray();
-        audio.Samples.Release();
-        Load(filePath, exact, audio.SampleRate);
-    }
+    /// <summary>Load decoded audio from a (pooled) buffer. The deck takes the caller's reference and releases it when the track comes off.</summary>
+    void Load(string filePath, AudioSamples audio);
 
     /// <summary>Eject the current track: stop playback, detach the SoundPlayer, clear analysis.</summary>
     void Unload();

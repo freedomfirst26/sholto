@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Audio;
@@ -45,6 +46,13 @@ internal sealed class AnalysisSwappingLoading(ITrackLoading inner) : ITrackLoadi
     {
         _inner.Load(filePath, stereoSamples, sampleRate);
         Analysis = new TrackAnalysis();
+    }
+
+    public void Load(string filePath, AudioSamples audio)
+    {
+        var exact = audio.Samples.ToExactArray();
+        audio.Samples.Release();
+        Load(filePath, exact, audio.SampleRate);
     }
 
     public void Unload()

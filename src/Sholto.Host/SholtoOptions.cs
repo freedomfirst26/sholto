@@ -5,6 +5,7 @@ using Sholto.App.Audio.BeatFx;
 using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;
+using Sholto.App.Analysis.Music;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
@@ -24,7 +25,6 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
-using Sholto.Interface.Controller.WinMm;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 using Sholto.Interface.MainUI;
@@ -57,6 +57,8 @@ public sealed class SholtoOptions
 
     /// <summary>How the green vocal bars are found and which are thrown out as bleed or noise.</summary>
     public IOptions<VocalRegionOptions> VocalRegion { get; }
+
+    public IOptions<MusicStyleOptions> MusicStyle { get; }
 
     /// <summary>Timing of the phrase transition (SHIFT + PLAY).</summary>
     public IOptions<TransitionOptions> Transition { get; }
@@ -118,7 +120,6 @@ public sealed class SholtoOptions
 
     /// <summary>How long a first click on a rated song's stars waits for the confirming second click.</summary>
     public IOptions<RatingClickOptions> RatingClick { get; }
-    public IOptions<WinMmMidiOptions> WinMmMidi { get; }
     public IOptions<ComplementOptions> Complement { get; }
     public IOptions<MixRecordingOptions> MixRecording { get; }
     public IOptions<VarispeedOptions> Varispeed { get; }
@@ -147,6 +148,8 @@ public sealed class SholtoOptions
 
     /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
     public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+    public IOptions<TrimOptions> Trim { get; }
+    public IOptions<EffectDriveOptions> EffectDrive { get; }
     public IOptions<LogFileOptions> LogFile { get; }
 
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
@@ -155,15 +158,16 @@ public sealed class SholtoOptions
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
     /// environment override is reported through <paramref name="logs"/>.</summary>
-    public SholtoOptions(ILogFactory logs)
+    public SholtoOptions(ILogFactory logs, FeatureOptions features)
     {
-        Feature = Options.Create(new FeatureOptionsLoader(logs, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "sholto", "settings.json")).Load());
+        Feature = Options.Create(features);
         Controllers = Options.Create(new ControllerMappingsOptions());
         // The one place the SHOLTO_SCRATCH_LOG and SHOLTO_AUDIO_TIMING environment switches are read.
         Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
         VocalRegion = Options.Create(new VocalRegionOptions());
+        MusicStyle = Options.Create(new MusicStyleOptions());
         Transition = Options.Create(new TransitionOptions());
         Glance = Options.Create(new GlanceOptions());
         WaveformBands = Options.Create(new WaveformBandOptions());
@@ -192,10 +196,10 @@ public sealed class SholtoOptions
         // The one place the SHOLTO_LOOP_* environment overrides are read.
         Loop = Options.Create(new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create());
         AudioTiming = Options.Create(new AudioTimingOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY, SHOLTO_AUDIO_PERIOD_MS and SHOLTO_AUDIO_SHARE_MODE are read.
+        // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY and SHOLTO_AUDIO_PERIOD_MS are read.
         BackgroundWork = Options.Create(new BackgroundWorkOptionsFactory(Environment.GetEnvironmentVariable).Create());
         AudioPriority = Options.Create(new AudioPriorityOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows()).Create());
+        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable).Create());
         GainStaging = Options.Create(new GainStagingOptions());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
@@ -203,7 +207,6 @@ public sealed class SholtoOptions
         Toast = Options.Create(new ToastOptions());
         ModalBlur = Options.Create(new ModalBlurOptions());
         RatingClick = Options.Create(new RatingClickOptions());
-        WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());
@@ -216,6 +219,8 @@ public sealed class SholtoOptions
         Tutorial = Options.Create(new TutorialOptions());
         BeatFx = Options.Create(new BeatFxOptions());
         BeatFxRack = Options.Create(new BeatFxRackOptions());
+        Trim = Options.Create(new TrimOptions());
+        EffectDrive = Options.Create(new EffectDriveOptions());
         BufferPool = Options.Create(new BufferPoolOptions());
         LogFile = Options.Create(new LogFileOptions());
     }

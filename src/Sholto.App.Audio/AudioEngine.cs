@@ -1,11 +1,9 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Sholto.Data;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Backends.MiniAudio.Devices;
-using SoundFlow.Backends.MiniAudio.Enums;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -37,14 +35,13 @@ public sealed class AudioEngine : IAudioOutput
     private readonly ILog _log;
     private readonly AudioOutputOptions _output;
     private readonly IAudioTimingReporter _timingReporter;
-    private readonly IChannelLayoutCheck _layoutCheck;
     private CueOutputRouter? _router;
     private bool _running;
     // MASTER CUE state, kept here so it survives a device switch (which builds a
     // fresh router) — passed into the new router's constructor in Start.
     private bool _masterCueActive;
     // Headphones MIX knob gains, kept for the same reason. Until the knob is first turned the phones carry the cue side only.
-    private HeadphoneMixGains _headphoneMix = new(1f, 0f);
+    private HeadphoneMixGains? _headphoneMix;
     // Set while the controller is open AND its master bus has been PipeWire-routed
     // to a separate speaker sink (see Start/ApplyPipeWireMasterRoute). Used by
     // Stop() to relink master back onto the controller before the device closes.
@@ -57,12 +54,11 @@ public sealed class AudioEngine : IAudioOutput
     /// this constructor creates, the same way each deck is (see <c>Deck.AttachEngine</c>
     /// below). FLAC decoding is the only such collaborator today; the engine does not
     /// know or care which format that is.</summary>
-    public AudioEngine(IEnumerable<INeedsAudioEngine> engineDependents, IPipeWireRouter pipeWireRouter, IControllerSoundCard controllerCard, ICueOutputRouterFactory cueRouterFactory, IMasterTap masterTap, AudioFormat deckFormat, IOptions<AudioOutputOptions> output, IAudioTimingReporter timingReporter, IChannelLayoutCheck layoutCheck, ILog log, params IEngineDeck[] decks)
+    public AudioEngine(IEnumerable<INeedsAudioEngine> engineDependents, IPipeWireRouter pipeWireRouter, IControllerSoundCard controllerCard, ICueOutputRouterFactory cueRouterFactory, IMasterTap masterTap, AudioFormat deckFormat, IOptions<AudioOutputOptions> output, IAudioTimingReporter timingReporter, ILog log, params IEngineDeck[] decks)
     {
         _log = log;
         _output = output.Value;
         _timingReporter = timingReporter;
-        _layoutCheck = layoutCheck;
         _deckFormat = deckFormat;
         _decks = decks;
         _pipeWireRouter = pipeWireRouter;
@@ -143,20 +139,7 @@ public sealed class AudioEngine : IAudioOutput
             PeriodSizeInMilliseconds = (uint)Math.Max(1, _output.PeriodMs),
             Periods = (uint)Math.Max(2, _output.Periods),
         };
-        // Exclusive (Windows, SHOLTO_AUDIO_SHARE_MODE=exclusive) offers the driver miniaudio's own FL FR FC BC mask, so
-        // nothing remixes the cue into master. A driver that refuses it must never leave Sholto silent: reopen shared.
-        cfg.Playback.ShareMode = _output.ShareMode;
-
-        try
-        {
-            _playbackDevice = _engine.InitializePlaybackDevice(target, deviceFormat, cfg);
-        }
-        catch (Exception ex) when (cfg.Playback.ShareMode == ShareMode.Exclusive)
-        {
-            _log.Warn($"exclusive mode refused by '{target.Name}' ({ex.Message}); using shared mode");
-            cfg.Playback.ShareMode = ShareMode.Shared;
-            _playbackDevice = _engine.InitializePlaybackDevice(target, deviceFormat, cfg);
-        }
+        _playbackDevice = _engine.InitializePlaybackDevice(target, deviceFormat, cfg);
         // One router is the device's source: it pulls each deck's post-EQ stereo
         // and composes master (ch1-2) + PFL cue (ch3-4). Decks are NOT added to
         // the mixer directly (that would sum them to stereo and double-process).
@@ -169,12 +152,7 @@ public sealed class AudioEngine : IAudioOutput
         var started = _router;
         _timingReporter.Start(() => started.GetTimingSummary());
         _log.Info(_startedLine.DeviceStarted(target.Name, reportedChannels, channels, cfg.PeriodSizeInMilliseconds, cfg.Periods));
-        if (haveController)
-        {
-            var reading = _layoutCheck.Check(target.Name, channels);
-            if (reading.Endpoint is not null) _log.Info(reading.Describe());
-            MapControllerChannels();
-        }
+        if (haveController) MapControllerChannels();
 
         if (!haveController)
         {

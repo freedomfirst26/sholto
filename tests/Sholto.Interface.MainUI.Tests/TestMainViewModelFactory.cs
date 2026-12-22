@@ -16,7 +16,6 @@ using Sholto.App.Decks;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.App.Audio;
@@ -47,7 +46,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
         var appThread = new ImmediateAppThread();
         var clock = new SettableFrameClock();
         var sessions = new DeckSessionFactory(
-            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), new MusicStyleFactory(new MusicStyleOptions()), clock, appThread, bus, new RecordingLogFactory());
+            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), new MusicStyleFactory(new MusicStyleOptions()), clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = new CoreFactory(
@@ -55,7 +54,10 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             new AnalysisReporter(new[] { AnalysisSteps.Beats }), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), decoder,
             new EqualPowerCrossfade(), appThread, bus, clock, new Sholto.TestSupport.UnavailableStemSeparator(),
             Microsoft.Extensions.Options.Options.Create(new LoadOptions()),
-            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()), new RecordingLogFactory()).Build(deck1, deck2);
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()), new RecordingLogFactory(),
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(deck1, deck2);
         var rows = new LibraryRowsViewModel(bus, new TrackRowFactory(themes.Context));
         var deckViewModels = new DeckViewModelFactory(
             bus, bus, themes.Context, Options.Create(new FeatureOptions()), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(),
@@ -68,34 +70,8 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             bus, bus, bus, appThread, clock, rows, tagRecency,
             new GlanceHeaderViewModel(clocks, clock, bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
             new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
-        var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
-        var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
-        var vm = new MainViewModelFactory(
-            themeViewModel,
-            new OverlayViewModelFactory(tagRecency, bus, bus, bus, appThread),
-            rows,
-            bus,
-            bus,
-            appThread,
-            glance,
-            new LoadFeedbackViewModel(bus, bus),
-            new TrackActionsViewModel(new OverlayViewModelFactory(tagRecency, bus, bus, bus, appThread).NewName()),
-            new OutputPickerViewModel(),
-            deck1ViewModel,
-            deck2ViewModel,
-            waveformStyle,
-            new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
-                new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory()),
-            new SettingsViewModel(bus, bus, new KnobScaleFactory()),
-            new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
-                new RecordingFolderViewModel(bus, bus, new FakeFolderOpener()),
-                Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(bus, bus),
-            new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
-                new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
-                new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus, ratings), new TransitionChipViewModelFactory(bus), tutorial: _tutorial).Create();
+        var vm = new MainViewModelBuilder(bus, appThread, themes, tagRecency, rows, glance,
+            deck1ViewModel, deck2ViewModel, ratings) { Tutorial = _tutorial }.Build();
         return new TestApp(vm, core, bus);
     }
 }

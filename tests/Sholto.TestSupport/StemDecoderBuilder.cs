@@ -1,0 +1,12 @@
+using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Pooling;
+using Sholto.App.Analysis.Scheduling;
+using Sholto.App.Audio;
+
+namespace Sholto.TestSupport;
+
+internal sealed class StemDecoderBuilder
+{
+    public StemDecoder Build(IAudioFileDecoder decoder) =>
+        new(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions())));
+}

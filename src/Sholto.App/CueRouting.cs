@@ -8,31 +8,26 @@ namespace Sholto.App;
 /// master-cue monitor) and publishes the new state for interfaces to light.</summary>
 public sealed class CueRouting(IDecks decks, IMasterCueOutput masterCueOutput, IEventPublisher publisher) : ICueRouting
 {
-    private const int DeckCount = 2;
-
     private readonly IDecks _decks = decks;
     private readonly IMasterCueOutput _masterCueOutput = masterCueOutput;
     private readonly IEventPublisher _publisher = publisher;
-    private readonly bool[] _headphoneCue = new bool[DeckCount];
+    private readonly bool[] _headphoneCue = new bool[IDecks.Count];
     private readonly PadPage[] _padPage = [PadPage.HotCue, PadPage.HotCue];
     private bool _masterCue;
-    // Fully CUE until the knob is first turned: the FLX4 reports it only when it moves, and that is what the phones carried before.
-    private double _headphoneMix;
 
     public void Start()
     {
-        for (var deck = 0; deck < DeckCount; deck++)
+        for (var deck = 0; deck < IDecks.Count; deck++)
         {
             _publisher.Publish(new HeadphoneCueChanged(deck, _headphoneCue[deck]));
             _publisher.Publish(new PadPageChanged(deck, _padPage[deck]));
         }
         _publisher.Publish(new MasterCueChanged(_masterCue));
-        _publisher.Publish(new HeadphoneMixChanged(_headphoneMix));
     }
 
     public void ToggleHeadphoneCue(int deck)
     {
-        if (deck is < 0 or >= DeckCount) return;
+        if (deck is < 0 or >= IDecks.Count) return;
         var on = !_headphoneCue[deck];
         _headphoneCue[deck] = on;
         _decks.DeckFor(deck).CueActive = on;
@@ -46,16 +41,11 @@ public sealed class CueRouting(IDecks decks, IMasterCueOutput masterCueOutput, I
         _publisher.Publish(new MasterCueChanged(_masterCue));
     }
 
-    public void SetHeadphoneMix(double position)
-    {
-        _headphoneMix = Math.Clamp(position, 0.0, 1.0);
-        _masterCueOutput.SetHeadphoneMix(_headphoneMix);
-        _publisher.Publish(new HeadphoneMixChanged(_headphoneMix));
-    }
+    public void SetHeadphoneMix(double position) => _masterCueOutput.SetHeadphoneMix(Math.Clamp(position, 0.0, 1.0));
 
     public void SelectPadPage(int deck, PadPage page)
     {
-        if (deck is < 0 or >= DeckCount) return;
+        if (deck is < 0 or >= IDecks.Count) return;
         _padPage[deck] = page;
         _publisher.Publish(new PadPageChanged(deck, page));
     }

@@ -1,6 +1,5 @@
-using System;
-using System.IO;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -9,10 +8,7 @@ internal sealed class TestWaveformPresets
 {
     public WaveformPresets Create()
     {
-        var dir = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(dir, "src", "Sholto.Interface.MainUI", "Themes", "waveform-presets.json")))
-            dir = Path.GetDirectoryName(dir) ?? throw new FileNotFoundException("waveform-presets.json");
-        var json = File.ReadAllText(Path.Combine(dir, "src", "Sholto.Interface.MainUI", "Themes", "waveform-presets.json"));
+        var json = File.ReadAllText(new RepoFolder().Combine("src", "Sholto.Interface.MainUI", "Themes", "waveform-presets.json"));
         return new WaveformPresets(new WaveformPresetCatalogueFactory().Create(json));
     }
 }

@@ -5,7 +5,7 @@ namespace Sholto.Interface.MainUI.Harness.State;
 
 /// <summary>Remembers the last <see cref="TransitionChanged"/> the App published, and the stages it passed through, so a harness run can report
 /// where the phrase transition stands when the scenario ends. A state event, so a late subscriber still gets it.</summary>
-public sealed class TransitionWatch : IEventHandler<TransitionChanged>
+public sealed class TransitionWatch : ITransitionWatch, IEventHandler<TransitionChanged>
 {
     private readonly IDisposable _subscription;
 

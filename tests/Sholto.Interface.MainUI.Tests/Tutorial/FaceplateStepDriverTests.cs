@@ -11,7 +11,7 @@ namespace Sholto.Interface.MainUI.Tests.Tutorial;
 public class FaceplateStepDriverTests
 {
     private readonly FaceplateViewModel _faceplate =
-        new(new FaceplateDocLoader().Load(new DdjFlx4Faceplate()), new DataBus(new ThrowingFailureSink()));
+        new(new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate()), new DataBus(new ThrowingFailureSink()));
     private readonly List<(string Id, int Deck)> _presses = [];
     private readonly FaceplateStepDriver _driver;
 

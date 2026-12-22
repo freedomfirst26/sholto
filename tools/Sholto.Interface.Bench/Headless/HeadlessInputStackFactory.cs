@@ -3,7 +3,6 @@ using Sholto.App;
 using Sholto.App.Lifecycle;
 using Sholto.App.Performance;
 using Sholto.App.Transitions;
-using Sholto.Data.Transitions;
 using Sholto.App.VocalClash;
 using Sholto.Data;
 using Sholto.Interface.Bench.Controller;
@@ -49,20 +48,19 @@ public sealed class HeadlessInputStackFactory(
         var cueRouting = new CueRouting(core.Decks, _masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()),
             Options.Create(new TransitionOptions()), gestures.Clock,
-            core.ManualLoop);
+            core.ManualLoop, core.Memory);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
         // handlers are registered through the same gate the app uses.
         var inspectMode = new InspectMode(_publisher);
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
-        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle);
-        gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
+        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition);
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
-        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, gestures.Clock);
+        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, new LoopLightBlinker(gestures.Surface, gestures.Clock));
         feedback.Subscribe();
 
         _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();

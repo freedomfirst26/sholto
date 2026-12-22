@@ -4,8 +4,6 @@ using Sholto.App;
 using Sholto.App.Lifecycle;
 using Sholto.App.Memory;
 using Sholto.App.Performance;
-using Sholto.App.Transitions;
-using Sholto.Data.Transitions;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.Controller.Gestures;
 
@@ -45,7 +43,7 @@ public sealed class InputStackFactory(
         var cueRouting = new CueRouting(core.Decks, masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash,
             options.Transition, clock,
-            core.ManualLoop);
+            core.ManualLoop, core.Memory);
 
         // Inspect mode is App state. Every command handler is registered through the gate, so while
         // Inspect is on the controller's and keyboard's commands are echoed (CommandReceived), not run;
@@ -53,13 +51,12 @@ public sealed class InputStackFactory(
         var inspectMode = new InspectMode(_publisher);
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
-        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, lifecycle);
-        // BEAT SYNC: tempo-match and phase-snap through the magnet.
-        gatedRegistry.Register<SyncDeck>(new SyncCommandHandler(performance.Magnet));
         // SHIFT + PLAY / T: queue the paused deck onto the playing deck's next phrase line, or cancel it.
         // Behind Features.PhraseTransitions: off, nothing handles QueueTransition, so it does nothing.
-        if (options.Feature.Value.PhraseTransitions)
-            gatedRegistry.Register<QueueTransition>(new QueueTransitionCommandHandler(performance.Transition));
+        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, lifecycle,
+            options.Feature.Value.PhraseTransitions ? performance.Transition : null);
+        // BEAT SYNC: tempo-match and phase-snap through the magnet.
+        gatedRegistry.Register<SyncDeck>(new SyncCommandHandler(performance.Magnet));
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.
@@ -72,7 +69,7 @@ public sealed class InputStackFactory(
         // the adapter's subscribe replays a full picture), cue routing publishes its own, and the
         // controller adapter maps them all to LEDs.
         cueRouting.Start();
-        var feedback = new ControllerFeedback(surface, _subscriber, clock);
+        var feedback = new ControllerFeedback(surface, _subscriber, new LoopLightBlinker(surface, clock));
         feedback.Subscribe();
 
         // Both input interfaces always send commands on the one bus; the gate above decides what happens

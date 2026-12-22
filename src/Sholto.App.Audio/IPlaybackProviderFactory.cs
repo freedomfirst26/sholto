@@ -9,12 +9,12 @@ namespace Sholto.App.Audio;
 public interface IPlaybackProviderFactory
 {
     /// <summary>Whole-track stereo provider with varispeed/scratch support.</summary>
-    ScratchDataProvider Scratch(float[] stereoSamples, int sampleRate);
+    ScratchDataProvider CreateScratch(float[] stereoSamples, int sampleRate);
 
-    /// <summary>As <see cref="Scratch(float[], int)"/>, over decoded audio in a (pooled, possibly longer) buffer; plays only its
-    /// valid samples. Borrows the buffer: the caller keeps its reference for as long as the provider plays.</summary>
-    ScratchDataProvider Scratch(AudioSamples audio);
+    /// <summary>As <see cref="CreateScratch(float[], int)"/>, over decoded audio in a (pooled, possibly longer) buffer; plays only
+    /// its valid samples. Borrows the buffer: the caller keeps its reference for as long as the provider plays.</summary>
+    ScratchDataProvider CreateScratch(AudioSamples audio);
 
     /// <summary>Stem-mix provider over the separated stems.</summary>
-    StemMixDataProvider Stems(StemSamples stemSamples, int sampleRate);
+    StemMixDataProvider CreateStems(StemSamples stemSamples, int sampleRate);
 }

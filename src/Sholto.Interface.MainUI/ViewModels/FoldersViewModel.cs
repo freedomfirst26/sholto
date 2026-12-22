@@ -7,7 +7,10 @@ using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>The Folders panel (first run, upgrade, drive missing, Settings ▸ Folders…): the Music and Analysis
+/// folders as two independent rows. Picking one never changes the other, except that the analysis default
+/// follows the music folder until the user picks the analysis folder themselves. After Continue the panel stays
+/// open, working, until the App publishes <see cref="AnalysisFolderChanged"/> or asks again with a problem.</summary>
 /// <remarks>Follows <see cref="AnalysisFolderChanged"/> (the panel closes) and <see cref="AnalysisFolderMoveProgress"/>
 /// (the status line) itself, as <see cref="SettingsViewModel"/> follows its state events, and asks the App
 /// <see cref="CheckFolders"/> through <see cref="IQueryAsker"/> after every pick; only the latest answer counts.</remarks>

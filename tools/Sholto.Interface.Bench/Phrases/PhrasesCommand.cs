@@ -1,5 +1,5 @@
+using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Music;
-using Sholto.App.Decks;
 using Sholto.App.Storage.Labelled;
 
 namespace Sholto.Interface.Bench.Phrases;
@@ -8,8 +8,7 @@ namespace Sholto.Interface.Bench.Phrases;
 public sealed class PhrasesCommand(
     ILabelledTrackReader reader,
     IAdjustedAnalysisFactory adjusted,
-    ISectionLayoutFactory layouts,
-    PhraseTraceRecorder recorder,
+    IPhraseSectionAnalyzer analyzer,
     IPhraseTrackResultFactory results,
     IPhraseMetricsCalculator metrics,
     IPhraseReportFormatter formatter,
@@ -19,8 +18,7 @@ public sealed class PhrasesCommand(
 
     private readonly ILabelledTrackReader _reader = reader;
     private readonly IAdjustedAnalysisFactory _adjusted = adjusted;
-    private readonly ISectionLayoutFactory _layouts = layouts;
-    private readonly PhraseTraceRecorder _recorder = recorder;
+    private readonly IPhraseSectionAnalyzer _analyzer = analyzer;
     private readonly IPhraseTrackResultFactory _results = results;
     private readonly IPhraseMetricsCalculator _metrics = metrics;
     private readonly IPhraseReportFormatter _formatter = formatter;
@@ -45,11 +43,11 @@ public sealed class PhrasesCommand(
             var basic = _adjusted.Create(track);
             if (basic is null) { Skip(track, "no cached analysis (load it on a deck once)"); continue; }
 
-            _recorder.Take();
-            var layout = _layouts.Create(basic, MusicStyle.Unknown);
-            if (layout.Grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
+            var grid = basic.TrackGrid();
+            if (grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
 
-            var result = _results.Create(track.Title, layout.Grid, track.MarkerSecs, layout.Sections, _recorder.Take());
+            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, MusicStyle.Unknown);
+            var result = _results.Create(track.Title, grid, track.MarkerSecs, analysis);
             measured.Add(result);
             _output.Write(_formatter.FormatTrack(result));
             _output.WriteLine();

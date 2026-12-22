@@ -1,11 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
-using Sholto.App.Analysis.Processing;
-using Sholto.App.Analysis.Reporting;
-using Sholto.App.Analysis.Stems;
-using Sholto.App.Analysis.Stores;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
-using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
@@ -29,7 +24,7 @@ public class DeckGridFollowerTests
     private readonly IDeckSession _deck1;
     private readonly IDeckSession _deck2;
     private readonly LibrarySession _library;
-    private readonly RecordingLogFactory _logs = new();
+    private readonly RecordingLogFactory _logs;
     private readonly LoggingMarkerGridStore _store;
     private readonly DeckGridFollower _follower;
 
@@ -38,21 +33,14 @@ public class DeckGridFollowerTests
         _store = new LoggingMarkerGridStore(_log);
         _deck1 = new DeckSessionRig(new F9BeatgridPorts(new ScriptedPorts(new TestDeckFactory().Create()), _grid1)).Session;
         _deck2 = new DeckSessionRig(new F9BeatgridPorts(new ScriptedPorts(new TestDeckFactory().Create()), _grid2)).Session;
-        var decks = new DeckPair(_deck1, _deck2);
-        var bus = new DataBus(new ThrowingFailureSink());
-        var catalog = new LibraryCatalog(bus);
-        var wiring = new LibraryDeckWiring(
-            catalog, decks, new Session(), new AnalysisReporter(new[] { AnalysisSteps.Beats }), new ImmediateAppThread(), _logs.Create("DB"));
-        _library = new LibrarySession(
-            new FakeTrackScanner([Alpha]), new NullKeyAnalysisStore(),
-            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
-            decks, catalog, wiring, new LibrarySeeds(catalog), new ImmediateAppThread(), bus, _logs.Create("Library"), _logs.Create("Tags"));
-        _library.ScanAsync("/music", new LibraryStack(
-            new FakeTrackCatalog(), new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
-            new FakeBasicAnalysisStore(new Dictionary<string, double>()), new FakeTempoMultiplierStore())).GetAwaiter().GetResult();
+        var library = new LibrarySessionRig(_deck1, _deck2, Alpha);
+        library.Scan();
+        _library = library.Library;
+        _logs = library.Logs;
         _follower = new DeckGridFollower(
-            decks, _library, new MarkerGridMapping(), new LoggingMemory(_log), new LoggingHotCues(_log), new LoggingCuePoint(_log),
-            new ImmediateAppThread(), _logs.Create("MarkerGrid"));
+            library.Decks, _library, new MarkerGridMapping(), new DeckTrackDataReload(
+                new ReloadLogMemory(_log), new ReloadLogHotCues(_log), new ReloadLogCuePoint(_log), new ImmediateAppThread()),
+            _logs.Create("MarkerGrid"));
     }
 
     private static void Load(IDeckSession deck, Track track)
@@ -137,60 +125,6 @@ public class DeckGridFollowerTests
             }
             _log.Add($"remap {trackId}");
             LastMap = map;
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class LoggingMemory(List<string> log) : IDeckMemory
-    {
-        private readonly List<string> _log = log;
-
-        public void Attach(IMemoryPointStore store) { }
-        public IReadOnlyList<MemoryPoint> PointsOf(int deck) => [];
-        public void Save(int deck) { }
-        public void Call(int deck, CallDirection direction) { }
-        public void CallPoint(int deck, int id) { }
-        public void DeleteCalled(int deck) { }
-        public void Update(int deck, MemoryPoint point) { }
-        public void Delete(int deck, int id) { }
-
-        public Task ReloadAsync(int deck)
-        {
-            _log.Add($"memory {deck}");
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class LoggingHotCues(List<string> log) : IDeckHotCues
-    {
-        private readonly List<string> _log = log;
-
-        public void Attach(IHotCueStore store) { }
-        public void Press(int deck, int pad, bool pressed) { }
-        public bool LatchPreview(int deck) => false;
-        public void Delete(int deck, int pad) { }
-        public void SetMode(int deck, int pad, HotCueTriggerMode mode) { }
-        public void SetAtPlayhead(int deck, int pad) { }
-        public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
-
-        public Task ReloadAsync(int deck)
-        {
-            _log.Add($"hot cues {deck}");
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class LoggingCuePoint(List<string> log) : IDeckCuePoint
-    {
-        private readonly List<string> _log = log;
-
-        public void Attach(ICuePointStore store) { }
-        public void Press(int deck, bool pressed) { }
-        public bool LatchPreview(int deck) => false;
-
-        public Task ReloadAsync(int deck)
-        {
-            _log.Add($"cue point {deck}");
             return Task.CompletedTask;
         }
     }

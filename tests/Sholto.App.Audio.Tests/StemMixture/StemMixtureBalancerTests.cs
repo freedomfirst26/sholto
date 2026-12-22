@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 
@@ -33,7 +34,7 @@ public class StemMixtureBalancerTests
         var mixture = Noise(rng, n, 0.9f);
         // Stems that do not sum to the mixture: the model's error.
         var stems = new StemSamples(Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f));
-        var provider = new PlaybackProviderFactory(Options.Create(new LoopOptions())).Stems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
+        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
 
         float[] played = Play(provider, n - 4);
         double peak = 0;
@@ -49,7 +50,7 @@ public class StemMixtureBalancerTests
         var mixture = Noise(rng, n, 0.9f);
         var drums = Noise(rng, n, 0.3f);
         var stems = new StemSamples(drums, Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f));
-        var provider = new PlaybackProviderFactory(Options.Create(new LoopOptions())).Stems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
+        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
         provider.SetGain(StemMixDataProvider.Drums, 0f);
 
         float[] played = Play(provider, n - 4);

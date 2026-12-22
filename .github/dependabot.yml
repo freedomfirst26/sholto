@@ -12,6 +12,13 @@ updates:
     commit-message:
       prefix: "deps"
     groups:
+      # xunit.v3.mtp-v2 brings Microsoft.Testing.Platform in; the TrxReport, HangDump and CodeCoverage extensions in
+      # each test csproj must stay on the same platform line, so they move together. Listed first: a dependency
+      # joins the first group it matches.
+      testing:
+        patterns:
+          - "xunit.v3*"
+          - "Microsoft.Testing.*"
       nuget-minor-patch:
         update-types:
           - "minor"

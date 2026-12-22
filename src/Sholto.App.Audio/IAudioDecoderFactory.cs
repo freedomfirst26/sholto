@@ -4,5 +4,5 @@ namespace Sholto.App.Audio;
 public interface IAudioDecoderFactory
 {
     /// <summary>The lineup over the given strategies, ffmpeg preferred.</summary>
-    AudioFileDecoder Create(IAudioDecodeStrategy ffmpeg, IAudioDecodeStrategy flac, INAudioDecoding naudio);
+    IAudioFileDecoder Create(IAudioDecodeStrategy ffmpeg, IAudioDecodeStrategy flac, INAudioDecoding naudio);
 }

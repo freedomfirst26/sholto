@@ -13,6 +13,6 @@ internal sealed class RecordingPhraseSectionAnalyzer : IPhraseSectionAnalyzer
     public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, MusicStyle style)
     {
         Styles.Add(style);
-        return new PhraseSectionAnalysis(new PhraseGrid(0), []);
+        return new PhraseSectionAnalysis(new PhraseGrid(0), [], []);
     }
 }

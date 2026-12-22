@@ -13,6 +13,7 @@ public sealed class ImportedGridFactory(IOptions<RekordboxImportOptions> options
     private const double MinBpm = 20;
     private const double MaxBpm = 400;
     private const int BeatsPerBar = 4;
+    private const double SecondsPerMinute = 60.0;
 
     private readonly double _toleranceBpm = options.Value.ConstantTempoToleranceBpm;
 
@@ -24,7 +25,7 @@ public sealed class ImportedGridFactory(IOptions<RekordboxImportOptions> options
         if (tempos.Any(t => t.Metro.Trim() != FourFour)) return null;
         if (first.Bpm is < MinBpm or > MaxBpm) return null;
 
-        var period = 60.0 / first.Bpm;
+        var period = SecondsPerMinute / first.Bpm;
         var battito = Math.Clamp(first.Battito, 1, BeatsPerBar);
         var beatsToDownbeat = (BeatsPerBar + 1 - battito) % BeatsPerBar;
         return new ImportedGrid(first.Bpm, first.InizioSec + beatsToDownbeat * period);

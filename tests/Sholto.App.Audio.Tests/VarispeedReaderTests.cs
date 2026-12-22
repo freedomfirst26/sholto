@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using SoundFlow.Interfaces;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -11,6 +12,8 @@ namespace Sholto.App.Audio.Tests;
 public class VarispeedReaderTests
 {
     private const int SampleRate = 48000;
+
+    private readonly TestSignals _signals = new();
 
     public static TheoryData<string> Providers => new() { "scratch", "stems" };
 
@@ -173,7 +176,7 @@ public class VarispeedReaderTests
     [MemberData(nameof(Providers))]
     public void Steady_1x_reads_the_source_samples_exactly(string kind)
     {
-        var source = Noise(10_000);
+        var source = _signals.NoiseFrames(10_000, 130, 1f);
         var provider = Make(kind, source);
         var first = Read(provider, 512);
         var second = Read(provider, 512);
@@ -193,7 +196,7 @@ public class VarispeedReaderTests
     public void Steady_forward_speed_below_1x_reads_the_band_limited_signal_between_samples(string kind, float speed,
         double hz)
     {
-        var provider = Make(kind, Sine(10_000, hz));
+        var provider = Make(kind, _signals.SineFrames(10_000, hz, 1));
         SetSpeed(provider, speed);
         var output = new List<float>();
         output.AddRange(Read(provider, 512));
@@ -216,7 +219,7 @@ public class VarispeedReaderTests
     public void Steady_reverse_speed_up_to_1x_reads_the_band_limited_signal_between_samples(string kind, float speed,
         double hz)
     {
-        var provider = Make(kind, Sine(10_000, hz));
+        var provider = Make(kind, _signals.SineFrames(10_000, hz, 1));
         provider.Seek(8_000 * 2);
         SetSpeed(provider, speed);
         var output = new List<float>();
@@ -237,7 +240,7 @@ public class VarispeedReaderTests
     [MemberData(nameof(Providers))]
     public void A_parked_platter_holds_one_value(string kind)
     {
-        var provider = Make(kind, Noise(10_000));
+        var provider = Make(kind, _signals.NoiseFrames(10_000, 130, 1f));
         provider.Seek(5_000 * 2);
         Read(provider, 512);                       // past the seek declick
         SetSpeed(provider, 0f);
@@ -255,16 +258,5 @@ public class VarispeedReaderTests
             $"frame {of} at {srcFrame}: {output[of * 2]} vs {expected}");
         Assert.True(Math.Abs(output[of * 2 + 1] - expected) < 1e-4,
             $"frame {of} at {srcFrame}: {output[of * 2 + 1]} vs {expected}");
-    }
-
-    private static float[] Sine(int frames, double hz) =>
-        Stereo(frames, f => (float)Math.Sin(2 * Math.PI * hz * f / SampleRate));
-
-    private static float[] Noise(int frames)
-    {
-        var random = new Random(130);
-        var data = new float[frames * 2];
-        for (int i = 0; i < data.Length; i++) data[i] = (float)(random.NextDouble() * 2 - 1);
-        return data;
     }
 }

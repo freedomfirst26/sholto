@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- The executable is named for what the app launches: sholto-stems (sholto-stems.exe on Windows). -->
+    <!-- The executable is named for what the app launches: sholto-stems. -->
     <AssemblyName>sholto-stems</AssemblyName>
     <RootNamespace>Sholto.StemWorker</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
@@ -20,21 +20,12 @@
     </AssemblyAttribute>
   </ItemGroup>
 
-  <!-- One ONNX Runtime core library covers both devices. The GPU packages carry the CUDA provider;
+  <!-- One ONNX Runtime core library covers both devices. The GPU package carries the CUDA provider;
        it is removed again below, because the CUDA and cuDNN libraries it needs are never shipped (NVIDIA
        licence): the optional GPU pack, pinned in src/Sholto.App.GpuPack/gpu-pack.json and installed by
        sholto-setup, brings them, with the provider libraries, to the user's machine. The version below must
        equal the pack's onnxRuntimeVersion (GpuPackPinsTests checks it). Without the pack the same core library runs the CPU provider. -->
-  <PropertyGroup>
-    <StemRid>$(RuntimeIdentifier)</StemRid>
-    <StemRid Condition="'$(StemRid)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</StemRid>
-    <StemRid Condition="'$(StemRid)' == ''">linux-x64</StemRid>
-  </PropertyGroup>
-
-  <ItemGroup Condition="$(StemRid.StartsWith('win'))">
-    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Windows" Version="1.32.0" />
-  </ItemGroup>
-  <ItemGroup Condition="!$(StemRid.StartsWith('win'))">
+  <ItemGroup>
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.32.0" />
   </ItemGroup>
 
@@ -50,7 +41,7 @@
 
   <Target Name="RemoveGpuProviderLibraries" AfterTargets="ResolvePackageAssets">
     <ItemGroup>
-      <_GpuProviderItem Include="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_tensorrt')) Or $([System.String]::Copy('%(Filename)').StartsWith('onnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('onnxruntime_providers_tensorrt'))" />
+      <_GpuProviderItem Include="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_tensorrt'))" />
       <RuntimeTargetsCopyLocalItems Remove="@(_GpuProviderItem)" />
       <ReferenceCopyLocalPaths Remove="@(_GpuProviderItem)" />
     </ItemGroup>

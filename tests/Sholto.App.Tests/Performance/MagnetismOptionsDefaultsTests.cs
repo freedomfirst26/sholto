@@ -36,6 +36,7 @@ public class MagnetismOptionsDefaultsTests
         Assert.Equal(120, options.SeekDetectMs);
         Assert.Equal(100, options.HoldBreakMs);
         Assert.Equal(1.0 / 127, options.TempoUnlockDeadZone);
+        Assert.Equal(1e-4, options.TempoMatchTolerance);
     }
 
     [Fact]

@@ -1,4 +1,3 @@
-using Sholto.App.GpuPack;
 using Sholto.App.Setup.AppMenu;
 using Sholto.App.Setup.Dependencies;
 using Sholto.App.Setup.Gpu;
@@ -10,7 +9,7 @@ using Sholto.App.Setup.Verification;
 namespace Sholto.App.Setup.Flow;
 
 /// <summary>
-/// The installer's rules, once for both OSes: refuse to replace a running Sholto; skip the download when the
+/// The installer's rules: refuse to replace a running Sholto; skip the download when the
 /// version file already names the release and Sholto is there; write the app-menu entry always; write the version
 /// file only after the runtime tools succeeded (so a failed tools step is retried by the next run); a GPU pack
 /// failure is never fatal; launch last.
@@ -20,8 +19,10 @@ public sealed class SetupFlow(
     IInstallLayoutFactory layouts,
     IRunningAppGuard guard,
     IAppFolderInstaller folder,
+    IInstalledVersion version,
     IRuntimeDependencies runtime,
     IGpuPackInstaller gpu,
+    IGpuPackStatus gpuStatus,
     IRealtimeGroupOffer realtime,
     IAppMenuEntry menu,
     IAppLauncher launcher,
@@ -29,12 +30,16 @@ public sealed class SetupFlow(
     IGpuPinChecker pins,
     ISetupConsole console) : ISetupFlow
 {
+    private const int StemCount = 4;
+
     private readonly IReleaseFinder _finder = finder;
     private readonly IInstallLayoutFactory _layouts = layouts;
     private readonly IRunningAppGuard _guard = guard;
     private readonly IAppFolderInstaller _folder = folder;
+    private readonly IInstalledVersion _version = version;
     private readonly IRuntimeDependencies _runtime = runtime;
     private readonly IGpuPackInstaller _gpu = gpu;
+    private readonly IGpuPackStatus _gpuStatus = gpuStatus;
     private readonly IRealtimeGroupOffer _realtime = realtime;
     private readonly IAppMenuEntry _menu = menu;
     private readonly IAppLauncher _launcher = launcher;
@@ -55,7 +60,7 @@ public sealed class SetupFlow(
         var asset = await _finder.FindAsync(request.Tag, ct);
         if (asset is null) return SetupExitCodes.Failed;
 
-        var current = InstalledTag(layout) == asset.Tag && File.Exists(layout.AppExecutable);
+        var current = _version.Read(layout) == asset.Tag && File.Exists(layout.AppExecutable);
         var toolsReady = true;
         if (current)
         {
@@ -77,7 +82,7 @@ public sealed class SetupFlow(
             return SetupExitCodes.Failed;
         }
 
-        if (!current) File.WriteAllText(layout.VersionFile, asset.Tag + "\n");
+        if (!current) _version.Write(layout, asset.Tag);
 
         _console.Ok($"done: {layout.AppExecutable}");
         _console.Info($"Next time, open Sholto from your app menu, or run: {layout.AppExecutable}");
@@ -101,7 +106,7 @@ public sealed class SetupFlow(
         var result = _stems.Run(appDir);
         if (result.Ok)
         {
-            _console.Ok($"stems working  ({result.Detail}) — test separation produced 4 stems");
+            _console.Ok($"stems working  ({result.Detail}) — test separation produced {StemCount} stems");
         }
         else if (request.NoStems)
         {
@@ -114,12 +119,12 @@ public sealed class SetupFlow(
         }
 
         _realtime.Report();
-        _console.Info(_gpu.Status());
+        _console.Info(_gpuStatus.Status());
         return Task.FromResult(exit);
     }
 
-    public async Task<int> CheckPinsAsync(GpuPackOs os, CancellationToken ct) =>
-        await _pins.CheckAsync(os, ct) ? SetupExitCodes.Ok : SetupExitCodes.Failed;
+    public async Task<int> CheckPinsAsync(CancellationToken ct) =>
+        await _pins.CheckAsync(ct) ? SetupExitCodes.Ok : SetupExitCodes.Failed;
 
     /// <summary>The deps step without its heading: runtime tools, then the GPU pack (any outcome is fine), then the
     /// real-time offer. True when the runtime tools succeeded; "Done." only then, so a failed run never ends on a tick.</summary>
@@ -130,11 +135,5 @@ public sealed class SetupFlow(
         _realtime.Offer();
         if (ready) _console.Ok("Done.");
         return ready;
-    }
-
-    private string? InstalledTag(InstallLayout layout)
-    {
-        if (!File.Exists(layout.VersionFile)) return null;
-        return File.ReadLines(layout.VersionFile).FirstOrDefault()?.Trim();
     }
 }

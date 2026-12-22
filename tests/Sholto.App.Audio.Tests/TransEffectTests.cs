@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Sholto.App.Audio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
@@ -10,7 +11,7 @@ public class TransEffectTests
     private const int Rate = 48000;
     private static readonly AudioFormat Format = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
-    private static DeckEffect NewTrans() => (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain
+    private static DeckEffect NewTrans() => (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain
         .Select(f => f(null!, Format)).Single(m => m is TransEffect);
 
     private static float[] Ones(int frames) => Enumerable.Repeat(1f, frames * 2).ToArray();

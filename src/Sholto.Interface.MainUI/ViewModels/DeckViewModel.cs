@@ -6,6 +6,8 @@ using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Controls.Playhead;
+using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -106,7 +108,7 @@ public sealed class DeckViewModel :
     private double _playRatePerSec;
     private double _discSeconds;
     private readonly IMonotonicClock _monotonic;
-    private readonly PlayheadExtrapolator _discPlayhead;
+    private readonly IPlayheadExtrapolator _discPlayhead;
     private double _playbackSpeed = 1.0;
     private bool _isScrubbing;
     private bool _isScratching;
@@ -165,7 +167,7 @@ public sealed class DeckViewModel :
         IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
         ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
         IDeckKeyLockCommands keyLock,
-        IMonotonicClock? monotonic = null, PlayheadExtrapolator? discPlayhead = null)
+        IMonotonicClock? monotonic = null, IPlayheadExtrapolator? discPlayhead = null)
     {
         _monotonic = monotonic ?? new StopwatchMonotonicClock();
         _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);

@@ -18,9 +18,11 @@ public class TrackListAnalysisRegistrationTests
         var bus = new DataBus(new ThrowingFailureSink());
         var registry = new RecordingCommandRegistry();
 
-        new CommandHandlersFactory(new ImmediateAppThread(), bus, new NullHintCounter(), Options.Create(new GlanceOptions()), new RecordingLogFactory()).Register(
+        new CommandHandlersFactory(new ImmediateAppThread(), bus, new NullHintCounter(), Options.Create(new GlanceOptions()), new RecordingLogFactory(),
+            Options.Create(new Sholto.App.Decks.BeatJumpOptions()),
+            new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
             registry, bus, rig.Core, new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus), new InspectMode(bus),
-            rig.Platter, new NullAppLifecycle());
+            rig.Platter, new NullAppLifecycle(), transition: null);
 
         Assert.IsType<TrackListAnalysisHandler>(rig.Core.TrackListAnalysis);
         Assert.Contains(typeof(AnalyzeTrackList), registry.Registered);

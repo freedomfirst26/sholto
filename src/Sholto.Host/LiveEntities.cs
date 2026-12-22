@@ -18,7 +18,6 @@ using Sholto.App.Decks;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -60,12 +59,15 @@ public sealed class LiveEntities(
     IOptions<TutorialOptions> tutorial,
     IOptions<GuideOptions> guide,
     IOptions<ModalBlurOptions> modalBlur,
+    IOptions<MusicStyleOptions> musicStyle,
     ILogFactory logs,
-    IAudioCallbackStamp? callbackStamp = null) : ISholtoEntities, ILiveEntitySeeds
+    IAudioCallbackStamp callbackStamp) : ISholtoEntities, ILiveEntitySeeds
 {
     private readonly IOptions<TutorialOptions> _tutorial = tutorial;
     private readonly IOptions<GuideOptions> _guide = guide;
     private readonly IOptions<ModalBlurOptions> _modalBlur = modalBlur;
+    private readonly IOptions<MusicStyleOptions> _musicStyle = musicStyle;
+    private readonly IAudioCallbackStamp _callbackStamp = callbackStamp;
     private readonly ILogFactory _logs = logs;
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -117,7 +119,7 @@ public sealed class LiveEntities(
             $"{nameof(UseThemeCatalog)} must be called before the application is created.");
         // The sessions publish the decks' state onto the bus from construction, so they are built here and
         // handed to the core (which drives them) and their view models (which project them).
-        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, new MusicStyleFactory(new MusicStyleOptions()), _clock, _appThread, _publisher, _logs, callbackStamp);
+        var sessions = new DeckSessionFactory(l.Decks, l.SongSegments, new MusicStyleFactory(_musicStyle.Value), _clock, _appThread, _publisher, _logs, _callbackStamp);
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = l.CoreFactory.Build(deck1, deck2);
@@ -130,7 +132,7 @@ public sealed class LiveEntities(
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
-        IDesktopAnimationSetting animation = OperatingSystem.IsWindows() ? new WindowsAnimationSetting() : new GsettingsAnimationSetting();
+        IDesktopAnimationSetting animation = new GsettingsAnimationSetting();
         var motion = new DesktopMotionPreference(Environment.GetEnvironmentVariable, animation);
         var glanceHeader = new GlanceHeaderViewModel(deckClocks, _clock, _subscriber, new DeckSlotFactory(deckClocks, motion, l.GlanceView));
         // One guard for every star list, so at most one rating change is armed at a time.
@@ -157,16 +159,16 @@ public sealed class LiveEntities(
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(_clock), _appThread,
-                themes, new ThemeOptionFactory(), _logs, new WizardFactory()),
+                themes, new ThemeOptionFactory(), _logs),
             new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory()),
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
-            new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay,
-            toast: l.Toast, folderOpener: folderOpener, autoGainChip: l.AutoGainChip,
-            cuePane: l.CuePane).Create();
+            new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
+            new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
+            l.CuePane).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;
@@ -179,10 +181,13 @@ public sealed class LiveEntities(
     private MainWindow BuildWindow()
     {
         var device = new DdjFlx4Faceplate();
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader((_leaves?.Features.Value.PhraseTransitions ?? false) ? null : new HashSet<string> { "play.queue" }), _sender, _subscriber).Create(device);
+        var transitionsOn = _leaves?.Features.Value.PhraseTransitions ?? false;
+        var hiddenGestures = transitionsOn ? null : new HashSet<string> { SharedGestureIds.PlayQueue };
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory(hiddenGestures)), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
-        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs, _modalBlur) { DataContext = Application };
+        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs,
+            new ModalScrimBrushFactory(_modalBlur), new ModalBlurFactory(_modalBlur)) { DataContext = Application };
     }
 
     public IControlSurface CreateControlSurface() =>

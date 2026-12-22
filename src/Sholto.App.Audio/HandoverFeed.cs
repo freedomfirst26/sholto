@@ -6,8 +6,7 @@ namespace Sholto.App.Audio;
 
 /// <summary>The data provider a deck's <c>SoundPlayer</c> reads for the whole life of a loaded track. Switching to stems hands the
 /// player a new provider through here as one reference swap, made by the audio thread itself at the start of its next read, at
-/// the exact sample the old provider had reached. Before this the switch removed the old player from the deck mixer and added a
-/// new one, and a callback landing between the two played a buffer of silence; and the new player was seeked, which faded in.
+/// the exact sample the old provider had reached.
 /// Nothing here allocates on the audio thread.</summary>
 internal sealed class HandoverFeed(ISoundDataProvider initial) : ISoundDataProvider
 {
@@ -63,6 +62,6 @@ internal sealed class HandoverFeed(ISoundDataProvider initial) : ISoundDataProvi
     {
         Interlocked.Exchange(ref _pending, null)?.Dispose();
         Interlocked.Exchange(ref _retired, null)?.Dispose();
-        try { Current.Dispose(); } catch { /* best-effort, as TrackLoading always did */ }
+        try { Current.Dispose(); } catch { /* best-effort */ }
     }
 }

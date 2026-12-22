@@ -14,6 +14,7 @@ public class TransitionOptionsDefaultsTests
         Assert.Equal(4, options.MinLeadBeats);
         Assert.Equal(1, options.EntrySnapBeats);
         Assert.Equal(0.5, options.BarCheckToleranceBars);
+        Assert.Equal(1e-4, options.BarReadToleranceBars);
         Assert.Equal(0.01, options.TempoReachFraction);
         Assert.Equal(1, options.ArmedBlinkBeats);
         Assert.Equal(0.5, options.PreRollBlinkBeats);

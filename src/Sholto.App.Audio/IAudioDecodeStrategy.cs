@@ -15,7 +15,6 @@ public interface IAudioDecodeStrategy
     /// <summary>Decode to 48 kHz stereo interleaved float PCM.</summary>
     float[] Decode(string filePath);
 
-    /// <summary>Decodes into a pooled buffer; see <see cref="IAudioFileDecoder.DecodeInto"/>. By default decodes as usual and
-    /// lets the pool adopt the result.</summary>
-    PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => pool.Adopt(Decode(filePath));
+    /// <summary>Decodes into a pooled buffer; see <see cref="IAudioFileDecoder.DecodeInto"/>.</summary>
+    PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool);
 }

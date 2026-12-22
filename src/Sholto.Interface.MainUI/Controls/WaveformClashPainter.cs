@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace Sholto.Interface.MainUI.Controls;
 
 /// <summary>Draws the vocal-clash warning over a deck's waveform: a hatched band with solid edge bars, a start flag and a red vocal lane for a live clash; a thin hatch with a dashed outline for a potential one (a vocal is muted); and a pulsing frame while the clash is under way. Uses the control's paint cache; allocates nothing per frame once warm.</summary>
-internal sealed class WaveformClashPainter(WaveformPaints paints)
+internal sealed class WaveformClashPainter(WaveformPaints paints) : IWaveformClashPainter
 {
     private const float EdgeBarH = 5f;
     private const float FlagHalfW = 7f;
@@ -19,7 +19,6 @@ internal sealed class WaveformClashPainter(WaveformPaints paints)
 
     private readonly WaveformPaints _paints = paints;
 
-    /// <summary>x = (seconds - centreSec) * pxPerSec + width / 2, the same mapping as the vocal lane.</summary>
     public void Draw(SKCanvas canvas, in WaveformClashLayer layer, (double Start, double End)[]? regions, float width, float height, double centreSec, double pxPerSec)
     {
         if (layer.Spans is { Length: > 0 } spans)

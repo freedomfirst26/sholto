@@ -14,29 +14,15 @@ public class CommandHandlersFactoryTests
         var registry = new RecordingCommandRegistry();
 
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new Sholto.App.Lifecycle.NullHintCounter(), Microsoft.Extensions.Options.Options.Create(new GlanceOptions()), new RecordingLogFactory(),
-            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.BeatJumpOptions())).Register(
-            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle());
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.BeatJumpOptions()),
+            new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
+            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new Sholto.App.Performance.SyncCommandHandler(new F9FakeMagnetSnap()));
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         // The recording folder is chosen through the App's recording folder, which the host registers on the bus, not the factory above.
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
-        // Key lock's commands exist before their handlers (plan Task 2 vs Task 5); remove once the factory registers them.
-        registry.Register<SetKeyLock>(new PendingKeyLockHandler());
-        registry.Register<ToggleKeyLock>(new PendingKeyLockHandler());
-        // Saved loops' commands exist before their handlers (plan Task A1 vs B4/C1); remove once the factory registers them.
-        var pendingSavedLoops = new PendingSavedLoopsHandler();
-        registry.Register<PressLoopIn>(pendingSavedLoops);
-        registry.Register<PressLoopOut>(pendingSavedLoops);
-        registry.Register<Reloop>(pendingSavedLoops);
-        registry.Register<ToggleLoopAdjust>(pendingSavedLoops);
-        registry.Register<MoveLoopEdge>(pendingSavedLoops);
-        registry.Register<PressCueLoopCall>(pendingSavedLoops);
-        registry.Register<DeleteCalledMemory>(pendingSavedLoops);
-        registry.Register<CallMemoryPoint>(pendingSavedLoops);
-        registry.Register<UpdateMemoryPoint>(pendingSavedLoops);
-        registry.Register<DeleteMemoryPoint>(pendingSavedLoops);
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
         return (registry, bus);
@@ -61,7 +47,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(111, commands.Count);
+        Assert.Equal(109, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

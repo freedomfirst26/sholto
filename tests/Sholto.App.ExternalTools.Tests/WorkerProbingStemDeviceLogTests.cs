@@ -12,7 +12,7 @@ namespace Sholto.App.ExternalTools.Tests;
 public sealed class WorkerProbingStemDeviceLogTests : IDisposable
 {
     private const string Reason =
-        "The probe failure is forced with a worker script that lacks the Unix execute bit; Windows has no such bit.";
+        "The probe failure is forced with a worker script that lacks the Unix execute bit.";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), $"sholto_probe_log_{Guid.NewGuid():N}");
 

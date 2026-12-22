@@ -49,21 +49,24 @@ internal sealed class LoopNudgeRig : IDisposable
         var ports2 = new TestDeckFactory(_providers2).Create();
         Deck1 = (Deck)ports1.Tempo;
         Deck2 = (Deck)ports2.Tempo;
-        var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, new MusicStyleFactory(new MusicStyleOptions()), Clock, appThread, bus, logs).Create(0);
-        var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, new MusicStyleFactory(new MusicStyleOptions()), Clock, appThread, bus, logs).Create(1);
+        var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, new MusicStyleFactory(new MusicStyleOptions()), Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(0);
+        var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, new MusicStyleFactory(new MusicStyleOptions()), Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(1);
         Core = new CoreFactory(
             new TrackScanner(new FileRatingScale()), new NullKeyAnalysisStore(),
             new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
             new AnalysisReporter(new[] { AnalysisSteps.Beats }), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
             new AudioFileDecoder([]), new EqualPowerCrossfade(), appThread, bus, Clock, new UnavailableStemSeparator(),
-            Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs).Build(session1, session2);
+            Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs,
+            Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
+            Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(session1, session2);
 
         var scratchOptions = Options.Create(new ScratchOptions());
         Recency = new JogRecency(Clock, scratchOptions);
         var seek = new JogSeek(Core.Decks, Recency);
         Scratch = new ScratchEngine(Core.Decks, Core.Playback, Recency, Clock, scratchOptions, logs.Create("scratch"));
         Magnet = withMagnet
-            ? new MagnetSnap(Core.Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
+            ? new MagnetSnapFactory().Create(Core.Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
                 logs.Create("Magnet"), new BarPhaseError())
             : new NoMagnet();
         Platter = new Platter(Core.Decks, Scratch, seek, Recency, scratchOptions, Core.ManualLoop);
@@ -206,7 +209,8 @@ internal sealed class LoopNudgeRig : IDisposable
         deck.AttachEngine(_engine, format);
         session.LoadTrack(new Track($"loop-nudge-{seed}.wav", "Loop nudge", "Test", TimeSpan.FromSeconds(TrackSeconds)),
             $"loop-nudge-{seed}.wav", Stem());
-        deck.SwitchToStemMode(new StemSamples(Stem(), Stem(), Stem(), Stem()));
+        var stems = new StemSamples(Stem(), Stem(), Stem(), Stem());
+        deck.Loading.SwitchToStemMode(deck.Loading.BuildStemProvider(stems), stems);
         double beat = 60.0 / Bpm;
         var beats = Enumerable.Range(0, (int)((TrackSeconds - FirstBeatSec) / beat)).Select(i => FirstBeatSec + i * beat).ToArray();
         deck.Analysis.Set(new BasicAnalysis(

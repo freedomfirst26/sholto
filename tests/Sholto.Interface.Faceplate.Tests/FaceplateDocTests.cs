@@ -3,6 +3,7 @@ using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
 using Sholto.Interface.Faceplate.Model;
 using Xunit;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.Interface.Faceplate.Tests;
 
@@ -10,7 +11,7 @@ public class FaceplateDocTests
 {
     private readonly IGestureCatalog _catalog = new GestureCatalog();
 
-    private FaceplateDoc Flx4() => new FaceplateDocLoader().Load(new DdjFlx4Faceplate());
+    private FaceplateDoc Flx4() => new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate());
 
     [Fact]
     public void The_shipped_file_loads()
@@ -223,21 +224,13 @@ public class FaceplateDocTests
     /// <summary>Every DeviceLayout.Id in the layout XAML, read as plain XML.</summary>
     private static HashSet<string> LayoutIds()
     {
-        var path = Path.Combine(RepoRoot(), "src/Sholto.Interface.Faceplate.Devices/DdjFlx4/DdjFlx4Layout.axaml");
+        var path = new RepoFolder().Combine("src/Sholto.Interface.Faceplate.Devices/DdjFlx4/DdjFlx4Layout.axaml");
         var doc = XDocument.Load(path);
         return doc.Descendants()
                   .SelectMany(e => e.Attributes())
                   .Where(a => a.Name.LocalName == "DeviceLayout.Id")
                   .Select(a => a.Value)
                   .ToHashSet();
-    }
-
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Sholto.slnx")))
-            dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("Sholto.slnx not found above the test binary.");
     }
 
     [Fact]

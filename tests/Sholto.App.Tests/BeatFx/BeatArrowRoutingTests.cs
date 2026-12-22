@@ -75,11 +75,10 @@ public class BeatArrowRoutingTests
         _unit.Handle(new SetBeatFxChannel(BeatFxChannel.Deck1, TestOrigin));
         _unit.Handle(new CycleBeatFxChannel(TestOrigin));
         _unit.Handle(new StepBeatFxSelect(+3, TestOrigin));
-        _unit.Handle(new StepBeatFxBeats(-1, TestOrigin));
 
         var last = _rig.Changes.Received[^1];
-        Assert.Equal(7, _rig.Changes.Received.Count);
-        Assert.Equal(("filter", 3, 4.0, true, BeatFxChannel.Deck2), (last.EffectId, last.Index, last.Beats, last.On, last.Channel));
+        Assert.Equal(6, _rig.Changes.Received.Count);
+        Assert.Equal(("filter", 3, 8.0, true, BeatFxChannel.Deck2), (last.EffectId, last.Index, last.Beats, last.On, last.Channel));
         Assert.Equal(0.8, last.Level, 9);
     }
 }

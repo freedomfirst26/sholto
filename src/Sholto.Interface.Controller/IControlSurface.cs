@@ -66,7 +66,7 @@ public interface IControlSurface : IDisposable
 
     /// <summary>Output command from the App (via ControllerFeedback): drive the BEAT FX section's FX ON/OFF LED. A
     /// default no-op, so a surface with no such light (a scripted one) need not answer it.</summary>
-    void SetBeatFxLight(bool on) { }
+    void SetBeatFxLight(bool on);
 
     /// <summary>Make a deck's pad page the App's: light the pad-mode buttons and, for a device that
     /// holds its pad mode itself, force it into that page.</summary>

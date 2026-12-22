@@ -34,8 +34,8 @@ public class ManualLoopEngageTests
 
         looping.EngageLoop(10.0, 12.0, 4);
 
-        Assert.Equal(10.0, looping.ActiveLoopStartSec!.Value, Tolerance);
-        Assert.Equal(12.0, looping.ActiveLoopEndSec!.Value, Tolerance);
+        Assert.Equal(10.0, looping.ActiveLoopStartSec()!.Value, Tolerance);
+        Assert.Equal(12.0, looping.ActiveLoopEndSec()!.Value, Tolerance);
         Assert.Equal(4, looping.ActiveLoopBeats);
         Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
         Assert.Equal([looping.ActiveLoop], _changes);
@@ -49,8 +49,8 @@ public class ManualLoopEngageTests
         looping.EngageLoop(10.0, 12.0, 4);
         looping.EngageLoop(20.0, 21.0, null);
 
-        Assert.Equal(20.0, looping.ActiveLoopStartSec!.Value, Tolerance);
-        Assert.Equal(21.0, looping.ActiveLoopEndSec!.Value, Tolerance);
+        Assert.Equal(20.0, looping.ActiveLoopStartSec()!.Value, Tolerance);
+        Assert.Equal(21.0, looping.ActiveLoopEndSec()!.Value, Tolerance);
         Assert.Null(looping.ActiveLoopBeats);
         Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
         Assert.Equal(2, _changes.Count);
@@ -65,7 +65,7 @@ public class ManualLoopEngageTests
         looping.EngageLoop(10.0, 12.0, 4);
 
         Assert.Null(looping.ActiveLoop);
-        Assert.Null(looping.ActiveLoopStartSec);
+        Assert.Null(looping.ActiveLoopStartSec());
         Assert.Empty(_changes);
     }
 
@@ -89,7 +89,7 @@ public class ManualLoopEngageTests
 
         looping.EngageLoop(38.0, 45.0, null);
 
-        Assert.Equal(TrackSeconds, looping.ActiveLoopEndSec!.Value, Tolerance);
+        Assert.Equal(TrackSeconds, looping.ActiveLoopEndSec()!.Value, Tolerance);
     }
 
     [Fact]
@@ -112,8 +112,8 @@ public class ManualLoopEngageTests
 
         looping.ResizeLoop(10.5, 13.5, 6);
 
-        Assert.Equal(10.5, looping.ActiveLoopStartSec!.Value, Tolerance);
-        Assert.Equal(13.5, looping.ActiveLoopEndSec!.Value, Tolerance);
+        Assert.Equal(10.5, looping.ActiveLoopStartSec()!.Value, Tolerance);
+        Assert.Equal(13.5, looping.ActiveLoopEndSec()!.Value, Tolerance);
         Assert.Equal(6, looping.ActiveLoopBeats);
         Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
         Assert.Equal(2, _changes.Count);
@@ -145,6 +145,6 @@ public class ManualLoopEngageTests
         Assert.Null(_stems.ActiveLoop);
         deck.SetWrapSuspended(false);   // playhead at 1 s, inside the resized loop
         Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
-        Assert.Equal(3.0, looping.ActiveLoopEndSec!.Value, Tolerance);
+        Assert.Equal(3.0, looping.ActiveLoopEndSec()!.Value, Tolerance);
     }
 }

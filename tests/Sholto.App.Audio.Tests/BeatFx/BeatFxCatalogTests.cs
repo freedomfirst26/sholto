@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Sholto.App.Audio.BeatFx;
@@ -33,7 +34,7 @@ public class BeatFxCatalogTests
     public void Echo_range_matches_the_echo_effects_beats_row()
     {
         var format = new AudioFormat { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
-        var echo = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[EchoChainIndex](null!, format);
+        var echo = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[EchoChainIndex](null!, format);
         Assert.Equal("echo", echo.EffectId);
         var beats = echo.Params.ToArray().Single(p => p.Id == EchoBeatsParamId);
 

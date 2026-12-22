@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 
@@ -6,7 +7,7 @@ namespace Sholto.App.Audio.Tests.Pooling;
 public class HandoverFeedTests
 {
     private const int Rate = 48000;
-    private readonly PlaybackProviderFactory _providers = new(Options.Create(new LoopOptions()));
+    private readonly PlaybackProviderFactory _providers = new PlaybackProviderFactoryBuilder().Build();
 
     private static float[] Ramp(int samples)
     {
@@ -18,9 +19,9 @@ public class HandoverFeedTests
     private float[] PlayAcrossHandover(bool now)
     {
         var track = Ramp(Rate * 2);
-        var feed = new HandoverFeed(_providers.Scratch(track, Rate));
+        var feed = new HandoverFeed(_providers.CreateScratch(track, Rate));
         var silent = new float[track.Length];
-        var stems = _providers.Stems(new StemSamples(track, silent, silent, silent), Rate);
+        var stems = _providers.CreateStems(new StemSamples(track, silent, silent, silent), Rate);
 
         var output = new float[4000];
         Assert.Equal(1000, feed.ReadBytes(output.AsSpan(0, 1000)));
@@ -43,10 +44,10 @@ public class HandoverFeedTests
     public void Until_the_audio_thread_reads_the_old_provider_keeps_playing()
     {
         var track = Ramp(Rate);
-        var scratch = _providers.Scratch(track, Rate);
+        var scratch = _providers.CreateScratch(track, Rate);
         var feed = new HandoverFeed(scratch);
         var silent = new float[track.Length];
-        feed.HandOverTo(_providers.Stems(new StemSamples(track, silent, silent, silent), Rate), now: false);
+        feed.HandOverTo(_providers.CreateStems(new StemSamples(track, silent, silent, silent), Rate), now: false);
 
         Assert.Same(scratch, feed.Current);
     }

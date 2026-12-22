@@ -24,7 +24,7 @@ public class FaceplateViewModelTests
     private readonly RecordingCommandSender _sender = new();
 
     private FaceplateViewModel New() =>
-        new(new FaceplateDocLoader().Load(new DdjFlx4Faceplate()), _sender);
+        new(new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate()), _sender);
 
     /// <summary>What the App publishes in Inspect mode when the controller sends a command.</summary>
     private static void Echo(FaceplateViewModel vm, string commandName, string controlId, string gesture, int deck = 0) =>

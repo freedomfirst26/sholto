@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Pooling;
+
 namespace Sholto.App.Audio.Tests.StemMixture;
 
 /// <summary>A decode strategy that claims every extension it is given, records its calls, and returns a
@@ -18,4 +20,6 @@ internal sealed class DecodeStub(float marker, IReadOnlySet<string> extensions, 
         if (_fails) throw new InvalidOperationException("stub decode failed");
         return [_marker];
     }
+
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => pool.Adopt(Decode(filePath));
 }

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Sholto.Data;
-using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Controller;
 
@@ -12,13 +11,15 @@ namespace Sholto.Interface.Bench.Behaviour;
 /// controller's LED handling. Warm-up first; allocation is the current thread's. The event object is
 /// reused (in production the device mapping allocates it, outside this path). Result of path 1 carries
 /// path 2 in <see cref="InputLatencyResult.Next"/>.</summary>
-public sealed class InputLatencyBenchmark(IHeadlessHost host) : IInputLatencyBenchmark
+public sealed class InputLatencyBenchmark(IHeadlessHost host, IEventPublisher ledBus, IControllerFeedback feedback) : IInputLatencyBenchmark
 {
     private const int Events = 10_000;
     private const int WarmUp = 2_000;
     private const int EventsPerFrame = 100;
 
     private readonly IHeadlessHost _host = host;
+    private readonly IEventPublisher _ledBus = ledBus;
+    private readonly IControllerFeedback _feedback = feedback;
 
     public InputLatencyResult Run()
     {
@@ -37,14 +38,12 @@ public sealed class InputLatencyBenchmark(IHeadlessHost host) : IInputLatencyBen
 
         var jog = Measure("jog turn: controller -> Send -> handler -> accumulate (+ flush per 100)", JogBurst);
 
-        var bus = new DataBus(new BenchHandlerFailureSink());
-        var feedback = new ControllerFeedback(new ScriptedControlSurface(), bus, new ManualFrameClock());
-        feedback.Subscribe();
+        _feedback.Subscribe();
 
         void LedBurst(int count)
         {
             for (var i = 0; i < count; i++)
-                bus.Publish(new DeckPlayStateChanged(i & 1, PlayPhase.Ending, (i & 2) == 0));
+                _ledBus.Publish(new DeckPlayStateChanged(i & 1, PlayPhase.Ending, (i & 2) == 0));
         }
 
         var led = Measure("app event -> controller LED", LedBurst);

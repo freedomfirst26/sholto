@@ -14,6 +14,7 @@ internal sealed class LoopingPorts(ScriptedPorts inner, IDeckLooping looping) : 
     public IDeckMixer Mixer => _inner.Mixer;
     public IDeckEffects Effects => _inner.Effects;
     public IStemControl Stems => _inner.Stems;
+    public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
     public ITrackLoading Loading => _inner.Loading;
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckPlayhead Playhead => _inner.Playhead;

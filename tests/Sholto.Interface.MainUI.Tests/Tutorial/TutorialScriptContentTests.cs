@@ -24,7 +24,7 @@ public class TutorialScriptContentTests
     private IEnumerable<TutorialStep> Steps => _script.Chapters.SelectMany(c => c.Steps);
 
     [Fact]
-    public void The_bundled_tour_has_11_chapters_and_59_steps()
+    public void The_bundled_tour_has_11_chapters_and_60_steps()
     {
         Assert.Equal(
             ["screen", "library", "search", "organise", "load", "waveform", "tuner", "stems", "mixing", "settings", "controller"],
@@ -63,7 +63,7 @@ public class TutorialScriptContentTests
     [Fact]
     public void Every_control_is_a_DDJ_FLX4_control()
     {
-        var doc = new FaceplateDocLoader().Load(new DdjFlx4Faceplate());
+        var doc = new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate());
         var known = doc.Controls.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
 
         var controls = Steps.Where(s => s.ControlId is not null).Select(s => s.ControlId!).ToList();
@@ -92,15 +92,5 @@ public class TutorialScriptContentTests
             Assert.InRange(step.TargetDeck, -1, 1);
             Assert.InRange(step.AdvanceDeck, -1, 1);
         });
-    }
-
-    [Fact]
-    public void Every_chapter_icon_is_a_tour_glyph_key()
-    {
-        Assert.Equal(
-            ["TourScreenGlyph", "TourLibraryGlyph", "TourSearchGlyph", "TourCratesGlyph", "TourLoadGlyph",
-             "TourWaveformGlyph", "TourTunerGlyph", "TourStemsGlyph", "TourMixGlyph", "TourSettingsGlyph",
-             "TourControllerGlyph"],
-            _script.Chapters.Select(c => c.IconKey));
     }
 }

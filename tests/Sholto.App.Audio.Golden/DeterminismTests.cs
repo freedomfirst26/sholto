@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Sholto.Interface.Bench.Rendering;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.Audio.Golden;
 
@@ -58,7 +59,7 @@ public sealed class DeterminismTests
     [Fact]
     public void CrossProcess_TwoRendersOfSameTrack_AreByteIdentical()
     {
-        string repoRoot = FindRepoRoot();
+        string repoRoot = new RepoFolder().Path;
         string benchProj = Path.Combine(repoRoot, "tools", "Sholto.Interface.Bench", "Sholto.Interface.Bench.csproj");
         string fixturePath = Path.Combine(Path.GetTempPath(), $"sholto-det-fixture-{Guid.NewGuid():N}.wav");
         string outA = Path.Combine(Path.GetTempPath(), $"sholto-det-cross-a-{Guid.NewGuid():N}.wav");
@@ -160,16 +161,5 @@ public sealed class DeterminismTests
         if (process.ExitCode != 0)
             throw new InvalidOperationException(
                 $"`dotnet exec {dll} render ...` exited {process.ExitCode}.\nstdout:\n{stdout}\nstderr:\n{stderr}");
-    }
-
-    private static string FindRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "Sholto.slnx"))) return dir.FullName;
-            dir = dir.Parent;
-        }
-        throw new DirectoryNotFoundException($"could not find Sholto.slnx above {AppContext.BaseDirectory}");
     }
 }

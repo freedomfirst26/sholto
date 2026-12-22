@@ -1,8 +1,8 @@
 namespace Sholto.Interface.Bench.LoadStall;
 
-/// <summary>Writes the load-stall scenario's generated tracks.</summary>
+/// <summary>Names the load-stall scenario's generated tracks.</summary>
 public interface ILoadStallFixtureFactory
 {
-    /// <summary>Writes the playing track, the loaded track and its four stems into <paramref name="directory"/>.</summary>
+    /// <summary>The paths of the playing track, the loaded track and its four stems in <paramref name="directory"/>.</summary>
     LoadStallFixture Create(string directory, LoadStallOptions options);
 }

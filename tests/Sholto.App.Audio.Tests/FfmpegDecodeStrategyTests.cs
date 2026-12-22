@@ -104,30 +104,6 @@ public class FfmpegDecodeStrategyTests
     }
 
     [Fact]
-    public void Ffmpeg_is_confined_only_inside_a_batch()
-    {
-        if (!FfmpegAvailable) return;
-
-        string fixturePath = CreateSineM4aFixture();
-        try
-        {
-            var batch = new BatchRunContext();
-            var confiner = new RecordingProcessConfiner([]);
-            var strategy = new FfmpegDecodeStrategy("ffmpeg", new DirectCommandFactory(), batch, confiner);
-
-            using (batch.Enter()) strategy.Decode(fixturePath);
-            Assert.Equal(1, confiner.Count);
-
-            strategy.Decode(fixturePath);
-            Assert.Equal(1, confiner.Count);
-        }
-        finally
-        {
-            File.Delete(fixturePath);
-        }
-    }
-
-    [Fact]
     public void Decode_UnsupportedExtension_ThrowsNotSupported()
     {
         var decoder = new AudioFileDecoder([new FfmpegDecodeStrategy("ffmpeg")]);

@@ -23,8 +23,9 @@ internal sealed class RekordboxImportRig
         Store = new RecordingImportStore(gatedStore);
         var options = Options.Create(new RekordboxImportOptions { BatchSize = batchSize });
         Import = new RekordboxImport(
-            Library.Library, new DeckPair(Library.Deck1, Library.Deck2), new ReloadLogMemory(Reloads), new ReloadLogHotCues(Reloads),
-            new ReloadLogCuePoint(Reloads), Membership, new ImmediateAppThread(), Library.Bus, new RekordboxCollectionFactory(),
+            Library.Library, new DeckPair(Library.Deck1, Library.Deck2), new DeckTrackDataReload(
+                new ReloadLogMemory(Reloads), new ReloadLogHotCues(Reloads), new ReloadLogCuePoint(Reloads), new ImmediateAppThread()),
+            Membership, new ImmediateAppThread(), Library.Bus, new RekordboxCollectionFactory(),
             new RekordboxTrackMatcher(options),
             new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(options),
                 Options.Create(new HotCueOptions()), Options.Create(new MemoryCueOptions())),

@@ -1,6 +1,8 @@
 using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Storage;
@@ -14,6 +16,7 @@ using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Keyboard;
+using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
@@ -36,14 +39,15 @@ internal static class Program
     {
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        var options = new SholtoOptions(logs);
+        var options = new SholtoOptions(logs, new FeatureOptions());
         var decoder = new NoOpAudioFileDecoder();
         var stemStep = new NoOpStemAnalysisStep();
         var analysisProvider = new AnalysisProvider(
             compute: (_, _) => throw new NotSupportedException(
                 "The MainUI harness renders via Deck.LoadStreaming, which never reaches AnalysisProvider."));
         var appThread = new AvaloniaAppThread();
-        var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs);
+        var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs,
+            new NullKeyAnalysisStore(), new BeatFxCatalog());
         var benchDeck = new BenchDeck(deckFactory);
         var crossfade = new EqualPowerCrossfade();
         var deckAdvance = new DeckAdvance(deckFactory);
@@ -68,7 +72,7 @@ internal static class Program
         var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
         var coreFactory = new HeadlessCoreFactory(benchDeck, deckFactory, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
         // Disposed when Main returns: deletes the temp library database the scans filled.
-        using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs));
+        using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs));
         var uiHost = new UiHost(
             new BenchAppFactory(headlessApp, coreFactory, bus, bus, bus, options, appThread, logs),
             deckAdvance,
@@ -77,7 +81,8 @@ internal static class Program
             new CoreSnapshot(),
             new StateDiff(),
             crossfade,
-            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump), new PerformanceFactory(logs, bus),
+            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump,
+                    new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), options.BeatFx), new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
             options,
             new ImmediateAppThread(),

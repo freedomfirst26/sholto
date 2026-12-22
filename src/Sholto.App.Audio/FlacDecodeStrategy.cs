@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Pooling;
 using SoundFlow.Providers;
 using SoundFlow.Structs;
 using SoundFlow.Utils;
@@ -48,4 +49,6 @@ public sealed class FlacDecodeStrategy(AudioFormat deckFormat) : IAudioDecodeStr
 
         return buf;
     }
+
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => pool.Adopt(Decode(filePath));
 }

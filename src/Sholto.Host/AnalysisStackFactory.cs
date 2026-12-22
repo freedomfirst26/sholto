@@ -73,7 +73,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var sectionOptions = new PhraseSectionOptions();
         var songSegments = new PhraseSectionAnalyzer(
             new BarFeatureExtractor(sectionOptions), new PhraseSectionLabeler(sectionOptions), sectionOptions);
-        var vocalRegions = new VocalRegionAnalyzer(_vocalRegion, new VocalRegionMeter(_vocalRegion), _logs.Create("Deck"));
+        var vocalRegions = new VocalRegionAnalyzer(_vocalRegion, new VocalRegionMeter(_vocalRegion), _logs.Create("Vocals"));
         var beatgridAnalyzer = new BeatgridAnalyzer(beatgridFactory, _beatTempoFitter, new GridHealthFactory(_gridHealth));
 
         var loudness = new LoudnessAnalyzer();

@@ -8,7 +8,7 @@ public class KeyLockOptionsRegistrationTests
     [Fact]
     public void Key_lock_options_are_registered_with_their_defaults()
     {
-        var registered = new SholtoOptions(new RecordingLogFactory()).KeyLock.Value;
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).KeyLock.Value;
         var fresh = new KeyLockOptions();
 
         Assert.Equal(fresh.WindowFrames, registered.WindowFrames);

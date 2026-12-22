@@ -13,12 +13,11 @@ public class ToolSetCheckTests
 
     private ToolSet ToolSetWith(ExternalToolOptions options) =>
         new(options, new ExternalToolRunner(new ToolOutcomeFactory()), _catalog,
-            new ExternalToolFinder(options, [], pathEnv: null));
+            new ExternalToolFinder([], pathEnv: null));
 
     private ExternalToolOptions Options(string setupCommand) => new()
     {
         SearchDirectories = [],
-        ExecutableSuffix = "",
         CacheRoot = Path.GetTempPath(),
         Tools = _catalog.All,
         SetupCommand = setupCommand,

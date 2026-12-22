@@ -2,6 +2,7 @@ using Sholto.Data;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;
 
@@ -14,23 +15,7 @@ public class DdjFlx4ShiftPageTests
 {
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    private readonly DdjFlx4Mapping _mapping = new();
-    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
-    private readonly RecordingCommandSender _sender = new();
-
-    private ControllerEvent? Down(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 127, IsDown: true));
-    private ControllerEvent? Up(int channel, int key) => _mapping.Translate(new NoteEvent(channel, key, 0, IsDown: false));
-
-    /// <summary>A note through the whole controller input: mapping, recognizer, translator. Returns the
-    /// commands it sent.</summary>
-    private IReadOnlyList<object> Send(int channel, int key, bool down = true)
-    {
-        _sender.Sent.Clear();
-        var evt = down ? Down(channel, key) : Up(channel, key);
-        if (evt is not null && _recognizer.Recognize(evt, T0) is { } gesture)
-            new GestureCommandTranslator(_sender, _recognizer, new RecordingLogFactory().Create("Controller")).Translate(gesture);
-        return [.. _sender.Sent];
-    }
+    private readonly Flx4PipelineRig _flx4 = new();
 
     // ---- J1: Shift + a mode button selects its Shift page ----------------------------------
 
@@ -45,8 +30,8 @@ public class DdjFlx4ShiftPageTests
     [InlineData(2, 0x6F, 1, PadPage.KeyShift)]
     public void Shift_and_a_mode_button_selects_its_shift_page_on_its_deck(int channel, int note, int deck, PadPage page)
     {
-        Assert.Equal(new ControllerEvent.PadPageSelected(deck, page), Down(channel, note));
-        Assert.Null(Up(channel, note));
+        Assert.Equal(new ControllerEvent.PadPageSelected(deck, page), _flx4.Down(channel, note));
+        Assert.Null(_flx4.Up(channel, note));
     }
 
     [Theory]
@@ -56,7 +41,7 @@ public class DdjFlx4ShiftPageTests
     [InlineData(0x6F, PadPage.KeyShift, "deck.padmode.sampler")]
     public void A_shift_page_press_sends_select_pad_page_for_that_page_from_its_button(int note, PadPage page, string control)
     {
-        var select = Assert.IsType<SelectPadPage>(Assert.Single(Send(2, note)));
+        var select = Assert.IsType<SelectPadPage>(Assert.Single(_flx4.Send(2, note)));
 
         Assert.Equal((1, page), (select.Deck, select.Page));
         Assert.Equal(control, select.Origin.ControlId);
@@ -69,7 +54,7 @@ public class DdjFlx4ShiftPageTests
     [InlineData(0x22, PadPage.Sampler)]
     public void The_plain_mode_buttons_still_select_their_own_pages(int note, PadPage page)
     {
-        Assert.Equal(page, Assert.IsType<SelectPadPage>(Assert.Single(Send(1, note))).Page);
+        Assert.Equal(page, Assert.IsType<SelectPadPage>(Assert.Single(_flx4.Send(1, note))).Page);
     }
 
     // ---- J2: BEAT LOOP pads loop their beats -----------------------------------------------
@@ -82,15 +67,15 @@ public class DdjFlx4ShiftPageTests
         double[] beats = [0.25, 0.5, 1, 2, 4, 8, 16, 32];
         for (var pad = 0; pad < 8; pad++)
         {
-            Assert.Equal(new ControllerEvent.BeatLoopPad(deck, pad, beats[pad]), Down(channel, 0x60 + pad));
-            Assert.Null(Up(channel, 0x60 + pad));
+            Assert.Equal(new ControllerEvent.BeatLoopPad(deck, pad, beats[pad]), _flx4.Down(channel, 0x60 + pad));
+            Assert.Null(_flx4.Up(channel, 0x60 + pad));
         }
     }
 
     [Fact]
     public void Beat_loop_pad_one_toggles_a_quarter_beat_loop()
     {
-        var loop = Assert.IsType<ToggleBeatLoop>(Assert.Single(Send(8, 0x60)));
+        var loop = Assert.IsType<ToggleBeatLoop>(Assert.Single(_flx4.Send(8, 0x60)));
 
         Assert.Equal(0, loop.Deck);
         Assert.Equal(0.25, loop.LengthBeats);
@@ -100,7 +85,7 @@ public class DdjFlx4ShiftPageTests
     [Fact]
     public void Beat_loop_pad_eight_toggles_a_thirty_two_beat_loop()
     {
-        var loop = Assert.IsType<ToggleBeatLoop>(Assert.Single(Send(10, 0x67)));
+        var loop = Assert.IsType<ToggleBeatLoop>(Assert.Single(_flx4.Send(10, 0x67)));
 
         Assert.Equal(1, loop.Deck);
         Assert.Equal(32, loop.LengthBeats);
@@ -110,7 +95,7 @@ public class DdjFlx4ShiftPageTests
     [Fact]
     public void The_four_beat_button_still_toggles_whole_bars()
     {
-        var loop = Assert.IsType<ToggleBeatLoop>(Assert.Single(Send(1, 0x4D)));
+        var loop = Assert.IsType<ToggleBeatLoop>(Assert.Single(_flx4.Send(1, 0x4D)));
 
         Assert.Equal(4, loop.Bars);
         Assert.Equal(16, loop.LengthBeats);
@@ -127,9 +112,9 @@ public class DdjFlx4ShiftPageTests
         foreach (var channel in new[] { 8, 9, 10, 11 })
             for (var note = noteBase; note < noteBase + 8; note++)
             {
-                Assert.Null(Down(channel, note));
-                Assert.Null(Up(channel, note));
-                Assert.Empty(Send(channel, note));
+                Assert.Null(_flx4.Down(channel, note));
+                Assert.Null(_flx4.Up(channel, note));
+                Assert.Empty(_flx4.Send(channel, note));
             }
     }
 
@@ -139,8 +124,8 @@ public class DdjFlx4ShiftPageTests
         foreach (var channel in new[] { 8, 9, 10, 11 })
             for (var note = 0x71; note < 0x78; note++)
             {
-                Assert.Empty(Send(channel, note));
-                Assert.Empty(Send(channel, note, down: false));
+                Assert.Empty(_flx4.Send(channel, note));
+                Assert.Empty(_flx4.Send(channel, note, down: false));
             }
     }
 
@@ -152,7 +137,7 @@ public class DdjFlx4ShiftPageTests
             foreach (var page in new[] { PadPage.Keyboard, PadPage.PadFx2, PadPage.KeyShift })
                 for (var pad = 0; pad < 8; pad++)
                     surface.SetPadLight(deck, page, pad, PadLight.On);   // whatever was there before
-        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()), new ManualFrameClock(T0));
+        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()), new LoopLightBlinker(surface, new ManualFrameClock(T0)));
 
         feedback.Subscribe();
 
@@ -173,8 +158,8 @@ public class DdjFlx4ShiftPageTests
     [InlineData(PadPage.KeyShift, 0x70)]
     public void A_shift_pages_pad_lights_on_its_own_note(PadPage page, byte noteBase)
     {
-        Assert.Equal([0x97, (byte)(noteBase + 2), 0x7F], _mapping.RenderPadLight(0, page, 2, PadLight.On));
-        Assert.Equal([0x99, (byte)(noteBase + 7), 0x00], _mapping.RenderPadLight(1, page, 7, PadLight.Off));
+        Assert.Equal([0x97, (byte)(noteBase + 2), 0x7F], _flx4.Mapping.RenderPadLight(0, page, 2, PadLight.On));
+        Assert.Equal([0x99, (byte)(noteBase + 7), 0x00], _flx4.Mapping.RenderPadLight(1, page, 7, PadLight.Off));
     }
 
     // ---- J4: a page change relights the page buttons and repaints the pads -----------------
@@ -186,8 +171,8 @@ public class DdjFlx4ShiftPageTests
     [InlineData(PadPage.KeyShift, 0x6F)]
     public void A_shift_pages_light_and_press_simulation_use_its_chord_note(PadPage page, byte note)
     {
-        Assert.Equal([0x91, note, 0x7F], _mapping.RenderLight(new ControllerLight(1, LightFunction.PadMode, (int)page), true));
-        Assert.Equal([0x90, note, 0x7F, 0x90, note, 0x00], _mapping.RenderPadMode(0, page));
+        Assert.Equal([0x91, note, 0x7F], _flx4.Mapping.RenderLight(new ControllerLight(1, LightFunction.PadMode, (int)page), true));
+        Assert.Equal([0x90, note, 0x7F, 0x90, note, 0x00], _flx4.Mapping.RenderPadMode(0, page));
     }
 
     [Fact]
@@ -197,7 +182,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var live = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
+        using var live = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)));
         live.Subscribe();
         bus.Publish(new PadPageChanged(0, PadPage.HotCue));
         midi.Sent.Clear();
@@ -222,7 +207,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(controller, bus, new ManualFrameClock(T0));
+        using var feedback = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)));
         feedback.Subscribe();
         midi.Sent.Clear();
 

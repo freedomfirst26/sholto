@@ -61,7 +61,7 @@ public sealed class UiHost(
     IKeyFactory keys,
     IEventPublisher publisher,
     IDemoLibrary demoLibrary,
-    TransitionWatch transition) : IUiHost
+    ITransitionWatch transition) : IUiHost
 {
     private readonly IBenchAppFactory _appFactory = appFactory;
     private readonly IDeckAdvance _deckAdvance = deckAdvance;
@@ -79,7 +79,7 @@ public sealed class UiHost(
     private readonly IKeyFactory _keys = keys;
     private readonly IEventPublisher _publisher = publisher;
     private readonly IDemoLibrary _demoLibrary = demoLibrary;
-    private readonly TransitionWatch _transition = transition;
+    private readonly ITransitionWatch _transition = transition;
 
     public (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(BenchScenario scenario)
     {
@@ -114,8 +114,10 @@ public sealed class UiHost(
             _options, gestures.Clock, _controllerThread, _masterCueOutput, _lifecycle);
         gestures.Start(stack.Performance);
 
+        var settler = new UiSettler(gestures.Clock, app.UiClock);
         var driver = new UiScenarioDriver(app.Window, app.Vm, gestures, app.Core, [app.Deck1, app.Deck2],
-            _gestureFactory, _snapshot, _diff, _showcase, _keys, _publisher, app.UiClock, _demoLibrary, _transition);
+            _gestureFactory, _snapshot, _diff, _showcase, _keys, _publisher, _demoLibrary, _transition,
+            settler, new DemoStateSeeder(_publisher, app.Vm, app.Deck1, settler), new TourDriver(app.Window, app.Vm, settler));
         return (app, driver);
     }
 }

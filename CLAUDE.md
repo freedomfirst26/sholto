@@ -1,11 +1,9 @@
 # Sholto — project guide for Claude
 
 Sholto is a 2-deck DJ application: .NET 10 + AvaloniaUI 12, targeting the Pioneer
-DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio) and 64-bit Windows 10/11
-(FLX4 MIDI over WinMM through NAudio.Midi, `src/Sholto.Interface.Controller/WinMm/`).
-Local library, offline analysis, no cloud. On Windows the library database is at
-`%LOCALAPPDATA%\sholto\library.db` and user themes at `%APPDATA%\sholto\themes`;
-separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
+DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio).
+Local library, offline analysis, no cloud. Linux is the only supported system: the Windows code is
+parked on branch `park/windows`. Separate-speaker master routing (`PipeWireRouter`) needs PipeWire.
 
 ## Privacy
 
@@ -34,8 +32,8 @@ This is no longer enforced on GitHub (the `no-private-names` workflow was remove
 | `src/Sholto.App.Dsp` | Shared DSP primitives: crossover frequencies, crossfade curve. |
 | `src/Sholto.App.ExternalTools` | Boundary to the ffmpeg and stem-worker (`sholto-stems`) subprocesses. |
 | `src/Sholto.App.GpuPack` | The GPU pack pins (`gpu-pack.json`, embedded) and `GpuPackFolder`, shared by the installer, the stem worker and the beat tracker. References nothing. |
-| `src/Sholto.App.Setup` | The installer's logic: every step behind an interface (apt/winget, GPU pack, real-time group, app-menu entry, releases) and the one `SetupFlow`; `SetupOptions`. |
-| `src/Sholto.Setup` | The installer exe, `sholto-setup` (Linux) / `sholto-setup.exe` (Windows): command line and composition root, the only place that picks Linux or Windows steps. |
+| `src/Sholto.App.Setup` | The installer's logic: every step behind an interface (apt, GPU pack, real-time group, app-menu entry, releases) and the one `SetupFlow`; `SetupOptions`. |
+| `src/Sholto.Setup` | The installer exe, `sholto-setup`: command line and composition root. |
 | `src/Sholto.Interface.Faceplate` | On-screen controller guide; joined to `Sholto.Interface.Controller` by gesture name only. |
 | `src/Sholto.Interface.Faceplate.Devices` | Per-device faceplate layouts (`DdjFlx4/`). |
 | `tools/Sholto.Interface.Bench` | Dev-only headless interface (no Avalonia, no MainUI): renders decks to WAV, measures it, runs scripted scan/gesture/midi scenarios as Commands on the bus (`render`, `measure`, `state`, `headless`, `latency`). |
@@ -51,8 +49,11 @@ dotnet run   --project src/Sholto.Host/Sholto.Host.csproj    # build + run (same
 dotnet run   --project src/Sholto.Host/Sholto.Host.csproj --no-build   # run last build
 ```
 
-`src/Sholto.Interface.MainUI` is a library; it cannot be run. Tests: `dotnet test Sholto.slnx`
-(or `just test`) runs every test project.
+`src/Sholto.Interface.MainUI` is a library; it cannot be run. Tests: `dotnet test --solution Sholto.slnx`
+(or `just test`) runs every test project; one project: `dotnet test --project tests/<name>`. Tests are xUnit v3 on
+Microsoft.Testing.Platform (`global.json` opts `dotnet test` into it), so VSTest switches do not work: filter with
+`--filter-trait` / `--filter-not-trait "Category=Timing"` / `--filter-class`, not `--filter`; no `--nologo`, `-m` or
+VSTest's hang timeout (use `--hangdump`); coverage is `just coverage`.
 
 ### ⚠️ The dll-not-rebuilding trap (read this before trusting a screenshot)
 
@@ -206,7 +207,7 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
   steps), and put the pass/fail counts in the commit body. This is the gate, because CI runs only
   before `main`.
 - The desktop does only what needs the maintainer's PC: the live music library and its data, audio
-  hardware, the DDJ-FLX4 controller, and Windows testing.
+  hardware and the DDJ-FLX4 controller.
 
 **Before your final push** (every builder, cloud or local), in this order:
 
@@ -252,7 +253,7 @@ Every builder runs the `ship-feature` skill (`.claude/skills/ship-feature/SKILL.
 
 ## Keep the README and docs in sync
 
-`README.md` is a short landing page that sells Sholto to a **non-technical Linux or Windows user**:
+`README.md` is a short landing page that sells Sholto to a **non-technical Linux user**:
 hero image, install steps, feature pictures with one-line captions, licence, links. The
 detail lives in `docs/`: the full feature list in `docs/features.md`, install and
 dependencies in `docs/install.md`, the on-screen guide and keyboard table in
@@ -267,7 +268,7 @@ the change, not an afterthought:
 - **Added a new external dependency** — a system package, a CLI tool the app shells
   out to, or a runtime the user must install? Add it to **What it needs** in
   `docs/install.md`, marked **required** or **optional** (state what's lost
-  without it), *and* to `SetupOptions` and the OS's `IRuntimeDependencies` (`Sholto.App.Setup`), which
+  without it), *and* to `SetupOptions` and `IRuntimeDependencies` (`Sholto.App.Setup`), which
   `sholto-setup` installs from.
 
 Do it in the same commit that adds the feature/dependency. Don't overclaim —
@@ -343,13 +344,12 @@ one or two lines, no class or file names. Internal-only refactors don't get a li
 4. **Merge back:** merge `main` into `develop`, delete `release/vX.Y.Z`.
 5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
 
-`.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file build per
-platform: linux-x64 (`Sholto`, `sholto-stems`, the installer `sholto-setup`, `models/`, README + LICENSE +
-THIRD-PARTY-NOTICES + docs/license.md into `sholto-vX.Y.Z-linux-x64.tar.gz`) and win-x64 (the same, with
-`sholto-setup.exe`, into `sholto-vX.Y.Z-windows-x64.zip`), each also as a version-less alias
-(`sholto-linux-x64.tar.gz`, `sholto-windows-x64.zip`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
-body, and creates the GitHub Release with both archives and the standalone installers
-(`sholto-setup-linux-x64`, `sholto-setup-windows-x64.exe`) attached. The archives carry no install scripts;
+`.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file
+linux-x64 build (`Sholto`, `sholto-stems`, the installer `sholto-setup`, `models/`, README + LICENSE +
+THIRD-PARTY-NOTICES + docs/license.md into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a version-less alias
+(`sholto-linux-x64.tar.gz`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
+body, and creates the GitHub Release with the archive and the standalone installer
+(`sholto-setup-linux-x64`) attached. The archive carries no install scripts;
 `get-sholto.sh` (the `curl | bash` bootstrap) and `install.sh` (build from source) are the only ones left. If the section is missing it warns
 and falls back to GitHub's auto-generated commit list.
 

@@ -198,7 +198,8 @@ public class FactPublishingTests
     {
         var rig = new LibrarySessionRig();
         await rig.Library.ScanAsync("/music", rig.Stack());   // gives every track a catalog id
-        var memory = new DeckMemory(new DeckPair(rig.Deck1, rig.Deck2), rig.Library, new ImmediateAppThread(), rig.Bus,
+        var memory = new DeckMemory(new DeckPair(rig.Deck1, rig.Deck2),
+            new DeckTrackSaves(new DeckPair(rig.Deck1, rig.Deck2), rig.Library, new ImmediateAppThread(), new RecordingLogFactory().Create("Memory")), new ImmediateAppThread(), rig.Bus,
             new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), new RecordingLogFactory().Create("Memory"));
         if (attach) memory.Attach(new FakeMemoryPointStore());
         return (rig, memory);

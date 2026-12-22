@@ -24,12 +24,14 @@ public class ActiveLoopArmingTests
         Assert.Equal((10.0, 12.0, (double?)4), Assert.Single(_rig.Looping.Engages));
     }
 
-    [Fact]
-    public void InactiveLoop_DoesNotEngage()
+    [Theory]
+    [InlineData(false, true)]   // not the active loop
+    [InlineData(true, false)]   // paused
+    public void Loop_DoesNotEngageUnlessActiveAndPlaying(bool active, bool playing)
     {
-        _rig.Seed(MemoryRig.Alpha, 10, 12);
+        _rig.Seed(MemoryRig.Alpha, 10, 12, active: active);
         _rig.Load(MemoryRig.Alpha, playheadSec: 9.9);
-        _rig.SetPlaying(true);
+        if (playing) _rig.SetPlaying(true);
         Frame(9.95);
 
         Frame(10.01);
@@ -50,18 +52,6 @@ public class ActiveLoopArmingTests
 
         Frame(10.5);
         Frame(11.0);
-
-        Assert.Empty(_rig.Looping.Engages);
-    }
-
-    [Fact]
-    public void ActiveLoop_NotWhenPaused()
-    {
-        _rig.Seed(MemoryRig.Alpha, 10, 12, active: true);
-        _rig.Load(MemoryRig.Alpha, playheadSec: 9.9);
-        Frame(9.95);
-
-        Frame(10.01);
 
         Assert.Empty(_rig.Looping.Engages);
     }

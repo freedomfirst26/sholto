@@ -21,4 +21,6 @@ internal sealed class ScriptedPlayhead : IDeckPlayhead
     }
 
     public double PlayPosition { get; set; }
+
+    public double TrackSeconds { get; set; }
 }

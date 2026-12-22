@@ -8,18 +8,9 @@ namespace Sholto.App.Audio;
 /// single source.</summary>
 public interface ICueOutputRouterFactory
 {
-    internal CueOutputRouter Create(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks);
-
-    /// <param name="masterCueActive">Initial MASTER CUE state, re-applied across device switches.</param>
-    internal CueOutputRouter Create(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, bool masterCueActive);
-
     /// <param name="masterCueActive">Initial MASTER CUE state, re-applied across device switches.</param>
     /// <param name="masterTap">Handed every finished device buffer; the same one across device switches.</param>
-    internal CueOutputRouter Create(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, bool masterCueActive, IMasterTap masterTap);
-
-    /// <param name="masterCueActive">Initial MASTER CUE state, re-applied across device switches.</param>
-    /// <param name="masterTap">Handed every finished device buffer; the same one across device switches.</param>
-    /// <param name="headphoneMix">Initial headphones MIX knob gains, re-applied across device switches.</param>
+    /// <param name="headphoneMix">Initial headphones MIX knob gains, re-applied across device switches; null until the knob is first turned.</param>
     internal CueOutputRouter Create(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, bool masterCueActive, IMasterTap masterTap,
-        HeadphoneMixGains headphoneMix);
+        HeadphoneMixGains? headphoneMix);
 }

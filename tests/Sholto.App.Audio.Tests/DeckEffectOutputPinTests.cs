@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Sholto.TestSupport.Platform;
@@ -149,9 +150,9 @@ public class DeckEffectOutputPinTests
     ];
 
     // Linux only: the input Tone() goes through MathF.Sin and the filter through MathF.Tanh/Tan/Exp/Log,
-    // i.e. the platform maths library (glibc libm here, the UCRT on Windows, which rounds differently).
+    // i.e. the platform maths library (glibc libm here; another one rounds differently).
     // The pins were captured on glibc 2.39, so they hold on Linux only; CI pins its ubuntu leg to 24.04.
-    [LinuxOnlyTheory("The pins depend on the platform maths library (glibc 2.39 libm): Windows' UCRT sinf/tanhf round differently.")]
+    [LinuxOnlyTheory("The pins depend on the platform maths library (glibc 2.39 libm).")]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
@@ -160,8 +161,7 @@ public class DeckEffectOutputPinTests
     {
         // Input reference 1: these pins were captured before the drive was referenced to the old -3 dB pan stage, and they pin
         // the blend and fade maths, not the drive (EffectDriveReferenceTests covers that).
-        var effect = (DeckEffect)new DeckEffectFactory(new TempoMath(), null,
-            Microsoft.Extensions.Options.Options.Create(new EffectDriveOptions { InputReference = 1.0 })).Chain[index](null!, Format);
+        var effect = (DeckEffect)new DeckEffectFactoryBuilder().Build(new EffectDriveOptions { InputReference = 1.0 }).Chain[index](null!, Format);
         var hash = new Fnv();
         int cursor = 0;
         var sink = index == FilterIndex ? (IOutputSink)new EveryNth(FilterSampleStride) : hash;

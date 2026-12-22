@@ -1,6 +1,6 @@
 namespace Sholto.App.Analysis.Scheduling;
 
-/// <summary>Does nothing: Windows and any platform without the Linux scheduling calls.</summary>
+/// <summary>Does nothing: any platform without the Linux scheduling calls.</summary>
 public sealed class NullThreadScheduling : IThreadScheduling
 {
     public int CurrentThreadId() => 0;

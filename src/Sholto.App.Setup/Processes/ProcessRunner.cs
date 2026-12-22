@@ -5,7 +5,7 @@ using System.Text;
 namespace Sholto.App.Setup.Processes;
 
 /// <summary>The real <see cref="IProcessRunner"/>, over <see cref="Process"/> with <c>UseShellExecute = false</c>.
-/// <see cref="RunInteractive"/> redirects nothing, so sudo and winget can prompt on this console;
+/// <see cref="RunInteractive"/> redirects nothing, so sudo can prompt on this console;
 /// <see cref="Capture"/> collects standard output and standard error together.</summary>
 public sealed class ProcessRunner : IProcessRunner
 {

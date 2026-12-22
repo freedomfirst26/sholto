@@ -116,10 +116,10 @@ public sealed class SholtoStartup : IApplicationStartup
             _stack.TagRecency,
             _stack.LibrarySearch,
             _coreFactory,
-            new SettingSearchColumnStore(_stack.LibraryDatabase),
+            new SettingSearchColumnStore(new PeekedSetting(_stack.LibraryDatabase, SettingsKeys.SearchColumnWidths)),
             _options.PhaseMeterDisplay,
             _options.Toast,
-            new SettingAutoGainChipStore(_stack.LibraryDatabase, _options.AutoGain),
+            new SettingAutoGainChipStore(new PeekedSetting(_stack.LibraryDatabase, SettingsKeys.ShowAutoGainChip), _options.AutoGain),
             _options.CuePane));
 
         var vm = _entities.CreateApplication();
@@ -203,11 +203,7 @@ public sealed class SholtoStartup : IApplicationStartup
         inputStack.Performance.VocalClash.Start();
         // Phrase transitions are behind Features.PhraseTransitions (off by default): off, the conductor never starts.
         if (_options.Feature.Value.PhraseTransitions)
-        {
             inputStack.Performance.Transition.Start();
-            // The active saved loop stays out of a queued or running phrase transition.
-            core.ActiveLoop.AttachTransitions(inputStack.Performance.Transition);
-        }
 
         // SHOLTO_DEBUG_STATS=1 → top-right CPU/RAM readout, sampled once per second.
         _processStats = _stack.ProcessStats;

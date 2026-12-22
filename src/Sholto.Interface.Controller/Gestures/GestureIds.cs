@@ -1,3 +1,5 @@
+using Sholto.Data;
+
 namespace Sholto.Interface.Controller.Gestures;
 
 /// <summary>Every gesture the recognizer can emit. These ids are the join between
@@ -7,15 +9,15 @@ namespace Sholto.Interface.Controller.Gestures;
 internal static class GestureIds
 {
     // Transport
-    public const string PlayPress            = "play.press";
-    public const string PlayQueue            = "play.queue";
+    public const string PlayPress            = SharedGestureIds.PlayPress;
+    public const string PlayQueue            = SharedGestureIds.PlayQueue;
     public const string CueTransportPlain    = "cue.transport.press";
     public const string CueTransportRestart  = "cue.transport.shift";
     public const string CueHeadphoneToggle   = "cue.headphone.press";
     public const string MasterCueToggle      = "mastercue.press";
     public const string SyncPress            = "sync.press";
     public const string SyncCycleTempoRange  = "sync.shift";
-    public const string LoadPress            = "load.press";
+    public const string LoadPress            = SharedGestureIds.LoadPress;
 
     // Jog
     public const string JogTopTurn           = "jog.top.turn";
@@ -60,26 +62,26 @@ internal static class GestureIds
 
     // Loops and grid
     public const string BeatLoopToggle       = "beatloop.toggle";
-    public const string Reloop               = "beatloop.shift";
-    public const string LoopIn               = "loop.in";
-    public const string LoopOut              = "loop.out";
+    public const string Reloop               = SharedGestureIds.Reloop;
+    public const string LoopIn               = SharedGestureIds.LoopIn;
+    public const string LoopOut              = SharedGestureIds.LoopOut;
     public const string LoopInAdjust         = "loop.in.shift";
     public const string LoopOutAdjust        = "loop.out.shift";
-    public const string CueLoopCallPrev      = "cueloopcall.prev";
-    public const string CueLoopCallNext      = "cueloopcall.next";
-    public const string MemoryDelete         = "cueloopcall.prev.shift";
+    public const string CueLoopCallPrev      = SharedGestureIds.CueLoopCallPrevious;
+    public const string CueLoopCallNext      = SharedGestureIds.CueLoopCallNext;
+    public const string MemoryDelete         = SharedGestureIds.DeleteCalledMemory;
     public const string MemorySave           = "cueloopcall.next.shift";
     public const string GridNudgeBack        = "gridnudge.back";
     public const string GridNudgeForward     = "gridnudge.forward";
-    public const string BeatFxShorter        = "beatfx.shorter";
-    public const string BeatFxLonger         = "beatfx.longer";
+    public const string BeatFxShorter        = SharedGestureIds.BeatFxShorter;
+    public const string BeatFxLonger         = SharedGestureIds.BeatFxLonger;
 
     // BEAT FX section (global: Deck -1)
-    public const string BeatFxSelectNext     = "beatfx.select.next";
-    public const string BeatFxSelectPrev     = "beatfx.select.prev";
-    public const string BeatFxToggle         = "beatfx.toggle";
+    public const string BeatFxSelectNext     = SharedGestureIds.BeatFxSelectNext;
+    public const string BeatFxSelectPrev     = SharedGestureIds.BeatFxSelectPrevious;
+    public const string BeatFxToggle         = SharedGestureIds.BeatFxToggle;
     public const string BeatFxLevel          = "beatfx.level";
-    public const string BeatFxChannel        = "beatfx.channel";
+    public const string BeatFxChannel        = SharedGestureIds.BeatFxChannel;
 
     // Browse
     public const string BrowseTurn           = "browse.turn";

@@ -11,13 +11,11 @@ namespace Sholto.App.Decks;
 /// track is never played at the previous quiet track's boost.</remarks>
 public sealed class DeckAutoGain : IDeckAutoGain
 {
-    private const int DeckCount = 2;
-
     private readonly IDecks _decks;
     private readonly IAutoGainLevel _level;
     private readonly IEventPublisher _publisher;
     // Last state published per deck, so a repeat (BasicReady also fires for a grid nudge) publishes nothing.
-    private readonly DeckAutoGainChanged?[] _published = new DeckAutoGainChanged?[DeckCount];
+    private readonly DeckAutoGainChanged?[] _published = new DeckAutoGainChanged?[IDecks.Count];
 
     public DeckAutoGain(IDecks decks, IAutoGainLevel level, IEventPublisher publisher, IOptions<AutoGainOptions> options)
     {
@@ -33,7 +31,7 @@ public sealed class DeckAutoGain : IDeckAutoGain
 
     public void Start()
     {
-        for (int deck = 0; deck < DeckCount; deck++)
+        for (int deck = 0; deck < IDecks.Count; deck++)
         {
             int index = deck;
             _decks.DeckFor(index).Changed += change => OnDeckChanged(index, change);
@@ -65,7 +63,7 @@ public sealed class DeckAutoGain : IDeckAutoGain
 
     private void ApplyAll()
     {
-        for (int deck = 0; deck < DeckCount; deck++) ApplyDeck(deck);
+        for (int deck = 0; deck < IDecks.Count; deck++) ApplyDeck(deck);
     }
 
     private void ApplyDeck(int deck)

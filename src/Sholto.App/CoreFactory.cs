@@ -40,24 +40,19 @@ public sealed class CoreFactory(
     IOptions<LoadOptions> loadOptions,
     IOptions<HotCueOptions> hotCueOptions,
     ILogFactory logs,
+    IOptions<ManualLoopOptions> manualLoopOptions,
+    IOptions<MemoryCueOptions> memoryCueOptions,
+    IOptions<RekordboxImportOptions> rekordboxImportOptions,
+    IOptions<AutoGainOptions> autoGainOptions,
+    IBufferPool<float> samplePool,
     BatchScheduling? batchScheduling = null,
-    IPlaybackActivityReporter? playbackReporter = null,
-    IOptions<ManualLoopOptions>? manualLoopOptions = null,
-    IOptions<MemoryCueOptions>? memoryCueOptions = null,
-    IOptions<RekordboxImportOptions>? rekordboxImportOptions = null,
-    IOptions<AutoGainOptions>? autoGainOptions = null,
-    IBufferPool<float>? samplePool = null) : ICoreFactory
+    IPlaybackActivityReporter? playbackReporter = null) : ICoreFactory
 {
-    // Track loads decode into these reused arrays; null keeps a private pool at the default size.
-    private readonly IBufferPool<float> _samplePool = samplePool ?? new BufferPool<float>(Options.Create(new BufferPoolOptions()));
-    // Auto gain's target and limits; null takes AutoGainOptions' defaults.
-    private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions ?? Options.Create(new AutoGainOptions());
-    // Settings ▸ Import rekordbox library…; null takes RekordboxImportOptions' defaults.
-    private readonly IOptions<RekordboxImportOptions> _rekordboxImportOptions = rekordboxImportOptions ?? Options.Create(new RekordboxImportOptions());
-    // MEMORY, CUE/LOOP CALL and DELETE; null takes MemoryCueOptions' defaults.
-    private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions ?? Options.Create(new MemoryCueOptions());
-    // LOOP IN / OUT and the edge adjust; null takes ManualLoopOptions' defaults.
-    private readonly IOptions<ManualLoopOptions> _manualLoopOptions = manualLoopOptions ?? Options.Create(new ManualLoopOptions());
+    private readonly IBufferPool<float> _samplePool = samplePool;
+    private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions;
+    private readonly IOptions<RekordboxImportOptions> _rekordboxImportOptions = rekordboxImportOptions;
+    private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions;
+    private readonly IOptions<ManualLoopOptions> _manualLoopOptions = manualLoopOptions;
     private readonly BatchScheduling? _batchScheduling = batchScheduling;
     private readonly IPlaybackActivityReporter? _playbackReporter = playbackReporter;
     private readonly ITrackScanner _trackScanner = trackScanner;
@@ -92,12 +87,12 @@ public sealed class CoreFactory(
             _logs.Create("Library"), _logs.Create("Tags"));
         var snap = new BeatSnap();
         var savedLoopBeats = new SavedLoopBeats();
-        var memory = new DeckMemory(decks, library, _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, _logs.Create("Memory"));
-        var activeLoop = new ActiveLoopArming(decks, memory, savedLoopBeats, _frameClock);
-        var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, _hotCueOptions, _logs.Create("HotCue"));
-        var cuePoint = new DeckCuePoint(decks, library, _appThread, _publisher, _frameClock, _cuePointOptions, _logs.Create("CuePoint"));
-        var gridFollower = new DeckGridFollower(
-            decks, library, new MarkerGridMapping(), memory, hotCues, cuePoint, _appThread, _logs.Create("MarkerGrid"));
+        var memoryLog = _logs.Create("Memory");
+        var memory = new DeckMemory(decks, new DeckTrackSaves(decks, library, _appThread, memoryLog), _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, memoryLog);
+        var hotCues = new DeckHotCues(decks, new DeckTrackSaves(decks, library, _appThread, _logs.Create("HotCue")), _publisher, _hotCueOptions);
+        var cuePoint = new DeckCuePoint(decks, new DeckTrackSaves(decks, library, _appThread, _logs.Create("CuePoint")), _publisher, _frameClock, _cuePointOptions);
+        var reload = new DeckTrackDataReload(memory, hotCues, cuePoint, _appThread);
+        var gridFollower = new DeckGridFollower(decks, library, new MarkerGridMapping(), reload, _logs.Create("MarkerGrid"));
         var searchPick = new SearchPick(library);
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,
@@ -107,15 +102,15 @@ public sealed class CoreFactory(
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
             _logs.Create("TrackListAnalysis"));
         var membership = new CrateMembershipCache(library);
-        var rekordboxImport = new RekordboxImport(library, decks, memory, hotCues, cuePoint, membership, _appThread, _publisher,
+        var rekordboxImport = new RekordboxImport(library, decks, reload, membership, _appThread, _publisher,
             new RekordboxCollectionFactory(), new RekordboxTrackMatcher(_rekordboxImportOptions),
             new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(_rekordboxImportOptions), _hotCueOptions, _memoryCueOptions),
             new CrateImportFactory(), _rekordboxImportOptions, _logs.Create("Rekordbox"));
         var autoGain = new DeckAutoGain(decks, new AutoGainLevel(_autoGainOptions), _publisher, _autoGainOptions);
         autoGain.Start();
-        var manualLoop = new ManualLoopControl(decks, snap, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
+        var manualLoop = new ManualLoopControl(decks, snap, savedLoopBeats, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, trackList, trackListAnalysis,
-            manualLoop, activeLoop, gridFollower, membership, rekordboxImport, autoGain);
+            manualLoop, gridFollower, membership, rekordboxImport, autoGain);
     }
 }
