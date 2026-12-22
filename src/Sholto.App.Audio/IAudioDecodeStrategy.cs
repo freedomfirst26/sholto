@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 
 namespace Sholto.App.Audio;
 
@@ -16,5 +16,5 @@ public interface IAudioDecodeStrategy
     float[] Decode(string filePath);
 
     /// <summary>Decodes into a pooled buffer; see <see cref="IAudioFileDecoder.DecodeInto"/>.</summary>
-    SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool);
+    PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool);
 }

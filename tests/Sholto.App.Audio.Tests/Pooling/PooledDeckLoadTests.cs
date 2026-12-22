@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 using Sholto.TestSupport;
@@ -13,7 +14,7 @@ public sealed class PooledDeckLoadTests : IDisposable
     private const int Rate = 48000;
     private readonly MiniAudioEngine _engine = new();
     private readonly RecordingPlaybackProviderFactory _providers = new();
-    private readonly SampleBufferPool _pool = new(Options.Create(new SampleBufferPoolOptions()));
+    private readonly BufferPool<float> _pool = new(Options.Create(new BufferPoolOptions()));
     private readonly Deck _deck;
 
     public PooledDeckLoadTests()
@@ -33,9 +34,9 @@ public sealed class PooledDeckLoadTests : IDisposable
         var track = _pool.Rent(Rate * 2);
         _pool.Rent(Rate * 4).Release(); // a bigger array exists, so the next rent of the track's size is not exact
         var longer = _pool.Rent(Rate * 2);
-        Assert.False(longer.IsExact);
+        Assert.True(longer.Capacity > longer.Length);
 
-        _deck.Load("pooled.wav", longer, Rate);
+        _deck.Load("pooled.wav", new AudioSamples(longer, Rate, 2));
 
         Assert.Equal(Rate * 2, _providers.LastScratch!.Length);
         track.Release();
@@ -44,7 +45,7 @@ public sealed class PooledDeckLoadTests : IDisposable
     [Fact]
     public void Unloading_hands_the_track_and_its_stems_back_to_the_pool()
     {
-        _deck.Load("pooled.wav", _pool.Rent(Rate * 2), Rate);
+        _deck.Load("pooled.wav", new AudioSamples(_pool.Rent(Rate * 2), Rate, 2));
         var stems = PooledStems(Rate * 2);
         _deck.Loading.SwitchToStemMode(_deck.Loading.BuildStemProvider(stems), stems);
 
@@ -57,7 +58,7 @@ public sealed class PooledDeckLoadTests : IDisposable
     [Fact]
     public void A_paused_deck_switches_to_stems_at_once()
     {
-        _deck.Load("pooled.wav", _pool.Rent(Rate * 2), Rate);
+        _deck.Load("pooled.wav", new AudioSamples(_pool.Rent(Rate * 2), Rate, 2));
         var stems = PooledStems(Rate * 2);
         var provider = _deck.Loading.BuildStemProvider(stems);
 

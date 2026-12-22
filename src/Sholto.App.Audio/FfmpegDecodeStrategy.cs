@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 
 namespace Sholto.App.Audio;
@@ -48,22 +48,24 @@ public sealed class FfmpegDecodeStrategy(
 
     /// <summary>Reads ffmpeg's output straight into a pooled buffer: no MemoryStream doubling and no final copy, so once the
     /// pool holds arrays as long as the library's tracks a decode allocates nothing big at all.</summary>
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => Run(filePath, stdout =>
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => Run(filePath, stdout =>
     {
         var buffer = pool.Rent(0);
+        buffer.SetLength(buffer.Capacity); // the whole array is ours to fill until the real length is known
         try
         {
             long filledBytes = 0;
             while (true)
             {
-                var bytes = MemoryMarshal.AsBytes(buffer.Array.AsSpan());
+                var bytes = MemoryMarshal.AsBytes(buffer.Span);
                 if (filledBytes == bytes.Length)
                 {
-                    var bigger = pool.Rent(Math.Max(buffer.Array.Length + buffer.Array.Length / 2, MinGrowFloats));
-                    buffer.Array.AsSpan().CopyTo(bigger.Array);
+                    var bigger = pool.Rent(Math.Max(buffer.Capacity + buffer.Capacity / 2, MinGrowFloats));
+                    bigger.SetLength(bigger.Capacity);
+                    buffer.Span.CopyTo(bigger.Span);
                     buffer.Release();
                     buffer = bigger;
-                    bytes = MemoryMarshal.AsBytes(buffer.Array.AsSpan());
+                    bytes = MemoryMarshal.AsBytes(buffer.Span);
                 }
                 int read = stdout.Read(bytes[(int)filledBytes..]);
                 if (read == 0) break;

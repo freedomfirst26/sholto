@@ -36,7 +36,7 @@ internal sealed class TrackLoaderRig
             Library.Library, new DeckPair(Library.Deck1, Library.Deck2), decoder, KeyStore,
             new FakeKeyAnalyzer(foundKey), Library.Reporter, appThread, Library.Bus, Pick,
             Guard, Undo, stems?.Invoke(Library.Reporter) ?? new UnavailableStemSeparator(),
-            new Sholto.App.Analysis.Samples.SampleBufferPool(Options.Create(new Sholto.App.Analysis.Samples.SampleBufferPoolOptions())),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             Logs.Create("TrackLoader"), Logs.Create("Track"));
         // On the pool, so the scan does not capture the test framework's synchronization context and wait on this blocked thread.
         Task.Run(() => Library.Library.ScanAsync("/music", null)).GetAwaiter().GetResult();

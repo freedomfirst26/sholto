@@ -60,7 +60,7 @@ internal sealed class CueJuggleRig : IDisposable
             Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs,
             Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
             Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()),
-            new Sholto.App.Analysis.Samples.SampleBufferPool(Options.Create(new Sholto.App.Analysis.Samples.SampleBufferPoolOptions()))).Build(session1, session2);
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(session1, session2);
 
         var scratchOptions = Options.Create(new ScratchOptions());
         var recency = new JogRecency(Clock, scratchOptions);

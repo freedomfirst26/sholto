@@ -2,7 +2,9 @@ using Sholto.TestSupport;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.Data;
@@ -60,7 +62,7 @@ internal sealed class TrackAnalysisRunRig
         // BeginLoad already gave this track a fresh Analysis and pre-started its analysis; superseding
         // here would kill that work. Mirrors TrackLoading.Load.
         if (!Run.HasPrestartFor(path)) Run.Analysis = new TrackAnalysis();
-        Run.KickOffAnalysis(new DecodedTrack(path, samples ?? new float[8], 48000, 2));
+        Run.KickOffAnalysis(path, new AudioSamples(new PooledBuffer<float>(samples ?? new float[8]), 48000, 2));
     }
 
     /// <summary>Run what the analysis posted to the app thread, on the calling (test) thread.</summary>

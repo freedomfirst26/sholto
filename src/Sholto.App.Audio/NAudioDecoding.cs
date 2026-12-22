@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
@@ -39,7 +39,7 @@ public sealed class NAudioDecoding : INAudioDecoding
 
     /// <summary>Decodes into a pooled buffer: the estimate (length + 1 s) is rented up front, so the usual case fills it once and
     /// just sets the length, with no trim copy; a stream longer than its estimate moves to a bigger rented buffer.</summary>
-    public SampleBuffer ReadNAudioInto(WaveStream waveStream, ISampleBufferPool pool)
+    public PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool)
     {
         using (waveStream)
         {
@@ -52,12 +52,12 @@ public sealed class NAudioDecoding : INAudioDecoding
             {
                 int filled = 0;
                 int read;
-                while ((read = provider.Read(buffer.Array, filled, Math.Min(ReadBlockSamples, buffer.Length - filled))) > 0)
+                while ((read = provider.Read(buffer.Segment.Array!, filled, Math.Min(ReadBlockSamples, buffer.Length - filled))) > 0)
                 {
                     filled += read;
                     if (filled < buffer.Length) continue;
                     var bigger = pool.Rent(buffer.Length + buffer.Length / 2);
-                    buffer.Array.AsSpan(0, filled).CopyTo(bigger.Array);
+                    buffer.Span.CopyTo(bigger.Span); // full: filled == Length here
                     buffer.Release();
                     buffer = bigger;
                 }

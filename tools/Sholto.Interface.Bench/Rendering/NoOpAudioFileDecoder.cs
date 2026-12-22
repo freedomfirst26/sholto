@@ -1,6 +1,7 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 
@@ -21,5 +22,6 @@ public sealed class NoOpAudioFileDecoder : Sholto.App.Audio.IAudioFileDecoder
     public float[] Decode(string filePath) =>
         throw new NotSupportedException("Sholto.Interface.Bench renders via Deck.LoadStreaming, which never decodes through this port.");
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
+    public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
+        new(pool.Adopt(Decode(filePath)), Sholto.App.Audio.AudioFileDecoder.TargetSampleRate, Sholto.App.Audio.AudioFileDecoder.TargetChannels);
 }

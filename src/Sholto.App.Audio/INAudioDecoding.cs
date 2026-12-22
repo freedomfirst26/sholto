@@ -1,5 +1,5 @@
 using NAudio.Wave;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 
 namespace Sholto.App.Audio;
 
@@ -12,5 +12,5 @@ public interface INAudioDecoding
     float[] ReadNAudioToFloats(WaveStream waveStream);
 
     /// <summary>Like <see cref="ReadNAudioToFloats"/>, into a buffer from <paramref name="pool"/>.</summary>
-    SampleBuffer ReadNAudioInto(WaveStream waveStream, ISampleBufferPool pool);
+    PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool);
 }

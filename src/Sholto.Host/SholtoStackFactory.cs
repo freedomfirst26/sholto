@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.Extensions.Options;
 using Sholto.Data;
@@ -46,10 +46,10 @@ public sealed class SholtoStackFactory(
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
-    ISampleBufferPool samplePool) : ISholtoStackFactory
+    IBufferPool<float> samplePool) : ISholtoStackFactory
 {
     // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
-    private readonly ISampleBufferPool _samplePool = samplePool;
+    private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IBackgroundWork _background = background;
     private readonly IBatchRunContext _batchContext = batchContext;
     private readonly IBackgroundCommandFactory _backgroundCommands = backgroundCommands;

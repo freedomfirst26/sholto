@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Audio;
 
@@ -21,5 +22,6 @@ internal sealed class FakeAudioFileDecoder(Exception? failure = null) : IAudioFi
         return [0f, 0f, 0f, 0f];
     }
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
+    public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
+        new(pool.Adopt(Decode(filePath)), AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels);
 }

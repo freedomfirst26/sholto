@@ -141,7 +141,7 @@ pause, collections and allocation. Analysis is modelled as cached (a prepared se
 its default mode, for a before/after comparison.
 
 What keeps it at zero: the GC runs in `SustainedLowLatency` while any deck plays (`IGcLatencyPolicy`,
-`PlayingDecksGcLatency`); track and stem decodes rent from one `SampleBufferPool` (`Sholto.App.Analysis.Samples`) and the
+`PlayingDecksGcLatency`); track and stem decodes rent from one `BufferPool<float>` (`Sholto.App.Analysis.Pooling`) and the
 deck hands the arrays back when a track comes off; the stem-mix provider is built off the app thread and handed to the
 player through `HandoverFeed`, a reference swap the audio thread makes at its next read. `LoadStallTests` (Bench.Tests)
 pins it: no late callback, no full GC and under 20 ms of GC pause per measured load, deck 1's output bit-identical with

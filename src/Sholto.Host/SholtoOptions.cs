@@ -6,7 +6,7 @@ using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Analysis.Music;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App;
 using Sholto.App.Decks;
@@ -153,7 +153,7 @@ public sealed class SholtoOptions
     public IOptions<LogFileOptions> LogFile { get; }
 
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
-    public IOptions<SampleBufferPoolOptions> SampleBufferPool { get; }
+    public IOptions<BufferPoolOptions> BufferPool { get; }
 
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
@@ -221,7 +221,7 @@ public sealed class SholtoOptions
         BeatFxRack = Options.Create(new BeatFxRackOptions());
         Trim = Options.Create(new TrimOptions());
         EffectDrive = Options.Create(new EffectDriveOptions());
-        SampleBufferPool = Options.Create(new SampleBufferPoolOptions());
+        BufferPool = Options.Create(new BufferPoolOptions());
         LogFile = Options.Create(new LogFileOptions());
     }
 }

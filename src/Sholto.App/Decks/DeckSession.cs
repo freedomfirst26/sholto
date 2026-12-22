@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Music;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Beats;
@@ -206,11 +207,12 @@ public sealed class DeckSession : IDeckSession
     }
 
     public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0) =>
-        LoadTrack(track, filePath, new SampleBuffer(samples), bpmMultiplier);
+        LoadTrack(track, filePath,
+            new AudioSamples(new PooledBuffer<float>(samples), AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels), bpmMultiplier);
 
-    public void LoadTrack(Track track, string filePath, SampleBuffer samples, double bpmMultiplier = 1.0)
+    public void LoadTrack(Track track, string filePath, AudioSamples audio, double bpmMultiplier = 1.0)
     {
-        Loading.Load(filePath, samples, sampleRate: AudioFileDecoder.TargetSampleRate);
+        Loading.Load(filePath, audio);
         // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
         // per-type events from the new instance reach the session.
         _analysisEvents.Rebind(_styles.Create(track.Genre));

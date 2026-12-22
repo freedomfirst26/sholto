@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -20,5 +20,5 @@ public sealed class StubDecodeStrategy(float marker, bool fails = false) : IAudi
         return [_marker];
     }
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => pool.Adopt(Decode(filePath));
 }

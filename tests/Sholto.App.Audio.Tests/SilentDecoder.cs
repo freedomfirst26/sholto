@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 
 namespace Sholto.App.Audio.Tests;
@@ -7,5 +8,6 @@ internal sealed class SilentDecoder : IAudioFileDecoder
 {
     public float[] Decode(string filePath) => new float[8];
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
+    public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
+        new(pool.Adopt(Decode(filePath)), AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels);
 }

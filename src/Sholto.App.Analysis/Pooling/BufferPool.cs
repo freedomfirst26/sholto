@@ -1,18 +1,18 @@
 using Microsoft.Extensions.Options;
 
-namespace Sholto.App.Analysis.Samples;
+namespace Sholto.App.Analysis.Pooling;
 
-/// <summary>Keeps released sample arrays and hands them out again, so a load reuses the arrays of the track it replaced instead
+/// <summary>Keeps released arrays and hands them out again, so a load reuses the arrays of the track it replaced instead
 /// of allocating fresh ones. New arrays are never smaller than the largest seen, so the kept set converges on arrays that fit any
 /// track in the set. Thread-safe; any thread but the audio thread.</summary>
-public sealed class SampleBufferPool : ISampleBufferPool
+public sealed class BufferPool<T> : IBufferPool<T>
 {
     private readonly int _maxIdle;
-    private readonly List<float[]> _idle = [];
+    private readonly List<T[]> _idle = [];
     private readonly Lock _lock = new();
     private int _largest;
 
-    public SampleBufferPool(IOptions<SampleBufferPoolOptions> options)
+    public BufferPool(IOptions<BufferPoolOptions> options)
     {
         _maxIdle = Math.Max(0, options.Value.MaxIdleBuffers);
     }
@@ -24,7 +24,7 @@ public sealed class SampleBufferPool : ISampleBufferPool
     }
 
     /// <inheritdoc/>
-    public SampleBuffer Rent(int minLength)
+    public PooledBuffer<T> Rent(int minLength)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(minLength);
         int size;
@@ -39,23 +39,23 @@ public sealed class SampleBufferPool : ISampleBufferPool
             {
                 var reused = _idle[best];
                 _idle.RemoveAt(best);
-                return new SampleBuffer(reused, minLength, this);
+                return new PooledBuffer<T>(reused, minLength, this);
             }
             size = Math.Max(minLength, _largest);
             _largest = size;
         }
-        return new SampleBuffer(GC.AllocateUninitializedArray<float>(size), minLength, this);
+        return new PooledBuffer<T>(GC.AllocateUninitializedArray<T>(size), minLength, this);
     }
 
     /// <inheritdoc/>
-    public SampleBuffer Adopt(float[] samples)
+    public PooledBuffer<T> Adopt(T[] array)
     {
-        lock (_lock) _largest = Math.Max(_largest, samples.Length);
-        return new SampleBuffer(samples, samples.Length, this);
+        lock (_lock) _largest = Math.Max(_largest, array.Length);
+        return new PooledBuffer<T>(array, array.Length, this);
     }
 
     /// <inheritdoc/>
-    public void Return(float[] array)
+    public void Return(T[] array)
     {
         lock (_lock)
         {

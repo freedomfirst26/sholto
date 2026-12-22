@@ -142,7 +142,7 @@ public class FactPublishingTests
             rig.Library, new DeckPair(rig.Deck1, rig.Deck2), decoder, new RecordingKeyAnalysisStore(),
             new FakeKeyAnalyzer(null), rig.Reporter, new ImmediateAppThread(), rig.Bus, new Sholto.App.Loading.SearchPick(rig.Library),
             new Sholto.App.Loading.LoadGuard(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.LoadOptions())), new Sholto.App.Loading.LoadUndo(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.LoadOptions())), new Sholto.TestSupport.UnavailableStemSeparator(),
-            new Sholto.App.Analysis.Samples.SampleBufferPool(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Samples.SampleBufferPoolOptions())),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             new RecordingLogFactory().Create("TrackLoader"), new RecordingLogFactory().Create("Track"));
         return (rig, loader);
     }

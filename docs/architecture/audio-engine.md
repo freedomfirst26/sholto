@@ -34,7 +34,7 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
   (ceiling -1 dBFS, 1.5 ms look-ahead, which is also its latency). Bench renders the router directly and gets the same samples.
   The filter's drive and CRUSH's bit grid keep their old voicing through `EffectDriveOptions.InputReference`.
 - **B.** `BatchAnalyzer` skips tracks whose analysis is stored, otherwise decodes and calls the analysers on `sholto-bg-N` threads. It is paused while a deck plays.
-- **C.** `TrackAnalysis` receives `StemsReady`, and the deck switches to stem mode. The stem-mix provider is built off the app thread and handed to the deck's player through `HandoverFeed`, one reference swap the audio thread makes at its next read; track and stem samples come from the shared `SampleBufferPool` and go back to it when the track comes off, so loads do not feed the GC while another deck plays (`PlayingDecksGcLatency` also keeps the GC in `SustainedLowLatency` then).
+- **C.** `TrackAnalysis` receives `StemsReady`, and the deck switches to stem mode. The stem-mix provider is built off the app thread and handed to the deck's player through `HandoverFeed`, one reference swap the audio thread makes at its next read; track and stem samples come from the shared `BufferPool<float>` and go back to it when the track comes off, so loads do not feed the GC while another deck plays (`PlayingDecksGcLatency` also keeps the GC in `SustainedLowLatency` then).
 
 ## Known layering exceptions
 

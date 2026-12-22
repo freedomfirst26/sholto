@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Reporting;
@@ -44,11 +44,11 @@ public sealed class CoreFactory(
     IOptions<MemoryCueOptions> memoryCueOptions,
     IOptions<RekordboxImportOptions> rekordboxImportOptions,
     IOptions<AutoGainOptions> autoGainOptions,
-    ISampleBufferPool samplePool,
+    IBufferPool<float> samplePool,
     BatchScheduling? batchScheduling = null,
     IPlaybackActivityReporter? playbackReporter = null) : ICoreFactory
 {
-    private readonly ISampleBufferPool _samplePool = samplePool;
+    private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions;
     private readonly IOptions<RekordboxImportOptions> _rekordboxImportOptions = rekordboxImportOptions;
     private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions;

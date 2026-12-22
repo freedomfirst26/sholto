@@ -5,7 +5,7 @@ using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
@@ -103,7 +103,7 @@ internal static class Program
 
         // The load-stall scenario: deck 1 plays in real time while deck 2 loads a long track and its stems, as the app does.
         var loadStallOptions = new LoadStallOptions();
-        var samplePool = new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
+        var samplePool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
         var loadStall = new LoadStallCommand(
             new LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,

@@ -182,19 +182,15 @@ internal sealed class TrackAnalysisRun(
     }
 
     /// <inheritdoc/>
-    public void KickOffAnalysis(DecodedTrack track) => KickOffAnalysis(track, MixtureOf(track), done: () => { });
-
-    /// <inheritdoc/>
-    public void KickOffAnalysis(string filePath, SampleBuffer samples, int sampleRate)
+    public void KickOffAnalysis(string filePath, AudioSamples audio)
     {
         // The run keeps its own reference for as long as it can read the samples (the stems are balanced against them
         // minutes later), so the deck unloading the track cannot hand the buffer to the next decode under it.
-        samples.Retain();
+        audio.Samples.Retain();
         // Analysers that must compute (a cache miss) get their own exact copy, made the first time one asks; a load whose
         // analysis is all cached never copies the deck's buffer.
-        var track = new DecodedTrack(filePath, samples.ToExactArray, sampleRate, AudioFileDecoder.TargetChannels);
-        bool mixable = sampleRate == AudioFileDecoder.TargetSampleRate;
-        KickOffAnalysis(track, mixable ? samples.Memory : null, done: samples.Release);
+        var track = new DecodedTrack(filePath, audio);
+        KickOffAnalysis(track, MixtureOf(audio), done: audio.Samples.Release);
     }
 
     private void KickOffAnalysis(DecodedTrack track, ReadOnlyMemory<float>? mixture, Action done)
@@ -491,9 +487,9 @@ internal sealed class TrackAnalysisRun(
 
     /// <summary>The decoded track as the mixture its stems must sum back to, or null when it is not at the
     /// stems' rate and layout (48 kHz stereo) and so cannot line up with them.</summary>
-    private ReadOnlyMemory<float>? MixtureOf(DecodedTrack track) =>
-        track.SampleRate == AudioFileDecoder.TargetSampleRate && track.Channels == AudioFileDecoder.TargetChannels
-            ? new ReadOnlyMemory<float>(track.StereoSamples)
+    private ReadOnlyMemory<float>? MixtureOf(AudioSamples audio) =>
+        audio.SampleRate == AudioFileDecoder.TargetSampleRate && audio.Channels == AudioFileDecoder.TargetChannels
+            ? audio.Samples.Memory
             : null;
 
     /// <summary>Awaits a started stem run, makes the stems sum back to <paramref name="mixture"/> (off the app

@@ -1,7 +1,7 @@
 using Sholto.App.Audio.Recording;
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
 using Sholto.Data;
@@ -23,7 +23,7 @@ public sealed class LoadStallProbe(
     IPlayingDecksGcLatencyFactory gcLatencies,
     IPacedAudioThreadFactory audioThreads,
     IGcMeter gc,
-    ISampleBufferPool samplePool,
+    IBufferPool<float> samplePool,
     IOptions<LoadStallOptions> options) : ILoadStallProbe
 {
     private readonly IBenchDeck _benchDeck = benchDeck;
@@ -34,7 +34,7 @@ public sealed class LoadStallProbe(
     private readonly IPlayingDecksGcLatencyFactory _gcLatencies = gcLatencies;
     private readonly IPacedAudioThreadFactory _audioThreads = audioThreads;
     private readonly IGcMeter _gc = gc;
-    private readonly ISampleBufferPool _samplePool = samplePool;
+    private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly LoadStallOptions _options = options.Value;
     private readonly AudioFormat _format = new()
     {
@@ -124,8 +124,8 @@ public sealed class LoadStallProbe(
         {
             var router = _routers.Create(engine, _format, [deck], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             var track = _decoder.DecodeInto(fixture.LoadedTrack, _samplePool);
-            track.Retain();
-            deck.Load(fixture.LoadedTrack, track, AudioFileDecoder.TargetSampleRate);
+            track.Samples.Retain();
+            deck.Load(fixture.LoadedTrack, track);
             deck.Play();
 
             int channels = _format.Channels;
@@ -138,7 +138,7 @@ public sealed class LoadStallProbe(
                 if (block == 1 && switchToStems)
                 {
                     var stems = _stemDecoder.DecodeAsync(fixture.Stems).GetAwaiter().GetResult();
-                    _balancer.Balance(stems, track.Span);
+                    _balancer.Balance(stems, track.Samples.Span);
                     deck.Loading.SwitchToStemMode(deck.Loading.BuildStemProvider(stems), stems);
                 }
                 for (int b = 0; b < buffers; b++)
@@ -147,7 +147,7 @@ public sealed class LoadStallProbe(
                     at += frames * channels;
                 }
             }
-            track.Release();
+            track.Samples.Release();
             return output;
         }
         finally
@@ -176,17 +176,17 @@ public sealed class LoadStallProbe(
     {
         // As TrackLoader: decode on a worker into the shared pool, then load on the app thread (the deck takes the reference).
         var track = Task.Run(() => _decoder.DecodeInto(fixture.LoadedTrack, _samplePool)).GetAwaiter().GetResult();
-        track.Retain(); // the balance below reads it after the deck owns it, as the analysis run does
-        deck.Load(fixture.LoadedTrack, track, AudioFileDecoder.TargetSampleRate);
+        track.Samples.Retain(); // the balance below reads it after the deck owns it, as the analysis run does
+        deck.Load(fixture.LoadedTrack, track);
         // As TrackAnalysisRun: decode the stems, balance them against the track and build the provider on workers, then
         // hand it over on the app thread.
         var (stems, provider) = Task.Run(async () =>
         {
             var decoded = await _stemDecoder.DecodeAsync(fixture.Stems);
-            _balancer.Balance(decoded, track.Span);
+            _balancer.Balance(decoded, track.Samples.Span);
             return (decoded, deck.Loading.BuildStemProvider(decoded));
         }).GetAwaiter().GetResult();
-        track.Release();
+        track.Samples.Release();
         deck.Loading.SwitchToStemMode(provider, stems);
     }
 }

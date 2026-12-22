@@ -362,9 +362,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     public void Load(string filePath, float[] stereoSamples, int sampleRate) =>
         _loading.Load(filePath, stereoSamples, sampleRate);
 
-    /// <summary>Synchronous load from a (pooled) buffer; the deck takes the caller's reference. See <see cref="TrackLoading.Load(string, SampleBuffer, int)"/>.</summary>
-    public void Load(string filePath, SampleBuffer stereoSamples, int sampleRate) =>
-        _loading.Load(filePath, stereoSamples, sampleRate);
+    /// <summary>Synchronous load of decoded audio in a (pooled) buffer; the deck takes the caller's reference. See
+    /// <see cref="TrackLoading.Load(string, AudioSamples)"/>.</summary>
+    public void Load(string filePath, AudioSamples audio) => _loading.Load(filePath, audio);
 
 
     // — Stems — extracted to StemControl (see field doc above). Deck keeps

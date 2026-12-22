@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 
 namespace Sholto.App.Audio.Tests.Pooling;
 
@@ -36,20 +36,32 @@ public sealed class PooledDecodeTests : IDisposable
     [Fact]
     public void A_pooled_decode_holds_the_same_samples_as_a_plain_one()
     {
-        var pool = new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
+        var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
         var plain = _decoder.Decode(_wav);
 
-        var pooled = _decoder.DecodeInto(_wav, pool);
+        var pooled = _decoder.DecodeInto(_wav, pool).Samples;
 
         Assert.Equal(plain.Length, pooled.Length);
         Assert.True(pooled.Span.SequenceEqual(plain));
     }
 
     [Fact]
+    public void A_pooled_decode_says_what_it_decoded()
+    {
+        var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
+
+        var audio = _decoder.DecodeInto(_wav, pool);
+
+        Assert.Equal(48000, audio.SampleRate);
+        Assert.Equal(2, audio.Channels);
+        Assert.Equal(480_000, audio.Frames);
+    }
+
+    [Fact]
     public void Once_the_pool_holds_an_array_a_decode_allocates_no_track_sized_array()
     {
-        var pool = new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
-        _decoder.DecodeInto(_wav, pool).Release();
+        var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
+        _decoder.DecodeInto(_wav, pool).Samples.Release();
 
         long before = GC.GetAllocatedBytesForCurrentThread();
         var again = _decoder.DecodeInto(_wav, pool);
@@ -57,6 +69,6 @@ public sealed class PooledDecodeTests : IDisposable
 
         // The track is 10 s of 48 kHz stereo floats, 3.8 MB; reading it reuses the kept array.
         Assert.True(allocated < 1_000_000, $"decode allocated {allocated} bytes");
-        again.Release();
+        again.Samples.Release();
     }
 }

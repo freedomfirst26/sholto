@@ -8,7 +8,7 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Analyzers.Vocals;
@@ -91,7 +91,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         // which always throws (see class doc above).
         new StemAnalysisStage(
             stemStep,
-            new StemDecoder(decoder, new PoolBackgroundWork(), new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()))),
+            new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions()))),
             new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands), new WaveformPeaksFactory()),
             new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck")),
             new AnalysisReporter(Array.Empty<string>()),

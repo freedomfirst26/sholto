@@ -78,7 +78,7 @@ public class StemMixtureBalancerTests
 
         for (int i = 0; i < 40; i++)
         {
-            float sum = stems.Drums[i] + stems.Vocals[i] + stems.Bass[i] + stems.Other[i];
+            float sum = stems.Drums.Span[i] + stems.Vocals.Span[i] + stems.Bass.Span[i] + stems.Other.Span[i];
             Assert.Equal(i < 20 ? 0.5f : 0f, sum, 1e-6f);
         }
     }

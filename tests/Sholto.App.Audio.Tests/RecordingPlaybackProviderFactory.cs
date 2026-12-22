@@ -1,5 +1,6 @@
 using Sholto.TestSupport;
 using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 
 namespace Sholto.App.Audio.Tests;
@@ -16,8 +17,8 @@ internal sealed class RecordingPlaybackProviderFactory : IPlaybackProviderFactor
     public ScratchDataProvider CreateScratch(float[] stereoSamples, int sampleRate) =>
         LastScratch = _inner.CreateScratch(stereoSamples, sampleRate);
 
-    public ScratchDataProvider CreateScratch(float[] stereoSamples, int length, int sampleRate) =>
-        LastScratch = _inner.CreateScratch(stereoSamples, length, sampleRate);
+    public ScratchDataProvider CreateScratch(AudioSamples audio) =>
+        LastScratch = _inner.CreateScratch(audio);
 
     public StemMixDataProvider CreateStems(StemSamples stemSamples, int sampleRate) =>
         LastStems = _inner.CreateStems(stemSamples, sampleRate);

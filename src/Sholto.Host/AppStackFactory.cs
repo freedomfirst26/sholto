@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Dsp;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
@@ -90,7 +90,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         var beatFxCatalog = new BeatFxCatalog();
         // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
         // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
-        var samplePool = new SampleBufferPool(options.SampleBufferPool);
+        var samplePool = new BufferPool<float>(options.BufferPool);
         var stackFactory = new SholtoStackFactory(
             new ExternalToolStackFactory(
                 new ExternalToolFinderFactory(),
