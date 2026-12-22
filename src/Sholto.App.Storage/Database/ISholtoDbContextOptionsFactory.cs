@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// Builds the Sqlite options for the library database. Public so <see cref="SholtoStorage"/>

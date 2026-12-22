@@ -4,7 +4,6 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Settings;
-using Sholto.App.Storage;
 using Sholto.Data.Appearance;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;
@@ -17,6 +16,7 @@ using Sholto.App.Browsing;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Performance;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Tests;
 

@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Analysis;
 
 /// <summary>Binary (de)serialization of <see cref="KeyAnalysis"/> for the key analyses table.</summary>
 internal interface IKeyAnalysisSerializer

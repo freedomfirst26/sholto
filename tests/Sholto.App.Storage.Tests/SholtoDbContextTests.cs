@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Sholto.App.Storage;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 
 namespace Sholto.App.Storage.Tests;

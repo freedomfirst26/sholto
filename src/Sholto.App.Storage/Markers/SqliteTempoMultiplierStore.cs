@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Markers;
 
 /// <summary>Tempo multipliers from the <c>BpmOverrides</c> table.</summary>
 internal sealed class SqliteTempoMultiplierStore(IDbContextFactory<SholtoDbContext> factory) : ITempoMultiplierStore

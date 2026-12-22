@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Sholto.App.Settings;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>Settings backed by the <c>settings</c> table. Short-lived context per call.</summary>
 internal sealed class SqliteSettingsStore(IDbContextFactory<SholtoDbContext> factory) : ISettingsStore

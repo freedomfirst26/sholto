@@ -1,5 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Storage.Analysis;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Storage.Labelled;
 

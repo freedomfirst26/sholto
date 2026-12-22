@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Tags;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Library;
 
 /// <summary>All tag mutations + lookups go through this service. UI never
 /// touches <see cref="SholtoDbContext"/> for tag operations directly.</summary>

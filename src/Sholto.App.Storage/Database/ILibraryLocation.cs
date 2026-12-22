@@ -1,4 +1,4 @@
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 public interface ILibraryLocation
 {

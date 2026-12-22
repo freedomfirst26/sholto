@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Markers;
+using Sholto.App.Storage.Database;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Markers;
 
 internal sealed class SqliteMarkerGridStore(IDbContextFactory<SholtoDbContext> factory) : IMarkerGridStore
 {

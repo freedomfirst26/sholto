@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Library.Tags;
+using Sholto.App.Storage.Analysis;
+using Sholto.App.Storage.Library;
+using Sholto.App.Storage.Markers;
 using Sholto.Data.Logging;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// Builds the serializers and the Sqlite/EF-backed ports of a <see cref="DatabaseStack"/>

@@ -2,10 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.Data.Logging;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Analysis;
 
 /// <summary>SQLite-backed store for BasicAnalysis. Survives app restarts.
 /// Invalidates by comparing the stored FileMtime against the on-disk mtime.</summary>

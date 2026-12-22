@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Library.Markers;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Markers;
 
 /// <summary>CRUD for a track's memory cues and saved loops. Short-lived contexts per call.</summary>
 internal sealed class SqliteMemoryPointStore(IDbContextFactory<SholtoDbContext> factory) : IMemoryPointStore

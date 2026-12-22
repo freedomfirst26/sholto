@@ -25,6 +25,7 @@ using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
 using Sholto.App.Analysis.Harmony;
+using Sholto.App.Storage.Database;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Host.Configuration;

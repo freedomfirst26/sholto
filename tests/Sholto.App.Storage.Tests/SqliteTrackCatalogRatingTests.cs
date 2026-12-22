@@ -1,5 +1,5 @@
 using Sholto.App.Library;
-using Sholto.App.Storage;
+using Sholto.App.Storage.Library;
 
 namespace Sholto.App.Storage.Tests;
 

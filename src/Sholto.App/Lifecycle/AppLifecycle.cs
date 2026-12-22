@@ -1,6 +1,5 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.ExternalTools.Checks;
-using Sholto.App.Storage;
 using Sholto.Data.Appearance;
 using Sholto.Data.Health;
 using Sholto.Data.Logging;
@@ -14,6 +13,7 @@ using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Lifecycle;
 

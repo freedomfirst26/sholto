@@ -6,7 +6,7 @@ using Sholto.App.Library.Markers;
 using Sholto.App.Library.Tags;
 using Sholto.App.Settings;
 
-namespace Sholto.App.Storage;
+namespace Sholto.App.Storage.Database;
 
 /// <summary>
 /// An opened library database, seen only through the consumer-owned ports. Built by

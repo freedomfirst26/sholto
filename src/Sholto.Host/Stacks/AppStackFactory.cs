@@ -30,6 +30,7 @@ using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
 using Sholto.App.Settings;
+using Sholto.App.Storage.Database;
 using Sholto.App.SystemResources;
 using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Lifecycle;
