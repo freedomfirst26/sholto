@@ -1,4 +1,5 @@
 using Sholto.Interface.MainUI.Controls;
+using Sholto.Interface.MainUI.Controls.Playhead;
 
 namespace Sholto.Interface.MainUI.Tests;
 

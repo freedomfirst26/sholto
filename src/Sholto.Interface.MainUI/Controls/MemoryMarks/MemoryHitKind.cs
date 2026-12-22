@@ -1,4 +1,4 @@
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>What the mouse is over on the waveform or the minimap, as far as memory editing goes.</summary>
 public enum MemoryHitKind

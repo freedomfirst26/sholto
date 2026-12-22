@@ -7,7 +7,9 @@ using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
-/// <inheritdoc />
+/// <summary>The "Import from rekordbox" modal. It follows <see cref="RekordboxImportChanged"/>: it opens when a run
+/// starts, shows a line and a bar while the import works, then the summary chips and the songs it could not find, or
+/// the error when it fails. Closing it does not stop the import; it stays closed for the rest of that run.</summary>
 public sealed class RekordboxImportViewModel : IEventHandler<RekordboxImportChanged>, INotifyPropertyChanged, IModalContent
 {
     private RekordboxImportChanged? _last;

@@ -163,9 +163,9 @@ public sealed class LiveEntities(
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
-            new SearchColumnWidths(l.SearchColumns), tutorial: tour, phaseMeterDisplay: l.PhaseMeterDisplay,
-            toast: l.Toast, folderOpener: folderOpener, autoGainChip: l.AutoGainChip,
-            cuePane: l.CuePane).Create();
+            new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
+            new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
+            l.CuePane).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;
@@ -181,7 +181,8 @@ public sealed class LiveEntities(
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader((_leaves?.Features.Value.PhraseTransitions ?? false) ? null : new HashSet<string> { "play.queue" }), _sender, _subscriber).Create(device);
         var catalog = _themeCatalog ?? throw new InvalidOperationException(
             $"{nameof(UseThemeCatalog)} must be called before the window is created.");
-        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs, _modalBlur) { DataContext = Application };
+        return new MainWindow(overlay, catalog, new ModalKeyRouter(), _iconFactory, new ThemeBrushesFactory(), _logs,
+            new ModalScrimBrushFactory(_modalBlur), new ModalBlurFactory(_modalBlur)) { DataContext = Application };
     }
 
     public IControlSurface CreateControlSurface() =>

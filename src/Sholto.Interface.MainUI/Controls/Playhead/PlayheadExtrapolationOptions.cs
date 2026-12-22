@@ -1,4 +1,4 @@
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.Playhead;
 
 /// <summary>Tuning for <see cref="PlayheadExtrapolator"/>. The waveform is created by XAML, so it holds the defaults directly.</summary>
 public sealed class PlayheadExtrapolationOptions

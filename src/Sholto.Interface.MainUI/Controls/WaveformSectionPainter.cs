@@ -1,6 +1,3 @@
-using Sholto.Data;
-using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using SkiaSharp;
 
 namespace Sholto.Interface.MainUI.Controls;
@@ -13,27 +10,8 @@ internal sealed class WaveformSectionPainter : IWaveformSectionPainter
     public const float BandHeight = 6f;
     /// <summary>Width of the gap in the background colour that separates two sections.</summary>
     public const float GapWidth = 1f;
-    // A neutral section is a quiet tint of the label colour, as on the minimap.
-    private const byte NeutralAlpha = 0x55;
 
     private readonly SKPaint _fill = new() { Style = SKPaintStyle.Fill, IsAntialias = false };
-    private MinimapPalette? _palette;
-    private SKColor[] _colours = [];
-
-    public SKColor[] KindColours(MinimapPalette palette)
-    {
-        if (ReferenceEquals(_palette, palette)) return _colours;
-        var kinds = Enum.GetValues<DeckSectionKind>();
-        var colours = new SKColor[kinds.Length];
-        foreach (var kind in kinds)
-        {
-            var c = palette.For(kind).ToSk();
-            colours[(int)kind] = kind == DeckSectionKind.Section ? c.WithAlpha(NeutralAlpha) : c;
-        }
-        _palette = palette;
-        _colours = colours;
-        return colours;
-    }
 
     public void Draw(SKCanvas canvas, in WaveformSectionLayer layer, float width, double centreSec, double pxPerSec)
     {

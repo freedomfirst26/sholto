@@ -1,10 +1,13 @@
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>Where the memory marks sit on the scrolling waveform, in logical pixels: shared by the painter that
 /// draws them and the hit tester that finds them under the mouse, so a click lands where the mark is drawn.
 /// Only constants (layout pixels).</summary>
 public sealed class MemoryMarkMetrics
 {
+    /// <summary>Hot-cue pads per deck.</summary>
+    public const int HotCuePadCount = 8;
+
     /// <summary>Top of the saved-loop bracket bar, just below the beat ticks (0-5 px).</summary>
     public const float BracketTop = 6f;
 

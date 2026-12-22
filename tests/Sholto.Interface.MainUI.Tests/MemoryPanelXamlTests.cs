@@ -6,6 +6,7 @@ using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
+using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 namespace Sholto.Interface.MainUI.Tests;
 

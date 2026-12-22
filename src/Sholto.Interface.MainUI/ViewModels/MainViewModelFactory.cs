@@ -22,16 +22,16 @@ public sealed class MainViewModelFactory(
     FoldersViewModel folders,
     SystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, TrackListViewModel trackList,
     ITransitionChipViewModelFactory transitionChip,
-    IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
-    ITutorialViewModelFactory? tutorial = null, IOptions<PhaseMeterDisplayOptions>? phaseMeterDisplay = null,
-    IOptions<ToastOptions>? toast = null, IFolderOpener? folderOpener = null,
-    IAutoGainChipStore? autoGainChip = null, IOptions<CuePaneOptions>? cuePane = null)
+    IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
+    ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers, IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
+    IToastDelay toastDelay, IFolderOpener folderOpener,
+    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane)
     : IMainViewModelFactory
 {
-    private readonly IOptions<ToastOptions> _toast = toast ?? Options.Create(new ToastOptions());
-    private readonly IFolderOpener _folderOpener = folderOpener ?? new ShellFolderOpener();
-    private readonly IOptions<PhaseMeterDisplayOptions> _phaseMeterDisplay = phaseMeterDisplay ?? Options.Create(new PhaseMeterDisplayOptions());
-    private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay ?? Options.Create(new DropoutDisplayOptions());
+    private readonly IToastDelay _toastDelay = toastDelay;
+    private readonly IFolderOpener _folderOpener = folderOpener;
+    private readonly IOptions<PhaseMeterDisplayOptions> _phaseMeterDisplay = phaseMeterDisplay;
+    private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay;
     private readonly ThemeViewModel _themes = themes;
     private readonly IOverlayViewModelFactory _overlays = overlays;
     private readonly LibraryRowsViewModel _rows = rows;
@@ -54,15 +54,16 @@ public sealed class MainViewModelFactory(
     private readonly ITransitionChipViewModelFactory _transitionChip = transitionChip;
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
+    private readonly IFaceplateStepDriverFactory _stepDrivers = stepDrivers;
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
-    private readonly IOptions<CuePaneOptions> _cuePane = cuePane ?? Options.Create(new CuePaneOptions());
+    private readonly IOptions<CuePaneOptions> _cuePane = cuePane;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
     public MainViewModel Create()
     {
         var faceplate = new FaceplateGuideCoordinator(_faceplateDock);
-        var toast = new ToastViewModel(_appThread, new ToastDelay(_toast));
+        var toast = new ToastViewModel(_appThread, _toastDelay);
         return new(
             _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
             _waveformStyle, _layoutWizard, _settings, _folders, new RekordboxImportViewModel(_subscriber), _trackList,
@@ -80,7 +81,7 @@ public sealed class MainViewModelFactory(
             SearchColumns = _searchColumns,
             AutoGainChipStore = _autoGainChip,
             CuePanes = CreateCuePanes(),
-            Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, new FaceplateStepDriverFactory())),
+            Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, _stepDrivers)),
         };
     }
 
