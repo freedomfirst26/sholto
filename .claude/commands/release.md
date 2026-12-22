@@ -39,7 +39,7 @@ sed -n '/^## Unreleased/,/^## v/p' CHANGELOG.md
   ```bash
   pkill -9 -f "[S]holto\.dll"
   dotnet build Sholto.slnx -nologo
-  for p in tests/*/*.csproj; do dotnet test "$p" -nologo -nodeReuse:false; done
+  dotnet test --solution Sholto.slnx --no-build
   ```
   Known failures that do not block a release:
   `GestureRecognizerTests.Every_declared_id_is_reachable_from_some_event` (`pad.padfx1.roll`),

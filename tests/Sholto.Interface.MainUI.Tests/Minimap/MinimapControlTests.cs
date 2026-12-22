@@ -11,7 +11,6 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using SkiaSharp;
-using Xunit.Abstractions;
 using Sholto.Interface.MainUI.Tests.PixelReading;
 
 namespace Sholto.Interface.MainUI.Tests.Minimap;

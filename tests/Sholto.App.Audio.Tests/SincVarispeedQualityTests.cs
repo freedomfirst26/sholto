@@ -4,7 +4,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.TestSupport.Allocation;
 using SoundFlow.Interfaces;
-using Xunit.Abstractions;
 using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests;

@@ -10,16 +10,16 @@ public class HotCueServiceTests : IAsyncLifetime
     private readonly TwoTrackDatabase _db = new();
     private HotCueService _service = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _db.OpenAsync();
         _service = new HotCueService(_db.Factory);
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _db.Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     [Fact]

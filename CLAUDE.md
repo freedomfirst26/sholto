@@ -49,8 +49,11 @@ dotnet run   --project src/Sholto.Host/Sholto.Host.csproj    # build + run (same
 dotnet run   --project src/Sholto.Host/Sholto.Host.csproj --no-build   # run last build
 ```
 
-`src/Sholto.Interface.MainUI` is a library; it cannot be run. Tests: `dotnet test Sholto.slnx`
-(or `just test`) runs every test project.
+`src/Sholto.Interface.MainUI` is a library; it cannot be run. Tests: `dotnet test --solution Sholto.slnx`
+(or `just test`) runs every test project; one project: `dotnet test --project tests/<name>`. Tests are xUnit v3 on
+Microsoft.Testing.Platform (`global.json` opts `dotnet test` into it), so VSTest switches do not work: filter with
+`--filter-trait` / `--filter-not-trait "Category=Timing"` / `--filter-class`, not `--filter`; no `--nologo`, `-m` or
+VSTest's hang timeout (use `--hangdump`); coverage is `just coverage`.
 
 ### ⚠️ The dll-not-rebuilding trap (read this before trusting a screenshot)
 

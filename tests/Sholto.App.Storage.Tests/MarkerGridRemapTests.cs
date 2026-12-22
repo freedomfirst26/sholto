@@ -11,16 +11,16 @@ public class MarkerGridRemapTests : IAsyncLifetime
     private readonly TwoTrackDatabase _db = new();
     private IMarkerGridStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _db.OpenAsync();
         _store = new MarkerService(_db.Factory);
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _db.Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private async Task<List<(MarkerKind Kind, double Start, double? End)>> RowsAsync(Guid track)

@@ -1,5 +1,5 @@
 using Sholto.App.Audio.BeatFx;
-using Xunit.Abstractions;
+using Sholto.TestSupport.Allocation;
 using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.BeatFx;

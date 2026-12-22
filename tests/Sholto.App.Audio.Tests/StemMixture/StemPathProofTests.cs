@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
-using Xunit.Abstractions;
 using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests.StemMixture;
