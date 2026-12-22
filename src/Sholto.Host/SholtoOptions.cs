@@ -148,6 +148,8 @@ public sealed class SholtoOptions
 
     /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
     public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+    public IOptions<TrimOptions> Trim { get; }
+    public IOptions<EffectDriveOptions> EffectDrive { get; }
     public IOptions<LogFileOptions> LogFile { get; }
 
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
@@ -217,6 +219,8 @@ public sealed class SholtoOptions
         Tutorial = Options.Create(new TutorialOptions());
         BeatFx = Options.Create(new BeatFxOptions());
         BeatFxRack = Options.Create(new BeatFxRackOptions());
+        Trim = Options.Create(new TrimOptions());
+        EffectDrive = Options.Create(new EffectDriveOptions());
         SampleBufferPool = Options.Create(new SampleBufferPoolOptions());
         LogFile = Options.Create(new LogFileOptions());
     }

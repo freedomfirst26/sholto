@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Sholto.App.Audio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
@@ -11,7 +12,7 @@ public class PadFxChainTests
     private static readonly AudioFormat Format = new() { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
 
     private static List<DeckEffect> Chain() =>
-        new DeckEffectFactory(new TempoMath()).DeckChain.Select(f => (DeckEffect)f(null!, Format)).ToList();
+        new DeckEffectFactoryBuilder().Build().DeckChain.Select(f => (DeckEffect)f(null!, Format)).ToList();
 
     [Theory]
     [InlineData("reverb", 1, 16, 4)]

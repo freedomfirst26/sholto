@@ -41,6 +41,7 @@ internal sealed class ScriptedPorts : IDeckPorts
     public IDeckMixer Mixer => _inner.Mixer;
     public IDeckEffects Effects { get; }
     public IStemControl Stems { get; }
+    public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckReset Reset => _inner.Reset;
     public IEngineDeck Engine => _inner.Engine;

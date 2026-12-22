@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Sholto.TestSupport.Platform;
@@ -160,8 +161,7 @@ public class DeckEffectOutputPinTests
     {
         // Input reference 1: these pins were captured before the drive was referenced to the old -3 dB pan stage, and they pin
         // the blend and fade maths, not the drive (EffectDriveReferenceTests covers that).
-        var effect = (DeckEffect)new DeckEffectFactory(new TempoMath(), null,
-            Microsoft.Extensions.Options.Options.Create(new EffectDriveOptions { InputReference = 1.0 })).Chain[index](null!, Format);
+        var effect = (DeckEffect)new DeckEffectFactoryBuilder().Build(new EffectDriveOptions { InputReference = 1.0 }).Chain[index](null!, Format);
         var hash = new Fnv();
         int cursor = 0;
         var sink = index == FilterIndex ? (IOutputSink)new EveryNth(FilterSampleStride) : hash;

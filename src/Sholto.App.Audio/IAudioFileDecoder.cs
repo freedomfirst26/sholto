@@ -15,6 +15,6 @@ public interface IAudioFileDecoder
 
     /// <summary>Decodes into a buffer from <paramref name="pool"/>, so a load reuses the arrays of the track it replaced instead
     /// of allocating new ones. The caller owns the one reference it gets back. A decoder that cannot decode into a pool
-    /// decodes as usual and lets the pool adopt the result.</summary>
-    SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
+    /// decodes as usual and lets the pool adopt the result (<see cref="ISampleBufferPool.Adopt"/>).</summary>
+    SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool);
 }

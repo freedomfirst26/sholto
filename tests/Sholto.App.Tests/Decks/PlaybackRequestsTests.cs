@@ -45,6 +45,7 @@ public class PlaybackRequestsTests
         public IDeckMixer Mixer => _inner.Mixer;
         public IDeckEffects Effects => _inner.Effects;
         public IStemControl Stems => _inner.Stems;
+        public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
         public ITrackLoading Loading => _inner.Loading;
         public IDeckScratch Scratch => this;
         public IDeckPlayhead Playhead => _inner.Playhead;

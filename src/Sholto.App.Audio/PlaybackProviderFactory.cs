@@ -17,24 +17,6 @@ public sealed class PlaybackProviderFactory : IPlaybackProviderFactory
     private readonly IOptions<KeyLockOptions> _keyLockOptions;
     private readonly SincKernel _kernel;
 
-    /// <summary>Factory whose providers read at the default <see cref="VarispeedOptions"/>.</summary>
-    public PlaybackProviderFactory(IOptions<LoopOptions> loopOptions)
-        : this(loopOptions, Options.Create(new VarispeedOptions()))
-    {
-    }
-
-    /// <summary>Factory whose providers stretch at the default <see cref="KeyLockOptions"/>.</summary>
-    public PlaybackProviderFactory(IOptions<LoopOptions> loopOptions, IOptions<VarispeedOptions> varispeedOptions)
-        : this(loopOptions, varispeedOptions, Options.Create(new KeyLockOptions()))
-    {
-    }
-
-    private PlaybackProviderFactory(IOptions<LoopOptions> loopOptions, IOptions<VarispeedOptions> varispeedOptions,
-        IOptions<KeyLockOptions> keyLockOptions)
-        : this(loopOptions, varispeedOptions, new KeyLockStretcherFactory(keyLockOptions), keyLockOptions)
-    {
-    }
-
     public PlaybackProviderFactory(IOptions<LoopOptions> loopOptions, IOptions<VarispeedOptions> varispeedOptions,
         IKeyLockStretcherFactory stretchers, IOptions<KeyLockOptions> keyLockOptions)
     {
@@ -45,13 +27,13 @@ public sealed class PlaybackProviderFactory : IPlaybackProviderFactory
         _kernel = new SincKernel(varispeedOptions);
     }
 
-    public ScratchDataProvider Scratch(float[] stereoSamples, int sampleRate) =>
-        Scratch(stereoSamples, stereoSamples.Length, sampleRate);
+    public ScratchDataProvider CreateScratch(float[] stereoSamples, int sampleRate) =>
+        CreateScratch(stereoSamples, stereoSamples.Length, sampleRate);
 
-    public ScratchDataProvider Scratch(float[] stereoSamples, int length, int sampleRate) =>
+    public ScratchDataProvider CreateScratch(float[] stereoSamples, int length, int sampleRate) =>
         new(stereoSamples, length, sampleRate, _varispeedOptions, _stretchers.Create(), _keyLockOptions, Reader());
 
-    public StemMixDataProvider Stems(StemSamples stemSamples, int sampleRate) =>
+    public StemMixDataProvider CreateStems(StemSamples stemSamples, int sampleRate) =>
         new(stemSamples, sampleRate, _loopOptions, _varispeedOptions, _stretchers.Create(), _keyLockOptions, Reader());
 
     private PolyphaseSincReader Reader() => new(_kernel, _varispeedOptions);

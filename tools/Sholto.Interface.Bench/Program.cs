@@ -11,6 +11,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.BeatTracking;
+using Sholto.App.GpuPack;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
@@ -69,9 +70,11 @@ internal static class Program
         var ledSurface = new ScriptedControlSurface();
         var ledFeedback = new ControllerFeedback(ledSurface, ledBus, new LoopLightBlinker(ledSurface, new ManualFrameClock()));
 
+        // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
+        var gpuPack = new GpuPackFolderFactory().Create();
         // The beats command decodes like the app does (ffmpeg first) and runs the built-in beat tracker on idle-free threads.
         var beatOptions = Options.Create(new BeatTrackerOptions());
-        var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }).Create(
+        var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, gpuPack).Create(
             beatOptions, new DetectedBeatsFactory(new BeatTempoFitter(Options.Create(new BeatFitOptions()))), new BatchRunContext(), new PoolBackgroundWork());
         var beatDecoder = new AudioFileDecoder([new FallbackDecodeStrategy(new FfmpegDecodeStrategy("ffmpeg"), new Mp3DecodeStrategy(naudioDecoding)), new WavDecodeStrategy(naudioDecoding), new FfmpegDecodeStrategy("ffmpeg")]);
 
@@ -105,7 +108,7 @@ internal static class Program
             new LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
                     logs, new PreparedKeyAnalysisStore(), beatFxCatalog)),
-                decoder, new StemDecoder(decoder, pool: samplePool), new StemMixtureBalancer(),
+                decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool), new StemMixtureBalancer(),
                 routers,
                 new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(),
                 new GcMeter(), samplePool, Options.Create(loadStallOptions)),

@@ -39,6 +39,9 @@ namespace Sholto.App.Audio;
 /// </summary>
 internal sealed class DeckBeatgrid : IDeckBeatgrid
 {
+    private const double SameBpmTolerance = 1e-6;
+    private const double NoOffsetToleranceSec = 1e-9;
+
     private readonly Func<long> _sampleCount;
     private readonly Func<string?> _currentFilePath;
     private readonly Func<TrackAnalysis> _analysis;
@@ -181,7 +184,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     {
         var imp = await _gridStore.TryGetImportedAsync(path);
         if (imp is not { } grid || path != _currentFilePath()) return;
-        double? bpmOverride = Math.Abs(grid.Bpm - _detected.Bpm) < 1e-6 ? null : grid.Bpm;
+        double? bpmOverride = Math.Abs(grid.Bpm - _detected.Bpm) < SameBpmTolerance ? null : grid.Bpm;
         double offsetSec = grid.DownbeatSec - _detected.AnchorSec;
         ApplyGridAdjustment(bpmOverride, offsetSec);
         await _gridStore.PutAsync(path, bpmOverride, offsetSec, BeatgridAnalyzer.GridVersion);
@@ -193,7 +196,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     {
         _bpmOverride = bpmOverride;
         _offsetSec = offsetSec;
-        bool adjusted = bpmOverride is not null || Math.Abs(offsetSec) > 1e-9;
+        bool adjusted = bpmOverride is not null || Math.Abs(offsetSec) > NoOffsetToleranceSec;
         SetGridNudged(adjusted);
         RegenerateGrid();
     }
@@ -236,7 +239,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         double next = Math.Clamp(current + deltaBpm, 20.0, 400.0);
         var before = _effective;
         // Snapping back to exactly the detected BPM clears the override (null).
-        _bpmOverride = Math.Abs(next - detectedBpm) < 1e-6 ? null : next;
+        _bpmOverride = Math.Abs(next - detectedBpm) < SameBpmTolerance ? null : next;
         RegenerateGrid();
         AfterAdjustment();
         RaiseGridAdjusted(before);
@@ -293,7 +296,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         double newBpm = Math.Clamp(60.0 / newBeatPeriod, 20.0, 400.0);
 
         var before = _effective;
-        _bpmOverride = Math.Abs(newBpm - detectedBpm) < 1e-6 ? null : newBpm;
+        _bpmOverride = Math.Abs(newBpm - detectedBpm) < SameBpmTolerance ? null : newBpm;
         _offsetSec = tA - _detected.AnchorSec;   // make tA a downbeat
         RegenerateGrid();
         AfterAdjustment();
@@ -330,7 +333,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     /// both are back to neutral.</summary>
     private void AfterAdjustment()
     {
-        bool adjusted = _bpmOverride is not null || Math.Abs(_offsetSec) > 1e-9;
+        bool adjusted = _bpmOverride is not null || Math.Abs(_offsetSec) > NoOffsetToleranceSec;
         SetGridNudged(adjusted);
         string? path = _currentFilePath();
         if (path is not null)

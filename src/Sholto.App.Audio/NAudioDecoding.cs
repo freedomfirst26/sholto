@@ -18,15 +18,7 @@ public sealed class NAudioDecoding : INAudioDecoding
     {
         using (waveStream)
         {
-            ISampleProvider provider = waveStream is ISampleProvider sp
-                ? sp
-                : waveStream.ToSampleProvider();
-
-            if (provider.WaveFormat.Channels == 1)
-                provider = new MonoToStereoSampleProvider(provider);
-
-            if (provider.WaveFormat.SampleRate != AudioFileDecoder.TargetSampleRate)
-                provider = new WdlResamplingSampleProvider(provider, AudioFileDecoder.TargetSampleRate);
+            var provider = ToTargetFormat(waveStream);
 
             long estimatedSamples = (long)(waveStream.TotalTime.TotalSeconds * AudioFileDecoder.TargetSampleRate * AudioFileDecoder.TargetChannels)
                                     + AudioFileDecoder.TargetSampleRate * AudioFileDecoder.TargetChannels; // +1 sec pad
@@ -51,15 +43,7 @@ public sealed class NAudioDecoding : INAudioDecoding
     {
         using (waveStream)
         {
-            ISampleProvider provider = waveStream is ISampleProvider sp
-                ? sp
-                : waveStream.ToSampleProvider();
-
-            if (provider.WaveFormat.Channels == 1)
-                provider = new MonoToStereoSampleProvider(provider);
-
-            if (provider.WaveFormat.SampleRate != AudioFileDecoder.TargetSampleRate)
-                provider = new WdlResamplingSampleProvider(provider, AudioFileDecoder.TargetSampleRate);
+            var provider = ToTargetFormat(waveStream);
 
             long estimated = (long)(waveStream.TotalTime.TotalSeconds * AudioFileDecoder.TargetSampleRate * AudioFileDecoder.TargetChannels)
                              + AudioFileDecoder.TargetSampleRate * AudioFileDecoder.TargetChannels; // +1 sec pad
@@ -86,5 +70,20 @@ public sealed class NAudioDecoding : INAudioDecoding
                 throw;
             }
         }
+    }
+
+    private ISampleProvider ToTargetFormat(WaveStream waveStream)
+    {
+        ISampleProvider provider = waveStream is ISampleProvider sp
+            ? sp
+            : waveStream.ToSampleProvider();
+
+        if (provider.WaveFormat.Channels == 1)
+            provider = new MonoToStereoSampleProvider(provider);
+
+        if (provider.WaveFormat.SampleRate != AudioFileDecoder.TargetSampleRate)
+            provider = new WdlResamplingSampleProvider(provider, AudioFileDecoder.TargetSampleRate);
+
+        return provider;
     }
 }

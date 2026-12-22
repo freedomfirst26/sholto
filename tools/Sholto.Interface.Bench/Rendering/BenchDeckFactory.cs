@@ -8,6 +8,8 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
@@ -56,7 +58,8 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
     private readonly BeatgridFactory _beatgrids = new();
     // Providers stretch at the default KeyLockOptions (each gets its own stretcher), and every deck
     // starts with Key lock at its default (on), as SholtoOptions registers it.
-    private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()));
+    private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()), Options.Create(new VarispeedOptions()),
+        new KeyLockStretcherFactory(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()));
     private readonly IOptions<KeyLockOptions> _keyLock = Options.Create(new KeyLockOptions());
 
     // The Beat FX rack's sound at its defaults, as SholtoOptions registers them.
@@ -88,7 +91,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         // which always throws (see class doc above).
         new StemAnalysisStage(
             stemStep,
-            new StemDecoder(decoder),
+            new StemDecoder(decoder, new PoolBackgroundWork(), new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()))),
             new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands), new WaveformPeaksFactory()),
             new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck")),
             new AnalysisReporter(Array.Empty<string>()),
@@ -103,7 +106,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         beatgrids: _beatgrids,
         // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
         // trim -> EQ -> pad FX -> Beat FX rack -> COLOR filter, the rack built from the injected catalogue.
-        effectFactories: new DeckEffectFactory(new TempoMath(), beatFxCatalog: _beatFxCatalog, beatFxOptions: _beatFxRack).DeckChain,
+        effectFactories: new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _beatFxCatalog, _beatFxRack).DeckChain,
         playbackProviders: _playbackProviders,
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),

@@ -1,3 +1,4 @@
+using Sholto.App.Audio;
 using Microsoft.Extensions.Options;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
@@ -72,7 +73,7 @@ public sealed class DeckMemory : IDeckMemory
         double start;
         double? end;
         CueColour colour;
-        if (looping.ActiveLoopStartSec is { } loopStart && looping.ActiveLoopEndSec is { } loopEnd)
+        if (looping.ActiveLoopStartSec() is { } loopStart && looping.ActiveLoopEndSec() is { } loopEnd)
         {
             if (_points[deck].Exists(p => SameLoop(p, loopStart, loopEnd))) return;
             (start, end, colour) = (loopStart, loopEnd, _options.DefaultLoopColour);
@@ -134,7 +135,7 @@ public sealed class DeckMemory : IDeckMemory
         if (!session.IsLoaded) return;
         var points = _points[deck];
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is { } start && looping.ActiveLoopEndSec is { } end)
+        if (looping.ActiveLoopStartSec() is { } start && looping.ActiveLoopEndSec() is { } end)
         {
             var running = points.FindIndex(p => SameLoop(p, start, end));
             if (running >= 0)

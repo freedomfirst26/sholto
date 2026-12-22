@@ -2,6 +2,7 @@ using Sholto.App.Analysis.Samples;
 using Sholto.App.Dsp;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
+using Sholto.App.GpuPack;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Audio.Scheduling;
@@ -80,8 +81,10 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             linux ? new RtkitRealtimeKit() : new NullRealtimeKit(), options.AudioPriority, logs.Create("AudioPriority"));
         // One stamp: the audio callback writes it, the deck sessions read it to anchor the playhead in time.
         var callbackStamp = new AudioCallbackStamp();
+        // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
+        var gpuPack = new GpuPackFolderFactory().Create();
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
-        var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
+        var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, gpuPack)
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
         // One Beat FX catalogue: the decks' racks and the App's Beat FX unit index the same list.
         var beatFxCatalog = new BeatFxCatalog();
@@ -108,6 +111,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.KeyLock,
             beatFxCatalog,
             options.BeatFxRack,
+            options.Trim,
+            options.EffectDrive,
             backgroundWork,
             batchContext,
             backgroundCommands,

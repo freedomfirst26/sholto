@@ -8,10 +8,10 @@ public sealed class BeatFxCatalog : IBeatFxCatalog
     {
         Entries =
         [
-            new BeatFxEntry("echo", "Echo", 0.125, 4, 0.5),
-            new BeatFxEntry("reverb", "Reverb", 1, 16, 4),
-            new BeatFxEntry("flanger", "Flanger", 1, 32, 16),
-            new BeatFxEntry("filter", "Filter", 1, 32, 8),
+            new BeatFxEntry(BeatFxIds.Echo, "Echo", 0.125, 4, 0.5),
+            new BeatFxEntry(BeatFxIds.Reverb, "Reverb", 1, 16, 4),
+            new BeatFxEntry(BeatFxIds.Flanger, "Flanger", 1, 32, 16),
+            new BeatFxEntry(BeatFxIds.Filter, "Filter", 1, 32, 8),
         ];
     }
 

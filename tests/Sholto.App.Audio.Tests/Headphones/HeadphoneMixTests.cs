@@ -151,7 +151,7 @@ public class HeadphoneMixTests
     {
         var router = Unity(_factory.Create(_engine, _device,
             [new ToneSource(_engine, _stereo, MasterTone, Amplitude, 1f, false), new ToneSource(_engine, _stereo, CueTone, Amplitude, 0f, true)],
-            false, new NullMasterTap()));
+            false, new NullMasterTap(), null));
         var buffer = new float[Frames * 4];
         router.Process(buffer, 4);
 

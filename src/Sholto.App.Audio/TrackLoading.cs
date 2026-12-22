@@ -264,7 +264,7 @@ internal sealed class TrackLoading : ITrackLoading
             // and play the resampled buffer. Costs the full-file decode up front.
             provider.Dispose();
             var samples = _decoder.Decode(filePath);
-            var resampled = _providers.Scratch(samples, AudioFileDecoder.TargetSampleRate);
+            var resampled = _providers.CreateScratch(samples, AudioFileDecoder.TargetSampleRate);
             resampled.SetSpeed(_playbackSpeed());
             resampled.SetKeyLock(_keyLock());
             _scratchProvider = resampled;
@@ -324,7 +324,7 @@ internal sealed class TrackLoading : ITrackLoading
         // ScratchDataProvider, not SoundFlow's own RawDataProvider — its
         // varispeed support (signed speed, so the top platter can scratch a
         // track before stems land) is why it exists; see its class doc.
-        var provider = _providers.Scratch(stereoSamples.Array, stereoSamples.Length, sampleRate);
+        var provider = _providers.CreateScratch(stereoSamples.Array, stereoSamples.Length, sampleRate);
         _scratchProvider = provider;
         _handover = new HandoverFeed(provider);
         _currentDataProvider = _handover;
@@ -394,21 +394,17 @@ internal sealed class TrackLoading : ITrackLoading
         _resetScratching();
     }
 
-    /// <summary>Swap the SoundPlayer's data provider for a <see cref="StemMixDataProvider"/>
-    /// that owns the 4 already-decoded stems (decoded once by the stem analysis stage,
-    /// which also derives the vocal regions from them) and mixes them on demand. One player, one
-    /// resampler, one position — same cost as single-track playback.
-    /// Internal (not private) so Deck can wire it in as <c>TrackAnalysisRun</c>'s
-    /// <c>onStemsReady</c> callback — see <see cref="TrackAnalysisRun"/>'s class
-    /// doc for why this method itself stays on <c>TrackLoading</c> rather than
-    /// moving into that class along with the rest of the analysis pipeline.</summary>
-    internal void SwitchToStemMode(StemSamples stemSamples) =>
-        SwitchToStemMode(_providers.Stems(stemSamples, sampleRate: AudioFileDecoder.TargetSampleRate), stemSamples);
+    /// <summary>Builds the stem-mix provider over <paramref name="stemSamples"/>. Heavy, so it runs off the app thread; hand
+    /// the result to <see cref="SwitchToStemMode"/>.</summary>
+    internal StemMixDataProvider BuildStemProvider(StemSamples stemSamples) =>
+        _providers.CreateStems(stemSamples, sampleRate: AudioFileDecoder.TargetSampleRate);
 
     /// <summary>Hands the deck's player over to <paramref name="provider"/> (built off the app thread over
     /// <paramref name="stemSamples"/>) as one reference swap the audio thread makes at its next read, at the exact sample the
     /// old provider had reached: no player is removed or added, nothing is seeked and nothing big is allocated here. The deck
-    /// takes ownership of both and releases the stems when the track comes off.</summary>
+    /// takes ownership of both and releases the stems when the track comes off.
+    /// Internal (not private) so Deck can wire it in as <c>TrackAnalysisRun</c>'s <c>onStemsReady</c> callback — see
+    /// <see cref="TrackAnalysisRun"/>'s class doc for why it stays here.</summary>
     internal void SwitchToStemMode(StemMixDataProvider provider, StemSamples stemSamples)
     {
         if (_engine is null || _deckMixer is null)

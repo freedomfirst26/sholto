@@ -13,6 +13,7 @@ public sealed class DeckPorts(Deck deck) : IDeckPorts
     public IDeckMixer Mixer { get; } = deck;
     public IDeckEffects Effects { get; } = deck;
     public IStemControl Stems { get; } = deck;
+    public IDeckVocalEdits VocalEdits { get; } = deck;
     public ITrackLoading Loading { get; } = deck;
     public IDeckScratch Scratch { get; } = deck;
     public IDeckPlayhead Playhead { get; } = deck;

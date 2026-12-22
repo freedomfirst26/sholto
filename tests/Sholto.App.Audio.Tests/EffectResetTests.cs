@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using System.Diagnostics;
 using Sholto.App.Audio;
 using SoundFlow.Abstracts;
@@ -114,7 +115,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
     [InlineData(3)]
     public void Every_chain_effect_is_silent_after_reset(int index)
     {
-        var effect = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[index](null!, Format);
+        var effect = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[index](null!, Format);
         switch (effect.EffectId)
         {
             case "echo":
@@ -225,7 +226,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
 
     private static (DeckMixer mixer, IReadOnlyList<SoundModifier> chain) NewMixer()
     {
-        var chain = new DeckEffectFactory(new TempoMath()).Chain.Select(f => f(null!, Format)).ToList();
+        var chain = new DeckEffectFactoryBuilder().Build().Chain.Select(f => f(null!, Format)).ToList();
         var mixer = new DeckMixer(() => new TrackAnalysis(), () => 1f);
         mixer.AttachModifiers(chain);
         return (mixer, chain);

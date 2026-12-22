@@ -102,6 +102,7 @@ public sealed class DeckSession : IDeckSession
     public IDeckMixer Mixer => _ports.Mixer;
     public IDeckEffects Effects => _ports.Effects;
     public IStemControl Stems => _ports.Stems;
+    public IDeckVocalEdits VocalEdits => _ports.VocalEdits;
     public ITrackLoading Loading => _ports.Loading;
     public IDeckScratch Scratch => _ports.Scratch;
     public IDeckPlayhead Playhead => _ports.Playhead;

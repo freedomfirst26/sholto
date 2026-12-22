@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Recording;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using SoundComponent = SoundFlow.Abstracts.SoundComponent;
@@ -32,7 +33,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
         TimeSpan duration,
         string outWavPath)
     {
-        var router = routerFactory.Create(engine, deviceFormat, sources);
+        var router = routerFactory.Create(engine, deviceFormat, sources, masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         long totalFrames = (long)(duration.TotalSeconds * deviceFormat.SampleRate);
         RenderFrames(router, writer, totalFrames, deviceFormat.Channels);
@@ -75,7 +76,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
         var deck2 = benchDeck.Create(engine);
         try
         {
-            var router = routerFactory.Create(engine, deviceFormat, [deck1, deck2]);
+            var router = routerFactory.Create(engine, deviceFormat, [deck1, deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
 
             var runner = new Scenario.ScenarioRunner(

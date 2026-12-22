@@ -76,10 +76,11 @@ public sealed class KeyLockDeckTests : IDisposable
         Assert.Equal(1.05f, _deck.PlaybackSpeed, 1e-4f);
 
         var stem = new float[4 * Rate * 2];
-        _deck.SwitchToStemMode(new StemSamples(stem, stem, stem, stem));
+        var stemSamples = new StemSamples(stem, stem, stem, stem);
+        _deck.Loading.SwitchToStemMode(_deck.Loading.BuildStemProvider(stemSamples), stemSamples);
 
         var stems = _providers.LastStems!;
-        Assert.Same(stems, _deck.CurrentVarispeedProvider);
+        Assert.Same(stems, _deck.Loading.StemProvider);
         Assert.Equal(_deck.PlaybackSpeed, stems.RequestedSpeed);
         Assert.True(stems.KeyLockRequested);
     }

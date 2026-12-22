@@ -209,7 +209,8 @@ internal sealed class LoopNudgeRig : IDisposable
         deck.AttachEngine(_engine, format);
         session.LoadTrack(new Track($"loop-nudge-{seed}.wav", "Loop nudge", "Test", TimeSpan.FromSeconds(TrackSeconds)),
             $"loop-nudge-{seed}.wav", Stem());
-        deck.SwitchToStemMode(new StemSamples(Stem(), Stem(), Stem(), Stem()));
+        var stems = new StemSamples(Stem(), Stem(), Stem(), Stem());
+        deck.Loading.SwitchToStemMode(deck.Loading.BuildStemProvider(stems), stems);
         double beat = 60.0 / Bpm;
         var beats = Enumerable.Range(0, (int)((TrackSeconds - FirstBeatSec) / beat)).Select(i => FirstBeatSec + i * beat).ToArray();
         deck.Analysis.Set(new BasicAnalysis(

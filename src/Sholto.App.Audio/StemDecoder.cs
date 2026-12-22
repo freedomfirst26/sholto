@@ -7,16 +7,16 @@ namespace Sholto.App.Audio;
 /// <summary>
 /// Decodes the four separated stem files into <see cref="StemSamples"/>, in parallel.
 /// Implements the <see cref="IStemDecoder"/> port, which lives in <c>Sholto.App.Analysis</c>
-/// because that project may not reference this one. With a pool the stems are decoded into
+/// because that project may not reference this one. The stems are decoded into
 /// reused buffers (the deck playing them hands them back when it lets them go), so switching
-/// to stems no longer allocates four track-sized arrays per load.
+/// to stems does not allocate four track-sized arrays per load.
 /// </summary>
-public sealed class StemDecoder(IAudioFileDecoder decoder, IBackgroundWork? background = null, ISampleBufferPool? pool = null)
+public sealed class StemDecoder(IAudioFileDecoder decoder, IBackgroundWork background, ISampleBufferPool pool)
     : IStemDecoder
 {
     private readonly IAudioFileDecoder _decoder = decoder;
-    private readonly IBackgroundWork _background = background ?? new PoolBackgroundWork();
-    private readonly ISampleBufferPool? _pool = pool;
+    private readonly IBackgroundWork _background = background;
+    private readonly ISampleBufferPool _pool = pool;
 
     /// <inheritdoc/>
     public async Task<StemSamples> DecodeAsync(StemPaths paths, CancellationToken ct = default)
@@ -42,6 +42,5 @@ public sealed class StemDecoder(IAudioFileDecoder decoder, IBackgroundWork? back
         return new StemSamples(dT.Result, vT.Result, bT.Result, oT.Result);
     }
 
-    private SampleBuffer Decode(string path) =>
-        _pool is null ? new SampleBuffer(_decoder.Decode(path)) : _decoder.DecodeInto(path, _pool);
+    private SampleBuffer Decode(string path) => _decoder.DecodeInto(path, _pool);
 }

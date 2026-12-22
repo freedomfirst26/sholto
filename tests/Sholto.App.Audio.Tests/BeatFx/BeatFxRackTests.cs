@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Sholto.App.Audio.BeatFx;
 using SoundFlow.Abstracts;
 using Sholto.App.Audio.Tests.Signals;
@@ -11,7 +12,7 @@ public sealed class BeatFxRackTests
     private readonly TestSignals _s = new();
 
     private List<SoundModifier> DeckChain() =>
-        new DeckEffectFactory(new TempoMath()).DeckChain.Select(f => f(null!, _s.Format)).ToList();
+        new DeckEffectFactoryBuilder().Build().DeckChain.Select(f => f(null!, _s.Format)).ToList();
 
     private BeatFxRack NewRack() => DeckChain().OfType<BeatFxRack>().Single();
 

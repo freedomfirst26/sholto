@@ -1,3 +1,4 @@
+using Sholto.App.Audio;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Performance;
@@ -28,7 +29,7 @@ public sealed class JogSeek(IDecks decks, IJogRecencyReader recency) : IJogSeek
     /// as usual and plays on into the loop.</summary>
     private void Seek(IDeckSession deck, double seconds)
     {
-        if (deck.Looping.ActiveLoopStartSec is { } start && deck.Looping.ActiveLoopEndSec is { } end && end > start)
+        if (deck.Looping.ActiveLoopStartSec() is { } start && deck.Looping.ActiveLoopEndSec() is { } end && end > start)
         {
             double now = deck.PlaybackSeconds;
             if (now >= start && now < end)

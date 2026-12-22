@@ -10,6 +10,7 @@ public interface IDeckPorts
     IDeckMixer Mixer { get; }
     IDeckEffects Effects { get; }
     IStemControl Stems { get; }
+    IDeckVocalEdits VocalEdits { get; }
     ITrackLoading Loading { get; }
     IDeckScratch Scratch { get; }
     IDeckPlayhead Playhead { get; }
