@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller.Gestures;
 
 namespace Sholto.Interface.Controller;

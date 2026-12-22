@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls.Chips;
 
 namespace Sholto.Interface.MainUI.ViewModels;

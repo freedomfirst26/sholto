@@ -1,6 +1,6 @@
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library.Markers;
-using Sholto.Data;
+using Sholto.Data.Cues;
 
 namespace Sholto.App.Tests;
 

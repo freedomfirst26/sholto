@@ -1,4 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.Interface.Controller.Gestures;
 

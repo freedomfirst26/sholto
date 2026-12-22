@@ -1,4 +1,7 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Tests;
 

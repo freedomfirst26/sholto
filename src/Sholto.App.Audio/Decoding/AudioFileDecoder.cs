@@ -1,7 +1,6 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
-using Sholto.Data;
 
 namespace Sholto.App.Audio.Decoding;
 

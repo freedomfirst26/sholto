@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
 using Sholto.Interface.MainUI.Controls.Minimap;
 
 namespace Sholto.Interface.MainUI.Controls.MemoryMarks;

@@ -14,7 +14,7 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.Host.Stacks;
 

@@ -6,7 +6,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Library;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;

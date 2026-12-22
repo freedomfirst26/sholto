@@ -5,7 +5,8 @@ using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Tests;
 

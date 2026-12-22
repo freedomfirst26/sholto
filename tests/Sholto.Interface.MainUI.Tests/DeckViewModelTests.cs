@@ -3,7 +3,14 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.BeatFx;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.Loops;
+using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 

@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Health;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;

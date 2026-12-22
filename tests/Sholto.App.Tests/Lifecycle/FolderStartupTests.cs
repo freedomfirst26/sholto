@@ -1,6 +1,8 @@
 using Sholto.App.Audio.Output;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
 
 namespace Sholto.App.Tests;
 

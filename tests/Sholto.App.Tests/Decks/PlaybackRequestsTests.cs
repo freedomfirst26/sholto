@@ -4,7 +4,7 @@ using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
-using Sholto.Data;
+using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
@@ -25,7 +25,7 @@ public class PlaybackRequestsTests
         public void Delete(int deck, int pad) { }
         public void SetMode(int deck, int pad, HotCueTriggerMode mode) { }
         public void SetAtPlayhead(int deck, int pad) { }
-        public void Update(int deck, int pad, Sholto.Data.CueColour colour, string? name) { }
+        public void Update(int deck, int pad, Sholto.Data.Mixer.CueColour colour, string? name) { }
         public Task ReloadAsync(int deck) => Task.CompletedTask;
 
         public bool LatchPreview(int deck)

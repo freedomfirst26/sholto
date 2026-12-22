@@ -1,5 +1,5 @@
 using Sholto.App.Audio.Loading;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 using System.Collections.Concurrent;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;

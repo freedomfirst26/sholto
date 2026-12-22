@@ -1,5 +1,7 @@
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

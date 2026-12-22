@@ -1,7 +1,19 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Folders;
+using Sholto.Data.Health;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Output;
+using Sholto.Data.RekordboxImport;
+using Sholto.Data.Surface;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.PhraseTransitions;
@@ -9,7 +21,6 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
-using Sholto.Data.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

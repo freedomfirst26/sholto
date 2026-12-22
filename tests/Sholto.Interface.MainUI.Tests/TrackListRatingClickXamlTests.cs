@@ -4,7 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Library;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels;
 

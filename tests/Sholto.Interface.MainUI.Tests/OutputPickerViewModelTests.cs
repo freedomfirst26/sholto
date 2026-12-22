@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Output;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests;

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Sholto.App.Audio.Output;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.PipeWire;
 

@@ -13,7 +13,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.TimeStretch;
-using Sholto.Data;
+using Sholto.Data.Timing;
 
 namespace Sholto.TestSupport;
 

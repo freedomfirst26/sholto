@@ -16,7 +16,8 @@ using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.Faceplate.Views;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.Interface.MainUI.Views;
 

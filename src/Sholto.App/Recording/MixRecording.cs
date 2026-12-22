@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis;
 using Sholto.App.Audio.Recording;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Recording;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Recording;
 

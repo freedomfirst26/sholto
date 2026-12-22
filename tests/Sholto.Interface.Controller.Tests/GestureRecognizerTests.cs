@@ -1,4 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Gestures;
 using Xunit;

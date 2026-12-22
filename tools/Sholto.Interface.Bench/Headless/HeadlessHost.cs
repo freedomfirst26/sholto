@@ -1,7 +1,7 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Output;
 using Sholto.App.Dsp;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;

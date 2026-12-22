@@ -6,7 +6,7 @@ using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Timing;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Backends.MiniAudio.Devices;

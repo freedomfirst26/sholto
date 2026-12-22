@@ -1,6 +1,8 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 
 namespace Sholto.App.Tests;
 

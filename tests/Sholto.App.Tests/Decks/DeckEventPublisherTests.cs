@@ -4,7 +4,13 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Tests;
 

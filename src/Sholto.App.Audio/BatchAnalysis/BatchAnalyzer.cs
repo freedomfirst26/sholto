@@ -7,7 +7,7 @@ using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio.Decoding;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.BatchAnalysis;
 

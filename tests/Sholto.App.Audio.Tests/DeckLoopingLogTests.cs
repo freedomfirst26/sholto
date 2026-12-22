@@ -4,7 +4,7 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Xunit;
 
 namespace Sholto.App.Audio.Tests;

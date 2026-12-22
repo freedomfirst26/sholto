@@ -1,6 +1,7 @@
 using Avalonia.Input;
-using Sholto.Data;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.Interface.Keyboard.Tests;
 

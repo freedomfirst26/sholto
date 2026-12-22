@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Analyzers;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Sholto.TestSupport;
 
 namespace Sholto.App.Tests;

@@ -1,5 +1,5 @@
 using Sholto.App.Audio.Decoding;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using SoundFlow.Enums;
 
 namespace Sholto.App.Audio.Decks;

@@ -1,5 +1,6 @@
 using Sholto.App.Browsing;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Decks;
 

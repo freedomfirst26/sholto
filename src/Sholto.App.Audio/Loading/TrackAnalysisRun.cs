@@ -10,7 +10,10 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Stems;
+using Sholto.Data.Timing;
+using Sholto.Data.VocalClash;
 using System.ComponentModel;
 
 namespace Sholto.App.Audio.Loading;

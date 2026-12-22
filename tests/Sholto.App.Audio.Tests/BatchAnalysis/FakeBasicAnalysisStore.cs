@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Sholto.App.Analysis.Stores;
 
 namespace Sholto.App.Audio.Tests.BatchAnalysis;

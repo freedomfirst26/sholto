@@ -1,4 +1,7 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 

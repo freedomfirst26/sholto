@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
 
 namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 

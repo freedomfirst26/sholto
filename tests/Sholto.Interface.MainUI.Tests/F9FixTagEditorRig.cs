@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.ViewModels;
 

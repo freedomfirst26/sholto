@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Analyzers;
-using Sholto.Data;
+using Sholto.Data.Stems;
 
 namespace Sholto.App.Audio.Stems;
 

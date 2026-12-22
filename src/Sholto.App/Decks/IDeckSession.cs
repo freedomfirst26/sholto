@@ -5,7 +5,10 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
 
 namespace Sholto.App.Decks;
 
@@ -87,7 +90,7 @@ public interface IDeckSession : IDeckPorts
     /// end-of-track flash from the frame clock. Allocates nothing.</summary>
     void SyncPlayPosition();
 
-    /// <summary>Monotonic ticks (<see cref="Sholto.Data.IMonotonicClock"/> time base) at which <see cref="PlayPosition"/> was true,
+    /// <summary>Monotonic ticks (<see cref="Sholto.Data.Timing.IMonotonicClock"/> time base) at which <see cref="PlayPosition"/> was true,
     /// from the audio callback's stamp; 0 when there is none.</summary>
     long AnchorTicks { get; }
 

@@ -9,7 +9,7 @@ using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Timing;
 using Sholto.App.Dsp;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scratch;

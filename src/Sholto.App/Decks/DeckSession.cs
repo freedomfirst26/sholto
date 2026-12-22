@@ -16,7 +16,11 @@ using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.Timing;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Decks;
 

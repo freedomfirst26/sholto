@@ -1,7 +1,8 @@
 using System.ComponentModel;
 using System.Globalization;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

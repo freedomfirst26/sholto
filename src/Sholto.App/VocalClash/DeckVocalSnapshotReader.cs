@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.VocalClash;
 

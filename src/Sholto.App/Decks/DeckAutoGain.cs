@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Effects;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 
 namespace Sholto.App.Decks;
 

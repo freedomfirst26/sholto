@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Decks;
 using SkiaSharp;
 
 namespace Sholto.Interface.MainUI.Controls;

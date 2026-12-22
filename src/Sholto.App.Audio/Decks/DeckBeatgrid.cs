@@ -5,7 +5,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Loading;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.Decks;
 

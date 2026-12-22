@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Mixer;
+using Sholto.Data.VocalClash;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Views;

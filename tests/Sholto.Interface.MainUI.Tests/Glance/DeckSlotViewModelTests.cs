@@ -1,7 +1,7 @@
 using Sholto.TestSupport.Allocation;
 using Microsoft.Extensions.Options;
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Loading;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;

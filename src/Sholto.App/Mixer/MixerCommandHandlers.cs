@@ -1,5 +1,8 @@
 using Sholto.App.Audio.Effects;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Stems;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Mixer;

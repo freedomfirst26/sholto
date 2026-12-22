@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 

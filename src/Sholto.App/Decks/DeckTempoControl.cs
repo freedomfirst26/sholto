@@ -1,6 +1,6 @@
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Tempo;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Decks;
 

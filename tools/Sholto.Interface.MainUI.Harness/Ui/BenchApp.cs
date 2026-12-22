@@ -1,6 +1,6 @@
 using Sholto.App;
 using Sholto.App.Audio.Decks;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
 

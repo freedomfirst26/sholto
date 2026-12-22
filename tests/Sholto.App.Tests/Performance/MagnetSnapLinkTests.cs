@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Library;
 using Sholto.TestSupport;
 using Xunit;
 

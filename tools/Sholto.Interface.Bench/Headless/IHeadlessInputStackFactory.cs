@@ -1,6 +1,6 @@
 using Sholto.App;
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Controller;
 
 namespace Sholto.Interface.Bench.Headless;

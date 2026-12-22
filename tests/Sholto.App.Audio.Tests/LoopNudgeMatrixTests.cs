@@ -123,9 +123,9 @@ public sealed class LoopNudgeMatrixTests
         long before = rig.Offset(period);
 
         // A quick flick: 16 ticks inside one frame, so the 20 ms seek lands at once, across the edge.
-        var origin = new Sholto.Data.Origin(Sholto.Data.InterfaceIds.Controller, "deck.jog", "jog.ring.turn");
+        var origin = new Sholto.Data.Messaging.Origin(Sholto.Data.Surface.InterfaceIds.Controller, "deck.jog", "jog.ring.turn");
         for (int i = 0; i < Ticks; i++)
-            rig.Platter.Handle(new Sholto.Data.TurnPlatter(1, direction, Sholto.Data.PlatterSurface.SideRing, false, origin));
+            rig.Platter.Handle(new Sholto.Data.Decks.TurnPlatter(1, direction, Sholto.Data.Appearance.PlatterSurface.SideRing, false, origin));
         for (int i = 0; i < 2 * period / LoopNudgeRig.BufferFrames; i++)
         {
             rig.Render(LoopNudgeRig.BufferFrames / (double)LoopNudgeRig.Rate);

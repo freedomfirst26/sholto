@@ -6,7 +6,7 @@ using Sholto.App.Audio.PipeWire;
 using Sholto.App.Audio.Recording;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Timing;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App;
 

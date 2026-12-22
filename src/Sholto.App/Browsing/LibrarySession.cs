@@ -7,7 +7,10 @@ using Sholto.App.Library;
 using Sholto.App.Library.Catalog;
 using Sholto.App.Library.Crates;
 using Sholto.App.Library.Tags;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Browsing;
@@ -335,7 +338,7 @@ public sealed class LibrarySession : ILibrarySession
         if (anchor == HarmonyReferenceKey) return;
         HarmonyReferenceKey = anchor;
         HarmonyReferenceChanged?.Invoke(anchor);
-        _publisher.Publish(new Sholto.Data.HarmonyReferenceChanged(
+        _publisher.Publish(new Sholto.Data.Decks.HarmonyReferenceChanged(
             anchor.ToRef(),
             anchor is { } a ? a.MixableKeys().Select(k => k.ToRef()).ToList() : []));
     }
