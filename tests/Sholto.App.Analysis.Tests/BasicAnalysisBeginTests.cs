@@ -16,7 +16,7 @@ public class BasicAnalysisBeginTests
         new FakeDetailAnalyzer(),
         new BeatgridAnalyzer(new BeatgridFactory(), new BeatTempoFitter(Microsoft.Extensions.Options.Options.Create(new BeatFitOptions())), new GridHealthFactory(Microsoft.Extensions.Options.Options.Create(new GridHealthOptions()))),
         new AnalysisReporter(Array.Empty<string>()),
-        new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer());
+        new Sholto.App.Analysis.Analyzers.Loudness.LoudnessAnalyzer(), new Sholto.App.Analysis.Scheduling.PoolBackgroundWork());
 
     private DecodedTrack Track() => new(Path, new float[4096], 48000, 2);
 
