@@ -24,4 +24,4 @@ The main process.
 
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
-- **B.** `BasicAnalysisStore` writes analysis through EF Core into SQLite; a later deck load reads it back.
+- **B.** `BasicAnalysisStore` and `SqliteKeyAnalysisStore` write analysis through EF Core into SQLite; a later deck load reads it back.

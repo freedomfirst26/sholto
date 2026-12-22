@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 205" role="img" aria-label="Flow A: controller MIDI becomes a gesture and a Command on the UI thread, reaches a deck through the bus, and is heard through the real-time audio thread." width="1240" height="205" style="color:#3a3f4a" font-family="Helvetica, Arial, sans-serif">
+<title>Flow A: controller MIDI becomes a gesture and a Command on the UI thread, reaches a deck through the bus, and is heard through the real-time audio thread.</title>
+<style>.bx{stroke-width:1.4} .dash{stroke-dasharray:5 4}
+.t1{font:600 12.5px Helvetica, Arial,sans-serif;fill:#1d1f24} .t2{font:11px Helvetica, Arial,sans-serif;fill:#5b6070}
+.al{font:italic 11px Helvetica, Arial,sans-serif;fill:#5b6070} .ft{font:600 15px Helvetica, Arial,sans-serif;fill:#1d1f24}
+.ln{stroke:currentColor;stroke-width:1.3} .ln.hot{stroke:#c2410c} .hotT{fill:#c2410c}
+.lane{stroke:#5b6070;stroke-width:1.2} .lane.hot{stroke:#c2410c;stroke-width:1.8}
+.fr{fill:none;stroke-width:1.2;stroke-dasharray:2 3} .fl{font:600 12px Helvetica, Arial,sans-serif;fill:#5b6070}
+.bd{fill:#b7791f} .bdt{font:700 9px Helvetica, Arial,sans-serif;fill:#f7f5f0} .tk{font:700 12px Helvetica, Arial,sans-serif;fill:#1f7a68}
+.L-ui .bx{fill:#dbe8fb;stroke:#2b5fb4} .fr.L-ui{stroke:#2b5fb4}
+.L-bus .bx{fill:#fdeccb;stroke:#b7791f} .fr.L-bus{stroke:#b7791f}
+.L-app .bx{fill:#d9f1ec;stroke:#1f7a68} .fr.L-app{stroke:#1f7a68}
+.L-eng .bx{fill:#ece2fb;stroke:#6b46c1} .fr.L-eng{stroke:#6b46c1}
+.L-ana .bx{fill:#e3e9fb;stroke:#4058b0} .fr.L-ana{stroke:#4058b0}
+.L-sto .bx{fill:#f3e3d6;stroke:#8a5a2b} .fr.L-sto{stroke:#8a5a2b}
+.L-ext .bx{fill:#fbe0e6;stroke:#b4234a} .fr.L-ext{stroke:#b4234a}
+.L-hw .bx{fill:#e8e8ea;stroke:#5b5f68} .fr.L-hw{stroke:#5b5f68}
+.L-host .bx{fill:#e2e5ea;stroke:#3d4654} .fr.L-host{stroke:#3d4654}
+.L-lib .bx{fill:#e6f2d9;stroke:#4f7a28} .fr.L-lib{stroke:#4f7a28}
+.L-tools .bx{fill:#f2f2f2;stroke:#777} .fr.L-tools{stroke:#777}
+</style>
+<rect width="1240" height="205" fill="#ffffff"/><defs><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="20" y="24" text-anchor="start" class="ft">A · Controller MIDI → deck → audio thread</text>
+<g class="L-hw"><rect x="20" y="38" width="150" height="90" rx="7" class="bx"/><text x="95" y="57" text-anchor="middle" class="t1">DDJ-FLX4</text><text x="95" y="73" text-anchor="middle" class="t2">jog / pad / fader</text><text x="95" y="88" text-anchor="middle" class="t2">MIDI bytes</text></g>
+<g class="L-ui"><rect x="195" y="38" width="150" height="90" rx="7" class="bx"/><text x="270" y="57" text-anchor="middle" class="t1">AlsaRawMidi</text><text x="270" y="73" text-anchor="middle" class="t2">MidiManager</text><text x="270" y="88" text-anchor="middle" class="t2">+ FLX4 mapping</text><text x="270" y="103" text-anchor="middle" class="t2">→ ControllerEvent</text></g>
+<line x1="171" y1="83" x2="194" y2="83" class="ln" marker-end="url(#af)"/>
+<g class="L-ui"><rect x="370" y="38" width="150" height="90" rx="7" class="bx"/><text x="445" y="57" text-anchor="middle" class="t1">GestureRecognizer</text><text x="445" y="73" text-anchor="middle" class="t2">GestureCommandTranslator</text><text x="445" y="88" text-anchor="middle" class="t2">→ Command</text><text x="445" y="103" text-anchor="middle" class="t2">Interface.Controller</text></g>
+<line x1="346" y1="83" x2="369" y2="83" class="ln" marker-end="url(#af)"/>
+<g class="L-bus"><rect x="545" y="38" width="150" height="90" rx="7" class="bx"/><text x="620" y="57" text-anchor="middle" class="t1">DataBus.Send</text><text x="620" y="73" text-anchor="middle" class="t2">synchronous</text><text x="620" y="88" text-anchor="middle" class="t2">Sholto.Data</text></g>
+<line x1="521" y1="83" x2="544" y2="83" class="ln" marker-end="url(#af)"/>
+<g class="L-app"><rect x="720" y="38" width="150" height="90" rx="7" class="bx"/><text x="795" y="57" text-anchor="middle" class="t1">Command handler</text><text x="795" y="73" text-anchor="middle" class="t2">→ DeckSession</text><text x="795" y="88" text-anchor="middle" class="t2">Sholto.App</text></g>
+<line x1="696" y1="83" x2="719" y2="83" class="ln" marker-end="url(#af)"/>
+<g class="L-eng"><rect x="895" y="38" width="150" height="90" rx="7" class="bx"/><text x="970" y="57" text-anchor="middle" class="t1">Deck · DeckMixer</text><text x="970" y="73" text-anchor="middle" class="t2">params / transport</text><text x="970" y="88" text-anchor="middle" class="t2">App.Audio</text></g>
+<line x1="871" y1="83" x2="894" y2="83" class="ln" marker-end="url(#af)"/>
+<g class="L-eng"><rect x="1070" y="38" width="150" height="90" rx="7" class="bx"/><text x="1145" y="57" text-anchor="middle" class="t1">CueOutputRouter</text><text x="1145" y="73" text-anchor="middle" class="t2">.GenerateAudio pulls</text><text x="1145" y="88" text-anchor="middle" class="t2">and mixes the decks</text><text x="1145" y="103" text-anchor="middle" class="t2">→ SoundFlow out</text></g>
+<line x1="1046" y1="83" x2="1069" y2="83" class="ln" marker-end="url(#af)"/>
+<path d="M195,140 V148 H345 V140" class="lane" fill="none"/><text x="270.0" y="164" text-anchor="middle" class="al">reader task</text>
+<path d="M370,140 V148 H1045 V140" class="lane" fill="none"/><text x="707.5" y="164" text-anchor="middle" class="al">UI thread (ControllerInput posts its drain here)</text>
+<path d="M1070,140 V148 H1220 V140" class="lane hot" fill="none"/><text x="1145.0" y="164" text-anchor="middle" class="al hotT">real-time audio thread</text>
+<text x="20" y="188" text-anchor="start" class="t2">Back out: Events on the bus → view models and ControllerFeedback (LEDs over MIDI). The audio thread is promoted through rtkit; it reads the settings the UI thread writes.</text>
+</svg>
