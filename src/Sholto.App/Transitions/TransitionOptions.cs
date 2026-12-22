@@ -15,7 +15,7 @@ public sealed class TransitionOptions
     /// <summary>How far, in bars, the incoming deck may be off its planned bar before it is corrected.</summary>
     public double BarCheckToleranceBars { get; set; } = 0.5;
 
-    /// <summary>How far, in bars, a deck placed exactly on a bar may read short of it: a bar read from a whole-sample
+    /// <summary>How far, in bars, a deck placed exactly on a bar may read short of or past it: a bar read from a whole-sample
     /// position is off by up to half a sample (about 5e-6 bar at 124 BPM). Far above that, far below a frame.</summary>
     public double BarReadToleranceBars { get; set; } = 1e-4;
 
