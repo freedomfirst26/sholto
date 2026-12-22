@@ -8,7 +8,7 @@ namespace Sholto.Interface.Bench.Channels;
 /// <param name="frequencyHz">Tone frequency.</param>
 /// <param name="sampleRate">Frames per second of the buffers written.</param>
 /// <param name="amplitude">Peak level of the tone, full scale 1.</param>
-public sealed class ToneFrameWriter(int channelIndex, double frequencyHz, int sampleRate, float amplitude)
+public sealed class ToneFrameWriter(int channelIndex, double frequencyHz, int sampleRate, float amplitude) : IToneFrameWriter
 {
     private readonly int _channelIndex = channelIndex;
     private readonly double _step = 2 * Math.PI * frequencyHz / sampleRate;

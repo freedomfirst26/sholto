@@ -22,6 +22,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 {
     private const int PadsPerPage = 8;
     private const int PadPageCount = 8;
+    private const int CentreDetent = 64;
+    private const double CentredPosition = 0.5;
+    private const double StepsPerUnitBelowCentre = 128.0;
+    private const double StepsPerUnitAboveCentre = 126.0;
 
     private readonly DdjFlx4Options _o;
 
@@ -169,9 +173,9 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats, KEY SHIFT pads report
         // their press (the recognizer gives pad 1 the Key lock toggle; the rest mean nothing). The KEYBOARD
         // and PAD FX2 pads have no job: they fall through to null and send nothing.
-        // (HOT CUE and the PAD FX1 echo and roll pads are matched above,
+        // (HOT CUE and PAD FX1 pads 1 to 7 are matched above,
         // since they need both edges.) The Controller tracks the active page only to know
-        // which pad LEDs to repaint on a page switch (see Controller.SetPadPage).
+        // which pad LEDs to repaint on a page switch (see ControllerSurface.SetPadPage).
         if (msg.Channel == _o.PadDeck0Channel || msg.Channel == _o.PadDeck1Channel)
         {
             int deck = msg.Channel == _o.PadDeck0Channel ? 0 : 1;
@@ -265,7 +269,9 @@ public sealed class DdjFlx4Mapping : IControllerMapping
     /// <summary>A centre-detented control's 7-bit MSB as 0..1 with the detent (64) at exactly 0.5: 0..64 over 128
     /// steps, 64..127 over 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays strictly increasing. (A plain
     /// value / 127 puts the detent at 0.504: +0.07 dB on an EQ band, +0.05 dB of trim, +0.05 % of tempo.)</summary>
-    private double Centred(int value) => value <= 64 ? value / 128.0 : 0.5 + (value - 64) / 126.0;
+    private double Centred(int value) => value <= CentreDetent
+        ? value / StepsPerUnitBelowCentre
+        : CentredPosition + (value - CentreDetent) / StepsPerUnitAboveCentre;
 
     public ControllerEvent? Translate(CcEvent msg)
     {
@@ -282,17 +288,14 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         if (msg.Control == _o.ChannelVolumeControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
             return new ControllerEvent.ChannelVolumeMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
 
-        // Per-deck TRIM knob: 14-bit, MSB only (128 steps). The centre detent (64) is exactly 0.5, unity, so an
-        // untouched trim is bypassed bit-exact rather than +0.07 dB.
+        // Per-deck TRIM knob: 14-bit, MSB only (128 steps), centre = unity.
         if (msg.Control == _o.TrimControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
             return new ControllerEvent.TrimMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, Centred(msg.Value));
 
         // Per-deck tempo fader: 14-bit, MSB only (LSB ignored; 128 steps is
         // plenty for pitch fader resolution). Pioneer convention: top of the
         // fader sends MSB = 0 (slow / negative pitch), bottom sends MSB = 127
-        // (fast / positive pitch). The centre detent sends 64, which maps
-        // piecewise to exactly 0.5 (1.0x): 0..64 over 128 steps, 64..127 over
-        // 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays monotonic.
+        // (fast / positive pitch).
         if (msg.Control == _o.TempoControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
         {
             return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, Centred(msg.Value));
@@ -310,8 +313,8 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 
         // Per-deck EQ pots (14-bit, MSB only here). FLX-4 sends HI/MID/LOW on
         // their own controls — Deck0Channel = Deck 1, Deck1Channel = Deck 2.
-        // The centre detent (64) is exactly 0.5: a flat band (unity gain, the
-        // EQ's bypass) and, in stem-level mode, a stem at exactly unity.
+        // Centre = a flat band (unity gain, the EQ's bypass) and, in stem-level
+        // mode, a stem at exactly unity.
         if ((msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel) &&
             (msg.Control == _o.EqHighControl || msg.Control == _o.EqMidControl || msg.Control == _o.EqLowControl))
         {

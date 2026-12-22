@@ -15,7 +15,7 @@ public class CommandHandlersFactoryTests
 
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new Sholto.App.Lifecycle.NullHintCounter(), Microsoft.Extensions.Options.Options.Create(new GlanceOptions()), new RecordingLogFactory(),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.BeatJumpOptions())).Register(
-            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle());
+            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new Sholto.App.Performance.SyncCommandHandler(new F9FakeMagnetSnap()));
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.

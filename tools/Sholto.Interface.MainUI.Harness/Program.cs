@@ -1,6 +1,8 @@
 using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
+using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Storage;
@@ -43,7 +45,8 @@ internal static class Program
             compute: (_, _) => throw new NotSupportedException(
                 "The MainUI harness renders via Deck.LoadStreaming, which never reaches AnalysisProvider."));
         var appThread = new AvaloniaAppThread();
-        var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs);
+        var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs,
+            new NullKeyAnalysisStore(), new BeatFxCatalog());
         var benchDeck = new BenchDeck(deckFactory);
         var crossfade = new EqualPowerCrossfade();
         var deckAdvance = new DeckAdvance(deckFactory);

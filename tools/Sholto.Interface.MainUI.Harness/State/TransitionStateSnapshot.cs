@@ -9,6 +9,9 @@ namespace Sholto.Interface.MainUI.Harness.State;
 /// outgoing deck is: <c>(Bar(to) - (ToBar + Bar(from) - FromBar)) x BarPeriodSec(to)</c>, in milliseconds.</summary>
 public sealed class TransitionStateSnapshot
 {
+    private const int DeckCount = 2;
+    private const double MsPerSecond = 1000.0;
+
     public string Stage { get; init; } = nameof(TransitionStage.Idle);
     public int FromDeck { get; init; } = -1;
     public int ToDeck { get; init; } = -1;
@@ -38,9 +41,9 @@ public sealed class TransitionStateSnapshot
     public TransitionStateSnapshot(TransitionChanged? latest, IEnumerable<TransitionStage> stages, IDecks decks)
     {
         Stages = [.. stages.Select(s => s.ToString())];
-        var bar = new double[2];
-        var period = new double[2];
-        for (int i = 0; i < 2; i++)
+        var bar = new double[DeckCount];
+        var period = new double[DeckCount];
+        for (int i = 0; i < DeckCount; i++)
         {
             var session = decks.DeckFor(i);
             var grid = session.SectionGrid;
@@ -59,6 +62,6 @@ public sealed class TransitionStateSnapshot
         BeatsToGo = t.BeatsToGo;
         Why = t.Why.ToString();
         if (t.FromDeck is 0 or 1 && t.ToDeck is 0 or 1)
-            IncomingErrorMs = (bar[t.ToDeck] - (t.ToBar + bar[t.FromDeck] - t.FromBar)) * period[t.ToDeck] * 1000.0;
+            IncomingErrorMs = (bar[t.ToDeck] - (t.ToBar + bar[t.FromDeck] - t.FromBar)) * period[t.ToDeck] * MsPerSecond;
     }
 }

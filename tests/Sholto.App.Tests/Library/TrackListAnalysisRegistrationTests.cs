@@ -20,7 +20,7 @@ public class TrackListAnalysisRegistrationTests
 
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new NullHintCounter(), Options.Create(new GlanceOptions()), new RecordingLogFactory()).Register(
             registry, bus, rig.Core, new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus), new InspectMode(bus),
-            rig.Platter, new NullAppLifecycle());
+            rig.Platter, new NullAppLifecycle(), transition: null);
 
         Assert.IsType<TrackListAnalysisHandler>(rig.Core.TrackListAnalysis);
         Assert.Contains(typeof(AnalyzeTrackList), registry.Registered);

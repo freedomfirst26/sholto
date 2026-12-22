@@ -22,7 +22,7 @@ namespace Sholto.App.Audio;
 /// provider never plays them). The "other" buffer is rewritten in place: it is a fresh
 /// decode owned by this load, and no extra track-length buffer is allocated.</para>
 /// </summary>
-public sealed class StemMixtureBalancer
+public sealed class StemMixtureBalancer : IStemMixtureBalancer
 {
     /// <summary>Rewrites <paramref name="stems"/>' Other buffer in place and returns the same
     /// <see cref="StemSamples"/>. A null or empty mixture leaves the stems untouched (a load path

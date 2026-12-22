@@ -111,7 +111,7 @@ internal sealed class TrackListDragRig
         var origin = new Origin(InterfaceIds.MainUI, "test", "load");
         foreach (var path in new[] { A, B, C }) list.Handle(new LoadSongToTrackList(path, origin));
 
-        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), bus, bus)
+        var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), bus, bus)
             .Create(new DdjFlx4Faceplate());
         var window = new MainWindow(overlay, themes.Catalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), new RecordingLogFactory()) { DataContext = vm };
         return new TrackListDragRig(library, sender, list, vm, window, clock, ratings);

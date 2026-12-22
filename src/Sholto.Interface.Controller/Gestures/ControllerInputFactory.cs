@@ -4,6 +4,8 @@ namespace Sholto.Interface.Controller.Gestures;
 
 public sealed class ControllerInputFactory(ILogFactory logs, bool phraseTransitions = false) : IControllerInputFactory
 {
+    private const string PlayLogCategory = "Play";
+
     private readonly ILogFactory _logs = logs;
     private readonly bool _phraseTransitions = phraseTransitions;
 
@@ -11,7 +13,8 @@ public sealed class ControllerInputFactory(ILogFactory logs, bool phraseTransiti
         IFrameClock clock)
     {
         var recognizer = new GestureRecognizer(_phraseTransitions);
-        return new ControllerInput(surface, recognizer, new GestureCommandTranslator(sender, recognizer, _logs.Create("Play")),
-            appThread, clock);
+        var translator = new PlayLoggingGestureCommandTranslator(
+            new GestureCommandTranslator(sender, recognizer), recognizer, _logs.Create(PlayLogCategory));
+        return new ControllerInput(surface, recognizer, translator, appThread, clock);
     }
 }

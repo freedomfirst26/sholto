@@ -62,7 +62,7 @@ internal sealed class TrackAnalysisRun(
     Action<long> setSampleCount,
     Func<StemSamples, StemMixDataProvider> buildStemProvider,
     Action<StemMixDataProvider, StemSamples> onStemsReady,
-    StemMixtureBalancer stemMixture,
+    IStemMixtureBalancer stemMixture,
     ILog log) : ITrackAnalysisRun
 {
     private readonly IAudioFileDecoder _decoder = decoder;
@@ -96,7 +96,7 @@ internal sealed class TrackAnalysisRun(
     private readonly Action<long> _setSampleCount = setSampleCount;
     private readonly Func<StemSamples, StemMixDataProvider> _buildStemProvider = buildStemProvider;
     private readonly Action<StemMixDataProvider, StemSamples> _onStemsReady = onStemsReady;
-    private readonly StemMixtureBalancer _stemMixture = stemMixture;
+    private readonly IStemMixtureBalancer _stemMixture = stemMixture;
 
     /// <inheritdoc/>
     public IAnalysisProvider AnalysisProvider { get; } = analysisProvider;

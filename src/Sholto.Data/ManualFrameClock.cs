@@ -18,6 +18,8 @@ public sealed class ManualFrameClock : IFrameClock
 
     public void Subscribe(IFrameTickHandler handler, int order) => _handlers.Add(handler, order);
 
+    public void Unsubscribe(IFrameTickHandler handler) => _handlers.Remove(handler);
+
     public void Tick() => _handlers.Dispatch(Now);
 
     /// <summary>Moves <see cref="Now"/> on by exactly <paramref name="span"/>. Only a clock built with a

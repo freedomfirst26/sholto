@@ -14,7 +14,7 @@ namespace Sholto.Interface.Controller.Gestures;
 /// <see cref="ReportControl"/>: it does nothing in the App, but while the guide is open it is echoed like any
 /// other command, so the guide can explain the control.</para>
 /// <para>Hot path (jog, faders): no allocation per call.</para></summary>
-internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRecognizer recognizer, ILog log)
+internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRecognizer recognizer)
     : IGestureCommandTranslator
 {
     // Not recognizer gestures: the name stamped on a modifier's release, so the echoed ReportControl tells
@@ -23,14 +23,6 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
 
     private readonly ICommandSender _sender = sender;
     private readonly IGestureRecognizer _recognizer = recognizer;
-    private readonly ILog _log = log;
-
-    /// <summary>One line per PLAY press with both decks' SHIFT state: it names a cross-deck chord at a glance.</summary>
-    private void LogPlay(int deck, string meaning) =>
-        _log.Write(LogLevel.Info,
-            $"deck {deck + 1} via controller → {meaning} (shift held: d1={YesNo(_recognizer.IsShiftHeld(0))} d2={YesNo(_recognizer.IsShiftHeld(1))})");
-
-    private string YesNo(bool b) => b ? "yes" : "no";
 
     public void Translate(in Gesture g)
     {
@@ -38,11 +30,9 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
         switch (g.Id)
         {
             case GestureIds.PlayPress:
-                LogPlay(deck, "play");
                 _sender.Send(new TogglePlay(deck, By("deck.play", g.Id, deck)));
                 break;
             case GestureIds.PlayQueue:
-                LogPlay(deck, "queue");
                 _sender.Send(new QueueTransition(deck, By("deck.play", g.Id, deck)));
                 break;
             case GestureIds.CueTransportPlain:
@@ -228,7 +218,7 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
 
             case GestureIds.BeatFxShorter:
             case GestureIds.BeatFxLonger:
-                _sender.Send(new ChangeBeatFxLength(-1, g.Id == GestureIds.BeatFxShorter ? -1 : +1,
+                _sender.Send(new ChangeBeatFxLength(Origin.NoDeck, g.Id == GestureIds.BeatFxShorter ? -1 : +1,
                     By(g.Id == GestureIds.BeatFxShorter ? "beat.nudge.back" : "beat.nudge.forward", g.Id, Origin.NoDeck)));
                 break;
 

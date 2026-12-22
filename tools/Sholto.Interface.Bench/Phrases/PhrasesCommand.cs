@@ -1,5 +1,3 @@
-using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Music;
 using Sholto.App.Storage.Labelled;
@@ -45,7 +43,7 @@ public sealed class PhrasesCommand(
             var basic = _adjusted.Create(track);
             if (basic is null) { Skip(track, "no cached analysis (load it on a deck once)"); continue; }
 
-            var grid = GridOf(basic);
+            var grid = basic.TrackGrid();
             if (grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
 
             var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, MusicStyle.Unknown);
@@ -58,12 +56,6 @@ public sealed class PhrasesCommand(
         _output.Write(_formatter.FormatMetrics(_metrics.Compute(measured)));
         return measured.Count == 0 ? 1 : 0;
     }
-
-    /// <summary>The constant-spacing grid behind the analysis arrays, as long as the peaks (the track).</summary>
-    /// <remarks>Mirrors SectionLayoutFactory.GridOf, so the grid matches a deck's.</remarks>
-    private Beatgrid GridOf(BasicAnalysis basic) =>
-        new(basic.BeatTimes, basic.DownbeatTimes, basic.Bpm,
-            basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak);
 
     private void Skip(LabelledTrack track, string reason) => _output.WriteLine($"-- skipped {track.Title}: {reason}");
 }

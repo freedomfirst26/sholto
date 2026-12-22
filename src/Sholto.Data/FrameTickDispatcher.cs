@@ -16,6 +16,9 @@ public sealed class FrameTickDispatcher
         _handlers = next;
     }
 
+    public void Remove(IFrameTickHandler handler) =>
+        _handlers = Array.FindAll(_handlers, entry => !ReferenceEquals(entry.Handler, handler));
+
     public void Dispatch(DateTime now)
     {
         foreach (var (_, handler) in _handlers) handler.OnFrame(now);

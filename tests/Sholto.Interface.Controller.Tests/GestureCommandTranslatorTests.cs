@@ -10,11 +10,12 @@ public class GestureCommandTranslatorTests
 
     private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
     private readonly RecordingCommandSender _sender = new();
-    private readonly GestureCommandTranslator _translator;
+    private readonly IGestureCommandTranslator _translator;
 
     private readonly RecordingLogFactory _logs = new();
 
-    public GestureCommandTranslatorTests() => _translator = new GestureCommandTranslator(_sender, _recognizer, _logs.Create("Play"));
+    public GestureCommandTranslatorTests() => _translator = new PlayLoggingGestureCommandTranslator(
+        new GestureCommandTranslator(_sender, _recognizer), _recognizer, _logs.Create("Play"));
 
     [Fact]
     public void A_play_press_logs_the_deck_and_both_shift_states()

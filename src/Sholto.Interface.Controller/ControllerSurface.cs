@@ -14,8 +14,6 @@ namespace Sholto.Interface.Controller;
 /// from the App's events, so the Controller lights nothing on its own.</summary>
 public sealed class ControllerSurface : IControlSurface
 {
-    // Set SHOLTO_MIDI_LOG=1 to print every incoming MIDI message ([MIDI raw] …) —
-    // handy for discovering which channel/note a button sends when mapping it.
     private readonly IMidiConnection _midi;
 
     public ButtonWithLight MasterCue { get; }
