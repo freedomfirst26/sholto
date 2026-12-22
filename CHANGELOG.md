@@ -32,6 +32,8 @@ changed at the decks, not which class moved.
 ### Fixed
 
 - **SHIFT + PLAY no longer lands a phrase late or early when a deck sits exactly on a phrase line.** A track cued on the line now comes in on that line.
+- **One very long recording no longer uses up memory for the rest of the session.** Loading a mix of an hour or more used to keep several GB in use until you restarted Sholto, and could stop M4A songs loading afterwards; now that memory is given back.
+- **No more small click when the stems arrive on a playing deck** with Key lock on and the tempo moved.
 - The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
 - **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
 - A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.

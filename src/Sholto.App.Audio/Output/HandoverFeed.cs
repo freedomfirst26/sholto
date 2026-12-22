@@ -14,6 +14,10 @@ internal sealed class HandoverFeed(ISoundDataProvider initial) : ISoundDataProvi
     private IHandoverTarget? _pending;
     private ISoundDataProvider? _retired;
 
+    // The last frame handed to the player, for the next provider to continue from. Written by the audio thread; read by whichever
+    // thread applies a handover (the app thread only while the deck is not playing).
+    private float _lastLeft, _lastRight;
+
     /// <summary>The provider being read now.</summary>
     public ISoundDataProvider Current => Volatile.Read(ref _current);
 
@@ -31,7 +35,7 @@ internal sealed class HandoverFeed(ISoundDataProvider initial) : ISoundDataProvi
         var next = Interlocked.Exchange(ref _pending, null);
         if (next is null) return;
         var old = Volatile.Read(ref _current);
-        next.StartAt(old.Position);
+        next.StartAt(old.Position, _lastLeft, _lastRight);
         Volatile.Write(ref _current, next);
         // Disposed with this provider (the old one may still be mid-read on the audio thread when the app thread swaps).
         var earlier = Interlocked.Exchange(ref _retired, old);
@@ -41,7 +45,13 @@ internal sealed class HandoverFeed(ISoundDataProvider initial) : ISoundDataProvi
     public int ReadBytes(Span<float> buffer)
     {
         if (Volatile.Read(ref _pending) is not null) ApplyPending();
-        return Volatile.Read(ref _current).ReadBytes(buffer);
+        int read = Volatile.Read(ref _current).ReadBytes(buffer);
+        if (read >= 2)
+        {
+            _lastLeft = buffer[read - 2];
+            _lastRight = buffer[read - 1];
+        }
+        return read;
     }
 
     public int Position => Current.Position;

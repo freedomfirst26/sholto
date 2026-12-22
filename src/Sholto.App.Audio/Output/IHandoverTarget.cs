@@ -7,6 +7,8 @@ namespace Sholto.App.Audio.Output;
 /// track at the same position (the stems sum back to the mix).</summary>
 internal interface IHandoverTarget : ISoundDataProvider
 {
-    /// <summary>Audio thread (or before the provider is ever read): start reading at <paramref name="position"/> samples.</summary>
-    void StartAt(int position);
+    /// <summary>Audio thread (or before the provider is ever read): start reading at <paramref name="position"/> samples.
+    /// <paramref name="lastLeft"/> and <paramref name="lastRight"/> are the last frame the outgoing provider played, for a target
+    /// whose first buffer cannot be sample-exact (a time-stretch starting afresh) to declick from.</summary>
+    void StartAt(int position, float lastLeft, float lastRight);
 }

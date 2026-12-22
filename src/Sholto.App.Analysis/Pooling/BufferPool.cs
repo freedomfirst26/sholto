@@ -4,7 +4,8 @@ namespace Sholto.App.Analysis.Pooling;
 
 /// <summary>Keeps released arrays and hands them out again, so a load reuses the arrays of the track it replaced instead
 /// of allocating fresh ones. New arrays are never smaller than the largest seen, so the kept set converges on arrays that fit any
-/// track in the set. Thread-safe; any thread but the audio thread.</summary>
+/// track in the set. Arrays past <see cref="BufferPoolOptions.MaxPooledLength"/> (one very long track) are handed out but never
+/// kept, and do not count as the largest seen. Thread-safe; any thread but the audio thread.</summary>
 public sealed class BufferPool<T> : IBufferPool<T>
 {
     private readonly int _maxIdle;
@@ -15,7 +16,11 @@ public sealed class BufferPool<T> : IBufferPool<T>
     public BufferPool(IOptions<BufferPoolOptions> options)
     {
         _maxIdle = Math.Max(0, options.Value.MaxIdleBuffers);
+        MaxPooledLength = Math.Max(0, options.Value.MaxPooledLength);
     }
+
+    /// <inheritdoc/>
+    public int MaxPooledLength { get; }
 
     /// <summary>Arrays waiting to be reused.</summary>
     public int IdleCount
@@ -42,7 +47,7 @@ public sealed class BufferPool<T> : IBufferPool<T>
                 return new PooledBuffer<T>(reused, minLength, this);
             }
             size = Math.Max(minLength, _largest);
-            _largest = size;
+            if (size <= MaxPooledLength) _largest = size;
         }
         return new PooledBuffer<T>(GC.AllocateUninitializedArray<T>(size), minLength, this);
     }
@@ -50,13 +55,17 @@ public sealed class BufferPool<T> : IBufferPool<T>
     /// <inheritdoc/>
     public PooledBuffer<T> Adopt(T[] array)
     {
-        lock (_lock) _largest = Math.Max(_largest, array.Length);
+        if (array.Length <= MaxPooledLength)
+        {
+            lock (_lock) _largest = Math.Max(_largest, array.Length);
+        }
         return new PooledBuffer<T>(array, array.Length, this);
     }
 
     /// <inheritdoc/>
     public void Return(T[] array)
     {
+        if (array.Length > MaxPooledLength) return; // left to the GC
         lock (_lock)
         {
             _idle.Add(array);

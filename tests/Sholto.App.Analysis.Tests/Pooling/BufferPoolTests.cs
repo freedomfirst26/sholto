@@ -78,6 +78,61 @@ public class BufferPoolTests
         Assert.Equal(1, pool.IdleCount);
     }
 
+    private static BufferPool<float> PoolKeepingUpTo(int maxPooledLength) =>
+        new(Options.Create(new BufferPoolOptions { MaxPooledLength = maxPooledLength }));
+
+    [Fact]
+    public void An_array_past_the_length_limit_is_not_kept()
+    {
+        var pool = PoolKeepingUpTo(1000);
+        pool.Rent(1001).Release();
+        pool.Adopt(new float[5000]).Release();
+
+        Assert.Equal(0, pool.IdleCount);
+    }
+
+    [Fact]
+    public void An_array_exactly_at_the_length_limit_is_kept()
+    {
+        var pool = PoolKeepingUpTo(1000);
+        pool.Rent(1000).Release();
+
+        Assert.Equal(1, pool.IdleCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void After_one_very_long_track_a_normal_rent_is_normal_sized(bool adopted)
+    {
+        var pool = PoolKeepingUpTo(1000);
+        pool.Rent(300).Release();
+        var longTrack = adopted ? pool.Adopt(new float[5000]) : pool.Rent(5000);
+
+        Assert.Equal(5000, longTrack.Length);
+        Assert.Equal(300, pool.Rent(200).Capacity); // the kept one
+        Assert.Equal(300, pool.Rent(200).Capacity); // a new one, sized by the normal track
+        longTrack.Release();
+        Assert.Equal(300, pool.Rent(200).Capacity);
+    }
+
+    [Fact]
+    public void A_very_long_track_does_not_push_normal_arrays_out()
+    {
+        var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions { MaxIdleBuffers = 1, MaxPooledLength = 1000 }));
+        var normal = pool.Rent(300);
+        var array = normal.Segment.Array;
+        var longTrack = pool.Rent(5000);
+        normal.Release();
+        longTrack.Release();
+
+        Assert.Same(array, pool.Rent(200).Segment.Array);
+    }
+
+    [Fact]
+    public void Options_default_to_fifteen_minutes_of_stereo_as_the_longest_kept_array() =>
+        Assert.Equal(86_400_000, new BufferPoolOptions().MaxPooledLength);
+
     [Fact]
     public void Options_default_to_six_idle_buffers() => Assert.Equal(6, new BufferPoolOptions().MaxIdleBuffers);
 }
