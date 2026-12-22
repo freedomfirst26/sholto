@@ -58,7 +58,7 @@ changed at the decks, not which class moved.
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
 - **The installer retries a dropped download and leaves your old GPU pack alone if one fails.** It checks every GPU pack file before using it, so a broken download never leaves a half-installed pack behind.
-- **Drum & bass gets real DROP labels.** Two-step drops (kick on 1 and the "and" of 3) and drops after a build that keeps its drums are now recognised, so the section map says BUILD and DROP instead of VERSE and CHORUS. Tracks tagged with a dance genre (drum & bass, house, techno, dubstep and the like) never show VERSE or CHORUS, and the intro and outro now start and end on a phrase line, so they read 16 or 24 bars instead of 18, 15 or 12.
+- **Drum & bass gets real DROP labels.** Two-step drops (kick on 1 and the "and" of 3) and drops after a build that keeps its drums are now recognised, so the section map says BUILD and DROP where they are. The intro and outro now start and end on a phrase line, so they read 16 or 24 bars instead of 18, 15 or 12.
 - **Hot cues show in their colours** on the waveform and the overview, each with its pad number, instead of looking like plain markers.
 - **Your cues stay on the beat when you fix the beatgrid.** Nudging the grid or changing the BPM now moves memory cues, saved loops, hot cues and the cue point along with their beats, so they stay on the kick you set them on.
 
@@ -66,6 +66,7 @@ changed at the decks, not which class moved.
 
 - Windows code removed from the main line; it is parked on branch park/windows.
 - **PAD FX1 pads 2 and 3 swapped: pad 2 is now Crush and pad 3 is Roll.** The page now reads Echo, Crush, Roll, Trans from pad 1 to pad 4; the controller guide shows the new order.
+- **Sections are now Intro, Build, Drop, Breakdown, Outro or Section on every track; Verse and Chorus are gone.** The genre tag no longer matters, and songs already in your library show the new names the next time you load them.
 
 ### Fixed
 
@@ -89,7 +90,7 @@ changed at the decks, not which class moved.
 - **The rekordbox import no longer puts cues on the wrong song.** A song with the same file name but a different folder and a different length is now reported as not found.
 - The installer checks the Sholto download against the checksum GitHub publishes, and changes nothing when it does not match.
 - Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
-- **Drops and builds on the phrase strip start in the right place for dance music.** In drum & bass and other dance genres, a drop is now marked from the bar where the bass comes in (not 16 bars late), and a build covers the whole riser before it instead of a short stub. Tracks no longer fail to get section labels when the last section is one bar long.
+- **Drops and builds on the phrase strip start in the right place.** A drop is now marked from the bar where the bass comes in (not 16 bars late), and a build covers the whole riser before it instead of a short stub. Tracks no longer fail to get section labels when the last section is one bar long.
 - **Loading a track or its stems no longer makes the other deck stutter.** Loading onto one deck while the other plays, or the moment its stems arrive, could freeze the audio for a split second mid-mix (worst when the computer was short of memory). Loads now reuse the memory of the track they replace instead of grabbing hundreds of megabytes each time, and the switch to stems happens on the exact sample with no gap.
 - **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
 - **Cueing the other deck no longer changes the tempo of the deck that's playing.** Tapping CUE on the waiting deck in time with the playing one could make Magnalock snap the wrong way: the playing deck took the cued deck's tempo (174 dropped to 172 mid-mix). Now the deck that was already playing always leads, and the deck coming in follows.

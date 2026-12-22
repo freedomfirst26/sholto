@@ -1,4 +1,3 @@
-using Sholto.App.Analysis.Music;
 using Sholto.App.Audio.Decoding;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
@@ -50,7 +49,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
         var appThread = new ImmediateAppThread();
         var clock = new SettableFrameClock();
         var sessions = new DeckSessionFactory(
-            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), new MusicStyleFactory(new MusicStyleOptions()), clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());
+            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = new CoreFactory(

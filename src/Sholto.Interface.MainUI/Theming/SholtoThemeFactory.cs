@@ -41,8 +41,6 @@ namespace Sholto.Interface.MainUI.Theming;
 ///     "buildUp":   "#RRGGBB",
 ///     "drop":      "#RRGGBB",
 ///     "breakdown": "#RRGGBB",
-///     "verse":     "#RRGGBB",
-///     "chorus":    "#RRGGBB",
 ///     "bridge":    "#RRGGBB",
 ///     "outro":     "#RRGGBB"
 ///   },
@@ -249,8 +247,6 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
             BuildUp:   Get("buildUp",   derived.BuildUp),
             Drop:      Get("drop",      derived.Drop),
             Breakdown: Get("breakdown", derived.Breakdown),
-            Verse:     Get("verse",     derived.Verse),
-            Chorus:    Get("chorus",    derived.Chorus),
             Bridge:    Get("bridge",    derived.Bridge),
             Outro:     Get("outro",     derived.Outro),
             Transition: derived.Transition);

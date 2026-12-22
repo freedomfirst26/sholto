@@ -1,6 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Analysis.Music;
 using Sholto.Data.Appearance;
 
 namespace Sholto.App.Tests.Segments;
@@ -16,7 +15,7 @@ public sealed class PhraseSectionEndsTests
     {
         var options = new PhraseSectionOptions();
         var analyzer = new PhraseSectionAnalyzer(new FixedBarFeatureExtractor(b.Build().Features), new PhraseSectionLabeler(options), options);
-        return analyzer.Analyze(_peaks, _grid, 48000, MusicStyle.Dance);
+        return analyzer.Analyze(_peaks, _grid, 48000);
     }
 
     [Fact]
