@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Xunit;
 
 namespace Sholto.App.Audio.Tests;

@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Sholto.TestSupport.Logging;
 
 namespace Sholto.Data.Tests;

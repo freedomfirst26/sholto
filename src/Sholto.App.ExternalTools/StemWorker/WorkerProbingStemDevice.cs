@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.ExternalTools.StemWorker;
 

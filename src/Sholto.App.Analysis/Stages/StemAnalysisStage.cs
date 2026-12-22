@@ -67,7 +67,7 @@ public sealed class StemAnalysisStage(
             // Cached stems skip the worker, so say it here: the files are what is left to do.
             _reporter.Running(filePath, AnalysisSteps.Stems, 1.0, AnalysisSteps.StemsLoadingMessage);
             var samples = await _stemDecoder.DecodeAsync(paths, ct);
-            IReadOnlyList<Sholto.Data.VocalRegion> regions;
+            IReadOnlyList<Sholto.Data.VocalClash.VocalRegion> regions;
             try
             {
                 // normalizeBands stays false so the vocal envelope is comparable

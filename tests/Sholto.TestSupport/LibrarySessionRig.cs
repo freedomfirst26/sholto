@@ -5,7 +5,9 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.TestSupport.Logging;
 

@@ -1,5 +1,5 @@
 using Sholto.App.Decks.MemoryCues;
-using Sholto.Data;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Decks;
 

@@ -1,6 +1,7 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Recording;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Recording;
 
 namespace Sholto.App.Tests.Recording;
 

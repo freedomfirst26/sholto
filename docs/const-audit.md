@@ -78,25 +78,25 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.Data
 
-### src/Sholto.Data/StemMuteChanged.cs
+### src/Sholto.Data/Stems/StemMuteChanged.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 8 | `StemsPerDeck = 3` | keep | Shared cross-project contract (controller feedback reads it). |
 
-### src/Sholto.Data/Origin.cs
+### src/Sholto.Data/Messaging/Origin.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 14 | `NoDeck = -1` | keep | Sentinel. |
 
-### src/Sholto.Data/DataBus.cs
+### src/Sholto.Data/Messaging/DataBus.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 13 | `MaxPublishDepth = 16` | keep | Guard: loop detection on nested publishes, not a feel value. |
 
-### src/Sholto.Data/SetBackspinTime.cs
+### src/Sholto.Data/Mixer/SetBackspinTime.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -104,7 +104,7 @@ the constructor into a field, never per block or per sample.
 | 12 | `Max = 3.0` | keep | Shared contract, as Min. |
 | 15 | `Default = 0.6` | keep | Shared contract: the setting's default lives with the command that carries it. |
 
-### src/Sholto.Data/SetBackspinDistance.cs
+### src/Sholto.Data/Mixer/SetBackspinDistance.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|

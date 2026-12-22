@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio;
 

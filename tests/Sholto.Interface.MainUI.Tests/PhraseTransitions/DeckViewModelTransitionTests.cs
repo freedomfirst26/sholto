@@ -1,4 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
 using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.ViewModels;
 

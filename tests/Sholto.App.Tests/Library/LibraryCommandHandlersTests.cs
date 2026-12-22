@@ -1,6 +1,9 @@
 using Sholto.App.Glance;
 using Sholto.App.Library.Tags;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.App.Browsing;
 
 namespace Sholto.App.Tests;

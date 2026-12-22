@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Midi;
 

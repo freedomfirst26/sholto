@@ -1,5 +1,26 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Appearance;
+using Sholto.Data.BeatFx;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Folders;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Output;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Recording;
+using Sholto.Data.Stems;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
+using Sholto.Data.Transitions;
+using Sholto.Data.Tutorial;
+using Sholto.Data.VocalClash;
 using Sholto.App.Commands;
 using Sholto.App.Mixer;
 using Sholto.App.Audio.BeatFx;
@@ -13,8 +34,6 @@ using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Performance;
 using Sholto.App.Transitions;
-using Sholto.Data.BeatFx;
-using Sholto.Data.Transitions;
 
 namespace Sholto.App;
 

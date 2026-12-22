@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.Interface.MainUI.Tests.WaveformStyles;
 

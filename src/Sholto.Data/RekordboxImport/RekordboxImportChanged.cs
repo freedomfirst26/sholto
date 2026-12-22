@@ -1,3 +1,5 @@
+using Sholto.Data.Messaging;
+
 namespace Sholto.Data.RekordboxImport;
 
 /// <summary>The rekordbox import's state. State, a singleton (slot 0): there is at most one import.

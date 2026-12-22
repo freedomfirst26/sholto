@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Library.Tags;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage;
 

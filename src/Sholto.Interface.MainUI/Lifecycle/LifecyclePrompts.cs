@@ -1,5 +1,11 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Folders;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Lifecycle;

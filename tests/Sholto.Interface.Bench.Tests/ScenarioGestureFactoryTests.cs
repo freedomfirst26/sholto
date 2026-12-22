@@ -3,7 +3,7 @@ using Sholto.Interface.Bench.Scenario;
 using ControllerEvent = Sholto.Interface.Controller.Midi.ControllerEvent;
 using EqBand = Sholto.Interface.Controller.Model.EqBand;
 using JogSource = Sholto.Interface.Controller.Model.JogSource;
-using PadPage = Sholto.Data.PadPage;
+using PadPage = Sholto.Data.Surface.PadPage;
 
 namespace Sholto.Interface.Bench.Tests;
 

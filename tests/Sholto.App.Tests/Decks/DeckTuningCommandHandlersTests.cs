@@ -1,6 +1,11 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Appearance;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Tests;

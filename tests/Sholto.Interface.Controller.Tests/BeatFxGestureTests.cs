@@ -1,5 +1,6 @@
-using Sholto.Data;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Tests.Pipeline;

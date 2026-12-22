@@ -7,7 +7,6 @@ using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
 
 namespace Sholto.App.Audio.Tests;
 

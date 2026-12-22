@@ -3,7 +3,7 @@
              xmlns:vm="using:Sholto.Interface.MainUI.ViewModels"
              xmlns:v="using:Sholto.Interface.MainUI.Views"
              xmlns:glance="using:Sholto.Interface.MainUI.ViewModels.Glance"
-             xmlns:data="using:Sholto.Data"
+             xmlns:data="using:Sholto.Data.Mixer"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
              xmlns:chips="using:Sholto.Interface.MainUI.Controls.Chips"

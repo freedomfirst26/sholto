@@ -1,4 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Decks.MemoryCues;
 

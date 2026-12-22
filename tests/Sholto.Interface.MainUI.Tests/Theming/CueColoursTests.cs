@@ -1,5 +1,5 @@
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 

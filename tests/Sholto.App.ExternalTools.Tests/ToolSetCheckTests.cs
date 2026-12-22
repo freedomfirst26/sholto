@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.ToolBoundary;
-using Sholto.Data;
+using Sholto.Data.Health;
 
 namespace Sholto.App.ExternalTools.Tests;
 

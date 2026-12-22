@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Audio.Scheduling;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Sholto.TestSupport.Logging;
 
 namespace Sholto.App.Audio.Tests.Scheduling;

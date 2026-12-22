@@ -35,7 +35,7 @@ public class TrackListGripPointerTests
             window.MouseUp(below, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
 
-            var move = Assert.IsType<Sholto.Data.MoveInTrackList>(Assert.Single(rig.Sender.Sent));
+            var move = Assert.IsType<Sholto.Data.Tracklist.MoveInTrackList>(Assert.Single(rig.Sender.Sent));
             Assert.Equal(TrackListDragRig.A, move.Path);
             Assert.Equal(2, move.ToIndex);
             Assert.Equal([TrackListDragRig.B, TrackListDragRig.C, TrackListDragRig.A], rig.ListPaths);

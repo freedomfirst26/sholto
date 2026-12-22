@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using SkiaSharp;

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Health;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.SystemResources;
 

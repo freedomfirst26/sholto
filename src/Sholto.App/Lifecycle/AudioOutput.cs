@@ -1,7 +1,7 @@
 using Sholto.App.Audio;
 using Sholto.App.Decks;
+using Sholto.Data.Logging;
 using Sholto.App.Mixer;
-using Sholto.Data;
 using SoundFlow.Structs;
 
 namespace Sholto.App.Lifecycle;

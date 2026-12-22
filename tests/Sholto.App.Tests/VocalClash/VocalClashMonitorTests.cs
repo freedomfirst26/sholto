@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.VocalClash;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.VocalClash;
 using Sholto.TestSupport;
 using Sholto.TestSupport.Allocation;
 using Xunit;

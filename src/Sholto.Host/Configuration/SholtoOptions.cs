@@ -31,7 +31,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Tutorial;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Sholto.Host.Logging;
 
 namespace Sholto.Host.Configuration;

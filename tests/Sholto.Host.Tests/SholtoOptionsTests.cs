@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Mixer;
 using Sholto.Host.Configuration;
 namespace Sholto.Host.Tests;
 

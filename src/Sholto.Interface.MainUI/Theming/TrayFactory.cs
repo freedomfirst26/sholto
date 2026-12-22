@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.Interface.MainUI.Theming;
 

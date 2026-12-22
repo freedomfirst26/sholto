@@ -1,5 +1,5 @@
 using Sholto.App.Library.Markers;
-using Sholto.Data;
+using Sholto.Data.Cues;
 
 namespace Sholto.App.Decks.MemoryCues;
 

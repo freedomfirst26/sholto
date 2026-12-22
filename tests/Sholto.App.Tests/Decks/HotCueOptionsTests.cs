@@ -1,5 +1,5 @@
 using Sholto.App.Decks;
-using Sholto.Data;
+using Sholto.Data.Mixer;
 
 namespace Sholto.App.Tests;
 

@@ -1,6 +1,8 @@
 using Sholto.TestSupport.Allocation;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Surface;
 using Sholto.App.Mixer;
-using Sholto.Data;
 using Xunit;
 
 namespace Sholto.App.Tests;

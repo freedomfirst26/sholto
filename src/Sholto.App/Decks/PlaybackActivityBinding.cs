@@ -1,5 +1,4 @@
 using Sholto.App.Analysis.Scheduling;
-using Sholto.Data;
 
 namespace Sholto.App.Decks;
 

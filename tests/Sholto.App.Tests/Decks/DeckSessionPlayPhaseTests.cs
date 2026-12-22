@@ -2,7 +2,8 @@ using Sholto.TestSupport.Allocation;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
 using Sholto.App.Decks;
 using Xunit;
 

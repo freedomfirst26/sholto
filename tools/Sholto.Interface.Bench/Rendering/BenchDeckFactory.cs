@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stems;
 using Microsoft.Extensions.Options;

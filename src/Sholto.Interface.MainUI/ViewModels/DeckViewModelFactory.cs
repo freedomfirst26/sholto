@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.PhraseTransitions;

@@ -1,3 +1,7 @@
+using Sholto.Data.Health;
+using Sholto.Data.Messaging;
+using Sholto.Data.Tutorial;
+
 namespace Sholto.Data.Tests;
 
 /// <summary>The tour's bus messages have the shapes the App store and the MainUI tour rely on.</summary>

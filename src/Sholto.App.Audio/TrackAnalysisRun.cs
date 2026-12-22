@@ -8,7 +8,10 @@ using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Stems;
+using Sholto.Data.Timing;
+using Sholto.Data.VocalClash;
 using System.ComponentModel;
 
 namespace Sholto.App.Audio;

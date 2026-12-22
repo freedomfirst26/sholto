@@ -1,7 +1,9 @@
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Music;
 using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Decks;
 

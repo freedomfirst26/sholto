@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 using Sholto.TestSupport.Logging;
 
 namespace Sholto.App.Analysis.Tests;

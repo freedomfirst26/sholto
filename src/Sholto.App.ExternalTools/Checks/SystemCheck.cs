@@ -1,6 +1,6 @@
+using Sholto.Data.Health;
 using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.ExternalTools.Realtime;
-using Sholto.Data;
 
 namespace Sholto.App.ExternalTools.Checks;
 

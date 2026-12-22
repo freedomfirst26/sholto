@@ -1,5 +1,6 @@
 using Sholto.App.Decks.MemoryCues;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Mixer;
 
 namespace Sholto.App.Tests;
 

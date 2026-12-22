@@ -1,7 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Health;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.SystemResources;
 

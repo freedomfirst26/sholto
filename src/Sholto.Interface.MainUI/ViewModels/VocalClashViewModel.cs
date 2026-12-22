@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

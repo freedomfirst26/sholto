@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Performance;

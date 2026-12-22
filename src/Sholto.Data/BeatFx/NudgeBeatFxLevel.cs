@@ -1,3 +1,5 @@
+using Sholto.Data.Messaging;
+
 namespace Sholto.Data.BeatFx;
 
 /// <summary>Raise (<see cref="Steps"/> &gt; 0) or lower (&lt; 0) the Beat FX unit's level by one level step per step

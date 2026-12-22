@@ -1,5 +1,5 @@
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Decks;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;

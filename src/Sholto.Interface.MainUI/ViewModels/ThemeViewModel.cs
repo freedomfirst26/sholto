@@ -1,5 +1,8 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;

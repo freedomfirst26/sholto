@@ -2,7 +2,9 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

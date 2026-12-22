@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 

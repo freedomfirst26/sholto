@@ -2,7 +2,7 @@
 using Avalonia.Threading;
 using System;
 using System.Reflection;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Sholto.Host.Configuration;
 using Sholto.Host.Crash;
 using Sholto.Host.Stacks;
