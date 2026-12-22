@@ -19,8 +19,10 @@ public sealed class SetupFlow(
     IInstallLayoutFactory layouts,
     IRunningAppGuard guard,
     IAppFolderInstaller folder,
+    IInstalledVersion version,
     IRuntimeDependencies runtime,
     IGpuPackInstaller gpu,
+    IGpuPackStatus gpuStatus,
     IRealtimeGroupOffer realtime,
     IAppMenuEntry menu,
     IAppLauncher launcher,
@@ -28,12 +30,16 @@ public sealed class SetupFlow(
     IGpuPinChecker pins,
     ISetupConsole console) : ISetupFlow
 {
+    private const int StemCount = 4;
+
     private readonly IReleaseFinder _finder = finder;
     private readonly IInstallLayoutFactory _layouts = layouts;
     private readonly IRunningAppGuard _guard = guard;
     private readonly IAppFolderInstaller _folder = folder;
+    private readonly IInstalledVersion _version = version;
     private readonly IRuntimeDependencies _runtime = runtime;
     private readonly IGpuPackInstaller _gpu = gpu;
+    private readonly IGpuPackStatus _gpuStatus = gpuStatus;
     private readonly IRealtimeGroupOffer _realtime = realtime;
     private readonly IAppMenuEntry _menu = menu;
     private readonly IAppLauncher _launcher = launcher;
@@ -54,7 +60,7 @@ public sealed class SetupFlow(
         var asset = await _finder.FindAsync(request.Tag, ct);
         if (asset is null) return SetupExitCodes.Failed;
 
-        var current = InstalledTag(layout) == asset.Tag && File.Exists(layout.AppExecutable);
+        var current = _version.Read(layout) == asset.Tag && File.Exists(layout.AppExecutable);
         var toolsReady = true;
         if (current)
         {
@@ -76,7 +82,7 @@ public sealed class SetupFlow(
             return SetupExitCodes.Failed;
         }
 
-        if (!current) File.WriteAllText(layout.VersionFile, asset.Tag + "\n");
+        if (!current) _version.Write(layout, asset.Tag);
 
         _console.Ok($"done: {layout.AppExecutable}");
         _console.Info($"Next time, open Sholto from your app menu, or run: {layout.AppExecutable}");
@@ -100,7 +106,7 @@ public sealed class SetupFlow(
         var result = _stems.Run(appDir);
         if (result.Ok)
         {
-            _console.Ok($"stems working  ({result.Detail}) — test separation produced 4 stems");
+            _console.Ok($"stems working  ({result.Detail}) — test separation produced {StemCount} stems");
         }
         else if (request.NoStems)
         {
@@ -113,7 +119,7 @@ public sealed class SetupFlow(
         }
 
         _realtime.Report();
-        _console.Info(_gpu.Status());
+        _console.Info(_gpuStatus.Status());
         return Task.FromResult(exit);
     }
 
@@ -129,11 +135,5 @@ public sealed class SetupFlow(
         _realtime.Offer();
         if (ready) _console.Ok("Done.");
         return ready;
-    }
-
-    private string? InstalledTag(InstallLayout layout)
-    {
-        if (!File.Exists(layout.VersionFile)) return null;
-        return File.ReadLines(layout.VersionFile).FirstOrDefault()?.Trim();
     }
 }

@@ -6,16 +6,16 @@ using Sholto.App.Setup.Output;
 namespace Sholto.App.Setup.Releases;
 
 /// <summary>Finds a release through GitHub's REST API (<c>releases/latest</c>, or <c>releases/tags/&lt;tag&gt;</c> for a
-/// release candidate, which <c>latest</c> skips) and picks the asset named exactly <c>archiveName</c>.</summary>
-public sealed class GitHubReleaseFinder(HttpClient http, ISetupConsole console, SetupOptions options, string archiveName)
+/// release candidate, which <c>latest</c> skips) and picks the asset named exactly <see cref="SetupOptions.LinuxArchive"/>.</summary>
+public sealed class GitHubReleaseFinder(HttpClient http, ISetupConsole console, IReleaseAssetFactory assets, SetupOptions options)
     : IReleaseFinder
 {
     private const string GitHubJson = "application/vnd.github+json";
 
     private readonly HttpClient _http = http;
     private readonly ISetupConsole _console = console;
+    private readonly IReleaseAssetFactory _assets = assets;
     private readonly SetupOptions _options = options;
-    private readonly string _archiveName = archiveName;
 
     public async Task<ReleaseAsset?> FindAsync(string? tag, CancellationToken ct)
     {
@@ -48,7 +48,7 @@ public sealed class GitHubReleaseFinder(HttpClient http, ISetupConsole console, 
 
     private ReleaseAsset? Refused(HttpStatusCode status, string? tag, string what)
     {
-        var releases = $"https://github.com/{_options.Repository}/releases";
+        var releases = _options.ReleasesPage;
         switch (status)
         {
             case HttpStatusCode.NotFound:
@@ -69,25 +69,10 @@ public sealed class GitHubReleaseFinder(HttpClient http, ISetupConsole console, 
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
-            var root = document.RootElement;
-            var tag = root.GetProperty("tag_name").GetString();
-            if (string.IsNullOrEmpty(tag)) throw new KeyNotFoundException("tag_name");
+            var asset = _assets.Create(body, _options.LinuxArchive, out var tag);
+            if (asset is not null) return asset;
 
-            if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var asset in assets.EnumerateArray())
-                {
-                    if (asset.TryGetProperty("name", out var name) && name.GetString() == _archiveName
-                        && asset.TryGetProperty("browser_download_url", out var download)
-                        && Uri.TryCreate(download.GetString(), UriKind.Absolute, out var uri))
-                    {
-                        return new ReleaseAsset(tag, uri);
-                    }
-                }
-            }
-
-            _console.Warn($"release {tag} has no {_archiveName} - see https://github.com/{_options.Repository}/releases");
+            _console.Warn($"release {tag} has no {_options.LinuxArchive} - see {_options.ReleasesPage}");
             return null;
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)

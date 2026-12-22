@@ -61,7 +61,10 @@ public sealed class ExternalToolStackFactory(
         // lookup knows where to look) — they agree on a location because they
         // share this one function, not because either reaches into the other.
         var tools = new ToolSet(toolOptions, toolRunner, catalog, _finderFactory.Create(toolOptions),
-            OperatingSystem.IsLinux() ? new LinuxRealtimeAudioProbe() : new NullRealtimeAudioProbe());
+            OperatingSystem.IsLinux() ? new LinuxRealtimeAudioProbe(LinuxRealtimeAudioProbe.SystemProcRoot,
+                new PipeWireRealtimeGroup(PipeWireRealtimeGroup.SystemLimitsDir),
+                new LinuxGroupMembership(LinuxGroupMembership.SystemGroupFile, LinuxGroupMembership.SystemProcSelfStatus,
+                    Environment.UserName)) : new NullRealtimeAudioProbe());
         // The run/lookup agreement this closure exists to preserve (see the
         // ExternalToolStack doc) is exactly why the directory-name encoding lives
         // HERE rather than in a shared helper type: there must be exactly one

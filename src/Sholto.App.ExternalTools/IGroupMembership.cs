@@ -1,8 +1,10 @@
-namespace Sholto.App.Setup.Realtime;
+namespace Sholto.App.ExternalTools;
 
-/// <summary>Tells whether the user running sholto-setup is in a group.</summary>
+/// <summary>Tells whether the user running this program is in a group.</summary>
 public interface IGroupMembership
 {
     /// <summary>The user's membership of <paramref name="group"/>.</summary>
     GroupMembershipState For(string group);
+
+    bool IsListed(string group);
 }

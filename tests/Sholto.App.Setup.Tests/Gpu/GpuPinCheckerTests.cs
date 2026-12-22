@@ -1,5 +1,6 @@
 using Sholto.App.GpuPack;
 using Sholto.App.Setup.Archives;
+using Sholto.App.Setup.Cleanup;
 using Sholto.App.Setup.Gpu;
 using Sholto.App.Setup.Tests.Fakes;
 
@@ -14,7 +15,7 @@ public sealed class GpuPinCheckerTests
     private readonly RecordingConsole _console = new();
 
     private GpuPinChecker Checker() =>
-        new(_manifest, _downloader, new ZipEntryExtractor(new GlobRegexFactory()), _console);
+        new(_manifest, _downloader, new ZipEntryExtractor(new GlobRegexFactory()), new ScratchCleaner(), _console);
 
     private void ServeAll()
     {
