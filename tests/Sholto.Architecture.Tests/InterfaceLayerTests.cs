@@ -14,6 +14,7 @@ public sealed class InterfaceLayerTests
     [InlineData("Sholto.Interface.Faceplate.Devices")]
     [InlineData("Sholto.Interface.Keyboard")]
     [InlineData("Sholto.Interface.MainUI")]
+    [InlineData("Sholto.Interface.Mcp")]
     public void InterfaceAssemblyReferencesNoApp(string assembly)
     {
         var offending = _references.Of(assembly)
@@ -23,12 +24,13 @@ public sealed class InterfaceLayerTests
         Assert.True(offending.Count == 0, $"{assembly} must not reference: {string.Join(", ", offending)}");
     }
 
-    // Controller and its mappings are not UI. Faceplate and Faceplate.Devices are (they draw the device).
+    // Controller, its mappings and Mcp are not UI. Faceplate and Faceplate.Devices are (they draw the device).
     // Exception to the plan's wording: Keyboard also references Avalonia, for the Avalonia.Input.Key and
     // KeyModifiers types that its KeyboardEvent / IKeyboard / recogniser are written in terms of.
     [Theory]
     [InlineData("Sholto.Interface.Controller")]
     [InlineData("Sholto.Interface.Controller.Mappings")]
+    [InlineData("Sholto.Interface.Mcp")]
     public void NonUiInterfaceAssemblyReferencesNoAvalonia(string assembly)
     {
         var offending = _references.Of(assembly)

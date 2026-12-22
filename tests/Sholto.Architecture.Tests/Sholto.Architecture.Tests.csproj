@@ -44,6 +44,8 @@
     <ProjectReference Include="..\..\src\Sholto.Interface.Faceplate\Sholto.Interface.Faceplate.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Faceplate.Devices\Sholto.Interface.Faceplate.Devices.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Keyboard\Sholto.Interface.Keyboard.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.Interface.Mcp\Sholto.Interface.Mcp.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.McpBridge\Sholto.McpBridge.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.MainUI\Sholto.Interface.MainUI.csproj" />
     <ProjectReference Include="..\..\tools\Sholto.Interface.Bench\Sholto.Interface.Bench.csproj" />
   </ItemGroup>

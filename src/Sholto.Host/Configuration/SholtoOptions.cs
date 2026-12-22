@@ -30,6 +30,7 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
+using Sholto.Interface.Mcp;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
@@ -159,6 +160,9 @@ public sealed class SholtoOptions
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
     public IOptions<BufferPoolOptions> BufferPool { get; }
 
+    /// <summary>The MCP adapter: its socket, waits and limits (used only with Features.Mcp on).</summary>
+    public IOptions<McpOptions> Mcp { get; }
+
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
     /// environment override is reported through <paramref name="logs"/>.</summary>
@@ -227,5 +231,7 @@ public sealed class SholtoOptions
         EffectDrive = Options.Create(new EffectDriveOptions());
         BufferPool = Options.Create(new BufferPoolOptions());
         LogFile = Options.Create(new LogFileOptions());
+        // The one place SHOLTO_MCP_SOCKET is read (the bridge reads it for itself).
+        Mcp = Options.Create(new McpOptionsFactory(Environment.GetEnvironmentVariable, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)).Create());
     }
 }

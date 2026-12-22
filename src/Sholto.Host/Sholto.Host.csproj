@@ -39,6 +39,7 @@
     <ProjectReference Include="..\Sholto.Data\Sholto.Data.csproj" />
     <ProjectReference Include="..\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\Sholto.Interface.Keyboard\Sholto.Interface.Keyboard.csproj" />
+    <ProjectReference Include="..\Sholto.Interface.Mcp\Sholto.Interface.Mcp.csproj" />
     <ProjectReference Include="..\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\Sholto.App.Audio\Sholto.App.Audio.csproj" />
     <ProjectReference Include="..\Sholto.App.BeatTracking\Sholto.App.BeatTracking.csproj" />

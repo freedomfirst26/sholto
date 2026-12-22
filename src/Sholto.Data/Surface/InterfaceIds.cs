@@ -10,4 +10,5 @@ public static class InterfaceIds
     public const string MainUI = "mainui";
     public const string Faceplate = "faceplate";
     public const string Bench = "bench";
+    public const string Mcp = "mcp";
 }

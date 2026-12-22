@@ -21,6 +21,8 @@
     <Project Path="src/Sholto.App.GpuPack/Sholto.App.GpuPack.csproj" />
     <Project Path="src/Sholto.App.Setup/Sholto.App.Setup.csproj" />
     <Project Path="src/Sholto.Setup/Sholto.Setup.csproj" />
+    <Project Path="src/Sholto.Interface.Mcp/Sholto.Interface.Mcp.csproj" />
+    <Project Path="src/Sholto.McpBridge/Sholto.McpBridge.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sholto.App.Analysis.Tests/Sholto.App.Analysis.Tests.csproj" />
@@ -41,6 +43,8 @@
     <Project Path="tests/Sholto.Interface.Faceplate.Tests/Sholto.Interface.Faceplate.Tests.csproj" />
     <Project Path="tests/Sholto.Interface.Keyboard.Tests/Sholto.Interface.Keyboard.Tests.csproj" />
     <Project Path="tests/Sholto.Interface.MainUI.Tests/Sholto.Interface.MainUI.Tests.csproj" />
+    <Project Path="tests/Sholto.Interface.Mcp.Tests/Sholto.Interface.Mcp.Tests.csproj" />
+    <Project Path="tests/Sholto.McpBridge.Tests/Sholto.McpBridge.Tests.csproj" />
     <Project Path="tests/Sholto.StemWorker.Tests/Sholto.StemWorker.Tests.csproj" />
     <Project Path="tests/Sholto.TestSupport/Sholto.TestSupport.csproj" />
     <Project Path="tests/Sholto.TestSupport.Allocation/Sholto.TestSupport.Allocation.csproj" />
