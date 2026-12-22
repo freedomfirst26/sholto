@@ -64,7 +64,7 @@ the constructor into a field, never per block or per sample.
 | 10 | `FlashHalfPeriodMs = 400` | move → `DeckPlayOptions` (new, Sholto.App) | Timing of the end-of-track flash; a DJ may want a faster or slower warning. |
 | 12 | `NearEndPosition = 0.9` | move → `DeckPlayOptions` (new, Sholto.App) | Threshold for "near the end" warning; plausibly tuned per DJ. |
 
-### src/Sholto.App/CueRouting.cs
+### src/Sholto.App/Mixer/CueRouting.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -293,7 +293,7 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.ExternalTools
 
-### src/Sholto.App.ExternalTools/ProcessOutputTail.cs
+### src/Sholto.App.ExternalTools/Processes/ProcessOutputTail.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -641,8 +641,8 @@ the constructor into a field, never per block or per sample.
 | File:line | Verdict | Reason |
 |---|---|---|
 | `src/Sholto.App.Analysis/EngineAudio.cs:3` | n/a | Doc comment mentioning `const`. |
-| `src/Sholto.App.ExternalTools/ExternalToolCatalog.cs:11` | n/a | Doc comment mentioning `const`. |
-| `src/Sholto.App.ExternalTools/ExternalToolOptions.cs:39` | n/a | Doc comment mentioning `const`. |
+| `src/Sholto.App.ExternalTools/Discovery/ExternalToolCatalog.cs:11` | n/a | Doc comment mentioning `const`. |
+| `src/Sholto.App.ExternalTools/Discovery/ExternalToolOptions.cs:39` | n/a | Doc comment mentioning `const`. |
 
 ## Follow-ups (move verdicts not done here)
 

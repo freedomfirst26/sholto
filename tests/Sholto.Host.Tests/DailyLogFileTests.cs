@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data.Logging;
+using Sholto.Host.Crash;
+using Sholto.Host.Logging;
 
 namespace Sholto.Host.Tests;
 

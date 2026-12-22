@@ -1,6 +1,7 @@
 using Sholto.Data.Decks;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
+using Sholto.Host.Logging;
 
 namespace Sholto.Host.Tests;
 

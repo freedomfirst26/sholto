@@ -1,5 +1,4 @@
 using Sholto.App.Audio;
-using Sholto.App.ExternalTools;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Output;

@@ -1,3 +1,5 @@
+using Sholto.Host.Configuration;
+
 namespace Sholto.Host.Tests;
 
 public class AudioTimingOptionsFactoryTests

@@ -1,4 +1,4 @@
-using Sholto.App;
+using Sholto.App.Decks;
 using Sholto.App.Performance;
 using Sholto.Data.Timing;
 using Xunit;

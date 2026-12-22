@@ -8,7 +8,6 @@ using Sholto.App.Library;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
-using Sholto.Host;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Faceplate;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
@@ -20,6 +19,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Host.Configuration;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 

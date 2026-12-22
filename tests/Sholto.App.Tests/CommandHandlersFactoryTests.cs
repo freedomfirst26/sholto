@@ -1,10 +1,12 @@
-using Sholto.App;
 using Sholto.Data.Decks;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;
 using Sholto.Data.Recording;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
+using Sholto.App.Commands;
+using Sholto.App.Glance;
+using Sholto.App.Mixer;
 using Xunit;
 
 namespace Sholto.App.Tests;

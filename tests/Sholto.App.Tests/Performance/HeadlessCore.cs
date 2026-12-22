@@ -11,6 +11,7 @@ using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
+using Sholto.App.Loading;
 
 namespace Sholto.App.Tests;
 

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.App;
+using Sholto.App.Decks;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Stores;

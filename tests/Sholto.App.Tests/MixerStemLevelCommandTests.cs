@@ -2,6 +2,7 @@ using Sholto.App.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Stems;
 using Sholto.Data.Surface;
+using Sholto.App.Mixer;
 
 namespace Sholto.App.Tests;
 

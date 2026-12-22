@@ -3,11 +3,12 @@ using Sholto.App.Analysis.Stems;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
-using Sholto.App.ExternalTools;
 using Sholto.App.Library;
 using Sholto.App.Storage;
 using Sholto.App.Lifecycle;
 using SoundFlow.Structs;
+using Sholto.Host.Platform;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 

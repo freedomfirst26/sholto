@@ -1,4 +1,4 @@
-using Sholto.App;
+using Sholto.App.Mixer;
 using Sholto.App.Dsp;
 using Xunit;
 

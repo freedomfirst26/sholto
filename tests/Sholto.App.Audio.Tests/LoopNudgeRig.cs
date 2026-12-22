@@ -10,6 +10,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
+using Sholto.App.Loading;
 using Sholto.App.Performance;
 using Sholto.Data.Appearance;
 using Sholto.Data.Decks;

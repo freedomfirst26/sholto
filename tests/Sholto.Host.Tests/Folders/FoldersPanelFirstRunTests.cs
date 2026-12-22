@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;

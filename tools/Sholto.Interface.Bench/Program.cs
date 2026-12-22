@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Analyzers.Waveform;

@@ -14,6 +14,7 @@ using Sholto.App.Library;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
+using Sholto.App.Loading;
 using Sholto.Interface.Bench.Rendering;
 
 namespace Sholto.Interface.Bench.Headless;
