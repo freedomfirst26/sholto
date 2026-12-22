@@ -15,8 +15,7 @@ public class VocalRegionAnalyzerTests
 
     private readonly RecordingLogFactory _logs = new();
     private readonly WaveformPeakAnalyzer _peaks = new(
-        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
-        new WaveformPeaksFactory());
+        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
 
     private VocalRegionAnalyzer Analyzer() =>
         new(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck"));

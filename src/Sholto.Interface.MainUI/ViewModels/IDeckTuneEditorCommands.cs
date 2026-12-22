@@ -2,7 +2,7 @@ using Sholto.Data.Decks;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The actions of the tune editor and grid on one deck's screen: each one sends exactly one command.</summary>
+/// <summary>The actions of the tune editor, the grid and the Key lock button on one deck's screen: each one sends exactly one command.</summary>
 public interface IDeckTuneEditorCommands
 {
     /// <summary>Click the BPM: open the tune editor over the disc, or close it if it is open.</summary>
@@ -29,4 +29,7 @@ public interface IDeckTuneEditorCommands
 
     /// <summary>"Restore detected vocals": forget the hand-erased bars.</summary>
     void RestoreVocalRegions();
+
+    /// <summary>The on-screen Key lock button: flip this deck's Key lock.</summary>
+    void ToggleKeyLock();
 }

@@ -14,7 +14,7 @@ public class KeyLockCommandTests
 
     private readonly DeckSessionRig _deck1 = new(new ScriptedPorts(new TestDeckFactory().Create()));
     private readonly DeckSessionRig _deck2 = new(new ScriptedPorts(new TestDeckFactory().Create()));
-    private readonly KeyLockCommandHandlers _handlers;
+    private readonly DeckTuningCommandHandlers _handlers;
     private readonly List<bool> _chosen1 = [];
 
     public KeyLockCommandTests()
@@ -23,7 +23,7 @@ public class KeyLockCommandTests
         _deck1.Session.RestoreKeyLock(true);
         _deck2.Session.RestoreKeyLock(true);
         _deck1.Session.KeyLockChosen += _chosen1.Add;
-        _handlers = new KeyLockCommandHandlers(new DeckPair(_deck1.Session, _deck2.Session));
+        _handlers = new DeckTuningCommandHandlers(new DeckPair(_deck1.Session, _deck2.Session));
     }
 
     private RecordingHandler<DeckKeyLockChanged> Watch(DeckSessionRig rig)

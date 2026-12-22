@@ -1,9 +1,12 @@
+using Sholto.Data.Decks;
 using Sholto.Data.Library;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Performance;
 
-/// <summary>Magnetic beat-snap: link state, the snap factor, and the engaged, release, quantize state machine.</summary>
-public interface IMagnetSnap
+/// <summary>Magnetic beat-snap: link state, the snap factor, and the engaged, release, quantize state machine. Handles
+/// <see cref="SyncDeck"/> (the BEAT SYNC button) through <see cref="SyncTo"/>.</summary>
+public interface IMagnetSnap : ICommandHandler<SyncDeck>
 {
     /// <summary>Raised whenever the link between the decks changes: Off, Eligible (tempos match) or Locked (snapped and holding).</summary>
     event Action<MagnetLink>? LinkChanged;

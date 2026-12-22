@@ -36,7 +36,7 @@ public class MainViewModelMenuTests
         var rows = new LibraryRowsViewModel(_bus, new TrackRowFactory(themes.Context));
         var clock = new FakeFrameClock();
         var decks = new DeckViewModelFactory(_bus, _bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
         var deck1 = decks.Create(0);
         var deck2 = decks.Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);

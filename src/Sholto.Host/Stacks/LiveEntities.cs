@@ -132,7 +132,7 @@ public sealed class LiveEntities(
         // it commands and queries.
         var rows = new LibraryRowsViewModel(_subscriber, new TrackRowFactory(l.Theme));
         var deckViewModels = new DeckViewModelFactory(_subscriber, _sender, l.Theme, l.Features, l.DeckView, l.WaveformStyle,
-            new NoPeaksFactory(), new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(), new RideAlongProjector());
+            new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);

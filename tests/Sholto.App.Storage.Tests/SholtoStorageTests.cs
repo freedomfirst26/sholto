@@ -41,7 +41,7 @@ public class SholtoStorageTests
             Assert.Null(await cache.TryGetAsync(trackFile));   // miss
 
             var analysis = new BasicAnalysis(
-                new WaveformPeaksFactory().None(), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
+                new WaveformPeaks([], [], [], [], [], 512, 48000), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
             await cache.PutAsync(trackFile, analysis);
             var hit = await cache.TryGetAsync(trackFile);
             Assert.NotNull(hit);
@@ -148,7 +148,7 @@ public class SholtoStorageTests
     {
         var ser = new BasicAnalysisSerializer();
         var analysis = new BasicAnalysis(
-            new WaveformPeaksFactory().None(), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
+            new WaveformPeaks([], [], [], [], [], 512, 48000), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
         byte[] blob = ser.Encode(analysis);
         Assert.NotNull(ser.Decode(blob));
 

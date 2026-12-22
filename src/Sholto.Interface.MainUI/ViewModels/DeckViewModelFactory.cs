@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.Data.Appearance;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Configuration;
@@ -18,7 +19,6 @@ public sealed class DeckViewModelFactory(
     IOptions<FeatureOptions> features,
     IOptions<DeckViewOptions> deckView,
     IOptions<WaveformStyleOptions> waveformStyle,
-    INoPeaksFactory peaksFactory,
     IDiscBloomFactory bloomFactory,
     IFrameClock clock,
     ITransitionWindowFactory transitionWindows,
@@ -30,11 +30,14 @@ public sealed class DeckViewModelFactory(
     private readonly IOptions<FeatureOptions> _features = features;
     private readonly IOptions<DeckViewOptions> _deckView = deckView;
     private readonly WaveformStyleOptions _waveformStyle = waveformStyle.Value;
-    private readonly INoPeaksFactory _peaksFactory = peaksFactory;
     private readonly IDiscBloomFactory _bloomFactory = bloomFactory;
     private readonly IFrameClock _clock = clock;
     private readonly ITransitionWindowFactory _transitionWindows = transitionWindows;
     private readonly IRideAlongProjector _rideAlong = rideAlong;
+
+    // What a deck shows before any analysis has landed: peaks that describe nothing renderable, the same instance for
+    // every deck. The rate is nominal: with no columns there is no time to scale.
+    private readonly WaveformPeaks _noPeaks = new([], [], [], [], [], 512, 48000);
 
     public DeckViewModel Create(int deck) =>
         new(deck, _subscriber, _bloomFactory,
@@ -43,12 +46,11 @@ public sealed class DeckViewModelFactory(
             new DeckStemBands(_deckView.Value.StemBandDownLevel),
             new DeckRingColour(_theme),
             new DeckTempoDisplay(),
-            new DeckAnalysisDisplay(_peaksFactory.None(), _theme),
+            new DeckAnalysisDisplay(_noPeaks, _theme),
             new DeckSectionMap(_features.Value.ShowSectionMap),
             new DeckGridFitDisplay(_deckView.Value.ShowGridFit, new GridFitMarkFactory(), _deckView.Value.GridFitMarkThresholdMs),
             _clock, _deckView.Value.BeatFxLabelLingerSeconds,
             _waveformStyle.DeckDevicePixelsPerDetailColumn, _waveformStyle.DeckMinifyAboveColumnsPerDevicePixel,
             _transitionWindows, _rideAlong,
-            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)),
-            new DeckKeyLockCommands(deck, _sender));
+            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)));
 }

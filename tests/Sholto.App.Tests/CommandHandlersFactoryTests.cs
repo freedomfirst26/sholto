@@ -28,7 +28,7 @@ public class CommandHandlersFactoryTests
             new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
             registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
-        registry.Register<SyncDeck>(new Sholto.App.Performance.SyncCommandHandler(new F9FakeMagnetSnap()));
+        registry.Register<SyncDeck>(new F9FakeMagnetSnap());
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         // The recording folder is chosen through the App's recording folder, which the host registers on the bus, not the factory above.

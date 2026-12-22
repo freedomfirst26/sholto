@@ -13,7 +13,8 @@ namespace Sholto.App.Analysis.Stages;
 /// BPM/beats/downbeats from the beat analyser, synthesized into a
 /// constant-spacing beatgrid. Was previously a static factory method on
 /// <see cref="BasicAnalysis"/> itself; split out so the four collaborators below
-/// can be substituted by a test/Bench harness.
+/// can be substituted by a test/Bench harness. It is the compute tier of the
+/// basic-analysis provider chain: every call runs the stage.
 /// </summary>
 public sealed class BasicAnalysisStage(
     IBeatAnalyzer beatAnalyzer,
@@ -22,7 +23,7 @@ public sealed class BasicAnalysisStage(
     IBeatgridAnalyzer beatgridAnalyzer,
     IAnalysisReporter reporter,
     ILoudnessAnalyzer loudnessAnalyzer,
-    IBackgroundWork background) : IBasicAnalysisStage
+    IBackgroundWork background) : IAnalysisProvider
 {
     // The peaks are CPU work that must yield to the audio thread: idle threads, not the shared pool.
     private readonly IBackgroundWork _background = background;
@@ -33,14 +34,18 @@ public sealed class BasicAnalysisStage(
     private readonly IAnalysisReporter _reporter = reporter;
     private readonly ILoudnessAnalyzer _loudnessAnalyzer = loudnessAnalyzer;
 
-    public bool IsAvailable => true;
-
     /// <summary>
     /// Build waveform peaks from the decoded samples and run the beat analysis
     /// step for BPM + beats + downbeats. Reports progress through the reporter
     /// this instance was constructed with.
     /// </summary>
-    public Task<BasicAnalysis> RunAsync(
+    public Task<BasicAnalysis> GetAsync(
+        DecodedTrack track,
+        CancellationToken ct = default) =>
+        Begin(track.FilePath, ct).CompleteAsync(track);
+
+    /// <summary>The same as <see cref="GetAsync"/>: nothing is cached here, so there is nothing to bypass.</summary>
+    public Task<BasicAnalysis> RecomputeAsync(
         DecodedTrack track,
         CancellationToken ct = default) =>
         Begin(track.FilePath, ct).CompleteAsync(track);

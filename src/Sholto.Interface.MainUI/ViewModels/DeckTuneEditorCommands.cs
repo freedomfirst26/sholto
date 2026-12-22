@@ -41,4 +41,8 @@ public sealed class DeckTuneEditorCommands(int deck, ICommandSender sender) : ID
 
     public void RestoreVocalRegions() =>
         _sender.Send(new RestoreVocalRegions(_deck, Ui("waveform.vocal-bar", "context-menu")));
+
+    // Stamped with the lock's guide target id (deck.keylock), not the deck-numbered control name the others use.
+    public void ToggleKeyLock() =>
+        _sender.Send(new ToggleKeyLock(_deck, new Origin(InterfaceIds.MainUI, "deck.keylock", "click", _deck)));
 }

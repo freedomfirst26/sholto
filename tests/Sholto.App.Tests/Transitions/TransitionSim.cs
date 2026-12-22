@@ -8,6 +8,7 @@ using Sholto.App.Tests.Performance;
 using Sholto.App.Transitions;
 using Sholto.Data.Appearance;
 using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Transitions;
 
@@ -32,6 +33,7 @@ internal sealed class TransitionSim
     private readonly ScriptedPorts[] _ports = new ScriptedPorts[2];
     private readonly SettableLooping[] _loops = new SettableLooping[2];
     private readonly RecordingHandler<TransitionChanged> _events = new();
+    private readonly Origin _origin = new(InterfaceIds.Bench, "test", "queue");
 
     /// <summary>Every line the conductor logged.</summary>
     public RecordingLogFactory Logs { get; } = new();
@@ -94,7 +96,7 @@ internal sealed class TransitionSim
     public IDeckSession B => Decks.Deck2;
 
     /// <summary>Press SHIFT + PLAY on deck B.</summary>
-    public void Queue() => Conductor.Toggle(1);
+    public void Queue() => Conductor.Handle(new QueueTransition(1, _origin));
 
     /// <summary>A jog tick on <paramref name="deck"/> (0 = A), now.</summary>
     public void Jog(int deck) => Recency.MarkJogged(deck);

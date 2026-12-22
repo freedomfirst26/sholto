@@ -4,7 +4,7 @@ namespace Sholto.App.Analysis.Analyzers.Beats;
 
 /// <summary>
 /// Port for <see cref="BeatgridAnalyzer"/>. Constructor-injected into
-/// <c>BasicAnalysisStage.RunAsync</c> (via its caller)
+/// <c>BasicAnalysisStage.GetAsync</c> (via its caller)
 /// so a test/Bench harness can substitute a fake instead of the real
 /// constant-spacing grid synthesis.
 /// </summary>

@@ -5,13 +5,13 @@ namespace Sholto.App.Analysis.Analyzers.Waveform;
 /// <summary>Default <see cref="IWaveformPeakAnalyzer"/>. Pure computation — no
 /// environment/filesystem/clock dependency — split out from <see cref="WaveformPeaks"/>
 /// purely so callers (Deck, a Bench harness) can inject a fake instead of paying the
-/// real ~100-200 ms/track cost; it holds no state of its own.</summary>
-public sealed class WaveformPeakAnalyzer(
-    IWaveformBandSplitterFactory bandSplitters,
-    IWaveformPeaksFactory peaks) : IWaveformPeakAnalyzer
+/// real ~100-200 ms/track cost; it holds no mutable state of its own.</summary>
+public sealed class WaveformPeakAnalyzer(IWaveformBandSplitterFactory bandSplitters) : IWaveformPeakAnalyzer
 {
     private readonly IWaveformBandSplitterFactory _bandSplitters = bandSplitters;
-    private readonly IWaveformPeaksFactory _peaks = peaks;
+
+    // Peaks for a track with no samples. The same instance every call.
+    private readonly WaveformPeaks _none = new([], [], [], [], [], 512, EngineAudio.SampleRate);
 
     /// <summary>
     /// Computes min/max + per-band peak amplitudes from interleaved float samples.
@@ -23,7 +23,7 @@ public sealed class WaveformPeakAnalyzer(
         ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true)
     {
-        if (samples.Length == 0) return _peaks.None();
+        if (samples.Length == 0) return _none;
 
         int frameCount = samples.Length / channels;
         int peakCount = (frameCount + samplesPerPeak - 1) / samplesPerPeak;

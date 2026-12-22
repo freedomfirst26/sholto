@@ -41,9 +41,9 @@ internal sealed class MainViewModelRig
         var rows = new LibraryRowsViewModel(Bus, new TrackRowFactory(themes.Context));
         var clock = new FakeFrameClock();
         var deck1 = new DeckViewModelFactory(Bus, Bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         var deck2 = new DeckViewModelFactory(Bus, Bus, themes.Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(1);
         var clocks = new DeckViewModelClockSource(deck1, deck2);
         var ratings = new RatingClickConfirm(Bus, clock, Options.Create(new RatingClickOptions()));
         var glance = new GlanceViewModelFactory(Bus, Bus, Bus, appThread, clock, rows, recency,

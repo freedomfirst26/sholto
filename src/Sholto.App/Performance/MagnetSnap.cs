@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.Data.Decks;
 using Sholto.Data.Library;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
@@ -223,6 +224,8 @@ public sealed class MagnetSnap : IMagnetSnap
 
         SnapTo(adjusted, reference);
     }
+
+    public void Handle(in SyncDeck command) => SyncTo(command.Deck);
 
     public bool SyncTo(int deck)
     {

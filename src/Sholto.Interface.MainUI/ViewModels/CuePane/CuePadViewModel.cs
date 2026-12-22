@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Sholto.Data.Cues;
 using Sholto.Data.Messaging;
@@ -10,11 +11,10 @@ namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 /// <summary>One of a deck's eight hot-cue pads in the cue pane: what the App saved on it, and its edit popover.
 /// Clicking an empty pad sets a cue at the playhead; clicking a filled one opens the popover (name, colour; edits apply as they happen); the pad's own X deletes it.
 /// Every change is a command; the pad changes when the App answers with a new list.</summary>
-public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, CueTimeText time) : INotifyPropertyChanged
+public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) : INotifyPropertyChanged
 {
     private readonly int _deck = deck;
     private readonly ICommandSender _sender = sender;
-    private readonly CueTimeText _time = time;
 
     private HotCue? _cue;
     private bool _canSet;
@@ -52,7 +52,7 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     }
     public string Name => _cue?.Name ?? "";
     public bool HasName => !string.IsNullOrEmpty(_cue?.Name);
-    public string TimeText => _cue is { } c ? _time.Of(c.PositionSec) : "";
+    public string TimeText => _cue is { } c ? MinutesSeconds(c.PositionSec) : "";
 
     public bool IsEditing => _isEditing;
 
@@ -139,6 +139,13 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     }
 
     private Origin Ui(string gesture) => new(InterfaceIds.MainUI, $"deck{_deck + 1}.cuepane.pad{Number}", gesture, _deck);
+
+    /// <summary>A position in track seconds as the "m:ss" the pad shows.</summary>
+    private string MinutesSeconds(double sec)
+    {
+        var t = TimeSpan.FromSeconds(Math.Max(0, sec));
+        return string.Create(CultureInfo.InvariantCulture, $"{(int)t.TotalMinutes}:{t.Seconds:00}");
+    }
 
     private void Set<T>(ref T field, T value, string name)
     {

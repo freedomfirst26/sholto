@@ -169,8 +169,9 @@ public sealed class SholtoOptions
     {
         Feature = Options.Create(features);
         Controllers = Options.Create(new ControllerMappingsOptions());
+        var environment = new EnvironmentOptionsFactory(Environment.GetEnvironmentVariable);
         // The one place the SHOLTO_SCRATCH_LOG and SHOLTO_AUDIO_TIMING environment switches are read.
-        Scratch = Options.Create(new ScratchOptionsFactory(Environment.GetEnvironmentVariable).Create());
+        Scratch = Options.Create(environment.Scratch());
         Magnetism = Options.Create(new MagnetismOptions());
         VocalClash = Options.Create(new VocalClashOptions());
         VocalRegion = Options.Create(new VocalRegionOptions());
@@ -202,11 +203,11 @@ public sealed class SholtoOptions
         BeatTracker = Options.Create(new BeatTrackerOptions());
         // The one place the SHOLTO_LOOP_* environment overrides are read.
         Loop = Options.Create(new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create());
-        AudioTiming = Options.Create(new AudioTimingOptionsFactory(Environment.GetEnvironmentVariable).Create());
+        AudioTiming = Options.Create(environment.AudioTiming());
         // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY and SHOLTO_AUDIO_PERIOD_MS are read.
-        BackgroundWork = Options.Create(new BackgroundWorkOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        AudioPriority = Options.Create(new AudioPriorityOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable).Create());
+        BackgroundWork = Options.Create(environment.BackgroundWork());
+        AudioPriority = Options.Create(environment.AudioPriority());
+        AudioOutput = Options.Create(environment.AudioOutput());
         GainStaging = Options.Create(new GainStagingOptions());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());

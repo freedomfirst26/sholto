@@ -67,7 +67,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
 
         var beatgridFactory = new BeatgridFactory();
         var bandSplitters = new WaveformBandSplitterFactory(new BiquadFactory(), _waveformBands);
-        var peaks = new WaveformPeakAnalyzer(bandSplitters, new WaveformPeaksFactory());
+        var peaks = new WaveformPeakAnalyzer(bandSplitters);
         var detail = new WaveformDetailAnalyzer(bandSplitters, _waveformDetail);
         var keyAnalyzer = new KeyAnalyzer(_keyAnalysis, _background);
         var sectionOptions = new PhraseSectionOptions();
@@ -84,7 +84,7 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var provider = new CachingAnalysisProvider(new LoudnessBackfillAnalysisDecorator(
             new DetailBackfillAnalysisDecorator(
                 new DbAnalysisProvider(
-                    new StagedAnalysisProvider(basicAnalysisStage),
+                    basicAnalysisStage,
                     store: deferredBasicCache,
                     logs: _logs),
                 detail, _background, deferredBasicCache, _logs),

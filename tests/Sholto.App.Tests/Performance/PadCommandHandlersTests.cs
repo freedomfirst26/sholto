@@ -162,7 +162,7 @@ public class PadCommandHandlersTests
     {
         LoadWithBpm(120);
         _ports1.Loading.Analysis.Set(new Sholto.App.Analysis.Analyzers.BasicAnalysis(
-            new Sholto.App.Analysis.Analyzers.Waveform.WaveformPeaksFactory().None(), 0, [], []));
+            new Sholto.Data.Appearance.WaveformPeaks([], [], [], [], [], 512, 48000), 0, [], []));
 
         _handlers.Handle(new BeatJump(0, 4, PadOrigin));
 

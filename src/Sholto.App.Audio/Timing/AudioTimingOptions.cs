@@ -3,7 +3,7 @@ using Sholto.App.Audio.Output;
 namespace Sholto.App.Audio.Timing;
 
 /// <summary>Audio-callback diagnostics, supplied via the standard <c>IOptions&lt;AudioTimingOptions&gt;</c>
-/// pipeline. The Host turns <see cref="Enabled"/> off with <c>SHOLTO_AUDIO_TIMING=0</c> (<c>AudioTimingOptionsFactory</c>).</summary>
+/// pipeline. The Host turns <see cref="Enabled"/> off with <c>SHOLTO_AUDIO_TIMING=0</c> (<c>EnvironmentOptionsFactory</c>).</summary>
 public sealed class AudioTimingOptions
 {
     /// <summary>Record how long each output-router callback takes and how late each one arrives, log a summary every

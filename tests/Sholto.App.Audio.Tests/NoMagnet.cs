@@ -1,4 +1,5 @@
 using Sholto.App.Performance;
+using Sholto.Data.Decks;
 using Sholto.Data.Library;
 
 namespace Sholto.App.Audio.Tests;
@@ -15,4 +16,6 @@ internal sealed class NoMagnet : IMagnetSnap
     public void Update() { }
 
     public bool SyncTo(int deck) => false;
+
+    public void Handle(in SyncDeck command) => SyncTo(command.Deck);
 }

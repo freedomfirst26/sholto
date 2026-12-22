@@ -4,16 +4,18 @@ using Sholto.App.Library.Tags;
 using Sholto.Data.Library;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 
 namespace Sholto.App.Browsing;
 
-/// <summary>Executes the library commands an interface sends: highlight a row, tag a track, remove a tag, add a track to a crate. Thin: each calls the library
+/// <summary>Executes the library commands an interface sends: highlight a row, turn the browse knob, tag a track, remove a tag, add a track to a crate. Thin: each calls the library
 /// session or its database services. The database calls are async; their outcomes are published on the
 /// app thread as facts (<see cref="TagAddAttempted"/>, <see cref="TrackAddedToCrate"/>).</summary>
 public sealed class LibraryCommandHandlers(ILibrarySession library, IAppThread appThread, IEventPublisher publisher, ICrateMembershipCache membership,
     ILog tagsLog, ILog crateLog) :
     ICommandHandler<SelectTrack>,
+    ICommandHandler<RotateBrowse>,
     ICommandHandler<SetTrackRating>,
     ICommandHandler<AddTagToTrack>,
     ICommandHandler<RemoveTagFromTrack>,
@@ -33,6 +35,12 @@ public sealed class LibraryCommandHandlers(ILibrarySession library, IAppThread a
         if (command.Clamp) _library.Select(command.Index);
         else _library.SetSelectedIndex(command.Index);
     }
+
+    /// <summary>The browse knob's turn always moves the library selection, whether or not the search overlay is open
+    /// (search is driven from the keyboard and mouse only). A short press has no effect on the App (the translator
+    /// reports it as <see cref="ReportControl"/>). Loading the highlighted track into a deck (LOAD 1/2, the keyboard's
+    /// 1 and 2) and re-analysing it (the held browse knob) are the track loader's (<see cref="Loading.ITrackLoader"/>).</summary>
+    public void Handle(in RotateBrowse command) => _library.Rotate(command.Delta);
 
     public void Handle(in SetTrackRating command) => _library.SetRating(command.FilePath, command.Rating);
 

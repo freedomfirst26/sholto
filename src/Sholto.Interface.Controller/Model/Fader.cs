@@ -7,7 +7,7 @@ namespace Sholto.Interface.Controller.Model;
 /// no prior value to soft-takeover against); every move tracks it. The UI shows no
 /// level until that first measurement (the deck itself plays at unity meanwhile, so
 /// there's sound after a restart — see DeckSession.ApplyVolume).</summary>
-public sealed class Fader(string name) : AnalogueControl(name)
+public sealed class Fader(string name) : DeviceControl(name)
 {
     private float? _value; // null = not yet measured
 
@@ -28,4 +28,9 @@ public sealed class Fader(string name) : AnalogueControl(name)
         _value = physical;
         ValueChanged?.Invoke(physical);
     }
+
+    /// <summary>A no-op: a fader's state IS its physical position, so it is never forced
+    /// to a value. Startup safety (staying silent until the position is known) comes from
+    /// <see cref="Value"/> being null until the first move, not from a reset.</summary>
+    public override void Reset() { }
 }

@@ -40,7 +40,7 @@ public class DeckWaveformPeaksTests
         AvaloniaTestApp.EnsureStarted();
         var bus = new DataBus(new ThrowingFailureSink());
         var deck = new DeckViewModelFactory(bus, bus, new ThemeStackFactory(new RecordingLogFactory()).Build().Context, Options.Create(new FeatureOptions { ShowSectionMap = false }),
-            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
+            Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector()).Create(0);
         bus.Publish(new DeckContentChanged(
             0, new DeckTrack("/music/a.mp3", "Alpha", "Zed", TimeSpan.FromMinutes(3)),
             DeckLoadState.Loaded, true, MakeBasic()));

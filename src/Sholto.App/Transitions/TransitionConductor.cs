@@ -85,8 +85,9 @@ public sealed class TransitionConductor : ITransitionConductor
         Publish();
     }
 
-    public void Toggle(int toDeck)
+    public void Handle(in QueueTransition command)
     {
+        int toDeck = command.ToDeck;
         if (toDeck is not (0 or 1)) return;
         if (_stage is TransitionStage.Armed or TransitionStage.PreRoll)
         {

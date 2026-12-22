@@ -20,7 +20,6 @@ public sealed partial class BannedSuffixTests
         "IVarispeedProvider",
         "LowercaseGuidConverter",
         "ScratchDataProvider",
-        "StagedAnalysisProvider",
         "StemMixDataProvider",
     ];
 

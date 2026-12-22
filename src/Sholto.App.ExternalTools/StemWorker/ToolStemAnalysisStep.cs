@@ -23,12 +23,15 @@ namespace Sholto.App.ExternalTools.StemWorker;
 /// and is shipped with it.
 /// </summary>
 public sealed class ToolStemAnalysisStep(IExternalTool tool, Func<string, string> workspaceFor, IStemDevice device, IToolOutcomeFactory outcomes)
-    : ExternalToolAnalysisStep(tool), IStemAnalysisStep
+    : IStemAnalysisStep
 {
+    private readonly IExternalTool _tool = tool;
     private readonly IStemDevice _device = device;
     private readonly IToolOutcomeFactory _outcomes = outcomes;
 
-    public override string StepName => AnalysisSteps.Stems;
+    public string StepName => AnalysisSteps.Stems;
+
+    public bool IsAvailable => _tool.IsAvailable;
 
     // Where this track's stems get written — the same function the composition
     // root hands to StemFilePresence, so a run's output lands exactly where the
@@ -50,10 +53,10 @@ public sealed class ToolStemAnalysisStep(IExternalTool tool, Func<string, string
         var paths = new StemPaths(workDir);
 
         // StemWorkerTool gets the expected paths by value (computed just above) rather
-        // than a back-reference to this analyser. Tool.RunAsync ensures workDir
+        // than a back-reference to this analyser. IExternalTool.RunAsync ensures workDir
         // exists before running — filesystem policy for THAT lives there, not here.
         var device = await _device.ResolveAsync(ct);
-        var outcome = await Tool.RunAsync(
+        var outcome = await _tool.RunAsync(
             new StemWorkerTool(paths, device, _outcomes), new ToolInput(filePath, workDir), reporter, ct);
         if (!outcome.IsSuccess)
             throw new InvalidOperationException(outcome.Reason);
