@@ -216,7 +216,7 @@
                 <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
-                <MenuItem Header="Import rekordbox library…" Click="OnImportRekordboxClick"/>
+                <MenuItem Header="Import rekordbox library…" IsVisible="{Binding ShowRekordboxImport}" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
                 <MenuItem Header="Auto gain" ToggleType="CheckBox"

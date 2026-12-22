@@ -60,7 +60,7 @@ internal sealed class TrackListDragRig
     public string[] ListPaths => List.Entries.Select(e => e.Path).ToArray();
     public string[] RowPaths => Vm.Tracks.Select(r => r.FilePath).ToArray();
 
-    public static async Task<TrackListDragRig> CreateAsync(bool reducedMotion = false)
+    public static async Task<TrackListDragRig> CreateAsync(bool reducedMotion = false, FeatureOptions? features = null)
     {
         AvaloniaTestApp.EnsureStarted();
         var library = new LibrarySessionRig();
@@ -83,6 +83,7 @@ internal sealed class TrackListDragRig
         var vm = new MainViewModelBuilder(bus, appThread, themes, recency, rows, glance, deck1, deck2, ratings)
         {
             TrackListSender = sender,
+            Features = features ?? new FeatureOptions(),
         }.Build();
 
         // The App side: the library scanned, then the real Track List holding the three songs in order.

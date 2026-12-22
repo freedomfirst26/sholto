@@ -209,8 +209,9 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         // Track List ▸ Analyse, and its stop.
         registry.Register<AnalyzeTrackList>(core.TrackListAnalysis);
         registry.Register<CancelTrackListAnalysis>(core.TrackListAnalysis);
-        // Settings ▸ Import rekordbox library…
-        registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
+        // Settings ▸ Import rekordbox library…; switched off, nothing handles it, so it does nothing.
+        if (core.RekordboxImport is not null)
+            registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
 
         // The folders question's answer, the menu's change request and the check of a pick are the folders'.
         registry.Register<ChooseFolders>(lifecycle.Folders);

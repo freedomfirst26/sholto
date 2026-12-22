@@ -352,6 +352,10 @@ public sealed class MainViewModel :
     /// and shows what came across.</summary>
     public RekordboxImportViewModel RekordboxImport { get; }
 
+    /// <summary>Whether Settings lists Import rekordbox library… (<c>Features.RekordboxImport</c>, off by default). It is
+    /// the import's only way in: off, no import runs, so <see cref="RekordboxImport"/> never opens.</summary>
+    public bool ShowRekordboxImport { get; init; }
+
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
     /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
     /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built

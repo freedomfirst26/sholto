@@ -44,7 +44,7 @@ public sealed class CoreFactory(
     ILogFactory logs,
     IOptions<ManualLoopOptions> manualLoopOptions,
     IOptions<MemoryCueOptions> memoryCueOptions,
-    IOptions<RekordboxImportOptions> rekordboxImportOptions,
+    IOptions<RekordboxImportOptions>? rekordboxImportOptions,
     IOptions<AutoGainOptions> autoGainOptions,
     IBufferPool<float> samplePool,
     BatchScheduling? batchScheduling = null,
@@ -52,7 +52,8 @@ public sealed class CoreFactory(
 {
     private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions;
-    private readonly IOptions<RekordboxImportOptions> _rekordboxImportOptions = rekordboxImportOptions;
+    // Null while the rekordbox import is switched off: no import is built, so nothing handles its command.
+    private readonly IOptions<RekordboxImportOptions>? _rekordboxImportOptions = rekordboxImportOptions;
     private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions;
     private readonly IOptions<ManualLoopOptions> _manualLoopOptions = manualLoopOptions;
     private readonly BatchScheduling? _batchScheduling = batchScheduling;
@@ -105,10 +106,10 @@ public sealed class CoreFactory(
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
             _logs.Create("TrackListAnalysis"));
         var membership = new CrateMembershipCache(library);
-        var rekordboxImport = new RekordboxImport(library, decks, reload, membership, _appThread, _publisher,
-            new RekordboxCollectionFactory(), new RekordboxTrackMatcher(_rekordboxImportOptions),
-            new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(_rekordboxImportOptions), _hotCueOptions, _memoryCueOptions),
-            new CrateImportFactory(), _rekordboxImportOptions, _logs.Create("Rekordbox"));
+        var rekordboxImport = _rekordboxImportOptions is not { } importOptions ? null : new RekordboxImport(library, decks, reload, membership, _appThread, _publisher,
+            new RekordboxCollectionFactory(), new RekordboxTrackMatcher(importOptions),
+            new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(importOptions), _hotCueOptions, _memoryCueOptions),
+            new CrateImportFactory(), importOptions, _logs.Create("Rekordbox"));
         var autoGain = new DeckAutoGain(decks, new AutoGainLevel(_autoGainOptions), _publisher, _frameClock, _autoGainOptions);
         autoGain.Start();
         var manualLoop = new ManualLoopControl(decks, snap, savedLoopBeats, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));

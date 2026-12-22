@@ -25,6 +25,27 @@ public class SholtoOptionsTests
     }
 
     [Fact]
+    public void The_rekordbox_import_is_off_by_default() =>
+        Assert.False(new Sholto.Interface.MainUI.Configuration.FeatureOptions().RekordboxImport);
+
+    [Fact]
+    public void The_rekordbox_import_is_switched_on_from_settings_json()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
+        try
+        {
+            var reader = new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path);
+            Assert.False(reader.Read().RekordboxImport);
+            File.WriteAllText(path, "{ \"Features\": { \"PhraseTransitions\": true } }");
+            Assert.False(reader.Read().RekordboxImport);
+            File.WriteAllText(path, "{ \"Features\": { \"RekordboxImport\": true } }");
+            Assert.True(reader.Read().RekordboxImport);
+            Assert.False(reader.Read().PhraseTransitions);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Cuda_probe_timeout_defaults_to_sixty_seconds() =>
         Assert.Equal(TimeSpan.FromSeconds(60), new StemSeparationOptions().CudaProbeTimeout);
 
