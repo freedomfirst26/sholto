@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Tests.Segments;
@@ -15,7 +16,7 @@ public sealed class PhraseSectionEndsTests
     {
         var options = new PhraseSectionOptions();
         var analyzer = new PhraseSectionAnalyzer(new FixedBarFeatureExtractor(b.Build().Features), new PhraseSectionLabeler(options), options);
-        return analyzer.Analyze(_peaks, _grid, 48000, "Drum & Bass");
+        return analyzer.Analyze(_peaks, _grid, 48000, MusicStyle.Dance);
     }
 
     [Fact]
@@ -25,7 +26,7 @@ public sealed class PhraseSectionEndsTests
         // the file ends 12 bars after the last drop, at bar 116.
         var b = new SyntheticBarFeaturesBuilder().Silence(5).Intro(19).Drop(32).Breakdown(16).Drop(32).Outro(12);
 
-        var (phrases, sections) = Run(b);
+        var (phrases, sections, _) = Run(b);
 
         Assert.Equal(0, phrases.PhaseBar);
         Assert.Equal(new SongSection(SectionKind.Intro, 0, 24), sections[0]);
@@ -39,7 +40,7 @@ public sealed class PhraseSectionEndsTests
     {
         var b = new SyntheticBarFeaturesBuilder().Intro(16).Drop(32).Breakdown(16).Drop(32).Outro(16);
 
-        var (_, sections) = Run(b);
+        var (_, sections, _) = Run(b);
 
         Assert.Equal(0, sections[0].StartBar);
         Assert.Equal(16, sections[0].Bars);

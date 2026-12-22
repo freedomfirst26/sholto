@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.App.Audio;
 using Sholto.Data;
 using Sholto.App.Decks;
@@ -13,7 +14,7 @@ internal sealed class DeckSessionRig
     {
         Ports = ports;
         Session = new DeckSessionFactory(
-            new FixedDeckFactory(ports), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), Clock, new ImmediateAppThread(), Bus, new RecordingLogFactory()).Create(0);
+            new FixedDeckFactory(ports), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), new MusicStyleFactory(new MusicStyleOptions()), Clock, new ImmediateAppThread(), Bus, new RecordingLogFactory()).Create(0);
     }
 
     public IDeckPorts Ports { get; }

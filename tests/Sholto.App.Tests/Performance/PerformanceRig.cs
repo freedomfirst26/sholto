@@ -11,7 +11,7 @@ internal sealed class PerformanceRig
 {
     public CoreStack Core { get; }
     public DataBus Bus { get; }
-    public ManualFrameClock Clock { get; } = new();
+    public ManualFrameClock Clock { get; }
     public JogRecency Recency { get; }
     public JogSeek Seek { get; }
     public ScratchEngine Scratch { get; }
@@ -19,8 +19,9 @@ internal sealed class PerformanceRig
     public Platter Platter { get; }
     public PerformanceTick Tick { get; }
 
-    public PerformanceRig()
+    public PerformanceRig(ManualFrameClock? clock = null)
     {
+        Clock = clock ?? new ManualFrameClock();
         var headless = new HeadlessCore();
         Core = headless.Core;
         Bus = headless.Bus;

@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Waveform;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Analysis.Analyzers.Segments;
@@ -20,17 +21,15 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 public sealed class PhraseSectionAnalyzer(
     IBarFeatureExtractor extractor,
     IPhraseSectionLabeler labeler,
-    PhraseSectionOptions options,
-    IPhraseSectionObserver? observer = null) : IPhraseSectionAnalyzer
+    PhraseSectionOptions options) : IPhraseSectionAnalyzer
 {
     private readonly IBarFeatureExtractor _extractor = extractor;
     private readonly IPhraseSectionLabeler _labeler = labeler;
     private readonly PhraseSectionOptions _options = options;
-    private readonly IPhraseSectionObserver? _observer = observer;
 
-    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre)
+    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, MusicStyle style)
     {
-        var none = new PhraseSectionAnalysis(new PhraseGrid(0, _options.PhraseBars), []);
+        var none = new PhraseSectionAnalysis(new PhraseGrid(0, _options.PhraseBars), [], []);
         if (grid is null || grid.IsEmpty) return none;
         var f = _extractor.Extract(peaks, grid, sampleRate);
         if (f.Bars < 2) return none;
@@ -45,20 +44,19 @@ public sealed class PhraseSectionAnalyzer(
         var phrases = new PhraseGrid(phase, _options.PhraseBars);
 
         var cuts = new SortedSet<int> { start };
-        var moves = _observer is null ? null : new List<PhraseChangePoint>();
+        var moves = new List<PhraseChangePoint>();
         foreach (var (bar, strength) in changes)
         {
             int line = Snap(bar, strength, phrases);
             bool cut = line > start && line < end;
             if (cut) cuts.Add(line);
-            moves?.Add(new PhraseChangePoint(bar, strength, cut ? line : -1));
+            moves.Add(new PhraseChangePoint(bar, strength, cut ? line : -1));
         }
-        _observer?.Observe(new PhraseSectionTrace(start, novelty, moves!, phrases));
         var spans = ToSpans(cuts, end);
         spans = MergeShort(spans, f);
-        var labelled = _labeler.Label(f, spans, genre).ToList();
+        var labelled = _labeler.Label(f, spans, style).ToList();
         AlignEnds(labelled, phrases);
-        return new PhraseSectionAnalysis(phrases, Coalesce(labelled, f));
+        return new PhraseSectionAnalysis(phrases, Coalesce(labelled, f), moves);
     }
 
     /// <summary>Moves the first section's start back to the phrase line at or before it (when that line is

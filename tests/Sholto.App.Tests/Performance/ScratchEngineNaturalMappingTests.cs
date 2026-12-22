@@ -1,5 +1,6 @@
 using Sholto.App;
 using Sholto.App.Performance;
+using Sholto.Data;
 using Xunit;
 
 namespace Sholto.App.Tests;
@@ -24,9 +25,9 @@ public class ScratchEngineNaturalMappingTests
     [Fact]
     public void A_platter_turning_at_33_rpm_plays_at_exactly_unity_and_covers_one_revolution_of_audio()
     {
-        var rig = new PerformanceRig();
-        var st = rig.Scratch.StateOf(0);
         var now = new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc);
+        var rig = new PerformanceRig(new ManualFrameClock(now));
+        var st = rig.Scratch.StateOf(0);
         st.Active = true;
         st.Touching = true;
         st.Velocity = 1.0;
@@ -40,8 +41,9 @@ public class ScratchEngineNaturalMappingTests
             double due = (double)TicksPerRevolution * (f + 1) / frames;
             int ticks = (int)Math.Floor(due) - (int)Math.Floor(delivered);
             delivered += ticks;
+            rig.Clock.Advance(TimeSpan.FromSeconds(Frame));
+            now = rig.Clock.Now;
             rig.Scratch.Turn(0, ticks);
-            now = now.AddSeconds(Frame);
             rig.Scratch.Tick(0, now);
             audioSeconds += st.Velocity * Frame;
         }

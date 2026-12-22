@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.Data;
 
 namespace Sholto.App.Tests;
@@ -10,6 +11,6 @@ internal sealed class FixedPhaseSectionAnalyzer(int phaseBar) : IPhraseSectionAn
 {
     private readonly int _phaseBar = phaseBar;
 
-    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, string genre)
-        => new(new PhraseGrid(_phaseBar), []);
+    public PhraseSectionAnalysis Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate, MusicStyle style)
+        => new(new PhraseGrid(_phaseBar), [], []);
 }

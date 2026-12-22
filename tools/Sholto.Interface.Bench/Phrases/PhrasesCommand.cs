@@ -1,4 +1,7 @@
-using Sholto.App.Decks;
+using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Analyzers.Beats;
+using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Music;
 using Sholto.App.Storage.Labelled;
 
 namespace Sholto.Interface.Bench.Phrases;
@@ -7,8 +10,7 @@ namespace Sholto.Interface.Bench.Phrases;
 public sealed class PhrasesCommand(
     ILabelledTrackReader reader,
     IAdjustedAnalysisFactory adjusted,
-    ISectionLayoutFactory layouts,
-    PhraseTraceRecorder recorder,
+    IPhraseSectionAnalyzer analyzer,
     IPhraseTrackResultFactory results,
     IPhraseMetricsCalculator metrics,
     IPhraseReportFormatter formatter,
@@ -18,8 +20,7 @@ public sealed class PhrasesCommand(
 
     private readonly ILabelledTrackReader _reader = reader;
     private readonly IAdjustedAnalysisFactory _adjusted = adjusted;
-    private readonly ISectionLayoutFactory _layouts = layouts;
-    private readonly PhraseTraceRecorder _recorder = recorder;
+    private readonly IPhraseSectionAnalyzer _analyzer = analyzer;
     private readonly IPhraseTrackResultFactory _results = results;
     private readonly IPhraseMetricsCalculator _metrics = metrics;
     private readonly IPhraseReportFormatter _formatter = formatter;
@@ -44,11 +45,11 @@ public sealed class PhrasesCommand(
             var basic = _adjusted.Create(track);
             if (basic is null) { Skip(track, "no cached analysis (load it on a deck once)"); continue; }
 
-            _recorder.Take();
-            var layout = _layouts.Create(basic, "");
-            if (layout.Grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
+            var grid = GridOf(basic);
+            if (grid.IsEmpty) { Skip(track, "empty beat grid"); continue; }
 
-            var result = _results.Create(track.Title, layout.Grid, track.MarkerSecs, layout.Sections, _recorder.Take());
+            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, MusicStyle.Unknown);
+            var result = _results.Create(track.Title, grid, track.MarkerSecs, analysis);
             measured.Add(result);
             _output.Write(_formatter.FormatTrack(result));
             _output.WriteLine();
@@ -57,6 +58,12 @@ public sealed class PhrasesCommand(
         _output.Write(_formatter.FormatMetrics(_metrics.Compute(measured)));
         return measured.Count == 0 ? 1 : 0;
     }
+
+    /// <summary>The constant-spacing grid behind the analysis arrays, as long as the peaks (the track).</summary>
+    /// <remarks>Mirrors SectionLayoutFactory.GridOf, so the grid matches a deck's.</remarks>
+    private Beatgrid GridOf(BasicAnalysis basic) =>
+        new(basic.BeatTimes, basic.DownbeatTimes, basic.Bpm,
+            basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak);
 
     private void Skip(LabelledTrack track, string reason) => _output.WriteLine($"-- skipped {track.Title}: {reason}");
 }
