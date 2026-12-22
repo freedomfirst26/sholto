@@ -7,7 +7,6 @@ namespace Sholto.App.Decks;
 /// event goes out only when the level has changed, so a silent deck publishes nothing.</summary>
 public sealed class DeckLevelPublisher(IDecks decks, IFrameClock clock, IEventPublisher publisher, DeckLevelOptions options) : IFrameTickHandler
 {
-    private const int DeckCount = 2;
     private const int Order = 50;
 
     private readonly IDecks _decks = decks;
@@ -16,8 +15,8 @@ public sealed class DeckLevelPublisher(IDecks decks, IFrameClock clock, IEventPu
     private readonly TimeSpan _interval = TimeSpan.FromSeconds(1.0 / options.RateHz);
     private readonly double _fallDbPerSecond = options.FallDbPerSecond;
     private readonly double _changeEpsilon = options.ChangeEpsilon;
-    private readonly double[] _held = new double[DeckCount];
-    private readonly double[] _published = new double[DeckCount];
+    private readonly double[] _held = new double[IDecks.Count];
+    private readonly double[] _published = new double[IDecks.Count];
     private DateTime _last;
 
     public void Start() => _clock.Subscribe(this, Order);
@@ -28,7 +27,7 @@ public sealed class DeckLevelPublisher(IDecks decks, IFrameClock clock, IEventPu
         double dt = _last == default ? _interval.TotalSeconds : (now - _last).TotalSeconds;
         _last = now;
         double fall = Math.Pow(10.0, -_fallDbPerSecond * dt / 20.0);
-        for (int deck = 0; deck < DeckCount; deck++)
+        for (int deck = 0; deck < IDecks.Count; deck++)
         {
             double peak = _decks.DeckFor(deck).Mixer.TakePostFaderPeak();
             double level = Math.Max(peak, _held[deck] * fall);

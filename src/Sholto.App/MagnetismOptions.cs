@@ -64,6 +64,9 @@ public sealed class MagnetismOptions
     /// <summary>Held lock: the follower's tempo fader moving more than this (fraction of its travel, one step of 7-bit MIDI) drops the lock.</summary>
     public double TempoUnlockDeadZone { get; set; } = 1.0 / 127;
 
+    /// <summary>Two tempos (BPM), or two tempo ratios, closer than this are the same tempo.</summary>
+    public double TempoMatchTolerance { get; set; } = 1e-4;
+
     /// <summary>How long after a snap the offset is not judged: the seek takes a frame or two to show in the play position.</summary>
     public TimeSpan LockSettle { get; set; } = TimeSpan.FromMilliseconds(250);
 }

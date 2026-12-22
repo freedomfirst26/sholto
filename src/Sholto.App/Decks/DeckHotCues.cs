@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
 
@@ -7,23 +6,19 @@ namespace Sholto.App.Decks;
 
 /// <summary>See <see cref="IDeckHotCues"/>.</summary>
 public sealed class DeckHotCues(
-    IDecks decks, ILibrarySession library, IAppThread appThread, IEventPublisher publisher,
-    IOptions<HotCueOptions> options, ILog log) : IDeckHotCues
+    IDecks decks, IDeckTrackSaves saves, IEventPublisher publisher, IOptions<HotCueOptions> options) : IDeckHotCues
 {
     private const int PadCount = 8;
 
     private readonly IDecks _decks = decks;
-    private readonly ILibrarySession _library = library;
-    private readonly IAppThread _appThread = appThread;
+    private readonly IDeckTrackSaves _saves = saves;
     private readonly IEventPublisher _publisher = publisher;
     private readonly HotCueOptions _options = options.Value;
-    private readonly ILog _log = log;
     private readonly HotCue?[][] _cues = [new HotCue?[PadCount], new HotCue?[PadCount]];
-    private readonly bool[] _cuesLoaded = new bool[2];
+    private readonly bool[] _cuesLoaded = new bool[IDecks.Count];
     private readonly int[] _previewPad = [-1, -1];
-    private readonly double[] _previewSec = new double[2];
+    private readonly double[] _previewSec = new double[IDecks.Count];
     private IHotCueStore? _store;
-    private Task _writes = Task.CompletedTask;
 
     public void Attach(IHotCueStore store)
     {
@@ -60,17 +55,16 @@ public sealed class DeckHotCues(
     {
         var store = _store;
         if (store is null || (uint)pad >= PadCount || _cues[deck][pad] is null) return;
-        var session = _decks.DeckFor(deck);
-        var trackId = TrackIdOf(session);
+        var trackId = _saves.TrackIdOf(deck);
         _cues[deck][pad] = null;
         Publish(deck);
-        if (trackId != Guid.Empty) Persist("delete", () => store.DeleteAsync(trackId, pad));
+        if (trackId != Guid.Empty) _saves.Persist("delete", () => store.DeleteAsync(trackId, pad));
         MirrorToOtherDeck(deck, trackId);
     }
 
     public void SetAtPlayhead(int deck, int pad)
     {
-        if (_store is null || (uint)pad >= PadCount || (uint)deck >= 2) return;
+        if (_store is null || (uint)pad >= PadCount || (uint)deck >= IDecks.Count) return;
         var session = _decks.DeckFor(deck);
         if (!session.IsLoaded || !_cuesLoaded[deck] || _cues[deck][pad] is not null) return;
         Set(deck, pad, session);
@@ -79,25 +73,25 @@ public sealed class DeckHotCues(
     public void SetMode(int deck, int pad, HotCueTriggerMode mode)
     {
         var store = _store;
-        if (store is null || (uint)pad >= PadCount || (uint)deck >= 2 || _cues[deck][pad] is not { } old || old.Mode == mode) return;
-        var trackId = TrackIdOf(_decks.DeckFor(deck));
+        if (store is null || (uint)pad >= PadCount || (uint)deck >= IDecks.Count || _cues[deck][pad] is not { } old || old.Mode == mode) return;
+        var trackId = _saves.TrackIdOf(deck);
         var cue = old with { Mode = mode };
         _cues[deck][pad] = cue;
         if (mode == HotCueTriggerMode.Play && _previewPad[deck] == pad) _previewPad[deck] = -1;   // no held preview left to undo
         Publish(deck);
-        if (trackId != Guid.Empty) Persist("mode", () => store.SetAsync(trackId, cue));
+        if (trackId != Guid.Empty) _saves.Persist("mode", () => store.SetAsync(trackId, cue));
         MirrorToOtherDeck(deck, trackId);
     }
 
     public void Update(int deck, int pad, CueColour colour, string? name)
     {
         var store = _store;
-        if (store is null || (uint)pad >= PadCount || (uint)deck >= 2 || _cues[deck][pad] is not { } old) return;
-        var trackId = TrackIdOf(_decks.DeckFor(deck));
+        if (store is null || (uint)pad >= PadCount || (uint)deck >= IDecks.Count || _cues[deck][pad] is not { } old) return;
+        var trackId = _saves.TrackIdOf(deck);
         var cue = old with { Colour = colour, Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim() };
         _cues[deck][pad] = cue;
         Publish(deck);
-        if (trackId != Guid.Empty) Persist("update", () => store.SetAsync(trackId, cue));
+        if (trackId != Guid.Empty) _saves.Persist("update", () => store.SetAsync(trackId, cue));
         MirrorToOtherDeck(deck, trackId);
     }
 
@@ -107,7 +101,7 @@ public sealed class DeckHotCues(
     {
         if (trackId == Guid.Empty) return;
         var other = 1 - deck;
-        if (!_cuesLoaded[other] || TrackIdOf(_decks.DeckFor(other)) != trackId) return;
+        if (!_cuesLoaded[other] || _saves.TrackIdOf(other) != trackId) return;
         Array.Copy(_cues[deck], _cues[other], PadCount);
         Publish(other);
     }
@@ -115,12 +109,12 @@ public sealed class DeckHotCues(
     private void Set(int deck, int pad, IDeckSession session)
     {
         var store = _store!;
-        var trackId = TrackIdOf(session);
+        var trackId = _saves.TrackIdOf(deck);
         if (trackId == Guid.Empty) return;
         var cue = new HotCue(pad, PositionToSave(session), _options.DefaultColour);
         _cues[deck][pad] = cue;
         Publish(deck);
-        Persist("save", () => store.SetAsync(trackId, cue));
+        _saves.Persist("save", () => store.SetAsync(trackId, cue));
         MirrorToOtherDeck(deck, trackId);
     }
 
@@ -147,7 +141,7 @@ public sealed class DeckHotCues(
         _previewSec[deck] = cue.PositionSec;
     }
 
-    public Task ReloadAsync(int deck) => (uint)deck < 2 ? LoadForDeckAsync(deck) : Task.CompletedTask;
+    public Task ReloadAsync(int deck) => (uint)deck < IDecks.Count ? LoadForDeckAsync(deck) : Task.CompletedTask;
 
     private void Release(int deck, int pad, IDeckSession session)
     {
@@ -177,53 +171,18 @@ public sealed class DeckHotCues(
         Publish(deck);
     }
 
-    private async Task LoadForDeckAsync(int deck)
+    private Task LoadForDeckAsync(int deck) => _store is { } store
+        ? _saves.LoadAsync(deck, store.ListAsync, saved => Show(deck, saved))
+        : Task.CompletedTask;
+
+    private void Show(int deck, IReadOnlyList<HotCue> saved)
     {
-        try
-        {
-            var store = _store;
-            if (store is null) return;
-            var session = _decks.DeckFor(deck);
-            var trackId = TrackIdOf(session);
-            if (trackId == Guid.Empty) return;
-            await _writes;   // a save made just before this load must be listed
-            var saved = await store.ListAsync(trackId);
-            await _appThread.InvokeAsync(() =>
-            {
-                // Another track may have started loading while the store answered.
-                if (TrackIdOf(session) != trackId) return;
-                Array.Clear(_cues[deck]);
-                foreach (var cue in saved)
-                    if ((uint)cue.Pad < PadCount) _cues[deck][cue.Pad] = cue;
-                _cuesLoaded[deck] = true;
-                Publish(deck);
-            });
-        }
-        catch (Exception ex)
-        {
-            // The pads stay locked: a press must not overwrite cues that could not be read.
-            _log.Error($"load failed: {ex.Message}");
-        }
+        Array.Clear(_cues[deck]);
+        foreach (var cue in saved)
+            if ((uint)cue.Pad < PadCount) _cues[deck][cue.Pad] = cue;
+        _cuesLoaded[deck] = true;
+        Publish(deck);
     }
-
-    /// <summary>Queues a store write behind every earlier one, so writes reach the store in the order they were made.</summary>
-    private void Persist(string op, Func<Task> write) => _writes = ChainAsync(_writes, op, write);
-
-    private async Task ChainAsync(Task previous, string op, Func<Task> write)
-    {
-        await previous;   // never faults: every link catches
-        try
-        {
-            await write();
-        }
-        catch (Exception ex)
-        {
-            _log.Error($"{op} failed: {ex.Message}");
-        }
-    }
-
-    private Guid TrackIdOf(IDeckSession session) =>
-        session.LoadedTrack is { } track ? _library.TrackIdFor(track.FilePath) : Guid.Empty;
 
     private void Publish(int deck)
     {

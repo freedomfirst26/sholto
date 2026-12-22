@@ -15,7 +15,7 @@ internal sealed class PerformanceRig
     public JogRecency Recency { get; }
     public JogSeek Seek { get; }
     public ScratchEngine Scratch { get; }
-    public MagnetSnap Magnet { get; }
+    public IMagnetSnap Magnet { get; }
     public Platter Platter { get; }
     public PerformanceTick Tick { get; }
 
@@ -29,7 +29,7 @@ internal sealed class PerformanceRig
         Recency = new JogRecency(Clock, scratchOptions);
         Seek = new JogSeek(Core.Decks, Recency);
         Scratch = new ScratchEngine(Core.Decks, Core.Playback, Recency, Clock, scratchOptions, new RecordingLogFactory().Create("scratch"));
-        Magnet = new MagnetSnap(Core.Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
+        Magnet = new MagnetSnapFactory().Create(Core.Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
         Platter = new Platter(Core.Decks, Scratch, Seek, Recency, scratchOptions, Core.ManualLoop);
         Tick = new PerformanceTick(Clock, Core.Decks, Magnet, Seek, Scratch);
     }

@@ -12,8 +12,6 @@ namespace Sholto.App.BeatFx;
 /// Before the audio engines attach, the racks ignore it (the seam's usual tolerance). App thread only.</summary>
 public sealed class BeatFxUnit : IBeatFxUnit
 {
-    private const int DeckCount = 2;
-
     private readonly IDecks _decks;
     private readonly IEventPublisher _publisher;
     private readonly IReadOnlyList<BeatFxEntry> _entries;
@@ -83,7 +81,7 @@ public sealed class BeatFxUnit : IBeatFxUnit
 
     private void Apply()
     {
-        for (int d = 0; d < DeckCount; d++)
+        for (int d = 0; d < IDecks.Count; d++)
         {
             var effects = _decks.DeckFor(d).Effects;
             effects.SetParam(BeatFxParamIds.EffectId, BeatFxParamIds.Select, _index);

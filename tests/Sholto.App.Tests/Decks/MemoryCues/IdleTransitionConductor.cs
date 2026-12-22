@@ -1,0 +1,15 @@
+using Sholto.App.Transitions;
+using Sholto.Data.Transitions;
+
+namespace Sholto.App.Tests;
+
+internal sealed class IdleTransitionConductor : ITransitionConductor
+{
+    public TransitionStage Stage => TransitionStage.Idle;
+
+    public void Start() { }
+
+    public void Toggle(int toDeck) { }
+
+    public void OnFrame(DateTime now) { }
+}

@@ -42,13 +42,14 @@ internal sealed class TransitionSim
         Bars = new DeckBars(Decks);
         Lines = new PhraseLines(Decks);
         Recency = new JogRecency(Clock, Options.Create(new ScratchOptions()));
-        Magnet = new MagnetSnap(Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
+        Magnet = new MagnetSnapFactory().Create(Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
             new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Subscribe(_events);
         var options = Options.Create(Transition);
+        var automation = new GateAutomation(Decks);
         Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
-            new GateAutomation(Decks), Magnet, Recency, Clock, bus, options, Logs.Create("Transition"));
+            automation, Magnet, new TakeOverWatch(Decks, Recency, Clock), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
         Conductor.Start();
     }
 
@@ -165,7 +166,7 @@ internal sealed class TransitionSim
             Seeks.Add((deck, s));
         };
         var session = new DeckSessionFactory(new FixedDeckFactory(ports), new FixedPhaseSectionAnalyzer(phaseBar), new MusicStyleFactory(new MusicStyleOptions()), Clock,
-            new ImmediateAppThread(), new DataBus(new ThrowingFailureSink()), new RecordingLogFactory()).Create(deck);
+            new ImmediateAppThread(), new DataBus(new ThrowingFailureSink()), new RecordingLogFactory(), new NullAudioCallbackStamp()).Create(deck);
         session.SetTempoRange(0.16);
         Load(session);
         return session;

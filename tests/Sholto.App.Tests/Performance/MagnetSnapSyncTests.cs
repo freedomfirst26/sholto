@@ -42,7 +42,7 @@ public class MagnetSnapSyncTests
         var synced = Rig(120, 2.0, 5.3);
         ((ScriptedPorts)reference.Ports).Spy.Play();
         ((ScriptedPorts)synced.Ports).Spy.Play();
-        var magnet = new MagnetSnap(new TwoDecks(reference.Session, synced.Session), null!, new BeatPositionReader(), new ManualFrameClock(),
+        var magnet = new MagnetSnapFactory().Create(new TwoDecks(reference.Session, synced.Session), null!, new BeatPositionReader(), new ManualFrameClock(),
             Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
 
         Assert.True(magnet.SyncTo(1));

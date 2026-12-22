@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
-using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Glance;
 using Sholto.App.Library.Import;
 using Sholto.Data;
@@ -17,9 +16,7 @@ namespace Sholto.App.Browsing.Rekordbox;
 public sealed class RekordboxImport(
     ILibrarySession library,
     IDecks decks,
-    IDeckMemory memory,
-    IDeckHotCues hotCues,
-    IDeckCuePoint cuePoint,
+    IDeckTrackDataReload reload,
     ICrateMembershipCache membership,
     IAppThread appThread,
     IEventPublisher publisher,
@@ -35,13 +32,10 @@ public sealed class RekordboxImport(
     private const string NoMusicFolder = "Set your music folder first (Settings ▸ Folders…).";
     private const int StarsDivisor = 51;
     private const int MaxStars = 5;
-    private const int DeckCount = 2;
 
     private readonly ILibrarySession _library = library;
     private readonly IDecks _decks = decks;
-    private readonly IDeckMemory _memory = memory;
-    private readonly IDeckHotCues _hotCues = hotCues;
-    private readonly IDeckCuePoint _cuePoint = cuePoint;
+    private readonly IDeckTrackDataReload _reload = reload;
     private readonly ICrateMembershipCache _membership = membership;
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;
@@ -191,23 +185,13 @@ public sealed class RekordboxImport(
     // grid follower reloads them); its grid follows on the next load.
     private async Task ReloadDecksAsync(IReadOnlySet<string> imported)
     {
-        for (var deck = 0; deck < DeckCount; deck++)
+        for (var deck = 0; deck < IDecks.Count; deck++)
         {
             var d = deck;
             var path = await _appThread.InvokeAsync(() => LoadedPath(d));
             if (path is null || !imported.Contains(path)) continue;
-            await ReloadAsync(d, path, () => _memory.ReloadAsync(d));
-            await ReloadAsync(d, path, () => _hotCues.ReloadAsync(d));
-            await ReloadAsync(d, path, () => _cuePoint.ReloadAsync(d));
+            await _reload.ReloadAsync(d, () => LoadedPath(d) == path);
         }
-    }
-
-    /// <summary>Starts one reload on the app thread, unless another song was loaded meanwhile (its own load reads its
-    /// positions), and waits for it.</summary>
-    private async Task ReloadAsync(int deck, string path, Func<Task> reload)
-    {
-        var running = await _appThread.InvokeAsync(() => LoadedPath(deck) == path ? reload() : Task.CompletedTask);
-        await running;
     }
 
     private string? LoadedPath(int deck) => _decks.DeckFor(deck).LoadedTrack?.FilePath;
