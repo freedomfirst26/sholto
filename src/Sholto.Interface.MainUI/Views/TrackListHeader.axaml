@@ -68,7 +68,7 @@
             <StackPanel Name="SaveAsCratePanel" Orientation="Horizontal" Spacing="6"
                         IsVisible="{Binding IsNamingCrate}" VerticalAlignment="Center">
                 <TextBox Name="CrateNameBox" Text="{Binding CrateName}" Width="190" MinHeight="0" Padding="6,2"
-                         FontSize="12" KeyDown="OnCrateNameKeyDown" Watermark="Crate name"/>
+                         FontSize="12" KeyDown="OnCrateNameKeyDown" PlaceholderText="Crate name"/>
                 <Button Name="SaveAsCrateConfirm" Content="Save" Click="OnSaveAsCrateConfirm" Padding="8,2" FontSize="12"/>
                 <Button Name="SaveAsCrateCancel" Content="Cancel" Click="OnSaveAsCrateCancel" Padding="8,2" FontSize="12"/>
             </StackPanel>

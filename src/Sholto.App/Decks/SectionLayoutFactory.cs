@@ -22,8 +22,8 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
         }
         else
         {
-            var (phrases, sections) = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, genre);
-            layout = new SectionLayout(grid, phrases, sections);
+            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate, genre);
+            layout = new SectionLayout(grid, analysis.Phrases, analysis.Sections);
         }
         _log.Info($"song sections: {layout.Sections.Count} " +
             $"(peaks={basic.Peaks.Min.Length}, downbeats={basic.DownbeatTimes.Length}, phase={layout.Phrases.PhaseBar})");
