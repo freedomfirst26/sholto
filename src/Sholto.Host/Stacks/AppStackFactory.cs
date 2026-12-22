@@ -33,6 +33,7 @@ using Sholto.App.Recording;
 using Sholto.App.Settings;
 using Sholto.App.Storage.Database;
 using Sholto.App.SystemResources;
+using Sholto.Interface.Mcp;
 using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
@@ -213,6 +214,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording,
                 beatFxCatalog, options.BeatFx), new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
-            masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs), logs);
+            masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
+            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions), logs);
     }
 }

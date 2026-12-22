@@ -22,4 +22,9 @@ public sealed class FeatureOptions
     /// <c>{ "Features": { "RekordboxImport": true } }</c> in <c>settings.json</c>, then restart. What an earlier import
     /// saved loads either way.</summary>
     public bool RekordboxImport { get; set; }
+
+    /// <summary>The MCP adapter: a per-user Unix socket through which Claude Code (by way of the <c>sholto-mcp</c>
+    /// bridge) drives the running app and reads its state. Off by default, and off means nothing listens; switch it on
+    /// with <c>{ "Features": { "Mcp": true } }</c> in <c>settings.json</c>, then restart.</summary>
+    public bool Mcp { get; set; }
 }

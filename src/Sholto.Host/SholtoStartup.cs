@@ -14,6 +14,7 @@ using Sholto.App.Settings;
 using Sholto.App.SystemResources;
 using Sholto.App.Audio.Dropouts;
 using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Mcp;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
@@ -72,8 +73,10 @@ public sealed class SholtoStartup : IApplicationStartup
     private readonly IAppThread _appThread;
     private readonly ICommandSender _sender;
     private readonly ITrayFactory _trayFactory;
+    private readonly IMcpAdapterFactory _mcpAdapterFactory;
     private readonly ILog _log;
     private IDisposable? _tray;
+    private IMcpAdapter? _mcp;
 
     public SholtoStartup(AppStack appStack)
     {
@@ -95,6 +98,7 @@ public sealed class SholtoStartup : IApplicationStartup
         _appThread = appStack.AppThread;
         _sender = appStack.Sender;
         _trayFactory = appStack.TrayFactory;
+        _mcpAdapterFactory = appStack.McpAdapterFactory;
         _log = appStack.Logs.Create("");
     }
 
@@ -190,6 +194,12 @@ public sealed class SholtoStartup : IApplicationStartup
         var inputStack = _inputStackFactory.Build(_controller, core, keyboard,
             _options, _frameClock, _appThread, _masterCueOutput, lifecycle);
         _inputStack = inputStack;
+        // The MCP adapter (Features.Mcp, off by default): a per-user socket the sholto-mcp bridge talks to.
+        if (_options.Feature.Value.Mcp)
+        {
+            _mcp = _mcpAdapterFactory.Create();
+            _mcp.Start();
+        }
         // The magnet's link state reaches the view model as an event the App publishes
         // (MagnetLinkChanged), so nothing is wired here.
 
@@ -227,6 +237,7 @@ public sealed class SholtoStartup : IApplicationStartup
 
         desktop.Exit += (_, _) =>
         {
+            _mcp?.Dispose();
             _resourceMonitor.Dispose();
             _xrunMonitor.Dispose();
             _inputStack?.Dispose();

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- sholto-mcp: the stdio MCP server Claude Code launches; it relays to the running Sholto over a Unix socket.
+       Sholto.Host must not reference it: a bridge left running in the Host's build folder would make builds stale. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>sholto-mcp</AssemblyName>
+    <RootNamespace>Sholto.McpBridge</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sholto.McpBridge.Tests" />
+  </ItemGroup>
+
+</Project>
