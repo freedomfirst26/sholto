@@ -1,5 +1,5 @@
 using Sholto.TestSupport.Allocation;
-using Sholto.App;
+using Sholto.App.Mixer;
 using Sholto.Data;
 using Xunit;
 

@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.Commands;
 
 /// <summary>Handles <see cref="ReportControl"/>: a control with no effect on the App, so there is nothing
 /// to do. In Inspect mode the command never gets here; the gate echoes it as <see cref="CommandReceived"/>.</summary>

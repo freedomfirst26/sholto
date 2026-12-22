@@ -1,5 +1,5 @@
 using Avalonia.Threading;
-using Sholto.App;
+using Sholto.App.Mixer;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;

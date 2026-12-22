@@ -1,4 +1,6 @@
-namespace Sholto.App;
+using Sholto.App.Loading;
+
+namespace Sholto.App.Lifecycle.Folders;
 
 /// <summary>The analysis folder (where the separated stems are written), supplied via the standard
 /// <c>IOptions&lt;AnalysisFolderOptions&gt;</c> pipeline like <see cref="LoadOptions"/>. Defaults live here.</summary>

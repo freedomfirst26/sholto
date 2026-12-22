@@ -1,4 +1,6 @@
-using Sholto.App;
+using Sholto.App.Commands;
+using Sholto.App.Glance;
+using Sholto.App.Mixer;
 using Sholto.Data;
 using Xunit;
 

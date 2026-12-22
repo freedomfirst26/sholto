@@ -1,7 +1,7 @@
 using Sholto.Data;
-using Sholto.App.Decks;
+using Sholto.App.Mixer;
 
-namespace Sholto.App;
+namespace Sholto.App.Decks;
 
 /// <summary>Executes the transport commands: play, restart, both CUE buttons, tempo range. Depends only
 /// on <see cref="IDecks"/>, <see cref="IPlaybackRequests"/>, <see cref="ICueRouting"/> and <see cref="IDeckCuePoint"/>, so it is testable with a fake deck.</summary>

@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Options;
 using Sholto.App;
+using Sholto.App.Commands;
+using Sholto.App.Decks;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.Transitions;
 using Sholto.App.VocalClash;

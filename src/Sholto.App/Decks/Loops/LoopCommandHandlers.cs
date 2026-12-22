@@ -2,7 +2,7 @@ using Sholto.App.Audio;
 using Sholto.Data;
 using Sholto.App.Decks;
 
-namespace Sholto.App;
+namespace Sholto.App.Decks.Loops;
 
 /// <summary>Executes the loop and grid commands: beat loop toggle/halve/double, grid nudge and the grid editor.
 /// Depends only on <see cref="IDecks"/>, so it is testable with a fake deck.</summary>

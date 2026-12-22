@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.Commands;
 
 /// <summary>The Inspect gate, installed on the bus path. Every handler registered through it is wrapped in an
 /// <see cref="InspectGatedCommandHandler{T}"/>, so while Inspect is on the controller's and keyboard's

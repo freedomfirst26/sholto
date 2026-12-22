@@ -1,4 +1,4 @@
-namespace Sholto.App;
+namespace Sholto.App.Mixer;
 
 /// <summary>Where MASTER CUE and the headphones MIX knob take effect: the audio engine's headphone bus.</summary>
 public interface IMasterCueOutput

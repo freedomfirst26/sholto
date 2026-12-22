@@ -1,4 +1,4 @@
-using Sholto.App;
+using Sholto.App.Decks;
 namespace Sholto.Host.Configuration;
 
 /// <summary>Builds the <see cref="ScratchOptions"/>: the defaults, with <see cref="ScratchOptions.Log"/> on

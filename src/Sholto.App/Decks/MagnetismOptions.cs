@@ -1,4 +1,4 @@
-namespace Sholto.App;
+namespace Sholto.App.Decks;
 
 /// <summary>Tunable settings for the magnetic beat-snap, supplied via the standard
 /// <c>IOptions&lt;MagnetismOptions&gt;</c> pipeline. Defaults live here; a config

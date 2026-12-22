@@ -1,4 +1,4 @@
-namespace Sholto.App;
+namespace Sholto.App.Decks;
 
 /// <summary>Platter feel: every number that decides how the DDJ-FLX4 jog wheel
 /// scrubs, scratches and brakes, supplied via the standard

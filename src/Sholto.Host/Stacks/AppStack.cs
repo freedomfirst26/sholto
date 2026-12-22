@@ -1,6 +1,7 @@
 using Sholto.App;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Recording;
 using Sholto.App.SystemResources;
 using Sholto.Interface.MainUI.Lifecycle;
