@@ -1,7 +1,7 @@
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
-using Sholto.TestSupport;
+using Sholto.TestSupport.Decks;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 

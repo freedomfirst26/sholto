@@ -8,7 +8,6 @@ using Sholto.Data.Tutorial;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Tutorial;
-using Sholto.TestSupport;
 
 namespace Sholto.Interface.MainUI.Tests.Tutorial;
 

@@ -6,10 +6,10 @@ using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
-using Sholto.TestSupport;
 using Sholto.TestSupport.Allocation;
 using SoundFlow.Interfaces;
 using Sholto.App.Audio.Tests.Signals;
+using Sholto.TestSupport.Decks;
 
 namespace Sholto.App.Audio.Tests;
 

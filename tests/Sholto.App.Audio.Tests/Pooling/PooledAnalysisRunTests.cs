@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
+using Sholto.App.Audio.Tests.Loading;
 
 namespace Sholto.App.Audio.Tests.Pooling;
 

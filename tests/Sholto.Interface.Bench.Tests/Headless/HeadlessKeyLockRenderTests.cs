@@ -4,7 +4,7 @@ using System.Text.Json;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Bench.Tests.Rendering;
-using Sholto.TestSupport;
+using Sholto.TestSupport.Decks;
 
 namespace Sholto.Interface.Bench.Tests.Headless;
 

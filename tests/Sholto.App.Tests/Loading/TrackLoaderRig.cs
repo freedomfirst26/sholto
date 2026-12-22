@@ -4,7 +4,6 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decoding;
-using Sholto.TestSupport;
 using Sholto.App.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;

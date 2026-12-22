@@ -3,7 +3,6 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.TestSupport;
 using Xunit;
 
 namespace Sholto.Interface.MainUI.Tests;

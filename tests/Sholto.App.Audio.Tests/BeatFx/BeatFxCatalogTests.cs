@@ -1,8 +1,8 @@
 using Sholto.App.Audio.Effects;
-using Sholto.TestSupport;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Sholto.App.Audio.BeatFx;
+using Sholto.TestSupport.Decks;
 using Xunit;
 
 namespace Sholto.App.Audio.Tests.BeatFx;
