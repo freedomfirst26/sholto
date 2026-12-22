@@ -63,6 +63,11 @@ internal sealed class ManualLoopRig
 
     public void Park(double sec) => _ports1.ScriptedPlayhead.PositionFrames = (long)Math.Round(sec * AudioFileDecoder.TargetSampleRate);
 
+    public void SetPlaying(bool playing) => _ports1.ScriptedLoading.IsPlaying = playing;
+
+    /// <summary>Runs before each read of deck 1's play position: a test plays the audio thread there.</summary>
+    public Action? OnPlayheadRead { set => _ports1.ScriptedPlayhead.OnRead = value; }
+
     /// <summary>Scripts a running loop on deck 1 from <paramref name="startSec"/> to <paramref name="endSec"/>.</summary>
     public void RunLoop(double startSec, double endSec)
     {

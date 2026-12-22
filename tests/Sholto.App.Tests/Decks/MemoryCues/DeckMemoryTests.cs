@@ -318,4 +318,19 @@ public class DeckMemoryTests
 
         Assert.Equal(40.0, Assert.Single(_rig.Latest).StartSec);
     }
+
+    [Fact]
+    public void A_cue_saved_before_an_earlier_one_is_listed_and_called_in_track_order()
+    {
+        _rig.Load(MemoryRig.Alpha, playheadSec: 60);
+        _rig.Memory.Save(0);
+        _rig.Park(30);
+        _rig.Memory.Save(0);
+        _rig.Park(0);
+
+        _rig.Memory.Call(0, CallDirection.Next);
+
+        Assert.Equal(30.0, _rig.Deck1.PlaybackSeconds, 3);
+        Assert.Equal([30.0, 60.0], _rig.Latest.Select(p => p.StartSec));
+    }
 }

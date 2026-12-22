@@ -57,4 +57,25 @@ public class TrackAnalysisRunVocalEditTests
         Assert.Equal(Detected, Regions(rig));
         Assert.Empty(await store.GetAsync(Track));
     }
+
+    /// <summary>A burst, so that many edits are still queued on the thread pool when the next track starts loading.</summary>
+    [Fact]
+    public async Task Edits_made_just_before_another_track_loads_are_saved_for_the_track_they_were_made_on()
+    {
+        const int edits = 500;
+        var store = new InMemoryVocalRegionEditStore();
+        var rig = await LoadedAsync(store);
+
+        for (var i = 0; i < edits; i++) rig.Run.EraseVocalRegion(i, i + 0.5);
+        rig.Load("/music/b.mp3");
+
+        int saved = 0, failed = 0;
+        await rig.WaitUntil(() =>
+        {
+            saved = store.GetAsync(Track).GetAwaiter().GetResult().Count;
+            failed = rig.Logs.Lines.Count(l => l.Message.StartsWith("vocal bar edit failed"));
+            return saved + failed >= edits;
+        });
+        Assert.Equal((edits, 0), (saved, failed));
+    }
 }

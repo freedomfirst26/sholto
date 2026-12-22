@@ -6,7 +6,7 @@ using Sholto.App.Setup.Output;
 
 namespace Sholto.App.Setup.Releases;
 
-/// <summary>Downloads the release archive beside the app folder, unpacks it into a stage folder there (the same
+/// <summary>Downloads the release archive beside the app folder, checks it against the published SHA-256, unpacks it into a stage folder there (the same
 /// volume, so every final step is a rename), checks it holds Sholto, then puts it in place: each file
 /// is renamed over its old copy (safe for a running executable; never copied over) and the scripts older releases shipped are removed. The stage and the download are always deleted.</summary>
 public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExtractor tar,
@@ -32,7 +32,8 @@ public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExt
 
         try
         {
-            if (!await _downloader.DownloadAsync(asset.Url, null, download, ct))
+            if (asset.Sha256 is null) _console.Warn($"no checksum is published for {asset.Tag} - the download cannot be checked");
+            if (!await _downloader.DownloadAsync(asset.Url, asset.Sha256, download, ct))
             {
                 _console.Warn($"could not download {asset.Tag} - nothing was changed");
                 return false;

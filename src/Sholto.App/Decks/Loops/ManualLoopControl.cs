@@ -157,9 +157,12 @@ public sealed class ManualLoopControl : IManualLoopControl
     }
 
     /// <summary>A playhead already at or past the loop-out jumps back one loop length, so the loop wraps at once
-    /// instead of playing on past it.</summary>
+    /// instead of playing on past it. Only on a deck the audio thread is not wrapping (stopped, or its wrap held off by a
+    /// scratch): on a playing deck the audio thread carries the playhead back itself, at any moment, and a relative seek
+    /// landing after that would jump back a second time, out of the loop.</summary>
     private void JumpBackIfPast(IDeckSession session, double start, double end)
     {
+        if (session.Loading.IsPlaying && !session.IsScratching) return;
         if (session.PlaybackSeconds >= end - SameSec) session.Transport.SeekRelative(-(end - start));
     }
 

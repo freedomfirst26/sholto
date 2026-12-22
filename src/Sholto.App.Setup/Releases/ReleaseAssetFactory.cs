@@ -8,6 +8,8 @@ public sealed class ReleaseAssetFactory : IReleaseAssetFactory
     private const string AssetsKey = "assets";
     private const string NameKey = "name";
     private const string DownloadKey = "browser_download_url";
+    private const string DigestKey = "digest";
+    private const string Sha256Prefix = "sha256:";
 
     public ReleaseAsset? Create(string json, string archiveName, out string tag)
     {
@@ -24,10 +26,17 @@ public sealed class ReleaseAssetFactory : IReleaseAssetFactory
                 && asset.TryGetProperty(DownloadKey, out var download)
                 && Uri.TryCreate(download.GetString(), UriKind.Absolute, out var uri))
             {
-                return new ReleaseAsset(tag, uri);
+                return new ReleaseAsset(tag, uri, Sha256Of(asset));
             }
         }
 
         return null;
     }
+
+    /// <summary>GitHub hashes every uploaded asset and lists it as <c>"digest": "sha256:&lt;hex&gt;"</c>; null when absent.</summary>
+    private string? Sha256Of(JsonElement asset) =>
+        asset.TryGetProperty(DigestKey, out var digest) && digest.ValueKind == JsonValueKind.String
+        && digest.GetString() is { } value && value.StartsWith(Sha256Prefix, StringComparison.OrdinalIgnoreCase)
+            ? value[Sha256Prefix.Length..].ToLowerInvariant()
+            : null;
 }

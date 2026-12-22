@@ -449,14 +449,15 @@ internal sealed class TrackAnalysisRun(
 
     /// <inheritdoc/>
     public void EraseVocalRegion(double startSec, double endSec) =>
-        EditVocals(store => store.AddAsync(_vocalsPath!, new VocalRegionChange(startSec, endSec, VocalRegionEditKind.Erase)));
+        EditVocals((store, path) => store.AddAsync(path, new VocalRegionChange(startSec, endSec, VocalRegionEditKind.Erase)));
 
     /// <inheritdoc/>
-    public void RestoreVocalRegions() => EditVocals(store => store.ClearAsync(_vocalsPath!));
+    public void RestoreVocalRegions() => EditVocals((store, path) => store.ClearAsync(path));
 
     /// <summary>Saves a hand edit of the vocal bars, then re-sets the deck's bars from the detected ones plus every saved edit.
-    /// Nothing happens before the deck's stems have produced bars.</summary>
-    private void EditVocals(Func<IVocalRegionEditStore, Task> save)
+    /// Nothing happens before the deck's stems have produced bars. <paramref name="save"/> runs on the pool, when the deck may
+    /// already hold another track, so it is handed the path of the track the edit was made on.</summary>
+    private void EditVocals(Func<IVocalRegionEditStore, string, Task> save)
     {
         if (_vocalsPath is not { } path) return;
         int generation = _generation;
@@ -465,7 +466,7 @@ internal sealed class TrackAnalysisRun(
         {
             try
             {
-                await save(_vocalEdits);
+                await save(_vocalEdits, path);
                 var regions = _vocalEditApplier.Apply(detected, await _vocalEdits.GetAsync(path));
                 Apply(generation, () =>
                 {

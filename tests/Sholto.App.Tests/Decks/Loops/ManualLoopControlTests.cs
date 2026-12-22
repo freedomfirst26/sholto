@@ -383,4 +383,28 @@ public class ManualLoopControlTests
 
         Assert.Single(rig.Recording.Engages);
     }
+
+    /// <summary>The audio thread carries a playing deck back into the loop itself (StemMixDataProvider.CarryIntoLoop).
+    /// Whichever read of the play position that lands before, the deck goes back one loop length, not two.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void The_audio_thread_wrapping_during_the_press_does_not_jump_the_deck_back_twice(int wrapBeforeRead)
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 12.02);
+        rig.RunLoop(10.0, 14.0);
+        rig.SetPlaying(true);
+        int reads = 0;
+        rig.OnPlayheadRead = () =>
+        {
+            // Only once the new loop-out (12.0) is in, and only once: 12.02 is carried to 10.02.
+            if (rig.Recording.Resizes.Count == 1 && ++reads == wrapBeforeRead) rig.Park(10.02);
+        };
+
+        rig.Control.PressOut(Deck);
+        while (reads < wrapBeforeRead) _ = rig.Deck1.PlaybackSeconds;   // the callback lands after the press instead
+
+        Assert.Equal(10.02, rig.Deck1.PlaybackSeconds, 3);
+    }
 }

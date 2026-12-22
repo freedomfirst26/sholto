@@ -87,6 +87,7 @@ public sealed class DeckMemory : IDeckMemory
 
         var provisional = new MemoryPoint(_nextProvisionalId--, start, end, colour, null, false);
         _points[deck].Add(provisional);
+        Sort(deck);
         Publish(deck);
         _publisher.Publish(new MarkerAdded(deck, start, end is not null));
         MirrorToOtherDeck(deck, trackId);
