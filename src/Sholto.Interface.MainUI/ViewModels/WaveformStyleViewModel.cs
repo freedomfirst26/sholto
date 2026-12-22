@@ -4,7 +4,9 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>Which waveform style the decks draw. Presentation state; the App only persists the chosen id. Two values,
+/// because the Layout Wizard previews live: <see cref="Shown"/> is what the decks draw right now;
+/// <see cref="Chosen"/> is what the user committed to (and what is saved).</summary>
 public sealed class WaveformStyleViewModel : INotifyPropertyChanged
 {
     private readonly IWaveformStyles _styles;

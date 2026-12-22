@@ -6,7 +6,8 @@ using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.PhraseTransitions;
 
-/// <summary>See <see cref="TransitionChipViewModel"/>. Fed by <see cref="TransitionChanged"/> (a state event, so the
+/// <summary>The transition chip between the decks: the countdown to the phrase line, the last bar's beat cells, the
+/// running mix, or why a transition was refused. Fed by <see cref="TransitionChanged"/> (a state event, so the
 /// last one replays on subscribe); every property is re-notified on each change, which the conductor publishes only
 /// when the stage, the count or the blink changes.</summary>
 public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, INotifyPropertyChanged

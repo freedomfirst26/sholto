@@ -1,7 +1,7 @@
 using Sholto.Data;
 using SkiaSharp;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>What the memory painter draws on one deck's waveform: the memory cues and saved loops, the hot cues,
 /// the pending loop-in and the running loop (all in track seconds; null draws nothing), which saved loop is the

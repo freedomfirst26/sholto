@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using Microsoft.Extensions.Options;
+using Sholto.Data;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
@@ -69,5 +70,28 @@ public class WaveformPaletteSyncTests
         var brush = Assert.IsAssignableFrom<ISolidColorBrush>(pen.Brush);
         Assert.Equal(Color.FromArgb(0xE0, _p.GridEdit.R, _p.GridEdit.G, _p.GridEdit.B), brush.Color);
         Assert.NotSame(pen, _sync.GridEditPen(_p with { GridEdit = Colors.Blue }));
+    }
+
+    [Fact]
+    public void The_cue_colours_are_the_theme_s_eight_in_enum_order()
+    {
+        var colours = _sync.CueColours(_p);
+
+        Assert.Same(colours, _sync.CueColours(_p));
+        Assert.Equal(8, colours.Length);
+        var red = _p.Cues[(int)CueColour.Red];
+        Assert.Equal(new SKColor(red.R, red.G, red.B, red.A), colours[(int)CueColour.Red]);
+    }
+
+    [Fact]
+    public void Section_colours_are_cached_per_palette_and_a_neutral_section_is_a_tint()
+    {
+        AvaloniaTestApp.EnsureStarted();
+        var palette = new ThemeStackFactory(new RecordingLogFactory()).Build().Catalog.All[0].Minimap;
+        var colours = _sync.SectionKindColours(palette);
+
+        Assert.Same(colours, _sync.SectionKindColours(palette));
+        Assert.Equal(0x55, colours[(int)DeckSectionKind.Section].Alpha);
+        Assert.Equal(palette.For(DeckSectionKind.Drop).R, colours[(int)DeckSectionKind.Drop].Red);
     }
 }

@@ -70,34 +70,8 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             bus, bus, bus, appThread, clock, rows, tagRecency,
             new GlanceHeaderViewModel(clocks, clock, bus, new DeckSlotFactory(clocks, new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()))),
             new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), ratings, new RecordingLogFactory()).Create();
-        var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
-        var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
-        var vm = new MainViewModelFactory(
-            themeViewModel,
-            new OverlayViewModelFactory(tagRecency, bus, bus, bus, appThread),
-            rows,
-            bus,
-            bus,
-            appThread,
-            glance,
-            new LoadFeedbackViewModel(bus, bus),
-            new TrackActionsViewModel(new OverlayViewModelFactory(tagRecency, bus, bus, bus, appThread).NewName()),
-            new OutputPickerViewModel(),
-            deck1ViewModel,
-            deck2ViewModel,
-            waveformStyle,
-            new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
-                new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
-            new SettingsViewModel(bus, bus, new KnobScaleFactory()),
-            new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
-                new RecordingFolderViewModel(bus, bus, new FakeFolderOpener()),
-                Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(bus, bus),
-            new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
-                new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
-                new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus, ratings), new TransitionChipViewModelFactory(bus), tutorial: _tutorial).Create();
+        var vm = new MainViewModelBuilder(bus, appThread, themes, tagRecency, rows, glance,
+            deck1ViewModel, deck2ViewModel, ratings) { Tutorial = _tutorial }.Build();
         return new TestApp(vm, core, bus);
     }
 }

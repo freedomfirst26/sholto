@@ -100,12 +100,14 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber), tutorial: tour,
-            folderOpener: folderOpener).Create();
+            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
+            options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(), options.PhaseMeterDisplay,
+            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), sender, subscriber).Create(device);
-        var window = new MainWindow(overlay, themeCatalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), _logs) { DataContext = vm };
+        var window = new MainWindow(overlay, themeCatalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), _logs,
+            new ModalScrimBrushFactory(options.ModalBlur), new ModalBlurFactory(options.ModalBlur)) { DataContext = vm };
         return new BenchApp(vm, window, headless.Deck1, headless.Deck2, headless.Core, uiClock);
     }
 

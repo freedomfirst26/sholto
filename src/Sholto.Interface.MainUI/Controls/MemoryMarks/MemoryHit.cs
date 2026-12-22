@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>What a press landed on: the kind of mark, the memory point's id (memory cues and saved loops), and
 /// which running-loop edge (<see cref="MemoryHitKind.LoopHandle"/> only). <c>default</c> = nothing.</summary>

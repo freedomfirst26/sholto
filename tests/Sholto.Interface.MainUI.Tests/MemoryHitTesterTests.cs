@@ -1,6 +1,7 @@
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.Minimap;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 namespace Sholto.Interface.MainUI.Tests;
 

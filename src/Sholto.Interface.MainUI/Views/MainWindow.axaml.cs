@@ -17,7 +17,6 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.Faceplate.Views;
 using Sholto.Data;
-using Microsoft.Extensions.Options;
 
 namespace Sholto.Interface.MainUI.Views;
 
@@ -37,8 +36,7 @@ public partial class MainWindow : Window, IKeyboard
     private readonly IThemeBrushesFactory _themeBrushes;
     private readonly ILog _log;
     private readonly IModalScrimBrushFactory _scrimBrushes;
-    private readonly IOptions<ModalBlurOptions> _blurOptions;
-    private ModalBlur? _blur;
+    private readonly IModalBlur _blur;
     private ResourceDictionary? _themeResources;
 
     /// <summary>The overlay is built by the composition root (it needs a device's guide and
@@ -51,10 +49,9 @@ public partial class MainWindow : Window, IKeyboard
 
     /// <summary>The window as the composition root builds it, with every collaborator handed in.</summary>
     public MainWindow(FaceplateOverlay faceplateOverlay, IThemeCatalog themeCatalog, IModalKeyRouter modalKeys, IAppIconFactory iconFactory,
-        IThemeBrushesFactory themeBrushes, ILogFactory logs, IOptions<ModalBlurOptions>? modalBlur = null)
+        IThemeBrushesFactory themeBrushes, ILogFactory logs, IModalScrimBrushFactory scrimBrushes, IModalBlurFactory blurs)
     {
-        _blurOptions = modalBlur ?? Options.Create(new ModalBlurOptions());
-        _scrimBrushes = new ModalScrimBrushFactory(_blurOptions);
+        _scrimBrushes = scrimBrushes;
         _themeBrushes = themeBrushes;
         _log = logs.Create("Track");
         _faceplateOverlay = faceplateOverlay;
@@ -66,7 +63,7 @@ public partial class MainWindow : Window, IKeyboard
         ApplyThemeToResources(classic);
         InitializeComponent();
         // The blur goes on the content root, under every overlay, never on an overlay itself.
-        _blur = new ModalBlur(_blurOptions, ContentRoot);
+        _blur = blurs.Create(ContentRoot);
         SearchHost.PropertyChanged += (_, e) =>
         {
             if (e.Property == IsVisibleProperty) UpdateBackdropBlur();
@@ -124,7 +121,7 @@ public partial class MainWindow : Window, IKeyboard
     /// </summary>
     /// <summary>Frost the decks and library while a menu modal or the search overlay covers the window.</summary>
     private void UpdateBackdropBlur() =>
-        _blur?.SetActive(SearchHost.IsVisible || DataContext is MainViewModel { IsGuideBlocked: true });
+        _blur.SetActive(SearchHost.IsVisible || DataContext is MainViewModel { IsGuideBlocked: true });
 
     private void ApplyThemeToResources(SholtoTheme theme)
     {

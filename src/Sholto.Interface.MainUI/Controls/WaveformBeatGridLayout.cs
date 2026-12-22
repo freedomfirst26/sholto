@@ -14,7 +14,7 @@ namespace Sholto.Interface.MainUI.Controls;
 /// Grids are treated as immutable: a new grid arrives as a new array (the per-grid flags are cached by reference).
 /// Render-thread only, owned by one <see cref="WaveformBlitOperation"/>; the x buffers are reused between frames.
 /// </summary>
-internal sealed class WaveformBeatGridLayout
+internal sealed class WaveformBeatGridLayout : IWaveformBeatGridLayout
 {
     /// <summary>A beat this close to a downbeat is that downbeat (already drawn full height). In seconds rather than
     /// rounded columns so a tick never drifts off its downbeat line at high zoom.</summary>
@@ -34,14 +34,10 @@ internal sealed class WaveformBeatGridLayout
     private float[] _tickXs = new float[256];
     private int _tickCount;
 
-    /// <summary>Screen x of each downbeat line to draw this frame, left to right.</summary>
     public ReadOnlySpan<float> DownbeatXs => _downbeatXs.AsSpan(0, _downbeatCount);
 
-    /// <summary>Screen x of each beat tick (beats that are not downbeats) to draw this frame, left to right.</summary>
     public ReadOnlySpan<float> TickXs => _tickXs.AsSpan(0, _tickCount);
 
-    /// <summary>Lays out one frame. <paramref name="centerPeak"/> is the play position in reference peaks (the
-    /// playhead's column), <paramref name="peaksPerPixel"/> how many peaks one screen pixel shows.</summary>
     public void Layout(double[]? beats, double[]? downbeats, double secondsPerPeak, float centerPeak, double peaksPerPixel, int width)
     {
         _downbeatCount = 0;

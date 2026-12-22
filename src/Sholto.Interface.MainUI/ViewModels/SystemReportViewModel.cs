@@ -6,7 +6,8 @@ using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>The system report overlay (the amber status dot): one card per capability, a verdict banner on
+/// how much of Sholto works. Read-only; a single Close button.</summary>
 public sealed class SystemReportViewModel : IEventHandler<ResourcesChanged>, IEventHandler<GpuChanged>, INotifyPropertyChanged, IModalContent
 {
     private ResourcesChanged? _resources;

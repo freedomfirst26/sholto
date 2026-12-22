@@ -1,8 +1,7 @@
 using Sholto.Data;
-using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>Draws a deck's memory cues, saved loops, hot cues, the pending loop-in and the running loop's drag
 /// handles on the scrolling waveform (see <see cref="IWaveformMemoryPainter"/>). A memory cue is a line and a
@@ -34,7 +33,7 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
     private const float StarOuter = 5f;
     private const float StarInner = 2.2f;
     private const byte DimAlpha = 0x80;
-    private const int PadCount = 8;
+    private const int PadCount = MemoryMarkMetrics.HotCuePadCount;
 
     private readonly string[] _padLabels;
     private readonly ThreadLocal<List<MemoryMark>> _marks = new(() => new List<MemoryMark>(32));
@@ -49,27 +48,10 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
     private readonly ThreadLocal<SKPath> _star = new(() => new SKPath());
     private readonly ThreadLocal<SKPath> _arrow = new(() => new SKPath());
 
-    private WaveformPalette? _coloursFor;
-    private SKColor[] _cueColours = [];
-
     public WaveformMemoryPainter()
     {
         _padLabels = new string[PadCount];
         for (var i = 0; i < PadCount; i++) _padLabels[i] = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-    }
-
-    public SKColor[] CueColours(WaveformPalette palette)
-    {
-        if (ReferenceEquals(palette, _coloursFor)) return _cueColours;
-        var colours = new SKColor[palette.Cues.Count];
-        for (var i = 0; i < colours.Length; i++)
-        {
-            var c = palette.Cues[i];
-            colours[i] = new SKColor(c.R, c.G, c.B, c.A);
-        }
-        _cueColours = colours;
-        _coloursFor = palette;
-        return colours;
     }
 
     public IReadOnlyList<MemoryMark> Layout(in WaveformMemoryLayer layer, float width, double centreSec, double pxPerSec)
@@ -155,6 +137,8 @@ internal sealed class WaveformMemoryPainter : IWaveformMemoryPainter
         }
     }
 
+    /// <summary>The colour a mark is drawn in: its cue colour, dimmed for a saved loop that is neither active
+    /// nor running.</summary>
     public SKColor ColourOf(in MemoryMark mark, SKColor[] cues)
     {
         if (cues.Length == 0) return SKColors.Transparent;

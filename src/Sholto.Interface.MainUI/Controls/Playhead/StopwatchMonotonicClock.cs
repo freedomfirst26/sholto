@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.Playhead;
 
 /// <summary>The <see cref="IMonotonicClock"/> over <see cref="Stopwatch"/>; the same ticks the audio callback timing uses.</summary>
 public sealed class StopwatchMonotonicClock : IMonotonicClock

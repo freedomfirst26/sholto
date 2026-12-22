@@ -4,7 +4,9 @@ using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>Which theme the whole app wears. Presentation state; the App only remembers the chosen name. Two values,
+/// because the Layout Wizard tries themes on live: <see cref="Shown"/> is what the app wears right now;
+/// <see cref="Chosen"/> is what the user committed to (and what is saved).</summary>
 public sealed class ThemeViewModel : INotifyPropertyChanged
 {
     private readonly IThemeContext _context;

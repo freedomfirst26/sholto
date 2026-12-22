@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>Finds the memory mark under the mouse: pure geometry over what the painters draw. A mark is grabbed
 /// within <see cref="MemoryMarkMetrics.HitRadius"/> pixels; a running-loop handle wins over a saved-loop end, a
