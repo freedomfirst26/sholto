@@ -8,7 +8,7 @@
   `develop`, no merge, no CI run, and PR #163 was not re-run.
 - Fix: reconnect GitHub / give the Claude GitHub App write access to `freedomfirst26/sholto`
   (https://claude.ai/connect-github), then push this branch, or apply the patches
-  (`red-tests-patches/` or `red-tests.bundle` at the repo root of the session checkout).
+  (`/tmp/claude-0/s/390304593428/scratchpad/red-tests-patches/` or `/tmp/claude-0/s/390304593428/scratchpad/red-tests.bundle` in the session container).
 
 ## What is done (locally, all committed on this branch)
 
