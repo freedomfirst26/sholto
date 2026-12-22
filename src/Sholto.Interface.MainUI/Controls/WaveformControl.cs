@@ -9,6 +9,8 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
+using Sholto.Interface.MainUI.Controls.Playhead;
 
 namespace Sholto.Interface.MainUI.Controls;
 
@@ -21,11 +23,11 @@ public sealed class WaveformControl : Control
 {
     // Render-thread paint cache, one per control (see WaveformPaints).
     private readonly WaveformPaints _paints = new();
-    private readonly WaveformClashPainter _clashPainter;
+    private readonly IWaveformClashPainter _clashPainter;
     // The one draw operation this control hands to every frame, updated in place (no per-frame allocation).
     private readonly WaveformBlitOperation _blit;
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters.
-    private readonly WaveformTransitionPainter _transitionPainter = new();
+    private readonly IWaveformTransitionPainter _transitionPainter = new WaveformTransitionPainter();
 
     // Forced: a XAML-created control has no constructor parameters; the painter shares this control's paint cache.
     public WaveformControl()
@@ -41,7 +43,7 @@ public sealed class WaveformControl : Control
     private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
     private readonly PlayheadExtrapolationOptions _extrapolation = new();
     // Whole-device-pixel scroll snapping, so the baked body does not flicker as it scrolls (see the class).
-    private readonly WaveformScrollSnap _snap = new();
+    private readonly IWaveformScrollSnap _snap = new WaveformScrollSnap();
 
     public static readonly StyledProperty<WaveformPeaks?> PeaksProperty =
         AvaloniaProperty.Register<WaveformControl, WaveformPeaks?>(nameof(Peaks));
@@ -603,10 +605,10 @@ public sealed class WaveformControl : Control
         _blit.Update(new WaveformBlitFrame(new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
             new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
             new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
-                _memoryPainter.CueColours(p), loopColor, bgColor, live.Edge),
+                _paletteSync.CueColours(p), loopColor, bgColor, live.Edge),
             new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor),
             MinimapPalette is { } mp
-                ? new WaveformSectionLayer(Sections, FirstDownbeatSec, BarPeriodSec, _sectionPainter.KindColours(mp), bgColor)
+                ? new WaveformSectionLayer(Sections, FirstDownbeatSec, BarPeriodSec, _paletteSync.SectionKindColours(mp), bgColor)
                 : default,
             AnchorTicks, IsAdvancing, PlayRatePerSec));
         context.Custom(_blit);
@@ -623,7 +625,7 @@ public sealed class WaveformControl : Control
     private readonly IWaveformPointerHandler _pointer = new WaveformPointerHandler();
     // Forced field initialisers (XAML-created control): finding the mark under the mouse, and the click/drag state.
     private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new Minimap.MinimapGeometry());
-    private readonly MemoryPointerGesture _gesture = new();
+    private readonly IMemoryPointerGesture _gesture = new MemoryPointerGesture();
     private Avalonia.Input.Cursor? _handCursor;
     private Avalonia.Input.Cursor? _resizeCursor;
 

@@ -1,5 +1,6 @@
 using Sholto.Data;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 namespace Sholto.Interface.MainUI.Tests;
 

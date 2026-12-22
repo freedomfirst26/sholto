@@ -6,7 +6,9 @@ using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>The Settings overlay (Settings ▸ Settings…): the platter-feel knobs. Whether it is open is presentation
+/// state; the backspin time and distance are the App's, and this only mirrors them. A change applies live and is saved
+/// by the App; there is no Apply/Cancel.</summary>
 /// <remarks>Follows <see cref="BackspinTimeChanged"/> and <see cref="BackspinDistanceChanged"/> (state events, so
 /// the current values arrive on subscribe). A user change is snapped and clamped by the knob's scale, shown at
 /// once and sent as <see cref="SetBackspinTime"/> / <see cref="SetBackspinDistance"/>; the App's echo then

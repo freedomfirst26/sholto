@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -9,6 +7,8 @@ using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.Minimap;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
+using Sholto.Interface.MainUI.Controls.Playhead;
 
 namespace Sholto.Interface.MainUI.Controls;
 
@@ -30,33 +30,21 @@ namespace Sholto.Interface.MainUI.Controls;
 /// </summary>
 public sealed class MinimapControl : Control
 {
-    private const double MarkerHalfWidth = 4;
-    private const double MarkerHeight = MemoryMarkMetrics.MinimapCueHeight;
-    private const double HotCueLineWidth = 2;
-    private const double HotCueTabWidth = 14;
-    private const double HotCueTabHeight = 13;
-    private const double HotCueTabRadius = 2;
-    private const double HotCueNumberSize = 11;
-    private const double HotCueLabelSize = 12;
-    private const double HotCueLabelMaxWidth = 96;
-    private const double HotCueLabelPad = 3;
-    private const double HotCueLabelGap = 2;
-    private const int HotCueLabelRows = 3;
-    private const double HotCueLabelChipAlpha = 0.85;
-    private const double SavedLoopBarHeight = MemoryMarkMetrics.MinimapLoopBarHeight;
-    private const double InactiveLoopAlpha = 0.5;
-
     // Avalonia constructs this control from XAML with no constructor arguments
     // (see WaveformControl's matching field doc) — instance fields, not static type-name calls.
     private readonly IMinimapGeometry _geometry = new MinimapGeometry();
     // Forced field initialisers (XAML-created control): the draw-time clock, and the extrapolator that carries the playhead between audio stamps.
     private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
-    private readonly PlayheadExtrapolator _extrapolator;
+    private readonly IPlayheadExtrapolator _extrapolator;
+    private readonly IMinimapCueBrushes _cueBrushes = new MinimapCueBrushes();
+    private readonly IMinimapMarkerPainter _markerPainter;
+    private readonly IMinimapHotCuePainter _hotCuePainter;
+    private readonly IMinimapTransitionPainter _transitionPainter;
     private TopLevel? _frameTopLevel;
     private bool _frameLoopRunning;
     // Forced field initialisers (XAML-created control): finding the memory glyph under the mouse, and the click/drag state.
     private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new MinimapGeometry());
-    private readonly MemoryPointerGesture _gesture = new();
+    private readonly IMemoryPointerGesture _gesture = new MemoryPointerGesture();
     private Avalonia.Input.Cursor? _handCursor;
 
     /// <summary>The sections in bars; with <see cref="BarPeriodSec"/> they place the blocks on the strip.</summary>
@@ -126,29 +114,8 @@ public sealed class MinimapControl : Control
     private readonly SolidColorBrush _played = new();
     private readonly SolidColorBrush _playhead = new();
     private readonly SolidColorBrush _playheadHalo = new();
-    private readonly SolidColorBrush _cuePoint = new();
     private readonly SolidColorBrush _loopFill = new();
     private readonly SolidColorBrush _loopEdge = new();
-    private readonly SolidColorBrush _transitionFill = new();
-    private readonly SolidColorBrush _transitionEdge = new();
-    private readonly StreamGeometry _markerShape = new();
-    // Hot cue drawing: a dark brush for the outline/halo/on-colour digits and the label chips, plus text cached per cue
-    // (rebuilt only when the cues or palette change, never per frame).
-    private readonly SolidColorBrush _hotCueDark = new();
-    private readonly SolidColorBrush _hotCueChip = new();
-    private readonly SolidColorBrush _hotCueLabelText = new();
-    private readonly Pen _hotCueOutline;
-    private FormattedText[] _padNumbers = [];
-    private Geometry?[] _padNumberShapes = [];
-    private HotCue[]? _labelCues;
-    private HotCue[] _labelOrder = [];
-    private FormattedText[] _labelTexts = [];
-    private Geometry?[] _labelShapes = [];
-    private bool _labelsStale = true;
-    // One brush per cue colour (index = CueColour), full and dimmed, retoned when the waveform palette changes.
-    private SolidColorBrush[] _cueBrushes = [];
-    private SolidColorBrush[] _dimCueBrushes = [];
-
     // The picture on screen, and what the strip's size and scale are now. Bakes run off the UI thread, so
     // the picture can trail the request: until a new one lands the last one is drawn, stretched to fit.
     private WriteableBitmap? _baked;
@@ -239,14 +206,9 @@ public sealed class MinimapControl : Control
         // (click = call, drag = move, right-click = menu); every other press falls through, unhandled.
         // The baked picture is already one pixel per device pixel; never smooth it.
         RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
-        using (var ctx = _markerShape.Open())
-        {
-            ctx.BeginFigure(new Point(-MarkerHalfWidth, 0), true);
-            ctx.LineTo(new Point(MarkerHalfWidth, 0));
-            ctx.LineTo(new Point(0, MarkerHeight));
-            ctx.EndFigure(true);
-        }
-        _hotCueOutline = new Pen(_hotCueDark, 1);
+        _markerPainter = new MinimapMarkerPainter(_geometry, _cueBrushes);
+        _hotCuePainter = new MinimapHotCuePainter(_geometry, _cueBrushes);
+        _transitionPainter = new MinimapTransitionPainter(_geometry);
     }
 
     public IReadOnlyList<DeckSection>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
@@ -309,15 +271,11 @@ public sealed class MinimapControl : Control
         if (Palette is { } p)
         {
             _backdrop.Color = p.Backdrop;
-            _played.Color = WithAlpha(p.Backdrop, 0.55);
+            _played.Color = p.Backdrop.WithOpacity(0.55);
             _playhead.Color = p.Playhead;
-            _playheadHalo.Color = WithAlpha(p.Backdrop, 1);
-            _hotCueDark.Color = WithAlpha(p.Backdrop, 1);
-            _hotCueChip.Color = WithAlpha(p.Backdrop, HotCueLabelChipAlpha);
-            _hotCueLabelText.Color = WithAlpha(p.Label, 1);
-            _labelsStale = true;
-            _transitionFill.Color = WithAlpha(p.Transition, 0.25);
-            _transitionEdge.Color = WithAlpha(p.Transition, 1);
+            _playheadHalo.Color = p.Backdrop.WithOpacity(1);
+            _hotCuePainter.Retone(p);
+            _transitionPainter.Retone(p);
         }
         Invalidate();
     }
@@ -328,115 +286,16 @@ public sealed class MinimapControl : Control
     {
         if (WaveformPalette is { } w)
         {
-            if (_cueBrushes.Length != w.Cues.Count)
-            {
-                _cueBrushes = new SolidColorBrush[w.Cues.Count];
-                _dimCueBrushes = new SolidColorBrush[w.Cues.Count];
-                for (int i = 0; i < w.Cues.Count; i++) { _cueBrushes[i] = new SolidColorBrush(); _dimCueBrushes[i] = new SolidColorBrush(); }
-            }
-            for (int i = 0; i < w.Cues.Count; i++)
-            {
-                _cueBrushes[i].Color = WithAlpha(w.Cues[i], 1);
-                _dimCueBrushes[i].Color = WithAlpha(w.Cues[i], InactiveLoopAlpha);
-            }
-            _cuePoint.Color = WithAlpha(w.CuePoint, 1);
-            _loopFill.Color = WithAlpha(w.Loop, 0.3);
-            _loopEdge.Color = WithAlpha(w.Loop, 1);
+            _cueBrushes.Retone(w);
+            _markerPainter.Retone(w);
+            _loopFill.Color = w.Loop.WithOpacity(0.3);
+            _loopEdge.Color = w.Loop.WithOpacity(1);
         }
         if (_bakedWaveformPalette is null || WaveformPalette is null || StyleStrategy is not { } style
             || !style.BakesSameColours(_bakedWaveformPalette, WaveformPalette))
             _dirty = true;
         InvalidateVisual();
     }
-
-    private void BuildHotCueText(HotCue[] cues)
-    {
-        if (_padNumbers.Length == 0)
-        {
-            _padNumbers = new FormattedText[8];
-            _padNumberShapes = new Geometry?[8];
-            for (int i = 0; i < 8; i++)
-                _padNumbers[i] = MakeText((i + 1).ToString(CultureInfo.InvariantCulture), HotCueNumberSize, _hotCueDark, FontWeight.Bold, 0);
-            for (int i = 0; i < 8; i++) _padNumberShapes[i] = _padNumbers[i].BuildGeometry(default);
-        }
-        _labelOrder = [.. cues.OrderBy(c => c.PositionSec)];
-        _labelTexts = new FormattedText[_labelOrder.Length];
-        _labelShapes = new Geometry?[_labelOrder.Length];
-        for (int i = 0; i < _labelOrder.Length; i++)
-        {
-            var c = _labelOrder[i];
-            string text = string.IsNullOrWhiteSpace(c.Name) ? (c.Pad + 1).ToString(CultureInfo.InvariantCulture) : c.Name!;
-            _labelTexts[i] = MakeText(text, HotCueLabelSize, _hotCueLabelText, FontWeight.SemiBold, HotCueLabelMaxWidth);
-            _labelShapes[i] = _labelTexts[i].BuildGeometry(default);
-        }
-        _labelCues = cues;
-        _labelsStale = false;
-    }
-
-    private FormattedText MakeText(string text, double size, IBrush brush, FontWeight weight, double maxWidth)
-    {
-        var t = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(Typeface.Default.FontFamily, FontStyle.Normal, weight), size, brush);
-        if (maxWidth > 0) { t.MaxTextWidth = maxWidth; t.MaxTextHeight = size * 1.5; t.Trimming = TextTrimming.CharacterEllipsis; }
-        return t;
-    }
-
-    // Hot cues: a full-height 2 px line in the cue colour (dark halo beneath), a 12x10 tab at the bottom holding the pad
-    // number, and a label chip (name, else pad number) beside it, moved up a row when it would collide with a neighbour.
-    private void DrawHotCues(DrawingContext context, HotCue[] cues, double w, double h)
-    {
-        if (!ReferenceEquals(cues, _labelCues) || _labelsStale) BuildHotCueText(cues);
-        Span<double> rowRight = stackalloc double[HotCueLabelRows];
-        rowRight.Fill(double.NegativeInfinity);
-        double tabTop = h - HotCueTabHeight;
-        for (int i = 0; i < _labelOrder.Length; i++)
-        {
-            var cue = _labelOrder[i];
-            double hx = _geometry.XOfSeconds(cue.PositionSec, _trackSecs, w);
-            var brush = CueBrush(cue.Colour, dim: false);
-            context.FillRectangle(_hotCueDark, new Rect(hx - HotCueLineWidth / 2 - 1, 0, HotCueLineWidth + 2, h));
-            context.FillRectangle(brush, new Rect(hx - HotCueLineWidth / 2, 0, HotCueLineWidth, h));
-
-            double tx = Math.Clamp(hx - HotCueTabWidth / 2, 0, Math.Max(0, w - HotCueTabWidth));
-            var tab = new Rect(tx + 0.5, tabTop - 0.5, HotCueTabWidth - 1, HotCueTabHeight);
-            context.DrawRectangle(brush, _hotCueOutline, tab, HotCueTabRadius, HotCueTabRadius);
-            if ((uint)cue.Pad < (uint)_padNumbers.Length)
-            {
-                var n = _padNumbers[cue.Pad];
-                using (context.PushTransform(Matrix.CreateTranslation(tx + (HotCueTabWidth - n.Width) / 2, tabTop + (HotCueTabHeight - n.Height) / 2 - 0.5)))
-                    context.DrawGeometry(_hotCueDark, null, _padNumberShapes[cue.Pad]);
-            }
-
-            var label = _labelTexts[i];
-            double cw = label.Width + 2 * HotCueLabelPad, ch = label.Height + 2;
-            double left = tx + HotCueTabWidth + HotCueLabelGap;
-            if (left + cw > w) left = Math.Max(0, tx - HotCueLabelGap - cw);
-            // Row 0 sits level with the tabs, so it must also clear the next cue's tab; higher rows are above the tabs.
-            double nextTab = i + 1 < _labelOrder.Length
-                ? Math.Clamp(_geometry.XOfSeconds(_labelOrder[i + 1].PositionSec, _trackSecs, w) - HotCueTabWidth / 2, 0, Math.Max(0, w - HotCueTabWidth))
-                : double.PositiveInfinity;
-            for (int r = 0; r < HotCueLabelRows; r++)
-            {
-                if (left <= rowRight[r] + HotCueLabelGap) continue;
-                if (r == 0 && left < tx && left + cw > nextTab - HotCueLabelGap) continue;
-                if (r == 0 && left >= tx && left + cw > nextTab - HotCueLabelGap) continue;
-                double top = h - ch - r * (ch + 1) - 1;
-                context.DrawRectangle(_hotCueChip, null, new Rect(left, top, cw, ch), 3, 3);
-                using (context.PushTransform(Matrix.CreateTranslation(left + HotCueLabelPad, top + 1)))
-                    context.DrawGeometry(_hotCueLabelText, null, _labelShapes[i]);
-                rowRight[r] = left + cw;
-                break;
-            }
-        }
-    }
-
-    private SolidColorBrush CueBrush(CueColour colour, bool dim)
-    {
-        var brushes = dim ? _dimCueBrushes : _cueBrushes;
-        return brushes[Math.Clamp((int)colour, 0, brushes.Length - 1)];
-    }
-
-    private Color WithAlpha(Color c, double alpha) => Color.FromArgb((byte)Math.Round(alpha * 255), c.R, c.G, c.B);
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -552,39 +411,18 @@ public sealed class MinimapControl : Control
                 context.FillRectangle(_loopEdge, new Rect(Math.Max(loop.Left, loop.Right - 1), 0, 1, h));
             }
 
-            if (CuePointSec is double cueSec)
-            {
-                double cx = _geometry.XOfSeconds(cueSec, _trackSecs, w);
-                context.FillRectangle(_cuePoint, new Rect(cx - 0.5, 0, 1.5, h));
-                using (context.PushTransform(Matrix.CreateTranslation(cx, 0)))
-                    context.DrawGeometry(_cuePoint, null, _markerShape);
-            }
+            if (CuePointSec is double cueSec) _markerPainter.DrawCuePoint(context, cueSec, _trackSecs, w, h);
 
-            if (_cueBrushes.Length > 0)
+            if (_cueBrushes.HasColours)
             {
                 if (_gesture.WithPreview(MemoryPoints) is { Length: > 0 } points)
-                {
-                    foreach (var point in points)
-                    {
-                        if (point.EndSec is double end)
-                        {
-                            if (_geometry.Region(point.StartSec, end, _trackSecs, w) is { } bar)
-                                context.FillRectangle(CueBrush(point.Colour, dim: !point.IsActiveLoop),
-                                    new Rect(bar.Left, h - SavedLoopBarHeight, Math.Max(1, bar.Width), SavedLoopBarHeight));
-                            continue;
-                        }
-                        double mx = _geometry.XOfSeconds(point.StartSec, _trackSecs, w);
-                        using (context.PushTransform(Matrix.CreateTranslation(mx, 0)))
-                            context.DrawGeometry(CueBrush(point.Colour, dim: false), null, _markerShape);
-                    }
-                }
-
+                    _markerPainter.DrawMemoryPoints(context, points, _trackSecs, w, h);
                 if (HotCues is { Length: > 0 } cues)
-                    DrawHotCues(context, cues, w, h);
+                    _hotCuePainter.Draw(context, cues, _trackSecs, w, h);
             }
         }
 
-        DrawTransition(context, w, h);
+        _transitionPainter.Draw(context, TransitionLineSec, TransitionEndSec, _trackSecs, w, h);
 
         // Snap to whole device pixels (the bake is drawn 1:1 in device pixels, so a DIP-rounded line blurs
         // at fractional render scales): a 4 px backdrop halo under a 2 px playhead, 1 px outline each side.
@@ -665,24 +503,5 @@ public sealed class MinimapControl : Control
         if (!_gesture.IsActive) return;
         _gesture.Cancel();
         InvalidateVisual();
-    }
-
-    /// <summary>The coming mix: a bracket from the phrase line to the window's end (a tint, both edges, and a bar along
-    /// the top and the bottom), or a single 2-DIP line when the window has no length.</summary>
-    private void DrawTransition(DrawingContext context, double w, double h)
-    {
-        if (TransitionLineSec is not double lineSec || _trackSecs <= 0) return;
-        const double Edge = 2;
-        if (TransitionEndSec is double endSec && _geometry.Region(lineSec, endSec, _trackSecs, w) is { } box)
-        {
-            context.FillRectangle(_transitionFill, new Rect(box.Left, 0, box.Width, h));
-            context.FillRectangle(_transitionEdge, new Rect(box.Left, 0, box.Width, Edge));
-            context.FillRectangle(_transitionEdge, new Rect(box.Left, h - Edge, box.Width, Edge));
-            context.FillRectangle(_transitionEdge, new Rect(box.Left, 0, Edge, h));
-            context.FillRectangle(_transitionEdge, new Rect(Math.Max(box.Left, box.Right - Edge), 0, Edge, h));
-            return;
-        }
-        double x = _geometry.XOfSeconds(lineSec, _trackSecs, w);
-        context.FillRectangle(_transitionEdge, new Rect(x - Edge / 2, 0, Edge, h));
     }
 }

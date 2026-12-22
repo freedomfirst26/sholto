@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.ViewModels;
+namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 
 /// <summary>One deck's memory panel (it slides over the disc like the tune editor) and the memory chip that opens
 /// it: one row per memory cue and saved loop, sorted by start, and the actions the waveform and minimap forward

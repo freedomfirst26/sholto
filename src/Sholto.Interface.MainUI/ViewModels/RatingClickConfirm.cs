@@ -35,7 +35,7 @@ public sealed class RatingClickConfirm : IRatingClickConfirm, IFrameTickHandler
 
     public void Click(TrackRow row, int clicked, Origin origin)
     {
-        if (clicked < 1 || clicked > 5) return;
+        if (clicked < 1 || clicked > StarRatingExtensions.MaxStars) return;
         var current = row.Rating;
         if (current == 0)
         {

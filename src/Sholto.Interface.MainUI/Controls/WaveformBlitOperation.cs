@@ -6,6 +6,8 @@ using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using SkiaSharp;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
+using Sholto.Interface.MainUI.Controls.Playhead;
 
 namespace Sholto.Interface.MainUI.Controls;
 
@@ -16,21 +18,21 @@ namespace Sholto.Interface.MainUI.Controls;
 /// the copy, so a frame recorded while the previous one is still being drawn never tears it. A re-render of an older
 /// recording draws the newest frame, which is what is on screen next anyway.
 /// </summary>
-internal sealed class WaveformBlitOperation(WaveformPaints paints, WaveformScrollSnap snap, WaveformClashPainter clashPainter,
-    IWaveformMemoryPainter memoryPainter, WaveformTransitionPainter transitionPainter, WaveformBeatGridLayout beatGrid, IWaveformSectionPainter sectionPainter,
-    IMonotonicClock clock, PlayheadExtrapolator playhead) : ICustomDrawOperation
+internal sealed class WaveformBlitOperation(WaveformPaints paints, IWaveformScrollSnap snap, IWaveformClashPainter clashPainter,
+    IWaveformMemoryPainter memoryPainter, IWaveformTransitionPainter transitionPainter, IWaveformBeatGridLayout beatGrid, IWaveformSectionPainter sectionPainter,
+    IMonotonicClock clock, IPlayheadExtrapolator playhead) : ICustomDrawOperation
 {
     // Paints come from the control's WaveformPaints (per-thread cached, no per-frame allocation).
 
     private readonly WaveformPaints _paints = paints;
-    private readonly WaveformScrollSnap _snap = snap;
-    private readonly WaveformClashPainter _clashPainter = clashPainter;
+    private readonly IWaveformScrollSnap _snap = snap;
+    private readonly IWaveformClashPainter _clashPainter = clashPainter;
     private readonly IWaveformMemoryPainter _memoryPainter = memoryPainter;
-    private readonly WaveformTransitionPainter _transitionPainter = transitionPainter;
-    private readonly WaveformBeatGridLayout _beatGrid = beatGrid;
+    private readonly IWaveformTransitionPainter _transitionPainter = transitionPainter;
+    private readonly IWaveformBeatGridLayout _beatGrid = beatGrid;
     private readonly IWaveformSectionPainter _sectionPainter = sectionPainter;
     private readonly IMonotonicClock _clock = clock;
-    private readonly PlayheadExtrapolator _playhead = playhead;   // render thread only
+    private readonly IPlayheadExtrapolator _playhead = playhead;   // render thread only
     private readonly Lock _gate = new();
     private WaveformBlitFrame _frame;
 

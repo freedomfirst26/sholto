@@ -9,7 +9,7 @@ namespace Sholto.Interface.MainUI.Controls.Modal;
 /// <summary>Frosts the window while a modal is open: puts a <see cref="BlurEffect"/> on the content root that sits
 /// under the overlay layer (never on an overlay) and grows its radius over
 /// <see cref="ModalBlurOptions.FadeMilliseconds"/>. Removes the effect again when the modal closes.</summary>
-public sealed class ModalBlur(IOptions<ModalBlurOptions> options, Control content)
+public sealed class ModalBlur(IOptions<ModalBlurOptions> options, Control content) : IModalBlur
 {
     private const double FrameMilliseconds = 16;
 
@@ -23,7 +23,6 @@ public sealed class ModalBlur(IOptions<ModalBlurOptions> options, Control conten
     /// <summary>The blur radius currently on the content.</summary>
     public double Radius { get; private set; }
 
-    /// <summary>Blur the content (true) or clear it (false).</summary>
     public void SetActive(bool active)
     {
         var to = active ? _target : 0;

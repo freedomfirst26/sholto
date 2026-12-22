@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.Interface.MainUI.Controls;
+namespace Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 /// <summary>One mark the memory painter draws, placed on the waveform in logical pixels: <see cref="X"/> is the
 /// line (a saved loop's start), <see cref="EndX"/> a saved loop's end (equal to <see cref="X"/> for every other
