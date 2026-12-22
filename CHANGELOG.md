@@ -11,54 +11,11 @@ changed at the decks, not which class moved.
 
 - **Section colours on the main waveform.** A thin band along the top of each deck's waveform shows the song's sections (intro, build, drop and so on) in the same colours as the section map, scrolling with the track, so you see a build or drop coming on the waveform too. No band until the track's sections are found.
 - **Manage your hot cues from a card on each deck.** A tab on each deck's right edge opens it: click the tab to slide out a list of eight hot-cue slots. Click an empty row to set a cue at the playhead; click a set row to rename it (a small X clears the name) or pick one of eight colours, with edits applying as you make them; hover a set row for the X that deletes that cue. A small icon on each set row switches it between Play on click (the default: one press jumps to the cue and the deck plays on) and Play while held (the deck plays only while you hold the row, then returns to the cue); it applies to the controller's pads too. Esc, clicking away or the tab again closes the card, and the tab only appears while a track is loaded. Hot cues can now carry a name, and the names from a rekordbox import come across.
-
-### Improved
-
-- **Hot cues show as a list, so full cue names are readable.** The hot-cue card is now eight rows (slot 1 at the top) instead of pads, and the tab shows how many cues are set.
-- **Hot-cue pads show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering a pad shows what the icon does.
-- **A deck's hot-cue card opens by itself when you load a track with hot cues.** A track without hot cues leaves it closed; close it and it stays closed until the next load.
-- **Hot-cue names show on the waveform, and the labels are bigger.** A named hot cue's tab at the bottom of the scrolling waveform now grows to read "number name" (long names are cut with …; if two labels would collide, the earlier one shows just its number). Hot-cue tab text on the waveform and the labels on the overview strip are larger and easier to read.
-- **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot-cue pads.
-- **Shift + jog wheel search is half as fast**, so it is easier to land where you want.
-- **Hot-cue pad labels read on every colour.** Each pad's number and name use black or white, whichever is easier to read on that colour in the current theme, and sit on a small dark chip when neither is. Themes can set `padOutline` to change the outline of an empty pad.
-- **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
-- **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.
-- **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.
-
-### Changed
-
-- Windows code removed from the main line; it is parked on branch park/windows.
-
-### Fixed
-
-- **SHIFT + PLAY no longer lands a phrase late or early when a deck sits exactly on a phrase line.** A track cued on the line now comes in on that line.
-- The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
-- **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
-- A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
-- **SHIFT on either deck now counts.** Holding one deck's SHIFT and pressing the other deck's PLAY queues the transition instead of starting that deck at once, and SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud.
-- **Memory cues are called in track order.** Save a cue and then an earlier one, and CALL ▶ and the memory panel now follow the track straight away instead of only after a reload.
-- **Marking a green bar Not vocals just before loading the next track is no longer lost.** The change is saved for the song you made it on.
-- **Magnalock no longer lets go, or jumps a deck the wrong way, when the decks are held about half a bar apart.**
-- Moving LOOP OUT behind the playhead of a playing deck can no longer throw it back out of the loop.
-- **The rekordbox import no longer puts cues on the wrong song.** A song with the same file name but a different folder and a different length is now reported as not found.
-- The installer checks the Sholto download against the checksum GitHub publishes, and changes nothing when it does not match.
-- Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
-
-### Improved
-
-- The Layout Wizard shows its two pages as tabs at the top right; click either to jump between them.
-- Crates have their own record-crate icon, on the Save as crate button and in the crate list.
-- **The scrolling waveform, the overview and the platter now glide.** They used to move in 20 ms jumps and stall every sixth frame, which showed as a faint 10 Hz flicker while a track played; they now follow the audio smoothly every frame.
-- **Analyse the songs in your Track List with one click.** The new button beside Save as crate works out the beats and key of every song in the list not analysed yet, in the background; BPM and key fill in as each one finishes, and the same button stops it. It replaces Settings ▸ Analyse whole library: to analyse everything, load All Tracks into the Track List first.
-- The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
-
-### New
-
 - **Remove a wrong vocal bar.** Right-click a green vocal bar on the waveform and choose Not vocals: it disappears, stays gone when you load the track again, and the vocal clash warning stops counting it. Right-click the waveform and choose Restore detected vocals to bring every bar back.
 - **Reverb, Flanger and Filter on PAD FX1 pads 5, 6 and 7.** Hold a pad for the effect and let go to end it (the reverb rings out; the flanger and filter ease back to normal); BEAT ◀ ▶ change its length while you hold it, and the deck shows it, like "Reverb 4 beats". Pad 8 still does nothing. These replace the Beat FX strip that sat between the decks, which is gone; the FLX4's BEAT FX section works as before.
 - **Choose where your mix recordings go.** Settings ▸ Folders… has a Recording folder card showing the folder your recordings are saved in (your Music folder to start with), with Change… to pick another, Open folder to see it in your file manager and Use default to go back. When you stop recording, the message now shows the saved file's full path; click it to open the folder. If the chosen folder can't be written to, the recording goes to your Music folder instead and Sholto tells you.
 - **Bring your rekordbox library across.** Export your collection from rekordbox as XML and pick it in Settings ▸ Import rekordbox library…: the songs already in your music folder get their hot cues, memory cues, saved loops, steady beatgrids and star ratings, and your playlists become crates. A report lists anything it could not find. Import again any time; nothing is doubled and your own changes in Sholto are kept.
-- **Bring the next track in on the phrase.** Press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
+- **Bring the next track in on the phrase (optional, off by default).** Until you turn it on, SHIFT + PLAY is the same as PLAY and starts the deck at once, and T does nothing. To turn it on, put `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and restart Sholto. Then press SHIFT + PLAY on the deck you're bringing in (or T) and it starts on the other deck's next phrase, in time; a countdown in bars shows how long is left. Press again to cancel.
 - **A guided tour.** The first time Sholto starts it offers a short tour: an amber pointer shows each part of the screen, you try the moves, and the controller chapter lights the real buttons as you press them. Press F1, or pick Settings ▸ Tour…, to pause, resume or replay any chapter.
 - **The system report now shows how close the audio came to dropping out.** Click the status dot after a set: it lists how long the audio callbacks took (typical, 99th percentile, worst) against the 20 ms deadline, how many went over it, and how often the audio woke up late.
 - **Key lock.** Change the tempo and the track keeps its key, so a vocal sped up 8 % no longer sounds higher, and the key colours in search stay true. It is on for both decks from the start: turn it off with the lock beside the key, **K** / **Shift + K**, or on the FLX4 with SHIFT + SAMPLER then pad 1. Scratches and backspins still sound like vinyl.
@@ -72,6 +29,21 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Hot cues show as a list, so full cue names are readable.** The hot-cue card is now eight rows (slot 1 at the top) instead of pads, and the tab shows how many cues are set.
+- **Hot-cue pads show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering a pad shows what the icon does.
+- **A deck's hot-cue card opens by itself when you load a track with hot cues.** A track without hot cues leaves it closed; close it and it stays closed until the next load.
+- **Hot-cue names show on the waveform, and the labels are bigger.** A named hot cue's tab at the bottom of the scrolling waveform now grows to read "number name" (long names are cut with …; if two labels would collide, the earlier one shows just its number). Hot-cue tab text on the waveform and the labels on the overview strip are larger and easier to read.
+- **The tour now shows the hot-cue tab.** A new step in the waveform chapter points at the tab on the deck's right edge and says it slides out the eight hot-cue pads.
+- **Shift + jog wheel search is half as fast**, so it is easier to land where you want.
+- **Hot-cue pad labels read on every colour.** Each pad's number and name use black or white, whichever is easier to read on that colour in the current theme, and sit on a small dark chip when neither is. Themes can set `padOutline` to change the outline of an empty pad.
+- **Hot cues stand out on the overview strip.** Each hot cue is now a full-height line in its colour with a numbered tab at the bottom and a small dark label (its name, or its pad number) beside it; labels stack upward when cues sit close together. The playhead and memory cues look as before.
+- **Genre chips are easier to read.** The genre name and × on a genre chip (Track List strip, search box and Genres rail) are now white instead of pink on the dark pill; the note icon keeps its colour. Themes can set `genreChipText` to change it.
+- **The System Report's stats card has icons.** CPU, Memory, GPU, VRAM, where the stems run (a bolt on the GPU) and the graphics card's name each get their own small icon before the label.
+- The Layout Wizard shows its two pages as tabs at the top right; click either to jump between them.
+- Crates have their own record-crate icon, on the Save as crate button and in the crate list.
+- **The scrolling waveform, the overview and the platter now glide.** They used to move in 20 ms jumps and stall every sixth frame, which showed as a faint 10 Hz flicker while a track played; they now follow the audio smoothly every frame.
+- **Analyse the songs in your Track List with one click.** The new button beside Save as crate works out the beats and key of every song in the list not analysed yet, in the background; BPM and key fill in as each one finishes, and the same button stops it. It replaces Settings ▸ Analyse whole library: to analyse everything, load All Tracks into the Track List first.
+- The auto gain chip beside the key is now hidden by default; hover a deck's title to see its auto gain, or tick Settings ▸ Show auto gain on the decks to bring the chip back.
 - **Menus and dialogs now sit on frosted glass.** When Settings, search or any other dialog covers the window, the decks behind it blur softly under a light veil instead of being hidden behind a solid colour.
 - **Genre filter chip matches your theme.** The genre pill in search and the Track List now takes your theme's accent colours instead of a fixed teal.
 - **Sholto now keeps a log file of every session.** Everything it reports (dropouts, library scans, the controller…) is saved with the time to a file per day in the logs folder, beside the crash logs, so a problem can be looked into after the set. The last two weeks are kept.
@@ -92,13 +64,25 @@ changed at the decks, not which class moved.
 
 ### Changed
 
+- Windows code removed from the main line; it is parked on branch park/windows.
 - **PAD FX1 pads 2 and 3 swapped: pad 2 is now Crush and pad 3 is Roll.** The page now reads Echo, Crush, Roll, Trans from pad 1 to pad 4; the controller guide shows the new order.
 
 ### Fixed
 
+- **The optional phrase-queued start (off by default) no longer lands a phrase late or early when a deck sits exactly on a phrase line.** A track cued on the line now comes in on that line.
+- The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
+- **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
+- A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
+- **SHIFT on either deck now counts.** SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud. If you have turned on the optional phrase-queued start, holding one deck's SHIFT and pressing the other deck's PLAY queues that deck instead of starting it at once.
+- **Memory cues are called in track order.** Save a cue and then an earlier one, and CALL ▶ and the memory panel now follow the track straight away instead of only after a reload.
+- **Marking a green bar Not vocals just before loading the next track is no longer lost.** The change is saved for the song you made it on.
+- **Magnalock no longer lets go, or jumps a deck the wrong way, when the decks are held about half a bar apart.**
+- Moving LOOP OUT behind the playhead of a playing deck can no longer throw it back out of the loop.
+- **The rekordbox import no longer puts cues on the wrong song.** A song with the same file name but a different folder and a different length is now reported as not found.
+- The installer checks the Sholto download against the checksum GitHub publishes, and changes nothing when it does not match.
+- Green vocal bars no longer mark hi-hats, synth stabs and other sounds that leaked into the vocal stem, and a track with almost no vocals no longer gets bars from its faintest bleed.
 - **Drops and builds on the phrase strip start in the right place for dance music.** In drum & bass and other dance genres, a drop is now marked from the bar where the bass comes in (not 16 bars late), and a build covers the whole riser before it instead of a short stub. Tracks no longer fail to get section labels when the last section is one bar long.
 - **Loading a track or its stems no longer makes the other deck stutter.** Loading onto one deck while the other plays, or the moment its stems arrive, could freeze the audio for a split second mid-mix (worst when the computer was short of memory). Loads now reuse the memory of the track they replace instead of grabbing hundreds of megabytes each time, and the switch to stems happens on the exact sample with no gap.
-
 - **Magnalock holds through a loop, and your nudges in it stick.** A locked deck that starts looping stays locked to the other one's tempo; nudge it with the jog wheel inside the loop and it stays nudged, and when the loop ends the lock keeps it there instead of snapping it back. A locked pair also no longer jumps 20 ms forward and back now and then when the lock is made.
 - **Cueing the other deck no longer changes the tempo of the deck that's playing.** Tapping CUE on the waiting deck in time with the playing one could make Magnalock snap the wrong way: the playing deck took the cued deck's tempo (174 dropped to 172 mid-mix). Now the deck that was already playing always leads, and the deck coming in follows.
 - **A drum fill no longer breaks a drop in two on the section strip.** A one- or two-bar fill in the middle of a drop used to show up as a short BUILD between two DROPs; the drop now stays one DROP. A breakdown that drops the kick and bass and only lifts at the very end now reads BREAKDOWN instead of BUILD.
@@ -108,7 +92,7 @@ changed at the decks, not which class moved.
 - **The headphones MIX knob on the DDJ-FLX4 now works end to end.** Fully to CUE you hear only the deck(s) you cued, fully to MASTER only what the crowd hears, and in between a smooth blend of the two. Before, the knob was ignored, so the other side stayed in your headphones at both ends.
 - **The jog wheel nudges a looping deck again.** With a loop running (say after pausing and pressing PLAY again), turning the side ring or SHIFT + the platter did nothing, so the loop couldn't be lined back up with the other deck. Now it moves the deck earlier or later inside the loop, and the loop keeps its start and end.
 - **A loop now holds with Key lock on and the tempo off centre.** Halving a loop (½×) after the playhead had passed the new loop end, or a Magnalock snap while looping, let the track play on past the loop end instead of jumping back. The playhead now drops back into the loop at the same point in the beat, and Magnalock leaves a looping deck alone.
-- **SHIFT + PLAY on the DDJ-FLX4 now queues the next track.** It was listening for the wrong signal from the controller, so the button did nothing.
+- **With the optional phrase-queued start turned on, SHIFT + PLAY on the DDJ-FLX4 now queues the next track.** It was listening for the wrong signal from the controller, so the button did nothing.
 - **The tempo fader's centre click now plays at exactly the track's own speed** (it ran 0.05 % fast).
 - **The tour's Back button goes back again.** On a card whose part of the screen isn't showing yet (an empty deck, a closed search), Back skipped forward to where you were, so it seemed to do nothing; it now goes to the card before. Back is greyed out where there is nothing to go back to.
 - **The installer no longer ends on "Done" when it could not install ffmpeg.** It now ends by saying the tools are not ready and to run it again once the problem is fixed.
@@ -116,7 +100,6 @@ changed at the decks, not which class moved.
 ### Housekeeping
 
 - **Changed: Windows is no longer built or tested in CI or releases.** Releases are Linux only for now. The private-name check also no longer runs on GitHub.
-
 - **The website has new pages for DJs coming from rekordbox, DDJ-FLX4 owners on Linux and anyone after stems on Linux, plus a fair Sholto and Mixxx comparison.** Links to the site now show a picture card when shared.
 - **One installer, `sholto-setup`, now sets Sholto up on Linux.** It installs the tools Sholto needs; run it again any time to re-check them.
 - Groundwork so Sholto could run on other systems later; Linux is the only supported system.

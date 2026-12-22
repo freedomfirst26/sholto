@@ -64,7 +64,7 @@ git push origin vX.Y.Z-rc.1
 ```
 
 `release.yml` builds `vX.Y.Z-rc.1` as a prerelease using the `## vX.Y.Z` changelog section.
-The maintainer tests it on his decks. For each fix: commit on `release/vX.Y.Z`, push, tag `vX.Y.Z-rc.N+1`, push the tag, then merge the release branch into `develop` yourself: open a PR `--base develop`, wait for CI green (`gh pr checks --watch`), and `gh pr merge --merge` it. Do not wait on the maintainer for this.
+The maintainer tests it on his decks. For each fix: commit on `release/vX.Y.Z`, push, tag `vX.Y.Z-rc.N+1`, push the tag, then merge the release branch into `develop` yourself: open a PR `--base develop` and `gh pr merge --merge` it straight away. CI does not run on PRs into `develop`, so there is no check to wait for there; the fix is checked by the CI run that the push to `release/vX.Y.Z` starts (`gh run list --workflow ci.yml --branch release/vX.Y.Z`). Do not wait on the maintainer for this.
 
 # Promote a release candidate
 
@@ -72,6 +72,7 @@ Only after the maintainer has tested the latest RC (`vX.Y.Z-rc.N`) and approved 
 
 ```bash
 gh pr create --base main --head release/vX.Y.Z --title "release: vX.Y.Z" --body "Promote vX.Y.Z-rc.N"
+gh pr checks release/vX.Y.Z --watch           # CI runs on PRs into main; merge only when green
 gh pr merge release/vX.Y.Z --merge            # MERGE COMMIT, never --squash or --rebase
 git fetch origin && git switch main && git pull --ff-only
 git tag -a vX.Y.Z -m "vX.Y.Z"
