@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;

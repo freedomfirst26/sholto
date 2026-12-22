@@ -1,3 +1,4 @@
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.TestSupport.Allocation;
 using Microsoft.Extensions.Options;

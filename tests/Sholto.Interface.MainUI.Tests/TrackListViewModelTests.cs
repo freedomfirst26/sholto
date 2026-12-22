@@ -1,3 +1,4 @@
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Chips;
 using Sholto.Data;
 using Sholto.Interface.MainUI.ViewModels;

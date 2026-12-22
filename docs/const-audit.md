@@ -312,7 +312,7 @@ the constructor into a field, never per block or per sample.
 | 25 | `RollPad = 1` | keep | Protocol fact: pad index. |
 | 26 | `SoloPadBase = 4` | keep | Protocol fact: first solo pad index. |
 
-### src/Sholto.Interface.Controller/ControllerInput.cs
+### src/Sholto.Interface.Controller/Gestures/ControllerInput.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|

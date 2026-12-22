@@ -3,12 +3,12 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.App;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
-using Sholto.Interface.MainUI;
 
 namespace Sholto.Host;
 

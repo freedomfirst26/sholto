@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Media;
 using Microsoft.Extensions.Options;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.PhaseMeter;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;

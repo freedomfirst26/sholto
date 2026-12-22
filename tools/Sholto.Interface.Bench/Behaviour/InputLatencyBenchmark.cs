@@ -2,6 +2,8 @@ using System.Diagnostics;
 using Sholto.Data;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench.Behaviour;
 

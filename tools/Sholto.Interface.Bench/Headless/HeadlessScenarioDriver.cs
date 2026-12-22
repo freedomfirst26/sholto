@@ -4,7 +4,7 @@ using Sholto.Data;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Scenario;
-using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 
 namespace Sholto.Interface.Bench.Headless;
 

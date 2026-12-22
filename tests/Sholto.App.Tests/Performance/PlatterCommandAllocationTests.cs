@@ -1,6 +1,7 @@
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 using Sholto.TestSupport.Allocation;
 using Sholto.Data;
-using Sholto.Interface.Controller;
 using Xunit;
 using Sholto.Interface.Controller.Gestures;
 

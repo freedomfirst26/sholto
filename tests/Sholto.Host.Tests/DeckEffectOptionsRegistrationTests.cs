@@ -7,7 +7,7 @@ public class DeckEffectOptionsRegistrationTests
     [Fact]
     public void Trim_options_are_registered_with_their_defaults()
     {
-        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).Trim.Value;
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).Trim.Value;
 
         Assert.Equal(new TrimOptions().MaxDb, registered.MaxDb);
     }
@@ -15,7 +15,7 @@ public class DeckEffectOptionsRegistrationTests
     [Fact]
     public void Effect_drive_options_are_registered_with_their_defaults()
     {
-        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).EffectDrive.Value;
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).EffectDrive.Value;
 
         Assert.Equal(new EffectDriveOptions().InputReference, registered.InputReference);
     }

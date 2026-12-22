@@ -1,7 +1,8 @@
 using Sholto.App.Analysis.Music;
 using Sholto.App.Audio;
 using Microsoft.Extensions.Options;
-using Sholto.Interface.MainUI;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Controls.Knob;

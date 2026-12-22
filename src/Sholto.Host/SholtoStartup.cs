@@ -1,7 +1,6 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using Sholto.Data;
-using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.App;
 using Sholto.App.Lifecycle;
@@ -9,7 +8,8 @@ using Sholto.App.Recording;
 using Sholto.App.Settings;
 using Sholto.App.SystemResources;
 using Sholto.App.Audio.Dropouts;
-using Sholto.Interface.MainUI;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 

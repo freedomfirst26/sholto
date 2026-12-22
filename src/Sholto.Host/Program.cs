@@ -60,7 +60,7 @@ sealed class Program
             // their own; the app's one is built in AppStackFactory.Create.
             .With(new SkiaOptions
             {
-                MaxGpuResourceSizeBytes = new SholtoOptions(new ConsoleLogFactory(Console.Out), new Sholto.Interface.MainUI.FeatureOptions()).Rendering.Value.MaxGpuResourceSizeBytes,
+                MaxGpuResourceSizeBytes = new SholtoOptions(new ConsoleLogFactory(Console.Out), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).Rendering.Value.MaxGpuResourceSizeBytes,
             })
 #if DEBUG
             .WithDeveloperTools()

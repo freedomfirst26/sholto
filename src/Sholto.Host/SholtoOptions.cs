@@ -25,9 +25,9 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
-using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Data;

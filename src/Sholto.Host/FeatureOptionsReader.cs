@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Sholto.Data;
-using Sholto.Interface.MainUI;
+using Sholto.Interface.MainUI.Configuration;
 
 namespace Sholto.Host;
 

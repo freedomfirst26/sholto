@@ -16,7 +16,7 @@ using Sholto.App.Audio.BeatFx;
 using Sholto.App.ExternalTools;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
-using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Keyboard;
 using Sholto.App;
 using Sholto.App.Lifecycle;
@@ -25,10 +25,11 @@ using Sholto.App.Performance;
 using Sholto.App.Recording;
 using Sholto.App.Settings;
 using Sholto.App.SystemResources;
+using Sholto.Interface.MainUI.Dispatching;
+using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Views;
 
-using Sholto.Interface.MainUI;
 using Sholto.Interface.Controller.Gestures;
 
 namespace Sholto.Host;

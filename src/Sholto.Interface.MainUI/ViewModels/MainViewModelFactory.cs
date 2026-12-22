@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Shell;

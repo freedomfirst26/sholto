@@ -1,4 +1,4 @@
-using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 

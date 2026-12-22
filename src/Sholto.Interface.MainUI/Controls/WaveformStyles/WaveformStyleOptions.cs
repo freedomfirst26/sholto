@@ -1,7 +1,7 @@
 namespace Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 /// <summary>Waveform style look, supplied via the standard <c>IOptions&lt;WaveformStyleOptions&gt;</c> pipeline like
-/// <see cref="Sholto.Interface.MainUI.FeatureOptions"/>. Defaults live here.</summary>
+/// <see cref="Sholto.Interface.MainUI.Configuration.FeatureOptions"/>. Defaults live here.</summary>
 public sealed class WaveformStyleOptions
 {
     /// <summary>Ids of the waveform styles the DJ may choose. Every other style stays listed in the Layout Wizard but

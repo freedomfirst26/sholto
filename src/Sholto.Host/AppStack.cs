@@ -3,6 +3,7 @@ using Sholto.App.Audio.Dropouts;
 using Sholto.App.Lifecycle;
 using Sholto.App.Recording;
 using Sholto.App.SystemResources;
+using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Data;
 

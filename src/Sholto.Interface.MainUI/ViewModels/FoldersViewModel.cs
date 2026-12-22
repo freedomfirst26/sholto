@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Input;
 using Microsoft.Extensions.Options;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;

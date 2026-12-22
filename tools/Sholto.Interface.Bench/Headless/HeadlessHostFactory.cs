@@ -10,7 +10,6 @@ using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
-using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Gestures;
 

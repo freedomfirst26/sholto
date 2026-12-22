@@ -1,4 +1,6 @@
 using Sholto.Data;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Gestures;
 

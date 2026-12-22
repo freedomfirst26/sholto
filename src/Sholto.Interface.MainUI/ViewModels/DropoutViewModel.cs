@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Options;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Configuration;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

@@ -34,6 +34,7 @@ using Sholto.Interface.Bench.Sound;
 using Sholto.Interface.Bench.Stems;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench;
 

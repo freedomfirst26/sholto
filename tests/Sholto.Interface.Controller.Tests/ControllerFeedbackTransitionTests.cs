@@ -1,5 +1,6 @@
 using Sholto.Data;
 using Sholto.Data.Transitions;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;
 

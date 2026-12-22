@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Media;
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
