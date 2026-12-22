@@ -14,8 +14,8 @@ namespace Sholto.App.Audio;
 public sealed class AudioDecoderFactory : IAudioDecoderFactory
 {
     /// <inheritdoc/>
-    public AudioFileDecoder Create(IAudioDecodeStrategy ffmpeg, IAudioDecodeStrategy flac, INAudioDecoding naudio) =>
-        new(
+    public IAudioFileDecoder Create(IAudioDecodeStrategy ffmpeg, IAudioDecodeStrategy flac, INAudioDecoding naudio) =>
+        new AudioFileDecoder(
         [
             // MP3: ffmpeg also decodes a 3:45 file in ~0.6 s vs NLayer's ~2.2 s.
             new FallbackDecodeStrategy(ffmpeg, new Mp3DecodeStrategy(naudio)),

@@ -7,7 +7,6 @@ namespace Sholto.App.Audio;
 /// <see cref="SoundComponentUnityGainExtensions"/>), so a deck reaches the router at the level its trim and EQ leave it.
 /// <see cref="HeadroomDb"/> is then the only fixed gain between a deck and the device: a track mastered to 0 dBFS, at Trim
 /// centre, fader up and crossfader on its side, peaks at <see cref="HeadroomDb"/> on master (and on the phones when cued).
-/// Before this, four accidental pan stages put the same deck at -12 dB live and -9 dB in Bench.
 /// </summary>
 public sealed class GainStagingOptions
 {

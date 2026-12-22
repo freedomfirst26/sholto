@@ -28,7 +28,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
 
     private readonly DeckEffect[] _members;
     private readonly IEffectDsp[] _memberDsp;
-    private readonly Action<double>[] _tempoTargets;
+    private readonly ITempoSyncedEffect[] _tempoTargets;
     private readonly BeatFxEntry[] _entries;
     private readonly EffectParam[] _paramTable;
     private readonly long _tailFrames;
@@ -56,13 +56,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
         _members = members.ToArray();
         _memberDsp = _members.Cast<IEffectDsp>().ToArray();
 
-        var tempo = new List<Action<double>>(_members.Length);
-        foreach (var m in _members)
-        {
-            if (m is EchoEffect echo) tempo.Add(echo.SetTempo);
-            else if (m is ITempoSyncedEffect synced) tempo.Add(synced.SetTempo);
-        }
-        _tempoTargets = tempo.ToArray();
+        _tempoTargets = _members.OfType<ITempoSyncedEffect>().ToArray();
 
         var rows = new List<EffectParam>
         {
@@ -106,7 +100,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     {
         _bpm = bpm > 0 ? bpm : DeckMixer.DefaultBpm;
         var targets = _tempoTargets;
-        for (int i = 0; i < targets.Length; i++) targets[i](_bpm);
+        for (int i = 0; i < targets.Length; i++) targets[i].SetTempo(_bpm);
     }
 
     /// <inheritdoc/>

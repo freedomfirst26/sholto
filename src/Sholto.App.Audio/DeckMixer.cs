@@ -53,13 +53,10 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     private Dictionary<string, DeckEffect> _effectsById = new();
     private IReadOnlyList<IDeckEffectInfo> _effectsList = [];
 
-    // Tempo-consuming effects other than the echo (currently just the roll),
-    // as target delegates built once here — not a common interface, since
-    // EchoEffect/BeatRepeatEffect predate the DeckEffect seam and aren't
-    // touched by this change. Picked out of _effectsById (already built
-    // below) rather than a 4th OfType<T> call. PushTempo loops over this
-    // plain array with no further type checks, LINQ, or allocation.
-    private Action<double>[] _tempoTargets = [];
+    // Every tempo-synced effect other than the pad echo, built once in
+    // AttachModifiers. PushTempo loops over this plain array with no further
+    // type checks, LINQ, or allocation.
+    private ITempoSyncedEffect[] _tempoTargets = [];
 
     // Every DeckEffect in the attached chain, built once for ResetEffects.
     private DeckEffect[] _resettable = [];
@@ -84,18 +81,9 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
         _resettable = effects.OfType<DeckEffect>().ToArray();
 
         // Everything in the dictionary above that also tracks tempo, except
-        // the echo (kept on its own path below because it alone needs the
-        // "only while engaged" gate). Adding a further tempo-consuming
-        // effect to DeckEffectFactory means adding one more case here —
-        // same cost as the _eq/_filter/_echo type-lookups above — not
-        // touching PushTempo.
-        var tempoTargets = new List<Action<double>>(_effectsById.Count);
-        foreach (var effect in _effectsById.Values)
-        {
-            if (effect is BeatRepeatEffect roll) tempoTargets.Add(roll.SetTempo);
-            else if (effect is ITempoSyncedEffect synced) tempoTargets.Add(synced.SetTempo);
-        }
-        _tempoTargets = tempoTargets.ToArray();
+        // the echo (PushTempo handles it apart because it alone needs the
+        // "only while engaged" gate).
+        _tempoTargets = _effectsById.Values.OfType<ITempoSyncedEffect>().Where(e => !ReferenceEquals(e, _echo)).ToArray();
 
         _trans = effects.OfType<TransEffect>().FirstOrDefault();
         if (_trans is not null && _positionFrames is not null) _trans.AttachClock(_positionFrames, _playbackSpeed);
@@ -211,9 +199,9 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     /// it to every tempo-consuming effect. The echo is pushed only while
     /// <see cref="EchoActive"/> — same "only when engaged" behaviour as
     /// before this was generalised. Every other tempo target in
-    /// <see cref="_tempoTargets"/> (currently just the roll) is pushed
+    /// <see cref="_tempoTargets"/> is pushed
     /// unconditionally: unlike the echo it has no persistent "engaged" state
-    /// worth gating on (it's only ever live for the instant a pad is held),
+    /// worth gating on (the roll is only ever live for the instant a pad is held),
     /// and recomputing its period is cheap — see
     /// <see cref="BeatRepeatEffect.SetTempo"/> — so pushing it while
     /// disengaged is harmless and keeps it ready for the next press. Called
@@ -231,7 +219,7 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
         if (_echo is not null && EchoActive) _echo.SetTempo(effectiveBpm);
 
         var targets = _tempoTargets;
-        for (int i = 0; i < targets.Length; i++) targets[i](effectiveBpm);
+        for (int i = 0; i < targets.Length; i++) targets[i].SetTempo(effectiveBpm);
     }
 
     /// <summary>Deck forwards <c>DeckTempo.PlaybackSpeedChanged</c> here (see

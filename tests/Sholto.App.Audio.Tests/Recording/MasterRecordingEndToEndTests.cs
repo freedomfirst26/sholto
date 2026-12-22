@@ -34,7 +34,7 @@ public sealed class MasterRecordingEndToEndTests : IDisposable
         ICueOutputRouterFactory routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new Sholto.App.Audio.Tests.Recording.TransparentStaging().Options));
         // The tee keeps the master the router composed, then hands the buffer on to the recorder.
         var tee = new TeeTap(recorder);
-        var router = routers.Create(engine, device, [new RampSource(engine, stereo)], false, tee);
+        var router = routers.Create(engine, device, [new RampSource(engine, stereo)], false, tee, null);
 
         var path = Path.Combine(_folder.Path, "take.wav");
         var ring = new StereoSampleRingFactory(options).Create();

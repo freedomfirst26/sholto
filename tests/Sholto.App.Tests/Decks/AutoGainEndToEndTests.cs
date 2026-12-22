@@ -50,7 +50,7 @@ public class AutoGainEndToEndTests
 
     private float[] ThroughTrim(float[] track, double autoGainDb)
     {
-        var trim = (DeckEffect)new DeckEffectFactory(new TempoMath()).DeckChain[0](null!, Format);
+        var trim = (DeckEffect)new DeckEffectFactoryBuilder().Build().DeckChain[0](null!, Format);
         trim.SetParam(TrimEffect.AutoGainParamId, autoGainDb);
         var output = (float[])track.Clone();
         const int block = 1024 * 2;

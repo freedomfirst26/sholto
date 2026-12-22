@@ -46,7 +46,7 @@ public sealed class PooledDeckLoadTests : IDisposable
     {
         _deck.Load("pooled.wav", _pool.Rent(Rate * 2), Rate);
         var stems = PooledStems(Rate * 2);
-        _deck.SwitchToStemMode(_deck.BuildStemProvider(stems), stems);
+        _deck.Loading.SwitchToStemMode(_deck.Loading.BuildStemProvider(stems), stems);
 
         _deck.Unload();
 
@@ -59,11 +59,11 @@ public sealed class PooledDeckLoadTests : IDisposable
     {
         _deck.Load("pooled.wav", _pool.Rent(Rate * 2), Rate);
         var stems = PooledStems(Rate * 2);
-        var provider = _deck.BuildStemProvider(stems);
+        var provider = _deck.Loading.BuildStemProvider(stems);
 
-        _deck.SwitchToStemMode(provider, stems);
+        _deck.Loading.SwitchToStemMode(provider, stems);
 
-        Assert.Same(provider, _deck.CurrentVarispeedProvider);
+        Assert.Same(provider, _deck.Loading.StemProvider);
         Assert.True(_deck.StemsLoaded);
     }
 }

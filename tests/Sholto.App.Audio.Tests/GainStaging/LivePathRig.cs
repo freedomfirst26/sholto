@@ -30,7 +30,7 @@ internal sealed class LivePathRig : IDisposable
     /// <summary>A playing deck, fader up, loaded with <paramref name="seconds"/> of a sine at <paramref name="dbfs"/> on both channels.</summary>
     public Deck Deck(double frequency, double dbfs, double seconds = 4)
     {
-        var deck = (Deck)new TestDeckFactory(new PlaybackProviderFactory(Options.Create(new LoopOptions())), liveChain: true)
+        var deck = (Deck)new TestDeckFactory(new PlaybackProviderFactoryBuilder().Build(), liveChain: true)
             .Create().Tempo;
         deck.AttachEngine(_engine, _stereo);
         double amplitude = Math.Pow(10, dbfs / 20);
@@ -49,7 +49,7 @@ internal sealed class LivePathRig : IDisposable
     public (SfMixer Master, CueOutputRouter Router) Device(int channels, bool masterCue = false, HeadphoneMixGains? mix = null)
     {
         var format = new AudioFormat { SampleRate = Rate, Channels = channels, Format = SampleFormat.F32 };
-        var router = _routers.Create(_engine, format, _decks.ToArray(), masterCue, new NullMasterTap(), mix ?? new HeadphoneMixGains(1f, 0f));
+        var router = _routers.Create(_engine, format, _decks.ToArray(), masterCue, new NullMasterTap(), mix);
         var master = new SfMixer(_engine, format, isMasterMixer: true);
         master.UseUnityGain();
         master.AddComponent(router);

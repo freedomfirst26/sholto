@@ -1,0 +1,22 @@
+using Sholto.App.Audio;
+
+namespace Sholto.Host.Tests;
+
+public class DeckEffectOptionsRegistrationTests
+{
+    [Fact]
+    public void Trim_options_are_registered_with_their_defaults()
+    {
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).Trim.Value;
+
+        Assert.Equal(new TrimOptions().MaxDb, registered.MaxDb);
+    }
+
+    [Fact]
+    public void Effect_drive_options_are_registered_with_their_defaults()
+    {
+        var registered = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions()).EffectDrive.Value;
+
+        Assert.Equal(new EffectDriveOptions().InputReference, registered.InputReference);
+    }
+}

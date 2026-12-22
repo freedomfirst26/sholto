@@ -7,6 +7,7 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Audio;
 using Sholto.App.BeatTracking;
+using Sholto.App.GpuPack;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
@@ -54,9 +55,11 @@ internal static class Program
 
         var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs).Create();
 
+        // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
+        var gpuPack = new GpuPackFolderFactory().Create();
         // The beats command decodes like the app does (ffmpeg first) and runs the built-in beat tracker on idle-free threads.
         var beatOptions = Options.Create(new BeatTrackerOptions());
-        var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }).Create(
+        var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, gpuPack).Create(
             beatOptions, new DetectedBeatsFactory(new BeatTempoFitter(Options.Create(new BeatFitOptions()))), new BatchRunContext(), new PoolBackgroundWork());
         var beatDecoder = new AudioFileDecoder([new FallbackDecodeStrategy(new FfmpegDecodeStrategy("ffmpeg"), new Mp3DecodeStrategy(naudioDecoding)), new WavDecodeStrategy(naudioDecoding), new FfmpegDecodeStrategy("ffmpeg")]);
 
@@ -89,7 +92,7 @@ internal static class Program
             new Sholto.Interface.Bench.LoadStall.LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
                     logs, new Sholto.Interface.Bench.LoadStall.PreparedKeyAnalysisStore())),
-                decoder, new StemDecoder(decoder, pool: samplePool), new StemMixtureBalancer(),
+                decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool), new StemMixtureBalancer(),
                 new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
                 args.Contains("--gc-policy-off") ? new Sholto.Interface.Bench.LoadStall.NoGcLatencyPolicy() : new Sholto.App.Memory.GcLatencyPolicy(),
                 new Sholto.Interface.Bench.LoadStall.GcMeter(), samplePool, Options.Create(loadStallOptions)),

@@ -43,7 +43,7 @@ namespace Sholto.App.Audio;
 /// <see cref="DenormalExtensions.FlushBelow"/>: a tail at 0.55 feedback would otherwise end on the smallest
 /// subnormal forever (0.55 times it rounds back to it).
 /// </summary>
-public sealed class EchoEffect : DeckEffect
+public sealed class EchoEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => "echo";

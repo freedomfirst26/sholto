@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
@@ -38,8 +39,8 @@ internal sealed class TrackAnalysisRunRig
             appThread: AppThread,
             setDetectedBasic: b => { DetectedBasic.Add(b); BasicOnAppThread.Add(AppThread.IsCurrent); },
             setSampleCount: _ => { },
-            buildStemProvider: s => new PlaybackProviderFactory(Microsoft.Extensions.Options.Options.Create(new LoopOptions()))
-                .Stems(s, AudioFileDecoder.TargetSampleRate),
+            buildStemProvider: s => new PlaybackProviderFactoryBuilder().Build()
+                .CreateStems(s, AudioFileDecoder.TargetSampleRate),
             onStemsReady: (_, s) => { StemsReady.Add(s); StemsOnAppThread.Add(AppThread.IsCurrent); },
             stemMixture: new StemMixtureBalancer(),
             log: new RecordingLogFactory().Create("Deck"));

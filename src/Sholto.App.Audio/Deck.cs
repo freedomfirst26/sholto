@@ -25,7 +25,7 @@ namespace Sholto.App.Audio;
 /// One DJ deck. Holds a stable Mixer component that the AudioEngine attaches
 /// to the master mixer; the SoundPlayer inside is rebuilt on each track load.
 /// </summary>
-public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBeatgrid, IDeckTempo, IDeckMixer, IDeckEffects, IStemControl, ITrackLoading, IDeckScratch, IDeckPlayhead, IDeckReset
+public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBeatgrid, IDeckTempo, IDeckMixer, IDeckEffects, IStemControl, IDeckVocalEdits, ITrackLoading, IDeckScratch, IDeckPlayhead, IDeckReset
 {
     // The six components extracted from Deck (beatgrid + loops in stage 1;
     // mixer/output + pitch/tempo in stage 2; transport in stage 3; track
@@ -53,10 +53,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
 
     // The constructor's accessor lambdas read the loader through this: _loading is assigned
     // late in the constructor, but always before any lambda runs, so it is never null then.
-    private TrackLoading Loading => _loading;
+    internal TrackLoading Loading => _loading;
     private readonly StemControl _stems;
     private readonly IDeckScratchControl _scratch;
-    private readonly IPlaybackProviderFactory _playbackProviders;
 
     public Deck(
         IAudioFileDecoder decoder,
@@ -77,7 +76,6 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IStemsStatusFactory stemsStatus,
         ILog log)
     {
-        _playbackProviders = playbackProviders;
         _pitch = new DeckTempo { KeyLock = keyLockOptions.Value.OnByDefault };
         _loops = new DeckLooping(
             stemProvider: () => Loading.StemProvider,
@@ -163,7 +161,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             appThread: appThread,
             setDetectedBasic: _grid.SetDetectedBasic,
             setSampleCount: count => Loading.SetSampleCount(count),
-            buildStemProvider: samples => playbackProviders.Stems(samples, sampleRate: AudioFileDecoder.TargetSampleRate),
+            buildStemProvider: samples => Loading.BuildStemProvider(samples),
             onStemsReady: (provider, samples) => Loading.SwitchToStemMode(provider, samples),
             stemMixture: new StemMixtureBalancer(),
             log: log);
@@ -224,22 +222,6 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <see cref="LoadStreaming"/>, or null if nothing has been loaded yet.
     /// Exposed read-only for state snapshots (e.g. Sholto.Interface.Bench).</summary>
     internal string? CurrentFilePath => _loading.CurrentFilePath;
-
-    /// <summary>The provider currently backing the player, for tests that check what the deck pushed to it.</summary>
-    internal IVarispeedProvider? CurrentVarispeedProvider => VarispeedProvider;
-
-    /// <summary>Hand the deck its separated stems as if the stem stage had just finished (tests and Bench).
-    /// See <see cref="TrackLoading.SwitchToStemMode"/>.</summary>
-    internal void SwitchToStemMode(StemSamples stemSamples) => _loading.SwitchToStemMode(stemSamples);
-
-    /// <summary>Build the stem-mix provider over <paramref name="stemSamples"/> as the stem stage does, off the app thread
-    /// (tests and Bench). Hand it to <see cref="SwitchToStemMode(StemMixDataProvider, StemSamples)"/>.</summary>
-    internal StemMixDataProvider BuildStemProvider(StemSamples stemSamples) =>
-        _playbackProviders.Stems(stemSamples, sampleRate: AudioFileDecoder.TargetSampleRate);
-
-    /// <summary>Hand the deck a prebuilt stem provider as the stem stage does (tests and Bench).
-    /// See <see cref="TrackLoading.SwitchToStemMode(StemMixDataProvider, StemSamples)"/>.</summary>
-    internal void SwitchToStemMode(StemMixDataProvider provider, StemSamples stemSamples) => _loading.SwitchToStemMode(provider, stemSamples);
 
     /// <summary>Whichever varispeed-capable provider currently backs the
     /// SoundPlayer, or null on the streaming (ChunkedDataProvider) path where

@@ -170,7 +170,8 @@ internal sealed class CueJuggleRig : IDisposable
         deck.AttachEngine(_engine, format);
         session.LoadTrack(new Track($"cue-juggle-{seed}.wav", "Cue juggle", "Test", TimeSpan.FromSeconds(TrackSeconds)),
             $"cue-juggle-{seed}.wav", Stem());
-        deck.SwitchToStemMode(new StemSamples(Stem(), Stem(), Stem(), Stem()));
+        var stems = new StemSamples(Stem(), Stem(), Stem(), Stem());
+        deck.Loading.SwitchToStemMode(deck.Loading.BuildStemProvider(stems), stems);
         double beat = 60.0 / bpm;
         var beats = Enumerable.Range(0, (int)((TrackSeconds - FirstBeatSec) / beat)).Select(i => FirstBeatSec + i * beat).ToArray();
         deck.Analysis.Set(new BasicAnalysis(

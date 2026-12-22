@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Recording;
 using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Analysis.Stems;
@@ -53,7 +54,8 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         if (wind.Stems)
         {
             var silent = new float[track.Length];
-            deck.SwitchToStemMode(new StemSamples(track, silent, silent, silent));
+            var stems = new StemSamples(track, silent, silent, silent);
+            deck.Loading.SwitchToStemMode(deck.Loading.BuildStemProvider(stems), stems);
         }
         deck.KeyLock = wind.KeyLock;
         deck.TempoPosition = wind.TempoPosition;
@@ -62,7 +64,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         deck.Play();
         float playSpeed = deck.PlaybackSpeed;
 
-        var router = _routers.Create(render.Engine, format, [session.Deck1, session.Deck2]);
+        var router = _routers.Create(render.Engine, format, [session.Deck1, session.Deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         var gestures = session.Gestures;
         var clock = gestures.Clock;
         var start = clock.Now;

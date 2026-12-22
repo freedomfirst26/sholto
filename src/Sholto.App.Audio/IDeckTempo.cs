@@ -1,3 +1,5 @@
+using Sholto.App.Audio.TimeStretch;
+
 namespace Sholto.App.Audio;
 
 /// <summary>
@@ -34,7 +36,7 @@ public interface IDeckTempo
     /// override.</summary>
     float PlaybackSpeed { get; }
 
-    /// <summary>Key lock: change the tempo without changing the key. Off by default. Never changes
-    /// <see cref="PlaybackSpeed"/>; it only decides whether that speed shifts the pitch.</summary>
+    /// <summary>Key lock: change the tempo without changing the key. A deck starts at
+    /// <see cref="KeyLockOptions.OnByDefault"/>. Never changes <see cref="PlaybackSpeed"/>; it only decides whether that speed shifts the pitch.</summary>
     bool KeyLock { get; set; }
 }

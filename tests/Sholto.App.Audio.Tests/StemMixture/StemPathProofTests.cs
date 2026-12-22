@@ -1,3 +1,4 @@
+using Sholto.TestSupport;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Tests.Signals;
@@ -20,7 +21,7 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
-    private static AudioFileDecoder NewLineup() =>
+    private static IAudioFileDecoder NewLineup() =>
         new AudioDecoderFactory().Create(new FfmpegDecodeStrategy("ffmpeg"), new FlacDecodeStrategy(new SoundFlow.Structs.AudioFormat()), new NAudioDecoding());
 
     // What develop decoded a WAV with before: NAudio's managed reader and WDL resampler.
@@ -106,16 +107,16 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
 
         var lineup = NewLineup();
         float[] original = lineup.Decode(originalPath);
-        var providers = new PlaybackProviderFactory(Options.Create(new LoopOptions()));
+        var providers = new PlaybackProviderFactoryBuilder().Build();
 
-        var oldStems = await new StemDecoder(OldWavPath()).DecodeAsync(paths);
-        var before = Residual(Play(providers.Stems(oldStems, 48000), original.Length), original);
+        var oldStems = await new StemDecoderBuilder().Build(OldWavPath()).DecodeAsync(paths);
+        var before = Residual(Play(providers.CreateStems(oldStems, 48000), original.Length), original);
 
-        var ffStems = await new StemDecoder(lineup).DecodeAsync(paths);
-        var ffOnly = Residual(Play(providers.Stems(ffStems, 48000), original.Length), original);
+        var ffStems = await new StemDecoderBuilder().Build(lineup).DecodeAsync(paths);
+        var ffOnly = Residual(Play(providers.CreateStems(ffStems, 48000), original.Length), original);
 
-        var balancedStems = await new StemDecoder(lineup).DecodeAsync(paths);
-        var after = Residual(Play(providers.Stems(new StemMixtureBalancer().Balance(balancedStems, original), 48000), original.Length), original);
+        var balancedStems = await new StemDecoderBuilder().Build(lineup).DecodeAsync(paths);
+        var after = Residual(Play(providers.CreateStems(new StemMixtureBalancer().Balance(balancedStems, original), 48000), original.Length), original);
 
         _output.WriteLine($"stem sum vs original, all faders up (rms / peak dBFS):");
         _output.WriteLine($"  before (NAudio stems, model stems):  {before.Rms:F1} / {before.Peak:F1}");
@@ -141,9 +142,9 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         float[] original = lineup.Decode(originalPath);
         double originalDb = RmsDb(original, 48000 * 2, 48000 * 2);
 
-        var oldStems = await new StemDecoder(OldWavPath()).DecodeAsync(paths);
+        var oldStems = await new StemDecoderBuilder().Build(OldWavPath()).DecodeAsync(paths);
         double beforeDb = RmsDb(oldStems.Vocals, 48000 * 2, 48000 * 2) - originalDb;
-        var newStems = await new StemDecoder(lineup).DecodeAsync(paths);
+        var newStems = await new StemDecoderBuilder().Build(lineup).DecodeAsync(paths);
         double afterDb = RmsDb(newStems.Vocals, 48000 * 2, 48000 * 2) - originalDb;
 
         _output.WriteLine($"16 kHz stem level vs original: before (NAudio WDL) {beforeDb:+0.00;-0.00} dB, after (ffmpeg) {afterDb:+0.00;-0.00} dB");

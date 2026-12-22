@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Recording;
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Samples;
@@ -48,7 +49,7 @@ public sealed class LoadStallProbe(
         var gcLatency = new PlayingDecksGcLatency(_gcPolicy);
         try
         {
-            var router = _routers.Create(engine, _format, [deck1, deck2]);
+            var router = _routers.Create(engine, _format, [deck1, deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             deck1.Load(fixture.PlayingTrack, _decoder.Decode(fixture.PlayingTrack), AudioFileDecoder.TargetSampleRate);
             deck1.Play();
             gcLatency.Handle(new DeckPlayStateChanged(1, PlayPhase.Playing, false));
@@ -102,7 +103,7 @@ public sealed class LoadStallProbe(
         var deck2 = _benchDeck.Create(engine);
         try
         {
-            var router = _routers.Create(engine, _format, [deck1, deck2]);
+            var router = _routers.Create(engine, _format, [deck1, deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             deck1.Load(fixture.PlayingTrack, _decoder.Decode(fixture.PlayingTrack), AudioFileDecoder.TargetSampleRate);
             deck1.Play();
 
@@ -138,7 +139,7 @@ public sealed class LoadStallProbe(
         var deck = _benchDeck.Create(engine);
         try
         {
-            var router = _routers.Create(engine, _format, [deck]);
+            var router = _routers.Create(engine, _format, [deck], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             var track = _decoder.DecodeInto(fixture.LoadedTrack, _samplePool);
             track.Retain();
             deck.Load(fixture.LoadedTrack, track, AudioFileDecoder.TargetSampleRate);
@@ -155,7 +156,7 @@ public sealed class LoadStallProbe(
                 {
                     var stems = _stemDecoder.DecodeAsync(fixture.Stems).GetAwaiter().GetResult();
                     _balancer.Balance(stems, track.Span);
-                    deck.SwitchToStemMode(deck.BuildStemProvider(stems), stems);
+                    deck.Loading.SwitchToStemMode(deck.Loading.BuildStemProvider(stems), stems);
                 }
                 for (int b = 0; b < buffers; b++)
                 {
@@ -184,9 +185,9 @@ public sealed class LoadStallProbe(
         {
             var decoded = await _stemDecoder.DecodeAsync(fixture.Stems);
             _balancer.Balance(decoded, track.Span);
-            return (decoded, deck.BuildStemProvider(decoded));
+            return (decoded, deck.Loading.BuildStemProvider(decoded));
         }).GetAwaiter().GetResult();
         track.Release();
-        deck.SwitchToStemMode(provider, stems);
+        deck.Loading.SwitchToStemMode(provider, stems);
     }
 }

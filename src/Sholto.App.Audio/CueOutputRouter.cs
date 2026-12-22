@@ -93,8 +93,8 @@ internal sealed class CueOutputRouter : SoundComponent
         _headroom = headroom;
         _masterLimiter = masterLimiter;
         _cueLimiter = cueLimiter;
-        // Without a knob position the phones carry the cue side only, as before the knob was read.
-        _headphoneMix = headphoneMix ?? new HeadphoneMixGains(1f, 0f);
+        // Without a knob position the phones carry the cue side only.
+        _headphoneMix = headphoneMix ?? new HeadphoneMixGains(cue: 1f, master: 0f);
         _promoter = promoter;
         _timing = timing;
         _decks = [.. decks];

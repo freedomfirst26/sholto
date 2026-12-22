@@ -44,7 +44,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         var session = _decks.DeckFor(deck);
         var (inSec, snapped) = SnapPlayhead(session);
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is not null && looping.ActiveLoopEndSec is { } end)
+        if (looping.ActiveLoopStartSec() is not null && looping.ActiveLoopEndSec() is { } end)
         {
             Resize(deck, session, inSec, end, snapped);
             return;
@@ -59,7 +59,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
         var (outSec, snapped) = SnapPlayhead(session);
-        if (looping.ActiveLoopStartSec is { } start && looping.ActiveLoopEndSec is not null)
+        if (looping.ActiveLoopStartSec() is { } start && looping.ActiveLoopEndSec() is not null)
         {
             Resize(deck, session, start, outSec, snapped);
             return;
@@ -91,14 +91,14 @@ public sealed class ManualLoopControl : IManualLoopControl
     {
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is { } start)
+        if (looping.ActiveLoopStartSec() is { } start)
         {
             session.Transport.SeekRelative(start - session.PlaybackSeconds);
             return;
         }
         if (_lastLoop[deck] is not { } last) return;
         looping.EngageLoop(last.StartSec, last.EndSec, last.Beats);
-        if (looping.ActiveLoopStartSec is { } engaged) session.Transport.SeekRelative(engaged - session.PlaybackSeconds);
+        if (looping.ActiveLoopStartSec() is { } engaged) session.Transport.SeekRelative(engaged - session.PlaybackSeconds);
     }
 
     public void ToggleAdjust(int deck, LoopEdge edge)
@@ -114,7 +114,7 @@ public sealed class ManualLoopControl : IManualLoopControl
     {
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
-        if (edge == LoopEdge.None || looping.ActiveLoopStartSec is not { } start || looping.ActiveLoopEndSec is not { } end) return;
+        if (edge == LoopEdge.None || looping.ActiveLoopStartSec() is not { } start || looping.ActiveLoopEndSec() is not { } end) return;
         var snapped = _options.SnapToBeat && !session.SectionGrid.IsEmpty;
         var to = snapped ? _snap.Nearest(session.SectionGrid, sec) : sec;
         if (edge == LoopEdge.In) Resize(deck, session, to, end, snapped);
@@ -127,7 +127,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         if (edge == LoopEdge.None) return false;
         var session = _decks.DeckFor(deck);
         var looping = session.Looping;
-        if (looping.ActiveLoopStartSec is not { } start || looping.ActiveLoopEndSec is not { } end)
+        if (looping.ActiveLoopStartSec() is not { } start || looping.ActiveLoopEndSec() is not { } end)
         {
             _adjusting[deck] = LoopEdge.None;
             Publish(deck);
@@ -186,7 +186,7 @@ public sealed class ManualLoopControl : IManualLoopControl
         var looping = _decks.DeckFor(deck).Looping;
         if (region is not null)
         {
-            if (looping.ActiveLoopStartSec is { } start && looping.ActiveLoopEndSec is { } end)
+            if (looping.ActiveLoopStartSec() is { } start && looping.ActiveLoopEndSec() is { } end)
                 _lastLoop[deck] = new LastLoop(start, end, looping.ActiveLoopBeats);
             if (_pendingIn[deck] is null) return;
             _pendingIn[deck] = null;   // a loop engaged from elsewhere spends the pending loop-in

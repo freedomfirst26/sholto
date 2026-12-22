@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Samples;
 using System.Collections.Concurrent;
 
 namespace Sholto.App.Audio.Tests.BatchAnalysis;
@@ -14,4 +15,6 @@ internal sealed class CountingDecoder : IAudioFileDecoder
         _calls.AddOrUpdate(filePath, 1, (_, n) => n + 1);
         return new float[8];
     }
+
+    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => pool.Adopt(Decode(filePath));
 }

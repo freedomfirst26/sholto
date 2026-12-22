@@ -41,7 +41,7 @@ public sealed class AudioEngine : IAudioOutput
     // fresh router) — passed into the new router's constructor in Start.
     private bool _masterCueActive;
     // Headphones MIX knob gains, kept for the same reason. Until the knob is first turned the phones carry the cue side only.
-    private HeadphoneMixGains _headphoneMix = new(1f, 0f);
+    private HeadphoneMixGains? _headphoneMix;
     // Set while the controller is open AND its master bus has been PipeWire-routed
     // to a separate speaker sink (see Start/ApplyPipeWireMasterRoute). Used by
     // Stop() to relink master back onto the controller before the device closes.

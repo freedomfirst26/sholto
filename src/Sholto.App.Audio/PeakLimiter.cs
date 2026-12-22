@@ -1,3 +1,5 @@
+using Sholto.App.Dsp;
+
 namespace Sholto.App.Audio;
 
 /// <summary>
@@ -42,7 +44,7 @@ public sealed class PeakLimiter
     /// <param name="releaseMs">Recovery time constant in ms.</param>
     public PeakLimiter(int sampleRate, double ceilingDb, double lookaheadMs, double releaseMs)
     {
-        _ceiling = (float)Math.Pow(10.0, ceilingDb / 20.0);
+        _ceiling = (float)ceilingDb.DbToGain();
         _lookahead = Math.Max(0, (int)Math.Round(lookaheadMs * sampleRate / 1000.0));
         _releaseAlpha = releaseMs <= 0 ? 1f : (float)(1.0 - Math.Exp(-1000.0 / (releaseMs * sampleRate)));
         _delay = new float[_lookahead * 2];

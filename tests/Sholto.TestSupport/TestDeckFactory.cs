@@ -29,7 +29,7 @@ internal sealed class TestDeckFactory : IDeckFactory
 
     /// <summary>Decks whose providers are the real ones at default options.</summary>
     public TestDeckFactory()
-        : this(new PlaybackProviderFactory(Options.Create(new LoopOptions())))
+        : this(new PlaybackProviderFactoryBuilder().Build())
     {
     }
 
@@ -55,14 +55,14 @@ internal sealed class TestDeckFactory : IDeckFactory
             new WaveformPeaksFactory());
         var stemStage = new StemAnalysisStage(
             new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory()),
-            new StemDecoder(decoder), peaks, new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), new RecordingLogFactory().Create("Deck")), reporter,
+            new StemDecoderBuilder().Build(decoder), peaks, new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), new RecordingLogFactory().Create("Deck")), reporter,
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         var decks = new DeckFactory(
             decoder, stemStage, reporter,
             new AnalysisProvider((_, _) =>
                 throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
             new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
-            _liveChain ? new DeckEffectFactory(new TempoMath()).DeckChain : new DeckEffectFactory(new TempoMath()).Chain, _providers,
+            _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             new RecordingLogFactory());
         return decks.Create();

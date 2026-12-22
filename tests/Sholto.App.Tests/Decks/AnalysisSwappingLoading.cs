@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Audio;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -45,6 +46,13 @@ internal sealed class AnalysisSwappingLoading(ITrackLoading inner) : ITrackLoadi
     {
         _inner.Load(filePath, stereoSamples, sampleRate);
         Analysis = new TrackAnalysis();
+    }
+
+    public void Load(string filePath, SampleBuffer stereoSamples, int sampleRate)
+    {
+        var exact = stereoSamples.ToExactArray();
+        stereoSamples.Release();
+        Load(filePath, exact, sampleRate);
     }
 
     public void Unload()
