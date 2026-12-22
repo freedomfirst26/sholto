@@ -19,7 +19,7 @@ public sealed class RecordingSetupSteps(InstallLayout layout) : IReleaseFinder, 
 
     public IReadOnlyList<string> Log => _log;
     public bool Running { get; set; }
-    public ReleaseAsset? Release { get; set; } = new("v1.5.0", new Uri("https://example.invalid/sholto-linux-x64.tar.gz"));
+    public ReleaseAsset? Release { get; set; } = new("v1.5.0", new Uri("https://example.invalid/sholto-linux-x64.tar.gz"), null);
     public bool FolderInstalls { get; set; } = true;
     public bool RuntimeReady { get; set; } = true;
     public GpuPackOutcome GpuOutcome { get; set; } = GpuPackOutcome.Installed;

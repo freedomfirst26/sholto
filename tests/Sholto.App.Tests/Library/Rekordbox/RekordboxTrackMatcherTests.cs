@@ -94,4 +94,35 @@ public class RekordboxTrackMatcherTests
 
         Assert.All(matches, m => Assert.Equal(song.TrackId, m.TrackId));
     }
+
+    [Fact]
+    public void A_lone_same_name_file_in_another_folder_with_another_length_is_not_found()
+    {
+        var albumTrack = Song("/m/Some Album/01 Intro.mp3", 180);
+
+        var match = _matcher.Match([Rb("C:/Promos/01 Intro.mp3", 412)], [albumTrack]).Single();
+
+        Assert.Equal("", match.FilePath);
+        Assert.Null(match.TrackId);
+    }
+
+    [Fact]
+    public void A_lone_same_name_file_in_another_folder_with_the_same_length_matches()
+    {
+        var song = Song("/m/Moved/a.mp3", 300);
+
+        var match = _matcher.Match([Rb("C:/Elsewhere/a.mp3", 301)], [song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+    }
+
+    [Fact]
+    public void A_lone_same_name_file_in_the_same_folder_matches_whatever_its_length()
+    {
+        var song = Song("/m/House/a.mp3", 180);
+
+        var match = _matcher.Match([Rb("C:/Music/House/a.mp3", 412)], [song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+    }
 }

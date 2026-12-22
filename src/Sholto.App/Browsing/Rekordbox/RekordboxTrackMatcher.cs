@@ -42,7 +42,8 @@ public sealed class RekordboxTrackMatcher(IOptions<RekordboxImportOptions> optio
         var scored = candidates.Select(c => (Entry: c, Score: TrailingFolders(parts, c.Folders))).ToList();
         var best = scored.Max(s => s.Score);
         var top = scored.Where(s => s.Score == best).Select(s => s.Entry).ToList();
-        if (top.Count == 1) return Found(top[0]);
+        // The file name alone proves nothing ("01 Intro.mp3"): with no folder in common, the length decides.
+        if (top.Count == 1 && best > 0) return Found(top[0]);
 
         var byLength = top.Where(c => Math.Abs(c.Summary.Duration.TotalSeconds - track.TotalTimeSec) <= _durationToleranceSec).ToList();
         return byLength.Count == 1 ? Found(byLength[0]) : NotFound();

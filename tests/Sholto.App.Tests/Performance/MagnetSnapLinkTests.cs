@@ -183,4 +183,55 @@ public class MagnetSnapLinkTests
 
         Assert.Equal(MagnetLink.Locked, _links[^1]);
     }
+
+    /// <summary>Deck 2 locked to deck 1, holding an offset of just under half a bar (1.99 beats behind) left by a loop.</summary>
+    private (IMagnetSnap Magnet, DeckSessionRig Deck1, DeckSessionRig Deck2) HoldingNearlyHalfABar()
+    {
+        var loop = new RecordingLooping();
+        var deck1 = _decks.Create(120, 1.0, 9.0);
+        var deck2 = _decks.Create(120, 1.0, 9.0, looping: loop);
+        var magnet = Magnet(deck1, deck2);
+        magnet.SyncTo(1);
+        magnet.Update();
+        loop.ActiveLoop = new Sholto.App.Audio.LoopRegion(0, RecordingLooping.SamplesPerBar);
+        Advance(deck1, deck2, 50);
+        magnet.Update();
+        ((ScriptedPorts)deck2.Ports).ScriptedPlayhead.PositionFrames -= (long)(1.99 * 0.5 * 48000);
+        loop.ActiveLoop = null;
+        Advance(deck1, deck2, 50);
+        magnet.Update();
+        Advance(deck1, deck2, 300);
+        magnet.Update();
+        Assert.True(magnet.IsLocked, "the offset is held");
+        return (magnet, deck1, deck2);
+    }
+
+    [Fact]
+    public void A_small_drift_across_the_half_bar_keeps_a_held_offset_locked()
+    {
+        var (magnet, deck1, deck2) = HoldingNearlyHalfABar();
+
+        // 20 ms further behind: 2.03 beats, which reads as 1.97 beats ahead.
+        ((ScriptedPorts)deck2.Ports).ScriptedPlayhead.PositionFrames -= 960;
+        Advance(deck1, deck2, 50);
+        magnet.Update();
+
+        Assert.True(magnet.IsLocked, "a 20 ms drift does not unlock");
+        // Behind, so nudged faster to catch up.
+        Assert.InRange(deck2.Session.EffectiveBpm / deck1.Session.EffectiveBpm, 1.0001, 1.005);
+    }
+
+    [Fact]
+    public void A_leader_jump_carries_a_held_offset_the_short_way()
+    {
+        var (magnet, deck1, deck2) = HoldingNearlyHalfABar();
+
+        // The leader jumps one beat (0.5 s) forward: so must the follower.
+        ((ScriptedPorts)deck1.Ports).ScriptedPlayhead.PositionFrames += 24000;
+        Advance(deck1, deck2, 50);
+        magnet.Update();
+
+        Assert.True(magnet.IsLocked);
+        Assert.Equal(0.5, ((ScriptedPorts)deck2.Ports).Spy.LastSeekRelativeSeconds!.Value, 2);
+    }
 }
