@@ -45,5 +45,5 @@ public sealed class DesktopEntryFactoryTests
         Assert.Equal("/home/a/sholto/sholto.png", _factory.IconPath(Layout("/home/a/sholto")));
 
     private static InstallLayout Layout(string root) =>
-        new(root, root, root + "/.version", root + "/Sholto", root + "/sholto-setup", ReplaceWholeAppDir: false);
+        new(root, root, root + "/.version", root + "/Sholto", root + "/sholto-setup");
 }

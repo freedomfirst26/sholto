@@ -21,12 +21,11 @@ public sealed partial class GpuPackPinsTests
     }
 
     [Fact]
-    public void Both_platforms_pin_every_component_and_nothing_else()
+    public void The_wheels_pin_every_component_and_nothing_else()
     {
         var components = _manifest.Components.Select(c => c.Name).ToList();
 
         Assert.Equal(components, _manifest.Linux.Wheels.Select(w => w.Name).ToList());
-        Assert.Equal(components, _manifest.Windows.Wheels.Select(w => w.Name).ToList());
         Assert.Equal(
             ["nvidia-cuda-runtime", "nvidia-nvjitlink", "nvidia-cublas", "nvidia-cufft", "nvidia-curand", "nvidia-cudnn-cu13"],
             components);
@@ -35,29 +34,24 @@ public sealed partial class GpuPackPinsTests
     [Fact]
     public void Every_wheel_url_names_its_component_version()
     {
-        foreach (var platform in Platforms())
-        {
-            foreach (var wheel in platform.Wheels)
-                Assert.Contains($"-{Version(wheel.Name)}-", FileName(wheel.Url));
-            Assert.EndsWith($".{_manifest.OnnxRuntimeVersion}.nupkg", platform.OnnxRuntime.Url.AbsoluteUri);
-        }
+        foreach (var wheel in _manifest.Linux.Wheels)
+            Assert.Contains($"-{Version(wheel.Name)}-", FileName(wheel.Url));
+        Assert.EndsWith($".{_manifest.OnnxRuntimeVersion}.nupkg", _manifest.Linux.OnnxRuntime.Url.AbsoluteUri);
     }
 
     [Fact]
-    public void Linux_pins_manylinux_x86_64_and_windows_pins_win_amd64()
+    public void Every_wheel_is_for_x86_64_linux()
     {
         Assert.All(_manifest.Linux.Wheels, w => Assert.Contains("x86_64", FileName(w.Url)));
-        Assert.All(_manifest.Windows.Wheels, w => Assert.EndsWith("win_amd64.whl", FileName(w.Url)));
         Assert.Contains("gpu.linux", _manifest.Linux.OnnxRuntime.Url.AbsoluteUri);
-        Assert.Contains("gpu.windows", _manifest.Windows.OnnxRuntime.Url.AbsoluteUri);
     }
 
     [Fact]
     public void Every_checksum_is_64_lowercase_hex()
     {
-        var downloads = Platforms().SelectMany(p => p.Wheels.Append(p.OnnxRuntime)).ToList();
+        var downloads = _manifest.Linux.Wheels.Append(_manifest.Linux.OnnxRuntime).ToList();
 
-        Assert.Equal(14, downloads.Count);
+        Assert.Equal(7, downloads.Count);
         Assert.All(downloads, d => Assert.Matches(Sha256(), d.Sha256));
     }
 
@@ -92,8 +86,6 @@ public sealed partial class GpuPackPinsTests
     {
         Assert.Throws<InvalidDataException>(() => new GpuPackManifestFactory().Create("""{ "id": "x" }"""));
     }
-
-    private IEnumerable<GpuPackPlatform> Platforms() => [_manifest.For(GpuPackOs.Linux), _manifest.For(GpuPackOs.Windows)];
 
     private string Version(string component) => _manifest.Components.Single(c => c.Name == component).Version;
 

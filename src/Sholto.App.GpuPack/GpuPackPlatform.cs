@@ -1,6 +1,6 @@
 namespace Sholto.App.GpuPack;
 
-/// <summary>The GPU pack for one OS: what the installer downloads and unpacks, and the file names the readers load.</summary>
+/// <summary>The GPU pack for Linux: what the installer downloads and unpacks, and the file names the readers load.</summary>
 /// <param name="OnnxRuntime">The ONNX Runtime GPU nupkg.</param>
 /// <param name="OnnxRuntimeEntries">The entries of that nupkg copied flat into the pack folder.</param>
 /// <param name="Wheels">The NVIDIA wheels, one per component, in the manifest's component order.</param>

@@ -5,7 +5,7 @@ using Sholto.TestSupport.Platform.Repository;
 namespace Sholto.App.Setup.Tests;
 
 /// <summary>The installer's executable name is written in three places that must agree: the exe project, the name the
-/// app looks for, and the release (which ships sholto-setup / sholto-setup.exe).</summary>
+/// app looks for, and the release (which ships sholto-setup).</summary>
 public sealed class SetupAssemblyNameTests
 {
     [Fact]

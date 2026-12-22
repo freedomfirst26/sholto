@@ -4,7 +4,5 @@ namespace Sholto.App.ExternalTools;
 public interface IExternalToolOptionsFactory
 {
     ExternalToolOptions FromEnvironment();
-    ExternalToolOptions ForCurrentPlatform();
     ExternalToolOptions Linux();
-    ExternalToolOptions Windows();
 }

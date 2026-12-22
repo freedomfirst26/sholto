@@ -51,19 +51,6 @@ public sealed class ZipEntryExtractorTests : IDisposable
         Assert.False(Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any());
     }
 
-    [Fact]
-    public void ExtractAll_keeps_the_layout()
-    {
-        var zip = Zip(("Sholto.exe", "app"), ("Themes/dark.json", "{}"), ("models/beat.sbm", "m"));
-        var folder = Path.Combine(_temp.Path, "out");
-
-        _extractor.ExtractAll(zip, folder);
-
-        Assert.Equal("app", File.ReadAllText(Path.Combine(folder, "Sholto.exe")));
-        Assert.Equal("{}", File.ReadAllText(Path.Combine(folder, "Themes", "dark.json")));
-        Assert.Equal("m", File.ReadAllText(Path.Combine(folder, "models", "beat.sbm")));
-    }
-
     private string Zip(params (string Path, string Text)[] entries)
     {
         var path = Path.Combine(_temp.Path, Guid.NewGuid().ToString("N") + ".zip");

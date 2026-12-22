@@ -1,4 +1,3 @@
-using Sholto.App.GpuPack;
 using Sholto.App.Setup.AppMenu;
 using Sholto.App.Setup.Dependencies;
 using Sholto.App.Setup.Gpu;
@@ -95,7 +94,7 @@ public sealed class RecordingSetupSteps(InstallLayout layout) : IReleaseFinder, 
         return StemResult;
     }
 
-    public Task<bool> CheckAsync(GpuPackOs os, CancellationToken ct)
+    public Task<bool> CheckAsync(CancellationToken ct)
     {
         _log.Add("pins");
         return Task.FromResult(PinsMatch);

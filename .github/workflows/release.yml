@@ -84,9 +84,8 @@ jobs:
             -o dist
           ls dist/models
 
-      # The installer, sholto-setup: release lookup, runtime tools, GPU pack, app-menu entry and self-test, the same C# on
-      # both platforms. Never trimmed (built-in COM on Windows). It ships in the archive and as a standalone asset, which
-      # get-sholto.sh and the Windows one-liner download.
+      # The installer, sholto-setup: release lookup, runtime tools, GPU pack, app-menu entry and self-test. It ships in
+      # the archive and as a standalone asset, which get-sholto.sh downloads.
       - name: Publish the installer
         run: |
           dotnet publish src/Sholto.Setup/Sholto.Setup.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
@@ -102,11 +101,7 @@ jobs:
           mkdir -p dist/docs && cp docs/license.md dist/docs/
           cp pictures/sholto-icon-256.png dist/sholto.png
           rm -f dist/*.pdb
-          if [ "${{ matrix.ext }}" = "zip" ]; then
-            (cd dist && zip -qr "../$ARCHIVE" .)
-          else
-            tar -C dist -czf "$ARCHIVE" .
-          fi
+          tar -C dist -czf "$ARCHIVE" .
           cp "$ARCHIVE" "$ALIAS"
           cp "dist/${{ matrix.setup }}" "$SETUP_ASSET"
 

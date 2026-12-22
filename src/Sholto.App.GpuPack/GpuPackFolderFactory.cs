@@ -7,11 +7,10 @@ public sealed class GpuPackFolderFactory : IGpuPackFolderFactory
 
     public IGpuPackFolder Create(GpuPackManifest manifest)
     {
-        var os = OperatingSystem.IsWindows() ? GpuPackOs.Windows : GpuPackOs.Linux;
         var overrideFolder = Environment.GetEnvironmentVariable(FolderVariable);
         var target = string.IsNullOrEmpty(overrideFolder)
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "sholto", "gpu")
             : overrideFolder;
-        return new GpuPackFolder(manifest.For(os), target);
+        return new GpuPackFolder(manifest.Linux, target);
     }
 }

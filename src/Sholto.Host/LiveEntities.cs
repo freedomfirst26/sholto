@@ -18,7 +18,6 @@ using Sholto.App.Decks;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -130,7 +129,7 @@ public sealed class LiveEntities(
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
-        IDesktopAnimationSetting animation = OperatingSystem.IsWindows() ? new WindowsAnimationSetting() : new GsettingsAnimationSetting();
+        IDesktopAnimationSetting animation = new GsettingsAnimationSetting();
         var motion = new DesktopMotionPreference(Environment.GetEnvironmentVariable, animation);
         var glanceHeader = new GlanceHeaderViewModel(deckClocks, _clock, _subscriber, new DeckSlotFactory(deckClocks, motion, l.GlanceView));
         // One guard for every star list, so at most one rating change is armed at a time.
@@ -157,7 +156,7 @@ public sealed class LiveEntities(
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(_clock), _appThread,
-                themes, new ThemeOptionFactory(), _logs, new WizardFactory()),
+                themes, new ThemeOptionFactory(), _logs),
             new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory()),
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),

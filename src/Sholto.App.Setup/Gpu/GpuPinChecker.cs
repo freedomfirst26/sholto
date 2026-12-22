@@ -5,9 +5,9 @@ using Sholto.App.Setup.Output;
 
 namespace Sholto.App.Setup.Gpu;
 
-/// <summary>The real <see cref="IGpuPinChecker"/>: downloads every GPU pack file for one OS, checks its SHA-256 and
+/// <summary>The real <see cref="IGpuPinChecker"/>: downloads every GPU pack file, checks its SHA-256 and
 /// extracts what the installer would take (every nupkg entry; the wheel pattern) into a scratch folder, one file at a
-/// time, deleting each afterwards. This is how the Windows pins and patterns are checked from Linux. It goes on after a
+/// time, deleting each afterwards. It goes on after a
 /// failure, so one run reports every file.</summary>
 public sealed class GpuPinChecker(
     GpuPackManifest manifest,
@@ -22,10 +22,10 @@ public sealed class GpuPinChecker(
     private readonly IZipEntryExtractor _zip = zip;
     private readonly ISetupConsole _console = console;
 
-    public async Task<bool> CheckAsync(GpuPackOs os, CancellationToken ct)
+    public async Task<bool> CheckAsync(CancellationToken ct)
     {
-        var platform = _manifest.For(os);
-        _console.Info($"GPU pack {_manifest.Id} for {os.ToString().ToLowerInvariant()}: {platform.Wheels.Count + 1} files");
+        var platform = _manifest.Linux;
+        _console.Info($"GPU pack {_manifest.Id} for linux: {platform.Wheels.Count + 1} files");
         var temp = Path.Combine(Path.GetTempPath(), TempPrefix + Guid.NewGuid().ToString("N"));
         try
         {

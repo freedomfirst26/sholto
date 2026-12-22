@@ -1,4 +1,3 @@
-using Sholto.App.GpuPack;
 using Sholto.App.Setup.AppMenu;
 using Sholto.App.Setup.Dependencies;
 using Sholto.App.Setup.Gpu;
@@ -10,7 +9,7 @@ using Sholto.App.Setup.Verification;
 namespace Sholto.App.Setup.Flow;
 
 /// <summary>
-/// The installer's rules, once for both OSes: refuse to replace a running Sholto; skip the download when the
+/// The installer's rules: refuse to replace a running Sholto; skip the download when the
 /// version file already names the release and Sholto is there; write the app-menu entry always; write the version
 /// file only after the runtime tools succeeded (so a failed tools step is retried by the next run); a GPU pack
 /// failure is never fatal; launch last.
@@ -118,8 +117,8 @@ public sealed class SetupFlow(
         return Task.FromResult(exit);
     }
 
-    public async Task<int> CheckPinsAsync(GpuPackOs os, CancellationToken ct) =>
-        await _pins.CheckAsync(os, ct) ? SetupExitCodes.Ok : SetupExitCodes.Failed;
+    public async Task<int> CheckPinsAsync(CancellationToken ct) =>
+        await _pins.CheckAsync(ct) ? SetupExitCodes.Ok : SetupExitCodes.Failed;
 
     /// <summary>The deps step without its heading: runtime tools, then the GPU pack (any outcome is fine), then the
     /// real-time offer. True when the runtime tools succeeded; "Done." only then, so a failed run never ends on a tick.</summary>

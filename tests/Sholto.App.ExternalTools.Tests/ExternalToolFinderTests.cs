@@ -2,8 +2,6 @@ namespace Sholto.App.ExternalTools.Tests;
 
 public class ExternalToolFinderTests
 {
-    private readonly IExternalToolOptionsFactory _optionsFactory = new ExternalToolOptionsFactory(new ExternalToolCatalog());
-
     private string WriteFake(string dir, string name)
     {
         Directory.CreateDirectory(dir);
@@ -13,7 +11,7 @@ public class ExternalToolFinderTests
     }
 
     private ExternalToolFinder MakeFinder(IEnumerable<string> fixedDirs, string? pathEnv) =>
-        new(_optionsFactory.Linux(), fixedDirs, pathEnv);
+        new(fixedDirs, pathEnv);
 
     [Fact]
     public void First_fixed_dir_wins_over_later_fixed_dirs_and_PATH()

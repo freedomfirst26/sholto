@@ -1,6 +1,6 @@
 name: CI
 
-# Build and test on Linux only (Windows CI was removed 2026-12-20), but only before code reaches main: PRs into main, pushes to
+# Build and test on Linux only, but only before code reaches main: PRs into main, pushes to
 # release/** (release candidates), and by hand (gh workflow run ci.yml --ref <branch>). No runs for
 # develop or feature branches.
 # release.yml keeps its own v* tag trigger for releases.

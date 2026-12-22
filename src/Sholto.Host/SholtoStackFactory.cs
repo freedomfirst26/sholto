@@ -44,12 +44,10 @@ public sealed class SholtoStackFactory(
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
-    IProcessConfiner confiner,
     ISampleBufferPool samplePool) : ISholtoStackFactory
 {
     // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
     private readonly ISampleBufferPool _samplePool = samplePool;
-    private readonly IProcessConfiner _confiner = confiner;
     private readonly IBackgroundWork _background = background;
     private readonly IBatchRunContext _batchContext = batchContext;
     private readonly IBackgroundCommandFactory _backgroundCommands = backgroundCommands;
@@ -98,7 +96,7 @@ public sealed class SholtoStackFactory(
             Format = SampleFormat.F32,
         };
         var flacStrategy = new FlacDecodeStrategy(deckFormat);
-        var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext, _confiner);
+        var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext);
         // ffmpeg first for MP3, WAV/AIFF and FLAC (stems included), in-process decoders as
         // fallbacks; see AudioDecoderFactory for the lineup and why.
         var decoder = new AudioDecoderFactory().Create(ffmpegStrategy, flacStrategy, naudioDecoding);

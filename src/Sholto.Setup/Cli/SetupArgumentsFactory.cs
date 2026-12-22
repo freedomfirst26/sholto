@@ -1,4 +1,3 @@
-using Sholto.App.GpuPack;
 using Sholto.App.Setup;
 
 namespace Sholto.Setup.Cli;
@@ -6,19 +5,16 @@ namespace Sholto.Setup.Cli;
 /// <summary>
 /// Reads <c>sholto-setup [install | deps | verify | check-pins | help] [options]</c>. Options: <c>--dir PATH</c>,
 /// <c>--tag TAG</c>, <c>--yes</c>/<c>-y</c>, <c>--no-gpu</c>, <c>--no-stems</c>, <c>--no-run</c>,
-/// <c>--os linux|windows</c> (default <paramref name="thisOs"/>), <c>--help</c>/<c>-h</c>. Options may come before or
+/// <c>--help</c>/<c>-h</c>. Options may come before or
 /// after the verb; at most one verb.
 /// </summary>
-public sealed class SetupArgumentsFactory(GpuPackOs thisOs) : ISetupArgumentsFactory
+public sealed class SetupArgumentsFactory : ISetupArgumentsFactory
 {
-    private readonly GpuPackOs _thisOs = thisOs;
-
     public SetupRequest Create(IReadOnlyList<string> args, bool besideSholto, string? sholtoDir)
     {
         SetupVerb? verb = null;
         string? dir = null;
         string? tag = null;
-        GpuPackOs? os = null;
         bool assumeYes = false, noGpu = false, noStems = false, noRun = false, help = false;
 
         for (var i = 0; i < args.Count; i++)
@@ -31,9 +27,6 @@ public sealed class SetupArgumentsFactory(GpuPackOs thisOs) : ISetupArgumentsFac
                     break;
                 case "--tag":
                     tag = Value(args, ref i);
-                    break;
-                case "--os":
-                    os = Os(Value(args, ref i));
                     break;
                 case "--yes" or "-y":
                     assumeYes = true;
@@ -59,7 +52,7 @@ public sealed class SetupArgumentsFactory(GpuPackOs thisOs) : ISetupArgumentsFac
         }
 
         var chosen = help ? SetupVerb.Help : verb ?? (besideSholto ? SetupVerb.Deps : SetupVerb.Install);
-        return new SetupRequest(chosen, dir ?? Blank(sholtoDir), tag, assumeYes, noGpu, noStems, noRun, os ?? _thisOs);
+        return new SetupRequest(chosen, dir ?? Blank(sholtoDir), tag, assumeYes, noGpu, noStems, noRun);
     }
 
     private SetupVerb Verb(string arg) => arg switch
@@ -70,13 +63,6 @@ public sealed class SetupArgumentsFactory(GpuPackOs thisOs) : ISetupArgumentsFac
         "check-pins" => SetupVerb.CheckPins,
         "help" => SetupVerb.Help,
         _ => throw new SetupUsageException($"unknown command {arg}"),
-    };
-
-    private GpuPackOs Os(string value) => value switch
-    {
-        "linux" => GpuPackOs.Linux,
-        "windows" => GpuPackOs.Windows,
-        _ => throw new SetupUsageException($"--os must be linux or windows, not {value}"),
     };
 
     private string Value(IReadOnlyList<string> args, ref int i)

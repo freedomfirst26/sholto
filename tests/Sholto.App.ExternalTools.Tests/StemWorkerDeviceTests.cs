@@ -8,7 +8,7 @@ namespace Sholto.App.ExternalTools.Tests;
 public class StemWorkerDeviceTests
 {
     private const string ProbeRigReason =
-        "ProbeRig fakes the stem worker as a #! shell script and marks it executable with SetUnixFileMode; neither exists on Windows.";
+        "ProbeRig fakes the stem worker as a #! shell script and marks it executable with SetUnixFileMode.";
 
     [Theory]
     [InlineData(StemDevice.Cuda, "cuda")]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sholto: fetch the installer, sholto-setup, and run it. Everything else is in sholto-setup (the same C# on Windows).
+# Sholto: fetch the installer, sholto-setup, and run it. Everything else is in sholto-setup.
 #   curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
 # Options pass through: ... | bash -s -- --no-run. SHOLTO_DIR=/path installs somewhere other than ~/sholto.
 # SHOLTO_SETUP_URL fetches sholto-setup from elsewhere (an RC asset, or file:///... when testing).

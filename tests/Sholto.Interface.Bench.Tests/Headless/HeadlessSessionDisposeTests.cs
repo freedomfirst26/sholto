@@ -6,7 +6,7 @@ namespace Sholto.Interface.Bench.Tests.Headless;
 
 /// <summary>A <see cref="HeadlessSession"/> owns its decks: disposing it unloads both, closing the loaded
 /// track's streaming source file. Probed with <see cref="FileShare.None"/>, which .NET on Linux backs with
-/// an exclusive flock, so a still-open deck stream makes the probe throw there as well as on Windows.</summary>
+/// an exclusive flock, so a still-open deck stream makes the probe throw.</summary>
 public sealed class HeadlessSessionDisposeTests : IDisposable
 {
     private readonly string _wav = Path.Combine(Path.GetTempPath(), $"dispose-{Guid.NewGuid():N}.wav");

@@ -57,7 +57,7 @@ Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on 
 
 ## Beat model file
 
-Beat detection runs inside Sholto (`src/Sholto.App.BeatTracking`): an independent C# implementation of the Beat This! network (Foscarin, Schluter and Widmer, ISMIR 2024) that loads Beat This!'s MIT-licensed "final0" weights. The weights are not in git (`*.sbm` is ignored). Sholto looks for `beat-this-final0.sbm` in `<app folder>/models/`, then in `~/.local/share/sholto/models/` (Windows: `%LOCALAPPDATA%\sholto\models`), and downloads it from the `models-v1` release asset on first use if neither has it. Release archives bundle it. `just beat-model` fetches it by hand and checks its SHA-256.
+Beat detection runs inside Sholto (`src/Sholto.App.BeatTracking`): an independent C# implementation of the Beat This! network (Foscarin, Schluter and Widmer, ISMIR 2024) that loads Beat This!'s MIT-licensed "final0" weights. The weights are not in git (`*.sbm` is ignored). Sholto looks for `beat-this-final0.sbm` in `<app folder>/models/`, then in `~/.local/share/sholto/models/`, and downloads it from the `models-v1` release asset on first use if neither has it. Release archives bundle it. `just beat-model` fetches it by hand and checks its SHA-256.
 
 The format (.sbm, little-endian): ASCII `SHBM`, a uint32 version (1), a uint32 header length, a UTF-8 JSON header (`source`, `sourceSha256`, `license`, `hparams`, `tensors: [{name, shape, dtype: "f32", offset}]`), zero padding to the next 64-byte boundary, then raw float32 data; `offset` counts floats from the start of the data. Tensor names are the Beat This! state-dict names without the `model.` prefix; `num_batches_tracked` is skipped.
 
@@ -147,26 +147,6 @@ player through `HandoverFeed`, a reference swap the audio thread makes at its ne
 pins it: no late callback, no full GC and under 20 ms of GC pause per measured load, deck 1's output bit-identical with
 and without the loads, and no gap or fade at the stem switch.
 
-## Adding a wizard (multi-page flow)
-
-Any multi-page modal gets the same look (a segmented tab bar top right, Back / Next / Finish bar) and rules
-(back always, forward only when the pages before are valid) from `Sholto.Interface.MainUI/Controls/Wizard/`.
-The Layout Wizard is the worked example.
-
-1. One class per page, implementing `IWizardStep`: `Id`, `Title`, `IconKey` (a `StreamGeometry` resource
-   key, e.g. in `Themes/WizardIcons.axaml`), `IsValid` (raise `PropertyChanged` when it flips), optional
-   `Summary` (the tab's tooltip) and `OnEnter` / `OnLeave`. See `LayoutThemeStep`.
-2. A view model implementing `IWizardModal` (an `IModalContent` plus `WizardViewModel Wizard`). Build the wizard with
-   the injected `IWizardFactory.Create(steps, finish, cancel, finishLabel)`; forward `Buttons` to
-   `Wizard.Buttons`, `Confirm()` to `Next()` / `Finish()`, `Back()` and `Dismiss()` to the wizard, and raise
-   `PropertyChanged` for Title / Subtitle / KeyHint / Buttons / CanGoBack when `Wizard.CurrentIndex` changes.
-   Call `Wizard.Restart()` when it opens. Register it in the composition root (`LiveEntities`) with a
-   `new WizardFactory()`, and add it to the modals list in `MainViewModel` so the key router sees it.
-3. In XAML host it with `<wizard:WizardShell Modal="{Binding MyWizard}">` and put the step content in
-   `Body`, switching on the current step; colours come from theme resources only.
-
-Navigation rules are tested generically in `tests/Sholto.Interface.MainUI.Tests/Wizard/`.
-
 ## Running tests
 
 The tests are xUnit v3 on Microsoft.Testing.Platform: `global.json` switches `dotnet test` to it, so the VSTest switches (`--filter "Category!=Timing"`, `--logger`, the VSTest hang timeout, `--collect`, `--nologo`) no longer work; hang dumps come from `--hangdump`.
@@ -196,14 +176,13 @@ A static file server is enough: put the tarball built as `release.yml` builds it
 then serve the folder with `python3 -m http.server 8765 --bind 127.0.0.1` and run
 `cat get-sholto.sh | HOME=/tmp/fresh SHOLTO_SETUP_URL=file:///.../sholto-setup-linux-x64 SHOLTO_RELEASES_API=http://127.0.0.1:8765/releases bash -s -- --no-run`.
 
-## Audio priority and timing (Linux and Windows)
+## Audio priority and timing
 
 Glitches under CPU load come from who gets the CPU, not from how much mixing there is. Sholto ranks its threads:
 
 - The audio callback thread is named `sholto-audio` and asked of RealtimeKit (rtkit) for real-time priority (SCHED_RR 20), falling back to nice -15. One log line (`[AudioPriority]`) says which it got. Check it with `ps -L -o tid,cls,rtprio,ni,comm -p <pid>`.
 - Analysis runs last: the stem worker and the batch ffmpeg decode start inside `systemd-run --user --scope` (minimal CPU and IO weight) with `chrt --idle 0` and `ionice -c 3`, with `OMP_NUM_THREADS` capped; the in-process peaks, key and decode work runs on three idle-priority threads (`sholto-bg-N`).
 - While any deck plays, "Analyse library" starts no new track and its running tools are stopped (SIGSTOP) until every deck stops. The track just loaded onto a deck is still analysed, at idle priority.
-- On Windows the same ranking comes from other OS services: the audio thread joins the MMCSS "Pro Audio" task (`[AudioPriority]` says whether it did); each analysis tool goes into its own job object at idle priority with a minimal CPU weight, and while a deck plays the job's CPU is capped to a trickle instead of SIGSTOP. `PlatformServicesFactory` (`src/Sholto.Host/Platform/`) is the one place these per-OS services are chosen.
 - Debug builds run the audio path about six times slower than Release: use `dotnet run -c Release` for a real set.
 
 Switches (environment variables, read once at startup): `SHOLTO_AUDIO_PRIORITY=0` and `SHOLTO_BACKGROUND_PRIORITY=0` turn the two rankings off (for A/B tests); `SHOLTO_AUDIO_PERIOD_MS=<5-200>` sets the device period (default 20). On PipeWire the server runs its graph at about a quarter of the period: 20 ms gives a 128-frame (2.7 ms) cycle, 22 to 42 ms gives 256, 43 ms or more gives 512, at the cost of that much more output latency. Another app already on the graph at a smaller quantum keeps the cycle small.

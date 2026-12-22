@@ -2,7 +2,7 @@ namespace Sholto.Interface.Bench.Tests.Rendering;
 
 /// <summary><c>OfflineRenderer.RenderScenario</c> unloads the decks it builds, so the source WAV is closed
 /// when it returns. Probed with <see cref="FileShare.None"/>, which .NET on Linux backs with an exclusive
-/// flock, so a still-open deck stream makes the probe throw there as well as on Windows.</summary>
+/// flock, so a still-open deck stream makes the probe throw.</summary>
 public sealed class OfflineRendererDisposeTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("bench-dispose").FullName;
