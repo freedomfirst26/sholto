@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Music;
+
 namespace Sholto.App.Analysis.Analyzers.Segments;
 
 /// <summary>Default <see cref="IPhraseSectionLabeler"/>. Two modes. If the track has real
@@ -5,7 +7,7 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 /// covering no more than <see cref="PhraseSectionOptions.MaxDropShare"/> of the track) it
 /// labels Drop / Build / Breakdown / Intro / Outro around them. Otherwise it never says Drop:
 /// repeating blocks become Verse / Chorus by relative loudness, the rest neutral Section.
-/// A dance genre (<see cref="PhraseSectionOptions.DanceGenres"/>) never gets Verse / Chorus:
+/// A dance track (<see cref="MusicStyle.Dance"/>) never gets Verse / Chorus:
 /// without drops it keeps Intro / Outro and the neutral Section, and a loud run with no
 /// release before it is still a Drop, and a section below drop-level energy counts as a release.
 /// Short drum fills inside a drop are read as the drop around them (<see cref="PhraseSectionOptions.FillMaxBars"/>),
@@ -17,9 +19,9 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
 
     private readonly record struct Stats(float Low, float Mid, float High, float Kick, float Bass, float HighRise, float EarlyRise, float Loudness);
 
-    public IReadOnlyList<SongSection> Label(BarFeatures f, IReadOnlyList<SongSection> spans, string genre)
+    public IReadOnlyList<SongSection> Label(BarFeatures f, IReadOnlyList<SongSection> spans, MusicStyle style)
     {
-        bool dance = IsDance(genre);
+        bool dance = style == MusicStyle.Dance;
         int n = spans.Count;
         if (n == 0) return [];
         var healed = HealFills(f);
@@ -40,16 +42,6 @@ public sealed class PhraseSectionLabeler(PhraseSectionOptions options) : IPhrase
 
         return spans.Select((s, i) => new SongSection(kinds[i], s.StartBar, s.Bars)).ToArray();
     }
-
-    /// <summary>True when <paramref name="genre"/> contains one of the dance genre tags, compared on
-    /// lower-case letters and digits only.</summary>
-    private bool IsDance(string genre)
-    {
-        string g = Normalise(genre);
-        return g.Length > 0 && _options.DanceGenres.Any(d => Normalise(d) is { Length: > 0 } tag && g.Contains(tag, StringComparison.Ordinal));
-    }
-
-    private string Normalise(string text) => new(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     private Stats StatsOf(BarFeatures f, SongSection s)
     {
