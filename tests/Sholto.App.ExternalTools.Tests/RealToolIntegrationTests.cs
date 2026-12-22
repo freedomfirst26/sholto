@@ -14,7 +14,7 @@ namespace Sholto.App.ExternalTools.Tests;
 public class RealToolIntegrationTests
 {
     private readonly ExternalToolFinder _finder =
-        new(new ExternalToolOptionsFactory(new ExternalToolCatalog()).ForCurrentPlatform());
+        new(new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux());
     private readonly ExternalToolRunner _runner = new(new ToolOutcomeFactory());
 
     private string CreateSineWavFixture(double seconds = 2.0)

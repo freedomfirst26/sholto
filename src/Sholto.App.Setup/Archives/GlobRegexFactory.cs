@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Sholto.App.Setup.Archives;
 
 /// <summary>The real <see cref="IGlobRegexFactory"/>. <c>**</c> reaches any depth so that a wheel whose libraries
-/// nest deeper than expected (e.g. <c>nvidia/cu13/bin/x86_64/*.dll</c>) still matches.</summary>
+/// nest deeper than expected (e.g. <c>nvidia/cu13/lib/x86_64/*.so</c>) still matches.</summary>
 public sealed class GlobRegexFactory : IGlobRegexFactory
 {
     private const string AnyFolders = "(?:[^/]+/)*";

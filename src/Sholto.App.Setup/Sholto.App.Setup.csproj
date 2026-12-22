@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Every step of sholto-setup (the installer for Linux and Windows) behind an interface, plus the one flow.
-       The exe (src/Sholto.Setup) parses the command line and is the only place that picks the OS leaves. -->
+  <!-- Every step of sholto-setup (the installer) behind an interface, plus the one flow.
+       The exe (src/Sholto.Setup) parses the command line and composes the steps. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -1,14 +1,13 @@
 # Installing Sholto
 
 Sholto runs on **64-bit Linux**. The
-installers support **Ubuntu, Mint, Pop!_OS and Debian**. A **Windows** build is in preview, and more
-controllers are on the way.
+installers support **Ubuntu, Mint, Pop!_OS and Debian**. More controllers
+are on the way.
 
 - [Linux](#linux) — three ways to get it. Pick one.
-- [Windows (preview)](#windows-preview) — one PowerShell line, or unzip by hand.
 - [Run it](#run-it) — how to start Sholto after it is installed.
 
-On both systems one program, **`sholto-setup`**, does the installing: it downloads Sholto, installs the
+One program, **`sholto-setup`**, does the installing: it downloads Sholto, installs the
 tools it needs, installs the GPU pack on a PC with an NVIDIA card, adds Sholto to your app menu and checks it all works. It comes in
 every download, next to the `Sholto` program.
 
@@ -77,7 +76,7 @@ Run `./sholto-setup` again any time to re-check the tools. Its options:
 | `--no-run` | Installs without starting Sholto. |
 | `--dir PATH` | Uses that folder instead of `~/sholto`; the `SHOLTO_DIR` variable does the same. |
 
-**Real-time audio (Linux).** For the music to hold up while the computer is busy, PipeWire's
+**Real-time audio.** For the music to hold up while the computer is busy, PipeWire's
 audio threads need real-time priority, which on Ubuntu and Debian means being in the
 `pipewire` group (other distros use `audio` or `realtime`; the installer reads the right
 one from PipeWire's limits file). `sholto-setup` checks this and, if you are not in
@@ -103,41 +102,6 @@ dotnet run -c Release --project src/Sholto.Host
 `dist/linux-x64`, then hands over to `sholto-setup` for everything else. It is safe to re-run and
 works on modern Ubuntu, Mint, Pop!_OS, and Debian.
 
-<a id="windows"></a>
-
-## Windows (preview)
-
-Windows 10 or 11, 64-bit. **Not yet proven on hardware:** the Windows installer has not been tried on a
-real Windows PC yet, so expect rough edges and please report what you find.
-
-**One line** — open **PowerShell** (not as administrator) and paste:
-
-```powershell
-$ProgressPreference='SilentlyContinue'; iwr https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-setup-windows-x64.exe -OutFile $env:TEMP\sholto-setup.exe -UseBasicParsing; & $env:TEMP\sholto-setup.exe install
-```
-
-That downloads `sholto-setup.exe` and runs it. It installs the latest release into
-`%LOCALAPPDATA%\Sholto\app`, installs ffmpeg through `winget`, offers the GPU pack, adds **Sholto** to
-the Start menu and starts it. Run the same line again later to update. It will not replace Sholto while
-Sholto is open: close it first.
-
-**By hand** — download `sholto-vX.Y.Z-windows-x64.zip` from the
-[latest release](https://github.com/freedomfirst26/sholto/releases/latest), unzip it into a folder of
-its own, and double-click `sholto-setup.exe` (it waits for Enter before closing), or in PowerShell in
-that folder:
-
-```powershell
-.\sholto-setup.exe
-.\sholto-setup.exe verify
-```
-
-`.\sholto-setup.exe` installs the tools; `.\sholto-setup.exe verify` checks them. The options are the same
-as on Linux (`--no-gpu`, `--yes`, `--no-run`, `--dir`).
-
-**SmartScreen.** `sholto-setup.exe` is not signed. Fetched by the PowerShell line above it should start
-without a warning; downloaded through a browser, Windows may show "Windows protected your PC": choose
-**More info → Run anyway**.
-
 ## Run it
 
 Open **Sholto** from your app menu (added by the one-command install), or run this in a terminal:
@@ -146,8 +110,7 @@ Open **Sholto** from your app menu (added by the one-command install), or run th
 ~/sholto/Sholto
 ```
 
-If you installed elsewhere, use that folder instead (`$SHOLTO_DIR/Sholto`). On Windows, open **Sholto**
-from the Start menu.
+If you installed elsewhere, use that folder instead (`$SHOLTO_DIR/Sholto`).
 
 ## First run
 
@@ -161,14 +124,14 @@ plug it in; a green dot in the top bar means it's connected (red means reconnect
 the USB), and it reconnects on its own if it drops. You don't need one —
 everything works from the mouse and keyboard.
 
-**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`
-(Windows: `%LOCALAPPDATA%\sholto\logs`), beside any `crash-<date>.log`; the last 14 days are kept. Attach
+**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
+beside any `crash-<date>.log`; the last 14 days are kept. Attach
 them when you report a problem.
 
 ## What it needs
 
-`sholto-setup` installs all of this for you, on Ubuntu / Mint / Pop!_OS / Debian (through `apt`) and
-on Windows (through `winget`). On another Linux distro, install the equivalents:
+`sholto-setup` installs all of this for you, on Ubuntu / Mint / Pop!_OS / Debian (through
+`apt`). On another Linux distro, install the equivalents:
 
 **Required**
 - **ffmpeg** — decodes your audio for playback, the beat detector and stems, keeping the
@@ -183,10 +146,10 @@ on Windows (through `winget`). On another Linux distro, install the equivalents:
   track and checks it; with no internet the system report says so. To fetch it by hand,
   run `just beat-model` or save `beat-this-final0.sbm` from the `models-v1` release
   into `~/.local/share/sholto/models`.
-- On Linux, being in the PipeWire real-time group (see **Real-time audio** above), so
+- Being in the PipeWire real-time group (see **Real-time audio** above), so
   the sound doesn't drop out under load. Not required to run; the installer offers it.
 - A normal **Linux desktop** (X11 or Wayland) and a working **sound system**
-  (PipeWire, PulseAudio, or ALSA), or Windows 10/11.
+  (PipeWire, PulseAudio, or ALSA).
 
 **Optional** — Sholto runs fine without these, you just lose that one feature:
 - **The GPU pack** — on a PC with an NVIDIA graphics card (driver 580 or newer), about 2 GB
@@ -202,7 +165,7 @@ your computer; after that it works offline. Sholto does not host or bundle those
 
 ### Checking they actually work
 
-Run `./sholto-setup verify` in the Sholto folder (`.\sholto-setup.exe verify` on Windows, or
+Run `./sholto-setup verify` in the Sholto folder (or
 `bash install.sh --verify` from source) and Sholto will run the stem separator for real on a short
 test clip, rather than just checking the program is there. It tells you if it is broken and what you
 lose without it, whether you are in the real-time group, and whether the GPU pack is installed. Add

@@ -61,5 +61,5 @@ public sealed class LinuxDesktopEntryTests : IDisposable
     private LinuxDesktopEntry Entry(StubToolFinder finder) => new(_factory, _runner, finder, Applications);
 
     private InstallLayout Layout() =>
-        new(App, App, Path.Combine(App, ".version"), Path.Combine(App, "Sholto"), Path.Combine(App, "sholto-setup"), false);
+        new(App, App, Path.Combine(App, ".version"), Path.Combine(App, "Sholto"), Path.Combine(App, "sholto-setup"));
 }

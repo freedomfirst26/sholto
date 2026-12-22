@@ -34,16 +34,7 @@ public sealed class AppFolderInstallerTests : IDisposable
         }
     }
 
-    /// <summary>Stands in for Task 3's extractors with the framework's own unpackers.</summary>
-    private sealed class FrameworkZip : IZipEntryExtractor
-    {
-        public int ExtractFlat(string zipPath, IReadOnlyList<string> patterns, string folder) =>
-            throw new NotSupportedException();
-
-        public void ExtractAll(string zipPath, string folder) =>
-            ZipFile.ExtractToDirectory(zipPath, folder, overwriteFiles: true);
-    }
-
+    /// <summary>Stands in for the real extractor with the framework's own unpacker.</summary>
     private sealed class FrameworkTarGz : ITarGzExtractor
     {
         public void ExtractAll(string archivePath, string folder)
@@ -55,43 +46,17 @@ public sealed class AppFolderInstallerTests : IDisposable
     }
 
     private AppFolderInstaller Installer() =>
-        new(_downloader, new FrameworkZip(), new FrameworkTarGz(), _console, new SetupOptions());
-
-    private InstallLayout WindowsLayout()
-    {
-        var root = Path.Combine(_temp.Path, "Sholto");
-        var app = Path.Combine(root, "app");
-        return new InstallLayout(root, app, Path.Combine(root, ".version"), Path.Combine(app, "Sholto.exe"),
-            Path.Combine(app, "sholto-setup.exe"), ReplaceWholeAppDir: true);
-    }
+        new(_downloader, new FrameworkTarGz(), _console, new SetupOptions());
 
     private InstallLayout LinuxLayout()
     {
         var root = Path.Combine(_temp.Path, "sholto");
         return new InstallLayout(root, root, Path.Combine(root, ".version"), Path.Combine(root, "Sholto"),
-            Path.Combine(root, "sholto-setup"), ReplaceWholeAppDir: false);
+            Path.Combine(root, "sholto-setup"));
     }
-
-    private static readonly ReleaseAsset WindowsAsset =
-        new("v1.5.0", new Uri("https://example.test/v1.5.0/sholto-windows-x64.zip"));
 
     private static readonly ReleaseAsset LinuxAsset =
         new("v1.5.0", new Uri("https://example.test/v1.5.0/sholto-linux-x64.tar.gz"));
-
-    private static byte[] Zip(params (string Name, string Text)[] entries)
-    {
-        using var memory = new MemoryStream();
-        using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            foreach (var (name, text) in entries)
-            {
-                using var writer = new StreamWriter(archive.CreateEntry(name).Open());
-                writer.Write(text);
-            }
-        }
-
-        return memory.ToArray();
-    }
 
     private static byte[] TarGz(UnixFileMode mode, params (string Name, string Text)[] entries)
     {
@@ -121,41 +86,9 @@ public sealed class AppFolderInstallerTests : IDisposable
     private static string[] Leftovers(string root) =>
         Directory.EnumerateFileSystemEntries(root)
             .Select(Path.GetFileName)
-            .Where(name => name!.StartsWith("app-new-", StringComparison.Ordinal) || name.StartsWith("app-old-", StringComparison.Ordinal))
+            .Where(name => name!.StartsWith("app-new-", StringComparison.Ordinal))
             .Select(name => name!)
             .ToArray();
-
-    [Fact]
-    public async Task Windows_swaps_the_app_folder_and_keeps_its_neighbours()
-    {
-        var layout = WindowsLayout();
-        Write(Path.Combine(layout.AppDir, "Sholto.exe"), "old");
-        Write(Path.Combine(layout.AppDir, "stale.dll"), "old");
-        Write(Path.Combine(layout.Root, "library.db"), "mine");
-        _downloader.Archive = Zip(("Sholto.exe", "new"), ("sholto-setup.exe", "new"), ("models/beat.sbm", "new"));
-
-        Assert.True(await Installer().InstallAsync(WindowsAsset, layout, CancellationToken.None));
-
-        Assert.Equal("new", File.ReadAllText(layout.AppExecutable));
-        Assert.Equal("new", File.ReadAllText(Path.Combine(layout.AppDir, "models", "beat.sbm")));
-        Assert.False(File.Exists(Path.Combine(layout.AppDir, "stale.dll")));
-        Assert.Equal("mine", File.ReadAllText(Path.Combine(layout.Root, "library.db")));
-        Assert.Empty(Leftovers(layout.Root));
-        Assert.False(File.Exists(_downloader.Destination));
-        Assert.EndsWith(".zip", _downloader.Destination, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Windows_installs_into_a_fresh_folder()
-    {
-        var layout = WindowsLayout();
-        _downloader.Archive = Zip(("Sholto.exe", "new"));
-
-        Assert.True(await Installer().InstallAsync(WindowsAsset, layout, CancellationToken.None));
-
-        Assert.Equal("new", File.ReadAllText(layout.AppExecutable));
-        Assert.Empty(Leftovers(layout.Root));
-    }
 
     [Fact]
     public async Task Linux_unpacks_over_and_keeps_other_files()
@@ -219,12 +152,12 @@ public sealed class AppFolderInstallerTests : IDisposable
     [Fact]
     public async Task An_archive_without_Sholto_is_refused()
     {
-        var layout = WindowsLayout();
+        var layout = LinuxLayout();
         Write(layout.AppExecutable, "old");
         File.WriteAllText(Path.Combine(layout.Root, ".version"), "v1.4.2\n");
-        _downloader.Archive = Zip(("nested/Sholto.exe", "new"));
+        _downloader.Archive = TarGz(UnixFileMode.UserRead | UnixFileMode.UserWrite, ("nested/Sholto", "new"));
 
-        Assert.False(await Installer().InstallAsync(WindowsAsset, layout, CancellationToken.None));
+        Assert.False(await Installer().InstallAsync(LinuxAsset, layout, CancellationToken.None));
 
         Assert.Equal("old", File.ReadAllText(layout.AppExecutable));
         Assert.Equal("v1.4.2\n", File.ReadAllText(layout.VersionFile));
@@ -247,14 +180,8 @@ public sealed class AppFolderInstallerTests : IDisposable
     }
 
     [Fact]
-    public async Task The_version_file_is_removed_before_the_swap()
+    public async Task The_version_file_is_removed_before_the_app_changes()
     {
-        var windows = WindowsLayout();
-        Write(windows.VersionFile, "v1.4.2");
-        _downloader.Archive = Zip(("Sholto.exe", "new"));
-        Assert.True(await Installer().InstallAsync(WindowsAsset, windows, CancellationToken.None));
-        Assert.False(File.Exists(windows.VersionFile));
-
         var linux = LinuxLayout();
         Write(linux.VersionFile, "v1.4.2");
         _downloader.Archive = TarGz(UnixFileMode.UserRead | UnixFileMode.UserWrite, ("Sholto", "new"));
@@ -265,12 +192,12 @@ public sealed class AppFolderInstallerTests : IDisposable
     [Fact]
     public async Task A_failed_download_touches_nothing()
     {
-        var layout = WindowsLayout();
+        var layout = LinuxLayout();
         Write(layout.AppExecutable, "old");
         Write(layout.VersionFile, "v1.4.2");
         _downloader.Archive = null;
 
-        Assert.False(await Installer().InstallAsync(WindowsAsset, layout, CancellationToken.None));
+        Assert.False(await Installer().InstallAsync(LinuxAsset, layout, CancellationToken.None));
 
         Assert.Equal("old", File.ReadAllText(layout.AppExecutable));
         Assert.Equal("v1.4.2", File.ReadAllText(layout.VersionFile));

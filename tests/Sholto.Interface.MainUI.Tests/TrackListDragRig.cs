@@ -12,7 +12,6 @@ using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -94,7 +93,7 @@ internal sealed class TrackListDragRig
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory()),
+                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
             new SettingsViewModel(bus, bus, new KnobScaleFactory()),
             new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(bus, bus, new FakeFolderOpener()),

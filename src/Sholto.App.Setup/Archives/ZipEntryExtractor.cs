@@ -25,10 +25,4 @@ public sealed class ZipEntryExtractor(IGlobRegexFactory globs) : IZipEntryExtrac
         }
         return written;
     }
-
-    public void ExtractAll(string zipPath, string folder)
-    {
-        Directory.CreateDirectory(folder);
-        ZipFile.ExtractToDirectory(zipPath, folder, overwriteFiles: true);
-    }
 }

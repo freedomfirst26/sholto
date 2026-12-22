@@ -1,10 +1,9 @@
-using Sholto.App.GpuPack;
 using Sholto.App.Setup.Flow;
 
 namespace Sholto.App.Setup.Tests.Cli;
 
 /// <summary>An <see cref="ISetupFlow"/> that records each call ("install", "deps", "verify &lt;appDir&gt;",
-/// "check-pins &lt;os&gt;") and returns <see cref="Exit"/>.</summary>
+/// "check-pins") and returns <see cref="Exit"/>.</summary>
 public sealed class RecordingSetupFlow : ISetupFlow
 {
     private readonly List<string> _calls = [];
@@ -19,7 +18,7 @@ public sealed class RecordingSetupFlow : ISetupFlow
 
     public Task<int> VerifyAsync(SetupRequest request, string appDir, CancellationToken ct) => Record("verify " + appDir);
 
-    public Task<int> CheckPinsAsync(GpuPackOs os, CancellationToken ct) => Record("check-pins " + os);
+    public Task<int> CheckPinsAsync(CancellationToken ct) => Record("check-pins");
 
     private Task<int> Record(string call)
     {

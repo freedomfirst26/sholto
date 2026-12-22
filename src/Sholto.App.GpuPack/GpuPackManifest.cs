@@ -10,8 +10,4 @@ public sealed record GpuPackManifest(
     int MinDriverMajor,
     string OnnxRuntimeVersion,
     IReadOnlyList<GpuPackComponent> Components,
-    GpuPackPlatform Linux,
-    GpuPackPlatform Windows)
-{
-    public GpuPackPlatform For(GpuPackOs os) => os == GpuPackOs.Windows ? Windows : Linux;
-}
+    GpuPackPlatform Linux);

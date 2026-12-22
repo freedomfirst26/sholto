@@ -9,7 +9,6 @@ using Sholto.App.Library;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.Controls.Wizard;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.PhraseTransitions;
@@ -62,7 +61,7 @@ internal sealed class MainViewModelRig
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),
                 new DemoWaveformFactory(), new WaveformPreviewScroll(new ManualFrameClock()), appThread,
-                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory(), new WizardFactory()),
+                themeViewModel, new ThemeOptionFactory(), new RecordingLogFactory()),
             new SettingsViewModel(Bus, Bus, new KnobScaleFactory()),
             new FoldersViewModel(Bus, Bus, Bus, new FolderRowViewModelFactory(),
                 new RecordingFolderViewModel(Bus, Bus, new FakeFolderOpener()),

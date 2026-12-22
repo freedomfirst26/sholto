@@ -16,7 +16,7 @@ internal sealed class ProbeRig : IDisposable
         _counter = Path.Combine(_dir, "runs");
         var worker = Path.Combine(_dir, "sholto-stems");
         File.WriteAllText(worker, $"#!/bin/sh\necho run >> '{_counter}'\necho {answer}\n");
-        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(worker, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        if (OperatingSystem.IsLinux()) File.SetUnixFileMode(worker, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         Device = new WorkerProbingStemDevice(worker, TimeSpan.FromSeconds(10), new RecordingLogFactory());
     }
 

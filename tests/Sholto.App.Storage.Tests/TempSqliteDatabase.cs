@@ -5,8 +5,7 @@ namespace Sholto.App.Storage.Tests;
 /// <summary>Owns one throwaway SQLite database file for a test. <see cref="Path"/> is a
 /// unique <c>library.db</c> in its own fresh directory under the temp folder.
 /// <see cref="Dispose"/> first releases this database's pooled connections (only its own: clearing every
-/// pool would race other tests opening theirs in parallel) — on Windows a pooled
-/// connection keeps the file locked, so deleting it would fail — then deletes the
+/// pool would race other tests opening theirs in parallel), then deletes the
 /// directory with everything in it: the database, its WAL side files (<c>-wal</c>,
 /// <c>-shm</c>) and any library backups written beside it.</summary>
 internal sealed class TempSqliteDatabase : IDisposable

@@ -1,8 +1,6 @@
-using Sholto.App.GpuPack;
-
 namespace Sholto.App.Setup.Flow;
 
-/// <summary>The one sequence sholto-setup runs, the same on Linux and Windows; only the leaf steps differ.
+/// <summary>The one sequence sholto-setup runs.
 /// Each method returns a <see cref="SetupExitCodes"/> value.</summary>
 public interface ISetupFlow
 {
@@ -18,6 +16,6 @@ public interface ISetupFlow
     /// and the GPU pack.</summary>
     Task<int> VerifyAsync(SetupRequest request, string appDir, CancellationToken ct);
 
-    /// <summary>Downloads and checks every GPU pack pin for <paramref name="os"/>.</summary>
-    Task<int> CheckPinsAsync(GpuPackOs os, CancellationToken ct);
+    /// <summary>Downloads and checks every GPU pack pin.</summary>
+    Task<int> CheckPinsAsync(CancellationToken ct);
 }

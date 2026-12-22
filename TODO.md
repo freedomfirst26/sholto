@@ -2,19 +2,8 @@
 
 ## Todo
 
-- [ ] **Windows comeback: prove cue-on-master on real hardware.** The revert of `d455aea` is done
-      (WinMM MIDI + NAudio.Midi, `.exe` tool lookup, `Microsoft.ML.OnnxRuntime.Gpu.Windows` in
-      `Sholto.StemWorker.csproj` for win-* RIDs, `%LOCALAPPDATA%` library path, WinExe/manifest/icon,
-      the win-x64 release leg, and a `windows` CI job). **The `windows` CI job and the win-x64
-      release leg were removed on 2026-12-20 (the maintainer does not support Windows now); re-add
-      them when Windows comes back (see commit 6b591f30).** Built on Linux with `-r win-x64` only; never run
-      on Windows. Left unproven: cue-on-master routing (headphone cue ch3-4 leaking onto master ch1-2
-      on WASAPI, where `PipeWireRouter` is a no-op). It stays as code; the maintainer tests it on his
-      Windows PC with the FLX4 before the next release, and the docs keep saying "Windows is on the way"
-      until he has. The PowerShell installers are gone: one C# installer, `sholto-setup`, installs on
-      both OSes; on Windows it is unproven until the installer's end-to-end run passes
-      on his PC, and docs/install.md calls Windows a preview until then. The audit behind this is the "Sholto: which third-party pieces would not work on
-      Windows today" plan (items B1-B12, C1-C8, findings at its end).
+- [ ] **Windows comeback.** The Windows code is parked on branch `park/windows`; start from there. Still unproven
+      on real hardware: cue-on-master routing over WASAPI and the installer's end-to-end run.
 
 - [ ] **Decide whether the library scan should include .aac/.mp4.** `TrackScanner.cs:10` omits
       them although the decoder handles them.

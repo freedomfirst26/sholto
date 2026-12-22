@@ -24,7 +24,6 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
-using Sholto.Interface.Controller.WinMm;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 using Sholto.Interface.MainUI;
@@ -118,7 +117,6 @@ public sealed class SholtoOptions
 
     /// <summary>How long a first click on a rated song's stars waits for the confirming second click.</summary>
     public IOptions<RatingClickOptions> RatingClick { get; }
-    public IOptions<WinMmMidiOptions> WinMmMidi { get; }
     public IOptions<ComplementOptions> Complement { get; }
     public IOptions<MixRecordingOptions> MixRecording { get; }
     public IOptions<VarispeedOptions> Varispeed { get; }
@@ -192,10 +190,10 @@ public sealed class SholtoOptions
         // The one place the SHOLTO_LOOP_* environment overrides are read.
         Loop = Options.Create(new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create());
         AudioTiming = Options.Create(new AudioTimingOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY, SHOLTO_AUDIO_PERIOD_MS and SHOLTO_AUDIO_SHARE_MODE are read.
+        // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY and SHOLTO_AUDIO_PERIOD_MS are read.
         BackgroundWork = Options.Create(new BackgroundWorkOptionsFactory(Environment.GetEnvironmentVariable).Create());
         AudioPriority = Options.Create(new AudioPriorityOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows()).Create());
+        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable).Create());
         GainStaging = Options.Create(new GainStagingOptions());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
@@ -203,7 +201,6 @@ public sealed class SholtoOptions
         Toast = Options.Create(new ToastOptions());
         ModalBlur = Options.Create(new ModalBlurOptions());
         RatingClick = Options.Create(new RatingClickOptions());
-        WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());
