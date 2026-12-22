@@ -4,7 +4,8 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Audio;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 

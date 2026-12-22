@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Tests.Segments;
 

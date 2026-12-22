@@ -1,4 +1,8 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Appearance;
+using Sholto.Data.Library;
+using Sholto.Data.Stems;
+using Sholto.Data.VocalClash;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;

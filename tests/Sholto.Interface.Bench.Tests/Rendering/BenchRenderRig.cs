@@ -27,7 +27,7 @@ public sealed class BenchRenderRig
             new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()),
-            new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory(), new NullKeyAnalysisStore(), new BeatFxCatalog());
+            new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(), new NullKeyAnalysisStore(), new BeatFxCatalog());
         _renderer = new OfflineRenderer(new BenchDeck(factory), new EqualPowerCrossfade(), new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())));
     }
 

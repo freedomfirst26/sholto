@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Logging;
 using SoundFlow.Enums;
 
 namespace Sholto.App.Audio;

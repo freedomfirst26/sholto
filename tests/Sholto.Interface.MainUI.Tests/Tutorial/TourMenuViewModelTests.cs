@@ -1,5 +1,5 @@
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Tutorial;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Tutorial;

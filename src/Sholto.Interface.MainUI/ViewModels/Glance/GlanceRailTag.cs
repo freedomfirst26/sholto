@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Library;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 

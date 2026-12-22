@@ -2,7 +2,9 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Xunit;
 
 namespace Sholto.App.Tests.Library;

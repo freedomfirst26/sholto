@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

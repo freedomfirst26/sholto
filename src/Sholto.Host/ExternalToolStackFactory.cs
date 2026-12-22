@@ -9,7 +9,8 @@ using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.BeatTracking;
 using Sholto.App.BeatTracking.Weights;
 using Sholto.App.ExternalTools;
-using Sholto.Data;
+using Sholto.Data.Health;
+using Sholto.Data.Logging;
 
 namespace Sholto.Host;
 

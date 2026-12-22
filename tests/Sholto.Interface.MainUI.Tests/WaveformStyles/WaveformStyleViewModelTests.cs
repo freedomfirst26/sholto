@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Messaging;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.ViewModels;
 

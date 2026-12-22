@@ -5,7 +5,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using SoundFlow.Abstracts;
 using SoundFlow.Components;
 using SoundFlow.Enums;

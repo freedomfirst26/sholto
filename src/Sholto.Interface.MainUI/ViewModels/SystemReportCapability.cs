@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Sholto.Data;
+using Sholto.Data.Health;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

@@ -1,3 +1,5 @@
+using Sholto.Data.Messaging;
+
 namespace Sholto.Data.BeatFx;
 
 /// <summary>The Beat FX unit's state changed: the selected effect (<see cref="EffectId"/> "echo", "reverb", "flanger" or

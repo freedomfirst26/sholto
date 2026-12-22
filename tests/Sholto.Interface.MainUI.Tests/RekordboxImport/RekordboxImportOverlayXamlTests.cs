@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Messaging;
 using Sholto.Data.RekordboxImport;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;

@@ -1,5 +1,7 @@
 using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
 using Sholto.App.Decks;
 
 namespace Sholto.App;

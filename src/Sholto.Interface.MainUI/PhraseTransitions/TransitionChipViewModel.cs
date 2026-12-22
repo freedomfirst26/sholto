@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
-using Sholto.Data;
+using Sholto.Data.Messaging;
 using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.PhraseTransitions;

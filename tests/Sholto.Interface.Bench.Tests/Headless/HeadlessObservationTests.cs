@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Sholto.Data;
+using Sholto.Data.Decks;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Scenario;
 

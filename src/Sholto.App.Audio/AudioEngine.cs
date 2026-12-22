@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Recording;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Backends.MiniAudio.Devices;

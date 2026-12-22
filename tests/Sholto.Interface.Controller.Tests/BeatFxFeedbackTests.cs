@@ -1,6 +1,7 @@
 using Sholto.TestSupport.Allocation;
-using Sholto.Data;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.Interface.Controller.Tests;
 

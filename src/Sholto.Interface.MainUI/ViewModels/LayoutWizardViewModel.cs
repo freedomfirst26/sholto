@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
 

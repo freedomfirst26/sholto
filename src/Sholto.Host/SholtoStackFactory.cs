@@ -1,7 +1,8 @@
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stems;

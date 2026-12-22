@@ -5,7 +5,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Audio.BatchAnalysis;
 using Sholto.App.Decks;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Browsing;
 

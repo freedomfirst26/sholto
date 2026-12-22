@@ -1,6 +1,10 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.App;

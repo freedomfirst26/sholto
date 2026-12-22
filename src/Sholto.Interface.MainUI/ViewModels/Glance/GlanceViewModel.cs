@@ -1,6 +1,12 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels.Naming;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 

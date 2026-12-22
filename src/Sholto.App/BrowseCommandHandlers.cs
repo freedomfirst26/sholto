@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.App.Browsing;
 using Sholto.App.Loading;
 

@@ -6,7 +6,8 @@ using Sholto.App.Analysis.Stems;
 using Sholto.TestSupport;
 using Sholto.App.Audio;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.App.Decks;
 using Sholto.App.Loading;
 

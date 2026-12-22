@@ -1,7 +1,10 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Audio;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.App.Tests;
 

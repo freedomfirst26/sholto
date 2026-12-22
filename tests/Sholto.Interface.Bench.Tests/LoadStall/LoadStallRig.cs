@@ -24,7 +24,7 @@ public sealed class LoadStallRig : IDisposable
         var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
         var deckFactory = new BenchDeckFactory(decoder, new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
-            Options.Create(new WaveformBandOptions()), new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory(),
+            Options.Create(new WaveformBandOptions()), new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(),
             new PreparedKeyAnalysisStore(), new BeatFxCatalog());
         Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool), new StemMixtureBalancer(),
             new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),

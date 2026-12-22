@@ -1,6 +1,10 @@
 using Sholto.TestSupport.Allocation;
 using Sholto.App;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Surface;
 using Xunit;
 
 namespace Sholto.App.Tests;

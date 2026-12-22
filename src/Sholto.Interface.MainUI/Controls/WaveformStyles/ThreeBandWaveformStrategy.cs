@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.Interface.MainUI.Controls.WaveformStyles;
 

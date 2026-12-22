@@ -2,7 +2,13 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Stems;
+using Sholto.Data.VocalClash;
 using Sholto.App.Browsing;
 
 namespace Sholto.App.Decks;

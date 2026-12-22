@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Glance;
-using Sholto.Data;
+using Sholto.Data.Mixer;
 
 namespace Sholto.App.Tests.Glance;
 

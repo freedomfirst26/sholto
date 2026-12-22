@@ -4,7 +4,8 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Tests.Glance;
 

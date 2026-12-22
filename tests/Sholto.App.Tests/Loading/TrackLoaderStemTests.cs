@@ -3,7 +3,8 @@ using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Tests;
 

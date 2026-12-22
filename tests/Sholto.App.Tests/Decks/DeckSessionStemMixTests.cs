@@ -1,7 +1,8 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Stems;
 using Sholto.App.Decks;
 using Xunit;
 

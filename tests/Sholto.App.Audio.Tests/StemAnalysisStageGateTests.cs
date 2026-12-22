@@ -6,7 +6,6 @@ using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
 
 namespace Sholto.App.Audio.Tests;
 

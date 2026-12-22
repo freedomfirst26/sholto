@@ -1,3 +1,5 @@
+using Sholto.Data.Library;
+
 namespace Sholto.Data.Tests;
 
 public class KeyRefTests

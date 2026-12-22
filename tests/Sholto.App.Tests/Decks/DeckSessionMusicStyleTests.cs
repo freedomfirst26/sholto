@@ -2,7 +2,8 @@ using Sholto.App.Analysis.Music;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Xunit;
 
 namespace Sholto.App.Tests;

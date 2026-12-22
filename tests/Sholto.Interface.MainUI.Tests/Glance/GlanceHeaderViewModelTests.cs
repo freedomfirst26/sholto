@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;

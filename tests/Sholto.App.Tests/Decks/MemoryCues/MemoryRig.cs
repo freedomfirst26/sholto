@@ -7,7 +7,10 @@ using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Tests;
 

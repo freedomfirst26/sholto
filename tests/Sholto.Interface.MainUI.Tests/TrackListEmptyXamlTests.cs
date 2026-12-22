@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
 

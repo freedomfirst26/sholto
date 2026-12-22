@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 

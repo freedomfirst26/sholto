@@ -1,5 +1,7 @@
 using Sholto.TestSupport.Allocation;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller;
 using Xunit;
 using Sholto.Interface.Controller.Gestures;

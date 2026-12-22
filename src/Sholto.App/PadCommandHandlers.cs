@@ -1,4 +1,9 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
+using Sholto.Data.Surface;
 using Sholto.App.Decks;
 
 namespace Sholto.App;

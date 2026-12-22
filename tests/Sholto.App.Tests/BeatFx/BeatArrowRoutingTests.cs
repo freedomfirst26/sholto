@@ -1,8 +1,10 @@
 using Sholto.App.BeatFx;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.Decks;
-using Sholto.Data;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Messaging;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests.BeatFx;
 

@@ -1,5 +1,8 @@
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.ViewModels;

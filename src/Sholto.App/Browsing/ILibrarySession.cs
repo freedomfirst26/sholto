@@ -2,7 +2,7 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Library.Crates;
 using Sholto.App.Library.Tags;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.Library;
 using Sholto.App.Library;
 
 namespace Sholto.App.Browsing;

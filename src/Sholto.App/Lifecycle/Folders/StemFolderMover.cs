@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Lifecycle.Folders;
 

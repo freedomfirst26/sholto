@@ -23,10 +23,10 @@ internal interface IWaveformPaletteSync
     WaveformLiveColours LiveColours(WaveformPalette palette);
     /// <summary>2 px pen in GridEdit at alpha 0xE0; the same instance while the palette instance is the same.</summary>
     IPen GridEditPen(WaveformPalette palette);
-    /// <summary>The theme's eight cue colours, index = <see cref="Sholto.Data.CueColour"/>; the same array until the
+    /// <summary>The theme's eight cue colours, index = <see cref="Sholto.Data.Mixer.CueColour"/>; the same array until the
     /// palette changes.</summary>
     SKColor[] CueColours(WaveformPalette palette);
-    /// <summary>One colour per section kind (index = <see cref="Sholto.Data.DeckSectionKind"/>) taken from the minimap
+    /// <summary>One colour per section kind (index = <see cref="Sholto.Data.Decks.DeckSectionKind"/>) taken from the minimap
     /// palette; the same array until the palette changes.</summary>
     SKColor[] SectionKindColours(MinimapPalette palette);
 }

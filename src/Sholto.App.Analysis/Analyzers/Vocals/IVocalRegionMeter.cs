@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Analysis.Analyzers.Vocals;
 

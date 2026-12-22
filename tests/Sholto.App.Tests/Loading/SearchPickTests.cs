@@ -1,7 +1,11 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Decks;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

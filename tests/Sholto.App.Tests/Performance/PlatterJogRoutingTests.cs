@@ -1,4 +1,7 @@
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.App.Performance;
 using Xunit;
 

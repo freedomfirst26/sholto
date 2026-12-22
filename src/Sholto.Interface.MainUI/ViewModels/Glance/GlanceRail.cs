@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 

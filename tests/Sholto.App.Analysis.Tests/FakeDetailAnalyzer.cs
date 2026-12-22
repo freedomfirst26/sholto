@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Analysis.Tests;
 
