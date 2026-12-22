@@ -13,7 +13,7 @@ public class HotCueServiceTests : IAsyncLifetime
     private Guid _trackA;
     private Guid _trackB;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _factory = await new ContextCapturingStorage().OpenAsync(_db.Path);
         _service = new HotCueService(_factory);
@@ -26,10 +26,10 @@ public class HotCueServiceTests : IAsyncLifetime
         _trackB = b.Id;
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _db.Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     [Fact]

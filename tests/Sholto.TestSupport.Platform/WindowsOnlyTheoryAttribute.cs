@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Xunit;
 
 namespace Sholto.TestSupport.Platform;
@@ -7,7 +8,11 @@ namespace Sholto.TestSupport.Platform;
 /// because xunit discovers theories through their own discoverer.</summary>
 public sealed class WindowsOnlyTheoryAttribute : TheoryAttribute
 {
-    public WindowsOnlyTheoryAttribute(string reason)
+    public WindowsOnlyTheoryAttribute(
+        string reason,
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1)
+        : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = reason;
     }

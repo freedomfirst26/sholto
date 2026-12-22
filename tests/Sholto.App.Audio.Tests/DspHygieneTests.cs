@@ -5,7 +5,6 @@ using Sholto.App.Dsp;
 using SoundFlow.Abstracts;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
-using Xunit.Abstractions;
 
 namespace Sholto.App.Audio.Tests;
 

@@ -16,7 +16,7 @@ public class LibraryImportServiceTests : IAsyncLifetime
     private Guid _b;
     private Guid _c;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _factory = await new ContextCapturingStorage().OpenAsync(_db.Path);
         _service = new LibraryImportService(_factory);
@@ -29,10 +29,10 @@ public class LibraryImportServiceTests : IAsyncLifetime
         (_a, _b, _c) = (a.Id, b.Id, c.Id);
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _db.Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private TrackImport Import(Guid id, IReadOnlyList<HotCue>? hot = null, IReadOnlyList<ImportedPoint>? points = null,

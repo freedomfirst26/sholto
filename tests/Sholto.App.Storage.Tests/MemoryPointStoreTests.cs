@@ -14,7 +14,7 @@ public class MemoryPointStoreTests : IAsyncLifetime
     private Guid _trackA;
     private Guid _trackB;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _factory = await new ContextCapturingStorage().OpenAsync(_db.Path);
         _store = new MarkerService(_factory);
@@ -27,10 +27,10 @@ public class MemoryPointStoreTests : IAsyncLifetime
         _trackB = b.Id;
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _db.Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private async Task AddRowAsync(Guid track, MarkerKind kind, double start, double? end = null, int? colour = null, int? slot = null)

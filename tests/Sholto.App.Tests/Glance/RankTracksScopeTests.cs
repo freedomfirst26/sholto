@@ -5,7 +5,6 @@ using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
 using Sholto.Data;
-using Xunit.Abstractions;
 
 namespace Sholto.App.Tests.Glance;
 
@@ -275,9 +274,13 @@ public class RankTracksScopeTests(ITestOutputHelper output)
         var spy = new ThreadSpyRanker();
         var handler = new RankTracksHandler(s.Rig.Library.Library, s.Rig.Decks, spy, new GlanceScope(),
             new CrateMembershipCache(s.Rig.Library.Library), s.Rig.TrackList, Options.Create(new GlanceOptions()));
-        var caller = Environment.CurrentManagedThreadId;
-
-        await handler.Handle(new RankTracks("", 0) { CrateIds = [s.Peak] });
+        // xunit v3 runs tests on pool threads, which the handler's Task.Run may reuse once the test awaits. Call from a
+        // dedicated thread that stays blocked during the call, so the ranker can only run there if it ran inline.
+        var caller = await Task.Factory.StartNew(() =>
+        {
+            handler.Handle(new RankTracks("", 0) { CrateIds = [s.Peak] }).GetAwaiter().GetResult();
+            return Environment.CurrentManagedThreadId;
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         Assert.NotEqual(caller, spy.RankedOnThread);
         Assert.Equal(2, spy.RowCount);

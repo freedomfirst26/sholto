@@ -53,7 +53,7 @@ or decides which objects get built and plugged into each other, it belongs in
 
 ## Cloud sessions
 
-Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo has no `global.json`, so Ubuntu's SDK 10.0.1xx is accepted as is.
+Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
 
 ## Beat model file
 
@@ -169,6 +169,12 @@ Navigation rules are tested generically in `tests/Sholto.Interface.MainUI.Tests/
 
 ## Running tests
 
+The tests are xUnit v3 on Microsoft.Testing.Platform: `global.json` switches `dotnet test` to it, so the VSTest switches (`--filter "Category!=Timing"`, `--logger`, the VSTest hang timeout, `--collect`, `--nologo`) no longer work; hang dumps come from `--hangdump`.
+
+- `just test` builds the solution and runs every test project, four at a time: `dotnet test --solution Sholto.slnx -c Release --no-build --max-parallel-test-modules 4`.
+- One project: `dotnet test --project tests/<name> -c Release`. Narrow it with xUnit's own filters, e.g. `--filter-class "Sholto.App.Tests.Glance.*"`, `--filter-method`, `--filter-trait "Category=Timing"` or `--filter-not-trait "Category=Timing"`; `--help` after `--project` lists them all.
+- `just coverage` collects code coverage (Microsoft.Testing.Extensions.CodeCoverage) as Cobertura XML.
+- CI (`.github/workflows/ci.yml`) runs the same `dotnet test --solution` twice: everything but the Timing category, then the Timing category alone with `--max-parallel-test-modules 1 --parallel none`. TRX reports land in `TestResults/` and `TestResults/timing/`.
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
 - `just test-fast` runs every test project except the slow Golden and BeatTracking ones, and leaves out tests tagged `[Trait("Category", "Timing")]` (they assert wall-clock time, so CI runs them alone in their own step).
 
