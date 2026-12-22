@@ -4,7 +4,7 @@ using Sholto.App.Library.Tags;
 using Sholto.App.Storage.Analysis;
 using Sholto.App.Storage.Library;
 using Sholto.App.Storage.Markers;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage.Database;
 

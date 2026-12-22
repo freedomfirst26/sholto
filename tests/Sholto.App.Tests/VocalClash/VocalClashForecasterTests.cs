@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.VocalClash;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 using Xunit;
 
 namespace Sholto.App.Tests;

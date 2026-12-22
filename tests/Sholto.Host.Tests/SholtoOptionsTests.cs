@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Mixer;
+using Sholto.Host.Configuration;
 namespace Sholto.Host.Tests;
 
 /// <summary>The Host-level option defaults keep the values they had before they became options.</summary>

@@ -1,7 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Loading;
+using Sholto.Data.Stems;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Views;

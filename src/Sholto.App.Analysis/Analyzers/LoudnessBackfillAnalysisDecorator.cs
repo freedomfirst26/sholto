@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Analysis.Analyzers;
 

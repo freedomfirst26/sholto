@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio;
 

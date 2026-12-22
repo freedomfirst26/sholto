@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio;
 

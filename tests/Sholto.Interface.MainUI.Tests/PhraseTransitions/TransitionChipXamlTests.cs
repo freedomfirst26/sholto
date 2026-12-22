@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Messaging;
 using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Tests.Tutorial;

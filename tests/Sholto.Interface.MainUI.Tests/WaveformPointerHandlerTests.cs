@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Sholto.Interface.MainUI.Controls;
 
 namespace Sholto.Interface.MainUI.Tests;

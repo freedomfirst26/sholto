@@ -1,7 +1,7 @@
 using Avalonia.Media.Imaging;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

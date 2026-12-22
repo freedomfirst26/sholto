@@ -4,7 +4,7 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Music;
 using Sholto.App.Decks;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Xunit;
 
 namespace Sholto.App.Tests;

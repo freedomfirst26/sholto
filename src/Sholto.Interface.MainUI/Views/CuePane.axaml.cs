@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
 
 namespace Sholto.Interface.MainUI.Views;

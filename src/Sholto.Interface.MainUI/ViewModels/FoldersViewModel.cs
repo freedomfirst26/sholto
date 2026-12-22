@@ -2,7 +2,10 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Input;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;

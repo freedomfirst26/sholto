@@ -1,6 +1,11 @@
 using Sholto.App.Analysis.Harmony;
-using Sholto.App.ExternalTools;
-using Sholto.Data;
+using Sholto.App.ExternalTools.Checks;
+using Sholto.Data.Appearance;
+using Sholto.Data.Health;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;

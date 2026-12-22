@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Mixer;
 
 namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
 

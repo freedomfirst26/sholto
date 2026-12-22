@@ -1,4 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Tutorial;
 
 namespace Sholto.Interface.MainUI.Controls.CollapseToIcon;
 

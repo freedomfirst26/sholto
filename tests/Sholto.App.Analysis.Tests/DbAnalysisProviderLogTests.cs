@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Analysis.Tests;
 

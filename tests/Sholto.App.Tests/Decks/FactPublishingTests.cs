@@ -1,7 +1,13 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Lifecycle;
@@ -95,7 +101,7 @@ public class FactPublishingTests
     public void Moving_the_crossfader_publishes_CrossfaderChanged_with_the_position()
     {
         var mixer = NewMixer();
-        var moved = new RecordingHandler<Sholto.Data.CrossfaderChanged>();
+        var moved = new RecordingHandler<Sholto.Data.Mixer.CrossfaderChanged>();
         _bus.Subscribe(moved);
 
         mixer.Crossfader = 0.25;
@@ -110,7 +116,7 @@ public class FactPublishingTests
     public void A_crossfader_position_outside_the_range_is_published_clamped(double set, double expected)
     {
         var mixer = NewMixer();
-        var moved = new RecordingHandler<Sholto.Data.CrossfaderChanged>();
+        var moved = new RecordingHandler<Sholto.Data.Mixer.CrossfaderChanged>();
         _bus.Subscribe(moved);
 
         mixer.Crossfader = set;
@@ -124,7 +130,7 @@ public class FactPublishingTests
     {
         var mixer = NewMixer();
         mixer.Crossfader = 0.75;
-        var late = new RecordingHandler<Sholto.Data.CrossfaderChanged>();
+        var late = new RecordingHandler<Sholto.Data.Mixer.CrossfaderChanged>();
 
         _bus.Subscribe(late);
 
@@ -141,7 +147,7 @@ public class FactPublishingTests
         var loader = new TrackLoader(
             rig.Library, new DeckPair(rig.Deck1, rig.Deck2), decoder, new RecordingKeyAnalysisStore(),
             new FakeKeyAnalyzer(null), rig.Reporter, new ImmediateAppThread(), rig.Bus, new Sholto.App.Loading.SearchPick(rig.Library),
-            new Sholto.App.Loading.LoadGuard(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.LoadOptions())), new Sholto.App.Loading.LoadUndo(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.LoadOptions())), new Sholto.TestSupport.UnavailableStemSeparator(),
+            new Sholto.App.Loading.LoadGuard(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Loading.LoadOptions())), new Sholto.App.Loading.LoadUndo(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Loading.LoadOptions())), new Sholto.TestSupport.UnavailableStemSeparator(),
             new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             new RecordingLogFactory().Create("TrackLoader"), new RecordingLogFactory().Create("Track"));
         return (rig, loader);
@@ -162,7 +168,7 @@ public class FactPublishingTests
 
         var e = await failed.NextAsync();
         Assert.Equal(new TrackLoadFailed(1, LibrarySessionRig.Alpha.FilePath, "Alpha"), e);
-        Assert.Equal(Sholto.Data.DeckLoadState.Failed, rig.Deck2.LoadState);
+        Assert.Equal(Sholto.Data.Loading.DeckLoadState.Failed, rig.Deck2.LoadState);
     }
 
     [Fact]
@@ -175,7 +181,7 @@ public class FactPublishingTests
 
         loader.Handle(new LoadSelectedIntoDeck(0, _from));
 
-        await EventuallyAsync(() => rig.Deck1.LoadState == Sholto.Data.DeckLoadState.Loaded);
+        await EventuallyAsync(() => rig.Deck1.LoadState == Sholto.Data.Loading.DeckLoadState.Loaded);
         Assert.False(failed.HasEvent);
     }
 

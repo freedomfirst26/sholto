@@ -1,5 +1,5 @@
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller;
 
 namespace Sholto.Interface.Bench.Controller;

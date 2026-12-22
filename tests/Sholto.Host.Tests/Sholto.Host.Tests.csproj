@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <Using Include="Sholto.App.ExternalTools" />
+    <Using Include="Sholto.App.ExternalTools.Discovery" />
     <Using Include="Sholto.TestSupport.Logging" />
   </ItemGroup>
 

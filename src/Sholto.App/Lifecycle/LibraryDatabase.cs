@@ -1,7 +1,7 @@
 using Sholto.App.Storage;
 using Sholto.App.Browsing;
 using Sholto.App.Storage.Database;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Lifecycle;
 

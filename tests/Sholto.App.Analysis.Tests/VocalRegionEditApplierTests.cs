@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Analysis.Tests;
 

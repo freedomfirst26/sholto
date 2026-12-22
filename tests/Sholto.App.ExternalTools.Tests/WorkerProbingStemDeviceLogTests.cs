@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.Versioning;
 
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
 using Sholto.TestSupport.Logging;
 using Sholto.TestSupport.Platform;
 

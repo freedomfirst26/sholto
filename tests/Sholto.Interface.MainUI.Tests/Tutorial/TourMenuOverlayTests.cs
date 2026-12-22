@@ -4,7 +4,7 @@ using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Tutorial;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.Views;

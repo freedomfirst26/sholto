@@ -1,7 +1,8 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Analysis.Analyzers.Vocals;
 

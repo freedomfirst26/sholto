@@ -1,5 +1,5 @@
 using Sholto.App.Memory;
-using Sholto.Data;
+using Sholto.Data.Decks;
 
 namespace Sholto.App.Tests.Memory;
 

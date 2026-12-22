@@ -5,7 +5,7 @@ using Sholto.App.Storage.Analysis;
 using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.App.Storage.Labelled;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Storage.Tests;
 

@@ -5,10 +5,14 @@ using Sholto.App.Audio;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
+using Sholto.Data.Tutorial;
 using Sholto.Host;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Headless;
@@ -24,6 +28,9 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Storage.Database;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Host.Configuration;
+using Sholto.Host.Logging;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Interface.MainUI.Harness;
 

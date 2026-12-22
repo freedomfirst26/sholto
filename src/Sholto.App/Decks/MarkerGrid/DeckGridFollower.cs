@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Decks.MarkerGrid;
 

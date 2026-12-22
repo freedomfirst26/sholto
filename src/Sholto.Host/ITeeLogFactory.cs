@@ -1,6 +1,0 @@
-using Sholto.Data;
-
-namespace Sholto.Host;
-
-/// <summary>Makes logs that write to the console and to the daily log file.</summary>
-public interface ITeeLogFactory : ILogFactory;

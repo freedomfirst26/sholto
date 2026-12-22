@@ -4,7 +4,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Storage.Analysis;
 using Sholto.App.Storage.Entities;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Storage.Tests;
 

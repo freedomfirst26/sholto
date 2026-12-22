@@ -1,6 +1,9 @@
 using Sholto.App.Audio;
+using Sholto.App.BeatFx;
 using Sholto.App.Decks;
-using Sholto.Data;
+using Sholto.Data.BeatFx;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

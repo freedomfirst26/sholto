@@ -3,7 +3,8 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
 using Xunit;
 
 namespace Sholto.App.Tests;

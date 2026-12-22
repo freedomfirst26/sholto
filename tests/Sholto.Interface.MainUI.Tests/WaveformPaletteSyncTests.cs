@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;

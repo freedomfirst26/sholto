@@ -2,10 +2,13 @@ using System.Globalization;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
 using Sholto.App.Decks;
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Checks;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Mixer;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using SoundFlow.Structs;
 
 namespace Sholto.App.Lifecycle;

@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Options;
-using Sholto.App;
+using Sholto.App.Decks;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scratch;

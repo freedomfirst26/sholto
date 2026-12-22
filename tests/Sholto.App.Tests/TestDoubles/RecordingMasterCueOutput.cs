@@ -1,4 +1,4 @@
-using Sholto.App;
+using Sholto.App.Mixer;
 namespace Sholto.App.Tests;
 
 internal sealed class RecordingMasterCueOutput : IMasterCueOutput

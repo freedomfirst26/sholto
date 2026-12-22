@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;

@@ -1,5 +1,7 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Recording;
+using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Shell;
 
 namespace Sholto.Interface.MainUI.ViewModels;

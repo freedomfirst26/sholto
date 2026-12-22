@@ -1,5 +1,7 @@
 using Sholto.App.Lifecycle.Folders;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
 
 namespace Sholto.App.Lifecycle;
 

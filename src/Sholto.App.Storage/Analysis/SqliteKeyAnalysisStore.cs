@@ -4,7 +4,7 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage.Analysis;
 

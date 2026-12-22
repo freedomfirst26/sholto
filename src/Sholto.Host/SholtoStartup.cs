@@ -1,10 +1,15 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.App;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Recording;
 using Sholto.App.Settings;
 using Sholto.App.SystemResources;
@@ -12,6 +17,9 @@ using Sholto.App.Audio.Dropouts;
 using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Host.Configuration;
+using Sholto.Host.Platform;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 

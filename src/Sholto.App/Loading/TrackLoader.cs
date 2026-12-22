@@ -8,7 +8,12 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Loading;

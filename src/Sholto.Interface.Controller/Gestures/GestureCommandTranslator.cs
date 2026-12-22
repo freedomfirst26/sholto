@@ -1,5 +1,15 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Appearance;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
+using Sholto.Data.Surface;
 using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.Controller.Gestures;

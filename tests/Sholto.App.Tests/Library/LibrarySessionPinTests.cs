@@ -1,7 +1,9 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
 using Sholto.App.Library;
 
 namespace Sholto.App.Tests;

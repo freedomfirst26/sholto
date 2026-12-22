@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Sholto.App.Storage.Backup;
 using Sholto.App.Storage.Database;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage;
 

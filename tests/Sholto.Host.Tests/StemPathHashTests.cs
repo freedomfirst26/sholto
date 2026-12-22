@@ -5,6 +5,8 @@ using Xunit;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.TestSupport.Platform;
+using Sholto.Host.Configuration;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host.Tests;
 

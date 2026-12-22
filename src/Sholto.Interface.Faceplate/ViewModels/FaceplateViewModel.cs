@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Interface.Faceplate.Model;
 
 namespace Sholto.Interface.Faceplate.ViewModels;

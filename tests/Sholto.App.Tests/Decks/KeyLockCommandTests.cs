@@ -1,6 +1,8 @@
 using Sholto.App.Decks;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.App.Tests;
 

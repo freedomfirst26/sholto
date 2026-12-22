@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.VocalClash;
 

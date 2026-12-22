@@ -12,7 +12,7 @@ namespace Sholto.Interface.MainUI.Theming;
 /// High, Vocal, VocalInactive, SnapGlow, GridEdit, Edge, RgbLow/RgbMid/RgbHigh, ThreeBandLow/LowMid/Mid/High, CuePoint, GridFitMark and VocalClash default to the values in
 /// <c>defaults.json</c> (base colours; alphas the control applies stay in code).
 /// <see cref="Cues"/> holds the eight cue colours (memory cues, saved loops, hot cues), indexed by
-/// <c>(int)</c><see cref="Sholto.Data.CueColour"/>; they come from the theme's top-level "cues" group, else
+/// <c>(int)</c><see cref="Sholto.Data.Mixer.CueColour"/>; they come from the theme's top-level "cues" group, else
 /// <c>defaults.json</c> <c>cues.*</c>.
 /// <see cref="Transition"/> is the theme's top-level "transition" colour, else its primary (no defaults.json entry).
 /// </summary>

@@ -1,5 +1,5 @@
 using Avalonia;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using SkiaSharp;

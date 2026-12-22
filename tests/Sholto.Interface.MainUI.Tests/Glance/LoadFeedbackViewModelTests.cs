@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;

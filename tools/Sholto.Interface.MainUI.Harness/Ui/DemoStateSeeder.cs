@@ -1,5 +1,8 @@
 using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 using Sholto.Data.RekordboxImport;
 using Sholto.Interface.MainUI.ViewModels;
 

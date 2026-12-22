@@ -1,7 +1,7 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Audio;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Health;
 
 namespace Sholto.App.Tests;
 

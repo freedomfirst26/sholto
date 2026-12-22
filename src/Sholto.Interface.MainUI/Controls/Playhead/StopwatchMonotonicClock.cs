@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-using Sholto.Data;
+using Sholto.Data.Timing;
 
 namespace Sholto.Interface.MainUI.Controls.Playhead;
 

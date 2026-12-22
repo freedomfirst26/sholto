@@ -1,4 +1,9 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
