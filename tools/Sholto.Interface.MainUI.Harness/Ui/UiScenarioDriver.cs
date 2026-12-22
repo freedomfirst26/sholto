@@ -831,7 +831,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>Avalonia.Headless fixes a window's render scaling at 1 and has no option for it, so this
     /// sets the headless window's <c>RenderScaling</c> and raises its <c>ScalingChanged</c> the way a
     /// real platform window does when it moves to a HiDPI screen. Reflection over Avalonia.Headless
-    /// internals (11.3.x): a dev-tool workaround that throws, rather than silently capturing at 1x,
+    /// internals (12.2.x): a dev-tool workaround that throws, rather than silently capturing at 1x,
     /// if a future Avalonia renames them. (<c>RenderTargetBitmap</c> was tried first: it misplaces the
     /// text inside the library's key chips.)</summary>
     private void SetRenderScaling(double scale)
