@@ -48,43 +48,8 @@ public sealed class FfmpegDecodeStrategy(
 
     /// <summary>Reads ffmpeg's output straight into a pooled buffer: no MemoryStream doubling and no final copy, so once the
     /// pool holds arrays as long as the library's tracks a decode allocates nothing big at all.</summary>
-    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => Run(filePath, stdout =>
-    {
-        var buffer = pool.Rent(0);
-        buffer.SetLength(buffer.Capacity); // the whole array is ours to fill until the real length is known
-        try
-        {
-            long filledBytes = 0;
-            while (true)
-            {
-                var bytes = MemoryMarshal.AsBytes(buffer.Span);
-                if (filledBytes == bytes.Length)
-                {
-                    var bigger = pool.Rent(Math.Max(buffer.Capacity + buffer.Capacity / 2, MinGrowFloats));
-                    bigger.SetLength(bigger.Capacity);
-                    buffer.Span.CopyTo(bigger.Span);
-                    buffer.Release();
-                    buffer = bigger;
-                    bytes = MemoryMarshal.AsBytes(buffer.Span);
-                }
-                int read = stdout.Read(bytes[(int)filledBytes..]);
-                if (read == 0) break;
-                filledBytes += read;
-            }
-            // A whole number of floats; a stray trailing byte or three is dropped, as Decode does.
-            buffer.SetLength((int)(filledBytes / sizeof(float)));
-            return buffer;
-        }
-        catch
-        {
-            buffer.Release();
-            throw;
-        }
-    }, release: buffer => buffer.Release());
-
-    // The smallest step a pooled decode grows by: about ten seconds of 48 kHz stereo. Only matters before the pool holds a
-    // track-sized array.
-    private const int MinGrowFloats = 1 << 20;
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) =>
+        Run(filePath, stdout => stdout.ReadSamplesInto(pool), release: buffer => buffer.Release());
 
     private T Run<T>(string filePath, Func<Stream, T> readStdout, Action<T> release)
     {

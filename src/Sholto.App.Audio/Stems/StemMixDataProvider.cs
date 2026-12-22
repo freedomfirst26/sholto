@@ -510,11 +510,13 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     }
 
     /// <summary>Take over from the deck's previous provider at <paramref name="position"/> without a seek's declick: called by
-    /// <see cref="HandoverFeed"/> on the audio thread, before this provider's first read.</summary>
-    void IHandoverTarget.StartAt(int position)
+    /// <see cref="HandoverFeed"/> on the audio thread, before this provider's first read. With Key lock stretching, that read
+    /// starts a fresh stretcher and so declicks, from the frame the previous provider ended on.</summary>
+    void IHandoverTarget.StartAt(int position, float lastLeft, float lastRight)
     {
         Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
         Volatile.Write(ref _position, (double)Math.Clamp(position & ~1, 0, _length));
+        _fadeIn.ContinueFrom(lastLeft, lastRight);
     }
 
     public void Seek(int offset)

@@ -22,6 +22,14 @@ internal struct StemFadeIn
     /// <summary>Start a fade over the next <c>FadeFrames</c> frames.</summary>
     public void Arm() => Volatile.Write(ref _remaining, FadeFrames);
 
+    /// <summary>Take over from another provider whose last output frame was this one, so a
+    /// fade armed on the first buffer starts from what was just playing, not from silence.</summary>
+    public void ContinueFrom(float lastLeft, float lastRight)
+    {
+        _lastOutL = lastLeft;
+        _lastOutR = lastRight;
+    }
+
     /// <summary>Crossfade out of the last output sample into the new audio whenever
     /// a Seek has armed the fade counter — pure declick, no audible gap. Also keeps
     /// the last output sample up to date with whatever the final sample of this buffer
