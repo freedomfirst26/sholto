@@ -23,7 +23,7 @@ The headless core that handles Commands on the UI thread. It owns the two decks,
 The main process, the UI thread.
 
 - `Sholto.App`: The UI thread, lent through `IAppThread`. It takes no locks.
-- `Sholto.App.Library`: Called from the UI thread in the scan flow.
+- `Sholto.App.Library`: Called from the UI thread; `TrackScanner` reads the files on the thread pool.
 - `Sholto.App.Settings`: Whichever thread calls it.
 
 ## Runtime flows
@@ -32,7 +32,7 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 
 - **A.** The Command handler calls `DeckSession`, which drives `Deck` and `DeckMixer` in the audio engine.
 - **B.** `TrackScanner` (App.Library) reads tags; `LibrarySession` turns `LibraryCatalog` rows into Events for the UI; `AnalyzeTrackList` is handled by `TrackListAnalysisHandler`, which starts `BatchAnalyzer`.
-- **C.** A deck load asks for stems; `DeckSession` hands off to `StemAnalysisStage`.
+- **C.** `TrackLoader` starts a deck load through `DeckSession`; the deck's `TrackAnalysisRun` (App.Audio) then runs `StemAnalysisStage`.
 
 ## Known layering exceptions
 

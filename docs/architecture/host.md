@@ -2,7 +2,7 @@
 
 Part of the [architecture overview](README.md).
 
-The only place that knows every project. It builds and wires every layer once, at startup.
+The only place that knows every layer. It builds and wires every layer once, at startup.
 
 ## Projects
 
@@ -12,7 +12,7 @@ The only place that knows every project. It builds and wires every layer once, a
 
 ## Project references
 
-- `Sholto.Host` references all 17 other src projects (StemWorker only outside publish).
+- `Sholto.Host` references 18 of the 20 other src projects (StemWorker and Setup only outside publish). `App.GpuPack` arrives through BeatTracking, and `App.Setup` through Setup.
 
 ## Threads and processes
 
@@ -28,4 +28,4 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 
 ## Known layering exceptions
 
-- `Sholto.Host` references `Sholto.StemWorker`, which is an exe. The reference is for build order only and is dropped when publishing.
+- `Sholto.Host` references `Sholto.StemWorker` and `Sholto.Setup`, which are exes. The references are for build order only and are dropped when publishing.

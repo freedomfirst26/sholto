@@ -10,8 +10,8 @@ What the DJ touches: the window, the DDJ-FLX4 and the keyboard. These projects o
 |---|---|
 | [`Sholto.Interface.MainUI`](../../src/Sholto.Interface.MainUI/README.md) | The Avalonia UI library: views, view models, custom-drawn controls, themes. Implements `IAppThread` and `IFrameClock` over the Avalonia dispatcher. |
 | [`Sholto.Interface.Keyboard`](../../src/Sholto.Interface.Keyboard/README.md) | Key input: keyboard gestures and their translation to Commands. |
-| [`Sholto.Interface.Controller`](../../src/Sholto.Interface.Controller/README.md) | DDJ-FLX4 MIDI in and out over ALSA raw MIDI: `AlsaRawMidi`, `MidiManager`, the gesture recognizer, and `ControllerFeedback` (LEDs). |
-| [`Sholto.Interface.Controller.Mappings`](../../src/Sholto.Interface.Controller.Mappings/README.md) | Controller gesture to Command mappings: `ControllerMappingCatalog` and the `DdjFlx4/` mapping. |
+| [`Sholto.Interface.Controller`](../../src/Sholto.Interface.Controller/README.md) | DDJ-FLX4 MIDI in and out over ALSA raw MIDI: `AlsaRawMidi`, `MidiManager`, the gesture recognizer, `GestureCommandTranslator` (gesture to Command), and `ControllerFeedback` (LEDs). |
+| [`Sholto.Interface.Controller.Mappings`](../../src/Sholto.Interface.Controller.Mappings/README.md) | Per-device MIDI mappings, bytes to `ControllerEvent` and lights back to bytes: `ControllerMappingCatalog` and the `DdjFlx4/` mapping. |
 | [`Sholto.Interface.Faceplate`](../../src/Sholto.Interface.Faceplate/README.md) | The on-screen controller guide: overlay, view models, device-agnostic parts. Joined to the Controller by gesture name only. |
 | [`Sholto.Interface.Faceplate.Devices`](../../src/Sholto.Interface.Faceplate.Devices/README.md) | Per-device faceplate layouts (`DdjFlx4/`): the drawing and the guide JSON. |
 
@@ -31,7 +31,7 @@ The main process. A raw-MIDI reader task, and the UI thread.
 - `Sholto.Interface.MainUI`: The UI thread. Heavy visuals compute off-thread and post back to it.
 - `Sholto.Interface.Keyboard`: The UI thread (Avalonia key events).
 - `Sholto.Interface.Controller`: A raw-MIDI reader task reads bytes; `ControllerInput` posts its drain onto the UI thread. LED output is driven by bus events.
-- `Sholto.Interface.Controller.Mappings`: The UI thread. It holds mapping tables and runs inside the recognizer step.
+- `Sholto.Interface.Controller.Mappings`: MIDI in is translated on the reader task, inside `MidiManager`; lights are rendered on the UI thread.
 - `Sholto.Interface.Faceplate`: The UI thread.
 - `Sholto.Interface.Faceplate.Devices`: The UI thread.
 
@@ -39,7 +39,7 @@ The main process. A raw-MIDI reader task, and the UI thread.
 
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
-- **A. Controller to deck to audio.** Jog, pad or fader moves; MIDI bytes arrive at `AlsaRawMidi` (reader task); `MidiManager` and `GestureRecognizer` with the FLX4 mapping make a Command; `ControllerInput` posts its drain to the UI thread; `DataBus.Send` hands it on. Back out: deck Events on the bus reach view models and `ControllerFeedback` (LEDs over MIDI).
+- **A. Controller to deck to audio.** Jog, pad or fader moves; MIDI bytes arrive at `AlsaRawMidi` and `MidiManager` turns them into a `ControllerEvent` with the FLX4 mapping (both on the reader task); `ControllerInput` posts its drain to the UI thread; there `GestureRecognizer` and `GestureCommandTranslator` make a Command; `DataBus.Send` hands it on. Back out: deck Events on the bus reach view models and `ControllerFeedback` (LEDs over MIDI).
 - **B (UI side).** Library rows and analysis progress arrive as Events and update the track list.
 
 ## Known layering exceptions

@@ -57,7 +57,7 @@ internal sealed class TrackAnalysisRun(
     IKeyAnalysisStore keyStore,
     IKeyAnalyzer keyAnalyzer,
     IVocalRegionEditStore vocalEdits,
-    IVocalRegionEditApplier vocalEditApplier,
+    IVocalRegionsFactory vocalRegionsFactory,
     IStemStage stems,
     IAnalysisReporter reporter,
     IStemsStatusFactory stemsStatus,
@@ -74,7 +74,7 @@ internal sealed class TrackAnalysisRun(
     private readonly IKeyAnalysisStore _keyStore = keyStore;
     private readonly IKeyAnalyzer _keyAnalyzer = keyAnalyzer;
     private readonly IVocalRegionEditStore _vocalEdits = vocalEdits;
-    private readonly IVocalRegionEditApplier _vocalEditApplier = vocalEditApplier;
+    private readonly IVocalRegionsFactory _vocalRegionsFactory = vocalRegionsFactory;
 
     // The vocal bars the detector found for the track on the deck, and its path, for re-applying the DJ's edits. App thread only.
     private IReadOnlyList<VocalRegion> _detectedVocals = [];
@@ -468,7 +468,7 @@ internal sealed class TrackAnalysisRun(
             try
             {
                 await save(_vocalEdits, path);
-                var regions = _vocalEditApplier.Apply(detected, await _vocalEdits.GetAsync(path));
+                var regions = _vocalRegionsFactory.Create(detected, await _vocalEdits.GetAsync(path));
                 Apply(generation, () =>
                 {
                     Analysis.Set(regions);
@@ -514,7 +514,7 @@ internal sealed class TrackAnalysisRun(
             // The stem-mix provider (its stretcher and resampler) is built here too, off the app thread, so the switch on
             // the app thread is only a reference handover to the audio thread.
             provider = _buildStemProvider(samples);
-            var vocals = _vocalEditApplier.Apply(r.Vocals, await EditsAsync(filePath));
+            var vocals = _vocalRegionsFactory.Create(r.Vocals, await EditsAsync(filePath));
             var built = provider;
             var stems = samples;
             // Everything below touches Analysis and the live audio graph, so it runs on
