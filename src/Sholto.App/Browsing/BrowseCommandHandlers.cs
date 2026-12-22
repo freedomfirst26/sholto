@@ -1,8 +1,7 @@
 using Sholto.Data;
-using Sholto.App.Browsing;
 using Sholto.App.Loading;
 
-namespace Sholto.App;
+namespace Sholto.App.Browsing;
 
 /// <summary>Executes the browse knob's turn: it always moves the library selection, whether or not the search
 /// overlay is open (search is driven from the keyboard and mouse only). A short press has no effect on the App

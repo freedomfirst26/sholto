@@ -1,4 +1,4 @@
-using Sholto.App;
+using Sholto.App.Decks;
 using Sholto.Host.Configuration;
 
 namespace Sholto.Host.Tests;

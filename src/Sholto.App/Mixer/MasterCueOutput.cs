@@ -1,7 +1,7 @@
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
 
-namespace Sholto.App;
+namespace Sholto.App.Mixer;
 
 /// <summary>Forwards MASTER CUE and the headphones MIX knob to the audio engine once there is one. The engine starts after the
 /// device picker, so <see cref="Engine"/> is assigned later (<see cref="Attach"/>); until then a MASTER CUE toggle has no audio

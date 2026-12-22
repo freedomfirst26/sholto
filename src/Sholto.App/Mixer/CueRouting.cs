@@ -1,7 +1,7 @@
 using Sholto.Data;
 using Sholto.App.Decks;
 
-namespace Sholto.App;
+namespace Sholto.App.Mixer;
 
 /// <summary>Owns headphone cue per deck, master cue, the headphones MIX knob and the pad page per deck. Changes arrive only
 /// through the gesture handlers; each applies its audio effect (the deck's cue flag, the engine's

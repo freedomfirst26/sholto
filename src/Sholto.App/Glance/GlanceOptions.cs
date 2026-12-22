@@ -1,4 +1,6 @@
-namespace Sholto.App;
+using Sholto.App.Decks;
+
+namespace Sholto.App.Glance;
 
 /// <summary>Glance search settings, supplied via the standard <c>IOptions&lt;GlanceOptions&gt;</c> pipeline like
 /// <see cref="ScratchOptions"/>. Defaults live here.</summary>

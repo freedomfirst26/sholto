@@ -1,4 +1,4 @@
-namespace Sholto.App;
+namespace Sholto.App.BeatFx;
 
 /// <summary>The beat length of each deck's beat-synced effects (roll, echo, trans), and which of them the BEAT arrows steer.</summary>
 public interface IBeatFxLengths

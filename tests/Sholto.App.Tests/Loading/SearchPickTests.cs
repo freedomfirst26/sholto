@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Harmony;
+using Sholto.App.Browsing;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.Data;

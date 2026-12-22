@@ -1,7 +1,9 @@
+using Sholto.App.BeatFx;
 using Sholto.Data;
 using Sholto.App.Decks;
+using Sholto.App.Mixer;
 
-namespace Sholto.App;
+namespace Sholto.App.Performance;
 
 /// <summary>Executes the pad commands: the hot-cue pads, beat jump and its size, the stem mute and solo pads, the
 /// echo pad, the roll pad and the pad-mode presses (which tell <see cref="ICueRouting"/> the new page; the LEDs

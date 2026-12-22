@@ -64,7 +64,7 @@ the constructor into a field, never per block or per sample.
 | 10 | `FlashHalfPeriodMs = 400` | move → `DeckPlayOptions` (new, Sholto.App) | Timing of the end-of-track flash; a DJ may want a faster or slower warning. |
 | 12 | `NearEndPosition = 0.9` | move → `DeckPlayOptions` (new, Sholto.App) | Threshold for "near the end" warning; plausibly tuned per DJ. |
 
-### src/Sholto.App/CueRouting.cs
+### src/Sholto.App/Mixer/CueRouting.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|

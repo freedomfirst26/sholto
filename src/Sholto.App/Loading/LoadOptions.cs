@@ -1,4 +1,6 @@
-namespace Sholto.App;
+using Sholto.App.Glance;
+
+namespace Sholto.App.Loading;
 
 /// <summary>Track-load safety windows, supplied via the standard <c>IOptions&lt;LoadOptions&gt;</c> pipeline like
 /// <see cref="GlanceOptions"/>. Defaults live here.</summary>

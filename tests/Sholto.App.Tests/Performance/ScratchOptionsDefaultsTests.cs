@@ -1,4 +1,4 @@
-using Sholto.App;
+using Sholto.App.Decks;
 using Xunit;
 
 namespace Sholto.App.Tests;

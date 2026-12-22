@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.Commands;
 
 /// <summary>Owns Inspect mode. Setting it to the value it already has does nothing; a real change is
 /// announced as <see cref="InspectModeChanged"/> for the controller adapter, the scratch engine and the

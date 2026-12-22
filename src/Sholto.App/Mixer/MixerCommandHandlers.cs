@@ -1,9 +1,8 @@
 using Sholto.Data;
 using Sholto.App.Audio;
 using Sholto.App.Decks;
-using Sholto.App.Mixer;
 
-namespace Sholto.App;
+namespace Sholto.App.Mixer;
 
 /// <summary>Executes the mixer commands: EQ, per-stem levels, filter, channel volume, tempo,
 /// crossfader. Depends only on <see cref="IDecks"/> and <see cref="IMixer"/>, so it is testable with a fake deck.</summary>

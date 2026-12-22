@@ -1,6 +1,6 @@
 using Sholto.Data;
 
-namespace Sholto.App;
+namespace Sholto.App.Mixer;
 
 /// <summary>The App's headphone-cue, master-cue and pad-page state. Each change applies its audio
 /// effect, then announces the new state on the bus.</summary>
