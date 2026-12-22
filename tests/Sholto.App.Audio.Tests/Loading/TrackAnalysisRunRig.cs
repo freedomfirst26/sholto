@@ -36,7 +36,7 @@ internal sealed class TrackAnalysisRunRig
             keyStore: new NullKeyAnalysisStore(),
             keyAnalyzer: Pipeline,
             vocalEdits: vocalEdits ?? new NullVocalRegionEditStore(),
-            vocalEditApplier: new VocalRegionEditApplier(),
+            vocalRegionsFactory: new VocalRegionsFactory(),
             stems: Pipeline,
             reporter: new AnalysisReporter(Array.Empty<string>()),
             stemsStatus: new StemsStatusFactory(),

@@ -159,7 +159,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             analysisProvider: analysisProvider,
             keyStore: keyStore,
             vocalEdits: vocalEdits,
-            vocalEditApplier: new VocalRegionEditApplier(),
+            vocalRegionsFactory: new VocalRegionsFactory(),
             keyAnalyzer: keyAnalyzer,
             stems: stemStage,
             reporter: reporter,
