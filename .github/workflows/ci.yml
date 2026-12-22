@@ -34,10 +34,17 @@ jobs:
         run: dotnet build Sholto.slnx -c Release -nologo
 
       - name: Test
-        run: scripts/ci-test.sh parallel
+        run: >
+          dotnet test Sholto.slnx -c Release --no-build --nologo
+          --filter "Category!=Timing" --blame-hang-timeout 5m
+          --logger trx --results-directory TestResults
 
       - name: Test (Timing)
-        run: scripts/ci-test.sh timing
+        run: >
+          dotnet test Sholto.slnx -c Release --no-build --nologo -m:1
+          --filter "Category=Timing" --blame-hang-timeout 5m
+          --logger trx --results-directory TestResults
+          -- xUnit.ParallelizeAssembly=false xUnit.ParallelizeTestCollections=false
 
       - name: Upload test results
         if: always()
