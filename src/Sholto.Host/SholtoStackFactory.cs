@@ -16,7 +16,6 @@ using Sholto.Interface.MainUI.Models;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
-using Sholto.App.ExternalTools;
 using Sholto.App.Library;
 using Sholto.App.Settings;
 using Sholto.App.Storage;

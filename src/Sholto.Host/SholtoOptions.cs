@@ -22,7 +22,6 @@ using Sholto.App.VocalClash;
 using Sholto.App.Transitions;
 using Sholto.App.SystemResources;
 using Microsoft.Extensions.Options;
-using Sholto.App.ExternalTools;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.BeatTracking;
 using Sholto.App.Analysis.Analyzers.Complement;

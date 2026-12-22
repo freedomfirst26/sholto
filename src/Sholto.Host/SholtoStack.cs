@@ -6,7 +6,6 @@ using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.App.Dsp;
-using Sholto.App.ExternalTools;
 using Sholto.App.Library;
 using Sholto.App.Storage;
 using Sholto.App.Lifecycle;
