@@ -1,5 +1,4 @@
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.App.Analysis.Music;
 
 namespace Sholto.App.Tests.Segments;
 
@@ -7,10 +6,10 @@ namespace Sholto.App.Tests.Segments;
 /// (Kasra, Limmz - No Mention: DROP 32 | BUILD 8 | DROP 24 around a one-bar fill, and its breakdown labelled BUILD 16).</summary>
 public sealed class PhraseSectionFillAndBreakdownTests
 {
-    private SectionKind[] Kinds(SyntheticBarFeaturesBuilder b, MusicStyle style, PhraseSectionOptions? options = null)
+    private SectionKind[] Kinds(SyntheticBarFeaturesBuilder b, PhraseSectionOptions? options = null)
     {
         var (features, spans) = b.Build();
-        return new PhraseSectionLabeler(options ?? new PhraseSectionOptions()).Label(features, spans, style).Select(s => s.Kind).ToArray();
+        return new PhraseSectionLabeler(options ?? new PhraseSectionOptions()).Label(features, spans).Select(s => s.Kind).ToArray();
     }
 
     /// <summary>Intro 16, breakdown 16, then a 64-bar drop (bars 32-96) cut 24 | 8 | 32 the way the analyzer
@@ -18,12 +17,10 @@ public sealed class PhraseSectionFillAndBreakdownTests
     private SyntheticBarFeaturesBuilder DropWithFill(int fillBar = 63) => new SyntheticBarFeaturesBuilder()
         .Intro(16).Breakdown(16).Drop(24).Drop(8).Drop(32).Outro(16).Fill(fillBar);
 
-    [Theory]
-    [InlineData(MusicStyle.Dance)]
-    [InlineData(MusicStyle.Unknown)]
-    public void SixtyFourBarDrop_WithAOneBarFillAtBar31_IsOneDrop(MusicStyle style)
+    [Fact]
+    public void SixtyFourBarDrop_WithAOneBarFillAtBar31_IsOneDrop()
     {
-        var kinds = Kinds(DropWithFill(), style);
+        var kinds = Kinds(DropWithFill());
 
         Assert.Equal([SectionKind.Drop, SectionKind.Drop, SectionKind.Drop], kinds[2..5]);
     }
@@ -31,7 +28,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
     [Fact]
     public void FillAtTheFirstBarOfASpan_StaysDrop()
     {
-        var kinds = Kinds(DropWithFill(fillBar: 56), MusicStyle.Dance);
+        var kinds = Kinds(DropWithFill(fillBar: 56));
 
         Assert.Equal([SectionKind.Drop, SectionKind.Drop, SectionKind.Drop], kinds[2..5]);
     }
@@ -41,7 +38,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
     {
         var b = DropWithFill().Fill(62);
 
-        Assert.Equal([SectionKind.Drop, SectionKind.Drop, SectionKind.Drop], Kinds(b, MusicStyle.Dance)[2..5]);
+        Assert.Equal([SectionKind.Drop, SectionKind.Drop, SectionKind.Drop], Kinds(b)[2..5]);
     }
 
     [Fact]
@@ -49,7 +46,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
     {
         // With fill healing off, a fill opening the 8-bar span reads as a rising high band, so the span is no Drop
         // candidate; the drop still continues over it while low and sub stay at drop level.
-        var kinds = Kinds(DropWithFill(fillBar: 56), MusicStyle.Dance, new PhraseSectionOptions { FillMaxBars = 0 });
+        var kinds = Kinds(DropWithFill(fillBar: 56), new PhraseSectionOptions { FillMaxBars = 0 });
 
         Assert.Equal(SectionKind.Drop, kinds[3]);
     }
@@ -60,7 +57,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
         var b = DropWithFill();
         for (int bar = 58; bar < 62; bar++) b.Fill(bar);
 
-        Assert.NotEqual(SectionKind.Drop, Kinds(b, MusicStyle.Dance)[3]);
+        Assert.NotEqual(SectionKind.Drop, Kinds(b)[3]);
     }
 
     /// <summary>Intro 16, breakdown 16, drop 32, a 16-bar breakdown without kick or sub whose highs sit low and
@@ -72,13 +69,11 @@ public sealed class PhraseSectionFillAndBreakdownTests
         return b;
     }
 
-    [Theory]
-    [InlineData(MusicStyle.Dance)]
-    [InlineData(MusicStyle.Unknown)]
-    public void Drop_Breakdown16_ThenDrop_ReadsDropBreakdownDrop(MusicStyle style)
+    [Fact]
+    public void Drop_Breakdown16_ThenDrop_ReadsDropBreakdownDrop()
     {
         // Highs low for 12 bars, then lifting into the drop: energy and bass fell, then rose.
-        var kinds = Kinds(DropBreakdownDrop(i => i < 12 ? 0.10f : 0.10f + 0.2f * (i - 11)), style);
+        var kinds = Kinds(DropBreakdownDrop(i => i < 12 ? 0.10f : 0.10f + 0.2f * (i - 11)));
 
         Assert.Equal([SectionKind.Drop, SectionKind.Breakdown, SectionKind.Drop], kinds[2..5]);
     }
@@ -87,7 +82,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
     public void WithoutTheSustainedRiseRule_TheLateLiftingBreakdownIsABuild()
     {
         // The fixture reproduces the bug: any rise from first to last third made this breakdown a Build.
-        var kinds = Kinds(DropBreakdownDrop(i => i < 12 ? 0.10f : 0.10f + 0.2f * (i - 11)), MusicStyle.Dance,
+        var kinds = Kinds(DropBreakdownDrop(i => i < 12 ? 0.10f : 0.10f + 0.2f * (i - 11)),
             new PhraseSectionOptions { SustainedRiseShare = 0f });
 
         Assert.Equal(SectionKind.Build, kinds[3]);
@@ -96,7 +91,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
     [Fact]
     public void Drop_FlatBreakdown_ThenDrop_ReadsDropBreakdownDrop()
     {
-        var kinds = Kinds(DropBreakdownDrop(_ => 0.15f), MusicStyle.Dance);
+        var kinds = Kinds(DropBreakdownDrop(_ => 0.15f));
 
         Assert.Equal([SectionKind.Drop, SectionKind.Breakdown, SectionKind.Drop], kinds[2..5]);
     }
@@ -105,7 +100,7 @@ public sealed class PhraseSectionFillAndBreakdownTests
     public void SteadyRiseAfterADrop_IsStillABuild()
     {
         // No kick or sub, but the highs climb the whole 16 bars: a riser into the drop.
-        var kinds = Kinds(DropBreakdownDrop(i => 0.10f + 0.05f * i), MusicStyle.Dance);
+        var kinds = Kinds(DropBreakdownDrop(i => 0.10f + 0.05f * i));
 
         Assert.Equal(SectionKind.Build, kinds[3]);
     }

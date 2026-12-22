@@ -1,5 +1,3 @@
-using Sholto.App.Analysis.Music;
-
 namespace Sholto.App.Analysis.Analyzers.Segments;
 
 /// <summary>Tunable thresholds for <see cref="PhraseSectionAnalyzer"/>. Every default is a
@@ -63,10 +61,11 @@ public sealed record PhraseSectionOptions
     /// <summary>Drop: low-band level (relative to the sustained maximum) must reach this.</summary>
     public float DropLowLevel { get; init; } = 0.85f;
 
-    /// <summary>Drop: high-band level (relative to the sustained maximum) must reach this. Lower than the low level because real high bands wander more.</summary>
+    /// <summary>High-band level (relative to the sustained maximum) at which the section before a drop counts as already at
+    /// drop level, so it is no release. A Drop itself needs only <see cref="DanceDropHighLevel"/>.</summary>
     public float DropHighLevel { get; init; } = 0.75f;
 
-    /// <summary>Drop: high-band level for dance genres; lower than <see cref="DropHighLevel"/> because drum &amp; bass
+    /// <summary>Drop: high-band level (relative to the sustained maximum) must reach this; lower than <see cref="DropHighLevel"/> because drum &amp; bass
     /// drops often open with quieter hats than the risers that set the high-band reference.</summary>
     public float DanceDropHighLevel { get; init; } = 0.6f;
 
@@ -84,7 +83,7 @@ public sealed record PhraseSectionOptions
     public bool RisingExcludesDrop { get; init; } = true;
 
     /// <summary>A Drop needs a "release" before it: the previous section lacks kick or bass (below this) or its high
-    /// band rises by at least <see cref="RisingHigh"/>; for a dance genre (<see cref="MusicStyle.Dance"/>) it is also enough
+    /// band rises by at least <see cref="RisingHigh"/>; it is also enough
     /// that the previous section is not at drop-level energy (low below <see cref="DropLowLevel"/> or high below
     /// <see cref="DropHighLevel"/>). Also the bass level below which a section after a drop is a Breakdown.</summary>
     public float ReleaseMax { get; init; } = 0.5f;
@@ -110,7 +109,4 @@ public sealed record PhraseSectionOptions
 
     /// <summary>Songs with no drop: first/last section quieter than this share of the loudest sections is Intro / Outro.</summary>
     public float IntroOutroLevel { get; init; } = 0.8f;
-
-    /// <summary>Songs with no drop: two sections whose features differ by less than this (largest per-feature gap) repeat each other.</summary>
-    public float RepeatDistance { get; init; } = 0.2f;
 }

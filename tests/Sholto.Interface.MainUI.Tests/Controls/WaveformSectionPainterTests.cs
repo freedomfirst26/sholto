@@ -14,8 +14,8 @@ public class WaveformSectionPainterTests
 
     private SKBitmap Draw(IReadOnlyList<DeckSection>? sections)
     {
-        var colours = new SKColor[Enum.GetValues<DeckSectionKind>().Length];
-        colours[(int)DeckSectionKind.Verse] = Red;
+        var colours = new SKColor[(int)Enum.GetValues<DeckSectionKind>().Max() + 1];
+        colours[(int)DeckSectionKind.Drop] = Red;
         colours[(int)DeckSectionKind.Build] = Green;
         var bmp = new SKBitmap(400, 20);
         using var canvas = new SKCanvas(bmp);
@@ -34,8 +34,8 @@ public class WaveformSectionPainterTests
     [Fact]
     public void Band_covers_past_and_future_sides_with_a_gap_between_sections()
     {
-        // Verse bars 0-5 (0-10 s, x -> 100..200), Build bars 5-10 (10-20 s, x 200..300), Verse again to the right edge.
-        using var bmp = Draw([new(DeckSectionKind.Verse, 0, 5), new(DeckSectionKind.Build, 5, 5), new(DeckSectionKind.Verse, 10, 20)]);
+        // Drop bars 0-5 (0-10 s, x -> 100..200), Build bars 5-10 (10-20 s, x 200..300), Drop again to the right edge.
+        using var bmp = Draw([new(DeckSectionKind.Drop, 0, 5), new(DeckSectionKind.Build, 5, 5), new(DeckSectionKind.Drop, 10, 20)]);
         Assert.Equal(Red, bmp.GetPixel(150, 2));
         Assert.Equal(Gap, bmp.GetPixel(200, 2));
         Assert.Equal(Green, bmp.GetPixel(250, 2));

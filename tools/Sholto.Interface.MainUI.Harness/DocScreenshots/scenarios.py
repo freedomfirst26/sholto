@@ -220,6 +220,6 @@ a+=tour_finish("screen")+tour_finish("library")+[tour("Menu"),{"action":"wait","
 write("tour",a)
 
 # Section band on the main waveform: deck 1 playing with the made-up sections' colours as a thin band along the top of the
-# waveform, the next section coming up on both it and the minimap (the harness's made-up sections are verse and chorus). 2x, cropped by compose.py to deck 1's minimap and waveform.
-a=base(x_sec=34, y_sec=5, theme=hero)[:-1]+[{"action":"wait","seconds":0.6},shot("waveform-sections")]
+# waveform, the next section coming up on both it and the minimap (a plain section, then a drop). 2x, cropped by compose.py to deck 1's minimap and waveform.
+a=base(x_sec=56, y_sec=5, theme=hero)[:-1]+[{"action":"wait","seconds":0.6},shot("waveform-sections")]
 write("waveform-sections",a)

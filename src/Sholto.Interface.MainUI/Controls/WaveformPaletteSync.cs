@@ -57,7 +57,7 @@ internal sealed class WaveformPaletteSync : IWaveformPaletteSync
     {
         if (ReferenceEquals(_kindColoursFor, palette)) return _kindColours;
         var kinds = Enum.GetValues<DeckSectionKind>();
-        var colours = new SKColor[kinds.Length];
+        var colours = new SKColor[(int)kinds.Max() + 1];   // indexed by value, and the values have a gap
         foreach (var kind in kinds)
         {
             var c = ToSk(palette.For(kind));
