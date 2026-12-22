@@ -1,3 +1,5 @@
+using Sholto.Interface.Controller.Midi;
+
 namespace Sholto.Interface.Controller.Gestures;
 
 /// <summary>What the DJ did, resolved once, in one place, and private to the controller interface: the

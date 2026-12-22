@@ -5,6 +5,7 @@ using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Interface.Controller.Midi;
 
 namespace Sholto.Interface.Controller.Tests;
 

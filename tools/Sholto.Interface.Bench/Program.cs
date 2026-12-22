@@ -20,7 +20,8 @@ using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Memory;
 using Sholto.App.Performance;
-using Sholto.App.Storage;
+using Sholto.App.Storage.Analysis;
+using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Labelled;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
@@ -39,6 +40,7 @@ using Sholto.Interface.Bench.Sound;
 using Sholto.Interface.Bench.Stems;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench;
 

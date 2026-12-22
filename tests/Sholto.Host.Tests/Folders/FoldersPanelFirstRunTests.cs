@@ -2,8 +2,8 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.Data.Folders;
 using Sholto.Data.Messaging;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Shell;
-using Sholto.Interface.MainUI;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Host.Tests;

@@ -23,6 +23,6 @@ public sealed class GlanceOptions
     /// <summary>Whether search answers the keyboard beyond typing: Enter, Shift+1 / Shift+2, ← / →, ↑ / ↓, Page Up / Page
     /// Down, Tab, Ctrl+L, Ctrl+Delete, Backspace taking a chip off, and Ctrl+Z. Off, search is worked with the mouse:
     /// typing, plain text editing, Esc and Space still work, and the key hints inside search are hidden.
-    /// <c>SholtoOptions</c> copies it to <see cref="Sholto.Interface.MainUI.GlanceViewOptions.KeyboardShortcutsEnabled"/>, since MainUI cannot see the App.</summary>
+    /// <c>SholtoOptions</c> copies it to <see cref="Sholto.Interface.MainUI.Configuration.GlanceViewOptions.KeyboardShortcutsEnabled"/>, since MainUI cannot see the App.</summary>
     public bool KeyboardShortcutsEnabled { get; set; }
 }

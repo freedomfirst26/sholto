@@ -1,3 +1,4 @@
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;

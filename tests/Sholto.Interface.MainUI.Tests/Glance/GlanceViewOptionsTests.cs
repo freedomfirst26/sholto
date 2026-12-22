@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 

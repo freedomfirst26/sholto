@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
 

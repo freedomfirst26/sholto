@@ -1,6 +1,7 @@
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Library;
-using Sholto.App.Storage;
+using Sholto.App.Storage.Library;
+using Sholto.App.Storage.Markers;
 
 namespace Sholto.App.Storage.Tests;
 

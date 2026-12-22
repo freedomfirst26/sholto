@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests;

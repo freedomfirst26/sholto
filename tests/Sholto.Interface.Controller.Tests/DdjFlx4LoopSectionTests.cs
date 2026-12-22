@@ -2,6 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;

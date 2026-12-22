@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.Tests.Modal;

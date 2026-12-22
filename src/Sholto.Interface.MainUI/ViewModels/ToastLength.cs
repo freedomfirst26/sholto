@@ -1,3 +1,5 @@
+using Sholto.Interface.MainUI.Configuration;
+
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>How long a toast stays up (see <see cref="ToastOptions"/>).</summary>

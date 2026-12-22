@@ -3,6 +3,7 @@ using Avalonia.LogicalTree;
 using Sholto.Data.Analysis;
 using Sholto.Data.Messaging;
 using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Chips;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;

@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Storage.Tests;
 

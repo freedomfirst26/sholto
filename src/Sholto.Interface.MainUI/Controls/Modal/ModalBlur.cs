@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI.Configuration;
 
 namespace Sholto.Interface.MainUI.Controls.Modal;
 

@@ -4,6 +4,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Sholto.TestSupport.Platform.Repository;

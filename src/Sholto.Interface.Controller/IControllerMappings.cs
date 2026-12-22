@@ -1,3 +1,5 @@
+using Sholto.Interface.Controller.Midi;
+
 namespace Sholto.Interface.Controller;
 
 /// <summary>

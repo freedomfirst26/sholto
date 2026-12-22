@@ -273,19 +273,19 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.Storage
 
-### src/Sholto.App.Storage/KeyAnalysisSerializer.cs
+### src/Sholto.App.Storage/Analysis/KeyAnalysisSerializer.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 20 | `Version = 1` | keep | Version: serialization format. |
 
-### src/Sholto.App.Storage/BasicAnalysisSerializer.cs
+### src/Sholto.App.Storage/Analysis/BasicAnalysisSerializer.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 30 | `Version = 4` | keep | Version: serialization format. |
 
-### src/Sholto.App.Storage/SqlitePragmaInterceptor.cs
+### src/Sholto.App.Storage/Database/SqlitePragmaInterceptor.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -312,7 +312,7 @@ the constructor into a field, never per block or per sample.
 | 25 | `RollPad = 1` | keep | Protocol fact: pad index. |
 | 26 | `SoloPadBase = 4` | keep | Protocol fact: first solo pad index. |
 
-### src/Sholto.Interface.Controller/ControllerInput.cs
+### src/Sholto.Interface.Controller/Gestures/ControllerInput.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|

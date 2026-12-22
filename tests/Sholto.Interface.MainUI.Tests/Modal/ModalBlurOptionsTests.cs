@@ -1,3 +1,5 @@
+using Sholto.Interface.MainUI.Configuration;
+
 namespace Sholto.Interface.MainUI.Tests.Modal;
 
 public class ModalBlurOptionsTests

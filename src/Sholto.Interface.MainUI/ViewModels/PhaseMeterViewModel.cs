@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.Extensions.Options;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
+using Sholto.Interface.MainUI.Configuration;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 

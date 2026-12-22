@@ -8,7 +8,7 @@ public class TutorialOptionsRegistrationTests
     [Fact]
     public void Guide_and_tutorial_options_are_registered_with_their_defaults()
     {
-        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.FeatureOptions());
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions());
 
         Assert.Equal(1100, options.Guide.Value.PulsePeriodMs);
         Assert.Equal(180, options.Guide.Value.FadeMs);

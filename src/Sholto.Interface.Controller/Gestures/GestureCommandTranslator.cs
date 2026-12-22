@@ -11,6 +11,8 @@ using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 using Sholto.Data.Surface;
 using Sholto.Data.Transitions;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Gestures;
 

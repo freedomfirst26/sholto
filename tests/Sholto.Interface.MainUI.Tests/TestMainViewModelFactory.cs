@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Music;
 using Sholto.App.Audio.Decoding;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;

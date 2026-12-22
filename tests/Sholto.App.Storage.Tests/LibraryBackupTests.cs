@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Storage.Tests;
 

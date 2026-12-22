@@ -3,6 +3,7 @@ using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 

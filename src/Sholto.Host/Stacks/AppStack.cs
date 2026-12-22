@@ -4,6 +4,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Recording;
 using Sholto.App.SystemResources;
+using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
