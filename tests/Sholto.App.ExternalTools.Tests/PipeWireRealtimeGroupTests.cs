@@ -1,4 +1,3 @@
-using Sholto.App.ExternalTools;
 
 namespace Sholto.App.ExternalTools.Tests;
 

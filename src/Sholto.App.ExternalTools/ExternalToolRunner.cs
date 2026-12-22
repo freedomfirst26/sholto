@@ -5,6 +5,7 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.ToolBoundary;
+using Sholto.App.ExternalTools.Processes;
 
 namespace Sholto.App.ExternalTools;
 
