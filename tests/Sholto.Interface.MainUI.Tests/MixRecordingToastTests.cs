@@ -1,5 +1,6 @@
 using Sholto.Data.Recording;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Interface.MainUI.Tests.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests;
 

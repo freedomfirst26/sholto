@@ -1,5 +1,6 @@
 using Sholto.Data.RekordboxImport;
 using Sholto.Data.Surface;
+using Sholto.Interface.MainUI.Tests.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.RekordboxImport;
 

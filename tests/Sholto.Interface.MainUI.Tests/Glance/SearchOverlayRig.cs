@@ -14,6 +14,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.Tests.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;
 

@@ -50,7 +50,7 @@ it `IsHitTestVisible="False"`, or the decoration swallows the hover.
 
 ## The tests keep the two files honest
 
-`tests/Sholto.Interface.Faceplate.Tests/FaceplateDocTests.cs` reads the `.axaml` as plain
+`tests/Sholto.Interface.Faceplate.Tests/Model/FaceplateDocTests.cs` reads the `.axaml` as plain
 XML (no Avalonia runtime needed) and fails **by name** in both directions:
 
 - `Every_control_in_the_data_file_has_a_shape_in_the_layout` — you described a

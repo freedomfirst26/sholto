@@ -1,6 +1,6 @@
 using Sholto.Interface.MainUI.Controls.Knob;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Settings;
 
 /// <summary>The backspin knob's sweep: ticks 0, 1, 2, 4, 8 a quarter of the sweep apart, linear in between,
 /// snapping to 0.25.</summary>

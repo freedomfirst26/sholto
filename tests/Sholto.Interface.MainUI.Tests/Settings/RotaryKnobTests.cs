@@ -6,7 +6,7 @@ using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Theming;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Settings;
 
 /// <summary>The rotary knob draws its value ring in its palette's arc colour, from the stop round to the
 /// value, over a track in the palette's track colour; and draws nothing without a palette.</summary>
