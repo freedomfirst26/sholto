@@ -2,7 +2,7 @@ using Avalonia.Media;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tests.Theming;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Settings;
 
 /// <summary>The knob palette comes from the theme: "knob.arc" (default green from defaults.json), the rest from
 /// the theme's core colours.</summary>

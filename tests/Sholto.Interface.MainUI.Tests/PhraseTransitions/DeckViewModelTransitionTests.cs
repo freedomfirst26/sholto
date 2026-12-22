@@ -3,6 +3,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Loading;
 using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Interface.MainUI.Tests.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.PhraseTransitions;
 

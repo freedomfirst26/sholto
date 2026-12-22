@@ -1,6 +1,6 @@
 using Sholto.Interface.MainUI.Theming;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Theming;
 
 /// <summary>Pins the user themes folder: <c>$XDG_CONFIG_HOME/sholto/themes</c>,
 /// falling back to <c>~/.config/sholto/themes</c>, exactly as before. Tests that set <c>XDG_CONFIG_HOME</c> restore it.</summary>

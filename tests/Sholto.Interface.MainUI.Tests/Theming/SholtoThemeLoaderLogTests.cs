@@ -1,7 +1,7 @@
 using Sholto.Data.Logging;
 using Sholto.Interface.MainUI.Theming;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Theming;
 
 /// <summary>Pins the line <see cref="SholtoThemeLoader"/> writes when a user theme is skipped because its name
 /// collides with a bundled theme: tag <c>Themes</c>, <see cref="LogLevel.Warn"/>, the message as it was on the

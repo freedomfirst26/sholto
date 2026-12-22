@@ -7,7 +7,7 @@ using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.ViewModels;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Settings;
 
 /// <summary>The Settings overlay's view model mirrors the App's backspin time and distance and sends the user's
 /// changes, snapped and clamped, as <see cref="SetBackspinTime"/> and <see cref="SetBackspinDistance"/>.</summary>

@@ -7,7 +7,7 @@ using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.ViewModels;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Folders;
 
 /// <summary>The Folders panel's view model: two independent rows, a checked pair, Continue only when both are
 /// fine, and a panel that stays open and ignores dismiss until the App answers.</summary>

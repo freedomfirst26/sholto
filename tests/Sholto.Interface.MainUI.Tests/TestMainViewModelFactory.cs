@@ -25,6 +25,7 @@ using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Loading;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.Tests.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests;
 

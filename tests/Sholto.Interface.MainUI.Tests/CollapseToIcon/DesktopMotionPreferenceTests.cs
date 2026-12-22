@@ -1,4 +1,5 @@
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
+using Sholto.Interface.MainUI.Tests.Theming;
 
 namespace Sholto.Interface.MainUI.Tests.CollapseToIcon;
 
