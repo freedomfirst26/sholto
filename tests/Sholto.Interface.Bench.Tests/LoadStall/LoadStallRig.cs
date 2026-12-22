@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Audio;
 using Sholto.App.Memory;
 using Sholto.Interface.Bench.LoadStall;
@@ -19,7 +19,7 @@ public sealed class LoadStallRig : IDisposable
     {
         var naudio = new NAudioDecoding();
         var decoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudio), new WavDecodeStrategy(naudio)]);
-        var pool = new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
+        var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
         var deckFactory = new BenchDeckFactory(decoder, new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
             Options.Create(new WaveformBandOptions()), new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory(),

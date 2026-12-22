@@ -1,24 +1,24 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 
-namespace Sholto.App.Analysis.Tests.Samples;
+namespace Sholto.App.Analysis.Tests.Pooling;
 
-public class SampleBufferPoolTests
+public class BufferPoolTests
 {
-    private static SampleBufferPool Pool(int maxIdle = 6) =>
-        new(Options.Create(new SampleBufferPoolOptions { MaxIdleBuffers = maxIdle }));
+    private static BufferPool<float> Pool(int maxIdle = 6) =>
+        new(Options.Create(new BufferPoolOptions { MaxIdleBuffers = maxIdle }));
 
     [Fact]
     public void A_released_array_is_handed_out_again()
     {
         var pool = Pool();
         var first = pool.Rent(1000);
-        var array = first.Array;
+        var array = first.Segment.Array;
         first.Release();
 
         var second = pool.Rent(800);
 
-        Assert.Same(array, second.Array);
+        Assert.Same(array, second.Segment.Array);
         Assert.Equal(800, second.Length);
     }
 
@@ -30,7 +30,7 @@ public class SampleBufferPoolTests
 
         var small = pool.Rent(100);
 
-        Assert.Equal(5000, small.Array.Length);
+        Assert.Equal(5000, small.Capacity);
         Assert.Equal(100, small.Length);
         big.Release();
         small.Release();
@@ -42,11 +42,11 @@ public class SampleBufferPoolTests
         var pool = Pool();
         var adoptedSmall = pool.Adopt(new float[300]);
         var adoptedLarge = pool.Adopt(new float[900]);
-        var small = adoptedSmall.Array;
+        var small = adoptedSmall.Segment.Array;
         adoptedLarge.Release();
         adoptedSmall.Release();
 
-        Assert.Same(small, pool.Rent(200).Array);
+        Assert.Same(small, pool.Rent(200).Segment.Array);
     }
 
     [Fact]
@@ -61,8 +61,8 @@ public class SampleBufferPoolTests
         c.Release();
 
         Assert.Equal(2, pool.IdleCount);
-        Assert.Equal(200, pool.Rent(150).Array.Length);
-        Assert.Equal(300, pool.Rent(150).Array.Length);
+        Assert.Equal(200, pool.Rent(150).Capacity);
+        Assert.Equal(300, pool.Rent(150).Capacity);
     }
 
     [Fact]
@@ -79,5 +79,5 @@ public class SampleBufferPoolTests
     }
 
     [Fact]
-    public void Options_default_to_six_idle_buffers() => Assert.Equal(6, new SampleBufferPoolOptions().MaxIdleBuffers);
+    public void Options_default_to_six_idle_buffers() => Assert.Equal(6, new BufferPoolOptions().MaxIdleBuffers);
 }

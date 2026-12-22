@@ -87,6 +87,6 @@ public class TrackAnalysisRunStemSchedulingTests
 
         var s = rig.StemsReady[0];
         for (int i = 0; i < mixture.Length; i++)
-            Assert.Equal(mixture[i], s.Drums[i] + s.Vocals[i] + s.Bass[i] + s.Other[i], 1e-6f);
+            Assert.Equal(mixture[i], s.Drums.Span[i] + s.Vocals.Span[i] + s.Bass.Span[i] + s.Other.Span[i], 1e-6f);
     }
 }

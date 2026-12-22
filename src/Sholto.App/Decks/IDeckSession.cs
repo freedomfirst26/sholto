@@ -51,12 +51,12 @@ public interface IDeckSession : IDeckPorts
 
     void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0);
 
-    /// <summary>As <see cref="LoadTrack(Track, string, float[], double)"/>, from a (pooled) buffer; the deck takes the caller's
+    /// <summary>As <see cref="LoadTrack(Track, string, float[], double)"/>, from decoded audio in a (pooled) buffer; the deck takes the caller's
     /// reference. By default copies to an exact array.</summary>
-    void LoadTrack(Track track, string filePath, SampleBuffer samples, double bpmMultiplier = 1.0)
+    void LoadTrack(Track track, string filePath, AudioSamples audio, double bpmMultiplier = 1.0)
     {
-        var exact = samples.ToExactArray();
-        samples.Release();
+        var exact = audio.Samples.ToExactArray();
+        audio.Samples.Release();
         LoadTrack(track, filePath, exact, bpmMultiplier);
     }
 

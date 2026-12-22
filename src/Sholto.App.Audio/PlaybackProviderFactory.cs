@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Resampling;
 using Sholto.App.Audio.TimeStretch;
@@ -48,7 +49,13 @@ public sealed class PlaybackProviderFactory : IPlaybackProviderFactory
     public ScratchDataProvider Scratch(float[] stereoSamples, int sampleRate) =>
         Scratch(stereoSamples, stereoSamples.Length, sampleRate);
 
-    public ScratchDataProvider Scratch(float[] stereoSamples, int length, int sampleRate) =>
+    public ScratchDataProvider Scratch(AudioSamples audio)
+    {
+        var samples = audio.Samples.Segment;
+        return Scratch(samples.Array!, samples.Count, audio.SampleRate);
+    }
+
+    private ScratchDataProvider Scratch(float[] stereoSamples, int length, int sampleRate) =>
         new(stereoSamples, length, sampleRate, _varispeedOptions, _stretchers.Create(), _keyLockOptions, Reader());
 
     public StemMixDataProvider Stems(StemSamples stemSamples, int sampleRate) =>

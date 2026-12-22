@@ -1,7 +1,7 @@
-namespace Sholto.App.Analysis.Samples;
+namespace Sholto.App.Analysis.Pooling;
 
-/// <summary>How many idle sample arrays the pool keeps between loads.</summary>
-public sealed class SampleBufferPoolOptions
+/// <summary>How many idle arrays the pool keeps between loads.</summary>
+public sealed class BufferPoolOptions
 {
     /// <summary>Idle arrays kept for the next load. A deck playing stems holds five (the track and four stems); loading the next
     /// track needs one more while the old one still plays, so six covers a load on either deck with room to spare. More keeps more

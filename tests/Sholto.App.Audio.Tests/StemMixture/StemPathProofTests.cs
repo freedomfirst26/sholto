@@ -48,7 +48,7 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
 
     private static float[] Scale(float[] a, float k) => a.Select(x => x * k).ToArray();
 
-    private static double RmsDb(float[] a, int from, int count)
+    private static double RmsDb(ReadOnlySpan<float> a, int from, int count)
     {
         double e = 0;
         for (int i = from; i < from + count; i++) e += (double)a[i] * a[i];
@@ -153,9 +153,9 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         double originalDb = RmsDb(original, 48000 * 2, 48000 * 2);
 
         var oldStems = await new StemDecoder(OldWavPath()).DecodeAsync(paths);
-        double beforeDb = RmsDb(oldStems.Vocals, 48000 * 2, 48000 * 2) - originalDb;
+        double beforeDb = RmsDb(oldStems.Vocals.Span, 48000 * 2, 48000 * 2) - originalDb;
         var newStems = await new StemDecoder(lineup).DecodeAsync(paths);
-        double afterDb = RmsDb(newStems.Vocals, 48000 * 2, 48000 * 2) - originalDb;
+        double afterDb = RmsDb(newStems.Vocals.Span, 48000 * 2, 48000 * 2) - originalDb;
 
         _output.WriteLine($"16 kHz stem level vs original: before (NAudio WDL) {beforeDb:+0.00;-0.00} dB, after (ffmpeg) {afterDb:+0.00;-0.00} dB");
         Assert.InRange(afterDb, -1.5, 1.5);

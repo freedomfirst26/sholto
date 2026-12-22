@@ -182,17 +182,18 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         IOptions<VarispeedOptions> varispeedOptions, IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions,
         PolyphaseSincReader reader)
     {
-        if (stems is null || stems.Drums is null || stems.Vocals is null || stems.Bass is null || stems.Other is null)
-            throw new ArgumentNullException();
+        ArgumentNullException.ThrowIfNull(stems);
 
-        _stems = new[] { stems.Drums, stems.Vocals, stems.Bass, stems.Other };
+        float[] drums = stems.Drums.Segment.Array!, vocals = stems.Vocals.Segment.Array!,
+            bass = stems.Bass.Segment.Array!, other = stems.Other.Segment.Array!;
+        _stems = [drums, vocals, bass, other];
         _length = stems.Length; // the shortest stem; a pooled array can be longer than its stem
         SampleRate = sampleRate;
         // 48 frames per ms at 48 kHz.
         _loopFadeFrames = Math.Clamp((int)(loopOptions.Value.FadeMs * 48 + 1e-6), 24, 4800);
         _maxSpeed = (float)Math.Abs(varispeedOptions.Value.MaxSpeed);
         _stretcher = stretcher;
-        _grainSource = new StemMixGrainSource(stems.Drums, stems.Vocals, stems.Bass, stems.Other, stems.Length);
+        _grainSource = new StemMixGrainSource(drums, vocals, bass, other, stems.Length);
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
         _reader = reader;

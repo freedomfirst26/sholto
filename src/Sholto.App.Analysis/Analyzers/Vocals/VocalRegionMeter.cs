@@ -23,6 +23,7 @@ public sealed class VocalRegionMeter(IOptions<VocalRegionOptions> options) : IVo
         if (n <= 0) return new VocalRegionMeasure(double.NegativeInfinity, 0);
         double rate = sampleRate / (double)factor;
 
+        ReadOnlySpan<float> drums = stems.Drums.Span, vocals = stems.Vocals.Span, bass = stems.Bass.Span, other = stems.Other.Span;
         var vocal = new float[n];
         var mix = new float[n];
         for (int i = 0; i < n; i++)
@@ -34,9 +35,9 @@ public sealed class VocalRegionMeter(IOptions<VocalRegionOptions> options) : IVo
                 for (int c = 0; c < ch; c++)
                 {
                     int s = frame * ch + c;
-                    float x = stems.Vocals[s];
+                    float x = vocals[s];
                     v += x;
-                    m += x + stems.Drums[s] + stems.Bass[s] + stems.Other[s];
+                    m += x + drums[s] + bass[s] + other[s];
                 }
             }
             double div = factor * ch;

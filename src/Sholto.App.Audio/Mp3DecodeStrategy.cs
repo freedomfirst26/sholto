@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using NAudio.Wave;
 using NLayer.NAudioSupport;
 
@@ -17,6 +17,6 @@ public sealed class Mp3DecodeStrategy(INAudioDecoding decoding) : IAudioDecodeSt
         _decoding.ReadNAudioToFloats(
             new Mp3FileReaderBase(filePath, fmt => new Mp3FrameDecompressor(fmt)));
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) =>
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) =>
         _decoding.ReadNAudioInto(new Mp3FileReaderBase(filePath, fmt => new Mp3FrameDecompressor(fmt)), pool);
 }

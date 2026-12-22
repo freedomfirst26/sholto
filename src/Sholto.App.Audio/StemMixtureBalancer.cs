@@ -36,10 +36,10 @@ public sealed class StemMixtureBalancer
     {
         if (mixture.IsEmpty) return stems;
 
-        var d = stems.Drums;
-        var v = stems.Vocals;
-        var b = stems.Bass;
-        var o = stems.Other;
+        var d = stems.Drums.Span;
+        var v = stems.Vocals.Span;
+        var b = stems.Bass.Span;
+        var o = stems.Other.Span;
         int length = stems.Length;
         int withMixture = Math.Min(length, mixture.Length);
 
@@ -48,8 +48,8 @@ public sealed class StemMixtureBalancer
         int i = 0;
         for (; i < vectorEnd; i += width)
         {
-            var sum = new Vector<float>(d, i) + new Vector<float>(v, i) + new Vector<float>(b, i);
-            (new Vector<float>(mixture.Slice(i, width)) - sum).CopyTo(o, i);
+            var sum = new Vector<float>(d.Slice(i, width)) + new Vector<float>(v.Slice(i, width)) + new Vector<float>(b.Slice(i, width));
+            (new Vector<float>(mixture.Slice(i, width)) - sum).CopyTo(o.Slice(i, width));
         }
         for (; i < withMixture; i++)
             o[i] = mixture[i] - (d[i] + v[i] + b[i]);

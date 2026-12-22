@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 
 namespace Sholto.App.Audio;
 
@@ -25,7 +25,7 @@ public sealed class FallbackDecodeStrategy(IAudioDecodeStrategy preferred, IAudi
         }
     }
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool)
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool)
     {
         try
         {

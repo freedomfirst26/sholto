@@ -1,3 +1,4 @@
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
@@ -142,7 +143,7 @@ internal sealed class TrackLoading : ITrackLoading
     private HandoverFeed? _handover;
     // This deck's reference to the loaded track's samples and to the stems it plays; released (and so handed back to the
     // pool) when the track comes off the deck.
-    private SampleBuffer? _trackSamples;
+    private AudioSamples? _track;
     private readonly List<StemSamples> _heldStems = [];
     private int _sampleRate = 48000;
     private long _sampleCount;
@@ -300,31 +301,31 @@ internal sealed class TrackLoading : ITrackLoading
 
     /// <inheritdoc/>
     public void Load(string filePath, float[] stereoSamples, int sampleRate) =>
-        Load(filePath, new SampleBuffer(stereoSamples), sampleRate);
+        Load(filePath, new AudioSamples(new PooledBuffer<float>(stereoSamples), sampleRate, AudioFileDecoder.TargetChannels));
 
-    /// <summary>As <see cref="Load(string, float[], int)"/>, over a (pooled) buffer. The deck takes the caller's reference and
+    /// <summary>As <see cref="Load(string, float[], int)"/>, over decoded audio in a (pooled) buffer. The deck takes the caller's reference and
     /// releases it when the track comes off the deck.</summary>
-    public void Load(string filePath, SampleBuffer stereoSamples, int sampleRate)
+    public void Load(string filePath, AudioSamples audio)
     {
         if (_engine is null || _deckMixer is null)
         {
-            stereoSamples.Release();
+            audio.Samples.Release();
             throw new InvalidOperationException("AttachEngine must be called first.");
         }
 
         // BeginLoad already gave this track a fresh Analysis and pre-started its analysis; superseding
         // here would kill that work. Nothing has been applied to that Analysis yet.
         if (!_analysisRun.HasPrestartFor(filePath)) _analysisRun.Analysis = new TrackAnalysis();
-        _sampleRate = sampleRate;
-        _sampleCount = stereoSamples.Length / 2;
+        _sampleRate = audio.SampleRate;
+        _sampleCount = audio.Frames;
 
         TearDownPlayers();
-        _trackSamples = stereoSamples;
+        _track = audio;
 
         // ScratchDataProvider, not SoundFlow's own RawDataProvider — its
         // varispeed support (signed speed, so the top platter can scratch a
         // track before stems land) is why it exists; see its class doc.
-        var provider = _providers.Scratch(stereoSamples.Array, stereoSamples.Length, sampleRate);
+        var provider = _providers.Scratch(audio);
         _scratchProvider = provider;
         _handover = new HandoverFeed(provider);
         _currentDataProvider = _handover;
@@ -342,7 +343,7 @@ internal sealed class TrackLoading : ITrackLoading
         // never by SoundFlow.SoundPlayer.PlaybackSpeed (WSOLA, chops the UI).
         provider.SetSpeed(_playbackSpeed());
         provider.SetKeyLock(_keyLock());
-        _log.Info($"loaded {stereoSamples.Length} samples @ {sampleRate}Hz; engine={_format.SampleRate}Hz {_format.Channels}ch {_format.Format}");
+        _log.Info($"loaded {audio.Samples.Length} samples @ {audio.SampleRate}Hz; engine={_format.SampleRate}Hz {_format.Channels}ch {_format.Format}");
 
         // Analysis runs off-thread; deck plays immediately, beat grid appears when
         // ready. Basic and key run concurrently, THEN stems — deliberately sequenced
@@ -350,7 +351,7 @@ internal sealed class TrackLoading : ITrackLoading
         // still pending. On stems completion, auto-switches this deck to stem-mix
         // playback (SwitchToStemMode below) via the onStemsReady callback.
         // See TrackAnalysisRun.KickOffAnalysis.
-        _analysisRun.KickOffAnalysis(filePath, stereoSamples, sampleRate);
+        _analysisRun.KickOffAnalysis(filePath, audio);
     }
 
     /// <summary>Tear down whichever player(s) are currently in the deck mixer
@@ -380,8 +381,8 @@ internal sealed class TrackLoading : ITrackLoading
         _scratchProvider = null;
         // The track and its stems come off the deck: hand their buffers back for the next load. The player is out of the
         // mixer already, and the next decode that could reuse them is hundreds of milliseconds away.
-        _trackSamples?.Release();
-        _trackSamples = null;
+        _track?.Samples.Release();
+        _track = null;
         foreach (var stems in _heldStems) stems.Release();
         _heldStems.Clear();
         // Per-stem mute state lives inside StemMixDataProvider; reset by virtue

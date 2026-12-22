@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using NAudio.Wave;
 
 namespace Sholto.App.Audio;
@@ -16,6 +16,6 @@ public sealed class WavDecodeStrategy(INAudioDecoding decoding) : IAudioDecodeSt
     public float[] Decode(string filePath) =>
         _decoding.ReadNAudioToFloats(new AudioFileReader(filePath));
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) =>
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) =>
         _decoding.ReadNAudioInto(new AudioFileReader(filePath), pool);
 }

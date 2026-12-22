@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stems;
 
@@ -11,12 +11,12 @@ namespace Sholto.App.Audio;
 /// reused buffers (the deck playing them hands them back when it lets them go), so switching
 /// to stems no longer allocates four track-sized arrays per load.
 /// </summary>
-public sealed class StemDecoder(IAudioFileDecoder decoder, IBackgroundWork? background = null, ISampleBufferPool? pool = null)
+public sealed class StemDecoder(IAudioFileDecoder decoder, IBackgroundWork? background = null, IBufferPool<float>? pool = null)
     : IStemDecoder
 {
     private readonly IAudioFileDecoder _decoder = decoder;
     private readonly IBackgroundWork _background = background ?? new PoolBackgroundWork();
-    private readonly ISampleBufferPool? _pool = pool;
+    private readonly IBufferPool<float>? _pool = pool;
 
     /// <inheritdoc/>
     public async Task<StemSamples> DecodeAsync(StemPaths paths, CancellationToken ct = default)
@@ -42,6 +42,6 @@ public sealed class StemDecoder(IAudioFileDecoder decoder, IBackgroundWork? back
         return new StemSamples(dT.Result, vT.Result, bT.Result, oT.Result);
     }
 
-    private SampleBuffer Decode(string path) =>
-        _pool is null ? new SampleBuffer(_decoder.Decode(path)) : _decoder.DecodeInto(path, _pool);
+    private PooledBuffer<float> Decode(string path) =>
+        _pool is null ? new PooledBuffer<float>(_decoder.Decode(path)) : _decoder.DecodeInto(path, _pool).Samples;
 }

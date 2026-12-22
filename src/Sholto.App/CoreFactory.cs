@@ -1,4 +1,4 @@
-using Sholto.App.Analysis.Samples;
+using Sholto.App.Analysis.Pooling;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Reporting;
@@ -46,10 +46,10 @@ public sealed class CoreFactory(
     IOptions<MemoryCueOptions>? memoryCueOptions = null,
     IOptions<RekordboxImportOptions>? rekordboxImportOptions = null,
     IOptions<AutoGainOptions>? autoGainOptions = null,
-    ISampleBufferPool? samplePool = null) : ICoreFactory
+    IBufferPool<float>? samplePool = null) : ICoreFactory
 {
     // Track loads decode into these reused arrays; null keeps a private pool at the default size.
-    private readonly ISampleBufferPool _samplePool = samplePool ?? new SampleBufferPool(Options.Create(new SampleBufferPoolOptions()));
+    private readonly IBufferPool<float> _samplePool = samplePool ?? new BufferPool<float>(Options.Create(new BufferPoolOptions()));
     // Auto gain's target and limits; null takes AutoGainOptions' defaults.
     private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions ?? Options.Create(new AutoGainOptions());
     // Settings ▸ Import rekordbox library…; null takes RekordboxImportOptions' defaults.

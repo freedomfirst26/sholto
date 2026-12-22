@@ -55,12 +55,9 @@ internal interface ITrackAnalysisRun
     /// analysis run concurrently, so the deck plays immediately and the beat grid/key appear when
     /// that lands. Stems overlap them on CUDA and otherwise follow basic, because stem worker on the CPU
     /// saturates every core for 30-180s and would starve madmom while the user waits for a
-    /// beatgrid. See <c>TrackAnalysisRun.KickOffAnalysis</c>.</summary>
-    void KickOffAnalysis(DecodedTrack track);
-
-    /// <summary>As <see cref="KickOffAnalysis(DecodedTrack)"/>, over the deck's (pooled) buffer: the run takes its own reference
-    /// for as long as it reads the samples, and analysers that must compute get an exact copy only when they ask.</summary>
-    void KickOffAnalysis(string filePath, SampleBuffer samples, int sampleRate);
+    /// beatgrid. The run takes its own reference to the deck's (pooled) buffer for as long as it reads the samples, and
+    /// analysers that must compute get an exact copy only when they ask. See <c>TrackAnalysisRun.KickOffAnalysis</c>.</summary>
+    void KickOffAnalysis(string filePath, AudioSamples audio);
 
     /// <summary>Saves "not vocals" for a span of the loaded track and re-sets its vocal bars without it. App thread.</summary>
     void EraseVocalRegion(double startSec, double endSec);

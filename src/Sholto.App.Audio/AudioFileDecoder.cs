@@ -1,4 +1,5 @@
 using Sholto.App.Analysis;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.Data;
 
@@ -32,7 +33,8 @@ public sealed class AudioFileDecoder(IAudioDecodeStrategy[] strategies) : IAudio
 
     public float[] Decode(string filePath) => StrategyFor(filePath).Decode(filePath);
 
-    public SampleBuffer DecodeInto(string filePath, ISampleBufferPool pool) => StrategyFor(filePath).DecodeInto(filePath, pool);
+    public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
+        new(StrategyFor(filePath).DecodeInto(filePath, pool), TargetSampleRate, TargetChannels);
 
     private IAudioDecodeStrategy StrategyFor(string filePath)
     {

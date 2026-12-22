@@ -85,7 +85,7 @@ internal static class Program
 
         // The load-stall scenario: deck 1 plays in real time while deck 2 loads a long track and its stems, as the app does.
         var loadStallOptions = new Sholto.Interface.Bench.LoadStall.LoadStallOptions();
-        var samplePool = new Sholto.App.Analysis.Samples.SampleBufferPool(Options.Create(new Sholto.App.Analysis.Samples.SampleBufferPoolOptions()));
+        var samplePool = new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()));
         var loadStall = new Sholto.Interface.Bench.LoadStall.LoadStallCommand(
             new Sholto.Interface.Bench.LoadStall.LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
