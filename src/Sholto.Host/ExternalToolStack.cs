@@ -1,7 +1,8 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.ExternalTools;
+using Sholto.App.ExternalTools.Checks;
+using Sholto.App.ExternalTools.Discovery;
 
 namespace Sholto.Host;
 

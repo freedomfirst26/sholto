@@ -12,7 +12,7 @@ public sealed record StemPaths(string Vocals, string Drums, string Bass, string 
     /// existing user's cache.
     ///
     /// Lives here (not on the <c>Sholto.App.ExternalTools</c> stem worker tool descriptor)
-    /// because both <c>Sholto.App.ExternalTools.StemWorkerTool</c> (verifying a run's output)
+    /// because both <c>Sholto.App.ExternalTools.StemWorker.StemWorkerTool</c> (verifying a run's output)
     /// and <see cref="StemFilePresence"/>/<c>ToolStemAnalysisStep</c> in this project
     /// (deciding where a run should write, and whether it already has) need to agree
     /// on the exact same layout — a helper shared by both sides of that boundary has
