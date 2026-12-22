@@ -34,7 +34,7 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
         var vocalClash = new VocalClashMonitor(clock, decks, new DeckVocalSnapshotReader(vocalClashOptions),
             new VocalClashForecaster(vocalClashOptions), _publisher, vocalClashOptions);
         var bars = new DeckBars(decks);
-        var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks), transitionOptions);
+        var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks, transitionOptions), transitionOptions);
         var automation = new GateAutomation(decks);
         var transition = new TransitionConductor(decks, bars, plans, automation, magnet, new TakeOverWatch(decks, recency, clock),
             new TransitionChangedFactory(bars, automation, transitionOptions), clock, _publisher, transitionOptions, _logs.Create("Transition"));
