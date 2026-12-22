@@ -322,7 +322,7 @@ track never moves them.
 
 Markers dropped with **M** in older versions show as red memory cues.
 
-![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), two numbered hot cues and a running loop, with the memory panel open over the disc](../pictures/memory-cues.webp)
+![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the memory panel open over the disc and the hot-cue list open on the right](../pictures/memory-cues.webp)
 
 ## Magnalock
 

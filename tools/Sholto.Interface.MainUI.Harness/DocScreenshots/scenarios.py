@@ -10,6 +10,8 @@ LIB=f"{S}/library"
 rows=[l.rstrip('\n').split('\t') for l in open(f"{HERE}/tracks.tsv")]
 THEMES=["Classic","Serato","Front Line Assembly","Silence Groove","Jeremy Soule","Type O Negative",
         "The Birthday Massacre","Pantera","Dimmu Borgir","Aphex Twin","The Prodigy"]
+# The last click leaves a row highlighted that no deck holds. It must be one the list shows at 1200x900: a click on a row out
+# of view stops the scenario before its screenshots.
 def base(x_sec=140, y_sec=50, theme=None, lufs=(None, None)):
     a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]
     if theme: a+=apply_theme(theme)
@@ -21,7 +23,7 @@ def base(x_sec=140, y_sec=50, theme=None, lufs=(None, None)):
         {"action":"click","target":"TrackList","index":5},{"action":"key","key":"D2"},
         dict({"action":"analyse","deck":2,"seconds":360,"camelot":"9A"},**({"lufs":lufs[1]} if lufs[1] is not None else {})),{"action":"play","deck":2},
         {"action":"wait","seconds":y_sec},
-        {"action":"click","target":"TrackList","index":7}]
+        {"action":"click","target":"TrackList","index":4}]
     return a
 def pick_theme(name):
     i=THEMES.index(name)
@@ -100,12 +102,19 @@ write("vocal-clash-unknown",clash_decks(vocals2=False)+[shot("clash-unknown")])
 a=base(x_sec=40, y_sec=5, theme=hero)+[{"action":"key","key":"P"},{"action":"wait","seconds":1.0},{"action":"click","target":"MemoryDemo"},
     {"action":"wait","seconds":0.6},shot("memory")]
 write("memory",a)
-# Cue panels: both decks playing, then the "CuePanelsDemo" click target publishes made-up hot cues and memory cues and
-# slides both panels out over the right of their decks. 2x, cropped by compose.py to the two decks.
-a=base(x_sec=40, y_sec=5, theme=hero)[:-1]+[{"action":"click","target":"CuePanelsDemo"},{"action":"wait","seconds":0.6},shot("cue-pane")]
+# Hot-cue tab: both decks playing, then the "CuePanelsDemo" click target publishes made-up hot cues and memory cues and
+# slides both panes out over the right of their decks; Esc then tucks them away, leaving the closed tabs with their
+# count of set cues. 2x, cropped by compose.py to deck 1's right edge.
+a=base(x_sec=40, y_sec=5, theme=hero)[:-1]+[{"action":"click","target":"CuePanelsDemo"},{"action":"wait","seconds":0.6},shot("cue-pane"),
+    {"action":"key","key":"Escape"},{"action":"wait","seconds":0.6},shot("cue-tab")]
 write("cue-pane",a)
-# The closed tab on each loaded deck's right edge (a check, not published).
-write("cue-tab",base(x_sec=40, y_sec=5, theme=hero)[:-1]+[shot("cue-tab")])
+# The controller guide with deck 1's jog wheel picked by a touch, in a 1920x1080 window, 1x; then at 1200x750, 2x, for
+# site/assets/sholto-faceplate.webp (resized to 1000x625). The guide is opened before the window grows: that click parks the pointer mid-window, which at full size would hover FX SELECT.
+a=[{"action":"controller","on":True}]+apply_theme(hero)+[{"action":"click","target":"FaceplateButton"},{"action":"wait","seconds":1.0},
+    {"action":"click","target":"WindowSize:1920x1080"},{"action":"gesture","event":"JogTouch","deck":1,"on":True},{"action":"wait","seconds":0.6},
+    {"action":"gesture","event":"JogTouch","deck":1,"on":False},{"action":"wait","seconds":1.0},shot("faceplate",1),
+    {"action":"click","target":"WindowSize:1200x750"},{"action":"wait","seconds":0.6},shot("faceplate-site")]
+write("faceplate",a)
 # Glance LOAD TO slots: one deck playing with the other empty (the target), then the playing deck as the
 # target (caution), 2x. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
@@ -124,10 +133,9 @@ a+=[{"action":"click","target":"TrackList","index":3},{"action":"key","key":"D1"
     {"action":"analyse","deck":1,"seconds":360,"camelot":"8A"},{"action":"wait","seconds":5},
     {"action":"database"},{"action":"key","key":"Space"},{"action":"wait","seconds":1.0},shot("slots-paused")]
 write("slots-paused",a)
-# Glance chips: search open on the fit-ranked list, then a crate chip, then a crate and a tag chip, then text that
+# Glance chips: search open on the fit-ranked list, then a crate chip, then that chip and a typed tag, then text that
 # leaves nothing. A "database" step files the harness's made-up crates and tags into its demo database (the real services).
-# Rail keys: Tab to the rail (first crate, Peak time), Enter adds it; four Downs
-# reach the first tag (Vocal).
+# The crate is a real click in the rail; the tag is typed ("#vocal"), since a second click would replace the crate's chip. (The search keys are off by default, so Tab and Enter would do nothing.)
 def glance_open(theme):
     a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(theme)
     for ar,t,d,b,k in rows:
@@ -138,9 +146,8 @@ def glance_open(theme):
     return a
 def glance_chips(theme, slug):
     a=glance_open(theme)+[shot(f"glance-chips-{slug}-none")]
-    a+=[{"action":"key","key":"Tab"},{"action":"key","key":"Enter"},{"action":"wait","seconds":0.8},
-        shot(f"glance-chips-{slug}-crate")]
-    a+=[{"action":"key","key":"Down"}]*4+[{"action":"key","key":"Enter"},{"action":"wait","seconds":0.8},shot(f"glance-chips-{slug}-both")]
+    a+=[{"action":"click","target":"SearchRail:Peak time"},{"action":"wait","seconds":0.8},shot(f"glance-chips-{slug}-crate")]
+    a+=[{"action":"type","text":"#vocal "},{"action":"wait","seconds":0.8},shot(f"glance-chips-{slug}-both")]
     a+=[{"action":"type","text":"zzzq"},{"action":"wait","seconds":0.8},shot(f"glance-chips-{slug}-empty")]
     return a
 write("glance-chips",glance_chips(hero,"hero"))
