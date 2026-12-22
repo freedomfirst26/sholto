@@ -5,6 +5,8 @@ namespace Sholto.App.Decks;
 /// buckets, cue routing and the command handlers load tracks into, play, and route per-deck gestures to.</summary>
 public interface IDecks
 {
+    const int Count = 2;
+
     IDeckSession Deck1 { get; }
     IDeckSession Deck2 { get; }
     IDeckSession DeckFor(int deck);

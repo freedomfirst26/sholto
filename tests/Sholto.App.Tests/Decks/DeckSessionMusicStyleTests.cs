@@ -17,7 +17,7 @@ public class DeckSessionMusicStyleTests
     public DeckSessionMusicStyleTests()
     {
         _session = new DeckSessionFactory(new FixedDeckFactory(_ports), _analyzer, new MusicStyleFactory(new MusicStyleOptions()),
-            new SettableFrameClock(), new ImmediateAppThread(), new DataBus(new ThrowingFailureSink()), new RecordingLogFactory()).Create(0);
+            new SettableFrameClock(), new ImmediateAppThread(), new DataBus(new ThrowingFailureSink()), new RecordingLogFactory(), new NullAudioCallbackStamp()).Create(0);
     }
 
     private Track WithGenre(string genre) => new("/tmp/a.mp3", "T", "A", TimeSpan.FromMinutes(3), genre);

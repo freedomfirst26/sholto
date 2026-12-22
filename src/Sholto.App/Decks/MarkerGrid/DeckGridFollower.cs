@@ -1,5 +1,4 @@
 using Sholto.App.Analysis.Analyzers.Beats;
-using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
@@ -11,16 +10,12 @@ namespace Sholto.App.Decks.MarkerGrid;
 /// cues and the cue point, in that order. Each adjustment's work is queued behind the previous one's, so quick nudges
 /// apply in the order made; failures are logged, never thrown.</summary>
 public sealed class DeckGridFollower(
-    IDecks decks, ILibrarySession library, IMarkerGridMapping mapping, IDeckMemory memory, IDeckHotCues hotCues,
-    IDeckCuePoint cuePoint, IAppThread appThread, ILog log) : IDeckGridFollower
+    IDecks decks, ILibrarySession library, IMarkerGridMapping mapping, IDeckTrackDataReload reload, ILog log) : IDeckGridFollower
 {
     private readonly IDecks _decks = decks;
     private readonly ILibrarySession _library = library;
     private readonly IMarkerGridMapping _mapping = mapping;
-    private readonly IDeckMemory _memory = memory;
-    private readonly IDeckHotCues _hotCues = hotCues;
-    private readonly IDeckCuePoint _cuePoint = cuePoint;
-    private readonly IAppThread _appThread = appThread;
+    private readonly IDeckTrackDataReload _reload = reload;
     private readonly ILog _log = log;
     private IMarkerGridStore? _store;
     private Task _work = Task.CompletedTask;
@@ -37,7 +32,7 @@ public sealed class DeckGridFollower(
     {
         var store = _store;
         if (store is null) return;
-        var trackId = TrackIdOf(_decks.DeckFor(deck));
+        var trackId = TrackIdOf(deck);
         if (trackId == Guid.Empty) return;   // not in the library: nothing is saved for it
         _work = FollowAsync(_work, store, deck, trackId, before, after);
     }
@@ -48,9 +43,7 @@ public sealed class DeckGridFollower(
         try
         {
             await store.RemapAsync(trackId, sec => _mapping.Map(sec, before, after));
-            await ReloadAsync(deck, trackId, () => _memory.ReloadAsync(deck));
-            await ReloadAsync(deck, trackId, () => _hotCues.ReloadAsync(deck));
-            await ReloadAsync(deck, trackId, () => _cuePoint.ReloadAsync(deck));
+            await _reload.ReloadAsync(deck, () => TrackIdOf(deck) == trackId);
         }
         catch (Exception ex)
         {
@@ -58,15 +51,5 @@ public sealed class DeckGridFollower(
         }
     }
 
-    /// <summary>Starts one reload on the app thread, unless another track was loaded meanwhile (its own load reads
-    /// its positions), and waits for it.</summary>
-    private async Task ReloadAsync(int deck, Guid trackId, Func<Task> reload)
-    {
-        var running = await _appThread.InvokeAsync(() =>
-            TrackIdOf(_decks.DeckFor(deck)) == trackId ? reload() : Task.CompletedTask);
-        await running;
-    }
-
-    private Guid TrackIdOf(IDeckSession session) =>
-        session.LoadedTrack is { } track ? _library.TrackIdFor(track.FilePath) : Guid.Empty;
+    private Guid TrackIdOf(int deck) => _library.LoadedTrackId(_decks.DeckFor(deck));
 }

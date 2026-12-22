@@ -133,7 +133,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         var mixRecorder = new MixRecorder();
         // Where recordings go: the DJ's chosen folder (remembered), else the default; it answers SetMixRecordingFolder.
         var mixRecordingPaths = new MixRecordingPaths(options.MixRecording);
-        var mixRecordingFolder = new MixRecordingFolder(new SettingPreference(stack.LibraryDatabase, SettingsKeys.MixRecordingFolder),
+        var mixRecordingFolder = new MixRecordingFolder(
+            new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.MixRecordingFolder), appThread, logs.Create("MixRecordingFolder")),
             mixRecordingPaths, bus, appThread, logs);
         bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
         mixRecordingFolder.Start();
@@ -168,8 +169,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             stack.TrackScanner, stack.AnalysisStack.KeyStore, stack.ToolStack.StemCache, stack.AnalysisStack.Reporter,
             stack.AnalysisStack.KeyAnalyzer, stack.Decoder, stack.Crossfade, appThread, bus, frameClock,
             new GatedStemSeparator(stack.ToolStack.Stems, stack.StemGate, stack.AnalysisStack.Reporter), options.Load, options.HotCue, logs,
-            new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity,
-            options.ManualLoop, options.MemoryCue, options.RekordboxImport, options.AutoGain, samplePool);
+            options.ManualLoop, options.MemoryCue, options.RekordboxImport, options.AutoGain, samplePool,
+            new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,
             analysisFolder, stack.StemGate, new StemFolderMover(new DirectoryRename(), options.AnalysisFolder, logs.Create("StemMove")),

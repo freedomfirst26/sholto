@@ -22,8 +22,8 @@ public class MagnetSnapCentreZoneTests
     private readonly StubJogRecency _recency = new();
     private readonly MagnetismOptions _options = new();
 
-    private MagnetSnap Magnet(DeckSessionRig deck1, DeckSessionRig deck2) =>
-        new(new TwoDecks(deck1.Session, deck2.Session), _recency, new BeatPositionReader(), _clock,
+    private IMagnetSnap Magnet(DeckSessionRig deck1, DeckSessionRig deck2) =>
+        new MagnetSnapFactory().Create(new TwoDecks(deck1.Session, deck2.Session), _recency, new BeatPositionReader(), _clock,
             Options.Create(_options), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
 
     private static double? Seek(DeckSessionRig deck) => ((ScriptedPorts)deck.Ports).Spy.LastSeekRelativeSeconds;
