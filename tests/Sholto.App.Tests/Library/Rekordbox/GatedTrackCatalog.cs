@@ -20,4 +20,6 @@ internal sealed class GatedTrackCatalog(ITrackCatalog inner) : ITrackCatalog
     public Task<IReadOnlyList<CatalogTrack>> ListAsync() => _inner.ListAsync();
 
     public Task SetRatingAsync(Guid trackId, int rating) => _inner.SetRatingAsync(trackId, rating);
+
+    public Task FillRatingsAsync(IReadOnlyList<(Guid TrackId, int Rating)> ratings) => _inner.FillRatingsAsync(ratings);
 }

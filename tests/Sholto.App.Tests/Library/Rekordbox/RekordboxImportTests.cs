@@ -201,4 +201,22 @@ public class RekordboxImportTests
 
         Assert.Equal(["memory 1", "hot cues 1", "cue point 1"], rig.Reloads);
     }
+
+    [Fact]
+    public async Task Imported_ratings_are_saved_in_one_write_off_the_app_thread()
+    {
+        var appThread = new InlineAppThread();
+        var rig = new RekordboxImportRig(appThread: appThread);
+        var catalog = new RatingWritesCatalog(rig.Library.Catalog, appThread);
+        await rig.Library.Library.ScanAsync("/music",
+            new LibraryStack(catalog, new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>()),
+                new FakeBasicAnalysisStore(new Dictionary<string, double>()), rig.Library.Multipliers));
+        rig.Import.Attach(rig.Store);
+
+        var end = await rig.RunAsync(Collection);
+
+        Assert.Equal(2, end.Report!.Value.RatingsSet);
+        Assert.Equal((Writes: 1, OnAppThread: 0), (catalog.Writes, catalog.WritesOnAppThread));
+        Assert.Equal([(rig.IdOf(LibrarySessionRig.Alpha), 4), (rig.IdOf(LibrarySessionRig.Bravo), 5)], catalog.Ratings);
+    }
 }

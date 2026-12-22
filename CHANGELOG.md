@@ -69,6 +69,10 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Auto gain no longer jumps on a track that is already playing.** Start a brand new track before Sholto has finished analysing it and its level now eases up or down over a few seconds instead of stepping.
+- **SHIFT no longer sticks if the controller's USB cable drops while you hold it.** Before, pads could delete hot cues after it reconnected, until you pressed SHIFT again.
+- **The rekordbox import no longer mixes up songs in CD1 / CD2 folders.** Two albums that both have a `CD1/01 Intro.mp3` are now told apart by length.
+- **Star ratings from a big rekordbox library no longer hold up the window while they are saved.** They are now written in one go in the background.
 - **Tuning the BPM and then pressing Reset puts every cue and loop back where it was.** Cues late in a track used to come back a beat or more early, and a BPM change could turn a saved 4-beat loop into 3 or 5 beats; saved loops now always keep their length in beats.
 - A cue you save just before you nudge the grid or change the BPM now moves with the grid like the others.
 - **The optional phrase-queued start (off by default) no longer lands a phrase late or early when a deck sits exactly on a phrase line.** A track cued on the line now comes in on that line.

@@ -8,11 +8,14 @@ namespace Sholto.Interface.Controller.Tests;
 internal sealed class EmittingControlSurface : IControlSurface
 {
     public event Action<ControllerEvent>? Action;
-    public event Action<bool>? ConnectionChanged { add { } remove { } }
+    public event Action<bool>? ConnectionChanged;
 
     public bool IsConnected => true;
 
     public void Emit(ControllerEvent evt) => Action?.Invoke(evt);
+
+    /// <summary>The USB cable dropped (false) or came back (true).</summary>
+    public void EmitConnection(bool connected) => ConnectionChanged?.Invoke(connected);
 
     public bool Connect() => true;
     public void SetPlayLight(int deck, bool on) { }

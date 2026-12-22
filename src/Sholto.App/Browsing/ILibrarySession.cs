@@ -82,6 +82,11 @@ public interface ILibrarySession : ITrackSelection
     /// to the database when there is one. Does nothing for a file the catalog does not hold.</summary>
     void SetRating(string filePath, int rating);
 
+    /// <summary>Give many files their stars at once (an import): only a file rated 0 is changed. The rows change before this
+    /// returns its task; the database gets one write, off the app thread, and the task completes when it is done. Returns
+    /// how many files were rated.</summary>
+    Task<int> FillRatingsAsync(IReadOnlyList<(string FilePath, int Rating)> ratings);
+
     /// <summary>The catalog id of a file, or <see cref="Guid.Empty"/> when it is not in the catalog.</summary>
     Guid TrackIdFor(string filePath);
 

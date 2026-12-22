@@ -28,4 +28,8 @@ public sealed class AutoGainOptions
 
     /// <summary>The most a loud track is turned down, in dB.</summary>
     public double MaxCutDb { get; set; } = 12.0;
+
+    /// <summary>How fast, in dB per second, a track already playing when its loudness becomes known is moved to its level:
+    /// slow enough that the room does not hear a step (the full 9 dB of boost takes 4.5 s).</summary>
+    public double RampDbPerSec { get; set; } = 2.0;
 }

@@ -84,4 +84,16 @@ internal sealed class SqliteTrackCatalog(IDbContextFactory<SholtoDbContext> fact
         var value = Math.Clamp(rating, 0, 5);
         await db.Tracks.Where(t => t.Id == trackId).ExecuteUpdateAsync(s => s.SetProperty(t => t.Rating, value));
     }
+
+    public async Task FillRatingsAsync(IReadOnlyList<(Guid TrackId, int Rating)> ratings)
+    {
+        await using var db = _factory.CreateDbContext();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        foreach (var (trackId, rating) in ratings)
+        {
+            var value = Math.Clamp(rating, 0, 5);
+            await db.Tracks.Where(t => t.Id == trackId && t.Rating == 0).ExecuteUpdateAsync(s => s.SetProperty(t => t.Rating, value));
+        }
+        await transaction.CommitAsync();
+    }
 }

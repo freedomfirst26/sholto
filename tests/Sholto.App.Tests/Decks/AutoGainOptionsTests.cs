@@ -14,6 +14,7 @@ public class AutoGainOptionsTests
         Assert.Equal(-10.0, o.TargetLufs);
         Assert.Equal(9.0, o.MaxBoostDb);
         Assert.Equal(12.0, o.MaxCutDb);
+        Assert.Equal(2.0, o.RampDbPerSec);
     }
 
     [Theory]

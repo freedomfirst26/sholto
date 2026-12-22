@@ -270,6 +270,29 @@ public sealed class LibrarySession : ILibrarySession
         if (s.TrackId != Guid.Empty && _trackCatalog is { } store) _ = SaveRatingAsync(store, s.TrackId, rating);
     }
 
+    public async Task<int> FillRatingsAsync(IReadOnlyList<(string FilePath, int Rating)> ratings)
+    {
+        var set = 0;
+        var saves = new List<(Guid TrackId, int Rating)>();
+        foreach (var (filePath, stars) in ratings)
+        {
+            var rating = Math.Clamp(stars, 0, 5);
+            if (rating == 0 || !_catalog.TryFind(filePath, out var i, out var s) || s.Rating != 0) continue;
+            _catalog.Replace(i, s with { Rating = rating });
+            set++;
+            if (s.TrackId != Guid.Empty) saves.Add((s.TrackId, rating));
+        }
+        // SQLite's async calls run on the calling thread, so the write is moved off it.
+        if (saves.Count > 0 && _trackCatalog is { } store) await Task.Run(() => SaveRatingsAsync(store, saves));
+        return set;
+    }
+
+    private async Task SaveRatingsAsync(ITrackCatalog store, IReadOnlyList<(Guid TrackId, int Rating)> ratings)
+    {
+        try { await store.FillRatingsAsync(ratings); }
+        catch (Exception ex) { _log.Error($"saving {ratings.Count} ratings failed: {ex.Message}"); }
+    }
+
     private async Task SaveRatingAsync(ITrackCatalog store, Guid trackId, int rating)
     {
         try { await store.SetRatingAsync(trackId, rating); }

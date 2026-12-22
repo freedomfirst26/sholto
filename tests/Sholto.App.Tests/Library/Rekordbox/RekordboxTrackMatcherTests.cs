@@ -125,4 +125,43 @@ public class RekordboxTrackMatcherTests
 
         Assert.Equal(song.TrackId, match.TrackId);
     }
+
+    [Theory]
+    [InlineData("CD1")]
+    [InlineData("cd 2")]
+    [InlineData("Disc 1")]
+    [InlineData("Disk_02")]
+    [InlineData("CD")]
+    public void A_shared_disc_folder_proves_nothing_so_another_length_is_not_found(string disc)
+    {
+        var other = Song($"/m/Album B/{disc}/01 Intro.mp3", 180);
+
+        var match = _matcher.Match([Rb($"C:/Music/Album A/{disc}/01 Intro.mp3", 412)], [other]).Single();
+
+        Assert.Equal("", match.FilePath);
+        Assert.Null(match.TrackId);
+    }
+
+    [Fact]
+    public void A_shared_disc_folder_with_the_same_length_matches()
+    {
+        var song = Song("/m/Renamed Album/CD1/01 Intro.mp3", 412);
+
+        var match = _matcher.Match([Rb("C:/Music/Album A/CD1/01 Intro.mp3", 411)], [song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+    }
+
+    [Theory]
+    [InlineData("Album A/CD1")]     // the album above the disc folder is shared too
+    [InlineData("CD Singles")]      // starts like a disc folder, but is a name
+    [InlineData("Discovery")]
+    public void A_shared_folder_that_names_the_music_matches_whatever_the_length(string folder)
+    {
+        var song = Song($"/m/{folder}/01 Intro.mp3", 180);
+
+        var match = _matcher.Match([Rb($"C:/Music/{folder}/01 Intro.mp3", 412)], [song]).Single();
+
+        Assert.Equal(song.TrackId, match.TrackId);
+    }
 }

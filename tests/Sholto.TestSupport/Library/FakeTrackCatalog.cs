@@ -25,6 +25,8 @@ internal sealed class FakeTrackCatalog : ITrackCatalog
 
     public Task SetRatingAsync(Guid trackId, int rating) => Task.CompletedTask;
 
+    public Task FillRatingsAsync(IReadOnlyList<(Guid TrackId, int Rating)> ratings) => Task.CompletedTask;
+
     public Guid IdOf(string filePath) => _ids[filePath];
 
     /// <summary>Give <paramref name="filePath"/> an id before any scan, so a test can key stored facts (tags)

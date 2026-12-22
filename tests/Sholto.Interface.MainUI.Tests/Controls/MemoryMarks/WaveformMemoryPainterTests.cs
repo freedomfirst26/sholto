@@ -192,4 +192,44 @@ public class WaveformMemoryPainterTests
         Assert.Equal(SKColors.Lime, bitmap.GetPixel(450, 100));
         Assert.Equal(SKColors.Black, bitmap.GetPixel(400, 100));
     }
+
+    [Fact]
+    public void Named_hot_cues_allocate_nothing_on_a_steady_frame()
+    {
+        var layer = Layer(hotCues:
+        [
+            new HotCue(0, 6.0, CueColour.Pink, "Intro"),
+            new HotCue(1, 9.0, CueColour.Blue, new string('W', 80)),
+            new HotCue(2, 9.2, CueColour.Green, "Drop"),
+            new HotCue(3, 14.0, CueColour.Red),
+        ]);
+        for (var i = 0; i < 5; i++) _painter.Layout(layer, Width, Centre + i, PxPerSec);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++) _painter.Layout(layer, Width, Centre + i * 0.01, PxPerSec);
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    [Fact]
+    public void Renaming_a_hot_cue_changes_its_label_and_clearing_the_name_leaves_the_number()
+    {
+        string? Label(string? name) =>
+            _painter.Layout(Layer(hotCues: [new HotCue(0, 9.0, CueColour.Pink, name)]), Width, Centre, PxPerSec)[0].Label;
+
+        Assert.Equal("1 Intro", Label("Intro"));
+        Assert.Equal("1 Drop", Label("Drop"));
+        Assert.Equal("1", Label(null));
+        Assert.Equal("1 Drop", Label(" Drop "));
+    }
+
+    [Fact]
+    public void Two_hot_cues_in_the_wrong_order_still_shorten_only_the_earlier_one()
+    {
+        var marks = _painter.Layout(Layer(hotCues: [new HotCue(0, 9.2, CueColour.Pink, "Intro"), new HotCue(1, 9.0, CueColour.Blue, "Drop")]),
+            Width, Centre, PxPerSec);
+
+        Assert.Equal("1 Intro", marks[0].Label);
+        Assert.Equal("2", marks[1].Label);
+    }
 }

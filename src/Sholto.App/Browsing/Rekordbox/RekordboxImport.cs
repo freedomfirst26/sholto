@@ -14,7 +14,7 @@ namespace Sholto.App.Browsing.Rekordbox;
 
 /// <inheritdoc cref="IRekordboxImport"/>
 /// <remarks><see cref="Handle"/> runs on the app thread and checks it can start; the import itself runs on the thread
-/// pool and hops onto the app thread for the catalog, the ratings, the crate cache and the deck reloads. Every
+/// pool and hops onto the app thread for the catalog, the rows' ratings, the crate cache and the deck reloads. Every
 /// publish is posted to the app thread. One import at a time: a command while one runs is ignored.</remarks>
 public sealed class RekordboxImport(
     ILibrarySession library,
@@ -146,7 +146,8 @@ public sealed class RekordboxImport(
             Publish(RekordboxImportPhase.Writing, done, total);
         }
 
-        var ratings = await _appThread.InvokeAsync(() => ApplyRatings(matched));
+        var stars = matched.Select(m => (m.FilePath, Stars(m.Track))).ToList();
+        var ratings = await await _appThread.InvokeAsync(() => _library.FillRatingsAsync(stars));
 
         var crates = _crateImports.Create(collection.Playlists, id => idOf.TryGetValue(id, out var g) ? g : null);
         var crateOutcome = crates.Count > 0 ? await store.ApplyCratesAsync(crates) : new CrateImportOutcome(0, 0, 0);
@@ -170,19 +171,8 @@ public sealed class RekordboxImport(
             CrateSongsAdded: crateOutcome.SongsAdded);
     }
 
-    // rekordbox rates 0-255 in steps of 51; a song the DJ already rated in Sholto keeps its rating. App thread.
-    private int ApplyRatings(IReadOnlyList<(RekordboxTrack Track, Guid Id, string FilePath)> matched)
-    {
-        var set = 0;
-        foreach (var (track, _, filePath) in matched)
-        {
-            var stars = Math.Clamp((int)Math.Round(track.Rating / (double)StarsDivisor), 0, MaxStars);
-            if (stars == 0 || _library.SummaryFor(filePath)?.Rating != 0) continue;
-            _library.SetRating(filePath, stars);
-            set++;
-        }
-        return set;
-    }
+    // rekordbox rates 0-255 in steps of 51.
+    private int Stars(RekordboxTrack track) => Math.Clamp((int)Math.Round(track.Rating / (double)StarsDivisor), 0, MaxStars);
 
     // A deck holding an imported song shows its new memory points, hot cues and cue point at once (in the order the
     // grid follower reloads them); its grid follows on the next load.

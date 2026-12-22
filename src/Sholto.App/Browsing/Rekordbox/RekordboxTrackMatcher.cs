@@ -11,6 +11,7 @@ namespace Sholto.App.Browsing.Rekordbox;
 public sealed class RekordboxTrackMatcher(IOptions<RekordboxImportOptions> options) : IRekordboxTrackMatcher
 {
     private readonly double _durationToleranceSec = options.Value.DurationToleranceSec;
+    private readonly string[] _discFolderWords = options.Value.DiscFolderWords;
 
     public IReadOnlyList<RekordboxMatch> Match(IReadOnlyList<RekordboxTrack> tracks, IReadOnlyList<TrackSummary> catalog)
     {
@@ -42,8 +43,9 @@ public sealed class RekordboxTrackMatcher(IOptions<RekordboxImportOptions> optio
         var scored = candidates.Select(c => (Entry: c, Score: TrailingFolders(parts, c.Folders))).ToList();
         var best = scored.Max(s => s.Score);
         var top = scored.Where(s => s.Score == best).Select(s => s.Entry).ToList();
-        // The file name alone proves nothing ("01 Intro.mp3"): with no folder in common, the length decides.
-        if (top.Count == 1 && best > 0) return Found(top[0]);
+        // The file name alone proves nothing ("01 Intro.mp3"), nor does a disc folder every album has ("CD1"): with no
+        // other folder in common, the length decides.
+        if (top.Count == 1 && parts[^(best + 1)..^1].Any(folder => !IsDiscFolder(folder))) return Found(top[0]);
 
         var byLength = top.Where(c => Math.Abs(c.Summary.Duration.TotalSeconds - track.TotalTimeSec) <= _durationToleranceSec).ToList();
         return byLength.Count == 1 ? Found(byLength[0]) : NotFound();
@@ -60,6 +62,11 @@ public sealed class RekordboxTrackMatcher(IOptions<RekordboxImportOptions> optio
         }
         return n;
     }
+
+    // "CD1", "Disc 2", "disk_03" or a bare "CD": a disc word, then at most separators and a number.
+    private bool IsDiscFolder(string folder) => _discFolderWords.Any(word =>
+        folder.StartsWith(word, StringComparison.OrdinalIgnoreCase)
+        && folder.AsSpan(word.Length).TrimStart(" -_.#").TrimEnd("0123456789 ").IsEmpty);
 
     private RekordboxMatch Found(Entry e) => new(e.Summary.TrackId, e.Summary.FilePath);
 

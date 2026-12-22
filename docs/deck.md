@@ -205,7 +205,8 @@ down so every track plays at the same level.
 - **Tracks analysed before this version** are measured the next time you load
   them, in a fraction of a second, without analysing the beats again.
 - Until the loudness of a new track is known (a track being analysed for the
-  first time takes a few seconds), the deck plays it as mastered.
+  first time takes a few seconds), the deck plays it as mastered. If it is already
+  playing by then, it eases to its level over a few seconds instead of jumping.
 
 **On screen:** the chip is hidden by default, to keep the decks calm. Hover a
 deck's track title for the gain, for example **Auto gain +4.0 dB**. To see it

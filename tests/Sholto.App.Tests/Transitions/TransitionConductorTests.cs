@@ -378,4 +378,45 @@ public class TransitionConductorTests
         Assert.Contains(true, flashes);
         Assert.Contains(false, flashes);
     }
+
+    [Fact]
+    public void A_press_just_before_a_line_plans_once_not_on_every_frame()
+    {
+        var sim = Queued(barA: 15.2);   // line 16 is under 4 beats away, so the plan is line 24, more than a phrase ahead
+
+        sim.RunUntilA(24);
+
+        Assert.Equal(1, sim.Logs.Lines.Count(l => l.Message.StartsWith("plan:")));
+        Assert.DoesNotContain(sim.Logs.Lines, l => l.Message.Contains("planning again"));
+        Assert.Equal(TransitionStage.Done, sim.Conductor.Stage);
+    }
+
+    [Fact]
+    public void A_press_in_a_long_lead_in_before_the_first_bar_plans_once()
+    {
+        var sim = new TransitionSim(phaseBarA: 7);
+        sim.SetGrid(0, 124, 8.0);
+        sim.PlaceA(-3);   // the first phrase line is bar 7, ten bars ahead
+        sim.PlaceB(32);
+        sim.Queue();
+        Assert.Equal(7, sim.Last.FromBar);
+
+        sim.RunUntilA(1);
+
+        Assert.Equal(1, sim.Logs.Lines.Count(l => l.Message.StartsWith("plan:")));
+        Assert.Equal(TransitionStage.Armed, sim.Conductor.Stage);
+    }
+
+    [Fact]
+    public void After_a_late_press_a_jump_back_still_moves_the_exit_to_the_nearer_line()
+    {
+        var sim = Queued(barA: 15.2);
+        Assert.Equal(24, sim.Last.FromBar);
+
+        sim.Jump(0, -2);
+        sim.Step();
+
+        Assert.Equal(TransitionStage.Armed, sim.Conductor.Stage);
+        Assert.Equal(16, sim.Last.FromBar);
+    }
 }

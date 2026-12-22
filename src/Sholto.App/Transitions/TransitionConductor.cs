@@ -190,9 +190,10 @@ public sealed class TransitionConductor : ITransitionConductor
             else Replan(plan);
             return;
         }
-        if (plan.FromBar - barA > _decks.DeckFor(plan.FromDeck).PhraseGrid.PhraseBars)
+        if (plan.FromBar - barA > _decks.DeckFor(plan.FromDeck).PhraseGrid.PhraseBars && _plans.Create(plan.ToDeck).Plan != plan)
         {
-            // A jump back, a hot cue or a grid nudge left the line more than a phrase away.
+            // A jump back, a hot cue or a grid nudge left the line more than a phrase away. (A press just before a line
+            // plans the line after, also more than a phrase away: then a new plan comes out the same and this one stands.)
             Replan(plan);
             return;
         }
