@@ -54,7 +54,7 @@ public sealed class HeadlessHost(
     private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
 
-    public HeadlessSession RunScenario(Scenario.Scenario scenario)
+    public HeadlessSession RunScenario(BenchScenario scenario)
     {
         var session = Open();
 
@@ -68,7 +68,7 @@ public sealed class HeadlessHost(
         return session;
     }
 
-    public HeadlessSession RunScenario(Scenario.Scenario scenario, string outWavPath)
+    public HeadlessSession RunScenario(BenchScenario scenario, string outWavPath)
     {
         var gestures = _gestureHostFactory.CreateForRender();
         var (headless, session) = OpenCore(gestures);

@@ -1,9 +1,9 @@
 namespace Sholto.Interface.Bench.Scenario;
 
-/// <summary>Creates a validated <see cref="Scenario"/> from scenario JSON.</summary>
+/// <summary>Creates a validated <see cref="BenchScenario"/> from scenario JSON.</summary>
 public interface IScenarioFactory
 {
-    Scenario Create(string json);
+    BenchScenario Create(string json);
 
-    Scenario CreateFromFile(string path);
+    BenchScenario CreateFromFile(string path);
 }

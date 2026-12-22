@@ -11,7 +11,7 @@ using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Decks.MemoryCues;
-using Sholto.App.Library.Rekordbox;
+using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.VocalClash;
 using Sholto.App.Transitions;
 using Sholto.App.SystemResources;

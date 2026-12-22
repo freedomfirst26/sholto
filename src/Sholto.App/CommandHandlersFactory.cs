@@ -9,6 +9,7 @@ using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Glance;
 using Sholto.App.Lifecycle;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
 using Sholto.Data.BeatFx;

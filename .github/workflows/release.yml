@@ -15,7 +15,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The full suite, the same one CI runs, gates the release: a failing test stops the run before anything is published.
+  # Its concurrency group is ci-<ref>, apart from this workflow's release-<ref>, so the two do not block each other.
+  test:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: test
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -36,7 +42,7 @@ jobs:
       SETUP_ASSET: ${{ matrix.setup_asset }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -53,32 +59,11 @@ jobs:
               fi ;;
           esac
 
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v4
+      # .NET, the NuGet cache and the Beat This! weights (converted, MIT), which ship beside the binary in models/, where
+      # the app looks first. The download is checked against the SHA-256 the app also checks.
+      - uses: ./.github/actions/setup-sholto
         with:
-          dotnet-version: '10.0.x'
-
-      # Optional: reuse NuGet packages across runs to speed the build up.
-      - uses: actions/cache@v5
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      # The full suite gates the release: a failing test stops the run before anything is published or uploaded.
-      # The beat model is fetched to where the locator looks, same as ci.yml. The suite runs once, on the linux-x64
-      # leg.
-      - name: Fetch the beat model for tests
-        if: matrix.rid == 'linux-x64'
-        run: |
-          dir="$HOME/.local/share/sholto/models"
-          mkdir -p "$dir"
-          curl -fL --retry 3 -o "$dir/beat-this-final0.sbm" https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
-          echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  $dir/beat-this-final0.sbm" | sha256sum -c -
-
-      - name: Test (Release)
-        if: matrix.rid == 'linux-x64'
-        run: dotnet test Sholto.slnx -c Release --nologo --blame-hang-timeout 5m
+          model-dir: dist/models
 
       - name: Publish self-contained single file
         run: |
@@ -106,14 +91,8 @@ jobs:
         run: |
           dotnet publish src/Sholto.Setup/Sholto.Setup.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
 
-      # The Beat This! weights (converted, MIT) ship beside the binary in models/, where the app looks first.
-      # The download is checked against the SHA-256 the app also checks.
-      - name: Fetch the beat model
-        run: |
-          mkdir -p dist/models
-          curl -fL -o dist/models/beat-this-final0.sbm https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
-          echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  dist/models/beat-this-final0.sbm" | sha256sum -c -
-          cp tools/beat-model/LICENSE-beat-this.txt dist/models/
+      - name: Ship the beat model's licence
+        run: cp tools/beat-model/LICENSE-beat-this.txt dist/models/
 
       # The version-less alias is a copy of the archive, so
       # releases/latest/download/sholto-<platform>.<ext> always works.
@@ -151,7 +130,7 @@ jobs:
           fi
 
       - name: Attach to the GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             ${{ env.ARCHIVE }}

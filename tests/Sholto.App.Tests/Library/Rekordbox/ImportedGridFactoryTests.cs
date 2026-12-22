@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Library.Rekordbox;
+using Sholto.App.Browsing.Rekordbox;
 
 namespace Sholto.App.Tests;
 

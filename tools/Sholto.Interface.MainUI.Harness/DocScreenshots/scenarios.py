@@ -66,10 +66,6 @@ write("magnet",a)
 # cropped by compose.py to the two key chips and their locks.
 a=base(theme=hero)+[{"action":"key","key":"K"},{"action":"wait","seconds":0.6},shot("key-lock")]
 write("key-lock",a)
-# Auto gain: deck 1 a loud master (-6.5 LUFS, turned down 3.5 dB), deck 2 a quiet one (-14 LUFS, turned up 4 dB). 2x,
-# cropped by compose.py to the two key chips, locks and auto gain chips.
-a=base(theme=hero, lufs=(-6.5, -14.0))+[{"action":"wait","seconds":0.6},shot("auto-gain")]
-write("auto-gain",a)
 # Stem down greys its band on the disc: deck 1 SHIFT + LOW turned to silence (drums: the bass glow), deck 2's vocals
 # muted from the SAMPLER pad (the high glow). One shot before, one after, then the drums back up.
 a=base(theme=hero)+[{"action":"wait","seconds":0.6},shot("stem-bands-up")]

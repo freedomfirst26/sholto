@@ -15,7 +15,7 @@ public sealed class WaveformStylesFactory(IOptions<WaveformStyleOptions> options
         IWaveformBandScaler scaler = new WaveformBandScaler();
         IWaveformBakeFactory bakes = new WaveformBakeFactory();
         IDetailBandCalibrator calibrator = new DetailBandCalibrator();
-        return new WaveformStyles([
+        return new WaveformStyleSet([
             new ThreeBandWaveformStrategy(scaler, calibrator, bakes, _options),
             new RgbWaveformStrategy(scaler, new RgbColourMixer(_options.RgbFloorShare), calibrator, bakes, _options),
         ], _options.EnabledStyles);

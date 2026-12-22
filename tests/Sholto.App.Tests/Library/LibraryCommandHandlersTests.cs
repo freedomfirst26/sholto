@@ -1,7 +1,7 @@
 using Sholto.App.Glance;
 using Sholto.App.Library.Tags;
 using Sholto.Data;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 
 namespace Sholto.App.Tests;
 

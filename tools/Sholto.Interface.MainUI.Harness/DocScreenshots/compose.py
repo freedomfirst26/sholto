@@ -95,19 +95,10 @@ save(crop(load("tour-library"),(0,38-24,1200,266+24),2),"tour-library")
 k=load("key-lock"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
 c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
 save(c,"key-lock")
-# Auto gain: the same crop as Key lock, on the shot where deck 1 is a loud master turned down (-3.5 dB) and deck 2 a
-# quiet one turned up (+4.0 dB): title, key chip, lock and the auto gain chip, deck 1 above deck 2, 2x. Re-measure with
-# the Key lock crop.
-k=load("auto-gain"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
-c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
-save(c,"auto-gain")
 # Memory cues and saved loops: deck 1's section map and waveform row with the memory panel open over the disc, 2x.
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
-# Cue panels: both decks with their slide-out cue panels open (hot-cue pads only), 2x. Window coordinates measured
-# from the harness shot: deck 1's section map from y 296 to deck 2's bottom at 900. Re-measure when the deck layout changes.
-save(crop(load("cue-pane"),(0,296,1200,900),2),"cue-pane")
 # Hot-cue tab: deck 1's right edge with the tab closed, then the same spot with the pane slid out, stacked, 2x.
 # Window box (750,380)-(1200,580) measured from the harness shot; re-measure when the deck layout changes.
 t=crop(load("cue-tab"),(750,380,1200,580),2); o=crop(load("cue-pane"),(750,380,1200,580),2)

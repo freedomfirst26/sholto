@@ -15,7 +15,7 @@ public class BeatFxFeedbackTests
     private static BeatFxChanged State(bool on) =>
         new("echo", "Echo", 0, 4, 0.5, 0.5, on, BeatFxChannel.Both);
 
-    private ControllerFeedback Make(Controller controller)
+    private ControllerFeedback Make(ControllerSurface controller)
     {
         var feedback = new ControllerFeedback(controller, _bus, _clock);
         feedback.Subscribe();
@@ -27,7 +27,7 @@ public class BeatFxFeedbackTests
     [Fact]
     public void On_lights_the_fx_on_off_button()
     {
-        using var controller = new Controller(_midi);
+        using var controller = new ControllerSurface(_midi);
         using var _ = Make(controller);
         _bus.Publish(State(on: true));
         Assert.True(Wrote(0x94, 0x47, 0x7F));
@@ -36,7 +36,7 @@ public class BeatFxFeedbackTests
     [Fact]
     public void Off_darkens_it()
     {
-        using var controller = new Controller(_midi);
+        using var controller = new ControllerSurface(_midi);
         using var _ = Make(controller);
         _bus.Publish(State(on: true));
         _midi.Sent.Clear();

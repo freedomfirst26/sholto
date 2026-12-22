@@ -1,4 +1,5 @@
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
 using Sholto.Data;
 using System.Text.Json;

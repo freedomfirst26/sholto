@@ -7,6 +7,7 @@ using Sholto.App.Decks;
 using Sholto.App.Decks.MarkerGrid;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Markers;
 using Sholto.Data;
 

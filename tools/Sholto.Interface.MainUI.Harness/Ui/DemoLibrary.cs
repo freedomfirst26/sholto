@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
 using Sholto.App.Library.Tags;
 using Sholto.App.Storage;

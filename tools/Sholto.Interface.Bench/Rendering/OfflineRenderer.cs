@@ -3,6 +3,7 @@ using Sholto.App.Dsp;
 using SoundComponent = SoundFlow.Abstracts.SoundComponent;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
+using Sholto.Interface.Bench.Scenario;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -67,7 +68,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
     /// produces output (via <see cref="RenderFrames"/>); everything else takes
     /// effect instantly, same as flipping a control between two renders. Both decks
     /// are unloaded before it returns or throws, so no source file is left open.</summary>
-    public void RenderScenario(Scenario.Scenario scenario, AudioFormat deviceFormat, string outWavPath)
+    public void RenderScenario(BenchScenario scenario, AudioFormat deviceFormat, string outWavPath)
     {
         var engine = benchDeck.CreateEngine();
         var deck1 = benchDeck.Create(engine);

@@ -5,7 +5,7 @@ namespace Sholto.Interface.Controller;
 
 /// <summary>Port onto "wherever ControllerEvents come from" — the App composes
 /// exactly one of these at bootstrap and talks to it in device-neutral language
-/// only: it never touches MIDI, note numbers, or ALSA. <see cref="Controller"/> is
+/// only: it never touches MIDI, note numbers, or ALSA. <see cref="ControllerSurface"/> is
 /// the real implementation (owns MIDI I/O to the DDJ-FLX4); <c>Sholto.Interface.Bench</c>'s
 /// <c>ScriptedControlSurface</c> is the other one, replaying a scenario's events
 /// instead of reading hardware — same downstream pipeline
