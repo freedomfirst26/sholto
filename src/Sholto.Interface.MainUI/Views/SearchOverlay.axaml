@@ -712,7 +712,7 @@
                             </ItemsControl>
                             <TextBox x:Name="QueryBox" Grid.Column="2"
                                      Text="{Binding Glance.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Watermark="Name, initials (bsn), bpm:128, key:8A, #tag"
+                                     PlaceholderText="Name, initials (bsn), bpm:128, key:8A, #tag"
                                      FontSize="17" Padding="0,8" MinHeight="40"
                                      FontFamily="DejaVu Sans Mono, Consolas, monospace"
                                      BorderThickness="0" Background="Transparent"

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Path = Avalonia.Controls.Shapes.Path;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;

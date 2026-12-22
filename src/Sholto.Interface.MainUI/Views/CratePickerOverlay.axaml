@@ -12,7 +12,7 @@
         <TextBox x:Name="CrateQueryBox" Grid.Row="0"
                  modal:ModalShell.FocusOnOpen="True"
                  Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 Watermark="Find or create a crate…"
+                 PlaceholderText="Find or create a crate…"
                  FontSize="18" Padding="20,12" Margin="8,8,8,0"
                  BorderThickness="0" Background="Transparent"
                  Foreground="{DynamicResource SholtoTextBright}"/>
