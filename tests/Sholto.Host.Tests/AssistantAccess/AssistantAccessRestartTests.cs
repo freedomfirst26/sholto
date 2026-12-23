@@ -13,15 +13,25 @@ using Sholto.TestSupport.Diagnostics;
 namespace Sholto.Host.Tests.AssistantAccess;
 
 /// <summary>The choice across runs, in a real library database in a temp folder.</summary>
-public sealed class AssistantAccessRestartTests : IDisposable
+public sealed class AssistantAccessRestartTests : IAsyncDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("sar").FullName;
     private readonly RecordingLogFactory _logs = new();
 
-    public void Dispose()
+    /// <summary>The save and the late restore finish on their own, so the last connection may still be closing: SQLite then
+    /// puts its side files back while the folder is emptied. Tries again until it is quiet.</summary>
+    public async ValueTask DisposeAsync()
     {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_folder, recursive: true);
+        for (var left = 100; ; left--)
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try
+            {
+                Directory.Delete(_folder, recursive: true);
+                return;
+            }
+            catch (IOException) when (left > 0) { await Task.Delay(50); }
+        }
     }
 
     [Theory]
