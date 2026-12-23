@@ -14,18 +14,18 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 | Feature | What it does |
 |---|---|
+| **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
+| **Bring your own AI** <kbd>Coming soon</kbd> | Pick your songs and tell the AI assistant you already use how the set should run. It lays out the order and plans the joins; you change what you like and play it. Made with MCP. [How it will work](docs/bring-your-own-ai.md) <!-- BYO-AI launch: remove the Coming soon chip; the link reads "Connect yours" --> |
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
-| **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot-cue tab** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list of all eight: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. A switch at its top shows the track's memory cues and saved loops the same way. It opens by itself when a loaded track has cues. Hot cues also show as numbered, named lines on the waveform and overview. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
-| **Bring your own AI** <kbd>Coming soon</kbd> | Pick your songs and tell the AI assistant you already use how the set should run. It lays out the order and plans the joins; you change what you like and play it. Made with MCP. [How it will work](docs/bring-your-own-ai.md) <!-- BYO-AI launch: remove the Coming soon chip; the link reads "Connect yours" --> |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
 
