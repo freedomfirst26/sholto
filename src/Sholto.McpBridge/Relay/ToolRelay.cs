@@ -12,13 +12,14 @@ public sealed class ToolRelay(IAppClient client, ISocketLocation location) : ITo
 {
     private const string StatusTool = "connection_status";
     private const string StatusDescription =
-        "Says whether Sholto is running with its MCP flag on, and where the bridge is looking for it.";
+        "Says whether Sholto is running with its AI assistant switch on, and where the bridge is looking for it.";
 
     private readonly IAppClient _client = client;
     private readonly ISocketLocation _location = location;
 
     private string NotReachable =>
-        $$"""Sholto is not reachable: nothing is listening on {{_location.Path}}. Start Sholto with "Features": { "Mcp": true } in ~/.config/sholto/settings.json, then try again.""";
+        $"Sholto is not reachable: nothing is listening on {_location.Path}. Start Sholto and check that AI assistant " +
+        "is on in Settings ▸ Settings…, then try again.";
 
     public async Task<ListToolsResult> ListAsync(CancellationToken cancel)
     {
@@ -46,7 +47,7 @@ public sealed class ToolRelay(IAppClient client, ISocketLocation location) : ITo
         var hint = !reply.Reachable ? NotReachable : reply.Failure ?? "Sholto is running. Call get_state to see the decks.";
 
         using var buffer = new MemoryStream();
-        // Relaxed escaping: Claude reads this text, and the hint has quotes in it.
+        // Relaxed escaping: Claude reads this text, and the hint has an arrow and an ellipsis in it.
         using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             writer.WriteStartObject();

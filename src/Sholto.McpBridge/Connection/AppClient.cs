@@ -10,6 +10,8 @@ public sealed class AppClient(ISocketLocation location, BridgeOptions options) :
 {
     private const int ProtocolVersion = 1;
     private const string NoAnswer = "Sholto did not answer in time";
+    private const string Closed =
+        "Sholto closed the connection without a reply: it was closed, or its AI assistant switch was turned off";
     private const string NotValid = "Sholto sent a reply that is not valid";
 
     private readonly ISocketLocation _location = location;
@@ -34,7 +36,7 @@ public sealed class AppClient(ISocketLocation location, BridgeOptions options) :
             await stream.WriteAsync(request, timeout.Token).ConfigureAwait(false);
             using var reader = new StreamReader(stream, Encoding.UTF8);
             var line = await reader.ReadLineAsync(timeout.Token).ConfigureAwait(false);
-            return line is null ? Failed(NotValid) : Read(line);
+            return line is null ? Failed(Closed) : Read(line);
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
@@ -42,7 +44,7 @@ public sealed class AppClient(ISocketLocation location, BridgeOptions options) :
         }
         catch (Exception e) when (e is IOException or SocketException)
         {
-            return Failed(NotValid);
+            return Failed(Closed);
         }
     }
 

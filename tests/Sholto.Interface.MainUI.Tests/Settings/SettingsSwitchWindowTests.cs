@@ -2,12 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using Sholto.App.Audio.Decoding;
 using Sholto.Data.Assistant;
-using Sholto.Data.Messaging;
 using Sholto.Interface.MainUI.Tests.HeadlessWindows;
 using Sholto.Interface.MainUI.Tests.Tutorial;
-using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.Settings;
 
@@ -82,6 +79,8 @@ public sealed class SettingsSwitchWindowTests : IDisposable
 
         Assert.True(ProblemText().IsEffectivelyVisible);
         Assert.Equal("Another Sholto has it.", ProblemText().Text);
+        var icon = Assert.Single(((Grid)ProblemText().Parent!).Children.OfType<Avalonia.Controls.Shapes.Path>());
+        Assert.NotNull(icon.Data);
     }
 
     private TextBlock ProblemText() =>

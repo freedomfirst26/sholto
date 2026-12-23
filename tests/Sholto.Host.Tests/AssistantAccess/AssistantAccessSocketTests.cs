@@ -37,7 +37,7 @@ public sealed class AssistantAccessSocketTests : IDisposable
 
         app.Turn(false);
 
-        Assert.Equal(0, await idle.ReceiveAsync(new byte[1], SocketFlags.None, Limit(1)));
+        await AssertClosedAsync(idle);
         Assert.False(File.Exists(SocketPath));
         await Assert.ThrowsAnyAsync<SocketException>(ConnectAsync);
 
@@ -60,7 +60,7 @@ public sealed class AssistantAccessSocketTests : IDisposable
 
         app.Turn(false);
 
-        Assert.Equal(0, await client.ReceiveAsync(new byte[1], SocketFlags.None, Limit(1)));
+        await AssertClosedAsync(client);
         Assert.False(File.Exists(SocketPath));
         Assert.DoesNotContain(app.Rig.Logs.Lines, line => line.Level == LogLevel.Error);
     }
@@ -109,6 +109,19 @@ public sealed class AssistantAccessSocketTests : IDisposable
         app.Dispose();
 
         Assert.False(File.Exists(SocketPath));
+    }
+
+    /// <summary>Closed within a second: an end, or a reset when the app had not picked the connection up yet.</summary>
+    private async Task AssertClosedAsync(Socket client)
+    {
+        try
+        {
+            Assert.Equal(0, await client.ReceiveAsync(new byte[1], SocketFlags.None, Limit(1)));
+        }
+        catch (SocketException ex)
+        {
+            Assert.Equal(SocketError.ConnectionReset, ex.SocketErrorCode);
+        }
     }
 
     private CancellationToken Limit(double seconds)

@@ -12,6 +12,8 @@ namespace Sholto.Interface.Mcp.Endpoint;
 public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWireCodec codec,
     IOptions<McpOptions> options, ILog log) : IMcpEndpoint
 {
+    private const string CouldNotOpen = "The connection could not be opened. Sholto's log says why.";
+    private const string AnotherSholto = "Another open Sholto has the connection. Close it, then turn this off and on again.";
     private const int Backlog = 8;
     private const int ProbeMilliseconds = 250;
     private const UnixFileMode PrivateFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
@@ -32,20 +34,19 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
         if (string.IsNullOrEmpty(_options.SocketPath))
         {
             _log.Warn("MCP socket path is empty; not listening");
-            return null;
+            return CouldNotOpen;
         }
 
         try
         {
-            Listen(_options.SocketPath);
+            return Listen(_options.SocketPath);
         }
         catch (Exception ex)
         {
             CloseListener();
             _log.Error($"could not listen on {_options.SocketPath}; MCP is off: {ex.Message}");
+            return CouldNotOpen;
         }
-
-        return null;
     }
 
     public void Dispose()
@@ -58,15 +59,23 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
         _stop.Dispose();
     }
 
-    private void Listen(string path)
+    /// <summary>Why it does not listen, or null.</summary>
+    private string? Listen(string path)
     {
+        // A socket has no length, so this is some other file, there because of a mistyped SHOLTO_MCP_SOCKET.
+        if (File.Exists(path) && new FileInfo(path).Length > 0)
+        {
+            _log.Error($"{path} is a file and not a socket; it is left alone and MCP is off");
+            return $"There is already a file at {path}, and it is not Sholto's.";
+        }
+
         MakePrivateFolder(Path.GetDirectoryName(Path.GetFullPath(path))!);
         if (File.Exists(path))
         {
             if (IsAnswered(path))
             {
                 _log.Warn($"another Sholto is already listening on {path}; MCP is off in this instance");
-                return;
+                return AnotherSholto;
             }
 
             File.Delete(path);
@@ -93,6 +102,7 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
         // On the pool, so that nothing resumes on the app thread Start was called on.
         var stop = _stop.Token;
         _ = Task.Run(() => AcceptLoopAsync(listener, stop));
+        return null;
     }
 
     private void MakePrivateFolder(string folder)

@@ -7,7 +7,6 @@
 
     <UserControl.Resources>
         <!-- Geometry, not colour. The warning triangle is the same shape as the search overlay's DeckSlotWarnGlyph. -->
-        <StreamGeometry x:Key="ReportWarnGlyph">M8,1.5L15,14.5H1Z M7.25,6H8.75V10H7.25Z M7.25,11.25H8.75V12.75H7.25Z</StreamGeometry>
         <StreamGeometry x:Key="ReportOkGlyph">F0 M8,1A7,7 0 1 0 8,15A7,7 0 1 0 8,1Z M7,10.6L4.4,8L5.4,7L7,8.6L10.6,5L11.6,6Z</StreamGeometry>
         <StreamGeometry x:Key="ReportTickGlyph">M2.5,8.2L3.7,7L6.3,9.6L12.3,3.6L13.5,4.8L6.3,12Z</StreamGeometry>
         <!-- Fallback: a ring with its right half filled. -->

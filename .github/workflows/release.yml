@@ -90,6 +90,12 @@ jobs:
         run: |
           dotnet publish src/Sholto.Setup/Sholto.Setup.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
 
+      # The MCP bridge, sholto-mcp: an AI assistant starts it, and it talks to the running Sholto. Not trimmed or NativeAOT:
+      # the MCP SDK is not proven under either here.
+      - name: Publish the MCP bridge
+        run: |
+          dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
+
       - name: Ship the beat model's licence
         run: cp tools/beat-model/LICENSE-beat-this.txt dist/models/
 
