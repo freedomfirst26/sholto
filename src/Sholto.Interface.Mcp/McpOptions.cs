@@ -53,4 +53,16 @@ public sealed class McpOptions
 
     /// <summary>How long a set list tool waits for its answer.</summary>
     public double SetListWaitSeconds { get; set; } = 20;
+
+    /// <summary>The folder screenshots are saved in, beside the socket.</summary>
+    public string ScreenshotFolder { get; set; } = "screenshots";
+
+    /// <summary>What every screenshot's file name starts with; only files named so are cleared away.</summary>
+    public string ScreenshotPrefix { get; set; } = "sholto-";
+
+    /// <summary>How many screenshots are kept; older ones are deleted. The newest always stays.</summary>
+    public int ScreenshotsKept { get; set; } = 10;
+
+    /// <summary>How long a screenshot waits for the window to be drawn and the file written.</summary>
+    public double ScreenshotWaitSeconds { get; set; } = 10;
 }
