@@ -127,6 +127,17 @@ under NVIDIA's own licences; Sholto never ships them, the installer fetches them
 
 Debug builds from source also reference AvaloniaUI.DiagnosticsSupport (AvaloniaUI OÜ; no licence stated in the package). It is not part of release builds or the release archives.
 
+## Developer tool: the MCP bridge (built from source, not redistributed)
+
+`sholto-mcp` (`src/Sholto.McpBridge`) lets Claude Code drive a running Sholto. It is a developer tool, built from source; it and the packages
+below are not in the release archives, and Sholto itself does not use them. The licences are the ones each package states.
+
+| Package | Role | License |
+|---|---|---|
+| ModelContextProtocol.Core 2.5.0 (the Model Context Protocol C# SDK, <https://github.com/modelcontextprotocol/csharp-sdk>; © Model Context Protocol a Series of LF Projects, LLC.) | speaks MCP to Claude Code | Apache-2.0 |
+| Microsoft.Extensions.AI.Abstractions 11.1.0 | needed by the SDK | MIT |
+| Microsoft.Extensions.Logging.Abstractions 11.0.1 | needed by the SDK | MIT |
+
 ## Keeping this file honest
 
 Any PR that adds a dependency must add it here with its license — see
