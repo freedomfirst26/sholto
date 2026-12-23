@@ -6,6 +6,7 @@ using Sholto.Host.Stacks;
 namespace Sholto.Host.Tests.AssistantAccess;
 
 /// <summary>The composed app has the switch on its bus and listens to nobody until it is started.</summary>
+[Collection(ComposedAppCollection.Name)]
 public sealed class AssistantAccessRegistrationTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("sag").FullName;
