@@ -1,3 +1,4 @@
+using Sholto.TestSupport.Allocation;
 using System.Diagnostics;
 using Sholto.Interface.MainUI.Controls;
 
@@ -185,11 +186,13 @@ public sealed class WaveformBeatGridLayoutTests(ITestOutputHelper output)
         double oldUs = sw.Elapsed.TotalMicroseconds / oldFrames;
 
         const int newFrames = 20_000;
-        long allocated = GC.GetAllocatedBytesForCurrentThread();
-        sw.Restart();
-        for (int i = 0; i < newFrames; i++) layout.Layout(beats, downbeats, spp, positions[i % positions.Length], ppp, width);
-        double newUs = sw.Elapsed.TotalMicroseconds / newFrames;
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        double newUs = 0;
+        long bytes = new AllocationWindows(1).Measure(() =>
+        {
+            sw.Restart();
+            for (int i = 0; i < newFrames; i++) layout.Layout(beats, downbeats, spp, positions[i % positions.Length], ppp, width);
+            newUs = sw.Elapsed.TotalMicroseconds / newFrames;
+        }).Bytes[0];
 
         var flagsSw = Stopwatch.StartNew();
         new WaveformBeatGridLayout().Layout(beats, downbeats, spp, positions[0], ppp, width);

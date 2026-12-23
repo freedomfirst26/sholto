@@ -59,4 +59,20 @@ public sealed class RouterAllocationTests(ITestOutputHelper output)
 
         Assert.Equal(0, result.AllocatingWindows);
     }
+
+    /// <summary>The app's timing log counts these: SoundFlow's multichannel pan makes one float[4] in the router's Process and one in
+    /// the device's master mixer. More than that would be ours.</summary>
+    [Fact]
+    public void On_a_controller_the_whole_device_pull_allocates_only_SoundFlows_two_pan_arrays()
+    {
+        const int panArrayBytes = 40; // float[4]: 24 bytes of array header and 16 of samples
+        var device = new SoundFlow.Components.Mixer(_engine, new AudioFormat { SampleRate = 48000, Channels = 4, Format = SampleFormat.F32 }, isMasterMixer: true);
+        device.AddComponent(Router(4));
+        var buffer = new float[Frames * 4];
+        for (int i = 0; i < 50; i++) { Array.Clear(buffer); device.Process(buffer, 4); }
+
+        var result = new AllocationWindows(200).Measure(() => { Array.Clear(buffer); device.Process(buffer, 4); });
+
+        Assert.InRange(result.Bytes.Max(), 0, 2 * panArrayBytes);
+    }
 }
