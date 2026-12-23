@@ -16,6 +16,10 @@ internal sealed class FakeTrackLoader : ITrackLoader
     {
     }
 
+    public void Handle(in LoadTrackIntoDeck command)
+    {
+    }
+
     public void Handle(in ReanalyzeSelected command)
     {
     }
