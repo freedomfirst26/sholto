@@ -53,6 +53,7 @@ public class RealToolIntegrationTests
         try
         {
             var stems = await step.AnalyzeAsync(fixture, new NullAnalysisReporter());
+            Assert.NotNull(new StemManifestFile().Read(stems));
             foreach (var s in stems.All)
             {
                 Assert.True(File.Exists(s), $"missing stem file {s}");

@@ -89,4 +89,23 @@ public class TrackAnalysisRunStemSchedulingTests
         for (int i = 0; i < mixture.Length; i++)
             Assert.Equal(mixture[i], s.Drums.Span[i] + s.Vocals.Span[i] + s.Bass.Span[i] + s.Other.Span[i], 1e-6f);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Without_the_separator_only_a_track_with_stems_on_disk_gets_them(bool onDisk)
+    {
+        var rig = new TrackAnalysisRunRig();
+        rig.Pipeline.IsAvailable = false;
+        rig.Pipeline.HasStemsOnDisk = onDisk;
+
+        rig.Load(TrackA);
+        await rig.Pipeline.BasicStarted(TrackA).WaitAsync(SignalCap);
+        rig.Pipeline.CompleteAll(TrackA, bpm: 120);
+        if (onDisk) await rig.SettleUntil(() => rig.StemsReady.Count == 1);
+        else await rig.Settle();
+
+        Assert.Equal(onDisk ? 1 : 0, rig.Pipeline.StemsCount(TrackA));
+        Assert.Equal(onDisk ? 1 : 0, rig.StemsReady.Count);
+    }
 }

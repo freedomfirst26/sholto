@@ -26,6 +26,18 @@ public class StemWorkerDeviceTests
         Assert.Equal(expected, args[at + 1]);
     }
 
+    [Fact]
+    public async Task The_worker_decodes_with_the_same_ffmpeg_as_the_decks()
+    {
+        var tool = new ArgsRecordingTool();
+        var step = new ToolStemAnalysisStep(tool, _ => "/work", new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory(), "/opt/ffmpeg");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => step.AnalyzeAsync("/music/a.mp3", new NullAnalysisReporter()));
+
+        var args = tool.Args!.ToList();
+        Assert.Equal("/opt/ffmpeg", args[args.IndexOf("--ffmpeg") + 1]);
+    }
+
     [LinuxOnlyFact(ProbeRigReason)]
     public async Task Probe_reports_cuda_when_the_worker_says_cuda()
     {

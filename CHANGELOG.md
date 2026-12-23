@@ -70,6 +70,8 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Muting the drums now really removes them.** On loud tracks about half of the drums kept playing with the drums muted, and on some tracks the whole song echoed. Each part now plays at its true level, and Sholto checks that the parts match the track before it uses them together.
+- **Tracks split into stems before this version are split again the first time you load them.** It happens in the background, one track at a time as you load them; until it is done the deck plays the original track and the stems show as not ready.
 - **Click the chain between the decks to turn Magnalock off.** Off, the platter moves the deck freely and it stays where you put it: no snap, no hold on the wheel, no green glow. BEAT SYNC still locks when you press it. Click the chain again to turn it back on; Sholto remembers your choice.
 - **Halving a loop now stops at 1/32 of a beat.** Keep pressing CUE/LOOP CALL ◀ and the loop holds at its shortest musical length instead of shrinking to a buzz; it never lets go of the track.
 - **The Echo pad on PAD FX1 no longer looks dead.** Pad 1 is now always lit on that page, like the other pad effects (pads 2 to 7), instead of only while you hold it.

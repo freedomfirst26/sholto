@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Dev-only: separate one track with demucs 4.1.0's htdemucs exactly as the demucs CLI does (shifts=1, split, overlap 0.25,
 rescale clipping, 16-bit WAV), but with the random shift fixed, so the result is reproducible and comparable with
-sholto-stems --shift-offset N. Writes <out>/htdemucs/{drums,bass,other,vocals}.wav.
+sholto-stems --shift-offset N. Writes <out>/htdemucs/{drums,bass,other,vocals}.wav,
+and a stems.json with what the rescaling divided each stem by, for compare.py.
 
 Needs demucs and torch (the very dependency sholto-stems replaces); run it with demucs's own interpreter:
   python reference.py TRACK OUT_DIR [--shift-offset 11025] [--device cuda|cpu]
 """
 import argparse
+import json
 import types
 from pathlib import Path
 
@@ -30,3 +32,5 @@ folder = Path(args.out) / "htdemucs"
 folder.mkdir(parents=True, exist_ok=True)
 for name, wav in stems.items():
     save_audio(wav, folder / f"{name}.wav", samplerate=separator.samplerate, clip="rescale", bits_per_sample=16, as_float=False)
+divisors = {name: max(1.01 * float(wav.abs().max()), 1.0) for name, wav in stems.items()}
+(folder / "stems.json").write_text(json.dumps({"divisors": divisors}))
