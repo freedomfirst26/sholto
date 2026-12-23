@@ -27,6 +27,7 @@ public interface IDeckLooping
     void EnableBeatLoop(int bars);
 
     /// <summary>Halve the active loop's length (loop-in stays, loop-out moves).
+    /// Ignored when that would be shorter than <see cref="LoopOptions.MinBeats"/>: the loop runs on unchanged.
     /// No-op if not looping.</summary>
     void HalveLoop();
 

@@ -137,16 +137,67 @@ public class HeadphoneMixTests
         }
     }
 
-    [Fact]
-    public void MASTER_CUE_puts_the_master_on_the_cue_side_so_fully_CUE_hears_it_and_fully_MASTER_hears_it_once()
+    /// <summary>Both decks on the master (deck 1 at 0.8, deck 2 at 0.3), so a second helping of the master would show. The phones
+    /// are the cued decks at full level times the CUE gain plus the master mix times the MASTER gain, sample for sample, whatever
+    /// MASTER CUE says; the speakers are the master mix alone. A null knob (not turned yet) is the cue side plus, with MASTER CUE
+    /// on, the master.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void The_phones_and_the_speakers_carry_exactly_the_expected_mix(bool cue1, bool cue2)
     {
-        var cueEnd = Render(Knob(0), masterCue: true);
-        var masterEnd = Render(Knob(127), masterCue: true);
+        foreach (int? knob in new int?[] { null, 0, 64, 127 })
+            foreach (bool masterCue in new[] { false, true })
+                AssertExactMix(knob, masterCue, cue1, cue2);
+    }
 
-        Assert.InRange(Phones(cueEnd, MasterTone), -6.1, -5.9);
-        Assert.InRange(Phones(cueEnd, CueTone), -6.1, -5.9);
-        Assert.InRange(Phones(masterEnd, MasterTone), -6.1, -5.9); // not doubled
-        Assert.True(Phones(masterEnd, CueTone) < Silent);
+    private void AssertExactMix(int? knob, bool masterCue, bool cue1, bool cue2)
+    {
+        const float Master1 = 0.8f, Master2 = 0.3f;
+        IMixSource Deck1() => new ToneSource(_engine, _stereo, MasterTone, Amplitude, Master1, cue1);
+        IMixSource Deck2() => new ToneSource(_engine, _stereo, CueTone, Amplitude, Master2, cue2);
+        var mix = knob is { } midi ? Knob(midi) : null;
+        float cueGain = mix?.Cue ?? 1f, masterGain = mix?.Master ?? (masterCue ? 1f : 0f);
+
+        // Built directly: no headroom gain and no limiter, so every sample is the plain sum.
+        var router = new CueOutputRouter(_engine, _device, [Deck1(), Deck2()], null, new NullMasterTap(), masterCue, headphoneMix: mix);
+        var buffer = new float[Frames * 4];
+        router.Process(buffer, 4);
+
+        var tone1 = new float[Frames * 2];
+        var tone2 = new float[Frames * 2];
+        Deck1().Component.Process(tone1, 2);
+        Deck2().Component.Process(tone2, 2);
+        float phones1 = (cue1 ? 1f : 0f) * cueGain + Master1 * masterGain;
+        float phones2 = (cue2 ? 1f : 0f) * cueGain + Master2 * masterGain;
+        var expected = new float[Frames * 4];
+        for (int f = 0; f < Frames; f++)
+        {
+            expected[f * 4] = expected[f * 4 + 1] = tone1[f * 2] * Master1 + tone2[f * 2] * Master2;
+            expected[f * 4 + 2] = expected[f * 4 + 3] = tone1[f * 2] * phones1 + tone2[f * 2] * phones2;
+        }
+        Assert.True(expected.AsSpan().SequenceEqual(buffer), $"wrong mix: knob {knob?.ToString() ?? "untouched"}, MASTER CUE {masterCue}, CUE {cue1}/{cue2}");
+    }
+
+    [Fact]
+    public void The_first_turn_takes_the_master_off_the_CUE_end_of_a_live_router_with_MASTER_CUE_on()
+    {
+        var router = _factory.Create(_engine, _device,
+            [new ToneSource(_engine, _stereo, MasterTone, Amplitude, 1f, false), new ToneSource(_engine, _stereo, CueTone, Amplitude, 0f, true)],
+            true, new NullMasterTap(), null);
+        var buffer = new float[Frames * 4];
+        router.Process(buffer, 4);
+        Assert.InRange(Phones(buffer, MasterTone), -6.1, -5.9);
+
+        router.HeadphoneMix = Knob(0);
+        Array.Clear(buffer);
+        router.Process(buffer, 4);
+
+        Assert.True(Phones(buffer, MasterTone) < Silent);
+        Assert.InRange(Phones(buffer, CueTone), -6.1, -5.9);
+        Assert.True(router.MasterCueActive);
     }
 
     [Fact]

@@ -1016,7 +1016,7 @@
           "id": "mastercue.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Sends the master mix \u2014 what the crowd hears \u2014 to your headphones, so you can check it without picking a deck. Press again to take it out."
+          "result": "Sends the master mix \u2014 what the crowd hears \u2014 to your headphones, so you can check it without picking a deck. Press again to take it out. Once you have turned Headphones MIX, that knob alone decides how much master you hear."
         }
       ]
     },
