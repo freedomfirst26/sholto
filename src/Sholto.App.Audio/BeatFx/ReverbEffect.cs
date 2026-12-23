@@ -1,11 +1,9 @@
 using System.Threading;
-using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -21,16 +19,10 @@ namespace Sholto.App.Audio.BeatFx;
 /// Lock-free like <see cref="EchoEffect"/>: control threads compute the comb coefficients and publish them with
 /// <see cref="Volatile"/>; the audio thread reads them. All delay lines are allocated in the constructor.
 /// </summary>
-public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
+public sealed class ReverbEffect : BeatSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.Reverb;
-
-    /// <summary>Id of the on/off parameter.</summary>
-    public const int EnabledParamId = 0;
-
-    /// <summary>Id of the decay-length parameter, in beats.</summary>
-    public const int BeatsParamId = 1;
 
     private const double MinBeats = 1, MaxBeats = 16, DefaultBeats = 4;
 
@@ -41,7 +33,6 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
     private const int StereoSpread = 23;
     private const float AllpassGain = 0.5f;
 
-    private readonly EffectParam[] _paramTable;
     private readonly int _sampleRate;
     private readonly int _channels;
     private readonly int _combs;
@@ -59,23 +50,12 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
     private readonly double _minSeconds;
     private readonly double _maxSeconds;
 
-    private int _enabled; // 0/1, Volatile-accessed
-    private double _beats = DefaultBeats;
-    private double _bpm = DeckMixer.DefaultBpm;
-
     // Audio-thread-only.
     private float _inputGain;
 
-    internal ReverbEffect(SfEngine engine, AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage, BeatFxRackOptions options)
-        : base(outputStage)
+    internal ReverbEffect(AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage, BeatFxRackOptions options)
+        : base(outputStage, MinBeats, MaxBeats, DefaultBeats)
     {
-        _ = engine; // kept for parity with the other chain effects
-        _paramTable =
-        [
-            new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear),
-            MixParam,
-        ];
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _combs = _combTuning.Length;
@@ -103,33 +83,14 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
         _minSeconds = options.ReverbMinSeconds;
         _maxSeconds = options.ReverbMaxSeconds;
         _gainAlpha = tempoMath.FiveMsGainAlpha(_sampleRate);
-        RecomputeFeedback();
-    }
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
-
-    /// <summary>Decay length in beats, clamped to 1..16. Any thread.</summary>
-    public double Beats
-    {
-        get => _beats;
-        set { _beats = Math.Clamp(value, MinBeats, MaxBeats); RecomputeFeedback(); }
+        OnTimingChanged();
     }
 
     /// <summary>The decay time the combs are tuned to now, in seconds (RT60).</summary>
-    public double DecaySeconds => Math.Clamp(_beats * 60.0 / _bpm, _minSeconds, _maxSeconds);
-
-    /// <summary>Feed the reverb (on) or let its tail ring out (off). Any thread.</summary>
-    public void SetEnabled(bool on) => Volatile.Write(ref _enabled, on ? 1 : 0);
+    public double DecaySeconds => Math.Clamp(LengthSeconds, _minSeconds, _maxSeconds);
 
     /// <inheritdoc/>
-    public void SetTempo(double bpm)
-    {
-        _bpm = bpm > 0 ? bpm : DeckMixer.DefaultBpm;
-        RecomputeFeedback();
-    }
-
-    private void RecomputeFeedback()
+    protected override void OnTimingChanged()
     {
         double rt60 = DecaySeconds;
         for (int i = 0; i < _combLine.Length; i++)
@@ -138,19 +99,6 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
             Volatile.Write(ref _combFeedback[i], (float)g);
         }
     }
-
-    /// <inheritdoc/>
-    protected override void SetEffectParam(int paramId, double value)
-    {
-        switch (paramId)
-        {
-            case EnabledParamId: SetEnabled(value != 0); break;
-            case BeatsParamId: Beats = value; break;
-        }
-    }
-
-    /// <inheritdoc/>
-    protected override void ResetControlTargets() => SetEnabled(false);
 
     /// <inheritdoc/>
     protected override void ResetState()
@@ -166,7 +114,7 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
     /// <inheritdoc/>
     protected override void ProcessBuffer(Span<float> buffer, int channels)
     {
-        float target = Volatile.Read(ref _enabled) != 0 ? 1f : 0f;
+        float target = IsOn ? 1f : 0f;
         float gain = _inputGain;
         float damp = _damp, undamp = 1f - _damp;
         int chCount = Math.Min(channels, _channels);
@@ -215,7 +163,4 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
         }
         _inputGain = gain;
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel) => sample; // not on any playback path
 }

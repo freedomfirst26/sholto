@@ -1,12 +1,9 @@
 using System.Threading;
-using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
-using SoundFlow.Abstracts;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -24,32 +21,19 @@ namespace Sholto.App.Audio.BeatFx;
 /// / <see cref="SetTempo"/>; the audio thread reads it once per buffer via
 /// <c>Volatile.Read</c>. The capture buffer is a fixed-capacity array per
 /// channel, allocated once at construction, sized for the slowest tempo /
-/// longest roll this effect supports — no allocation in <see cref="Process"/>
-/// or <see cref="ProcessSample"/>.
+/// longest roll this effect supports — no allocation in <see cref="ProcessBuffer"/>.
 ///
 /// Mix 0 is dry out while capture and hold keep running.
 /// The press/release ramp snaps onto 0 or 1 (<see cref="SmoothingExtensions.SmoothToward"/>), so released it
 /// is exactly dry instead of carrying a subnormal repeat gain.
 /// </summary>
-public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
+public sealed class BeatRepeatEffect : BeatSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.Roll;
 
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
-
-    /// <inheritdoc/>
-    protected override void SetEffectParam(int paramId, double value)
-    {
-        switch (paramId)
-        {
-            case 0: SetEnabled(value != 0); break;
-            case 1: Beats = value; break;
-        }
-    }
+    // Roll length. The default is a 16th-note style stutter.
+    private const double MinBeats = 0.0625, MaxBeats = 4, DefaultBeats = 0.25;
 
     // Ring/capture buffer sized generously (4 s per channel) so even the
     // longest roll (2 beats) at a slow track (30 BPM: 2 beats = 4 s) fits —
@@ -58,54 +42,31 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 
     private readonly int _sampleRate;
     private readonly int _capacityFrames;
-    // One capture buffer per channel — keeps left/right fully independent, so
-    // ProcessSample (called per-channel, no frame grouping) stays correct
-    // without needing to know about the other channel.
+    // One capture buffer per channel — keeps left/right fully independent.
     private readonly float[][] _captureLine;
 
-    // Target on/off — read lock-free; ramped into _repeatGain over ~5ms so a
-    // press/release mid-buffer doesn't click. Also doubles as the dry/wet
-    // crossfade that makes release sound like a catch-up rather than a jump.
-    private int _enabled; // 0/1, Volatile-accessed (no bool Volatile overload)
+    // The on/off switch ramped over ~5ms so a press/release mid-buffer
+    // doesn't click. Also doubles as the dry/wet crossfade that makes
+    // release sound like a catch-up rather than a jump.
     private float _repeatGain;
     private readonly float _gainAlpha;
 
-    // Target roll length in samples — recomputed by SetTempo/Beats, read
+    // Target roll length in samples — recomputed by OnTimingChanged, read
     // lock-free. Taken into _activePeriod on each press, and again whenever it changes
     // mid-hold (a BEAT arrow press), which restarts the capture at the new length.
     private int _periodSamples;
 
-    // Audio-thread-owned state (Process/ProcessSample only).
+    // Audio-thread-owned state (ProcessBuffer only).
     private bool _wasEnabled;
     private int _activePeriod = 1;
     private int _phase;
     private bool _capturing;
 
-    private double _lastBpm = DeckMixer.DefaultBpm;
-    private double _beats = 0.25;
-
-    /// <summary>Roll length, in fractions of a beat. 0.25 (the default) is a
-    /// 16th-note style stutter. Setting this recomputes the target period
-    /// immediately from the last tempo passed to <see cref="SetTempo"/>, but
-    /// only affects the NEXT press — see <see cref="_activePeriod"/>.</summary>
-    public double Beats
-    {
-        get => _beats;
-        set { _beats = value; RecomputeDelay(); }
-    }
-
     private readonly ITempoMath _tempoMath;
 
-    internal BeatRepeatEffect(SfEngine engine, AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage)
-        : base(outputStage)
+    internal BeatRepeatEffect(AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage)
+        : base(outputStage, MinBeats, MaxBeats, DefaultBeats)
     {
-        _ = engine; // base is parameterless; param kept for API parity with the other modifiers
-        _paramTable =
-        [
-            new(0, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(1, "Beats",   0.0625, 4.0, 0.25, EffectParamCurve.Linear),
-            MixParam,
-        ];
         _tempoMath = tempoMath;
         _sampleRate = format.SampleRate;
         int channels = Math.Max(1, format.Channels);
@@ -117,33 +78,15 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
         // ~5 ms one-pole ramp — same shape/tau as EchoEffect's input-gain ramp.
         _gainAlpha = _tempoMath.FiveMsGainAlpha(_sampleRate);
 
-        SetTempo(DeckMixer.DefaultBpm); // sane default so a period exists even before the first press
-    }
-
-    private void RecomputeDelay()
-    {
-        int samples = _tempoMath.BeatsToSamples(_beats, _lastBpm, _sampleRate, _capacityFrames);
-        Volatile.Write(ref _periodSamples, samples);
-    }
-
-    /// <summary>Press (true) engages the roll — a fresh slice is captured
-    /// starting from this instant. Release (false) fades the live signal back
-    /// in; see the class doc for why that alone is the catch-up. Safe to call
-    /// from any thread.</summary>
-    public void SetEnabled(bool on) => Volatile.Write(ref _enabled, on ? 1 : 0);
-
-    /// <summary>Recompute the roll length from a BPM, the same way
-    /// <see cref="EchoEffect.SetTempo"/> does. Safe to call from any
-    /// thread.</summary>
-    public void SetTempo(double bpm)
-    {
-        if (bpm <= 0) bpm = DeckMixer.DefaultBpm;
-        _lastBpm = bpm;
-        RecomputeDelay();
+        OnTimingChanged(); // sane default so a period exists even before the first press
     }
 
     /// <inheritdoc/>
-    protected override void ResetControlTargets() => SetEnabled(false);
+    protected override void OnTimingChanged()
+    {
+        int samples = _tempoMath.BeatsToSamples(Beats, Bpm, _sampleRate, _capacityFrames);
+        Volatile.Write(ref _periodSamples, samples);
+    }
 
     /// <inheritdoc/>
     protected override void ResetState()
@@ -158,7 +101,7 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 
     protected override void ProcessBuffer(Span<float> buffer, int channels)
     {
-        bool onTarget = Volatile.Read(ref _enabled) != 0;
+        bool onTarget = IsOn;
         float targetGain = onTarget ? 1f : 0f;
         float gain = _repeatGain;
         int lineCount = _captureLine.Length;
@@ -226,56 +169,5 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
         _phase = phase;
         _capturing = capturing;
         _wasEnabled = wasEnabled;
-    }
-
-    public override float ProcessSample(float sample, int channel)
-    {
-        // Single-sample path: not the hot path (Process handles real
-        // playback) — same caveat as EchoEffect.ProcessSample about
-        // multi-channel calls desyncing L/R phase; acceptable for the same
-        // reason (nothing in this codebase drives modifiers through
-        // ProcessSample today).
-        if ((uint)channel >= (uint)_captureLine.Length) return sample;
-
-        bool onTarget = Volatile.Read(ref _enabled) != 0;
-        if (onTarget && !_wasEnabled)
-        {
-            _activePeriod = Math.Clamp(Volatile.Read(ref _periodSamples), 1, _capacityFrames - 1);
-            _phase = 0;
-            _capturing = true;
-        }
-        else if (onTarget)
-        {
-            int target = Math.Clamp(Volatile.Read(ref _periodSamples), 1, _capacityFrames - 1);
-            if (target != _activePeriod)
-            {
-                _activePeriod = target;
-                _phase = 0;
-                _capturing = true;
-            }
-        }
-        _wasEnabled = onTarget;
-
-        float targetGain = onTarget ? 1f : 0f;
-        _repeatGain = _repeatGain.SmoothToward(targetGain, _gainAlpha);
-
-        var line = _captureLine[channel];
-        float repeated;
-        if (_capturing)
-        {
-            line[_phase] = sample;
-            repeated = sample;
-        }
-        else
-        {
-            repeated = line[_phase];
-        }
-
-        float output = sample * (1f - _repeatGain) + repeated * _repeatGain;
-
-        _phase++;
-        if (_phase >= _activePeriod) { _phase = 0; _capturing = false; }
-
-        return output;
     }
 }

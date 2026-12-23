@@ -2,7 +2,6 @@ using System.Threading;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Effects;
 
@@ -40,7 +39,6 @@ public sealed class TrimEffect : DeckEffect
     private const float SmoothSeconds = 0.01f;
     private const float SnapEpsilon = 1e-5f;
 
-    private readonly EffectParam[] _paramTable;
     private readonly float _alpha;
     private readonly double _maxDb;
 
@@ -49,25 +47,17 @@ public sealed class TrimEffect : DeckEffect
     private float _targetGain = 1f;   // Volatile-accessed: knob x auto
     private float _gain = 1f;         // audio thread only
 
-    internal TrimEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, TrimOptions options)
-        : base(outputStage)
+    internal TrimEffect(AudioFormat format, IEffectOutputStage outputStage, TrimOptions options)
+        : base(outputStage,
+            new(PositionParamId, "Position", 0.0, 1.0, DefaultPosition, EffectParamCurve.Linear),
+            new(AutoGainParamId, "AutoGain", -AutoGainLimitDb, AutoGainLimitDb, 0.0, EffectParamCurve.Linear))
     {
-        _ = engine;  // base is parameterless; param kept for API parity with the other modifiers
         _maxDb = options.MaxDb;
         _alpha = 1f - MathF.Exp(-1f / (SmoothSeconds * format.SampleRate));
-        _paramTable =
-        [
-            new(PositionParamId, "Position", 0.0, 1.0, DefaultPosition, EffectParamCurve.Linear),
-            new(AutoGainParamId, "AutoGain", -AutoGainLimitDb, AutoGainLimitDb, 0.0, EffectParamCurve.Linear),
-            MixParam,
-        ];
     }
 
     /// <inheritdoc/>
     public override string EffectId => EffectKey;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <inheritdoc/>
     protected override void SetEffectParam(int paramId, double value)
@@ -126,15 +116,5 @@ public sealed class TrimEffect : DeckEffect
             for (int ch = 0; ch < channels; ch++) buffer[b + ch] *= gain;
         }
         _gain = gain;
-    }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel)
-    {
-        // Single-sample path: not the hot path (Process handles real playback).
-        float target = Volatile.Read(ref _targetGain);
-        _gain += (target - _gain) * _alpha;
-        if (MathF.Abs(target - _gain) < SnapEpsilon) _gain = target;
-        return sample * _gain;
     }
 }

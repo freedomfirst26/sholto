@@ -42,8 +42,8 @@ public class EffectDriveReferenceTests
     [Fact]
     public void The_filter_sounds_as_it_did_at_the_old_level()
     {
-        var old = new DjFilter(null!, Format, new EffectOutputStage(Format), inputReference: 1f);
-        var now = new DjFilter(null!, Format, new EffectOutputStage(Format), Reference);
+        var old = new DjFilter(Format, new EffectOutputStage(Format), inputReference: 1f);
+        var now = new DjFilter(Format, new EffectOutputStage(Format), Reference);
         old.SetPosition(0.15f); now.SetPosition(0.15f); // resonant low-pass, deep into the drive
         AssertSameSound(old, now);
     }
@@ -51,8 +51,8 @@ public class EffectDriveReferenceTests
     [Fact]
     public void Crush_sounds_as_it_did_at_the_old_level()
     {
-        var old = new CrushEffect(null!, Format, new EffectOutputStage(Format), inputReference: 1f);
-        var now = new CrushEffect(null!, Format, new EffectOutputStage(Format), Reference);
+        var old = new CrushEffect(Format, new EffectOutputStage(Format), inputReference: 1f);
+        var now = new CrushEffect(Format, new EffectOutputStage(Format), Reference);
         old.SetEnabled(true); now.SetEnabled(true);
         AssertSameSound(old, now);
     }

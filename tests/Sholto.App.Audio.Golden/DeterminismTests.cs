@@ -26,6 +26,7 @@ public sealed class DeterminismTests
         yield return new object[] { "eq", (Action<string>)scenarios.RenderEqBands };
         yield return new object[] { "filter", (Action<string>)scenarios.RenderFilterSweep };
         yield return new object[] { "echo", (Action<string>)scenarios.RenderEchoOnOff };
+        yield return new object[] { "pad_fx", (Action<string>)scenarios.RenderPadFx };
         yield return new object[] { "scratch", (Action<string>)scenarios.RenderScratch };
     }
 

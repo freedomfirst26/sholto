@@ -38,41 +38,41 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
         float driveReference = (float)driveOptions.Value.InputReference;
         Chain =
         [
-            (engine, format) => new BiquadEq3Band(engine, format, new EffectOutputStage(format)),
-            (engine, format) => new DjFilter(engine, format, new EffectOutputStage(format), driveReference),
-            (engine, format) => new EchoEffect(engine, format, tempoMath, new EffectOutputStage(format)),
-            (engine, format) => new BeatRepeatEffect(engine, format, tempoMath, new EffectOutputStage(format)),
-            (engine, format) => new CrushEffect(engine, format, new EffectOutputStage(format), driveReference),
-            (engine, format) => new TransEffect(engine, format, new EffectOutputStage(format)),
+            (_, format) => new BiquadEq3Band(format, new EffectOutputStage(format)),
+            (_, format) => new DjFilter(format, new EffectOutputStage(format), driveReference),
+            (_, format) => new EchoEffect(format, tempoMath, new EffectOutputStage(format)),
+            (_, format) => new BeatRepeatEffect(format, tempoMath, new EffectOutputStage(format)),
+            (_, format) => new CrushEffect(format, new EffectOutputStage(format), driveReference),
+            (_, format) => new TransEffect(format, new EffectOutputStage(format)),
             // PAD FX1 pads 5-7: their own instances of the Beat FX Reverb, Flanger and Filter sweep (never shared with the rack).
-            (engine, format) => new ReverbEffect(engine, format, tempoMath, new EffectOutputStage(format), rackOptions),
-            (engine, format) => new FlangerEffect(engine, format, new EffectOutputStage(format), rackOptions),
-            (engine, format) => new FilterSweepEffect(engine, format, new EffectOutputStage(format), rackOptions),
+            (_, format) => new ReverbEffect(format, tempoMath, new EffectOutputStage(format), rackOptions),
+            (_, format) => new FlangerEffect(format, new EffectOutputStage(format), rackOptions),
+            (_, format) => new FilterSweepEffect(format, new EffectOutputStage(format), rackOptions),
         ];
         DeckChain =
         [
-            (engine, format) => new TrimEffect(engine, format, new EffectOutputStage(format), trim),
+            (_, format) => new TrimEffect(format, new EffectOutputStage(format), trim),
             // Chain[1] is the COLOR filter: it goes last so it colours the pad FX and the Beat FX rack as well as the dry
             // deck (a roll/echo/crush/trans or Beat FX engaged while the knob is turned still follows the knob).
             Chain[0], .. Chain.Skip(2),
-            (engine, format) => BuildBeatFxRack(engine, format, tempoMath, beatFxCatalog, rackOptions),
+            (_, format) => BuildBeatFxRack(format, tempoMath, beatFxCatalog, rackOptions),
             Chain[1],
         ];
     }
 
     /// <summary>The Beat FX rack with its own instance of every catalogue effect, in catalogue order. Each member has its
     /// own output stage, so it never shares state with the pad FX.</summary>
-    private BeatFxRack BuildBeatFxRack(SfEngine engine, AudioFormat format, ITempoMath tempoMath, IBeatFxCatalog catalog, BeatFxRackOptions options)
+    private BeatFxRack BuildBeatFxRack(AudioFormat format, ITempoMath tempoMath, IBeatFxCatalog catalog, BeatFxRackOptions options)
     {
-        var members = new List<DeckEffect>(catalog.Entries.Count);
+        var members = new List<BeatSyncedEffect>(catalog.Entries.Count);
         foreach (var entry in catalog.Entries)
         {
             members.Add(entry.Id switch
             {
-                DeckEffectIds.Echo => new EchoEffect(engine, format, tempoMath, new EffectOutputStage(format)),
-                DeckEffectIds.Reverb => new ReverbEffect(engine, format, tempoMath, new EffectOutputStage(format), options),
-                DeckEffectIds.Flanger => new FlangerEffect(engine, format, new EffectOutputStage(format), options),
-                DeckEffectIds.BeatFxFilter => new FilterSweepEffect(engine, format, new EffectOutputStage(format), options),
+                DeckEffectIds.Echo => new EchoEffect(format, tempoMath, new EffectOutputStage(format)),
+                DeckEffectIds.Reverb => new ReverbEffect(format, tempoMath, new EffectOutputStage(format), options),
+                DeckEffectIds.Flanger => new FlangerEffect(format, new EffectOutputStage(format), options),
+                DeckEffectIds.BeatFxFilter => new FilterSweepEffect(format, new EffectOutputStage(format), options),
                 _ => throw new ArgumentException($"No Beat FX effect for catalogue id '{entry.Id}'.", nameof(catalog)),
             });
         }

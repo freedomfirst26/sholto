@@ -1,9 +1,7 @@
 using System.Threading;
-using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
 using Sholto.Data.Effects;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Effects;
 
@@ -38,11 +36,6 @@ public sealed class TransEffect : DeckEffect
 
     /// <summary>Id of the chop-length parameter, in beats.</summary>
     public const int BeatsParamId = 1;
-
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <inheritdoc/>
     protected override void SetEffectParam(int paramId, double value)
@@ -86,16 +79,11 @@ public sealed class TransEffect : DeckEffect
         set => Volatile.Write(ref _beats, Math.Clamp(double.IsNaN(value) ? 0.25 : value, MinBeats, MaxBeats));
     }
 
-    internal TransEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage)
-        : base(outputStage)
-    {
-        _ = engine; // base is parameterless; param kept for API parity with the other modifiers
-        _paramTable =
-        [
+    internal TransEffect(AudioFormat format, IEffectOutputStage outputStage)
+        : base(outputStage,
             new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId,   "Beats",   MinBeats, MaxBeats, 0.25, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(BeatsParamId,   "Beats",   MinBeats, MaxBeats, 0.25, EffectParamCurve.Linear))
+    {
         _sampleRate = format.SampleRate;
         _edgeStep = (float)(1.0 / Math.Max(1.0, EdgeRampSeconds * _sampleRate));
         _defaultGrid = new GridRef(0.0, 60.0 / DeckMixer.DefaultBpm);
@@ -179,8 +167,4 @@ public sealed class TransEffect : DeckEffect
 
         _gain = gain;
     }
-
-    /// <summary>Single-sample path: not used for real playback (see <see cref="EchoEffect.ProcessSample"/>);
-    /// passes the sample through untouched.</summary>
-    public override float ProcessSample(float sample, int channel) => sample;
 }

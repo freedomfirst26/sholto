@@ -1,9 +1,7 @@
 using System.Threading;
 using SoundFlow.Structs;
-using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.Data.Effects;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -19,16 +17,10 @@ namespace Sholto.App.Audio.BeatFx;
 /// Lock-free like <see cref="EchoEffect"/>: control threads publish the LFO step with <see cref="Volatile"/>; the audio
 /// thread reads it once per buffer. The delay line is allocated in the constructor.
 /// </summary>
-public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
+public sealed class FlangerEffect : BeatSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.Flanger;
-
-    /// <summary>Id of the on/off parameter.</summary>
-    public const int EnabledParamId = 0;
-
-    /// <summary>Id of the LFO-period parameter, in beats.</summary>
-    public const int BeatsParamId = 1;
 
     private const double MinBeats = 1, MaxBeats = 32, DefaultBeats = 16;
 
@@ -38,7 +30,6 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
     // Room past the longest delay for the interpolated read.
     private const int GuardFrames = 4;
 
-    private readonly EffectParam[] _paramTable;
     private readonly int _sampleRate;
     private readonly int _channels;
     private readonly float[][] _line;
@@ -48,9 +39,6 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
     private readonly float _feedback;
     private readonly float _rampStep;
 
-    private int _enabled; // 0/1, Volatile-accessed
-    private double _beats = DefaultBeats;
-    private double _bpm = DeckMixer.DefaultBpm;
     private double _phaseStep; // LFO cycles per frame, Volatile-accessed
 
     // Audio-thread-only.
@@ -59,16 +47,9 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
     private float _wet;
     private bool _wasOn;
 
-    internal FlangerEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
-        : base(outputStage)
+    internal FlangerEffect(AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
+        : base(outputStage, MinBeats, MaxBeats, DefaultBeats)
     {
-        _ = engine; // kept for parity with the other chain effects
-        _paramTable =
-        [
-            new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear),
-            MixParam,
-        ];
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _minDelay = (float)(options.FlangerMinDelayMs * 0.001 * _sampleRate);
@@ -79,46 +60,14 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
         for (int ch = 0; ch < _channels; ch++) _line[ch] = new float[_capacity];
         _feedback = (float)Math.Clamp(options.FlangerFeedback, 0.0, 0.95);
         _rampStep = 1f / Math.Max(1, (int)Math.Round(RampSeconds * _sampleRate));
-        RecomputePeriod();
-    }
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
-
-    /// <summary>LFO period in beats, clamped to 1..32. Any thread.</summary>
-    public double Beats
-    {
-        get => _beats;
-        set { _beats = Math.Clamp(value, MinBeats, MaxBeats); RecomputePeriod(); }
+        OnTimingChanged();
     }
 
     /// <summary>The LFO period now, in seconds.</summary>
-    public double PeriodSeconds => _beats * 60.0 / _bpm;
-
-    /// <summary>Flange (on) or pass the sound through (off). Any thread.</summary>
-    public void SetEnabled(bool on) => Volatile.Write(ref _enabled, on ? 1 : 0);
+    public double PeriodSeconds => LengthSeconds;
 
     /// <inheritdoc/>
-    public void SetTempo(double bpm)
-    {
-        _bpm = bpm > 0 ? bpm : DeckMixer.DefaultBpm;
-        RecomputePeriod();
-    }
-
-    private void RecomputePeriod() => Volatile.Write(ref _phaseStep, 1.0 / (PeriodSeconds * _sampleRate));
-
-    /// <inheritdoc/>
-    protected override void SetEffectParam(int paramId, double value)
-    {
-        switch (paramId)
-        {
-            case EnabledParamId: SetEnabled(value != 0); break;
-            case BeatsParamId: Beats = value; break;
-        }
-    }
-
-    /// <inheritdoc/>
-    protected override void ResetControlTargets() => SetEnabled(false);
+    protected override void OnTimingChanged() => Volatile.Write(ref _phaseStep, 1.0 / (PeriodSeconds * _sampleRate));
 
     /// <inheritdoc/>
     protected override void ResetState()
@@ -133,7 +82,7 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
     /// <inheritdoc/>
     protected override void ProcessBuffer(Span<float> buffer, int channels)
     {
-        bool on = Volatile.Read(ref _enabled) != 0;
+        bool on = IsOn;
         if (on && !_wasOn && _wet == 0f)
         {
             foreach (var line in _line) Array.Clear(line);
@@ -186,7 +135,4 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
         _phase = phase;
         _writePos = writePos;
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel) => sample; // not on any playback path
 }

@@ -2,9 +2,7 @@ using System.Threading;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
-using SoundFlow.Abstracts;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Mixing;
 
@@ -33,11 +31,6 @@ public sealed class DjFilter : DeckEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.ColorFilter;
-
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <inheritdoc/>
     protected override bool SkipDspAtMixZero => true;
@@ -85,9 +78,8 @@ public sealed class DjFilter : DeckEffect
 
     /// <summary>Immutable coefficient snapshot designed on the control thread
     /// (<see cref="SetPosition"/>) and published to the audio thread with a
-    /// single reference assignment. <see cref="Process"/> and
-    /// <see cref="ProcessSample"/> each take one <see cref="Volatile.Read"/>
-    /// of <see cref="_coeffs"/> and hoist the fields into locals — no
+    /// single reference assignment. <see cref="ProcessBuffer"/> takes one <see cref="Volatile.Read"/>
+    /// of <see cref="_coeffs"/> and hoists the fields into locals — no
     /// transcendental maths ever runs on the audio thread.</summary>
     private sealed class FilterCoeffs(float g, float k, float a1, float a2, float a3, FilterMode mode)
     {
@@ -109,18 +101,13 @@ public sealed class DjFilter : DeckEffect
 
     /// <param name="inputReference">Linear level the drive is referenced to (<see cref="EffectDriveOptions.InputReference"/>);
     /// 1 runs <see cref="Drive"/> unscaled.</param>
-    internal DjFilter(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
-        : base(outputStage)
+    internal DjFilter(AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
+        : base(outputStage,
+            new EffectParam(0, "Position", 0.0, 1.0, 0.5, EffectParamCurve.Linear))
     {
-        _ = engine;
         _drive = Drive * inputReference;
         _bypass = new(0f, 0f, 0f, 0f, 0f, FilterMode.Bypass);
         _coeffs = _bypass;
-        _paramTable =
-        [
-            new(0, "Position", 0.0, 1.0, 0.5, EffectParamCurve.Linear),
-            MixParam,
-        ];
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _ic1eq = new float[_channels];
@@ -209,20 +196,6 @@ public sealed class DjFilter : DeckEffect
         // A sweep ringing out into silence must not leave the integrators subnormal (slow on Intel).
         _ic1eq.AsSpan().FlushDenormals();
         _ic2eq.AsSpan().FlushDenormals();
-    }
-
-    public override float ProcessSample(float sample, int channel)
-    {
-        FilterCoeffs c = Volatile.Read(ref _coeffs);
-        if (c.Mode == FilterMode.Bypass) return sample;
-        float ic1 = _ic1eq[channel], ic2 = _ic2eq[channel];
-        float v3 = sample - ic2;
-        float v1 = c.A1 * ic1 + c.A2 * v3;
-        float v2 = ic2 + c.A2 * ic1 + c.A3 * v3;
-        v1 = MathF.Tanh(v1 * _drive) / _drive;
-        _ic1eq[channel] = 2f * v1 - ic1;
-        _ic2eq[channel] = 2f * v2 - ic2;
-        return c.Mode == FilterMode.LowPass ? v2 : (sample - c.K * v1 - v2);
     }
 
     private FilterCoeffs DesignForPosition(float pos)

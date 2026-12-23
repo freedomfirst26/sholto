@@ -11,8 +11,8 @@ public sealed class EffectSwitchOffTests
 
     private DeckEffect NewEffect(string id) => id switch
     {
-        "filter" => new FilterSweepEffect(null!, _s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions()),
-        "flanger" => new FlangerEffect(null!, _s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions()),
+        "filter" => new FilterSweepEffect(_s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions()),
+        "flanger" => new FlangerEffect(_s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions()),
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
     };
 

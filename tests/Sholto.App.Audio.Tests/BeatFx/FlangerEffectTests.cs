@@ -11,7 +11,7 @@ public sealed class FlangerEffectTests(ITestOutputHelper output)
     private readonly TestSignals _s = new();
 
     private FlangerEffect NewFlanger() =>
-        new(null!, _s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions());
+        new(_s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions());
 
     /// <summary>RBJ band-pass (constant 0 dB peak) over a mono signal.</summary>
     private float[] BandPass(float[] x, double hz, double q)
