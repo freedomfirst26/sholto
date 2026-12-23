@@ -39,7 +39,7 @@ The `src/` and `tools/` projects as boxes, with their project references as arro
 - [External processes](external-processes.md): Work that runs outside the main process: the stem worker, ffmpeg and the PipeWire tools. `Sholto.App.ExternalTools` starts the stem worker; the audio engine starts ffmpeg and the PipeWire tools itself.
 - [Host (composition root)](host.md): The only place that knows every layer. It builds and wires every layer once, at startup.
 - Installer: `sholto-setup`, a separate program. `App.Setup` holds its steps (apt packages, the GPU pack, the app-menu entry, releases) and `Setup` is its command line and composition root. Sholto itself never calls it.
-- MCP bridge: `sholto-mcp`, a separate developer program that Claude Code starts. It relays MCP tool calls to the socket `Interface.Mcp` listens on. It references no Sholto project and is not in the release archives. See [Driving Sholto from Claude Code](../developers.md#driving-sholto-from-claude-code-mcp).
+- MCP bridge: `sholto-mcp`, a separate program in the release archive that Claude Code starts. It relays MCP tool calls to the socket `Interface.Mcp` listens on. It references no Sholto project. See [Driving Sholto from Claude Code](../developers.md#driving-sholto-from-claude-code-mcp).
 - [Dev tools](dev-tools.md): Dev-only projects that are not shipped. Bench is a headless interface; the Harness drives the real window with no screen.
 
 Hardware and the OS (the DDJ-FLX4 over USB MIDI, the sound card through PipeWire, the NVIDIA GPU, the disk) are not projects. They sit under the layers.
@@ -88,12 +88,12 @@ Each layer page lists the flows that pass through it.
 - **`sholto-bg-N` threads:** analysis, at idle priority. A Track List analysis starts no new song while a deck plays. Beat tracking for a deck load runs on the shared thread pool instead, because the DJ is waiting for it.
 - **Controller reader task:** reads raw MIDI and posts onto the UI thread.
 - **`sholto-stems` process:** stem separation.
-- **Thread pool, for the MCP socket:** only with `Features.Mcp` on. It reads and writes the socket; the tool calls themselves run on the UI thread.
+- **Thread pool, for the MCP socket:** only with the AI assistant switch on. It reads and writes the socket; the tool calls themselves run on the UI thread.
 - **`sholto-mcp` process:** the MCP bridge, started by Claude Code, not by Sholto.
 
 ## The composition root
 
-`Sholto.Host` is the exe (assembly `Sholto`) and the only shipped project that references both the App and the Interface projects: 19 of the 22 other `src` projects, all but `App.GpuPack` and `App.Setup`, which reach it through others, and `McpBridge`, which it must not reference: Claude Code keeps the bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. `Program` starts Avalonia, `SholtoStartup` builds the services once the UI is up, and `AppStackFactory` and the `*StackFactory`s build the controller, input, analysis, external-tool, database and core stacks and hand each its collaborators. Nothing else constructs the object graph. `SholtoOptions` registers every options class. `SholtoStartup.InitializeServices` creates and starts the MCP adapter from `AppStack.McpAdapterFactory`, only when `Features.Mcp` is on. The Host's references to `Sholto.StemWorker` and `Sholto.Setup` are for build order only and are dropped when publishing, so both programs are built beside the exe. See [Host](host.md).
+`Sholto.Host` is the exe (assembly `Sholto`) and the only shipped project that references both the App and the Interface projects: 19 of the 22 other `src` projects, all but `App.GpuPack` and `App.Setup`, which reach it through others, and `McpBridge`, which it must not reference: Claude Code keeps the bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. `Program` starts Avalonia, `SholtoStartup` builds the services once the UI is up, and `AppStackFactory` and the `*StackFactory`s build the controller, input, analysis, external-tool, database and core stacks and hand each its collaborators. Nothing else constructs the object graph. `SholtoOptions` registers every options class. `SholtoStartup.InitializeServices` starts `AppStack.AssistantAccess`, which owns the MCP adapter and opens it when the AI assistant switch is on. The Host's references to `Sholto.StemWorker` and `Sholto.Setup` are for build order only and are dropped when publishing, so both programs are built beside the exe. See [Host](host.md).
 
 ## Known layering exceptions
 

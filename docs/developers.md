@@ -41,12 +41,12 @@ a track. The dependency rules and the layer map are in
 | `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
 | `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, including the DDJ-FLX4 mapping. |
 | `src/Sholto.Interface.Faceplate.Devices` | One folder per supported controller: its guide JSON, its on-screen layout and its faceplate class. |
-| `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. Off by default; see [below](#driving-sholto-from-claude-code-mcp). |
+| `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. On by default; see [below](#driving-sholto-from-claude-code-mcp). |
 | `src/Sholto.StemWorker` | The `sholto-stems` executable: htdemucs stem separation through ONNX Runtime, run as its own process. |
 | `src/Sholto.App.GpuPack` | The GPU pack's file list and folder, shared by the installer, the stem worker and the beat tracker. |
 | `src/Sholto.App.Setup` | The installer's steps: system packages, the GPU pack, the app-menu entry and releases. |
 | `src/Sholto.Setup` | The `sholto-setup` executable: the installer's command line. |
-| `src/Sholto.McpBridge` | **A development tool, not part of the app you install.** The `sholto-mcp` executable, which Claude Code starts: it relays MCP tool calls to the running Sholto. `Sholto.Host` does not reference it. |
+| `src/Sholto.McpBridge` | The `sholto-mcp` executable, in the release archive beside the app. Claude Code starts it: it relays MCP tool calls to the running Sholto. `Sholto.Host` does not reference it. |
 | `tools/Sholto.Interface.Bench` | **A development tool, not part of the app you install.** It renders the decks to a WAV file with no sound card and scripts a controller with no window, so things you could previously only judge by ear — audio dropping out, a backspin jolting — become numbers a test can check. |
 | `tools/Sholto.Interface.MainUI.Harness` | **A development tool, not part of the app you install.** It drives the real window with no screen (keys, clicks, screenshots), so things you could previously only judge by eye become something a test can check. |
 
@@ -64,30 +64,27 @@ Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on 
 
 `{ "Features": { "RekordboxImport": true } }` in `~/.config/sholto/settings.json`, then a restart, turns on Settings ▸ Import rekordbox library… (off by default: not yet tried on a real library).
 
-`{ "Features": { "Mcp": true } }` in the same file, then a restart, lets an AI assistant drive the open app (off by default); see the next section, and [Bring your own AI](bring-your-own-ai.md) for what a DJ does with it. <!-- BYO-AI launch: no longer off by default -->
+`{ "Features": { "Mcp": false } }` in the same file makes Sholto start with the AI assistant connection off (it is on by default). It is only the starting value: once the switch in Settings ▸ Settings… has been used, the switch decides. See the next section, and [Bring your own AI](bring-your-own-ai.md) for what a DJ does with it.
 
 ## Driving Sholto from Claude Code (MCP)
 
 This is the technical reference. For what to ask, what stays with the DJ and privacy, see [Bring your own AI](bring-your-own-ai.md).
 
-<!-- BYO-AI launch: update "off by default" here and in the module table above, the flag and bridge steps in "Setting it up", and "Not in this version" -->
-With this on, Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is off by default. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
+Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is on by default, with a switch in Settings ▸ Settings…. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
 
 ### Setting it up
 
-1. Turn the flag on in `~/.config/sholto/settings.json`, keeping whatever else is in the file, then restart Sholto. `PhraseTransitions` is only needed for `queue_transition`.
+With an installed Sholto it is one command: see [Connect an AI assistant](install.md#connect-an-ai-assistant-optional). To work on the bridge itself, build your own:
 
-   ```json
-   { "Features": { "Mcp": true, "PhraseTransitions": true } }
-   ```
+1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` also needs `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and a restart.
 
-2. Build the bridge, from the repo root. It is not in the release archives. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
+2. Build the bridge, from the repo root. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
 
    ```bash
    dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -o "$HOME/.local/share/sholto/mcp"
    ```
 
-3. Register it with Claude Code, once:
+3. Register it with Claude Code, once. If `sholto` is registered already, run `claude mcp remove --scope user sholto` first.
 
    ```bash
    claude mcp add --transport stdio --scope user sholto -- "$HOME/.local/share/sholto/mcp/sholto-mcp"
@@ -139,23 +136,23 @@ Ratings and tags go into Sholto's library database; no tool writes to an audio f
 
 ### When it does not answer
 
-- **Sholto is closed, or the flag is off.** The bridge stays up. Claude sees only `connection_status`, and any other call answers "Sholto is not reachable", with the socket path and the flag to set. The bridge looks every 3 seconds and tells Claude Code when the tools come or go, so starting Sholto is enough.
+- **Sholto is closed, or its AI assistant switch is off.** The bridge stays up. Claude sees only `connection_status`, and any other call answers "Sholto is not reachable", with the socket path and where the switch is. The bridge looks every 3 seconds and tells Claude Code when the tools come or go, so starting Sholto, or turning the switch on, is enough.
 - **The bridge itself failed.** Claude Code marks `sholto` as failed: choose Reconnect in `/mcp`.
-- **Sholto is running with the flag on, but is not reachable.** Look for the `[Mcp]` line in Sholto's log: it names the socket it listens on, or says why it does not. If two Sholtos are open, the first owns the socket and the second does not listen.
+- **Sholto is running with the switch on, but is not reachable.** The switch shows an amber line that says why, and the `[Mcp]` line in Sholto's log says more, or names the socket it listens on. If two Sholtos are open, the first owns the socket and the second does not listen: close the first, then turn the second's switch off and on. Sholto also refuses a path that already holds a file with something in it.
 
 The socket is `$XDG_RUNTIME_DIR/sholto/mcp.sock`, or `~/.config/sholto/run/mcp.sock` where `XDG_RUNTIME_DIR` is not set. Set `SHOLTO_MCP_SOCKET` to a path to use another one. The app and the bridge each work the path out for themselves, so both need the same variables; to give the bridge its own, put `-e SHOLTO_MCP_SOCKET=<path>` just before the `--` when you register it. Sholto makes the socket's folder private to you, so give the socket a folder of its own.
 
 ### Security
 
 - There is no network port. The socket and its folder are open to your user only, so other users, other machines and web pages cannot reach it. Any program running as you can.
-- With the flag off, nothing listens.
+- With the switch off, nothing listens. Turning it off closes open connections at once and ends a call that was waiting; what a call already did is not undone. No tool can turn the switch on or off.
 - `load_track` takes only tracks already in Sholto's library. No tool runs a program or opens a file outside it.
 - Titles, artists and tags come from audio files and are passed to Claude. Treat them as data: the tool descriptions tell Claude the same.
 - Requests are limited: one per connection, 1 MiB at most, 5 seconds to send it, 45 seconds to answer it.
 
 ### Not in this version
 
-Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, memory cues, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-mcp` is not in the release archives and `sholto-setup` does not register it.
+Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, memory cues, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
 
 ## Beat model file
 

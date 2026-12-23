@@ -25,7 +25,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
-| **Bring your own AI** <kbd>Coming soon</kbd> | Pick your songs and tell the AI assistant you already use how the set should run. It lays out the order and plans the joins; you change what you like and play it. Made with MCP. [How it will work](docs/bring-your-own-ai.md) <!-- BYO-AI launch: remove the Coming soon chip; the link reads "Connect yours" --> |
+| **Bring your own AI** | The AI assistant you already use can search your library and work the decks when you ask it to. Connect it with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
 

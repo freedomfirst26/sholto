@@ -184,10 +184,17 @@ for ar,t,d,b,k in rows:
 a+=[{"action":"click","target":"Star:0:4"},{"action":"click","target":"Star:1:3"},{"action":"click","target":"Star:2:5"},
     {"action":"click","target":"Star:3:2"},{"action":"click","target":"Star:1:5"},shot("rating-confirm")]
 write("rating-confirm",a)
-# Settings ▸ Platter feel: the Backspin time and Backspin distance knobs, 2x. Cropped by compose.py.
+# Settings ▸ Settings…: the Backspin knobs and the AI assistant switch, 2x. "Assistant:…" says what the App would: the harness
+# runs no MCP. The off and problem shots, and the ones on the lightest theme, are for looking at. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
-a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]
+a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},{"action":"click","target":"Assistant:on"},shot("settings-platter"),
+    {"action":"click","target":"Assistant:off"},shot("settings-assistant-off"),
+    {"action":"click","target":"Assistant:problem"},shot("settings-assistant-problem")]
 write("settings",a)
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme("Front Line Assembly")
+a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6}]
+for state in ["on","off","problem"]: a+=[{"action":"click","target":f"Assistant:{state}"},shot(f"settings-light-{state}")]
+write("settings-light",a)
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. Cropped by
 # compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
