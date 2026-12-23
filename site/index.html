@@ -38,8 +38,8 @@
       <span class="kc" title="Press Space to search">Space</span>
       <nav class="chips" aria-label="Sections">
         <a class="chip" href="#stems">Stems</a>
-        <a class="chip" href="#search">Search</a>
         <a class="chip" href="#ai">Your AI</a>
+        <a class="chip" href="#search">Search</a>
         <a class="chip" href="#controller">Controller</a>
         <a class="chip tag" href="#themes">#themes</a>
       </nav>
@@ -92,7 +92,7 @@
     </div>
   </div>
 
-  <!-- ===================== FEATURES ===================== -->
+  <!-- ===================== STEMS ===================== -->
   <div class="wrap">
 
     <article class="feat" id="stems">
@@ -117,6 +117,61 @@
         <figcaption class="cap">SHIFT + HI fades the vocals, SHIFT + LOW the drums. The chip dims as the level drops.</figcaption>
       </figure>
     </article>
+  </div>
+
+  <!-- ===================== BRING YOUR OWN AI ===================== -->
+  <section id="ai">
+    <div class="wrap">
+      <div class="aihead">
+        <div>
+          <!-- BYO-AI launch: remove the "Set lists: coming soon" chip -->
+          <div class="eyebrow"><span class="kc">MCP</span> Bring your own AI <span class="soon">Set lists: coming soon</span></div>
+          <h2 class="split">Talk your set into shape</h2>
+          <p>Pick your songs and say how the set should run. The AI assistant you already use lays it out and plans the joins. You change what you don’t like, and you play it.</p>
+        </div>
+        <div class="side">
+          <a class="lk ghost" href="https://github.com/freedomfirst26/sholto/blob/main/docs/bring-your-own-ai.md"><span>Connect yours</span></a>
+          <div class="facts"><span class="kc">Made with MCP</span><span class="kc">Nothing connects until you connect it</span></div>
+        </div>
+      </div>
+      <div class="duo">
+        <div class="asst" role="img" aria-label="A chat with your assistant. You say how your own five songs should run, move one by hand, ask what would fit in a gap and pick one, then play the set with your hands on the faders.">
+          <div class="ahead"><i></i><i></i><i></i><span>Your assistant</span></div>
+          <div class="talk"><div class="log">
+            <div class="msg you on">Put my #friday songs in a set called Harbour Friday.</div>
+            <div class="msg on">All five are in. How should it run?</div>
+            <div class="msg you">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
+            <div class="msg">Night Ferry is fourth, with two songs between the vocals. The joins are 16-bar blends.</div>
+            <div class="msg you">I moved Low Tide to open. Redo the joins around it.</div>
+            <div class="msg">Low Tide opens. Both joins are redone.</div>
+            <div class="msg you">What would fit between Night Ferry and Paper Satellites?</div>
+            <div class="msg">Three of yours would. Which one?
+              <div class="pick">
+                <div><i></i><b class="k10">10A</b>Copper Wire<em>127.0</em></div>
+                <div><i></i><b class="k9">9A</b>Slow Lantern<em>126.0</em></div>
+                <div><i></i><b class="k10">10A</b>Tin Weather<em>125.5</em></div>
+              </div>
+            </div>
+            <div class="msg you">Copper Wire.</div>
+            <div class="msg">It’s fifth, joined on both sides.</div>
+          </div></div>
+          <span class="dots"><i></i><i></i><i></i></span>
+          <div class="typing">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
+          <div class="hands"><div class="ch"><div class="slit"><div class="knob"></div></div>1</div><div class="ch"><div class="slit"><div class="knob"></div></div>2</div></div>
+        </div>
+        <div class="wire" aria-hidden="true"><i></i></div>
+        <figure class="panel" style="margin:0">
+          <canvas role="img" aria-label="Your five songs in a set list. They move into the order you asked for, joins appear between them, and then the decks play the set."></canvas>
+          <div class="foot"><span>Drag a song. Click a join. It’s your set.</span></div>
+        </figure>
+      </div>
+      <!-- BYO-AI launch: drop the first two sentences; say "your songs, sets and decks" -->
+      <p class="fine">This is a drawing of what is coming: set lists and planned joins are not in Sholto yet. What is there today: your assistant can search your library and work the decks. You choose the assistant; there is none inside Sholto. Once connected, it can read your songs and decks, and what it reads goes to the service behind it. You can switch it off in Settings.</p>
+    </div>
+  </section>
+
+  <!-- ===================== MORE FEATURES ===================== -->
+  <div class="wrap">
     <article class="feat flip" id="search">
       <div class="fcopy">
         <div class="eyebrow"><span class="kc">Space</span> Search</div>
@@ -210,57 +265,6 @@
       </figure>
     </article>
   </div>
-
-  <!-- ===================== BRING YOUR OWN AI ===================== -->
-  <section id="ai">
-    <div class="wrap">
-      <div class="aihead">
-        <div>
-          <!-- BYO-AI launch: remove the "Set lists: coming soon" chip -->
-          <div class="eyebrow"><span class="kc">MCP</span> Bring your own AI <span class="soon">Set lists: coming soon</span></div>
-          <h2 class="split">Talk your set into shape</h2>
-          <p>Pick your songs and say how the set should run. The AI assistant you already use lays it out and plans the joins. You change what you don’t like, and you play it.</p>
-        </div>
-        <div class="side">
-          <a class="lk ghost" href="https://github.com/freedomfirst26/sholto/blob/main/docs/bring-your-own-ai.md"><span>Connect yours</span></a>
-          <div class="facts"><span class="kc">Made with MCP</span><span class="kc">Nothing connects until you connect it</span></div>
-        </div>
-      </div>
-      <div class="duo">
-        <div class="asst" role="img" aria-label="A chat with your assistant. You say how your own five songs should run, move one by hand, ask what would fit in a gap and pick one, then play the set with your hands on the faders.">
-          <div class="ahead"><i></i><i></i><i></i><span>Your assistant</span></div>
-          <div class="talk"><div class="log">
-            <div class="msg you on">Put my #friday songs in a set called Harbour Friday.</div>
-            <div class="msg on">All five are in. How should it run?</div>
-            <div class="msg you">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
-            <div class="msg">Night Ferry is fourth, with two songs between the vocals. The joins are 16-bar blends.</div>
-            <div class="msg you">I moved Low Tide to open. Redo the joins around it.</div>
-            <div class="msg">Low Tide opens. Both joins are redone.</div>
-            <div class="msg you">What would fit between Night Ferry and Paper Satellites?</div>
-            <div class="msg">Three of yours would. Which one?
-              <div class="pick">
-                <div><i></i><b class="k10">10A</b>Copper Wire<em>127.0</em></div>
-                <div><i></i><b class="k9">9A</b>Slow Lantern<em>126.0</em></div>
-                <div><i></i><b class="k10">10A</b>Tin Weather<em>125.5</em></div>
-              </div>
-            </div>
-            <div class="msg you">Copper Wire.</div>
-            <div class="msg">It’s fifth, joined on both sides.</div>
-          </div></div>
-          <span class="dots"><i></i><i></i><i></i></span>
-          <div class="typing">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
-          <div class="hands"><div class="ch"><div class="slit"><div class="knob"></div></div>1</div><div class="ch"><div class="slit"><div class="knob"></div></div>2</div></div>
-        </div>
-        <div class="wire" aria-hidden="true"><i></i></div>
-        <figure class="panel" style="margin:0">
-          <canvas role="img" aria-label="Your five songs in a set list. They move into the order you asked for, joins appear between them, and then the decks play the set."></canvas>
-          <div class="foot"><span>Drag a song. Click a join. It’s your set.</span></div>
-        </figure>
-      </div>
-      <!-- BYO-AI launch: drop the first two sentences; say "your songs, sets and decks" -->
-      <p class="fine">This is a drawing of what is coming: set lists and planned joins are not in Sholto yet. What is there today: your assistant can search your library and work the decks. You choose the assistant; there is none inside Sholto. Once connected, it can read your songs and decks, and what it reads goes to the service behind it. You can switch it off in Settings.</p>
-    </div>
-  </section>
 
   <!-- ===================== CONTROLLER ===================== -->
   <section id="controller">
