@@ -18,5 +18,6 @@ public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker a
     private readonly ILogFactory _logs = logs;
 
     public SetListViewModel Create(TrackListViewModel trackList) =>
-        new(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), _logs.Create("SetListView"));
+        new(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(),
+            new JoinPanelViewModelFactory(_asker, _appThread, _theme, _logs), _logs.Create("SetListView"));
 }

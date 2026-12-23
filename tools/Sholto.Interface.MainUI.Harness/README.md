@@ -7,5 +7,5 @@ Dev-only MainUI harness: drives the real window with no screen through Avalonia.
 - **Layer:** [Dev tools](../../docs/architecture/dev-tools.md), part of the [architecture overview](../../docs/architecture/README.md).
 
 Set lists are off, as in the app. `SHOLTO_HARNESS_SETLISTS=1` turns them on with made-up sets: click the target `SetLists` to
-save them, then `Named:ShowSetListButton` to see one. `scenarios/set-list.json` takes the pictures.
+save them, then `Named:ShowSetListButton` to see one. `scenarios/set-list.json` takes the pictures, `scenarios/set-join.json` those of an open join.
 `SHOLTO_HARNESS_WINDOW=1440x1100` gives the window that size.

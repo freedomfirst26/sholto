@@ -6,7 +6,7 @@ namespace Sholto.Interface.MainUI.Tests.SetLists;
 /// <summary>The App's side of set lists over the bus, in memory: it answers the queries and keeps every save. A save is
 /// answered only when the test calls <see cref="Answer"/> or has set <see cref="AnswersAtOnce"/>.</summary>
 internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnlyList<SetListSummary>>>,
-    IQueryHandler<GetSetList, Task<SetListDetail?>>, ICommandHandler<SaveSetList>
+    IQueryHandler<GetSetList, Task<SetListDetail?>>, ICommandHandler<SaveSetList>, ICommandHandler<SetJoins>
 {
     private readonly DataBus _bus;
     private readonly List<SetListDetail> _sets = [];
@@ -17,9 +17,12 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
         bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(this);
         bus.Register<GetSetList, Task<SetListDetail?>>(this);
         bus.Register<SaveSetList>(this);
+        bus.Register<SetJoins>(this);
     }
 
     public List<SaveSetList> Saves { get; } = [];
+
+    public List<SetJoins> Joins { get; } = [];
 
     public bool AnswersAtOnce { get; set; }
 
@@ -72,5 +75,31 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
         PutSilently(saved);
         Answer(SetListWriteResult.Saved, detail: saved);
         _bus.Publish(new SetListsChanged(saved.Id, saved.Revision, Deleted: false));
+    }
+
+    /// <summary>Kept only; a test answers with <see cref="AnswerJoins"/>.</summary>
+    public void Handle(in SetJoins command) => Joins.Add(command);
+
+    public void AnswerJoins(SetListWriteResult result, string problem = "", SetListDetail? detail = null) =>
+        _bus.Publish(new SetListWriteFinished(Joins[^1].RequestId, result, problem, detail));
+
+    /// <summary>Saves the last join edit, as the App does, and answers it.</summary>
+    public SetListDetail SaveJoins()
+    {
+        var command = Joins[^1];
+        var old = _sets.Single(set => set.Id == command.SetListId);
+        var draft = command.Joins.Single();
+        var songs = old.Songs.Select(place => place.EntryId != draft.FromEntryId ? place : place with
+        {
+            ToNext = place.ToNext! with
+            {
+                State = JoinState.Ready, FromBar = draft.FromBar, ToBar = draft.ToBar, LengthBars = draft.LengthBars, Style = draft.Style, Note = draft.Note,
+            },
+        }).ToArray();
+        var saved = old with { Revision = old.Revision + 1, Songs = songs };
+        PutSilently(saved);
+        AnswerJoins(SetListWriteResult.Saved, detail: saved);
+        _bus.Publish(new SetListsChanged(saved.Id, saved.Revision, Deleted: false));
+        return saved;
     }
 }
