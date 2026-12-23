@@ -208,10 +208,17 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
-Some published pictures show real tracks, so the script can't retake them: `sholto-hero`,
-`magnet-snap` (it writes demo-track versions of these two; don't commit those) and `waveform-3band`. `stem-eq`, an
-animation of a real track, has no scenario either.
-The beat squares that used to sit beside the phase meter were painted out of these and of the site's pictures, so a retake is not urgent.
+The website's clips and stills, and the README pictures made from the same shots (`sholto-hero`, `magnet-snap`,
+`waveform-3band`, `stem-eq`), have their own script. Run it second, then make the link-preview card again:
+
+```bash
+bash tools/Sholto.Interface.MainUI.Harness/SiteCaptures/capture.sh
+node tools/site-card/render.js
+```
+
+Every picture and clip shows made-up songs (`DocScreenshots/tracks.tsv`), never real ones. Both scripts run four
+scenarios at once; set `JOBS` to change that. Name scenarios after the work folder to retake only those:
+`SiteCaptures/capture.sh /tmp/site decks stems`.
 
 ## The website
 
