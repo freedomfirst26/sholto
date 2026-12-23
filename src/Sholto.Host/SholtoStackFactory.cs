@@ -133,8 +133,8 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
-            toolStack.StemDevice, stemGate);
+        var stemAnalysisStage = new VocalSavingStemStage(new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+            toolStack.StemDevice, stemGate), analysisStack.VocalDetections, _logs.Create("Vocals"));
 
         var deckFactory = new DeckFactory(
             decoder, stemAnalysisStage, analysisStack.Reporter,

@@ -79,6 +79,16 @@ public sealed class TransitionConductor : ITransitionConductor
 
     public TransitionStage Stage => _stage;
 
+    public TransitionRefusal Why => _stage == TransitionStage.Refused ? _why : TransitionRefusal.None;
+
+    /// <summary>Not written yet: a planned join is ignored.</summary>
+    public void Arm(int toDeck, PlannedJoin join) { }
+
+    public void Cancel(int toDeck)
+    {
+        if (_stage is TransitionStage.Armed or TransitionStage.PreRoll && _plan!.ToDeck == toDeck) Cancel();
+    }
+
     public void Start()
     {
         _clock.Subscribe(this, Order);
@@ -92,7 +102,7 @@ public sealed class TransitionConductor : ITransitionConductor
         if (_stage is TransitionStage.Armed or TransitionStage.PreRoll)
         {
             // Again on the queued deck cancels; the other deck is the playing one, so a press there means nothing.
-            if (_plan!.ToDeck == toDeck) Cancel();
+            Cancel(toDeck);
             return;
         }
         if (_stage == TransitionStage.Running) return;

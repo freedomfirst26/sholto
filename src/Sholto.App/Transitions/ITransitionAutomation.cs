@@ -4,8 +4,8 @@ namespace Sholto.App.Transitions;
 /// of the DJ's own values, and never writes those values. All calls come from the conductor on the app thread.</summary>
 public interface ITransitionAutomation
 {
-    /// <summary>The transition window after the line, in bars; 0 when the line is the whole transition.</summary>
-    int LengthBars { get; }
+    /// <summary>The plan's transition window after the line, in bars; 0 when the line is the whole transition.</summary>
+    int LengthBars(TransitionPlan plan);
 
     /// <summary>Pre-roll starts (or the incoming deck starts late, on the line): the incoming deck goes silent.</summary>
     void Begin(TransitionPlan plan);

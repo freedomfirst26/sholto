@@ -52,6 +52,9 @@ public sealed class TransitionPlanFactory : ITransitionPlanFactory
         return new TransitionPlanOutcome(new TransitionPlan(fromDeck, toDeck, fromBar.Value, toBar), TransitionRefusal.None);
     }
 
+    /// <summary>Not written yet: every planned join is refused.</summary>
+    public TransitionPlanOutcome Create(int toDeck, PlannedJoin join) => Refuse(TransitionRefusal.LinePassed);
+
     private bool HasGrid(IDeckSession deck) => deck.HasAnalysis && deck.SectionGrid.BarPeriodSec > 0;
 
     private TransitionPlanOutcome Refuse(TransitionRefusal why) => new(null, why);

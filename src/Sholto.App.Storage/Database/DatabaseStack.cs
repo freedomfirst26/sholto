@@ -3,6 +3,7 @@ using Sholto.App.Library.Catalog;
 using Sholto.App.Library.Crates;
 using Sholto.App.Library.Import;
 using Sholto.App.Library.Markers;
+using Sholto.App.Library.SetLists;
 using Sholto.App.Library.Tags;
 using Sholto.App.Settings;
 
@@ -27,7 +28,9 @@ public sealed class DatabaseStack(
     IVocalRegionEditStore vocalRegionEdits,
     IMemoryPointStore memoryPoints,
     IMarkerGridStore markerGrid,
-    ILibraryImportStore libraryImports)
+    ILibraryImportStore libraryImports,
+    ISetListStore setLists,
+    IVocalDetectionStore vocalDetections)
 {
     public ITagService Tags { get; } = tags;
     public ICrateService Crates { get; } = crates;
@@ -47,4 +50,8 @@ public sealed class DatabaseStack(
     public IMarkerGridStore MarkerGrid { get; } = markerGrid;
     /// <summary>Bulk writes of an imported library (rekordbox): cues, points, grids and crates.</summary>
     public ILibraryImportStore LibraryImports { get; } = libraryImports;
+    /// <summary>The DJ's set lists with their joins.</summary>
+    public ISetListStore SetLists { get; } = setLists;
+    /// <summary>The vocal bars the stem step found per track.</summary>
+    public IVocalDetectionStore VocalDetections { get; } = vocalDetections;
 }

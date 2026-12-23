@@ -20,10 +20,10 @@ internal sealed class PerformanceRig
     public Platter Platter { get; }
     public PerformanceTick Tick { get; }
 
-    public PerformanceRig(ManualFrameClock? clock = null, bool rekordboxImport = true)
+    public PerformanceRig(ManualFrameClock? clock = null, bool rekordboxImport = true, bool setLists = false)
     {
         Clock = clock ?? new ManualFrameClock();
-        var headless = new HeadlessCore(rekordboxImport);
+        var headless = new HeadlessCore(rekordboxImport, setLists);
         Core = headless.Core;
         Bus = headless.Bus;
         var scratchOptions = Options.Create(new ScratchOptions());

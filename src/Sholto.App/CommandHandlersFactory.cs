@@ -14,6 +14,7 @@ using Sholto.Data.Mixer;
 using Sholto.Data.Output;
 using Sholto.Data.PadEffects;
 using Sholto.Data.Recording;
+using Sholto.Data.SetLists;
 using Sholto.Data.Stems;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
@@ -33,6 +34,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Library;
 using Sholto.App.Browsing;
 using Sholto.App.Performance;
+using Sholto.App.SetLists;
 using Sholto.App.Transitions;
 
 namespace Sholto.App;
@@ -53,7 +55,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
     private readonly ILogFactory _logs = logs;
 
     public void Register(ICommandRegistry registry, IQueryRegistry queries, CoreStack core, ICueRouting cueRouting,
-        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle, ITransitionConductor? transition)
+        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle, ITransitionConductor? transition,
+        ISetPlayer? setPlayer)
     {
         var transport = new TransportCommandHandlers(core.Decks, core.Playback, cueRouting, core.CuePoint);
         registry.Register<TogglePlay>(transport);
@@ -214,6 +217,25 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         // Settings ▸ Import rekordbox library…; switched off, nothing handles it, so it does nothing.
         if (core.RekordboxImport is not null)
             registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
+
+        // Set lists: writes, song analysis and their queries. Switched off, nothing handles them.
+        if (core.SetLists is { } setLists)
+        {
+            registry.Register<SaveSetList>(setLists.Commands);
+            registry.Register<SetJoins>(setLists.Commands);
+            registry.Register<DeleteSetList>(setLists.Commands);
+            registry.Register<AnalyzeSongs>(setLists.Analysis);
+            registry.Register<CancelSongAnalysis>(setLists.Analysis);
+            queries.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(setLists.Queries);
+            queries.Register<GetSetList, Task<SetListDetail?>>(setLists.Queries);
+            queries.Register<GetSongProfiles, Task<IReadOnlyList<SongProfile>>>(setLists.Queries);
+            queries.Register<GetSongOverview, Task<SongOverview?>>(setLists.Queries);
+        }
+        if (setPlayer is not null)
+        {
+            registry.Register<StartSetList>(setPlayer);
+            registry.Register<StopSetList>(setPlayer);
+        }
 
         // The folders question's answer, the menu's change request and the check of a pick are the folders'.
         registry.Register<ChooseFolders>(lifecycle.Folders);

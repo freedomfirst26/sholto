@@ -11,7 +11,7 @@ public sealed class GateAutomation(IDecks decks) : ITransitionAutomation
 
     private readonly IDecks _decks = decks;
 
-    public int LengthBars => 0;
+    public int LengthBars(TransitionPlan plan) => 0;
 
     public void Begin(TransitionPlan plan) => _decks.DeckFor(plan.ToDeck).AutomationGain = Silent;
 
