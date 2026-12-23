@@ -5,6 +5,7 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.ToolBoundary;
+using Sholto.App.ExternalTools.Processes;
 
 namespace Sholto.App.ExternalTools;
 
@@ -102,7 +103,7 @@ public sealed class ExternalToolRunner(
             return _outcomes.Failure<TResult>(reason);
         }
 
-        // Inside a whole-library analysis the process is frozen while a deck plays; a deck's own track is not.
+        // Inside a Track List analysis the process is frozen while a deck plays; a deck's own track is not.
         using var tracking = _pauser?.Track(proc.Id);
 
         proc.BeginOutputReadLine();

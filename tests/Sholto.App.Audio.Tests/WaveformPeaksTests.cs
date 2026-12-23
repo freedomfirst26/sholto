@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Options;
 using Xunit;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.App.Audio.Decoding;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -9,8 +10,7 @@ public class WaveformPeaksTests
 {
     // Built the way AnalysisStackFactory composes it.
     private readonly IWaveformPeakAnalyzer _analyzer = new WaveformPeakAnalyzer(
-        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
-        new WaveformPeaksFactory());
+        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
 
     [Fact]
     public void Compute_EmptySamples_ReturnsEmpty()

@@ -6,6 +6,7 @@
         xmlns:fp="using:Sholto.Interface.Faceplate.Views"
         xmlns:cti="using:Sholto.Interface.MainUI.Controls.CollapseToIcon"
         xmlns:modal="using:Sholto.Interface.MainUI.Controls.Modal"
+        xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
         xmlns:media="using:Avalonia.Media"
         x:Class="Sholto.Interface.MainUI.Views.MainWindow"
         Title="Sholto"
@@ -13,7 +14,7 @@
         Background="{DynamicResource SholtoBgDeep}">
 
     <Grid>
-    <DockPanel>
+    <DockPanel x:Name="ContentRoot">
         <!-- Top bar: Menu on the left, optional CPU/RAM readout on the right (visible
              only when SHOLTO_DEBUG_STATS=1 has been set on launch). Both share the
              SurfaceRaised background so the bar reads as a single strip. -->
@@ -26,6 +27,18 @@
                 <StreamGeometry x:Key="TopBarTearGlyph">F0 M9.5,1 L3,9 H7 L6,15 L13,6.5 H9 Z</StreamGeometry>
                 <StreamGeometry x:Key="TopBarChipGlyph">F0 M4,4H12V12H4Z M6,6V10H10V6Z M6,1.5H7V4H6Z M9,1.5H10V4H9Z M6,12H7V14.5H6Z M9,12H10V14.5H9Z M1.5,6H4V7H1.5Z M1.5,9H4V10H1.5Z M12,6H14.5V7H12Z M12,9H14.5V10H12Z</StreamGeometry>
             </DockPanel.Resources>
+            <!-- Help: the "?" at the far right opens the tour's menu, the same handler as Settings > Tour... (F1
+                 reaches the same menu through the tour's own keys). Hidden when the app was built without a tour.
+                 Plain chrome like the controller-guide button: transparent, no border, Fluent's hover. -->
+            <Button x:Name="TourHelpButton" guide:GuideTarget.Id="topbar.tour" DockPanel.Dock="Right"
+                    VerticalAlignment="Center" Margin="0,0,10,0"
+                    Background="Transparent" BorderThickness="0" Padding="2"
+                    Cursor="Hand" ToolTip.Tip="Tour (F1)" AutomationProperties.Name="Tour (F1)"
+                    IsVisible="{Binding Tutorial, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Click="OnTourClick">
+                <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                      Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource TourHelpGlyph}"/>
+            </Button>
             <TextBlock DockPanel.Dock="Right"
                        Text="{Binding DebugStats}"
                        IsVisible="{Binding DebugStatsVisible}"
@@ -36,6 +49,7 @@
         <!-- Resources dot: CPU and memory headroom. Green fine, amber busy or low memory, red nearly out. Hidden until
              the App reports a reading (Linux only today); the hover shows the numbers; a click opens the System Report. Sits right beside the controller dot. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                guide:GuideTarget.Id="topbar.resources"
                 CornerRadius="10" Padding="8,3" Cursor="Hand"
                 PointerPressed="OnStatusDotPressed"
                 IsVisible="{Binding ResourceHealth.IsAvailable}"
@@ -61,6 +75,7 @@
              reconnect supervisor keeps retrying; if it stays red, the device is
              fully gone and needs an unplug/replug. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                guide:GuideTarget.Id="topbar.health"
                 CornerRadius="10" Padding="8,3" Cursor="Hand"
                 ToolTip.Tip="Click for the system report"
                 Classes.degraded="{Binding SystemDegraded}"
@@ -115,6 +130,7 @@
         <!-- Dropout indicator: a grey bolt while the audio is clean; lit red for a moment when it tears, with the last
              minute's count beside it. The hover gives the count and the time of the last one. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                guide:GuideTarget.Id="topbar.dropouts"
                 CornerRadius="10" Padding="8,3" Background="Transparent"
                 Classes.flash="{Binding Dropouts.IsFlashing}"
                 Classes.recent="{Binding Dropouts.HasRecent}"
@@ -136,7 +152,7 @@
              MixRecordingChanged; the click only asks the App to start or stop. -->
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6"
                     VerticalAlignment="Center" Margin="0,0,12,0">
-            <Button x:Name="RecordMixButton" Command="{Binding MixRecording.Toggle}"
+            <Button x:Name="RecordMixButton" guide:GuideTarget.Id="topbar.record" Command="{Binding MixRecording.Toggle}"
                     Classes.recording="{Binding MixRecording.IsRecording}"
                     Background="Transparent" BorderThickness="0" Padding="2"
                     Cursor="Hand" ToolTip.Tip="Record the mix" VerticalAlignment="Center">
@@ -162,7 +178,7 @@
              deliberately no keyboard shortcut. A mini controller, white outline (a
              stroke, no fill) so it reads as chrome rather than competing with the
              amber the guide itself uses. -->
-        <Button x:Name="FaceplateButton" ClipToBounds="False" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+        <Button x:Name="FaceplateButton" guide:GuideTarget.Id="topbar.faceplate" ClipToBounds="False" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
                 Background="Transparent" BorderThickness="0" Padding="0"
                 Cursor="Hand" ToolTip.Tip="Controller guide"
                 Click="OnFaceplateButtonClick">
@@ -196,14 +212,17 @@
         </Button>
         <Menu Background="Transparent"
               Foreground="{DynamicResource SholtoTextBright}">
-            <MenuItem Header="Settings">
+            <MenuItem Header="Settings" guide:GuideTarget.Id="topbar.settings">
+                <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
+                <MenuItem Header="Import rekordbox library…" IsVisible="{Binding ShowRekordboxImport}" Click="OnImportRekordboxClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
-                <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
-                <MenuItem Header="Cancel library analysis" Click="OnCancelLibraryAnalysisClick"
-                          IsEnabled="{Binding IsLibraryAnalysisRunning}"/>
                 <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
+                <MenuItem Header="Auto gain" ToggleType="CheckBox"
+                          IsChecked="{Binding IsAutoGainOn, Mode=TwoWay}"/>
+                <MenuItem Header="Show auto gain on the decks" ToggleType="CheckBox"
+                          IsChecked="{Binding ShowAutoGainOnDecks, Mode=TwoWay}"/>
                 <MenuItem Header="Settings…" Click="OnSettingsClick"/>
             </MenuItem>
         </Menu>
@@ -221,13 +240,13 @@
                                IsVisible="{Binding !$parent[Grid].DataContext.ShowTrackListEmpty}"/>
 
             <!-- Column header -->
-            <Grid Name="ColumnHeaders" Grid.Row="1" IsVisible="{Binding !ShowTrackListEmpty}"
+            <Grid Name="ColumnHeaders" guide:GuideTarget.Id="library.headers" Grid.Row="1" IsVisible="{Binding !ShowTrackListEmpty}"
                   ColumnDefinitions="22,80,50,240,*,150,80,80,80,104"
                   Background="{DynamicResource SholtoSurfaceRaised}">
-                <TextBlock Grid.Column="1" Text="ANALYZED"
+                <TextBlock Grid.Column="1" Text="ANALYZED" guide:GuideTarget.Id="library.col.analysed"
                            Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Text="TAGS"
+                <TextBlock Grid.Column="2" Text="TAGS" guide:GuideTarget.Id="library.col.tags"
                            Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
@@ -255,7 +274,7 @@
                     <TextBlock Text="{Binding TrackList.BpmSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
-                            Margin="8,8" VerticalAlignment="Center" Tag="Key"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Key" guide:GuideTarget.Id="library.col.key"
                             ToolTip.Tip="Sort by key" PointerPressed="OnColumnHeaderPressed">
                     <TextBlock Text="KEY" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
                     <TextBlock Text="{Binding TrackList.KeySortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
@@ -267,7 +286,7 @@
                     <TextBlock Text="{Binding TrackList.TimeSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
-                            Margin="8,8" VerticalAlignment="Center" Tag="Rating"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Rating" guide:GuideTarget.Id="library.col.rating"
                             ToolTip.Tip="Sort by rating" PointerPressed="OnColumnHeaderPressed">
                     <TextBlock Text="RATING" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
                     <TextBlock Text="{Binding TrackList.RatingSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
@@ -309,6 +328,7 @@
 
             <ListBox Grid.Row="2"
                      Name="TrackList"
+                     guide:GuideTarget.Id="library.list"
                      ItemsSource="{Binding Tracks}"
                      SelectedIndex="{Binding SelectedTrackIndex, Mode=TwoWay}"
                      SelectionChanged="OnTrackSelectionChanged"
@@ -489,9 +509,9 @@
                             <TextBlock Grid.Column="8" Text="{Binding DurationDisplay}"
                                        Foreground="{DynamicResource SholtoTextMuted}"
                                        Margin="8,4" VerticalAlignment="Center"/>
-                            <!-- Rating: five stars; click one to rate, click the current one again to clear. -->
+                            <!-- Rating: five stars; one click rates an unrated song, a rated one changes only on a second click on the same star. -->
                             <controls:StarRatingControl Grid.Column="9" Margin="8,4" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                                        Rating="{Binding Rating}" Star="{StaticResource RatingStarGlyph}"
+                                                        Rating="{Binding Rating}" PendingRating="{Binding PendingStars}" Star="{StaticResource RatingStarGlyph}"
                                                         FilledBrush="{DynamicResource SholtoAccent}"
                                                         EmptyBrush="{DynamicResource SholtoTextMuted}"
                                                         ToolTip.Tip="{Binding RatingTip}"
@@ -575,80 +595,20 @@
             </Border.Background>
         </Border>
 
-        <v:DeckView Grid.Row="2" DataContext="{Binding Deck1}"/>
-        <v:DeckView Grid.Row="4" DataContext="{Binding Deck2}"/>
+        <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}" CuePane="{Binding $parent[Window].DataContext.CuePane1}"/>
+        <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}" CuePane="{Binding $parent[Window].DataContext.CuePane2}"/>
 
-        <!-- The sync strip between the decks: the chain (off, open when the tempos match, closed on a green disc when
-             locked), the phase meter (a beat counter per deck and the offset gauge) and the offset in ms. The columns
+        <!-- The sync strip between the decks: the chain (Magnalock's switch: slashed when off, open when on, closed on a
+             green disc when locked), the phase meter (the offset gauge) and the offset in ms. The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
-        <Border x:Name="SyncStrip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
+        <Border x:Name="SyncStrip" guide:GuideTarget.Id="sync.strip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
                 BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
+            <Panel>
             <Grid ColumnDefinitions="*,360,*" IsVisible="{Binding PhaseMeter.ShowMeter}">
-                <Border Grid.Column="0" Width="22" Height="22"
-                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
-                        RenderTransformOrigin="50%,50%"
-                        Classes="magnet"
-                        Classes.shown="{Binding IsMagnetShown}"
-                        Classes.locked="{Binding IsMagnetLocked}">
-                    <Border.Styles>
-                        <Style Selector="Border.magnet">
-                            <Setter Property="Opacity" Value="0"/>
-                            <Setter Property="RenderTransform" Value="scale(0.4)"/>
-                        </Style>
-                        <Style Selector="Border.magnet.shown">
-                            <Setter Property="Opacity" Value="1"/>
-                            <Setter Property="RenderTransform" Value="scale(1)"/>
-                        </Style>
-                        <!-- The pop on locking: the disc and the closed chain shrink from 1.25x to size (RenderTransform
-                             has no animator, so Width and Height are animated). -->
-                        <Style Selector="Border.magnet.locked Ellipse">
-                            <Style.Animations>
-                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
-                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="27.5"/><Setter Property="Height" Value="27.5"/></KeyFrame>
-                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/></KeyFrame>
-                                </Animation>
-                            </Style.Animations>
-                        </Style>
-                        <Style Selector="Border.magnet.locked Viewbox.lockedGlyph">
-                            <Style.Animations>
-                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
-                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/></KeyFrame>
-                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/></KeyFrame>
-                                </Animation>
-                            </Style.Animations>
-                        </Style>
-                    </Border.Styles>
-                    <Border.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/>
-                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="BackEaseOut"/>
-                        </Transitions>
-                    </Border.Transitions>
-                    <Panel>
-                        <!-- Eligible: the open chain, no bar between the links. -->
-                        <Viewbox Stretch="Uniform" Opacity="0.85" IsVisible="{Binding IsMagnetEligible}"
-                                 ToolTip.Tip="Magnalock ready: tempos match, jog onto the beat or press BEAT SYNC">
-                            <Canvas Width="24" Height="24">
-                                <Path Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource SyncLinkOpenGlyph}"/>
-                            </Canvas>
-                        </Viewbox>
-                        <!-- Locked: the closed chain on a green disc. -->
-                        <Panel IsVisible="{Binding IsMagnetLocked}" ToolTip.Tip="Magnalock: tempo and beats matched">
-                            <Ellipse Width="22" Height="22" Fill="{DynamicResource SholtoStatusOk}"/>
-                            <Viewbox Classes="lockedGlyph" Stretch="Uniform" Width="16" Height="16">
-                                <Canvas Width="24" Height="24">
-                                    <Path Fill="{DynamicResource SholtoBgDeep}" Data="{StaticResource SyncLinkLockedGlyph}"/>
-                                </Canvas>
-                            </Viewbox>
-                        </Panel>
-                    </Panel>
-                </Border>
-                <pm:PhaseMeterControl Grid.Column="1" Width="360" Height="28" VerticalAlignment="Center"
+                <pm:PhaseMeterControl Grid.Column="1" guide:GuideTarget.Id="sync.phase" Width="360" Height="28" VerticalAlignment="Center"
                                       DataContext="{Binding PhaseMeter}"
-                                      Deck1BeatInBar="{Binding Deck1BeatInBar}" Deck1BeatsPerBar="{Binding Deck1BeatsPerBar}"
-                                      Deck2BeatInBar="{Binding Deck2BeatInBar}" Deck2BeatsPerBar="{Binding Deck2BeatsPerBar}"
+                                      BeatsPerBar="{Binding BeatsPerBar}"
                                       HasOffset="{Binding HasOffset}" Locked="{Binding Locked}" OffsetBeats="{Binding OffsetBeats}" OffsetMs="{Binding OffsetMs}"
-                                      Deck1Brush="{DynamicResource SholtoLoadDeck1}" Deck2Brush="{DynamicResource SholtoLoadDeck2}"
                                       OkBrush="{DynamicResource SholtoStatusOk}" OkTintBrush="{DynamicResource SholtoStatusOkTint}"
                                       WarnBrush="{DynamicResource SholtoStatusWarn}" ErrorBrush="{DynamicResource SholtoStatusError}"
                                       TrackBrush="{DynamicResource SholtoBorder}" TickBrush="{DynamicResource SholtoTextMuted}"
@@ -660,7 +620,7 @@
                                FontSize="11" Foreground="{DynamicResource SholtoTextMuted}"/>
                     <!-- The vocal-clash badge: an icon first, then the words; the full sentence is the tooltip. Amber ahead,
                          red when soon (1 Hz pulse) or under way (2 Hz pulse), hollow when a vocal is muted, grey with no vocal map. -->
-                    <Border x:Name="VocalClashBadge" Width="228" Height="26" CornerRadius="13" Margin="14,0,0,0"
+                    <Border x:Name="VocalClashBadge" guide:GuideTarget.Id="sync.clash" Width="228" Height="26" CornerRadius="13" Margin="14,0,0,0"
                             VerticalAlignment="Center" Padding="8,0" BorderThickness="2"
                             DataContext="{Binding VocalClash}" IsVisible="{Binding IsShown}"
                             ToolTip.Tip="{Binding Tooltip}"
@@ -726,6 +686,83 @@
                     </Border>
                 </StackPanel>
             </Grid>
+            <!-- The chain: Magnalock's switch, so it is always there to click, in its own grid with the same columns because the
+                 meter hides unless both decks play. A 28 px hit area around the 22 px icon (square: rounded corners would not take a click). On: the open chain (faint while the
+                 decks can't link) or the closed chain on a green disc. Off: the slashed chain, whatever the link. Not focusable:
+                 Space and Enter are the app's keys. -->
+            <Grid ColumnDefinitions="*,360,*">
+                <Button x:Name="MagnalockButton" Grid.Column="0" Width="28" Height="28" Padding="0"
+                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Background="Transparent" BorderThickness="0" CornerRadius="0" Cursor="Hand" Focusable="False"
+                        Click="OnMagnalockClick"
+                        ToolTip.Tip="{Binding MagnalockTip}"
+                        guide:GuideTarget.Id="sync.magnet"
+                        Classes="magnet"
+                        Classes.faint="{Binding IsMagnetChainFaint}"
+                        Classes.locked="{Binding IsMagnetChainClosed}">
+                    <Button.Styles>
+                        <Style Selector="Button.magnet /template/ ContentPresenter, Button.magnet:pointerover /template/ ContentPresenter, Button.magnet:pressed /template/ ContentPresenter">
+                            <Setter Property="Background" Value="Transparent"/>
+                        </Style>
+                        <Style Selector="Button.magnet Viewbox.open"><Setter Property="Opacity" Value="0.85"/></Style>
+                        <Style Selector="Button.magnet.faint Viewbox.open"><Setter Property="Opacity" Value="0.3"/></Style>
+                        <Style Selector="Button.magnet.faint:pointerover Viewbox.open"><Setter Property="Opacity" Value="0.6"/></Style>
+                        <!-- The pop on locking: the disc and the closed chain shrink from 1.25x to size (RenderTransform
+                             has no animator, so Width and Height are animated). -->
+                        <Style Selector="Button.magnet.locked Ellipse">
+                            <Style.Animations>
+                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
+                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="27.5"/><Setter Property="Height" Value="27.5"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                        <Style Selector="Button.magnet.locked Viewbox.lockedGlyph">
+                            <Style.Animations>
+                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
+                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                    </Button.Styles>
+                    <Panel>
+                        <!-- On, not locked: the open chain, no bar between the links. -->
+                        <Viewbox x:Name="MagnalockOpen" Classes="open" Stretch="Uniform" Width="22" Height="22" IsVisible="{Binding IsMagnetChainOpen}">
+                            <Viewbox.Transitions>
+                                <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/></Transitions>
+                            </Viewbox.Transitions>
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource SyncLinkOpenGlyph}"/>
+                            </Canvas>
+                        </Viewbox>
+                        <!-- Locked: the closed chain on a green disc. -->
+                        <Panel x:Name="MagnalockClosed" IsVisible="{Binding IsMagnetChainClosed}">
+                            <Ellipse Width="22" Height="22" Fill="{DynamicResource SholtoStatusOk}"/>
+                            <Viewbox Classes="lockedGlyph" Stretch="Uniform" Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Fill="{DynamicResource SholtoBgDeep}" Data="{StaticResource SyncLinkLockedGlyph}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Panel>
+                        <!-- Off: the open chain slashed, greyed. -->
+                        <Viewbox x:Name="MagnalockOff" Stretch="Uniform" Width="22" Height="22" IsVisible="{Binding !IsMagnalockOn}">
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource SyncLinkOffGlyph}"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Panel>
+                </Button>
+            </Grid>
+            <!-- The phrase-transition countdown chip, right-aligned in column 2. Its own grid with the same columns, so it
+                 shows while a deck is queued even when the phase meter is hidden (only one deck plays then); the chip
+                 hides itself when nothing is queued. -->
+            <Grid ColumnDefinitions="*,360,*">
+                <v:TransitionChip x:Name="TransitionChip" Grid.Column="2" DataContext="{Binding TransitionChip}"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+            </Grid>
+            </Panel>
         </Border>
 
     </Grid>
@@ -733,17 +770,14 @@
 
     <!-- Spacebar search overlay. Sibling of DockPanel inside the top-level
          Grid so it z-orders ABOVE the entire app when its IsVisible flips on. -->
-    <v:SearchOverlay/>
-    <Panel x:Name="TagEditorHost" IsVisible="{Binding IsTagEditorOpen}">
-        <!-- The view binds its own IsVisible to the host so its code-behind sees
-             the change and focuses the input box (a child of a hidden parent
-             never gets an IsVisible change of its own). -->
-        <v:TagEditorView DataContext="{Binding TagEditor}"
-                         IsVisible="{Binding #TagEditorHost.IsVisible}"/>
-    </Panel>
-    <!-- Controller guide overlay. Same hidden-parent trap as the tag editor above:
-         the child binds its OWN IsVisible to the host rather than relying on the
-         parent Panel's, so its code-behind actually sees the change. -->
+    <v:SearchOverlay x:Name="SearchHost"/>
+    <!-- Enter ▸ Tag: the tag editor. Null until the library database is up; the shell hides itself until then. -->
+    <modal:ModalShell Modal="{Binding TagEditor}">
+        <modal:ModalShell.Body><v:TagEditorView/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Controller guide overlay. A child of a hidden parent never gets an IsVisible
+         change of its own, so the child binds its OWN IsVisible to the host rather than
+         relying on the parent's, so its code-behind actually sees the change. -->
     <cti:IconDockedContainer x:Name="FaceplateHost" Sequence="{Binding FaceplateDock}" Target="{Binding #FaceplateIcon}">
         <!-- Empty on purpose: the FaceplateOverlay needs a doc and a device layout, which
              XAML cannot supply, so the composition root builds it and MainWindow's
@@ -752,7 +786,9 @@
              into the top-bar icon. -->
     </cti:IconDockedContainer>
     <!-- Enter-mode action menu + add-to-crate picker. Above everything. -->
-    <v:TrackActionsOverlay/>
+    <modal:ModalShell Modal="{Binding TrackActions}" IsBodyFlush="True">
+        <modal:ModalShell.Body><v:TrackActionsOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
     <modal:ModalShell Modal="{Binding CratePicker}" IsBodyFlush="True">
         <modal:ModalShell.Body><v:CratePickerOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
@@ -762,12 +798,12 @@
         <modal:ModalShell.Body><v:SystemReportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
 
-    <!-- Settings ▸ Layout Wizard…: step 1 picks the waveform style, previewed live on the decks. -->
+    <!-- Settings ▸ Layout Wizard…: two steps: theme, then waveform style, previewed live on the decks. -->
     <modal:ModalShell Modal="{Binding LayoutWizard}">
         <modal:ModalShell.HeaderAccessory><v:LayoutWizardStepper/></modal:ModalShell.HeaderAccessory>
         <modal:ModalShell.Body><v:LayoutWizardOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
-    <!-- Settings ▸ Settings…: the backspin time and distance knobs, applied live and saved by the App. -->
+    <!-- Settings ▸ Settings…: the backspin knobs and the AI assistant switch, applied live and saved by the App. -->
     <modal:ModalShell Modal="{Binding Settings}">
         <modal:ModalShell.Body><v:SettingsOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
@@ -775,10 +811,20 @@
     <modal:ModalShell Modal="{Binding Folders}">
         <modal:ModalShell.Body><v:FoldersOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
+    <!-- Settings ▸ Import rekordbox library…: the import's progress, then what came across and what was not found. -->
+    <modal:ModalShell Modal="{Binding RekordboxImport}">
+        <modal:ModalShell.Body><v:RekordboxImportOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
 
     <!-- Audio output picker (the App asks at first run, when the saved device is missing, or from
          Settings ▸ Output device…). Declared after every modal so it paints on top; it also gets keys first. -->
-    <v:OutputPickerOverlay/>
+    <modal:ModalShell Modal="{Binding OutputPicker}" IsBodyFlush="True">
+        <modal:ModalShell.Body><v:OutputPickerOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Settings ▸ Tour… (F1), and the welcome at first start: the tour's chapters, resume and replay. -->
+    <modal:ModalShell Modal="{Binding Tutorial.Menu}">
+        <modal:ModalShell.Body><v:TourMenuOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
 
     <!-- The load warning outside the overlay, so a controller LOAD onto a playing deck still shows it. -->
     <Border IsVisible="{Binding ShowLoadWarning}"
@@ -792,14 +838,30 @@
     </Border>
 
     <!-- Brief bottom-centre toast (e.g. "Added to Warmup Set"). -->
-    <Border IsVisible="{Binding HasToast}"
+    <!-- A toast with an action (a saved recording: open its folder) takes clicks and says so on a second line;
+         any other toast lets clicks through. -->
+    <Border x:Name="ToastBorder" IsVisible="{Binding HasToast}"
             HorizontalAlignment="Center" VerticalAlignment="Bottom"
-            Margin="0,0,0,40" Padding="18,10"
+            Margin="0,0,0,40" Padding="18,10" MaxWidth="900"
             Background="{DynamicResource SholtoSurfaceRaised}"
             BorderBrush="{DynamicResource SholtoAccent}" BorderThickness="1"
-            CornerRadius="20" IsHitTestVisible="False">
-        <TextBlock Text="{Binding Toast}" FontSize="14" FontWeight="SemiBold"
-                   Foreground="{DynamicResource SholtoTextBright}"/>
+            CornerRadius="20" IsHitTestVisible="{Binding HasToastAction}"
+            Cursor="Hand" PointerPressed="OnToastPressed">
+        <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Toast}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource SholtoTextBright}"/>
+            <TextBlock Text="{Binding ToastAction}" IsVisible="{Binding HasToastAction}" FontSize="12"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource SholtoAccent}"/>
+        </StackPanel>
     </Border>
+
+    <!-- The tour's spotlight, pointer and card. The LAST child, so it paints over everything; hidden while any modal
+         is open (ShowGuide). A child of a hidden parent never gets an IsVisible change of its own, so the layer binds
+         its OWN IsVisible to the host's, as FaceplateHost's overlay does. -->
+    <Panel x:Name="GuideHost" IsVisible="{Binding ShowGuide}">
+        <v:GuideLayer DataContext="{Binding Tutorial}" IsVisible="{Binding #GuideHost.IsVisible}"/>
+    </Panel>
     </Grid>
 </Window>

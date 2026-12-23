@@ -1,11 +1,11 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Tempo range, magnet adjustment and BPM multiplier handling of the deck session.</summary>
 public class DeckSessionTempoControlTests
@@ -115,6 +115,28 @@ public class DeckSessionTempoControlTests
         rig.Session.Unload();
 
         Assert.False(rig.Session.WasMagnetAdjusted);
+    }
+
+    // The tempo survives a load, so the fader is still somewhere else and must still not jump it.
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Soft_takeover_survives_a_load_and_an_unload(bool matched, bool load)
+    {
+        var rig = new DeckSessionRig(Ports(analysed: true));
+        rig.Session.SetTempoRange(0.16);
+        Assert.True(matched ? rig.Session.MatchEffectiveBpm(130.0) : rig.Session.SetEffectiveBpm(130.0));
+        double held = rig.Ports.Tempo.TempoPosition;
+
+        if (load) rig.Session.BeginLoad(SomeTrack);
+        else rig.Session.Unload();
+        rig.Session.SetTempoPosition(0.9);
+        Assert.Equal(held, rig.Ports.Tempo.TempoPosition);
+
+        rig.Session.SetTempoPosition(0.2);
+        Assert.Equal(0.2, rig.Ports.Tempo.TempoPosition);
     }
 
     [Fact]

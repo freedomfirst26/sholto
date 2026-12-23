@@ -1,7 +1,7 @@
-using Sholto.Data;
+using Sholto.Data.Surface;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Regression coverage for the Inspect-mode "stranded platter grab" bug: a hand resting on a top
 /// platter when the guide opens never gets its lift event (the Inspect gate echoes the controller's commands

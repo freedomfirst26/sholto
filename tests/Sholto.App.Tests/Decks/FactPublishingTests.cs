@@ -1,13 +1,24 @@
+using Microsoft.Extensions.Options;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.App.Tests.Library;
+using Sholto.App.Tests.Loading;
+using Sholto.App.Tests.TestDoubles;
+using Sholto.Data.Cues;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Lifecycle;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The facts the App publishes for interfaces to show: the controller connecting or dropping, the
 /// magnet becoming eligible, the crossfader moving, a track failing to load and a marker being dropped.
@@ -93,7 +104,7 @@ public class FactPublishingTests
     public void Moving_the_crossfader_publishes_CrossfaderChanged_with_the_position()
     {
         var mixer = NewMixer();
-        var moved = new RecordingHandler<Sholto.Data.CrossfaderChanged>();
+        var moved = new RecordingHandler<Sholto.Data.Mixer.CrossfaderChanged>();
         _bus.Subscribe(moved);
 
         mixer.Crossfader = 0.25;
@@ -108,7 +119,7 @@ public class FactPublishingTests
     public void A_crossfader_position_outside_the_range_is_published_clamped(double set, double expected)
     {
         var mixer = NewMixer();
-        var moved = new RecordingHandler<Sholto.Data.CrossfaderChanged>();
+        var moved = new RecordingHandler<Sholto.Data.Mixer.CrossfaderChanged>();
         _bus.Subscribe(moved);
 
         mixer.Crossfader = set;
@@ -122,7 +133,7 @@ public class FactPublishingTests
     {
         var mixer = NewMixer();
         mixer.Crossfader = 0.75;
-        var late = new RecordingHandler<Sholto.Data.CrossfaderChanged>();
+        var late = new RecordingHandler<Sholto.Data.Mixer.CrossfaderChanged>();
 
         _bus.Subscribe(late);
 
@@ -139,7 +150,8 @@ public class FactPublishingTests
         var loader = new TrackLoader(
             rig.Library, new DeckPair(rig.Deck1, rig.Deck2), decoder, new RecordingKeyAnalysisStore(),
             new FakeKeyAnalyzer(null), rig.Reporter, new ImmediateAppThread(), rig.Bus, new Sholto.App.Loading.SearchPick(rig.Library),
-            new Sholto.App.Loading.LoadGuard(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.LoadOptions())), new Sholto.App.Loading.LoadUndo(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.LoadOptions())), new Sholto.TestSupport.UnavailableStemSeparator(),
+            new Sholto.App.Loading.LoadGuard(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Loading.LoadOptions())), new Sholto.App.Loading.LoadUndo(clock, rig.Bus, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Loading.LoadOptions())), new Sholto.TestSupport.Tools.UnavailableStemSeparator(),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             new RecordingLogFactory().Create("TrackLoader"), new RecordingLogFactory().Create("Track"));
         return (rig, loader);
     }
@@ -159,7 +171,7 @@ public class FactPublishingTests
 
         var e = await failed.NextAsync();
         Assert.Equal(new TrackLoadFailed(1, LibrarySessionRig.Alpha.FilePath, "Alpha"), e);
-        Assert.Equal(Sholto.Data.DeckLoadState.Failed, rig.Deck2.LoadState);
+        Assert.Equal(Sholto.Data.Loading.DeckLoadState.Failed, rig.Deck2.LoadState);
     }
 
     [Fact]
@@ -172,7 +184,7 @@ public class FactPublishingTests
 
         loader.Handle(new LoadSelectedIntoDeck(0, _from));
 
-        await EventuallyAsync(() => rig.Deck1.LoadState == Sholto.Data.DeckLoadState.Loaded);
+        await EventuallyAsync(() => rig.Deck1.LoadState == Sholto.Data.Loading.DeckLoadState.Loaded);
         Assert.False(failed.HasEvent);
     }
 
@@ -191,49 +203,51 @@ public class FactPublishingTests
 
     // ---- Marker added ---------------------------------------------------------------------------
 
-    private async Task<(LibrarySessionRig Rig, DeckMarkers Markers)> NewMarkersAsync(bool attach)
+    private async Task<(LibrarySessionRig Rig, DeckMemory Memory)> NewMemoryAsync(bool attach)
     {
         var rig = new LibrarySessionRig();
         await rig.Library.ScanAsync("/music", rig.Stack());   // gives every track a catalog id
-        var markers = new DeckMarkers(new DeckPair(rig.Deck1, rig.Deck2), rig.Library, new ImmediateAppThread(), rig.Bus);
-        if (attach) markers.Attach(new FakeMarkerService());
-        return (rig, markers);
+        var memory = new DeckMemory(new DeckPair(rig.Deck1, rig.Deck2),
+            new DeckTrackSaves(new DeckPair(rig.Deck1, rig.Deck2), rig.Library, new ImmediateAppThread(), new MarkerWriteQueue(), new RecordingLogFactory().Create("Memory")), new ImmediateAppThread(), rig.Bus,
+            new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), new RecordingLogFactory().Create("Memory"));
+        if (attach) memory.Attach(new FakeMemoryPointStore());
+        return (rig, memory);
     }
 
     [Fact]
-    public async Task Adding_a_marker_publishes_MarkerAdded_with_the_deck_and_position()
+    public async Task Saving_a_memory_cue_publishes_MarkerAdded_with_the_deck_and_position()
     {
-        var (rig, markers) = await NewMarkersAsync(attach: true);
+        var (rig, memory) = await NewMemoryAsync(attach: true);
         rig.Deck1.LoadTrack(LibrarySessionRig.Alpha, LibrarySessionRig.Alpha.FilePath, [], bpmMultiplier: 1.0);
         var added = new RecordingHandler<MarkerAdded>();
         rig.Bus.Subscribe(added);
 
-        await markers.AddAsync(0);
+        memory.Save(0);
 
         Assert.Equal([new MarkerAdded(0, rig.Deck1.PlaybackSeconds)], added.Received);
     }
 
     [Fact]
-    public async Task Adding_a_marker_on_a_deck_with_no_track_publishes_nothing()
+    public async Task Saving_on_a_deck_with_no_track_publishes_nothing()
     {
-        var (rig, markers) = await NewMarkersAsync(attach: true);
+        var (rig, memory) = await NewMemoryAsync(attach: true);
         var added = new RecordingHandler<MarkerAdded>();
         rig.Bus.Subscribe(added);
 
-        await markers.AddAsync(1);
+        memory.Save(1);
 
         Assert.Empty(added.Received);
     }
 
     [Fact]
-    public async Task Adding_a_marker_without_the_marker_service_publishes_nothing()
+    public async Task Saving_without_the_memory_store_publishes_nothing()
     {
-        var (rig, markers) = await NewMarkersAsync(attach: false);
+        var (rig, memory) = await NewMemoryAsync(attach: false);
         rig.Deck1.LoadTrack(LibrarySessionRig.Alpha, LibrarySessionRig.Alpha.FilePath, [], bpmMultiplier: 1.0);
         var added = new RecordingHandler<MarkerAdded>();
         rig.Bus.Subscribe(added);
 
-        await markers.AddAsync(0);
+        memory.Save(0);
 
         Assert.Empty(added.Received);
     }

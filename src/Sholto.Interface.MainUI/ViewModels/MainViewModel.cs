@@ -1,11 +1,26 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Folders;
+using Sholto.Data.Health;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Output;
+using Sholto.Data.RekordboxImport;
+using Sholto.Data.Surface;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
+using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -22,35 +37,43 @@ public sealed class MainViewModel :
     IEventHandler<LibraryDatabaseAttached>,
     IEventHandler<CrossfaderChanged>,
     IEventHandler<MagnetLinkChanged>,
+    IEventHandler<MagnalockChanged>,
     IEventHandler<DeviceConnectionChanged>,
     IEventHandler<MarkerAdded>,
     IEventHandler<TrackAddedToCrate>,
     IEventHandler<TrackListSavedAsCrate>,
     IEventHandler<TrackLoadFailed>,
     IEventHandler<SystemCheckReported>,
-    IEventHandler<LibraryAnalysisProgressChanged>,
-    IEventHandler<MixRecordingStopped>
+    IEventHandler<TrackListAnalysisProgressChanged>,
+    IEventHandler<AutoGainChanged>
 {
     private MagnetLink _magnetLink;
+    private bool _magnalockOn = true;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private readonly ILibraryRowsViewModel _rows;
+    private readonly LibraryRowsViewModel _rows;
 
     /// <summary>The visible library rows; the library list and the search overlay bind to it.</summary>
     public ObservableCollection<TrackRow> Tracks => _rows.Items;
 
     /// <summary>The Track List strip above the library list, and its reorder drag.</summary>
-    public ITrackListViewModel TrackList { get; }
+    public TrackListViewModel TrackList { get; }
 
     /// <summary>The Glance search overlay (Space).</summary>
-    public IGlanceViewModel Glance { get; }
+    public GlanceViewModel Glance { get; }
 
     /// <summary>The search table's column widths, kept between runs; null when nothing keeps them (the view then uses defaults).</summary>
     public ISearchColumnWidths? SearchColumns { get; init; }
 
+    /// <summary>The two slide-out cue panels, each level with its deck; null when the window is built without them.</summary>
+    public (CuePane.CuePaneViewModel Deck1, CuePane.CuePaneViewModel Deck2)? CuePanes { get; init; }
+
+    public CuePane.CuePaneViewModel? CuePane1 => CuePanes?.Deck1;
+    public CuePane.CuePaneViewModel? CuePane2 => CuePanes?.Deck2;
+
     /// <summary>The replace-a-playing-deck warning, the undo toast and the undo confirmation.</summary>
-    public ILoadFeedbackViewModel LoadFeedback { get; }
+    public LoadFeedbackViewModel LoadFeedback { get; }
 
     /// <summary>The overlay is open. Setting it opens or closes <see cref="Glance"/>.</summary>
     public bool IsSearchOpen
@@ -84,15 +107,11 @@ public sealed class MainViewModel :
     // ---- Enter-mode: the track action menu + crate picker ----------------------
 
     public TrackActionsViewModel TrackActions => _trackActions.TrackActions;
-    public Naming.INewNameEntry NewName => _trackActions.NewName;
-    public IOutputPickerViewModel OutputPicker { get; }
+    public Naming.NewNameEntryViewModel NewName => _trackActions.NewName;
+    public OutputPickerViewModel OutputPicker { get; }
 
-    private bool _isOutputPickerOpen;
-    public bool IsOutputPickerOpen
-    {
-        get => _isOutputPickerOpen;
-        private set { if (_isOutputPickerOpen == value) return; _isOutputPickerOpen = value; Notify(); }
-    }
+    /// <summary>Whether the output picker is showing (a pass-through to <see cref="OutputPicker"/>).</summary>
+    public bool IsOutputPickerOpen => OutputPicker.IsOpen;
     public CratePickerViewModel? CratePicker => _trackActions.CratePicker;
     public bool IsTrackActionsOpen => _trackActions.IsTrackActionsOpen;
 
@@ -129,20 +148,27 @@ public sealed class MainViewModel :
     public string? Toast => _toast.Toast;
     public bool HasToast => _toast.HasToast;
 
-    private void WireOutputPicker()
-    {
-        OutputPicker.Opened += () => IsOutputPickerOpen = true;
-        OutputPicker.RequestClose += () => IsOutputPickerOpen = false;
-    }
+    /// <summary>What clicking the toast does (e.g. "Click to open the folder"); null when a click does nothing.</summary>
+    public string? ToastAction => _toast.ToastAction;
+    public bool HasToastAction => _toast.HasToastAction;
+
+    /// <summary>The toast was clicked: it hides and runs its action, if it has one.</summary>
+    public void ClickToast() => _toast.Click();
+
+    private void WireOutputPicker() =>
+        OutputPicker.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IModal.IsOpen)) Notify(nameof(IsOutputPickerOpen));
+        };
 
     /// <summary>Enter on a library row opens the action menu for it.</summary>
     public void OpenTrackActions(TrackRow row, bool fromSearch = false) => _trackActions.OpenTrackActions(row, fromSearch);
 
     public Task OpenCratePickerAsync(TrackRow row) => _trackActions.OpenCratePickerAsync(row);
 
-    /// <summary>A marker was dropped on a deck (M key; Shift = Deck 2): confirm it with a toast.</summary>
+    /// <summary>MEMORY saved a point on a deck (M key; Shift = Deck 2): confirm it with a toast, naming a saved loop or a memory cue.</summary>
     void IEventHandler<MarkerAdded>.Handle(in MarkerAdded e) =>
-        _toast.Show($"Marker · Deck {e.Deck + 1} · {TimeSpan.FromSeconds(e.Seconds):m\\:ss}");
+        _toast.Show($"{(e.IsLoop ? "Saved loop" : "Memory cue")} · Deck {e.Deck + 1} · {TimeSpan.FromSeconds(e.Seconds):m\\:ss}");
 
     /// <summary>A track went into a crate (from the crate picker): confirm it with a toast.</summary>
     void IEventHandler<TrackAddedToCrate>.Handle(in TrackAddedToCrate e) => _toast.Show($"Added to {e.CrateName}");
@@ -156,55 +182,79 @@ public sealed class MainViewModel :
         _toast.Show($"Couldn't load {e.Title} · Deck {e.Deck + 1}");
 
     /// <summary>The top bar's record button and elapsed time.</summary>
-    public IMixRecordingViewModel MixRecording { get; }
+    public MixRecordingViewModel MixRecording { get; }
 
     /// <summary>The top bar's resources dot (CPU and memory headroom).</summary>
-    public IResourcesViewModel ResourceHealth { get; }
+    public ResourcesViewModel ResourceHealth { get; }
 
     /// <summary>The top bar's dropout indicator (the audio tore).</summary>
-    public IDropoutViewModel Dropouts { get; }
+    public DropoutViewModel Dropouts { get; }
 
-    /// <summary>A recording attempt ended: one toast names the saved file, the failure, or both.</summary>
-    void IEventHandler<MixRecordingStopped>.Handle(in MixRecordingStopped e) => _toast.Show(MixRecordingStoppedText(e));
 
-    private string MixRecordingStoppedText(in MixRecordingStopped e)
+    private bool _isAutoGainOn;
+    /// <summary>Auto gain, as the App last said (Settings ▸ Auto gain). Setting it asks the App; the App's answer is what
+    /// the menu then shows.</summary>
+    public bool IsAutoGainOn
     {
-        var fileName = Path.GetFileName(e.FilePath);
-        if (e.Reason is null) return $"Mix saved: {fileName}";
-        if (e.FilePath is null) return $"Couldn't start recording: {e.Reason}";
-        return $"Recording stopped: {e.Reason} (saved {fileName})";
+        get => _isAutoGainOn;
+        set
+        {
+            if (_isAutoGainOn == value) return;
+            _sender.Send(new SetAutoGain(value, new Origin(InterfaceIds.MainUI, "menu", "auto-gain")));
+        }
     }
 
-    private bool _isLibraryAnalysisRunning;
-    /// <summary>A library analysis is running: the menu's cancel entry is enabled only then.</summary>
-    public bool IsLibraryAnalysisRunning
+    void IEventHandler<AutoGainChanged>.Handle(in AutoGainChanged e)
     {
-        get => _isLibraryAnalysisRunning;
-        private set
+        if (_isAutoGainOn == e.On) return;
+        _isAutoGainOn = e.On;
+        Notify(nameof(IsAutoGainOn));
+    }
+
+    private IAutoGainChipStore? _chipStore;
+    private bool _showAutoGainOnDecks;
+    /// <summary>Where the "Show auto gain on the decks" choice is kept; setting it loads the saved choice onto the decks.</summary>
+    public IAutoGainChipStore? AutoGainChipStore
+    {
+        get => _chipStore;
+        init
         {
-            if (_isLibraryAnalysisRunning == value) return;
-            _isLibraryAnalysisRunning = value;
+            _chipStore = value;
+            if (value is null) return;
+            _showAutoGainOnDecks = value.Load();
+            Deck1.ShowAutoGainChip = Deck2.ShowAutoGainChip = _showAutoGainOnDecks;
+        }
+    }
+
+    /// <summary>Settings ▸ Show auto gain on the decks: whether each deck draws its auto gain chip (presentation only;
+    /// auto gain itself is unaffected, and the deck's hover text always names the gain).</summary>
+    public bool ShowAutoGainOnDecks
+    {
+        get => _showAutoGainOnDecks;
+        set
+        {
+            if (_showAutoGainOnDecks == value) return;
+            _showAutoGainOnDecks = value;
+            Deck1.ShowAutoGainChip = Deck2.ShowAutoGainChip = value;
+            _chipStore?.Save(value);
             Notify();
         }
     }
 
-    /// <summary>The library analysis moved on: its progress as a toast while it runs, a summary at the end.</summary>
-    void IEventHandler<LibraryAnalysisProgressChanged>.Handle(in LibraryAnalysisProgressChanged e)
-    {
-        IsLibraryAnalysisRunning = e.Running;
-        _toast.Show(e.Running ? $"Analysing library {e.Done} of {e.Total}" : LibraryAnalysisSummary(e));
-    }
+    /// <summary>The Track List analysis moved on: its progress as a toast while it runs, a summary at the end.</summary>
+    void IEventHandler<TrackListAnalysisProgressChanged>.Handle(in TrackListAnalysisProgressChanged e) =>
+        _toast.Show(e.Running ? $"Analysing Track List {e.Done + e.Failed} of {e.Total}" : TrackListAnalysisSummary(e));
 
-    private string LibraryAnalysisSummary(in LibraryAnalysisProgressChanged e)
+    private string TrackListAnalysisSummary(in TrackListAnalysisProgressChanged e)
     {
-        if (e.Total == 0) return "Library analysis: nothing to analyse";
+        if (e.Total == 0) return "Track List analysis: nothing to analyse";
         var failed = e.Failed > 0 ? $" · {e.Failed} failed" : "";
         var verb = e.Done + e.Failed < e.Total ? "stopped" : "finished";
-        return $"Library analysis {verb} · {e.Done} of {e.Total} analysed{failed}";
+        return $"Track List analysis {verb} · {e.Done} of {e.Total} analysed{failed}";
     }
 
-    public IDeckViewModel Deck1 { get; }
-    public IDeckViewModel Deck2 { get; }
+    public DeckViewModel Deck1 { get; }
+    public DeckViewModel Deck2 { get; }
 
     private string? _debugStats;
     /// <summary>Top-bar CPU/RAM readout when SHOLTO_DEBUG_STATS=1. Null otherwise — the
@@ -257,7 +307,7 @@ public sealed class MainViewModel :
     // ---- Boot-time tool check: amber dot + system report ------------------------
 
     /// <summary>The system report modal (the amber status dot): one row per external tool and a headline.</summary>
-    public ISystemReportViewModel SystemReportModal => _systemReport.SystemReportModal;
+    public SystemReportViewModel SystemReportModal => _systemReport.SystemReportModal;
 
     /// <summary>The boot-time tool probe's result, published once at startup by the App side. Nothing here
     /// re-probes the filesystem, and availability deliberately never goes live (see ExternalToolFinder: a
@@ -286,82 +336,154 @@ public sealed class MainViewModel :
     public void CloseSystemReport() => SystemReportModal.Close();
 
     /// <summary>Which waveform style the decks draw (and the Layout Wizard's choice).</summary>
-    public IWaveformStyleViewModel WaveformStyle { get; }
+    public WaveformStyleViewModel WaveformStyle { get; }
 
     /// <summary>The Layout Wizard overlay (Settings ▸ Layout Wizard…).</summary>
-    public ILayoutWizardViewModel LayoutWizard { get; }
+    public LayoutWizardViewModel LayoutWizard { get; }
 
     /// <summary>Open the Layout Wizard. Its preview cards play a demo track in the current theme's colours.</summary>
     public void OpenLayoutWizard() => LayoutWizard.Open(Theme.Waveform);
 
     /// <summary>The Settings overlay (Settings ▸ Settings…): the backspin release knob.</summary>
-    public ISettingsViewModel Settings { get; }
+    public SettingsViewModel Settings { get; }
 
     /// <summary>The Folders panel (Settings ▸ Folders…, first run, upgrade, drive missing): the music and analysis folders.</summary>
-    public IFoldersViewModel Folders { get; }
+    public FoldersViewModel Folders { get; }
 
-    /// <summary>The shell modals in key priority order (first open one gets the key): crate picker, system report,
-    /// layout wizard, settings, folders. The crate picker is built lazily with the library, so it is skipped until then.
-    /// Built on each read.</summary>
+    /// <summary>The "Import from rekordbox" modal (Settings ▸ Import rekordbox library…): it follows the import's progress
+    /// and shows what came across.</summary>
+    public RekordboxImportViewModel RekordboxImport { get; }
+
+    /// <summary>Whether Settings lists Import rekordbox library… (<c>Features.RekordboxImport</c>, off by default). It is
+    /// the import's only way in: off, no import runs, so <see cref="RekordboxImport"/> never opens.</summary>
+    public bool ShowRekordboxImport { get; init; }
+
+    /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
+    /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
+    /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
+    /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(5);
+            var modals = new List<IModal>(10) { OutputPicker };
+            if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
             modals.Add(LayoutWizard);
             modals.Add(Settings);
             modals.Add(Folders);
+            modals.Add(RekordboxImport);
+            modals.Add(TrackActions);
+            if (Tutorial is not null) modals.Add(Tutorial.Menu);
             return modals;
         }
     }
 
+    // ---- The first-run tour ------------------------------------------------------
+
+    private readonly ITutorialViewModel? _tutorial;
+
+    /// <summary>The tour; null when the host builds none. Setting it wires <see cref="ShowGuide"/> and
+    /// <see cref="IsGuideBlocked"/> to the tour and to every modal.</summary>
+    public ITutorialViewModel? Tutorial
+    {
+        get => _tutorial;
+        init
+        {
+            _tutorial = value;
+            WireTutorial();
+        }
+    }
+
+    /// <summary>A modal is open, so the guide layer hides and keys go to the modal. The Faceplate is not a modal and
+    /// does not block.</summary>
+    public bool IsGuideBlocked => Modals.Any(modal => modal.IsOpen);
+
+    /// <summary>A tour step is on screen and nothing covers it.</summary>
+    public bool ShowGuide => Tutorial is { IsShowing: true } && !IsGuideBlocked;
+
+    private readonly HashSet<IModal> _guideWatchedModals = new(ReferenceEqualityComparer.Instance);
+
+    private void WireTutorial()
+    {
+        if (_tutorial is null) return;
+        _tutorial.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ITutorialViewModel.IsShowing)) NotifyGuide();
+        };
+        // The tag editor and crate picker appear with the library; watch them once they exist.
+        _trackActions.PropertyChanged += (_, _) => WatchGuideModals();
+        WatchGuideModals();
+    }
+
+    private void WatchGuideModals()
+    {
+        foreach (var modal in Modals)
+        {
+            if (!_guideWatchedModals.Add(modal)) continue;
+            modal.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(IModal.IsOpen)) NotifyGuide();
+            };
+        }
+    }
+
+    private void NotifyGuide()
+    {
+        Notify(nameof(IsGuideBlocked));
+        Notify(nameof(ShowGuide));
+    }
+
     public void OpenSettings() => Settings.Open();
 
-    private readonly IThemeViewModel _themes;
+    private readonly ThemeViewModel _themes;
     private readonly ICommandSender _sender;
     private readonly IToastViewModel _toast;
     private readonly ITrackActionsCoordinator _trackActions;
     private readonly ISystemReportCoordinator _systemReport;
     private readonly IFaceplateGuideCoordinator _faceplate;
 
-    public MainViewModel(IThemeViewModel themes,
-                         ILibraryRowsViewModel rows,
+    public MainViewModel(ThemeViewModel themes,
+                         LibraryRowsViewModel rows,
                          ICommandSender sender,
                          IEventSubscriber subscriber,
-                         IGlanceViewModel glance,
-                         ILoadFeedbackViewModel loadFeedback,
-                         IOutputPickerViewModel outputPicker,
-                         IDeckViewModel deck1,
-                         IDeckViewModel deck2,
-                         IWaveformStyleViewModel waveformStyle,
-                         ILayoutWizardViewModel layoutWizard,
-                         ISettingsViewModel settings,
-                         IFoldersViewModel folders,
-                         ITrackListViewModel trackList,
+                         GlanceViewModel glance,
+                         LoadFeedbackViewModel loadFeedback,
+                         OutputPickerViewModel outputPicker,
+                         DeckViewModel deck1,
+                         DeckViewModel deck2,
+                         WaveformStyleViewModel waveformStyle,
+                         LayoutWizardViewModel layoutWizard,
+                         SettingsViewModel settings,
+                         FoldersViewModel folders,
+                         RekordboxImportViewModel rekordboxImport,
+                         TrackListViewModel trackList,
                          IToastViewModel toast,
-                         IMixRecordingViewModel mixRecording,
-                         IResourcesViewModel resources,
-                         IDropoutViewModel dropouts,
+                         MixRecordingViewModel mixRecording,
+                         ResourcesViewModel resources,
+                         DropoutViewModel dropouts,
                          ITrackActionsCoordinator trackActions,
                          ISystemReportCoordinator systemReport,
                          IFaceplateGuideCoordinator faceplate,
-                         IPhaseMeterViewModel phaseMeter,
-                         IVocalClashViewModel vocalClash)
+                         PhaseMeterViewModel phaseMeter,
+                         VocalClashViewModel vocalClash,
+                         TransitionChipViewModel transitionChip)
     {
+        TransitionChip = transitionChip;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
         TrackList.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ITrackListViewModel.IsEmpty)) Notify(nameof(ShowTrackListEmpty));
+            if (e.PropertyName == nameof(TrackListViewModel.IsEmpty)) Notify(nameof(ShowTrackListEmpty));
         };
         rows.Items.CollectionChanged += (_, _) => Notify(nameof(ShowTrackListEmpty));
         WaveformStyle = waveformStyle;
         LayoutWizard = layoutWizard;
         Settings = settings;
         Folders = folders;
+        RekordboxImport = rekordboxImport;
         _themes = themes;
         _sender = sender;
         _rows = rows;
@@ -379,12 +501,13 @@ public sealed class MainViewModel :
         _trackActions.PropertyChanged += (_, e) => Notify(e.PropertyName);
         _systemReport.PropertyChanged += (_, e) => Notify(e.PropertyName);
         _faceplate.PropertyChanged += (_, e) => Notify(e.PropertyName);
+        RekordboxImport.Finished += _toast.Show;
 
         // A theme worn for any reason (menu pick, restore, the wizard's live try-on) re-emits the theme-derived
         // bindings; only a choice is sent to the App.
         _themes.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IThemeViewModel.Shown)) OnThemeShown();
+            if (e.PropertyName == nameof(ThemeViewModel.Shown)) OnThemeShown();
         };
 
         Glance = glance;
@@ -393,16 +516,17 @@ public sealed class MainViewModel :
         {
             if (kind == TrackActionKind.AddAllResults) Glance.AddAllToTrackList();
         };
+        _trackActions.TrackActions.Rated += RateActionsRow;
         LoadFeedback = loadFeedback;
         Glance.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName != nameof(IGlanceViewModel.IsOpen)) return;
+            if (e.PropertyName != nameof(GlanceViewModel.IsOpen)) return;
             Notify(nameof(IsSearchOpen));
             Notify(nameof(ShowLoadWarning));
         };
         LoadFeedback.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ILoadFeedbackViewModel.HasWarning)) Notify(nameof(ShowLoadWarning));
+            if (e.PropertyName == nameof(LoadFeedbackViewModel.HasWarning)) Notify(nameof(ShowLoadWarning));
         };
         WireOutputPicker();
 
@@ -412,10 +536,12 @@ public sealed class MainViewModel :
         // The App announces; this view model caches and re-emits for the bindings. State events are
         // replayed on subscribe, so a view model built after the App started still shows the real picture.
         subscriber.Subscribe<LibraryUnreachableChanged>(this);
+        subscriber.Subscribe<AutoGainChanged>(this);
         subscriber.Subscribe<HarmonyReferenceChanged>(this);
         subscriber.Subscribe<SelectionChanged>(this);
         subscriber.Subscribe<CrossfaderChanged>(this);
         subscriber.Subscribe<MagnetLinkChanged>(this);
+        subscriber.Subscribe<MagnalockChanged>(this);
         subscriber.Subscribe<DeviceConnectionChanged>(this);
         subscriber.Subscribe<LibraryDatabaseAttached>(this);
         subscriber.Subscribe<MarkerAdded>(this);
@@ -423,8 +549,7 @@ public sealed class MainViewModel :
         subscriber.Subscribe<TrackListSavedAsCrate>(this);
         subscriber.Subscribe<TrackLoadFailed>(this);
         subscriber.Subscribe<SystemCheckReported>(this);
-        subscriber.Subscribe<LibraryAnalysisProgressChanged>(this);
-        subscriber.Subscribe<MixRecordingStopped>(this);
+        subscriber.Subscribe<TrackListAnalysisProgressChanged>(this);
     }
 
     private Origin Ui(string control, string gesture) => new(InterfaceIds.MainUI, control, gesture);
@@ -521,13 +646,10 @@ public sealed class MainViewModel :
         _sender.Send(new ChangeFolders(new Origin(InterfaceIds.MainUI, "menu", "change-folders")));
     }
 
-    /// <summary>Menu: analyse every library song not analysed yet, in the background.</summary>
-    public void RequestAnalyzeLibrary() =>
-        _sender.Send(new AnalyzeLibrary(new Origin(InterfaceIds.MainUI, "menu", "analyze-library")));
-
-    /// <summary>Menu: stop the running library analysis.</summary>
-    public void RequestCancelLibraryAnalysis() =>
-        _sender.Send(new CancelLibraryAnalysis(new Origin(InterfaceIds.MainUI, "menu", "cancel-library-analysis")));
+    /// <summary>Settings ▸ Import rekordbox library…, once the DJ picked the collection XML: the App imports it and
+    /// reports through <c>RekordboxImportChanged</c>, which opens <see cref="RekordboxImport"/>.</summary>
+    public void RequestImportRekordbox(string xmlPath) =>
+        _sender.Send(new ImportRekordboxLibrary(xmlPath, new Origin(InterfaceIds.MainUI, "menu", "import-rekordbox")));
 
     /// <summary>Menu: choose a different output device. The App asks (the device picker shows) and switches.
     /// Refused while the Folders panel is open: the two questions are never open together.</summary>
@@ -537,10 +659,10 @@ public sealed class MainViewModel :
         _sender.Send(new ChangeOutputDevice(new Origin(InterfaceIds.MainUI, "menu", "change-output-device")));
     }
 
-    public IDeckViewModel DeckFor(int deck) => deck == 1 ? Deck2 : Deck1;
+    public DeckViewModel DeckFor(int deck) => deck == 1 ? Deck2 : Deck1;
 
     /// <summary>The deck whose tune editor is open (deck 1 first), or null. The arrow keys tune this deck.</summary>
-    public IDeckViewModel? EditingDeck => Deck1.EditOpen ? Deck1 : Deck2.EditOpen ? Deck2 : null;
+    public DeckViewModel? EditingDeck => Deck1.EditOpen ? Deck1 : Deck2.EditOpen ? Deck2 : null;
 
     private double _crossfader = 0.5;
 
@@ -570,11 +692,14 @@ public sealed class MainViewModel :
         Notify(nameof(HarmonyReferenceKey));
     }
 
-    /// <summary>The phase meter strip between the decks: beat counters and the offset gauge.</summary>
-    public IPhaseMeterViewModel PhaseMeter { get; }
+    /// <summary>The phase meter strip between the decks: the offset gauge.</summary>
+    public PhaseMeterViewModel PhaseMeter { get; }
 
     /// <summary>The vocal-clash badge in the sync strip, right of the offset text.</summary>
-    public IVocalClashViewModel VocalClash { get; }
+    public VocalClashViewModel VocalClash { get; }
+
+    /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
+    public TransitionChipViewModel TransitionChip { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>
@@ -582,6 +707,35 @@ public sealed class MainViewModel :
     public bool IsMagnetEligible => _magnetLink == MagnetLink.Eligible;
     public bool IsMagnetLocked => _magnetLink == MagnetLink.Locked;
     public bool IsMagnetShown => _magnetLink != MagnetLink.Off;
+
+    /// <summary>Magnalock's switch as the App last announced it (<see cref="MagnalockChanged"/>). Off, the chain is drawn
+    /// slashed whatever the link: a BEAT SYNC lock still holds, but nothing locks by itself.</summary>
+    public bool IsMagnalockOn => _magnalockOn;
+
+    /// <summary>The open chain: on, and not locked. Faint while the decks can't link (<see cref="IsMagnetChainFaint"/>).</summary>
+    public bool IsMagnetChainOpen => _magnalockOn && !IsMagnetLocked;
+    public bool IsMagnetChainFaint => _magnalockOn && !IsMagnetShown;
+    public bool IsMagnetChainClosed => _magnalockOn && IsMagnetLocked;
+    public string MagnalockTip => _magnalockOn ? "Magnalock on. Click to turn off" : "Magnalock off. Click to turn on";
+
+    /// <summary>The chain was clicked: ask the App, which answers with <see cref="MagnalockChanged"/>.</summary>
+    public void ToggleMagnalock() => _sender.Send(new ToggleMagnalock(Ui("magnalock", "click")));
+
+    void IEventHandler<MagnalockChanged>.Handle(in MagnalockChanged e)
+    {
+        if (_magnalockOn == e.On) return;
+        _magnalockOn = e.On;
+        Notify(nameof(IsMagnalockOn));
+        Notify(nameof(MagnalockTip));
+        NotifyChain();
+    }
+
+    private void NotifyChain()
+    {
+        Notify(nameof(IsMagnetChainOpen));
+        Notify(nameof(IsMagnetChainFaint));
+        Notify(nameof(IsMagnetChainClosed));
+    }
 
     void IEventHandler<MagnetLinkChanged>.Handle(in MagnetLinkChanged e)
     {
@@ -591,6 +745,7 @@ public sealed class MainViewModel :
         Notify(nameof(IsMagnetEligible));
         Notify(nameof(IsMagnetLocked));
         Notify(nameof(IsMagnetShown));
+        NotifyChain();
     }
 
     private void Notify([CallerMemberName] string? name = null) =>

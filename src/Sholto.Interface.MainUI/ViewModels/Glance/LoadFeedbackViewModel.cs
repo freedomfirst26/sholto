@@ -1,14 +1,15 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 
 /// <summary>Projects the App's load-guard state into the replace-a-playing-deck warning, and sends the undo
 /// command.</summary>
 public sealed class LoadFeedbackViewModel :
-    ILoadFeedbackViewModel,
-    IEventHandler<LoadConfirmPending>
+    IEventHandler<LoadConfirmPending>, INotifyPropertyChanged
 {
     private readonly ICommandSender _sender;
 

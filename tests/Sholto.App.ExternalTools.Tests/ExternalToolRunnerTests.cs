@@ -15,7 +15,7 @@ public class ExternalToolRunnerTests
     public ExternalToolRunnerTests()
     {
         _runner = new ExternalToolRunner(_outcomes);
-        var finder = new ExternalToolFinder(new ExternalToolOptionsFactory(new ExternalToolCatalog()).ForCurrentPlatform());
+        var finder = new ExternalToolFinder(new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux());
         _shPath = finder.Locate("sh");
         _shAvailable = _shPath is not null;
     }
@@ -211,6 +211,22 @@ public class ExternalToolRunnerTests
         Assert.Contains("not found", outcome.Reason);
         var step = reporter.ReportFor(path).Steps[tool.Name];
         Assert.Equal(AnalysisState.Failed, step.State);
+    }
+
+    [Fact]
+    public async Task Tracks_the_tool_while_it_runs_and_releases_it_after()
+    {
+        if (!_shAvailable) return;
+
+        var events = new List<string>();
+        var runner = new ExternalToolRunner(_outcomes, pauser: new RecordingBatchPauser(events));
+        var tool = new ShTool(_outcomes) { Script = "echo hello" };
+
+        var outcome = await runner.RunAsync(
+            tool, _shPath, new ToolInput("/music/track.mp3", "/tmp"), new AnalysisReporter(Array.Empty<string>()));
+
+        Assert.True(outcome.IsSuccess);
+        Assert.Equal(["track", "release-track"], events);
     }
 
     private sealed class MissingBinaryTool(IToolOutcomeFactory outcomes) : IToolDefinition<string>

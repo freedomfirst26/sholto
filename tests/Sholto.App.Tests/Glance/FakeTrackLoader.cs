@@ -1,6 +1,7 @@
 using Sholto.App.Library;
 using Sholto.App.Loading;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Loading;
 
 namespace Sholto.App.Tests.Glance;
 
@@ -12,6 +13,10 @@ internal sealed class FakeTrackLoader : ITrackLoader
     public void Raise(int deck, Track track) => Accepted?.Invoke(deck, track);
 
     public void Handle(in LoadSelectedIntoDeck command)
+    {
+    }
+
+    public void Handle(in LoadTrackIntoDeck command)
     {
     }
 

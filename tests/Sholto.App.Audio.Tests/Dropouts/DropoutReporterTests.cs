@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Dropouts;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.TestSupport.Logging;
 
 namespace Sholto.App.Audio.Tests.Dropouts;

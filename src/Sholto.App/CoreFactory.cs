@@ -1,16 +1,25 @@
+using Sholto.App.Analysis.Pooling;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
 using Sholto.App.Audio.BatchAnalysis;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Dsp;
 using Sholto.App.Glance;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.App.Browsing;
+using Sholto.App.Library.Rekordbox;
+using Sholto.App.Browsing.Rekordbox;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MarkerGrid;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -33,9 +42,22 @@ public sealed class CoreFactory(
     IOptions<LoadOptions> loadOptions,
     IOptions<HotCueOptions> hotCueOptions,
     ILogFactory logs,
+    IOptions<ManualLoopOptions> manualLoopOptions,
+    IOptions<MemoryCueOptions> memoryCueOptions,
+    IOptions<RekordboxImportOptions>? rekordboxImportOptions,
+    IOptions<AutoGainOptions> autoGainOptions,
+    IOptions<MagnetismOptions> magnetismOptions,
+    IBufferPool<float> samplePool,
     BatchScheduling? batchScheduling = null,
     IPlaybackActivityReporter? playbackReporter = null) : ICoreFactory
 {
+    private readonly IBufferPool<float> _samplePool = samplePool;
+    private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions;
+    private readonly IOptions<MagnetismOptions> _magnetismOptions = magnetismOptions;
+    // Null while the rekordbox import is switched off: no import is built, so nothing handles its command.
+    private readonly IOptions<RekordboxImportOptions>? _rekordboxImportOptions = rekordboxImportOptions;
+    private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions;
+    private readonly IOptions<ManualLoopOptions> _manualLoopOptions = manualLoopOptions;
     private readonly BatchScheduling? _batchScheduling = batchScheduling;
     private readonly IPlaybackActivityReporter? _playbackReporter = playbackReporter;
     private readonly ITrackScanner _trackScanner = trackScanner;
@@ -68,17 +90,35 @@ public sealed class CoreFactory(
         var library = new LibrarySession(
             _trackScanner, _keyStore, _stemPresence, decks, catalog, wiring, seeds, _appThread, _publisher,
             _logs.Create("Library"), _logs.Create("Tags"));
-        var markers = new DeckMarkers(decks, library, _appThread, _publisher);
-        var hotCues = new DeckHotCues(decks, library, _appThread, _publisher, markers, _hotCueOptions, _logs.Create("HotCue"));
-        var cuePoint = new DeckCuePoint(decks, library, _appThread, _publisher, _frameClock, _cuePointOptions, _logs.Create("CuePoint"));
+        var snap = new BeatSnap();
+        var savedLoopBeats = new SavedLoopBeats();
+        var markerWrites = new MarkerWriteQueue();
+        var memoryLog = _logs.Create("Memory");
+        var memory = new DeckMemory(decks, new DeckTrackSaves(decks, library, _appThread, markerWrites, memoryLog), _appThread, _publisher, snap, savedLoopBeats, _memoryCueOptions, memoryLog);
+        var hotCues = new DeckHotCues(decks, new DeckTrackSaves(decks, library, _appThread, markerWrites, _logs.Create("HotCue")), _publisher, _hotCueOptions);
+        var cuePoint = new DeckCuePoint(decks, new DeckTrackSaves(decks, library, _appThread, markerWrites, _logs.Create("CuePoint")), _publisher, _frameClock, _cuePointOptions);
+        var reload = new DeckTrackDataReload(memory, hotCues, cuePoint, _appThread);
+        var gridFollower = new DeckGridFollower(decks, library, new MarkerGridMapping(), reload, markerWrites, _logs.Create("MarkerGrid"));
         var searchPick = new SearchPick(library);
         var loader = new TrackLoader(library, decks, _decoder, _keyStore, _keyAnalyzer, _reporter, _appThread, _publisher, searchPick,
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,
-            _logs.Create("TrackLoader"), _logs.Create("Track"));
-        var libraryAnalysis = new LibraryAnalysisHandler(catalog,
+            _samplePool, _logs.Create("TrackLoader"), _logs.Create("Track"));
+        var trackList = new TrackList(library, _appThread, _publisher, _logs.Create("TrackList"));
+        var trackListAnalysis = new TrackListAnalysisHandler(trackList, catalog, library,
             new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
-            _logs.Create("LibraryAnalysis"));
-        return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, markers, hotCues, cuePoint, loader,
-            new BackspinFeel(_publisher), searchPick, new TrackList(library, _appThread, _publisher, _logs.Create("TrackList")), libraryAnalysis);
+            _logs.Create("TrackListAnalysis"));
+        var membership = new CrateMembershipCache(library);
+        var rekordboxImport = _rekordboxImportOptions is not { } importOptions ? null : new RekordboxImport(library, decks, reload, membership, _appThread, _publisher,
+            new RekordboxCollectionFactory(), new RekordboxTrackMatcher(importOptions),
+            new TrackImportFactory(new RekordboxCueColours(), new ImportedGridFactory(importOptions), _hotCueOptions, _memoryCueOptions),
+            new CrateImportFactory(), importOptions, _logs.Create("Rekordbox"));
+        var autoGain = new DeckAutoGain(decks, new AutoGainLevel(_autoGainOptions), _publisher, _frameClock, _autoGainOptions);
+        autoGain.Start();
+        var magnalock = new MagnalockSwitch(_publisher, _magnetismOptions);
+        magnalock.Start();
+        var manualLoop = new ManualLoopControl(decks, snap, savedLoopBeats, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
+        return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
+            new BackspinFeel(_publisher), searchPick, trackList, trackListAnalysis,
+            manualLoop, gridFollower, membership, rekordboxImport, autoGain, magnalock);
     }
 }

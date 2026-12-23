@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>A stem worker stand-in that records every file it is asked to separate, optionally waits for the test or
 /// throws, so a test can see whether and when stem worker would have run.</summary>

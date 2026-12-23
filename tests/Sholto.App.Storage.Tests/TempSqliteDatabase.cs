@@ -1,11 +1,12 @@
 using Microsoft.Data.Sqlite;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Storage.Tests;
 
 /// <summary>Owns one throwaway SQLite database file for a test. <see cref="Path"/> is a
 /// unique <c>library.db</c> in its own fresh directory under the temp folder.
-/// <see cref="Dispose"/> first releases every pooled connection — on Windows a pooled
-/// connection keeps the file locked, so deleting it would fail — then deletes the
+/// <see cref="Dispose"/> first releases this database's pooled connections (only its own: clearing every
+/// pool would race other tests opening theirs in parallel), then deletes the
 /// directory with everything in it: the database, its WAL side files (<c>-wal</c>,
 /// <c>-shm</c>) and any library backups written beside it.</summary>
 internal sealed class TempSqliteDatabase : IDisposable
@@ -24,7 +25,8 @@ internal sealed class TempSqliteDatabase : IDisposable
 
     public void Dispose()
     {
-        SqliteConnection.ClearAllPools();
+        // The pool key is the exact connection string: keep it identical to SholtoDbContextOptionsFactory's.
+        SqliteConnection.ClearPool(new SqliteConnection($"Data Source={Path}"));
         if (Directory.Exists(_directory))
             Directory.Delete(_directory, recursive: true);
     }

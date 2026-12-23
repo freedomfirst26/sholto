@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 
 namespace Sholto.App.Performance;
@@ -16,6 +18,8 @@ public sealed class ScratchEngine : IScratchEngine
     private readonly IFrameClock _clock;
     private readonly ScratchOptions _options;
     private readonly ILog _log;
+    private readonly TimeSpan _velocityWindow;
+    private readonly TimeSpan _velocityOverdueMin;
     private readonly ScratchState _state1 = new();
     private readonly ScratchState _state2 = new();
 
@@ -28,6 +32,8 @@ public sealed class ScratchEngine : IScratchEngine
         _recency = recency;
         _clock = clock;
         _options = options.Value;
+        _velocityWindow = TimeSpan.FromSeconds(_options.VelocityWindowSec);
+        _velocityOverdueMin = TimeSpan.FromSeconds(_options.VelocityOverdueMinSec);
         _log = log;
         _requests.BrakePauseRequested += OnBrakePauseRequested;
     }
@@ -114,6 +120,7 @@ public sealed class ScratchEngine : IScratchEngine
             st.PauseAtEnd = false;
             st.WasPlaying = session.Loading.IsPlaying;
             st.Velocity = st.WasPlaying ? session.Tempo.PlaybackSpeed : 0;
+            st.Ticks.Clear();
             session.IsScratching = true;
             if (_options.Log)
                 _log.Info($"TOUCH deck={deck} playing={st.WasPlaying} pos={session.Playhead.PlayPosition:F3}");
@@ -135,12 +142,15 @@ public sealed class ScratchEngine : IScratchEngine
             // grab on a playing deck shouldn't hiccup to silence
             // before the hand's motion takes over.
             st.Velocity = st.WasPlaying ? session.Tempo.PlaybackSpeed : 0;
+            st.Ticks.Clear();
             session.IsScratching = true;
             if (_options.Log)
                 _log.Info($"GRAB deck={deck} playing={st.WasPlaying} pos={session.Playhead.PlayPosition:F3}");
         }
+        var now = _clock.Now;
         st.TickAccum += delta * _options.ScratchSecsPerTick;
-        st.LastTickAt = _clock.Now;
+        st.Ticks.Add(now, delta);
+        st.LastTickAt = now;
     }
 
     /// <summary>Per-deck: turn accumulated top-platter ticks into a smoothed
@@ -167,10 +177,12 @@ public sealed class ScratchEngine : IScratchEngine
 
         if (handOn)
         {
-            // Grabbed and moving: exponential low-pass of the raw instantaneous
-            // velocity (sum of this frame's tick deltas ÷ elapsed time) toward
-            // the smoothed value Deck actually plays at.
-            double rawVelocity = st.TickAccum / dt;
+            // Grabbed and moving: exponential low-pass of the raw velocity toward the smoothed value Deck actually plays
+            // at. The raw velocity is measured from the jog messages' own timing (PlatterTickWindow); only before there
+            // are two messages to time does it fall back to this frame's ticks ÷ elapsed time, which beats against the
+            // message rate and warbles a steady wind.
+            double? ticksPerSecond = st.Ticks.TicksPerSecond(now, _velocityWindow, _options.VelocityOverdueIntervals, _velocityOverdueMin);
+            double rawVelocity = ticksPerSecond is { } tps ? tps * _options.ScratchSecsPerTick : st.TickAccum / dt;
             st.TickAccum = 0;
             double alpha = 1 - Math.Exp(-dt / _options.SmoothingTauSec);
             st.Velocity += (rawVelocity - st.Velocity) * alpha;
@@ -252,6 +264,7 @@ public sealed class ScratchEngine : IScratchEngine
         st.Following = false;
         st.SettleSec = 0;
         st.LastFlushAt = DateTime.MinValue;
+        st.Ticks.Clear();
         // A scratch is NOT a jog: expire the jog-recency stamps so the
         // magnetic Quantize() (armed by "recently jogged, now idle")
         // doesn't fire ~180 ms after release and SeekRelative the deck

@@ -1,8 +1,16 @@
+using System.Globalization;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio;
-using Sholto.App.ExternalTools;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.PipeWire;
+using Sholto.App.Decks;
+using Sholto.App.ExternalTools.Checks;
 using Sholto.App.Lifecycle.Folders;
-using Sholto.Data;
+using Sholto.App.Mixer;
+using Sholto.App.Settings;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using SoundFlow.Structs;
 
 namespace Sholto.App.Lifecycle;
@@ -81,16 +89,25 @@ public sealed class AppLifecycleFactory(
             _database, core.Library, _trackListPreference, _legacyShortlistPreference, core.TrackList, _trackListCodec, _appThread,
             _logs.Create("TrackList"), _logs.Create("Shortlist"));
         return new AppLifecycle(
-            _database, core.Library, core.Markers, core.HotCues, core.CuePoint,
+            _database, core.Library, core.Memory, core.HotCues, core.CuePoint, core.GridFollower, core.RekordboxImport,
             new SettingsRestorer(
                 _database, _themePreference, _waveformStylePreference, _backspinTimePreference, _backspinDistancePreference,
                 core.BackspinFeel, _appThread, _publisher, _logs),
+            new KeyLockSettings(core.Decks, [.. Enumerable.Range(0, IDecks.Count).Select(KeyLockSwitch)]),
+            new AutoGainSettings(core.AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
+            new MagnalockSettings(core.Magnalock, SavedSwitch(SettingsKeys.Magnalock, "Magnalock")),
             trackListPersistence,
             new LibraryFolders(
                 _musicDirPreference, _analysisDirPreference, _analysisFolder, _stemGate, _stemMover, _folderCheck,
                 core.Library, _database, _appThread, _publisher, _musicOverride, _analysisOverride, _legacyAnalysisRoot,
                 _logs.Create("Library"), _logs.Create("Folders")),
             new OutputDeviceChooser(_outputEnumerator, audio, controllerSoundCard, _outputDevicePreference, _appThread, _publisher, _logs.Create("")),
-            audio, _systemCheck, _appThread, _publisher);
+            audio, _systemCheck, _appThread, _publisher, _logs.Create("Lifecycle"));
     }
+
+    private IPersistedSwitch KeyLockSwitch(int deck) =>
+        SavedSwitch(SettingsKeys.KeyLockDeckPrefix + deck.ToString(CultureInfo.InvariantCulture), "KeyLock");
+
+    private IPersistedSwitch SavedSwitch(string key, string logName) =>
+        new PersistedSwitch(new PersistedChoice(new SettingPreference(_database, key), _appThread, _logs.Create(logName)));
 }

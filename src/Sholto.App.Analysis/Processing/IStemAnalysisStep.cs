@@ -12,6 +12,10 @@ namespace Sholto.App.Analysis.Processing;
 /// </summary>
 public interface IStemAnalysisStep : IAnalysisStep
 {
+    /// <summary>Whether <see cref="AnalyzeAsync"/> can give this track stems: always when the separator is installed, and without it
+    /// when the track has stems from before.</summary>
+    bool CanAnalyze(string filePath) => IsAvailable;
+
     /// <summary>Produce stems for <paramref name="filePath"/>. Returns immediately
     /// from cache if a previous run already wrote the four WAVs; otherwise runs the
     /// separator.</summary>

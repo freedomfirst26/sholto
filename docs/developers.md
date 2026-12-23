@@ -15,26 +15,16 @@ Building, reading or changing the source. If you only want to play, start at
 For the layer map, per-layer pages and the diagram, see [architecture/README.md](architecture/README.md).
 
 Only useful if you're reading or building the source. Sholto is one app split into
-ten projects, and the split is deliberate: the projects at the bottom of the list
+twenty-three projects under `src/` (plus two development tools under `tools/` and the test projects
+under `tests/`), and the split is deliberate: the projects at the bottom of the layer map
 know nothing about the ones above them, so you can change the look of the app without
 touching how it sounds, and change how it sounds without touching what it knows about
-a track.
-
-The direction dependencies run — each project only sees the ones to its right:
-
-```
-Sholto.App  ->  Analysis, Audio, Controller, ExternalTools, Faceplate, Library, Storage
-Sholto.Audio      ->  Analysis, Dsp
-Sholto.Storage    ->  Analysis
-Sholto.ExternalTools -> Analysis
-Sholto.Analysis   ->  Dsp
-Sholto.Faceplate  ->  Controller
-Sholto.Dsp, Sholto.Controller, Sholto.Library  ->  nothing
-```
+a track. The dependency rules and the layer map are in
+[architecture/README.md](architecture/README.md).
 
 | Project | What lives there |
 |---|---|
-| `src/Sholto.Interface.MainUI` | Everything you see, and the one place everything is wired together. Views and view models, the custom-drawn waveform and minimap, themes, keyboard handling, and the routing that turns a gesture into a deck action. It is the only composition root — every other project is constructed here and handed its collaborators; none of them reach for each other. No audio processing and no analysis maths lives here. |
+| `src/Sholto.Interface.MainUI` | Everything you see, and the one place everything is wired together. Views and view models, the custom-drawn waveform and minimap, themes, keyboard handling, and the routing that turns a gesture into a deck action. The composition root is `Sholto.Host`, not this project. No audio processing and no analysis maths lives here. |
 | `src/Sholto.App.Audio` | Everything you hear. The decks, the mixer, EQ, filter, echo and beat-repeat, loops, tempo and pitch, stem muting, headphone cue routing, and the file decoders that turn mp3/FLAC/WAV/AIFF/M4A into 48 kHz stereo samples. It owns the audio engine and the audio thread, and knows nothing about windows, view models or themes. |
 | `src/Sholto.App.Analysis` | What a track *is*: waveform peaks, beatgrid and BPM, musical key, song sections, vocal regions, stem descriptions — plus the interfaces through which those results get cached, stored and computed. Pure computation and plain types. It never plays audio, never draws, and never opens the database itself. |
 | `src/Sholto.App.Storage` | The database. SQLite and EF Core: the schema, its migrations, and the tables behind analysed tracks, crates, tags, markers, BPM and grid overrides, and settings. This is the disk — the saved copy of everything — not the music collection. |
@@ -43,6 +33,20 @@ Sholto.Dsp, Sholto.Controller, Sholto.Library  ->  nothing
 | `src/Sholto.Interface.Faceplate` | The controller guide drawn on screen — the picture of the device, the chips, and the JSON that describes what every control does. It describes; it never decides. Pressing something on the real unit is resolved by `Sholto.Interface.Controller`, and the two are joined only by the gesture's name. |
 | `src/Sholto.App.Dsp` | Signal-processing primitives shared by analysis and playback: the low/mid/high crossover frequencies, and the constant-power crossfade curve used when mixing between decks. The crossover frequencies live here so the colours on the waveform can never drift away from what the EQ knobs actually cut. |
 | `src/Sholto.App.ExternalTools` | The arm's-length boundary to the separate programs — finding the stem worker (shipped beside Sholto) and ffmpeg, starting them, reading their output, following their progress, and reporting what came back. It is the only place in Sholto that starts another process. |
+| `src/Sholto.Host` | The exe (assembly `Sholto`) and the composition root: startup, the stack factories that build and wire every other project once, options and crash logging. The only shipped project that references both the core and the interfaces. |
+| `src/Sholto.App` | The headless core: decks, command handlers, mixer, library session, Glance search, cue routing and lifecycle. The source of truth for domain state; it uses no UI toolkit. |
+| `src/Sholto.Data` | The bus: Commands, Queries, Events, `DataBus` and the contracts for the app thread, frame clock and logging. Records, enums and interfaces only; it references nothing. |
+| `src/Sholto.App.Settings` | The settings store interface and keys. It is implemented in `Sholto.App.Storage`. |
+| `src/Sholto.App.BeatTracking` | The in-process beat tracker: a C# implementation of the Beat This! network, using ONNX Runtime on CUDA when the GPU pack loads. |
+| `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
+| `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, including the DDJ-FLX4 mapping. |
+| `src/Sholto.Interface.Faceplate.Devices` | One folder per supported controller: its guide JSON, its on-screen layout and its faceplate class. |
+| `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. On by default; see [below](#driving-sholto-from-claude-code-mcp). |
+| `src/Sholto.StemWorker` | The `sholto-stems` executable: htdemucs stem separation through ONNX Runtime, run as its own process. |
+| `src/Sholto.App.GpuPack` | The GPU pack's file list and folder, shared by the installer, the stem worker and the beat tracker. |
+| `src/Sholto.App.Setup` | The installer's steps: system packages, the GPU pack, the app-menu entry and releases. |
+| `src/Sholto.Setup` | The `sholto-setup` executable: the installer's command line. |
+| `src/Sholto.McpBridge` | The `sholto-mcp` executable, in the release archive beside the app. Claude Code starts it: it relays MCP tool calls to the running Sholto. `Sholto.Host` does not reference it. |
 | `tools/Sholto.Interface.Bench` | **A development tool, not part of the app you install.** It renders the decks to a WAV file with no sound card and scripts a controller with no window, so things you could previously only judge by ear — audio dropping out, a backspin jolting — become numbers a test can check. |
 | `tools/Sholto.Interface.MainUI.Harness` | **A development tool, not part of the app you install.** It drives the real window with no screen (keys, clicks, screenshots), so things you could previously only judge by eye become something a test can check. |
 
@@ -51,6 +55,129 @@ makes a sound, it belongs in `Sholto.Audio`; if it shows you something, responds
 or decides which objects get built and plugged into each other, it belongs in
 `Sholto.App`.
 
+
+## Cloud sessions
+
+Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
+
+## Personal details check
+
+`tools/privacy/check_private_info.py` (Python, standard library only) stops personal details reaching this public repository. It looks for:
+
+- private terms from the `SHOLTO_PRIVATE_TERMS` variable, one per line: any case, whole words, phone numbers compared on their digits;
+- home folder paths such as `/home/<user>/` (placeholders like `/home/user` and `/home/runner` are fine), private keys, common access tokens, and email addresses other than noreply and example ones.
+
+It reports the place and the kind of thing found and **never prints a match**. It runs in two places:
+
+- **Claude Code**: a `PreToolUse` hook in `.claude/settings.json` blocks a command, file write, agent message or GitHub post that contains one. Commands that only read a home path are not blocked.
+- **GitHub**: the `privacy` workflow checks each pull request's added lines, new file names, commit messages, title and body, using the repository secret of the same name.
+
+Without the variable only the general patterns apply, and the workflow says so in a warning. It is a safety net, not a guarantee: it cannot see inside images or binary files.
+
+```bash
+python3 tools/privacy/check_private_info.py scan        # every tracked file
+python3 -m unittest discover -s tools/privacy           # its tests
+```
+
+## Feature flags
+
+`{ "Features": { "RekordboxImport": true } }` in `~/.config/sholto/settings.json`, then a restart, turns on Settings ▸ Import rekordbox library… (off by default: not yet tried on a real library).
+
+`{ "Features": { "Mcp": false } }` in the same file makes Sholto start with the AI assistant connection off (it is on by default). It is only the starting value: once the switch in Settings ▸ Settings… has been used, the switch decides. See the next section, and [Bring your own AI](bring-your-own-ai.md) for what a DJ does with it.
+
+## Driving Sholto from Claude Code (MCP)
+
+This is the technical reference. For what to ask, what stays with the DJ and privacy, see [Bring your own AI](bring-your-own-ai.md).
+
+Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is on by default, with a switch in Settings ▸ Settings…. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
+
+### Setting it up
+
+With an installed Sholto it is one command: see [Connect an AI assistant](install.md#connect-an-ai-assistant-optional). To work on the bridge itself, build your own:
+
+1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` also needs `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and a restart.
+
+2. Build the bridge, from the repo root. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
+
+   ```bash
+   dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -o "$HOME/.local/share/sholto/mcp"
+   ```
+
+3. Register it with Claude Code, once. If `sholto` is registered already, run `claude mcp remove --scope user sholto` first.
+
+   ```bash
+   claude mcp add --transport stdio --scope user sholto -- "$HOME/.local/share/sholto/mcp/sholto-mcp"
+   ```
+
+4. Start a new Claude Code session. `/mcp` shows `sholto` connected. Try "In Sholto, load a track on deck 2, set a hot cue at the drop, and bring it in."
+
+To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part of a track title>"` with Sholto open. It drives the real decks, so not during a set.
+
+### The tools
+
+`connection_status` is answered by the bridge; the other 31 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+
+| Tool | Inputs | What it does |
+|---|---|---|
+| `connection_status` | none | Says whether Sholto can be reached, on which socket, and what to do if not. Works with Sholto closed. |
+| `get_state` | `deck?` | Reads both decks (with their hot cues, memory cues and saved loops), the mixer and the transition, or one deck and the mixer. |
+| `search_library` | `query?`, `for_deck?`, `limit?` | Searches the library, best match for that deck first: 10 rows unless asked, at most 50. |
+| `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. A deck that already holds the track is left as it is, playing or not. |
+| `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
+| `play`, `pause` | `deck` | Starts or stops the deck. Does nothing if it is already playing or paused. |
+| `seek` | `deck`, `seconds` or `bar`, `while_playing?` | Moves the playhead to a time, or to a bar counted from the first downbeat. |
+| `set_tempo` | `deck`, `bpm` | Sets the BPM inside the deck's tempo range, also after a sync. A deck that follows the other one lets go of the lock; if it leads, the other deck changes with it. Refused on a deck queued to come in. The controller's fader takes over again once it crosses the new tempo. |
+| `sync` | `deck` | Matches this deck to the other one. Both need an analysed track. |
+| `cue` | `deck` | Taps CUE: playing, it stops at the cue point; paused elsewhere, it sets the cue point there. |
+| `set_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Saves a hot cue at the playhead on an empty pad. |
+| `jump_to_hot_cue` | `deck`, `pad`, `while_playing?` | Moves the playhead to a saved hot cue. It never starts a stopped deck. |
+| `edit_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Renames or recolours a saved hot cue. What is left out stays; an empty name clears it. |
+| `delete_hot_cue` | `deck`, `pad`, `confirm` | Deletes a saved hot cue for good. |
+| `set_memory_cue` | `deck`, `name?`, `colour?` | Saves a memory cue at the playhead and answers with its id. Refused while a loop runs. |
+| `set_saved_loop` | `deck`, `name?`, `colour?` | Saves the running loop with the track and answers with its id. |
+| `jump_to_memory_cue` | `deck`, `id`, `while_playing?` | Moves the playhead to a memory cue, or to a saved loop's start and loops it. It never starts a stopped deck. |
+| `edit_memory_cue` | `deck`, `id`, `name?`, `colour?` | Renames or recolours a memory cue or a saved loop. |
+| `delete_memory_cue` | `deck`, `id`, `confirm` | Deletes a memory cue or a saved loop for good. |
+| `set_loop` | `deck`, `beats` | Loops 0.25, 0.5, 1, 2, 4, 8, 16 or 32 beats, or resizes the running loop. |
+| `exit_loop` | `deck` | Stops the loop. |
+| `set_crossfader` | `position` | 0 is deck 1, 1 is deck 2. |
+| `set_volume` | `deck`, `value` | The channel fader, 0 to 1. |
+| `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. |
+| `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. |
+| `set_stem` | `deck`, `stem`, `muted?`, `level?` | `drums`, `vocals` or `instrumental`. The deck's stems must be ready. |
+| `queue_transition` | `to_deck` | Brings the paused deck in on the playing deck's next phrase. Needs `Features.PhraseTransitions` on as well. |
+| `cancel_transition` | none | Cancels a queued transition. |
+| `set_track_rating` | `file_path`, `rating` | 1 to 5 stars, or 0 to clear. |
+| `add_track_tag` | `track_id`, `tag` | Adds a tag. |
+| `remove_track_tag` | `track_id`, `tag`, `confirm` | Removes a tag. |
+
+Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exceptions are EQ and filter, which the app does not report back: `get_state` shows the last value sent through MCP, not where the knob is, and the ratings and tags, whose answer repeats what was sent.
+
+### What it refuses
+
+- **Deleting** (`delete_hot_cue`, `delete_memory_cue`, `remove_track_tag`) needs `confirm: true`.
+- **Cutting what the audience hears** needs saying so: `load_track` onto a playing deck needs `replace_playing: true`; `seek`, `jump_to_hot_cue` and `jump_to_memory_cue` on a playing deck need `while_playing: true`.
+- **Repeating a call is safe** for the on/off controls. `play` on a playing deck, muting a muted stem or queueing a transition that is already queued changes nothing.
+
+### When it does not answer
+
+- **Sholto is closed, or its AI assistant switch is off.** The bridge stays up. Claude sees only `connection_status`, and any other call answers "Sholto is not reachable", with the socket path and where the switch is. The bridge looks every 3 seconds and tells Claude Code when the tools come or go, so starting Sholto, or turning the switch on, is enough.
+- **The bridge itself failed.** Claude Code marks `sholto` as failed: choose Reconnect in `/mcp`.
+- **Sholto is running with the switch on, but is not reachable.** The switch shows an amber line that says why, and the `[Mcp]` line in Sholto's log says more, or names the socket it listens on. If two Sholtos are open, the first owns the socket and the second does not listen: close the first, then turn the second's switch off and on. Sholto also refuses a path that already holds a file with something in it.
+
+The socket is `$XDG_RUNTIME_DIR/sholto/mcp.sock`, or `~/.config/sholto/run/mcp.sock` where `XDG_RUNTIME_DIR` is not set. Set `SHOLTO_MCP_SOCKET` to a path to use another one. The app and the bridge each work the path out for themselves, so both need the same variables; to give the bridge its own, put `-e SHOLTO_MCP_SOCKET=<path>` just before the `--` when you register it. Sholto makes the socket's folder private to you, so give the socket a folder of its own.
+
+### Security
+
+- There is no network port. The socket and its folder are open to your user only, so other users, other machines and web pages cannot reach it. Any program running as you can.
+- With the switch off, nothing listens. Turning it off closes open connections at once and ends a call that was waiting; what a call already did is not undone. No tool can turn the switch on or off.
+- `load_track` takes only tracks already in Sholto's library. No tool runs a program or opens a file outside it.
+- Titles, artists and tags come from audio files and are passed to Claude. Treat them as data: the tool descriptions tell Claude the same.
+- Requests are limited: one per connection, 1 MiB at most, 5 seconds to send it, 45 seconds to answer it.
+
+### Not in this version
+
+Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, starring or moving a memory cue or saved loop, a hot cue's Play or Hold mode, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
 
 ## Beat model file
 
@@ -81,7 +208,116 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
-## Audio priority and timing (Linux)
+The website's clips and stills, and the README pictures made from the same shots (`sholto-hero`, `magnet-snap`,
+`waveform-3band`, `stem-eq`), have their own script. Run it second, then make the link-preview card again:
+
+```bash
+bash tools/Sholto.Interface.MainUI.Harness/SiteCaptures/capture.sh
+node tools/site-card/render.js
+node tools/Sholto.Interface.MainUI.Harness/SiteCaptures/assistant-picture.js
+```
+
+The last one makes `pictures/own-ai.webp` from the website's assistant demo, whose chat (`site/ai-demo.js`) is timed to the
+`assistant` clip: change one and check the other.
+
+Every picture and clip shows made-up songs (`DocScreenshots/tracks.tsv`), never real ones. Both scripts run four
+scenarios at once; set `JOBS` to change that. Name scenarios after the work folder to retake only those:
+`SiteCaptures/capture.sh /tmp/site decks stems`.
+
+## The website
+
+`site/` is the static site that `pages.yml` publishes to https://freedomfirst26.github.io/sholto/
+on each full release: the home page plus four search landing pages (`rekordbox-linux.html`,
+`ddj-flx4-linux.html`, `linux-dj-stems.html`, `sholto-vs-mixxx.html`), `sitemap.xml` and
+`robots.txt`. Every page carries Open Graph and Twitter card tags pointing at
+`assets/social-card.jpg`, the 1200×630 link-preview card. To make the card again (after a
+theme change, say): `node tools/site-card/render.js`. Before publishing, run
+`python3 site/check.py`: it checks every page's links, weight budgets, social tags and the
+sitemap. Add a new page to `sitemap.xml`, or the checker fails.
+
+## Checking the phrase markers against your own labels
+
+The song-section markers on the minimap come from `PhraseSectionAnalyzer`. To measure how often they land where a DJ would put them, label some tracks by hand and let the Bench tool score the analyser against your labels. It reads the library file read-only, so the app can stay open.
+
+Labelling (about five minutes a track):
+
+1. Make a crate called `phrase-truth` and put the tracks in it: roughly 30, mixed (drum and bass, house and techno, a few vocal or radio edits, and any track whose markers look wrong).
+2. Load a track on a deck, let it analyse, and press **M** on the downbeat of each section change (every point where you would say "the drop starts here", "the breakdown starts here"). **M** saves a Memory marker; hot cues and the CUE point are ignored. Fix a grid that is off first, because the label is rounded to the nearest downbeat of the saved grid.
+3. Leave the first bar of the track unlabelled: only changes are labels.
+
+Scoring, from the repo root (needs the .NET SDK; the Bench tool is dev-only):
+
+```bash
+dotnet run --project tools/Sholto.Interface.Bench -- phrases [--crate phrase-truth] [--db ~/.local/share/sholto/library.db]
+```
+
+It rebuilds each track's grid the way a deck does (cached analysis plus any saved grid nudge or BPM edit), runs the real analyser, and prints a row per label (label bar, nearest detected bar, signed bar error where **+** means the app is late, how far snapping moved the boundary, its novelty), then the detections with no label within 3 s, then the metrics:
+
+- hit rate within 0.5 s and within 3 s, as precision, recall and F;
+- the share of labels on exactly the same bar and within one bar;
+- a signed bar-error histogram from -8 to +8 (a spike at +4 is the "four bars late" fault) and a phase-error histogram modulo 8 bars;
+- the warning metric: the share of visible boundaries that sit 3 or more bars from the change they came from. It needs no labels.
+
+Tracks without markers or without a cached analysis are listed as skipped. The yardsticks (tolerances, the warning distance) are in `PhraseMetricsOptions`. The analyser itself is untouched: the command calls it directly and reads the change points it returns.
+
+## Measuring how smoothly the jog wheel scrubs
+
+`ScratchProbe` (`tools/Sholto.Interface.Bench/Scratch/`) winds deck 1's top platter through the real DDJ-FLX4 path on a
+headless core (jog messages → gesture recognizer → `Platter` → `ScratchEngine` → deck → provider) and pulls the master
+through the real output router, with jog messages, 60 Hz frames and audio callbacks interleaved on one timeline. The
+deck plays a straight-line ramp, so every output sample is the source frame the needle was on; the probe reports the
+mean speed, the flutter (spread of the 1 ms speeds), milliseconds moving the wrong way or stalled, the largest jump
+and, after a hold, how fast a stopped hand stops the audio. A `ScratchProbeCase` sets the rate and direction, stems,
+Key lock, playing or paused, message spacing, delivery jitter, re-grips, touch-sensor flicker and side-ring winds.
+`ScratchWindSmoothnessTests` (Bench.Tests) pins the results.
+
+## Measuring whether loading stalls the playing deck
+
+`dotnet run --project tools/Sholto.Interface.Bench -- load-stall [--dir <folder>] [--gc-policy-off]` plays deck 1 in real
+time (a paced thread pulls the real output router every 20 ms, as the sound card does) while deck 2 loads a generated
+5-minute track and switches to its four stems, two warm-up loads and then three measured ones. It prints the router's
+callback timing (late callbacks, longest gap), what the audio thread allocated during the loads, and each load's GC
+pause, collections and allocation. Analysis is modelled as cached (a prepared set). `--gc-policy-off` leaves the GC in
+its default mode, for a before/after comparison.
+
+What keeps it at zero: the GC runs in `SustainedLowLatency` while any deck plays (`IGcLatencyPolicy`,
+`PlayingDecksGcLatency`); track and stem decodes rent from one `BufferPool<float>` (`Sholto.App.Analysis.Pooling`) and the
+deck hands the arrays back when a track comes off (arrays past `BufferPoolOptions.MaxPooledLength`, 15 minutes of stereo, go
+to the GC instead of being kept); the stem-mix provider is built off the app thread and handed to the
+player through `HandoverFeed`, a reference swap the audio thread makes at its next read. `LoadStallTests` (Bench.Tests)
+pins it: no late callback, no full GC and under 20 ms of GC pause per measured load, deck 1's output bit-identical with
+and without the loads, and no gap or fade at the stem switch.
+
+## Running tests
+
+The tests are xUnit v3 on Microsoft.Testing.Platform: `global.json` switches `dotnet test` to it, so the VSTest switches (`--filter "Category!=Timing"`, `--logger`, the VSTest hang timeout, `--collect`, `--nologo`) no longer work; hang dumps come from `--hangdump`.
+
+- `just test` builds the solution and runs every test project, four at a time: `dotnet test --solution Sholto.slnx -c Release --no-build --max-parallel-test-modules 4`.
+- One project: `dotnet test --project tests/<name> -c Release`. Narrow it with xUnit's own filters, e.g. `--filter-class "Sholto.App.Tests.Glance.*"`, `--filter-method`, `--filter-trait "Category=Timing"` or `--filter-not-trait "Category=Timing"`; `--help` after `--project` lists them all.
+- `just coverage` collects code coverage (Microsoft.Testing.Extensions.CodeCoverage) as Cobertura XML.
+- CI (`.github/workflows/ci.yml`) runs the same `dotnet test --solution` twice: everything but the Timing category, then the Timing category alone with `--max-parallel-test-modules 1 --parallel none`. TRX reports land in `TestResults/` and `TestResults/timing/`.
+- `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
+- `just test-fast` runs every test project except the slow Golden and BeatTracking ones, and leaves out tests tagged `[Trait("Category", "Timing")]` (they assert wall-clock time, so CI runs them alone in their own step).
+
+## Testing the installer
+
+`sholto-setup` and `get-sholto.sh` each take one switch so the whole install can run against a local copy of a
+release instead of GitHub:
+
+- `SHOLTO_SETUP_URL` (get-sholto.sh): where to fetch `sholto-setup` from, instead of the latest release. `curl`
+  takes `file:///...` too. It is also how to try a release candidate through the one-liner, since
+  `releases/latest` skips prereleases: `SHOLTO_SETUP_URL=https://github.com/freedomfirst26/sholto/releases/download/<rc>/sholto-setup-linux-x64`.
+- `SHOLTO_RELEASES_API` (sholto-setup): the base URL of GitHub's releases API to ask instead of
+  `https://api.github.com/repos/freedomfirst26/sholto/releases`. sholto-setup asks `<base>/latest` (or
+  `<base>/tags/<tag>` with `--tag`) and reads `tag_name` and the `sholto-linux-x64.tar.gz` asset's
+  `browser_download_url` from the JSON.
+
+A static file server is enough: put the tarball built as `release.yml` builds it under `download/<tag>/`, and a
+`releases/latest` file holding `{"tag_name":"<tag>","assets":[{"name":"sholto-linux-x64.tar.gz","browser_download_url":"http://127.0.0.1:8765/download/<tag>/sholto-linux-x64.tar.gz"}]}`,
+then serve the folder with `python3 -m http.server 8765 --bind 127.0.0.1` and run
+`cat get-sholto.sh | HOME=/tmp/fresh SHOLTO_SETUP_URL=file:///.../sholto-setup-linux-x64 SHOLTO_RELEASES_API=http://127.0.0.1:8765/releases bash -s -- --no-run`.
+
+## Audio priority and timing
 
 Glitches under CPU load come from who gets the CPU, not from how much mixing there is. Sholto ranks its threads:
 
@@ -92,4 +328,4 @@ Glitches under CPU load come from who gets the CPU, not from how much mixing the
 
 Switches (environment variables, read once at startup): `SHOLTO_AUDIO_PRIORITY=0` and `SHOLTO_BACKGROUND_PRIORITY=0` turn the two rankings off (for A/B tests); `SHOLTO_AUDIO_PERIOD_MS=<5-200>` sets the device period (default 20). On PipeWire the server runs its graph at about a quarter of the period: 20 ms gives a 128-frame (2.7 ms) cycle, 22 to 42 ms gives 256, 43 ms or more gives 512, at the cost of that much more output latency. Another app already on the graph at a smaller quantum keeps the cycle small.
 
-Callback timing is on by default (`SHOLTO_AUDIO_TIMING=0` turns it off). Once a minute an `[AudioTiming]` line logs the callback count, the callbacks that arrived more than two buffers after the previous one (likely audible dropouts), the longest gap, a duration histogram, and the garbage collector's pause time and collection counts.
+Callback timing is on by default (`SHOLTO_AUDIO_TIMING=0` turns it off). Each callback is timed with `Stopwatch.GetTimestamp` into pre-allocated 0.25 ms buckets (up to 50 ms, then an overflow bucket), against its deadline, the buffer period (about 20 ms); the gap between one callback's start and the next goes into a second histogram (up to 100 ms). Once a minute an `[AudioTiming]` line logs the callback count, the callbacks over the deadline, the callback time and the wake-up gap as p50 / p99 / p99.9 / max, the late wake-ups (a start more than three buffers after the previous one: likely audible dropouts), and the garbage collector's pause time and collection counts. The system report (click the status dot) shows the same numbers, read when it opens, through the `GetAudioTiming` query. Percentiles are to the nearest bucket edge (0.25 ms).

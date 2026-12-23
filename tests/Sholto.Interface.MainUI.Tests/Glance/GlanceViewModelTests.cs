@@ -1,5 +1,7 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.Tests.Glance;
@@ -201,6 +203,17 @@ public class GlanceViewModelTests
         Glance.Open();
 
         _rig.Bus.Publish(new LoadAccepted(0, Alpha.FilePath, "Alpha", "Artist"));
+
+        Assert.False(Glance.IsOpen);
+    }
+
+    [Fact]
+    public void A_load_of_the_track_already_on_the_deck_closes_the_overlay_too()
+    {
+        ShowFour();
+        Glance.Open();
+
+        _rig.Bus.Publish(new TrackAlreadyOnDeck(0, Alpha.FilePath));
 
         Assert.False(Glance.IsOpen);
     }

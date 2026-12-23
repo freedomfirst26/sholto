@@ -3,10 +3,10 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Decks;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The section layout built from basic analysis: sections on a real grid, none on an empty one.</summary>
 public class SectionLayoutFactoryTests

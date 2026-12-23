@@ -1,5 +1,14 @@
 using Sholto.TestSupport.Allocation;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -8,10 +17,11 @@ public class ControllerFeedbackTests
 {
     private readonly RecordingControlSurface _surface = new();
     private readonly DataBus _bus = new(new ThrowingFailureSink());
+    private readonly ManualFrameClock _clock = new(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
     private ControllerFeedback Make()
     {
-        var feedback = new ControllerFeedback(_surface, _bus);
+        var feedback = new ControllerFeedback(_surface, _bus, new LoopLightBlinker(_surface, _clock));
         feedback.Subscribe();
         return feedback;
     }
@@ -51,6 +61,101 @@ public class ControllerFeedbackTests
         Assert.True(_surface.Loaded[0]);
         _bus.Publish(new DeckLoopChanged(1, false, 0, 0));
         Assert.False(_surface.Loop[1]);
+    }
+
+    [Fact]
+    public void PendingInBlinksInLed()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        Assert.True(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopIn[1]);
+    }
+
+    [Fact]
+    public void AdjustOutBlinksOutLedKeepsInLit()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopChanged(1, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(1, null, LoopEdge.Out));
+        Assert.True(_surface.LoopIn[1]);
+        Assert.True(_surface.LoopOut[1]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.True(_surface.LoopIn[1]);
+        Assert.False(_surface.LoopOut[1]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopOut[1]);
+    }
+
+    [Fact]
+    public void AdjustInBlinksInLedKeepsOutLit()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.In));
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.True(_surface.LoopOut[0]);
+    }
+
+    [Fact]
+    public void A_loop_engaging_over_a_pending_in_lights_both_steadily()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        _bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.None));
+        for (var i = 0; i < 4; i++)
+        {
+            _clock.Advance(TimeSpan.FromMilliseconds(450));
+            _clock.Tick();
+            Assert.True(_surface.LoopIn[0]);
+            Assert.True(_surface.LoopOut[0]);
+        }
+    }
+
+    [Fact]
+    public void The_loop_ending_stops_an_adjust_blink_and_darkens_both()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopChanged(0, true, 10.0, 12.0));
+        _bus.Publish(new DeckLoopEditChanged(0, null, LoopEdge.Out));
+        _bus.Publish(new DeckLoopChanged(0, false, 0, 0));
+        var writes = _surface.Writes;
+        _clock.Advance(TimeSpan.FromMilliseconds(450));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+        Assert.Equal(writes, _surface.Writes);
+    }
+
+    [Fact]
+    public void A_steady_blink_writes_only_on_a_phase_change()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckLoopEditChanged(0, 10.0, LoopEdge.None));
+        var writes = _surface.Writes;
+        for (var i = 0; i < 10; i++)
+        {
+            _clock.Advance(TimeSpan.FromMilliseconds(16));
+            _clock.Tick();
+        }
+        Assert.Equal(writes, _surface.Writes);
     }
 
     [Fact]
@@ -115,13 +220,42 @@ public class ControllerFeedbackTests
     }
 
     [Fact]
-    public void Echo_event_drives_pad_one_of_the_pad_fx1_page()
+    public void Pad_fx1_pads_one_to_seven_are_lit_after_connecting_a_page_switch_and_a_replug()
+    {
+        using var feedback = Make();
+        AssertPadFx1Lit();
+
+        for (var deck = 0; deck < 2; deck++)
+        {
+            _bus.Publish(new PadPageChanged(deck, PadPage.PadFx1));
+            _bus.Publish(new PadPageChanged(deck, PadPage.HotCue));
+            _bus.Publish(new PadPageChanged(deck, PadPage.PadFx1));
+        }
+        AssertPadFx1Lit();
+
+        Array.Clear(_surface.Pads); // the replugged device came up dark
+        feedback.Resubscribe();
+        AssertPadFx1Lit();
+    }
+
+    [Fact]
+    public void Holding_and_releasing_the_echo_leaves_its_pad_lit()
     {
         using var _ = Make();
         _bus.Publish(new EchoChanged(0, true));
         Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 0));
         _bus.Publish(new EchoChanged(0, false));
-        Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, 0));
+        Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 0));
+    }
+
+    private void AssertPadFx1Lit()
+    {
+        for (var deck = 0; deck < 2; deck++)
+        {
+            for (var pad = 0; pad < 7; pad++)
+                Assert.Equal(PadLight.On, Pad(deck, PadPage.PadFx1, pad));
+            Assert.Equal(PadLight.Off, Pad(deck, PadPage.PadFx1, 7));
+        }
     }
 
     [Fact]
@@ -135,11 +269,6 @@ public class ControllerFeedbackTests
             for (var pad = 0; pad < 8; pad++)
                 Assert.Equal(PadLight.On, Pad(deck, PadPage.BeatJump, pad));
         }
-        // Roll, Crush and Trans are always lit; the Echo pad follows its effect, and the rest of the page is dark.
-        for (var pad = 1; pad < 4; pad++)
-            Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, pad));
-        for (var pad = 4; pad < 8; pad++)
-            Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, pad));
     }
 
     [Fact]
@@ -278,7 +407,7 @@ public class ControllerFeedbackTests
     {
         using var _ = Make();
         var before = _surface.Writes;
-        _bus.Publish(new EchoChanged(5, true));
+        _bus.Publish(new DeckKeyLockChanged(5, true));
         _bus.Publish(new StemMuteChanged(0, 7, false));
         _bus.Publish(new HeadphoneCueChanged(3, true));
         _bus.Publish(new PadPageChanged(-1, PadPage.PadFx1));
@@ -291,22 +420,22 @@ public class ControllerFeedbackTests
     {
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
         _bus.Publish(new StemMuteChanged(1, 0, Muted: false));
-        _bus.Publish(new EchoChanged(1, true));
+        _bus.Publish(new DeckKeyLockChanged(1, true));
         using var _ = Make();
         Assert.True(_surface.Play[0]);
         Assert.Equal(PadLight.On, Pad(1, PadPage.Sampler, 2));   // drums are pad 3
-        Assert.Equal(PadLight.On, Pad(1, PadPage.PadFx1, 0));
+        Assert.Equal(PadLight.On, Pad(1, PadPage.KeyShift, 0));
     }
 
     [Fact]
     public void Resubscribe_replays_state_a_dark_controller_lost()
     {
         using var feedback = Make();
-        _bus.Publish(new EchoChanged(0, true));
+        _bus.Publish(new DeckKeyLockChanged(0, true));
         _bus.Publish(new DeckHotCuesChanged(0, [new HotCue(2, 8.0, CueColour.Blue)]));
         Array.Clear(_surface.Pads); // the replugged device came up dark
         feedback.Resubscribe();
-        Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 0));
+        Assert.Equal(PadLight.On, Pad(0, PadPage.KeyShift, 0));
         Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 1));
         Assert.Equal(PadLight.On, Pad(0, PadPage.BeatJump, 7));
     }
@@ -317,7 +446,7 @@ public class ControllerFeedbackTests
         using var feedback = Make();
         feedback.Resubscribe();
         var before = _surface.Writes;
-        _bus.Publish(new EchoChanged(0, true));
+        _bus.Publish(new DeckKeyLockChanged(0, true));
         Assert.Equal(before + 1, _surface.Writes);
     }
 
@@ -327,7 +456,6 @@ public class ControllerFeedbackTests
         using var feedback = Make();
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
         _bus.Publish(new StemMuteChanged(0, 1, Muted: false));
-        _bus.Publish(new EchoChanged(1, true));
         _bus.Publish(new DeckHotCuesChanged(0, [new HotCue(6, 2.0, CueColour.Purple)]));
         Array.Clear(_surface.Play); Array.Clear(_surface.Pads);
         feedback.Reapply();
@@ -345,8 +473,8 @@ public class ControllerFeedbackTests
     {
         var feedback = Make();
         feedback.Dispose();
-        _bus.Publish(new EchoChanged(0, true));
-        Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, 0));
+        _bus.Publish(new DeckKeyLockChanged(0, true));
+        Assert.Equal(PadLight.Off, Pad(0, PadPage.KeyShift, 0));
     }
 
     [Fact]
@@ -367,7 +495,7 @@ public class ControllerFeedbackTests
     {
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Ending, on));
         _bus.Publish(new StemMuteChanged(1, 1, !on));
-        _bus.Publish(new EchoChanged(1, on));
+        _bus.Publish(new DeckKeyLockChanged(1, on));
         _bus.Publish(new HeadphoneCueChanged(0, on));
         _bus.Publish(new MasterCueChanged(on));
         _bus.Publish(new PadPageChanged(1, on ? PadPage.PadFx1 : PadPage.HotCue));

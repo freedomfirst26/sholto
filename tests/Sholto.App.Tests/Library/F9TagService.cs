@@ -1,6 +1,6 @@
 using Sholto.App.Library.Tags;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>An in-memory tag service that answers every call and records what it was asked. What an add
 /// returns, and the hits the searches return, are set by the test.</summary>

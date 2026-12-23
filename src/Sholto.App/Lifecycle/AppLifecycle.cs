@@ -1,10 +1,19 @@
 using Sholto.App.Analysis.Harmony;
-using Sholto.App.ExternalTools;
-using Sholto.App.Storage;
-using Sholto.Data;
+using Sholto.App.ExternalTools.Checks;
+using Sholto.Data.Appearance;
+using Sholto.Data.Health;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
+using Sholto.App.Decks.MarkerGrid;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
+using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.Lifecycle.Folders;
+using Sholto.App.Storage.Database;
 
 namespace Sholto.App.Lifecycle;
 
@@ -14,12 +23,13 @@ namespace Sholto.App.Lifecycle;
 /// <item>P1 the database opens in a <c>Task.Run</c> once <see cref="Start"/> is called (after the first
 /// paint); <see cref="ILibraryDatabase.OpenAsync"/> completes <c>Opened</c> in a <c>finally</c>, with null
 /// on failure.</item>
-/// <item>P2 the tag, crate and marker services attach only after a successful open.</item>
+/// <item>P2 the tag, crate and marker services (and the rekordbox import's store, when the import is switched on) attach only after a successful open.</item>
 /// <item>P3 the analysis stores stay no-ops until then (they await <c>Opened</c>; nothing here changes that).</item>
 /// <item>P4 BPM, multiplier and key seeding, and multiplier persistence, happen only on success.</item>
 /// <item>P5 the theme restore waits for <c>Opened</c>; null means no restore and no persistence. The waveform
 /// style restore and the backspin time and distance restores follow the same rule; a backspin choice made
-/// before the database opens is held and saved once it does, and wins over the saved value.</item>
+/// before the database opens is held and saved once it does, and wins over the saved value. Each deck's Key
+/// lock follows the same rule.</item>
 /// <item>P6 the folders wait for <c>Opened</c>; with no database nothing is persisted and the scan runs
 /// with no stores.</item>
 /// <item>P7 audio lists the output devices BEFORE it awaits the database.</item>
@@ -30,29 +40,40 @@ namespace Sholto.App.Lifecycle;
 /// </list>
 /// Everything that touches the library, the bus or the decks hops onto the app thread first; the sequence
 /// itself runs on the thread pool, as it did. The theme, waveform style and backspin restore live in
-/// <see cref="ISettingsRestorer"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
+/// <see cref="ISettingsRestorer"/>, each deck's Key lock in <see cref="IKeyLockSettings"/>, auto gain in <see cref="IAutoGainSettings"/>, Magnalock in <see cref="IMagnalockSettings"/>, the Track List in <see cref="ITrackListPersistence"/>, the music and analysis
 /// folders in <see cref="ILibraryFolders"/> and the audio device in <see cref="IOutputDeviceChooser"/>.</summary>
 public sealed class AppLifecycle(
     ILibraryDatabase database,
     ILibrarySession library,
-    IDeckMarkers markers,
+    IDeckMemory memory,
     IDeckHotCues hotCues,
     IDeckCuePoint cuePoint,
+    IDeckGridFollower gridFollower,
+    IRekordboxImport? rekordboxImport,
     ISettingsRestorer settings,
+    IKeyLockSettings keyLock,
+    IAutoGainSettings autoGain,
+    IMagnalockSettings magnalock,
     ITrackListPersistence trackListPersistence,
     ILibraryFolders folders,
     IOutputDeviceChooser outputDevice,
     IAudioOutput audioOutput,
     SystemCheck systemCheck,
     IAppThread appThread,
-    IEventPublisher publisher) : IAppLifecycle
+    IEventPublisher publisher,
+    ILog log) : IAppLifecycle
 {
     private readonly ILibraryDatabase _database = database;
     private readonly ILibrarySession _library = library;
-    private readonly IDeckMarkers _markers = markers;
+    private readonly IDeckMemory _memory = memory;
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IDeckCuePoint _cuePoint = cuePoint;
+    private readonly IDeckGridFollower _gridFollower = gridFollower;
+    private readonly IRekordboxImport? _rekordboxImport = rekordboxImport;
     private readonly ISettingsRestorer _settings = settings;
+    private readonly IKeyLockSettings _keyLock = keyLock;
+    private readonly IAutoGainSettings _autoGain = autoGain;
+    private readonly IMagnalockSettings _magnalock = magnalock;
     private readonly ITrackListPersistence _trackListPersistence = trackListPersistence;
     private readonly ILibraryFolders _folders = folders;
     private readonly IOutputDeviceChooser _outputDevice = outputDevice;
@@ -60,6 +81,7 @@ public sealed class AppLifecycle(
     private readonly SystemCheck _systemCheck = systemCheck;
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;
+    private readonly ILog _log = log;
     // Completed once the startup folders question is settled (answered, cancelled, or never needed), so the output
     // device picker is never open at the same time as the Folders panel.
     private readonly TaskCompletionSource _foldersSettled = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -79,6 +101,15 @@ public sealed class AppLifecycle(
         // doesn't block the folders resolution below.
         _settings.Start();
 
+        // Restore each deck's Key lock; a later choice is saved once that is done.
+        _keyLock.Start();
+
+        // Restore whether auto gain is on; a later choice is saved once that is done.
+        _autoGain.Start();
+
+        // Restore whether Magnalock is on; a later choice is saved once that is done.
+        _magnalock.Start();
+
         // Restore the Track List; a later change is saved once that is done.
         _trackListPersistence.Start();
 
@@ -90,7 +121,23 @@ public sealed class AppLifecycle(
 
         // Pick audio output device (ask the user on first run or if the saved device is gone), once the folders
         // question is settled.
-        _ = _outputDevice.StartAudioAsync(_foldersSettled.Task);
+        _ = SettleStartupAsync();
+    }
+
+    // The startup questions are over once audio has started (or failed to): tell the interfaces, once, on the
+    // app thread, whether or not it worked.
+    private async Task SettleStartupAsync()
+    {
+        try
+        {
+            await _outputDevice.StartAudioAsync(_foldersSettled.Task);
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"starting audio failed: {ex.Message}");
+        }
+
+        await _appThread.InvokeAsync(() => _publisher.Publish(new StartupSettled()));
     }
 
     public void Stop()
@@ -105,9 +152,11 @@ public sealed class AppLifecycle(
         await _appThread.InvokeAsync(() =>
         {
             _library.AttachServices(database.Tags, database.Crates);
-            _markers.Attach(database.Markers);
+            _memory.Attach(database.MemoryPoints);
             _hotCues.Attach(database.HotCues);
             _cuePoint.Attach(database.CuePoints);
+            _gridFollower.Attach(database.MarkerGrid);
+            _rekordboxImport?.Attach(database.LibraryImports);
         });
 
         var bpms = new Dictionary<string, double>(await database.BasicAnalyses.GetDetectedBpmsAsync());

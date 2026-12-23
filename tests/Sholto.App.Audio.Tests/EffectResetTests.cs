@@ -1,9 +1,13 @@
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Tempo;
+using Sholto.TestSupport.Decks;
 using System.Diagnostics;
-using Sholto.App.Audio;
 using SoundFlow.Abstracts;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
-using Xunit.Abstractions;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -19,8 +23,8 @@ public sealed class EffectResetTests(ITestOutputHelper output)
 
     private static readonly AudioFormat Format = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
-    private static EchoEffect NewEcho() => new(null!, Format, new TempoMath(), new EffectOutputStage(Format));
-    private static BeatRepeatEffect NewRoll() => new(null!, Format, new TempoMath(), new EffectOutputStage(Format));
+    private static EchoEffect NewEcho() => new(Format, new TempoMath(), new EffectOutputStage(Format));
+    private static BeatRepeatEffect NewRoll() => new(Format, new TempoMath(), new EffectOutputStage(Format));
 
     /// <summary>Feeds a source through a chain of modifiers in fixed 64-frame
     /// stereo blocks and returns the interleaved result.</summary>
@@ -115,7 +119,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
     [InlineData(3)]
     public void Every_chain_effect_is_silent_after_reset(int index)
     {
-        var effect = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[index](null!, Format);
+        var effect = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[index](null!, Format);
         switch (effect.EffectId)
         {
             case "echo":
@@ -146,7 +150,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
     [Fact]
     public void Repeated_request_during_fade_out_is_absorbed()
     {
-        var eq = new BiquadEq3Band(null!, Format, new EffectOutputStage(Format));
+        var eq = new BiquadEq3Band(Format, new EffectOutputStage(Format));
         int cursor = 0;
         eq.RequestReset();
         Run([eq], 100, Tone, ref cursor);
@@ -164,7 +168,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
     [Fact]
     public void Request_during_fade_in_fades_out_without_a_jump()
     {
-        var eq = new BiquadEq3Band(null!, Format, new EffectOutputStage(Format));
+        var eq = new BiquadEq3Band(Format, new EffectOutputStage(Format));
         int cursor = 0;
         eq.RequestReset();
         var a = Run([eq], 320, _ => 0.5f, ref cursor);
@@ -181,7 +185,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
     [Fact]
     public void Request_before_first_process_is_applied()
     {
-        var filter = new DjFilter(null!, Format, new EffectOutputStage(Format));
+        var filter = new DjFilter(Format, new EffectOutputStage(Format));
         filter.RequestReset();
         int cursor = 0;
         int n = Secs(0.1);
@@ -191,6 +195,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
         Assert.True(MaxAbs(o, 0, 1) < 1f);
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public void Reset_state_cost_is_measured()
     {
@@ -225,7 +230,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
 
     private static (DeckMixer mixer, IReadOnlyList<SoundModifier> chain) NewMixer()
     {
-        var chain = new DeckEffectFactory(new TempoMath()).Chain.Select(f => f(null!, Format)).ToList();
+        var chain = new DeckEffectFactoryBuilder().Build().Chain.Select(f => f(null!, Format)).ToList();
         var mixer = new DeckMixer(() => new TrackAnalysis(), () => 1f);
         mixer.AttachModifiers(chain);
         return (mixer, chain);

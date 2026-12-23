@@ -16,8 +16,10 @@ internal sealed class Track
     public KeyAnalysisRecord? KeyAnalysis { get; set; }
     public BpmOverride? BpmOverride { get; set; }
     public GridAdjustment? GridAdjustment { get; set; }
+    public ImportedGrid? ImportedGrid { get; set; }
 
     public ICollection<TrackTag> TrackTags { get; set; } = new List<TrackTag>();
     public ICollection<CrateTrack> CrateTracks { get; set; } = new List<CrateTrack>();
+    public ICollection<VocalRegionEdit> VocalRegionEdits { get; set; } = new List<VocalRegionEdit>();
     public ICollection<Marker> Markers { get; set; } = new List<Marker>();
 }

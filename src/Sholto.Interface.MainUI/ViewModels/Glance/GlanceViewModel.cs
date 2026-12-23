@@ -1,6 +1,12 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.ViewModels.Naming;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 
@@ -12,10 +18,10 @@ namespace Sholto.Interface.MainUI.ViewModels.Glance;
 /// The query and chips, the ranking requests, the rail's content and the Track List state are its
 /// collaborators', handed in through the constructor.</summary>
 public sealed class GlanceViewModel :
-    IGlanceViewModel,
     IFrameTickHandler,
     IEventHandler<LoadConfirmPending>,
     IEventHandler<LoadAccepted>,
+    IEventHandler<TrackAlreadyOnDeck>,
     IEventHandler<LibraryRowsChanged>,
     IEventHandler<TrackSummaryChanged>,
     IEventHandler<TrackListChanged>,
@@ -23,7 +29,7 @@ public sealed class GlanceViewModel :
     IEventHandler<DeckContentChanged>,
     IEventHandler<DeckTempoChanged>,
     IEventHandler<CrateCreated>,
-    IEventHandler<TagCreated>
+    IEventHandler<TagCreated>, INotifyPropertyChanged
 {
     /// <summary>Frame order for the re-rank tick.</summary>
     public const int ClockOrder = 100;
@@ -37,7 +43,7 @@ public sealed class GlanceViewModel :
     private readonly IGlanceRail _rail;
     private readonly IGlanceTrackList _trackList;
     private readonly IGlanceRowSorter _sorter;
-    private readonly INewNameEntry _newName;
+    private readonly NewNameEntryViewModel _newName;
     private IReadOnlyList<GlanceRow> _relevanceRows = [];
     private TrackListSortColumn _sortColumn;
     private bool _sortAscending = true;
@@ -48,16 +54,19 @@ public sealed class GlanceViewModel :
     private int _libraryCount;
     private bool _resetHighlight;
 
+    private readonly IRatingClickConfirm _ratings;
     private bool _sentActive;
     private string? _sentPath;
 
     public GlanceViewModel(
         ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IFrameClock clock,
-        IGlanceRowSource rowSource, IGlanceHeaderViewModel header, IMotionPreference motion,
+        IGlanceRowSource rowSource, GlanceHeaderViewModel header, IMotionPreference motion,
         IGlanceChipEditor editor, IGlanceRankPipeline pipeline, IGlanceRail rail, IGlanceTrackList trackList,
-        IGlanceRowSorter sorter, INewNameEntry newName,
+        IGlanceRowSorter sorter, NewNameEntryViewModel newName,
+        IRatingClickConfirm ratings,
         bool keyboardShortcutsEnabled, int trackListLandedFlashMs, double inListKeyOpacity = 1)
     {
+        _ratings = ratings;
         _inListKeyOpacity = inListKeyOpacity;
         _keyboardShortcutsEnabled = keyboardShortcutsEnabled;
         TrackListLandedFlashMs = trackListLandedFlashMs;
@@ -85,6 +94,7 @@ public sealed class GlanceViewModel :
         clock.Subscribe(this, ClockOrder);
         subscriber.Subscribe<LoadConfirmPending>(this);
         subscriber.Subscribe<LoadAccepted>(this);
+        subscriber.Subscribe<TrackAlreadyOnDeck>(this);
         subscriber.Subscribe<LibraryRowsChanged>(this);
         subscriber.Subscribe<TrackSummaryChanged>(this);
         subscriber.Subscribe<TrackListChanged>(this);
@@ -101,7 +111,7 @@ public sealed class GlanceViewModel :
 
     public event Action? ResultsReplaced;
 
-    public IGlanceHeaderViewModel Header { get; }
+    public GlanceHeaderViewModel Header { get; }
 
     public bool IsOpen { get; private set; }
 
@@ -446,7 +456,7 @@ public sealed class GlanceViewModel :
         _sender.Send(new LoadSelectedIntoDeck(deck, Ui("load")));
     }
 
-    public INewNameEntry NewName => _newName;
+    public NewNameEntryViewModel NewName => _newName;
 
     public event Action<TrackRow>? ActionsRequested;
 
@@ -472,10 +482,10 @@ public sealed class GlanceViewModel :
         _sender.Send(new SetTrackRating(path, Math.Clamp(stars, 0, 5), Ui("rate")));
     }
 
-    public void ClickStar(string path, int current, int clicked)
+    public void ClickStar(TrackRow row, int clicked)
     {
         if (!IsOpen) return;
-        _sender.Send(new SetTrackRating(path, current.AfterClick(clicked), Ui("star")));
+        _ratings.Click(row, clicked, Ui("star"));
     }
 
     public void ToggleHighlightedInTrackList()
@@ -492,6 +502,8 @@ public sealed class GlanceViewModel :
     }
 
     public void Handle(in LoadAccepted e) => Close();
+
+    public void Handle(in TrackAlreadyOnDeck e) => Close();
 
     // A new crate or tag shows in the rail at once (the typed rail text still filters it).
     public void Handle(in CrateCreated e) { if (IsOpen) RefreshRail(); }

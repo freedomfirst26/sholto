@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Timing;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -71,7 +73,7 @@ public class GlanceTagCompletionTests
         recency.MarkUsed("Drumstep");
         var glance = new GlanceViewModelFactory(
             _rig.Bus, _rig.Bus, _rig.Bus, new ImmediateAppThread(), _rig.Clock, _rig.Library, recency, _rig.Header,
-            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), new RecordingLogFactory()).Create();
+            new FixedMotionPreference(false), Options.Create(new GlanceViewOptions()), _rig.Ratings, new RecordingLogFactory()).Create();
         glance.Open();
 
         glance.Query = "#drum";

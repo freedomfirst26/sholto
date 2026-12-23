@@ -1,5 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -10,6 +11,9 @@ public sealed class RecordingControlSurface : IControlSurface
 {
     public bool[] Play { get; } = new bool[2];
     public bool[] BeatSync { get; } = new bool[2];
+    public bool[] LoopIn { get; } = new bool[2];
+    public bool[] LoopOut { get; } = new bool[2];
+    /// <summary>True when both loop LEDs are lit (a loop is running).</summary>
     public bool[] Loop { get; } = new bool[2];
     public bool[] Loaded { get; } = new bool[2];
     public double[] Level { get; } = new double[2];
@@ -27,13 +31,12 @@ public sealed class RecordingControlSurface : IControlSurface
     public bool Connect() => true;
     public void SetPlayLight(int deck, bool on) { Play[deck] = on; Writes++; }
     public void SetBeatSyncLight(int deck, bool on) { BeatSync[deck] = on; Writes++; }
-    public void SetLoopLights(int deck, bool on) { Loop[deck] = on; Writes++; }
+    public void SetLoopLights(int deck, bool inOn, bool outOn) { LoopIn[deck] = inOn; LoopOut[deck] = outOn; Loop[deck] = inOn && outOn; Writes++; }
     public void SetTrackLoadedLight(int deck, bool on) { Loaded[deck] = on; Writes++; }
     public void SetLevelMeter(int deck, double level) { Level[deck] = level; Writes++; }
     public void SetPadLight(int deck, PadPage page, int pad, PadLight light) { Pads[deck, (int)page, pad] = light; Writes++; }
     public void SetHeadphoneCueLight(int deck, bool on) { HeadphoneCue[deck] = on; Writes++; }
     public void SetTransportCueLight(int deck, bool on) { TransportCue[deck] = on; Writes++; }
-    public void SetMasterCueLight(bool on) { MasterCue = on; Writes++; }
-    public void SetPadPage(int deck, PadPage page) { Page[deck] = page; Writes++; }
+    public void SetMasterCueLight(bool on) { MasterCue = on; Writes++; }    public void SetPadPage(int deck, PadPage page) { Page[deck] = page; Writes++; }
     public void Dispose() { }
 }

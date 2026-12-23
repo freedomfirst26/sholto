@@ -2,8 +2,9 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.App.Audio.Loading;
+using Sholto.Data.Timing;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.Decks;
 

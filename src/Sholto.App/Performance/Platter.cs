@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
 
 namespace Sholto.App.Performance;
 
@@ -13,10 +15,12 @@ public sealed class Platter : IPlatter
     private readonly IJogSeek _seek;
     private readonly IJogRecencyWriter _recency;
     private readonly ScratchOptions _options;
+    private readonly IManualLoopControl _manualLoop;
 
     public Platter(IDecks decks, IScratchEngine scratch, IJogSeek seek, IJogRecencyWriter recency,
-                   IOptions<ScratchOptions> options)
+                   IOptions<ScratchOptions> options, IManualLoopControl manualLoop)
     {
+        _manualLoop = manualLoop;
         _decks = decks;
         _scratch = scratch;
         _seek = seek;
@@ -25,24 +29,31 @@ public sealed class Platter : IPlatter
     }
 
     /// <summary>The platter's touch sensor, both edges. <see cref="TouchPlatter.Shifted"/> is the
-    /// interface's Shift state: Shift + touch is the silent fast-search, not a grab.</summary>
-    public void Handle(in TouchPlatter command) => _scratch.Touch(command.Deck, command.Touching, command.Shifted);
+    /// interface's Shift state: Shift + touch is the silent fast-search, not a grab. While the deck is in loop
+    /// IN / OUT ADJUST a touch does not scratch; a release still reaches the scratch engine, so a grab made before
+    /// the mode began is never left held.</summary>
+    public void Handle(in TouchPlatter command)
+    {
+        if (command.Touching && _manualLoop.IsAdjusting(command.Deck)) return;
+        _scratch.Touch(command.Deck, command.Touching, command.Shifted);
+    }
 
-    /// <summary>The platter turned. Shift + top platter is the silent 2x seek through the track,
-    /// bypassing the audible scratch. (The "4x" in the device mapping's comment is stale.)</summary>
+    /// <summary>The platter turned. Shift + top platter is the silent fast seek through the track,
+    /// bypassing the audible scratch.</summary>
     public void Handle(in TurnPlatter command)
     {
         var deck = command.Deck;
-        // Loop active: the silent seek paths (Shift-seek, side-ring nudge) are ignored, else scrubbing could pull the
-        // playhead outside the loop and break the wrap. An audible scratch or backspin is NOT: it overrides the wrap
-        // while touched or following (DeckScratch suspends it) and normal play resumes on release.
+        // IN / OUT ADJUST: the jog moves the loop edge, and nothing else hears the tick.
+        if (_manualLoop.TryAdjust(deck, command.Delta)) return;
+        // Loop active: the silent seek paths (Shift-seek, side-ring nudge) still move the deck, so a running loop can
+        // be lined up with the other deck; the jog seek folds its target into the loop (JogSeek), so the playhead never
+        // leaves it. (They used to be ignored in a loop: bug 2026-12-20.) An audible scratch or backspin overrides the
+        // wrap while touched or following (DeckScratch suspends it) and normal play resumes on release.
         var session = _decks.DeckFor(deck);
-        bool looping = session.Looping.ActiveLoop is not null;
 
         if (command.Shifted)
         {
-            if (looping) return;
-            _seek.Add(deck, command.Delta * _options.TopPlatterSecsPerTick * 2);
+            _seek.Add(deck, command.Delta * _options.TopPlatterSecsPerTick * _options.ShiftSeekMultiplier);
             _recency.MarkJogged(deck);
             return;
         }
@@ -64,7 +75,6 @@ public sealed class Platter : IPlatter
         {
             // Accumulate; the frame flushes it into one Seek per deck — each Seek
             // flushes SoundFlow's buffer, so per-event seeks (~100/s) would glitch.
-            if (looping) return;
             double secsPerTick = command.Surface == PlatterSurface.Top ? _options.TopPlatterSecsPerTick : _options.SideRingSecsPerTick;
             _seek.Add(deck, command.Delta * secsPerTick);
         }

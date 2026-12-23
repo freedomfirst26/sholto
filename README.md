@@ -10,6 +10,30 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
 
+## Features
+
+| Feature | What it does |
+|---|---|
+| **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
+| **Bring your own AI** | Ask the AI assistant you already use for songs of yours that fit, a track on deck 2 in sync, or a hot cue on the drop, and it does it in the open app. You choose and you play. Nothing connects until you connect it, with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
+| **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
+| **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
+| **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
+| **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
+| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
+| **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
+| **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
+| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
+| **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
+| **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
+| **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
+| **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
+| **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
+| **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
+| **Guided tour** | Shows you each part of the screen and lets you try the moves. Replay it any time with F1 or the "?" at the top right. |
+
+**[Everything Sholto does →](docs/features.md)**
+
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
@@ -34,9 +58,11 @@ curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-shol
 mkdir -p ~/sholto
 tar -xzf ~/Downloads/sholto-*-linux-x64.tar.gz -C ~/sholto
 cd ~/sholto
-bash install-deps.sh
+./sholto-setup
 ./Sholto
 ```
+
+`./sholto-setup` installs the tools Sholto needs; run it again any time to re-check them.
 
 #### Step 2: Run it
 
@@ -52,40 +78,46 @@ No .NET needed — the download is self-contained. If the music drops out when y
 computer is busy, the installer will offer to add you to the PipeWire real-time group
 (then log out and back in); see [docs/install.md](docs/install.md).
 
-**GPU pack (optional, NVIDIA only):** the installer offers a download of about 2.1 GB (CUDA and cuDNN) that makes stem separation and beat finding much faster. Without it everything still works on the processor. Stems run natively (htdemucs through ONNX Runtime); Meta's weights are downloaded the first time you split a track.
+**GPU pack (optional, NVIDIA only):** on a PC with an NVIDIA card (driver 580 or newer) the installer also downloads about 2.1 GB (CUDA and cuDNN; skip it with `--no-gpu`) that makes stem separation and beat finding much faster. Without it everything still works on the processor. Stems run natively (htdemucs through ONNX Runtime); Meta's weights are downloaded the first time you split a track.
 
 **Or build from source:**
 
 ```bash
 git clone https://github.com/freedomfirst26/sholto.git
-cd Sholto
+cd sholto
 bash install.sh
 dotnet run -c Release --project src/Sholto.Host
 ```
 
 More options, what gets installed, and how to check it all works: [docs/install.md](docs/install.md).
 
+## Bring your own AI
+
+![A chat with an assistant beside Sholto's two decks. "What goes with this one?" is answered with three songs from the library; "Midnight Circuit. Load it on deck 2 and sync it" puts it on deck 2 at 128; "Put a hot cue on the drop and call it Drop" adds hot cue 1, named Drop](pictures/own-ai.webp)
+
+Ask in plain words, and the assistant you already use does it in the Sholto you have open. You choose the songs and you play them. It works the app, not your controller, and it can't hear the music. Nothing connects until you connect it, and a switch in Settings turns it off. [What to ask, and how to connect yours](docs/bring-your-own-ai.md).
+
 ## Make it yours
 
-![The same two decks in four themes: The Birthday Massacre, Classic, Aphex Twin and Type O Negative](pictures/themes-montage.webp)
+![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](pictures/themes-montage.webp)
 
-Eleven themes recolour the library, key chips, section names and decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
+Six of the eleven themes. Each recolours the track list, the selected row, the key chips and the decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
 
-![The Layout Wizard trying themes on, one after another, while the app behind it changes colour](pictures/theme-tryon.webp)
+![The Layout Wizard trying on all eleven themes, one after another: the panel and the track list behind it change colour each time](pictures/theme-tryon.webp)
 
 Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizard…**
 
 ## The 3-BAND waveform
 
-![A real track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
+![A track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
 
 Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block with a hard front. [More](docs/waveforms.md).
 
 ## Magnalock: beats that snap together
 
-![Two real tracks on the same downbeat: green marks on the beat and a chain-link icon between the decks](pictures/magnet-snap.webp)
+![Two tracks on the same downbeat: the phase meter centred and the chain closed on a green disc between the decks](pictures/magnet-snap.webp)
 
-Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
+Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm, and one click on the chain between the decks turns it off. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
 
 **Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
 
@@ -94,6 +126,12 @@ Bring two tracks close and the jog wheel holds on the beat; let go and they lock
 ![Deck 1 with SHIFT held: turning HI fades the vocals out and back, turning LOW fades the drums out and back, and the chips under the disc follow](pictures/stem-eq.webp)
 
 Every track is split into vocals, instrumental and drums. Hold **SHIFT** and the deck's EQ knobs become stem faders: HI rides the vocals, MID the instrumental, LOW the drums. Centre is full level, all the way left is silent. [Stems](docs/deck.md#stems).
+
+## Vocal clash warning
+
+![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and a red "VOCAL CLASH IN 2 BARS" badge between the decks](pictures/vocal-clash.webp)
+
+Two vocals about to sing over each other? Sholto hatches the stretch in red on both waveforms and counts the bars down to it. It only warns when you can hear both singers, so drop one vocal and the warning clears. [Vocal clash](docs/deck.md#vocal-clash).
 
 ## Your controller, drawn on screen
 
@@ -104,10 +142,10 @@ Plug in a **Pioneer DDJ-FLX4** (the only controller supported today) and it just
 ## And the rest
 
 Beat, tempo and key detection · stem separation, built in (drop the vocal, keep the drums) ·
-[search](docs/search.md) by name, initials, BPM, key, tag or crate · loops, EQ, filter, headphone cue · mp3, FLAC,
+[search](docs/search.md) by name, initials, BPM, key, tag or crate · key lock, loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. More controllers are planned.
+Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; more controllers are planned.
 
 ## Documentation
 

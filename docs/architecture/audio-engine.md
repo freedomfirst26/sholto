@@ -20,16 +20,21 @@ Decoding, decks, effects and mixing. The mix runs on its own real-time audio thr
 
 The main process: UI thread for control, the real-time audio thread for mixing, background threads for batch work and watching.
 
-- `Sholto.App.Audio`: The real-time audio thread (promoted through rtkit; it only reads deck state). Also `sholto-xrun-watch`, the mix-recording writer thread, and batch analysis on the `sholto-bg-N` threads. Commands reach it from the UI thread.
+- `Sholto.App.Audio`: The real-time audio thread (promoted through rtkit; it reads the settings the UI thread writes). Also `sholto-xrun-watch`, the mix-recording writer thread, and batch analysis on the `sholto-bg-N` threads. Commands reach it from the UI thread.
 - `Sholto.App.Dsp`: Pure functions; they run on the caller's thread, including the audio thread.
 
 ## Runtime flows
 
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
-- **A.** `Deck` and `DeckMixer` take parameter and transport changes from the UI thread. `CueOutputRouter.GenerateAudio` mixes the decks on the real-time audio thread and writes to SoundFlow output. The thread is promoted through rtkit and only reads deck state.
-- **B.** `BatchAnalyzer` skips tracks whose analysis is stored, otherwise decodes and calls the analysers on `sholto-bg-N` threads. It is paused while a deck plays.
-- **C.** `TrackAnalysis` receives `StemsReady`, and the deck switches to stem mode.
+- **A.** `Deck` and `DeckMixer` take parameter and transport changes from the UI thread. `CueOutputRouter.GenerateAudio` mixes the decks on the real-time audio thread and writes to SoundFlow output. The thread is promoted through rtkit and reads the settings the UI thread writes.
+  Gain staging is deliberate: every SoundFlow component's -3 dB centre-pan law is cancelled to exactly unity
+  (`SoundComponentUnityGainExtensions`: the deck's player and mixer, the router, the device's master mixer), the router applies
+  one headroom gain (`GainStagingOptions.HeadroomDb`, -6 dB) to master and cue, and each bus ends in a look-ahead `PeakLimiter`
+  (ceiling -1 dBFS, 1.5 ms look-ahead, which is also its latency). Bench renders the router directly and gets the same samples.
+  The filter's drive and CRUSH's bit grid keep their old voicing through `EffectDriveOptions.InputReference`.
+- **B.** `BatchAnalyzer` skips tracks whose analysis is stored, otherwise decodes and calls the analysers on `sholto-bg-N` threads. It starts no new song while a deck plays.
+- **C.** `StemDecoder` reads the four stem files at their true level (it multiplies by the divisors in `stems.json`), `CheckedStemMixtureBalancer` rebuilds Other as track minus the other three if the stems match the track (`StemMixtureOptions`), `TrackAnalysis` fires `StemsReady`, and the deck switches to stem mode. The stem-mix provider is built off the app thread and handed to the deck's player through `HandoverFeed`, one reference swap the audio thread makes at its next read; track and stem samples come from the shared `BufferPool<float>` and go back to it when the track comes off, so loads do not feed the GC while another deck plays (`PlayingDecksGcLatency` also keeps the GC in `SustainedLowLatency` then).
 
 ## Known layering exceptions
 

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <AssemblyName>Sholto</AssemblyName>
     <RootNamespace>Sholto.Host</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
@@ -26,12 +26,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.3.15" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.15" />
-    <PackageReference Include="Avalonia.Skia" Version="11.3.15" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.15" />
-    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1" Condition="'$(Configuration)' == 'Debug'" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.11" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
@@ -39,6 +39,7 @@
     <ProjectReference Include="..\Sholto.Data\Sholto.Data.csproj" />
     <ProjectReference Include="..\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\Sholto.Interface.Keyboard\Sholto.Interface.Keyboard.csproj" />
+    <ProjectReference Include="..\Sholto.Interface.Mcp\Sholto.Interface.Mcp.csproj" />
     <ProjectReference Include="..\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\Sholto.App.Audio\Sholto.App.Audio.csproj" />
     <ProjectReference Include="..\Sholto.App.BeatTracking\Sholto.App.BeatTracking.csproj" />
@@ -54,6 +55,8 @@
     <!-- The stem worker runs as its own process, found beside the Sholto executable; referencing it puts it there in a dev build (dotnet run). -->
     <!-- Not when publishing: the release workflow publishes the worker itself, single-file, into the same folder. -->
     <ProjectReference Include="..\Sholto.StemWorker\Sholto.StemWorker.csproj" Condition="'$(_IsPublishing)' != 'true'" />
+    <!-- The installer, sholto-setup, sits beside Sholto the same way: a dev build has it there; the release publishes it itself. -->
+    <ProjectReference Include="..\Sholto.Setup\Sholto.Setup.csproj" Condition="'$(_IsPublishing)' != 'true'" />
   </ItemGroup>
 
   <!-- The worker project removes the CUDA/TensorRT provider libraries (never shipped); the reference copies them back, so remove them here too. -->

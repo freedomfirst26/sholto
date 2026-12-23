@@ -4,14 +4,17 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.Minimap;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
 using SkiaSharp;
-using Xunit.Abstractions;
+using Sholto.Interface.MainUI.Tests.PixelReading;
 
 namespace Sholto.Interface.MainUI.Tests.Minimap;
 
@@ -198,6 +201,7 @@ public class MinimapControlTests
         Assert.Equal(Avalonia.Media.Imaging.BitmapInterpolationMode.None, RenderOptions.GetBitmapInterpolationMode(c));
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public void A_resize_frame_costs_the_ui_thread_under_2_ms_and_the_inline_bake_it_replaces_cost_far_more()
     {
@@ -452,7 +456,9 @@ public class MinimapControlTests
     public void A_steady_playing_frame_draws_without_allocating()
     {
         var (c, renderer) = Make();
-        c.MarkerSecs = [5, 20]; c.LoopStartSec = 10; c.LoopEndSec = 15;
+        c.MemoryPoints = [new MemoryPoint(1, 5, null, CueColour.Red, "Drop", false), new MemoryPoint(2, 16, 18, CueColour.Orange, null, true), new MemoryPoint(3, 20, null, CueColour.Purple, null, false)];
+        c.HotCues = [new HotCue(0, 3, CueColour.Pink), new HotCue(1, 12, CueColour.Green)];
+        c.LoopStartSec = 10; c.LoopEndSec = 15;
         var rtb = new RenderTargetBitmap(new PixelSize(600, 64));
         using var ctx = rtb.CreateDrawingContext();
 
@@ -480,24 +486,37 @@ public class MinimapControlTests
         var rtb = new RenderTargetBitmap(new PixelSize(600, 64));
         using (var ctx = rtb.CreateDrawingContext()) c.Render(ctx);
 
-        Color At(int x)
-        {
-            var native = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
-            try
-            {
-                rtb.CopyPixels(new PixelRect(x, 32, 1, 1), native, 4, 4);
-                var px = new byte[4];
-                System.Runtime.InteropServices.Marshal.Copy(native, px, 0, 4);
-                return Color.FromRgb(px[2], px[1], px[0]);   // BGRA
-            }
-            finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(native); }
-        }
-
         var head = _palette.Playhead; var halo = _palette.Backdrop;
-        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), At(298));
-        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), At(299));
-        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), At(300));
-        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), At(301));
+        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), rtb.At(298, 32));
+        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), rtb.At(299, 32));
+        Assert.Equal(Color.FromRgb(head.R, head.G, head.B), rtb.At(300, 32));
+        Assert.Equal(Color.FromRgb(halo.R, halo.G, halo.B), rtb.At(301, 32));
+    }
+
+    [Fact]
+    public void Memory_cues_saved_loops_and_hot_cues_are_drawn_in_their_cue_colours()
+    {
+        var (c, _) = Make();
+        double perSec = 600 / (2000 * 512 / 48000.0);   // the strip is 600 px over 21.33 s
+        c.MemoryPoints =
+        [
+            new MemoryPoint(1, 5.0, null, CueColour.Red, "Drop", false),
+            new MemoryPoint(2, 8.0, 10.0, CueColour.Aqua, null, true),
+            new MemoryPoint(3, 17.0, 19.0, CueColour.Orange, null, false),
+        ];
+        c.HotCues = [new HotCue(0, 15.0, CueColour.Green)];
+        Settle(c);
+        var rtb = new RenderTargetBitmap(new PixelSize(600, 64));
+        using (var ctx = rtb.CreateDrawingContext()) c.Render(ctx);
+
+        Color Cue(CueColour colour) { var k = _wave.Cues[(int)colour]; return Color.FromRgb(k.R, k.G, k.B); }
+        int X(double sec) => (int)Math.Round(sec * perSec);
+
+        Assert.Equal(Cue(CueColour.Red), rtb.At(X(5.0), 1));                 // memory cue: a triangle on the top edge
+        Assert.Equal(Cue(CueColour.Aqua), rtb.At(X(9.0), 63));               // active saved loop: a full-colour bar on the bottom edge
+        Assert.NotEqual(Cue(CueColour.Orange), rtb.At(X(18.0), 63));         // inactive saved loop: dimmed
+        Assert.NotEqual(rtb.At(X(18.0), 50), rtb.At(X(18.0), 63));          //   but drawn
+        Assert.Contains(Cue(CueColour.Green), new[] { X(15.0) - 1, X(15.0), X(15.0) + 1 }.Select(px => rtb.At(px, 20)));   // hot cue: a full-height line in its colour (2 px, so one column is whole)
     }
 
     private byte[] Pixels(MinimapControl c)

@@ -1,8 +1,11 @@
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.App.Performance;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>Regression coverage for the IDeckHost split: jog recency used to live as settable properties on
 /// MainViewModel, written and read back by the coordinator. It now lives in <see cref="JogRecency"/>, and the

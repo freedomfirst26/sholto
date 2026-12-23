@@ -2,17 +2,24 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Input;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>The Folders panel (first run, upgrade, drive missing, Settings ▸ Folders…): the Music and Analysis
+/// folders as two independent rows. Picking one never changes the other, except that the analysis default
+/// follows the music folder until the user picks the analysis folder themselves. After Continue the panel stays
+/// open, working, until the App publishes <see cref="AnalysisFolderChanged"/> or asks again with a problem.</summary>
 /// <remarks>Follows <see cref="AnalysisFolderChanged"/> (the panel closes) and <see cref="AnalysisFolderMoveProgress"/>
 /// (the status line) itself, as <see cref="SettingsViewModel"/> follows its state events, and asks the App
 /// <see cref="CheckFolders"/> through <see cref="IQueryAsker"/> after every pick; only the latest answer counts.</remarks>
-public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<AnalysisFolderChanged>,
-    IEventHandler<AnalysisFolderMoveProgress>
+public sealed class FoldersViewModel : IEventHandler<AnalysisFolderChanged>,
+    IEventHandler<AnalysisFolderMoveProgress>, INotifyPropertyChanged, IModalContent
 {
     private readonly ICommandSender _sender;
     private readonly IQueryAsker _asker;
@@ -30,11 +37,12 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
     private string? _stemsAt;
 
     public FoldersViewModel(IEventSubscriber subscriber, ICommandSender sender, IQueryAsker asker,
-        IFolderRowViewModelFactory rows, IOptions<FoldersPanelOptions> options, ILogFactory logs)
+        IFolderRowViewModelFactory rows, RecordingFolderViewModel recording, IOptions<FoldersPanelOptions> options, ILogFactory logs)
     {
         _sender = sender;
         _asker = asker;
         _log = logs.Create("Folders");
+        Recording = recording;
         _stemBytesPerTrack = options.Value.StemBytesPerTrackEstimate;
         Music = rows.Music();
         Analysis = rows.Analysis();
@@ -48,6 +56,8 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
     public FolderRowViewModel Music { get; }
 
     public FolderRowViewModel Analysis { get; }
+
+    public RecordingFolderViewModel Recording { get; }
 
     public IReadOnlyList<FolderRowViewModel> Rows => _rows;
 
@@ -188,6 +198,8 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
         {
             _checkPending = true;
             Notify(nameof(CanConfirm));
+            // Each suggestion is followed once: a check that keeps changing its mind must not loop forever.
+            var followed = new HashSet<string>();
             while (true)
             {
                 var asked = new CheckFolders(Music.Path, Analysis.Path);
@@ -195,15 +207,20 @@ public sealed class FoldersViewModel : IFoldersViewModel, IEventHandler<Analysis
                 var result = task is null ? default : await task;
                 if (seq != _checkSeq) return;
 
+                _log.Info($"check music='{asked.Music}' analysis='{asked.Analysis}' -> musicProblem='{result.MusicProblem}' " +
+                          $"analysisProblem='{result.AnalysisProblem}' suggested='{result.SuggestedAnalysis}' (analysis picked: {_analysisPicked})");
                 Music.ShowProblem(result.MusicProblem);
                 // The default follows the music folder until the user picks the analysis folder; the new default is
                 // checked in turn.
-                if (!_analysisPicked && result.SuggestedAnalysis is { } suggested && suggested != Analysis.Path)
+                if (!_analysisPicked && result.SuggestedAnalysis is { } suggested && suggested != Analysis.Path
+                    && followed.Add(suggested))
                 {
                     Analysis.Set(suggested);
                     continue;
                 }
-                Analysis.ShowProblem(result.AnalysisProblem);
+                // No folder and no explanation would leave Continue dead without a word: say what is missing.
+                Analysis.ShowProblem(result.AnalysisProblem
+                    ?? (Analysis.Path is null ? "Choose an analysis folder." : null));
                 break;
             }
             _checkPending = false;

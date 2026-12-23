@@ -1,10 +1,15 @@
 # Installing Sholto
 
 Sholto runs on **64-bit Linux**. The
-installers support **Ubuntu, Mint, Pop!_OS and Debian**. More controllers are on the way.
+installers support **Ubuntu, Mint, Pop!_OS and Debian**. More controllers
+are on the way.
 
 - [Linux](#linux) — three ways to get it. Pick one.
 - [Run it](#run-it) — how to start Sholto after it is installed.
+
+One program, **`sholto-setup`**, does the installing: it downloads Sholto, installs the
+tools it needs, installs the GPU pack on a PC with an NVIDIA card, adds Sholto to your app menu and checks it all works. It comes in
+every download, next to the `Sholto` program.
 
 ## Linux
 
@@ -16,18 +21,19 @@ Install first (pick one option), then see [Run it](#run-it).
 curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
 ```
 
-That downloads the latest release into `~/sholto`, installs the runtime tools it
-needs (ffmpeg and a couple of system libraries — it will ask for your
-password once), adds Sholto to your app menu, and launches it. Run the same command again later to update.
-Set `SHOLTO_DIR=/somewhere` to install elsewhere, or add `--no-run` to install
+That fetches `sholto-setup`, which downloads the latest release into `~/sholto`, installs the runtime
+tools it needs (ffmpeg and a couple of system libraries — it will ask for your password once), adds
+Sholto to your app menu, and launches it. Run the same command again later to update; if you already have
+the latest release it only re-checks the app-menu entry. It will not replace Sholto while Sholto is open:
+close it first. Set `SHOLTO_DIR=/somewhere` to install elsewhere, or add `--no-run` to install
 without launching:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash -s -- --no-run
 ```
 
-Prefer to see what you're running first? Download the script, read it, then
-`bash get-sholto.sh`.
+Prefer to see what you're running first? Download the script, read it (it is a few lines that fetch
+`sholto-setup` and start it), then `bash get-sholto.sh`.
 
 ### Option 2 — download the release yourself
 
@@ -47,7 +53,7 @@ The binary is **self-contained — you don't need .NET installed.**
 
    ```bash
    cd ~/sholto
-   bash install-deps.sh
+   ./sholto-setup
    ```
 
 4. Run it:
@@ -56,31 +62,45 @@ The binary is **self-contained — you don't need .NET installed.**
    ./Sholto
    ```
 
-**Real-time audio (Linux).** For the music to hold up while the computer is busy, PipeWire's
+Run `./sholto-setup` again any time to re-check the tools. Its options:
+
+| Command | What it does |
+|---|---|
+| `./sholto-setup` | Installs the runtime tools, and the GPU pack if it finds an NVIDIA driver 580 or newer, for the Sholto in this folder. |
+| `./sholto-setup verify` | Runs the checks for real and says what is broken (see [Checking they actually work](#checking-they-actually-work)). |
+| `./sholto-setup install` | Downloads the latest release into `~/sholto` (or `$SHOLTO_DIR`), installs the tools, adds the app-menu entry and starts Sholto. Add `--tag vX.Y.Z` for a particular release. |
+| `./sholto-setup check-pins` | Downloads every GPU pack file and checks it against its pinned checksum; installs nothing. |
+| `--no-gpu` | Skips the GPU pack. |
+| `--no-stems` | With `verify`: broken stem separation is reported but does not count as a failure. |
+| `--yes` | Never asks a question (and never runs `sudo` for the real-time group; it prints the command instead). |
+| `--no-run` | Installs without starting Sholto. |
+| `--dir PATH` | Uses that folder instead of `~/sholto`; the `SHOLTO_DIR` variable does the same. |
+
+**Real-time audio.** For the music to hold up while the computer is busy, PipeWire's
 audio threads need real-time priority, which on Ubuntu and Debian means being in the
 `pipewire` group (other distros use `audio` or `realtime`; the installer reads the right
-one from PipeWire's limits file). `install-deps.sh` checks this and, if you are not in
+one from PipeWire's limits file). `sholto-setup` checks this and, if you are not in
 the group, explains it and asks before running `sudo usermod -aG <group> $USER`. Log out
 and back in afterwards. With `--yes` (or in CI, or with no terminal) it only prints the
-command and never runs sudo. `bash install-deps.sh --verify` reports it too, and
+command and never runs sudo. `./sholto-setup verify` reports it too, and
 Sholto's system report (the status dot) has a **Real-time audio** line with the exact command.
 
-The archive holds the `Sholto` program, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`, `THIRD-PARTY-NOTICES.md`, `docs/license.md`, `install-deps.sh`,
-`sholto.png` (the app-menu icon), `sholto-deps.sh` (the tool versions and checks `install-deps.sh` uses) and
-`get-sholto.sh`.
+The archive holds the `Sholto` program, `sholto-setup` (the installer), `sholto-stems` (the stem
+separator), `sholto-mcp` (what an AI assistant starts to reach Sholto), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`,
+`THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon).
 
 ### Option 3 — build from source
 
 ```bash
 git clone https://github.com/freedomfirst26/sholto.git
-cd Sholto
+cd sholto
 bash install.sh
 dotnet run -c Release --project src/Sholto.Host
 ```
 
-`install.sh` sets up everything Sholto needs — including .NET and all the tools
-below — and is safe to re-run. It works on modern Ubuntu, Mint, Pop!_OS, and
-Debian.
+`install.sh` installs .NET, builds Sholto, its stem separator and `sholto-setup` into
+`dist/linux-x64`, then hands over to `sholto-setup` for everything else. It is safe to re-run and
+works on modern Ubuntu, Mint, Pop!_OS, and Debian.
 
 ## Run it
 
@@ -91,6 +111,19 @@ Open **Sholto** from your app menu (added by the one-command install), or run th
 ```
 
 If you installed elsewhere, use that folder instead (`$SHOLTO_DIR/Sholto`).
+
+## Connect an AI assistant (optional)
+
+Sholto can take requests from an AI assistant on the same computer. For Claude Code, run this once, then start a new session:
+
+```bash
+claude mcp add --transport stdio --scope user sholto -- "$HOME/sholto/sholto-mcp"
+```
+
+- Installed Sholto somewhere else? Put that folder in place of `$HOME/sholto`.
+- Registered a build from source before? Run `claude mcp remove --scope user sholto` first.
+
+What to ask it, and how to switch it off: [Bring your own AI](bring-your-own-ai.md).
 
 ## First run
 
@@ -104,16 +137,21 @@ plug it in; a green dot in the top bar means it's connected (red means reconnect
 the USB), and it reconnects on its own if it drops. You don't need one —
 everything works from the mouse and keyboard.
 
+**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
+beside any `crash-<date>.log`; the last 14 days are kept. Attach
+them when you report a problem.
+
 ## What it needs
 
-`install.sh` (and `install-deps.sh` for the prebuilt binary) installs all of this
-for you on Ubuntu / Mint / Pop!_OS / Debian. On another distro, install the equivalents:
+`sholto-setup` installs all of this for you, on Ubuntu / Mint / Pop!_OS / Debian (through
+`apt`). On another Linux distro, install the equivalents:
 
 **Required**
-- **.NET 10** — to build and run Sholto from source. The prebuilt binary does
-  not need it.
-- **ffmpeg** — decodes your audio for the beat detector, and also decodes
-  M4A/AAC files for playback.
+- **ffmpeg** — decodes your audio for playback, the beat detector and stems, keeping the
+  top end of 44.1 kHz files intact. Without it M4A/AAC files won't load, and MP3, WAV, AIFF
+  and FLAC fall back to built-in decoders that soften the highest treble slightly.
+- **.NET 10** — only to build and run Sholto from source (`install.sh` installs it). The prebuilt
+  download does not need it.
 - **The beat model** (built in) — Sholto finds beats itself, with no extra program to
   install. It uses the trained Beat This! model, which is MIT-licensed, so it's fine
   at paid gigs. The model file (about 81 MB) comes in the `models/` folder of the
@@ -121,7 +159,7 @@ for you on Ubuntu / Mint / Pop!_OS / Debian. On another distro, install the equi
   track and checks it; with no internet the system report says so. To fetch it by hand,
   run `just beat-model` or save `beat-this-final0.sbm` from the `models-v1` release
   into `~/.local/share/sholto/models`.
-- On Linux, being in the PipeWire real-time group (see **Real-time audio** above), so
+- Being in the PipeWire real-time group (see **Real-time audio** above), so
   the sound doesn't drop out under load. Not required to run; the installer offers it.
 - A normal **Linux desktop** (X11 or Wayland) and a working **sound system**
   (PipeWire, PulseAudio, or ALSA).
@@ -130,16 +168,21 @@ for you on Ubuntu / Mint / Pop!_OS / Debian. On another distro, install the equi
 - **The GPU pack** — on a PC with an NVIDIA graphics card (driver 580 or newer), about 2 GB
   of NVIDIA's CUDA libraries that make stem separation several times faster than on the
   processor. It also speeds up beat detection about 15x. Without it Sholto still separates stems
-  and finds beats, on the processor.
+  and finds beats, on the processor. `sholto-setup` installs it by itself when it finds an NVIDIA driver 580
+  or newer (it does not ask), into `~/.local/share/sholto/gpu`; it checks every file it downloads, and leaves
+  a pack you already have alone if a download fails. `--no-gpu` skips it.
 
 **Stem separation is built in** — no extra program to install. The first time Sholto separates a
 track it downloads Meta's htdemucs weights (84 MB) from Meta's own server and prepares them on
 your computer; after that it works offline. Sholto does not host or bundle those weights.
 
-**Checking they actually work.** Run `bash install.sh --verify` (or `bash install-deps.sh --verify`
-if you're on the prebuilt binary) and Sholto will run the
-stem separator for real on a short test clip, rather than just checking the program is there. It tells
-you if it is broken and what you lose without it.
+### Checking they actually work
+
+Run `./sholto-setup verify` in the Sholto folder (or
+`bash install.sh --verify` from source) and Sholto will run the stem separator for real on a short
+test clip, rather than just checking the program is there. It tells you if it is broken and what you
+lose without it, whether you are in the real-time group, and whether the GPU pack is installed. Add
+`--no-stems` if you have chosen to run without stems.
 
 ## What Sholto is built on
 
@@ -158,7 +201,7 @@ one is missing or broken, Sholto keeps working and you lose only that feature.
 
 | Program | What it does for you | Without it |
 |---|---|---|
-| **ffmpeg** | The universal audio translator. Converts M4A/AAC files into something Sholto can play, and prepares audio for the beat detector. | M4A/AAC files won't load. |
+| **ffmpeg** | The universal audio translator. Turns every file (and the stems) into something Sholto can play, with the treble intact, and prepares audio for the beat detector. | M4A/AAC files won't load; other formats use built-in decoders with slightly softer treble. |
 
 **Libraries built into Sholto** — code compiled into the app itself. You never
 install these separately; they arrive with it.

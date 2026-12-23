@@ -32,6 +32,8 @@ public sealed class StemAnalysisStage(
 
     public bool IsAvailable => _step.IsAvailable;
 
+    public bool IsAvailableFor(string filePath) => _step.CanAnalyze(filePath);
+
     public async Task<bool> CanOverlapBasicAnalysisAsync(CancellationToken ct = default) =>
         await _device.ResolveAsync(ct) == StemDevice.Cuda;
 
@@ -67,11 +69,21 @@ public sealed class StemAnalysisStage(
             // Cached stems skip the worker, so say it here: the files are what is left to do.
             _reporter.Running(filePath, AnalysisSteps.Stems, 1.0, AnalysisSteps.StemsLoadingMessage);
             var samples = await _stemDecoder.DecodeAsync(paths, ct);
-
-            // normalizeBands stays false so the vocal envelope is comparable
-            // across tracks rather than rescaled to [0,1] per stem.
-            var vocalPeaks = _peakAnalyzer.Compute(samples.Vocals, channels, sampleRate, normalizeBands: false);
-            var regions = _vocalRegionAnalyzer.Analyze(vocalPeaks, sampleRate);
+            IReadOnlyList<Sholto.Data.VocalClash.VocalRegion> regions;
+            try
+            {
+                // normalizeBands stays false so the vocal envelope is comparable
+                // across tracks rather than rescaled to [0,1] per stem. Only the stems' own
+                // length: a stem can be longer than the shortest one.
+                var vocalPeaks = _peakAnalyzer.Compute(samples.Vocals.Span[..samples.Length], channels, sampleRate, normalizeBands: false);
+                regions = _vocalRegionAnalyzer.Analyze(vocalPeaks, samples, channels, sampleRate);
+            }
+            catch
+            {
+                // Nobody will play these stems: give their pooled buffers back.
+                samples.Release();
+                throw;
+            }
 
             // Only now is the stem stage done: the row's bar runs through the decode, not just the worker.
             _reporter.Complete(filePath, AnalysisSteps.Stems, "stems ready");

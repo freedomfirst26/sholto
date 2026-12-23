@@ -1,12 +1,15 @@
 using Sholto.Interface.Bench.Scenario;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench.Controller;
 
 /// <summary>
 /// Turns one "gesture" <see cref="ScenarioAction"/> into the <see cref="ControllerEvent"/>
-/// it names — expressed in the same device-neutral vocabulary <see cref="Controller"/>
+/// it names — expressed in the same device-neutral vocabulary <see cref="ControllerSurface"/>
 /// (real hardware) or a mapping's <c>Translate</c> (raw MIDI, see the "midi" action)
 /// would have produced. Covers every <c>ControllerEvent</c> record. CUE presses are
 /// toggles (<c>CueToggle</c>, <c>MasterCuePressed</c>): the App owns the cue state.
@@ -23,6 +26,7 @@ public sealed class ScenarioGestureFactory : IScenarioGestureFactory
         return evt switch
         {
             "PlayPressed" => new ControllerEvent.PlayPressed(Deck0(a)),
+            "ShiftPlayPressed" => new ControllerEvent.ShiftPlayPressed(Deck0(a)),
             "LoadToDeck" => new ControllerEvent.LoadToDeck(Deck0(a)),
             "CueToggle" => new ControllerEvent.CueToggle(Deck0(a)),
             "MasterCuePressed" => new ControllerEvent.MasterCuePressed(),
@@ -35,8 +39,9 @@ public sealed class ScenarioGestureFactory : IScenarioGestureFactory
             "StemToggle" => new ControllerEvent.StemToggle(Deck0(a), a.Group ?? 0),
             "TempoMoved" => new ControllerEvent.TempoMoved(Deck0(a), RequireValue(a)),
             "BeatLoopToggle" => new ControllerEvent.BeatLoopToggle(Deck0(a), a.Bars ?? 4),
-            "BeatLoopHalve" => new ControllerEvent.BeatLoopHalve(Deck0(a)),
-            "BeatLoopDouble" => new ControllerEvent.BeatLoopDouble(Deck0(a)),
+            // CUE/LOOP CALL ◀ / ▶: halve / double a running loop (the old names keep scenarios working).
+            "BeatLoopHalve" => new ControllerEvent.CueLoopCall(Deck0(a), CallDirection.Previous),
+            "BeatLoopDouble" => new ControllerEvent.CueLoopCall(Deck0(a), CallDirection.Next),
             "NudgeGrid" => new ControllerEvent.NudgeGrid(a.Deck is { } d ? d - 1 : -1, a.Delta ?? 1),
             "DeckShift" => new ControllerEvent.DeckShift(Deck0(a), a.On ?? true),
             "BeatSyncPressed" => new ControllerEvent.BeatSyncPressed(Deck0(a)),

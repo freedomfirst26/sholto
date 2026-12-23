@@ -5,7 +5,7 @@ namespace Sholto.App.Analysis.Scheduling;
 /// compete with the audio callback for the CPU, so it runs at the lowest priority there is.</summary>
 public sealed class BackgroundWorkOptions
 {
-    /// <summary>Master switch. When false nothing is deprioritised, paused or confined (the A/B baseline).
+    /// <summary>Master switch. When false nothing is deprioritised or paused (the A/B baseline).
     /// The Host sets it from <c>SHOLTO_BACKGROUND_PRIORITY=0</c>.</summary>
     public bool Enabled { get; set; } = true;
 
@@ -15,7 +15,7 @@ public sealed class BackgroundWorkOptions
     /// <summary>Cap for the numeric libraries inside each analysis child (<c>OMP_NUM_THREADS</c>), i.e. the stem worker process.</summary>
     public int ThreadsPerTool { get; set; } = 4;
 
-    /// <summary>While any deck plays, a whole-library analysis starts no new track and its running tool processes
+    /// <summary>While any deck plays, a Track List analysis starts no new track and its running tool processes
     /// are stopped (SIGSTOP), then resumed when every deck has stopped. The track just loaded onto a deck is not paused.</summary>
     public bool PauseBatchWhilePlaying { get; set; } = true;
 

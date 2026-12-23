@@ -1,6 +1,6 @@
 # Themes
 
-![The same two decks in four themes: The Birthday Massacre, Classic, Aphex Twin and Type O Negative](../pictures/themes-montage.webp)
+![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](../pictures/themes-montage.webp)
 
 ## Picking one
 
@@ -8,7 +8,7 @@
 small preview card with its own waveform colours. Pick one and the whole app
 changes to it straight away, so you can try them all on. Nothing is kept until you
 press **Apply** on the next step; **Cancel** or **Esc** puts back what you had.
-Your own themes get their own group under the built-in ones.
+Your own themes get their own group under the built-in ones. The two pages (Theme, Waveform) show as tabs at the top right; click either to jump between them.
 
 ![The Layout Wizard's theme step: a four-column gallery of theme cards](../pictures/wizard-theme.webp)
 
@@ -112,7 +112,7 @@ good theme file, and every older theme keeps working unchanged.
 
 `"minimap"` colours the section-map strip: `backdrop`, `playhead`, `label`,
 `divider`, and one colour each for `intro`, `buildUp`, `drop`, `breakdown`,
-`verse`, `chorus`, `bridge` and `outro`.
+`bridge` and `outro`.
 The bundled themes carry section colours picked from each band's own palette, so
 a drop is always the loudest colour on the strip. A theme of your own that leaves
 those keys out gets section colours derived from its accent, primary and mint.
@@ -127,10 +127,10 @@ colours the RGB style mixes), `threeBandLow`, `threeBandLowMid`, `threeBandMid` 
 
 The rest of the app has its own optional sections: `"stems"` (`drums`, `vocals`,
 `instrumental`, and `chipText` — the label colour on a lit stem chip, default black `#000000`; unrelated to `camelotPalette.keyChipText`, which colours the Camelot key chips), `"status"` (`ok`, `warn`, `error`, `attention`), `"tags"`
-(`chipBg`, `chipFg`, `indicatorBg`, `indicatorFg`, plus `genreChipBg` and `genreChipFg` for genre chips), `"faceplate"` (`rest`,
+(`chipBg`, `chipFg`, `indicatorBg`, `indicatorFg`, plus `genreChipBg` and `genreChipFg` for genre chips, which follow `accentBg` and `accent` unless set), `"faceplate"` (`rest`,
 `hover`, `selected`, `glow`), `"ring"` (`start`, `mid`, `late`, `end`) and
 `"knob"` (`arc` — the glowing ring on the Settings knobs, green by default), plus
-the single colours `mute`, `scrim`, `shadow` and `iconPlate`.
+the single colours `mute`, `scrim`, `shadow`, `iconPlate` and `padOutline` (the outline of an empty hot-cue pad; optional, default `#4A4A4A`). The `scrim` is the dark veil over the blurred window behind a dialog; the app lessens its alpha by half (`ModalBlurOptions.ScrimOpacity`).
 
 One rule worth keeping when you pick band colours: no band may be so dark it
 disappears against the background, and neighbouring bands must differ in hue or

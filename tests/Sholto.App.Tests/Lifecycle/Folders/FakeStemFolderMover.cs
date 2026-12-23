@@ -1,6 +1,6 @@
 using Sholto.App.Lifecycle.Folders;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>A mover that records what it was asked and runs a scripted behaviour: by default it reports one
 /// step of progress, runs the commit and succeeds.</summary>

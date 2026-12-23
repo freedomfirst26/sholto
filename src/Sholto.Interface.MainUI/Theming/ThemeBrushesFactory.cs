@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Sholto.Data.Mixer;
 
 namespace Sholto.Interface.MainUI.Theming;
 
@@ -49,9 +50,22 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoOnAccent"]      = theme.Accent is SolidColorBrush accent && Luminance(accent.Color) > 0.5
             ? theme.BgDeep
             : Brushes.White;
+        // The same rule for a label on the primary colour (the hot-cue tab's count while hovered).
+        resources["SholtoOnPrimary"]     = theme.Primary is SolidColorBrush onPrimary && Luminance(onPrimary.Color) > 0.5
+            ? theme.BgDeep
+            : Brushes.White;
         // Faint primary wash behind the Layout Wizard's active step.
         if (theme.Primary is SolidColorBrush primary)
             resources["SholtoPrimaryTint"] = Solid(WithAlpha(primary.Color, 0x10));
+        // The sliding switch, under the keys its Fluent template looks up: accent when on; when off, a bordered track.
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            resources["ToggleSwitchFillOn" + state] = resources["ToggleSwitchStrokeOn" + state] = theme.Accent;
+            resources["ToggleSwitchKnobFillOn" + state] = resources["SholtoOnAccent"];
+            resources["ToggleSwitchFillOff" + state] = theme.Surface;
+            resources["ToggleSwitchStrokeOff" + state] = theme.Border;
+            resources["ToggleSwitchKnobFillOff" + state] = resources["ToggleSwitchContentForeground" + state] = theme.TextBright;
+        }
         resources["SholtoMint"]          = theme.Mint;
         resources["SholtoTextBright"]    = theme.TextBright;
         resources["SholtoTextMuted"]     = theme.TextMuted;
@@ -68,6 +82,10 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoStemDrums"]        = Solid(theme.Stems.Drums);
         resources["SholtoStemVocals"]       = Solid(theme.Stems.Vocals);
         resources["SholtoStemInstrumental"] = Solid(theme.Stems.Instrumental);
+
+        // Cue colours (memory cues, saved loops, hot cues): SholtoCuePink … SholtoCuePurple, one per CueColour.
+        foreach (var colour in Enum.GetValues<CueColour>())
+            resources["SholtoCue" + colour] = Solid(theme.Waveform.Cues[(int)colour]);
 
         // Status. Tint alphas are the ones the status pill used before theming.
         resources["SholtoStatusOk"]        = Solid(theme.Status.Ok);
@@ -102,12 +120,14 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoSlotDeck1Edge"] = Solid(WithAlpha(theme.Load.Deck1, 0x99));
         resources["SholtoSlotDeck2Edge"] = Solid(WithAlpha(theme.Load.Deck2, 0x99));
         resources["SholtoIconPlate"] = Solid(theme.IconPlate);
+        resources["SholtoPadOutline"] = Solid(theme.PadOutline);
 
         // Tag editor chips + track-list tag indicator. The unprefixed keys are kept
         // because TagEditorView / the track list reference them.
         resources["SholtoTagChipBackground"]     = resources["TagChipBackground"]     = Solid(theme.Tags.ChipBg);
         resources["SholtoTagChipForeground"]     = resources["TagChipForeground"]     = Solid(theme.Tags.ChipFg);
         resources["SholtoGenreChipBackground"]   = resources["GenreChipBackground"]   = Solid(theme.Tags.GenreChipBg);
+        resources["SholtoGenreChipText"]         = resources["GenreChipText"]         = Solid(theme.Tags.GenreChipText);
         resources["SholtoGenreChipForeground"]   = resources["GenreChipForeground"]   = Solid(theme.Tags.GenreChipFg);
         resources["SholtoTagIndicatorBackground"] = resources["TagIndicatorBackground"] = Solid(theme.Tags.IndicatorBg);
         resources["SholtoTagIndicatorForeground"] = resources["TagIndicatorForeground"] = Solid(theme.Tags.IndicatorFg);
@@ -116,6 +136,13 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoFaceplateHover"]    = Solid(theme.Faceplate.Hover);
         resources["SholtoFaceplateSelected"] = Solid(theme.Faceplate.Selected);
         resources["SholtoFaceplateGlow"]     = Solid(theme.Faceplate.Glow);
+
+        // First-run guide: the ring and pointer round a target, and the dim over the rest.
+        resources["SholtoGuidePointer"]   = Solid(theme.Guide.Pointer);
+        resources["SholtoGuideSpotlight"] = Solid(theme.Guide.Spotlight);
+
+        // Phrase transitions: the chip, windows and countdowns (the theme's "transition", else its primary).
+        resources["SholtoTransition"] = Solid(theme.Transition);
         return resources;
     }
 }

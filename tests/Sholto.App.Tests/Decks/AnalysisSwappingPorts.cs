@@ -1,6 +1,12 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 
-namespace Sholto.App.Tests;
+
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The scripted ports with the loading swapped for one that replaces the track analysis on every
 /// load, as the real player does.</summary>
@@ -17,6 +23,7 @@ internal sealed class AnalysisSwappingPorts(ScriptedPorts inner) : IDeckPorts
     public IDeckMixer Mixer => _inner.Mixer;
     public IDeckEffects Effects => _inner.Effects;
     public IStemControl Stems => _inner.Stems;
+    public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckPlayhead Playhead => _inner.Playhead;
     public IDeckReset Reset => _inner.Reset;

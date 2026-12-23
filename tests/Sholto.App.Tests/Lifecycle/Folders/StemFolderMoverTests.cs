@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle.Folders;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>Moving the stems to a new analysis folder: a rename when it can be, copy-verify-delete across
 /// drives, and never losing the source before the commit.</summary>
@@ -208,5 +208,23 @@ public class StemFolderMoverTests : IDisposable
     {
         try { File.OpenRead(file).Dispose(); return true; }
         catch (UnauthorizedAccessException) { return false; }
+    }
+
+    [Fact]
+    public async Task A_set_that_is_trusted_replaces_an_older_one_already_at_the_target()
+    {
+        var from = NewDir();
+        var to = NewDir();
+        File.WriteAllText(Path.Combine(_stems.Add(from, "aaaa", bytes: 200), "htdemucs", "stems.json"), "{}");
+        _stems.Add(from, "bbbb", bytes: 200);
+        _stems.Add(to, "aaaa");
+        File.WriteAllText(Path.Combine(_stems.Add(to, "bbbb"), "htdemucs", "stems.json"), "{}");
+
+        var outcome = await MoveAsync(MoverOver(new RefusingDirectoryRename(allow: (_, _) => true)), from, to);
+
+        Assert.True(outcome.Succeeded);
+        Assert.Equal(200, new FileInfo(Path.Combine(to, "stems", "aaaa", "htdemucs", "drums.wav")).Length);
+        Assert.True(File.Exists(Path.Combine(to, "stems", "aaaa", "htdemucs", "stems.json")));
+        Assert.Equal(100, new FileInfo(Path.Combine(to, "stems", "bbbb", "htdemucs", "drums.wav")).Length);
     }
 }

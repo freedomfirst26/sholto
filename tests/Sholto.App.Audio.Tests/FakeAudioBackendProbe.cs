@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Output;
+
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>Answers with whatever backend the test sets, and counts how often it was asked.</summary>

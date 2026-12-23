@@ -1,3 +1,5 @@
+using Sholto.Interface.Controller.Midi;
+
 namespace Sholto.Interface.Controller.Mappings.DdjFlx4;
 
 /// <summary>
@@ -40,6 +42,10 @@ public sealed class DdjFlx4Options
 
     // --- Notes: transport --------------------------------------------------------
     public int PlayNote { get; set; } = 0x0B;
+    /// <summary>Shift + PLAY — the firmware remaps the chord to its own note on the deck's channel (status 0x90 /
+    /// 0x91). Captured on this unit with aseqdump (desk check D0, 2026-12-20): Note On 0x0E, velocity 127. Queues
+    /// a phrase transition. Not 0x47, Mixxx's guess, which is the deck-2 LOAD note on <see cref="LoadChannel"/>.</summary>
+    public int ShiftPlayNote { get; set; } = 0x0E;
     /// <summary>CUE transport button above PLAY (per deck channel). Plain press is
     /// unmapped; Shift + CUE restarts the track from the start.</summary>
     public int TransportCueNote { get; set; } = 0x0C;
@@ -114,14 +120,33 @@ public sealed class DdjFlx4Options
     public int PadModeBeatLoopNote { get; set; } = 0x6D;
     public int PadModeKeyShiftNote { get; set; } = 0x6F;
     /// <summary>PAD FX1 page: note of pad 0; pad N = PadFx1NoteBase + N (captured: pads 1-3 →
-    /// 0x10/0x11/0x12). Pad 0 is the echo, pad 1 the roll, pad 2 the crush, pad 3 the trans (its note 0x13 follows the captured run, not yet confirmed on the unit); the rest are unmapped.</summary>
+    /// 0x10/0x11/0x12). Pad 0 is the echo, pad 1 the crush, pad 2 the roll, pad 3 the trans (its note 0x13 follows the captured run, not yet confirmed on the unit); the rest are unmapped.</summary>
     public int PadFx1NoteBase { get; set; } = 0x10;
 
-    // --- Notes: beat loop ----------------------------------------------------------
+    // --- Notes: loop section ---------------------------------------------------------
+    // All on the deck channels (Deck0Channel / Deck1Channel). Shift chords arrive on their own notes (the
+    // firmware remaps them, as for Shift + CUE), so no Shift state is needed to tell them apart.
+    /// <summary>4 BEAT / EXIT.</summary>
     public int BeatLoopToggleNote { get; set; } = 0x4D;
+    /// <summary>CUE/LOOP CALL ◀: halves a running loop, else calls the previous memory point.</summary>
     public int BeatLoopHalveNote { get; set; } = 0x51;
+    /// <summary>CUE/LOOP CALL ▶: doubles a running loop, else calls the next memory point.</summary>
     public int BeatLoopDoubleNote { get; set; } = 0x53;
     public int BeatLoopToggleBars { get; set; } = 4;
+    /// <summary>LOOP IN. Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int LoopInNote { get; set; } = 0x10;
+    /// <summary>LOOP OUT. Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int LoopOutNote { get; set; } = 0x11;
+    /// <summary>Shift + IN (IN ADJUST). Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int LoopInAdjustNote { get; set; } = 0x4C;
+    /// <summary>Shift + OUT (OUT ADJUST). Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int LoopOutAdjustNote { get; set; } = 0x4E;
+    /// <summary>Shift + 4 BEAT / EXIT (RELOOP). Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int ReloopNote { get; set; } = 0x50;
+    /// <summary>Shift + CUE/LOOP CALL ◀ (DELETE). Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int MemoryDeleteNote { get; set; } = 0x3E;
+    /// <summary>Shift + CUE/LOOP CALL ▶ (MEMORY). Mixxx's DDJ-FLX4 values, not yet captured on this unit.</summary>
+    public int MemorySaveNote { get; set; } = 0x3D;
 
     // --- Notes: beatgrid nudge -----------------------------------------------------
     public int NudgeGridChannel { get; set; } = 5;
@@ -136,6 +161,11 @@ public sealed class DdjFlx4Options
     // --- CCs: mixer ---------------------------------------------------------------
     public int CrossfaderChannel { get; set; } = 7;
     public int CrossfaderControl { get; set; } = 0x1F;
+
+    /// <summary>HEADPHONES MIX knob (CUE ↔ MASTER): 14-bit CC on the mixer channel, MSB here (MIDI list: B6 0C, LSB 2C).
+    /// Not analogue: the controller only reports it, and the blend into the phones is done in software.</summary>
+    public int HeadphoneMixChannel { get; set; } = 7;
+    public int HeadphoneMixControl { get; set; } = 0x0C;
 
     public int ChannelVolumeControl { get; set; } = 0x13;
     public int TempoControl { get; set; } = 0x00;
@@ -166,7 +196,7 @@ public sealed class DdjFlx4Options
     public int JogTouchNote { get; set; } = 0x36;
     public int JogSideRingControl { get; set; } = 0x21;
     /// <summary>The firmware retransmits top-platter rotation on this CC while the
-    /// deck's Shift is held (captured via MIDI dump) — drives the 4× fast search.</summary>
+    /// deck's Shift is held (captured via MIDI dump) — drives the Shift fast search.</summary>
     public int JogTopPlatterShiftControl { get; set; } = 0x29;
     /// <summary>Center (rest) value of the jog CC — delta is measured from here.</summary>
     public int JogCenter { get; set; } = 64;

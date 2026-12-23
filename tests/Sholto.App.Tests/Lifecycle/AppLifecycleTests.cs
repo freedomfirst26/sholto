@@ -1,9 +1,8 @@
 using Sholto.App.Lifecycle;
-using Sholto.App.Audio;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Health;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The startup sequence on its own, with no window and no Avalonia: which questions the App asks
 /// and when, what it persists, and what it does when the library database is there or is not. The numbered
@@ -57,10 +56,27 @@ public class AppLifecycleTests
         await rig.OnAppThreadAsync(() => rig.Library.Deck1.LoadTrack(alpha, alpha.FilePath, [], bpmMultiplier: 1.0));
         await rig.OnAppThreadAsync(() => rig.Library.Deck1.HalveBpm());
         Assert.Equal(new[] { (alpha.FilePath, 0.5) }, rig.Library.Multipliers.Puts);
-        var marked = new List<(int Deck, double Secs)>();
-        rig.DeckMarkers.MarkerAdded += (deck, secs) => marked.Add((deck, secs));
-        await rig.DeckMarkers.AddAsync(0);
-        Assert.Single(marked);
+        // MEMORY works once the deck's saved points were read; a save on a point already saved is refused.
+        await Eventually(() =>
+        {
+            rig.OnAppThreadAsync(() => rig.DeckMemory.Save(0)).GetAwaiter().GetResult();
+            return rig.MemoryPoints.Calls.Count == 1;
+        });
+        Assert.Equal(["add 0"], rig.MemoryPoints.Calls);
+        Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);   // saved positions follow grid adjustments
+        Assert.Same(rig.Stack!.LibraryImports, rig.RekordboxImport.Attached);   // a rekordbox import can write
+    }
+
+    [Fact]
+    public async Task With_the_rekordbox_import_off_the_database_still_attaches_the_rest()
+    {
+        var rig = new AppLifecycleRig(musicDirOverride: NewMusicDir(), rekordboxImport: false);
+
+        rig.Lifecycle.Start();
+        await rig.Database.Opened;
+
+        Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);
+        Assert.Null(rig.RekordboxImport.Attached);
     }
 
     [Fact]
@@ -80,10 +96,11 @@ public class AppLifecycleTests
         await rig.OnAppThreadAsync(() => rig.Library.Deck1.HalveBpm());
         Assert.Empty(rig.Library.Multipliers.Puts);
         Assert.Equal(0.5, rig.Library.Library.GetBpmMultiplierFor(alpha.FilePath));
-        var marked = 0;
-        rig.DeckMarkers.MarkerAdded += (_, _) => marked++;
-        await rig.DeckMarkers.AddAsync(0);
-        Assert.Equal(0, marked);
+        await rig.OnAppThreadAsync(() => rig.DeckMemory.Save(0));
+        Assert.Empty(rig.DeckMemory.PointsOf(0));
+        Assert.Empty(rig.MemoryPoints.Calls);
+        Assert.Null(rig.GridFollower.Attached);
+        Assert.Null(rig.RekordboxImport.Attached);
     }
 
     [Fact]

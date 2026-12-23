@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Loading;
 
@@ -34,7 +36,7 @@ public sealed class LoadGuard : ILoadGuard, IFrameTickHandler
         if (!deck.IsPlaying)
         {
             // Nothing to protect; drop a warning that was about this deck.
-            if (_pending && _deck == deck.Index) Clear();
+            Dismiss(deck);
             return true;
         }
         if (_pending && now < _until && _deck == deck.Index && _filePath == incoming.FilePath)
@@ -49,6 +51,11 @@ public sealed class LoadGuard : ILoadGuard, IFrameTickHandler
         _publisher.Publish(new LoadConfirmPending(
             true, deck.Index, incoming.Title, deck.LoadedTrack?.Title, RemainingSeconds(deck)));
         return false;
+    }
+
+    public void Dismiss(IDeckSession deck)
+    {
+        if (_pending && _deck == deck.Index) Clear();
     }
 
     public void OnFrame(DateTime now)

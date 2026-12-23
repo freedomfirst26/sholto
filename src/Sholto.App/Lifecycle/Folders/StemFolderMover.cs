@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Lifecycle.Folders;
 
@@ -47,13 +47,13 @@ public sealed class StemFolderMover(IDirectoryRename rename, IOptions<AnalysisFo
                 {
                     var dir = trackDirs[i];
                     var place = Path.Combine(target, Path.GetFileName(dir));
-                    if (IsComplete(place))
+                    if (IsComplete(place) && (HasManifest(place) || !HasManifest(dir)))
                     {
                         copied.Add(dir);   // already there in full: nothing to move, the source is surplus
                     }
                     else
                     {
-                        if (Directory.Exists(place)) Directory.Delete(place, recursive: true);   // an unusable leftover
+                        if (Directory.Exists(place)) Directory.Delete(place, recursive: true);   // an unusable leftover, or an older set than the one being moved
                         if (!crossDevice && _rename.TryRename(dir, place))
                             renamed.Add((dir, place));
                         else
@@ -96,6 +96,8 @@ public sealed class StemFolderMover(IDirectoryRename rename, IOptions<AnalysisFo
 
     private bool IsComplete(string trackDir) =>
         Directory.Exists(trackDir) && new StemPaths(trackDir).All.All(File.Exists);
+
+    private bool HasManifest(string trackDir) => File.Exists(new StemPaths(trackDir).Manifest);
 
     private void EnsureFreeSpace(IEnumerable<string> dirs, string newRoot)
     {

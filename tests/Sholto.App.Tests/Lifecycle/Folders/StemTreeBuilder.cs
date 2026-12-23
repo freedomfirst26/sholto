@@ -1,4 +1,4 @@
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>Lays down the stem worker layout, <c>&lt;root&gt;/stems/&lt;hash&gt;/htdemucs/{vocals,drums,bass,other}.wav</c>.</summary>
 internal sealed class StemTreeBuilder

@@ -1,8 +1,8 @@
 using Sholto.App;
-using Sholto.Data;
+using Sholto.App.Audio.Decks;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.Views;
-using Sholto.App.Audio;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 

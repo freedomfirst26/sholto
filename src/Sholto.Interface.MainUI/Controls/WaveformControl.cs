@@ -4,10 +4,18 @@ using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
+using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
 using SkiaSharp;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loops;
+using Sholto.Data.Timing;
+using Sholto.Data.VocalClash;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
+using Sholto.Interface.MainUI.Controls.Playhead;
 
 namespace Sholto.Interface.MainUI.Controls;
 
@@ -20,12 +28,27 @@ public sealed class WaveformControl : Control
 {
     // Render-thread paint cache, one per control (see WaveformPaints).
     private readonly WaveformPaints _paints = new();
-    private readonly WaveformClashPainter _clashPainter;
+    private readonly IWaveformClashPainter _clashPainter;
+    // The one draw operation this control hands to every frame, updated in place (no per-frame allocation).
+    private readonly WaveformBlitOperation _blit;
+    // Forced field initialiser: XAML constructs this control, so it has no constructor parameters.
+    private readonly IWaveformTransitionPainter _transitionPainter = new WaveformTransitionPainter();
 
     // Forced: a XAML-created control has no constructor parameters; the painter shares this control's paint cache.
-    public WaveformControl() => _clashPainter = new WaveformClashPainter(_paints);
+    public WaveformControl()
+    {
+        _clashPainter = new WaveformClashPainter(_paints);
+        _blit = new WaveformBlitOperation(_paints, _snap, _clashPainter, _memoryPainter, _transitionPainter, new WaveformBeatGridLayout(), _sectionPainter,
+            _clock, new PlayheadExtrapolator(_extrapolation.MaxExtrapolationSec, _extrapolation.JumpSec, _clock.Frequency));
+    }
+    // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
+    private readonly IWaveformMemoryPainter _memoryPainter = new WaveformMemoryPainter();
+    private readonly IWaveformSectionPainter _sectionPainter = new WaveformSectionPainter();
+    // Forced field initialisers (XAML-created control): the draw-time clock and the extrapolation tuning at its defaults.
+    private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
+    private readonly PlayheadExtrapolationOptions _extrapolation = new();
     // Whole-device-pixel scroll snapping, so the baked body does not flicker as it scrolls (see the class).
-    private readonly WaveformScrollSnap _snap = new();
+    private readonly IWaveformScrollSnap _snap = new WaveformScrollSnap();
 
     public static readonly StyledProperty<WaveformPeaks?> PeaksProperty =
         AvaloniaProperty.Register<WaveformControl, WaveformPeaks?>(nameof(Peaks));
@@ -49,10 +72,39 @@ public sealed class WaveformControl : Control
     public static readonly StyledProperty<bool> VocalsActiveProperty =
         AvaloniaProperty.Register<WaveformControl, bool>(nameof(VocalsActive), true);
 
-    /// <summary>Marker positions (seconds) to flag on the waveform — saved cue points
-    /// (Rekordbox-style memory cues). Drawn as thin vertical lines with a top flag.</summary>
-    public static readonly StyledProperty<double[]?> MarkerSecsProperty =
-        AvaloniaProperty.Register<WaveformControl, double[]?>(nameof(MarkerSecs));
+    /// <summary>The deck's memory cues and saved loops, sorted by start. A memory cue is a line and a flag in its
+    /// colour, its name beside the flag; a saved loop a bracket bar along the top (outlined when inactive, filled
+    /// with a star when active).</summary>
+    public static readonly StyledProperty<MemoryPoint[]?> MemoryPointsProperty =
+        AvaloniaProperty.Register<WaveformControl, MemoryPoint[]?>(nameof(MemoryPoints));
+
+    /// <summary>The song's sections in bars; with <see cref="FirstDownbeatSec"/> and <see cref="BarPeriodSec"/> they draw a thin
+    /// colour band along the top edge, in the minimap's section colours. Null or empty draws no band.</summary>
+    public static readonly StyledProperty<IReadOnlyList<DeckSection>?> SectionsProperty =
+        AvaloniaProperty.Register<WaveformControl, IReadOnlyList<DeckSection>?>(nameof(Sections));
+    public static readonly StyledProperty<double> FirstDownbeatSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double>(nameof(FirstDownbeatSec));
+    public static readonly StyledProperty<double> BarPeriodSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double>(nameof(BarPeriodSec));
+    /// <summary>The minimap's palette (bound via DynamicResource SholtoMinimapPalette): the section colours come from it.</summary>
+    public static readonly StyledProperty<MinimapPalette?> MinimapPaletteProperty =
+        AvaloniaProperty.Register<WaveformControl, MinimapPalette?>(nameof(MinimapPalette));
+    public IReadOnlyList<DeckSection>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
+    public double FirstDownbeatSec { get => GetValue(FirstDownbeatSecProperty); set => SetValue(FirstDownbeatSecProperty, value); }
+    public double BarPeriodSec { get => GetValue(BarPeriodSecProperty); set => SetValue(BarPeriodSecProperty, value); }
+    public MinimapPalette? MinimapPalette { get => GetValue(MinimapPaletteProperty); set => SetValue(MinimapPaletteProperty, value); }
+
+    /// <summary>The deck's hot cues, each a line and a numbered tab in its colour.</summary>
+    public static readonly StyledProperty<HotCue[]?> HotCuesProperty =
+        AvaloniaProperty.Register<WaveformControl, HotCue[]?>(nameof(HotCues));
+
+    /// <summary>The pending loop-in in seconds (IN pressed, OUT not yet), a dashed line with an arrow tab; null draws nothing.</summary>
+    public static readonly StyledProperty<double?> PendingLoopInSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double?>(nameof(PendingLoopInSec));
+
+    /// <summary>The id of the saved loop that is the running loop now, drawn at full strength; null when none.</summary>
+    public static readonly StyledProperty<int?> RunningSavedLoopIdProperty =
+        AvaloniaProperty.Register<WaveformControl, int?>(nameof(RunningSavedLoopId));
 
     /// <summary>The deck's cue point in seconds (the transport CUE button's), drawn as an orange line with a flag;
     /// null draws nothing.</summary>
@@ -66,6 +118,11 @@ public sealed class WaveformControl : Control
     /// <summary>Both decks' audible vocals overlap right now: draws the pulsing frame.</summary>
     public static readonly StyledProperty<bool> ClashNowProperty =
         AvaloniaProperty.Register<WaveformControl, bool>(nameof(ClashNow));
+
+    /// <summary>The phrase transition as this deck sees it (line, window, countdown), drawn over the clash layer in the
+    /// theme's transition colour; null draws nothing.</summary>
+    public static readonly StyledProperty<WaveformTransitionWindow?> TransitionWindowProperty =
+        AvaloniaProperty.Register<WaveformControl, WaveformTransitionWindow?>(nameof(TransitionWindow));
 
     public static readonly StyledProperty<double[]?> BeatTimesProperty =
         AvaloniaProperty.Register<WaveformControl, double[]?>(nameof(BeatTimes));
@@ -182,6 +239,7 @@ public sealed class WaveformControl : Control
     {
         AffectsRender<WaveformControl>(GridEditModeProperty);
         AffectsRender<WaveformControl>(PlayPositionProperty);
+        IsAdvancingProperty.Changed.AddClassHandler<WaveformControl>((w, _) => w.StartFrameLoop());
         AffectsRender<WaveformControl>(PlaybackSpeedProperty);
         AffectsRender<WaveformControl>(DevicePixelsPerDetailColumnProperty);
         AffectsRender<WaveformControl>(MinifyAboveColumnsPerDevicePixelProperty);
@@ -197,11 +255,19 @@ public sealed class WaveformControl : Control
         // invalidate so the next frame paints the green rectangles.
         VocalRegionsProperty.Changed.AddClassHandler<WaveformControl>((c, _) => c.OnVocalRegionsChanged());
         AffectsRender<WaveformControl>(VocalsActiveProperty);
-        AffectsRender<WaveformControl>(MarkerSecsProperty);
+        AffectsRender<WaveformControl>(MemoryPointsProperty);
+        AffectsRender<WaveformControl>(HotCuesProperty);
+        AffectsRender<WaveformControl>(SectionsProperty);
+        AffectsRender<WaveformControl>(FirstDownbeatSecProperty);
+        AffectsRender<WaveformControl>(BarPeriodSecProperty);
+        AffectsRender<WaveformControl>(MinimapPaletteProperty);
+        AffectsRender<WaveformControl>(PendingLoopInSecProperty);
+        AffectsRender<WaveformControl>(RunningSavedLoopIdProperty);
         AffectsRender<WaveformControl>(CuePointSecProperty);
         AffectsRender<WaveformControl>(GridFitMarksProperty);
         AffectsRender<WaveformControl>(ClashSpansProperty);
         AffectsRender<WaveformControl>(ClashNowProperty);
+        AffectsRender<WaveformControl>(TransitionWindowProperty);
         // Beatgrid is drawn live (not baked), so it doesn't need a rebake — just
         // an invalidate so the next frame picks up the new ticks.
         AffectsRender<WaveformControl>(GridPeaksProperty);
@@ -247,10 +313,28 @@ public sealed class WaveformControl : Control
         set => SetValue(VocalsActiveProperty, value);
     }
 
-    public double[]? MarkerSecs
+    public MemoryPoint[]? MemoryPoints
     {
-        get => GetValue(MarkerSecsProperty);
-        set => SetValue(MarkerSecsProperty, value);
+        get => GetValue(MemoryPointsProperty);
+        set => SetValue(MemoryPointsProperty, value);
+    }
+
+    public HotCue[]? HotCues
+    {
+        get => GetValue(HotCuesProperty);
+        set => SetValue(HotCuesProperty, value);
+    }
+
+    public double? PendingLoopInSec
+    {
+        get => GetValue(PendingLoopInSecProperty);
+        set => SetValue(PendingLoopInSecProperty, value);
+    }
+
+    public int? RunningSavedLoopId
+    {
+        get => GetValue(RunningSavedLoopIdProperty);
+        set => SetValue(RunningSavedLoopIdProperty, value);
     }
 
     public double? CuePointSec
@@ -277,6 +361,12 @@ public sealed class WaveformControl : Control
         set => SetValue(ClashNowProperty, value);
     }
 
+    public WaveformTransitionWindow? TransitionWindow
+    {
+        get => GetValue(TransitionWindowProperty);
+        set => SetValue(TransitionWindowProperty, value);
+    }
+
     public (double Start, double End)[]? GridFitMarks
     {
         get => GetValue(GridFitMarksProperty);
@@ -287,6 +377,55 @@ public sealed class WaveformControl : Control
     {
         get => GetValue(DownbeatTimesProperty);
         set => SetValue(DownbeatTimesProperty, value);
+    }
+
+    public static readonly StyledProperty<long> AnchorTicksProperty =
+        AvaloniaProperty.Register<WaveformControl, long>(nameof(AnchorTicks));
+
+    public static readonly StyledProperty<bool> IsAdvancingProperty =
+        AvaloniaProperty.Register<WaveformControl, bool>(nameof(IsAdvancing));
+
+    public static readonly StyledProperty<double> PlayRatePerSecProperty =
+        AvaloniaProperty.Register<WaveformControl, double>(nameof(PlayRatePerSec));
+
+    /// <summary>Monotonic ticks at which <see cref="PlayPosition"/> was true (the audio callback's stamp).</summary>
+    public long AnchorTicks
+    {
+        get => GetValue(AnchorTicksProperty);
+        set => SetValue(AnchorTicksProperty, value);
+    }
+
+    /// <summary>The playhead moves on its own: the control then redraws every frame, extrapolating the position to the draw instant.</summary>
+    public bool IsAdvancing
+    {
+        get => GetValue(IsAdvancingProperty);
+        set => SetValue(IsAdvancingProperty, value);
+    }
+
+    /// <summary>Position growth per second while advancing.</summary>
+    public double PlayRatePerSec
+    {
+        get => GetValue(PlayRatePerSecProperty);
+        set => SetValue(PlayRatePerSecProperty, value);
+    }
+
+    private bool _frameLoopRunning;
+
+    /// <summary>Asks for a redraw on every display frame for as long as the deck advances, so the extrapolated playhead is drawn at
+    /// every frame, not only when a position update arrives. Stops by itself when paused or detached.</summary>
+    private void StartFrameLoop()
+    {
+        if (_frameLoopRunning || !IsAdvancing || _scalingTopLevel is null) return;
+        _frameLoopRunning = true;
+        _scalingTopLevel.RequestAnimationFrame(OnAnimationFrame);
+    }
+
+    private void OnAnimationFrame(TimeSpan _)
+    {
+        _frameLoopRunning = false;
+        if (!IsAdvancing || _scalingTopLevel is null) return;
+        InvalidateVisual();
+        StartFrameLoop();
     }
 
     public double PlayPosition
@@ -444,12 +583,14 @@ public sealed class WaveformControl : Control
         base.OnAttachedToVisualTree(e);
         _scalingTopLevel = TopLevel.GetTopLevel(this);
         if (_scalingTopLevel is not null) _scalingTopLevel.ScalingChanged += OnScalingChanged;
+        StartFrameLoop();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         if (_scalingTopLevel is not null) _scalingTopLevel.ScalingChanged -= OnScalingChanged;
         _scalingTopLevel = null;
+        _frameLoopRunning = false;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -466,8 +607,16 @@ public sealed class WaveformControl : Control
         var gainColor     = _paletteSync.ToSk(p.Gain);
         var loopColor     = _paletteSync.LoopColour(p, IsGridNudged);
         var live = _paletteSync.LiveColours(p);
-        context.Custom(new WaveformBlitOperation(_paints, _snap, new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, MarkerSecs, bgColor, live, CuePointSec, GridFitMarks,
-            _clashPainter, new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0)));
+        _blit.Update(new WaveformBlitFrame(new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
+            new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
+            new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
+                _paletteSync.CueColours(p), loopColor, bgColor, live.Edge),
+            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor),
+            MinimapPalette is { } mp
+                ? new WaveformSectionLayer(Sections, FirstDownbeatSec, BarPeriodSec, _paletteSync.SectionKindColours(mp), bgColor)
+                : default,
+            AnchorTicks, IsAdvancing, PlayRatePerSec));
+        context.Custom(_blit);
 
         // Grid-edit mode: red border tint so the user knows clicks set anchors.
         if (GridEditMode)
@@ -479,14 +628,163 @@ public sealed class WaveformControl : Control
 
     // Forced field initialiser: XAML constructs this control, so it has no constructor parameters (as MinimapControl._geometry).
     private readonly IWaveformPointerHandler _pointer = new WaveformPointerHandler();
+    // Forced field initialisers (XAML-created control): finding the mark under the mouse, and the click/drag state.
+    private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new Minimap.MinimapGeometry());
+    private readonly IMemoryPointerGesture _gesture = new MemoryPointerGesture();
+    private Avalonia.Input.Cursor? _handCursor;
+    private Avalonia.Input.Cursor? _resizeCursor;
+
+    /// <summary>A memory cue's flag or a saved loop's bracket was clicked (pressed and let go without dragging): call it.</summary>
+    public event Action<int>? MemoryPointClicked
+    {
+        add => _gesture.Clicked += value;
+        remove => _gesture.Clicked -= value;
+    }
+
+    /// <summary>A memory cue's flag, or a saved loop's bracket or one of its ends, was dragged and let go: the point's
+    /// id, its new start and end (null for a memory cue) in track seconds, and whether to snap (false while Alt is held).</summary>
+    public event Action<int, double, double?, bool>? MemoryPointDragged
+    {
+        add => _gesture.Dragged += value;
+        remove => _gesture.Dragged -= value;
+    }
+
+    /// <summary>A running-loop handle is being dragged: the edge and where it is now, in track seconds.</summary>
+    public event Action<LoopEdge, double>? LoopEdgeDragged
+    {
+        add => _gesture.LoopEdgeDragged += value;
+        remove => _gesture.LoopEdgeDragged -= value;
+    }
+
+    /// <summary>A memory cue's flag or a saved loop's bracket was right-clicked: open its menu.</summary>
+    public event Action<int>? MemoryPointContextRequested
+    {
+        add => _gesture.ContextRequested += value;
+        remove => _gesture.ContextRequested -= value;
+    }
+
+    /// <summary>The waveform was right-clicked away from any memory point: the green vocal bar under the pointer, or null
+    /// when the click was not on a bar. The view opens the vocal menu.</summary>
+    public event Action<VocalRegion?>? VocalMenuRequested;
+
+    /// <summary>The vocal bar drawn under the pointer, if any: within the lane around the waveform's centre line.</summary>
+    private VocalRegion? VocalBarAt(Point pos, double centreSec, double pxPerSec)
+    {
+        if (VocalRegions is not { Count: > 0 } regions) return null;
+        if (Math.Abs(pos.Y - Bounds.Height / 2) > VocalBarHitHalfHeight) return null;
+        double sec = SecondsAt(pos.X, centreSec, pxPerSec);
+        foreach (var r in regions)
+            if (sec >= r.StartSec && sec <= r.EndSec) return r;
+        return null;
+    }
+
+    /// <summary>How far above and below the centre line a right-click still counts as on a vocal bar, in pixels.</summary>
+    private const double VocalBarHitHalfHeight = 12;
 
     protected override void OnPointerPressed(Avalonia.Input.PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!GridEditMode) return;
+        if (GridEditMode)
+        {
+            // Grid-edit mode keeps every click for the two-point grid.
+            if (!_pointer.TryAnchorSeconds(e.GetPosition(this).X, Bounds.Width, PlayPosition, PeaksPerPixel(), GridPeaks, Peaks, out var seconds)) return;
+            GridAnchorClicked?.Invoke(seconds);
+            e.Handled = true;
+            return;
+        }
 
-        if (!_pointer.TryAnchorSeconds(e.GetPosition(this).X, Bounds.Width, PlayPosition, PeaksPerPixel(), GridPeaks, Peaks, out var seconds)) return;
-        GridAnchorClicked?.Invoke(seconds);
+        var current = e.GetCurrentPoint(this);
+        bool right = current.Properties.IsRightButtonPressed;
+        if (!right && !current.Properties.IsLeftButtonPressed) return;
+        if (!TryScreenMapping(out var centreSec, out var pxPerSec)) return;
+        var pos = current.Position;
+        var hit = HitAt(pos, centreSec, pxPerSec);
+        if (!_gesture.Press(hit, MemoryPoints, pos.X, SecondsAt(pos.X, centreSec, pxPerSec), right))
+        {
+            if (right && VocalRegions is not null)
+            {
+                VocalMenuRequested?.Invoke(VocalBarAt(pos, centreSec, pxPerSec));
+                e.Handled = true;
+            }
+            return;
+        }
         e.Handled = true;
+        if (_gesture.IsActive) e.Pointer.Capture(this);
+    }
+
+    protected override void OnPointerMoved(Avalonia.Input.PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (GridEditMode || !TryScreenMapping(out var centreSec, out var pxPerSec)) return;
+        var pos = e.GetPosition(this);
+        if (_gesture.IsActive)
+        {
+            _gesture.Move(pos.X, SecondsAt(pos.X, centreSec, pxPerSec));
+            if (_gesture.Preview is not null) InvalidateVisual();
+            e.Handled = true;
+            return;
+        }
+        Cursor = HitAt(pos, centreSec, pxPerSec).Kind switch
+        {
+            MemoryHitKind.None => null,
+            MemoryHitKind.LoopHandle or MemoryHitKind.SavedLoopStart or MemoryHitKind.SavedLoopEnd =>
+                _resizeCursor ??= new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.SizeWestEast),
+            _ => _handCursor ??= new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
+        };
+    }
+
+    protected override void OnPointerReleased(Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (!_gesture.IsActive) return;
+        var pos = e.GetPosition(this);
+        if (TryScreenMapping(out var centreSec, out var pxPerSec))
+            _gesture.Release(pos.X, SecondsAt(pos.X, centreSec, pxPerSec), snap: (e.KeyModifiers & Avalonia.Input.KeyModifiers.Alt) == 0);
+        else
+            _gesture.Cancel();
+        e.Pointer.Capture(null);
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerCaptureLost(Avalonia.Input.PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (!_gesture.IsActive) return;
+        _gesture.Cancel();
+        InvalidateVisual();
+    }
+
+    /// <summary>The time→screen mapping the overlays are drawn with (see <see cref="WaveformBlitOperation"/>): the
+    /// track second at the centre and pixels per second. False before any peaks.</summary>
+    private bool TryScreenMapping(out double centreSec, out double pxPerSec)
+    {
+        centreSec = 0;
+        pxPerSec = 0;
+        var reference = GridPeaks is { Min.Length: > 0 } ? GridPeaks : Peaks is { Min.Length: > 0 } ? Peaks : null;
+        if (reference is null || Bounds.Width <= 0) return false;
+        double spp = reference.SecondsPerPeak;
+        double ppp = PeaksPerPixel();
+        centreSec = PlayPosition * reference.Min.Length * spp;
+        pxPerSec = 1.0 / (spp * (ppp > 0.001 ? ppp : 1.0));
+        return pxPerSec > 0 && double.IsFinite(pxPerSec);
+    }
+
+    private double SecondsAt(double x, double centreSec, double pxPerSec) => centreSec + (x - Bounds.Width / 2) / pxPerSec;
+
+    private double XOf(double sec, double centreSec, double pxPerSec) => (sec - centreSec) * pxPerSec + Bounds.Width / 2;
+
+    private MemoryHit HitAt(Point pos, double centreSec, double pxPerSec)
+    {
+        var width = (float)Bounds.Width;
+        var marks = _memoryPainter.Layout(new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), null, null, null, null, RunningSavedLoopId,
+            [], default, default, default), width, centreSec, pxPerSec);
+        double? loopIn = null, loopOut = null;
+        if (LoopStartSec is double ls && LoopEndSec is double le && le > ls)
+        {
+            loopIn = XOf(ls, centreSec, pxPerSec);
+            loopOut = XOf(le, centreSec, pxPerSec);
+        }
+        return _hitTester.Waveform(marks, loopIn, loopOut, pos.X, pos.Y, Bounds.Height);
     }
 }

@@ -1,4 +1,6 @@
-namespace Sholto.App.Tests;
+using Sholto.App.Decks;
+
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The magnet's snap thresholds and bar window keep the values they had as consts in
 /// <c>MagnetSnap</c>.</summary>
@@ -15,6 +17,9 @@ public class MagnetismOptionsDefaultsTests
         Assert.Equal(20, options.LockToleranceMs);
         Assert.Equal(TimeSpan.FromMilliseconds(250), options.LockSettle);
     }
+
+    [Fact]
+    public void Magnalock_is_on_by_default() => Assert.True(new MagnetismOptions().OnByDefault);
 
     [Fact]
     public void Centre_zone_defaults_are_pinned()
@@ -36,6 +41,7 @@ public class MagnetismOptionsDefaultsTests
         Assert.Equal(120, options.SeekDetectMs);
         Assert.Equal(100, options.HoldBreakMs);
         Assert.Equal(1.0 / 127, options.TempoUnlockDeadZone);
+        Assert.Equal(1e-4, options.TempoMatchTolerance);
     }
 
     [Fact]

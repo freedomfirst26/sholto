@@ -10,12 +10,14 @@ using Avalonia.VisualTree;
 using Avalonia.Controls.Selection;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.Faceplate.Views;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.Interface.MainUI.Views;
 
@@ -34,6 +36,8 @@ public partial class MainWindow : Window, IKeyboard
     private readonly IModalKeyRouter _modalKeys;
     private readonly IThemeBrushesFactory _themeBrushes;
     private readonly ILog _log;
+    private readonly IModalScrimBrushFactory _scrimBrushes;
+    private readonly IModalBlur _blur;
     private ResourceDictionary? _themeResources;
 
     /// <summary>The overlay is built by the composition root (it needs a device's guide and
@@ -46,8 +50,9 @@ public partial class MainWindow : Window, IKeyboard
 
     /// <summary>The window as the composition root builds it, with every collaborator handed in.</summary>
     public MainWindow(FaceplateOverlay faceplateOverlay, IThemeCatalog themeCatalog, IModalKeyRouter modalKeys, IAppIconFactory iconFactory,
-        IThemeBrushesFactory themeBrushes, ILogFactory logs)
+        IThemeBrushesFactory themeBrushes, ILogFactory logs, IModalScrimBrushFactory scrimBrushes, IModalBlurFactory blurs)
     {
+        _scrimBrushes = scrimBrushes;
         _themeBrushes = themeBrushes;
         _log = logs.Create("Track");
         _faceplateOverlay = faceplateOverlay;
@@ -58,12 +63,21 @@ public partial class MainWindow : Window, IKeyboard
         var classic = _themeCatalog.ByName("Classic");
         ApplyThemeToResources(classic);
         InitializeComponent();
+        // The blur goes on the content root, under every overlay, never on an overlay itself.
+        _blur = blurs.Create(ContentRoot);
+        SearchHost.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty) UpdateBackdropBlur();
+        };
         FaceplateHost.Content = _faceplateOverlay;
         _faceplateOverlay.Bind(IsVisibleProperty, FaceplateHost.GetObservable(IsVisibleProperty));
         Icon = iconFactory.Create(classic);   // tri-colour RGB "S" on a rounded plate — matches the library watermark
         BuildThemesMenu();
         // Intercept keys before child controls (ListBox would otherwise eat arrows).
         AddHandler(KeyDownEvent, OnGlobalKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // An armed star-rating change is dropped by a press anywhere else or by any list scrolling.
+        AddHandler(PointerPressedEvent, OnAnyPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(ScrollViewer.ScrollChangedEvent, OnAnyScrollChanged, RoutingStrategies.Bubble, handledEventsToo: true);
 
         // Push the initial theme into the Window's dynamic-resource brushes so the
         // first paint already has the right colors.
@@ -83,13 +97,18 @@ public partial class MainWindow : Window, IKeyboard
             Resources["SholtoWaveformStyle"] = vm.WaveformStyle.Shown;
             vm.WaveformStyle.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(IWaveformStyleViewModel.Shown))
+                if (e.PropertyName == nameof(WaveformStyleViewModel.Shown))
                     Resources["SholtoWaveformStyle"] = vm.WaveformStyle.Shown;
             };
             // Hand the view model the SAME FaceplateViewModel the mounted overlay
             // already built for itself (see the constructor) — not a second one, so a future caller
             // driving Faceplate.Select from a live gesture actually reaches the control that's on screen.
             vm.AttachFaceplate(_faceplateOverlay.ViewModel);
+            vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.IsGuideBlocked)) UpdateBackdropBlur();
+            };
+            UpdateBackdropBlur();
         };
     }
 
@@ -101,9 +120,14 @@ public partial class MainWindow : Window, IKeyboard
     /// {DynamicResource Sholto…}, so the references re-evaluate without going
     /// through visual-tree traversal (which goes stale under Fluent's hover/menu states).
     /// </summary>
+    /// <summary>Frost the decks and library while a menu modal or the search overlay covers the window.</summary>
+    private void UpdateBackdropBlur() =>
+        _blur.SetActive(SearchHost.IsVisible || DataContext is MainViewModel { IsGuideBlocked: true });
+
     private void ApplyThemeToResources(SholtoTheme theme)
     {
         var fresh = _themeBrushes.Create(theme);
+        fresh["SholtoScrim"] = _scrimBrushes.Create(theme.Scrim);
         var merged = Resources.MergedDictionaries;
         var at = _themeResources is null ? -1 : merged.IndexOf(_themeResources);
         if (at >= 0) merged[at] = fresh; else merged.Add(fresh);
@@ -122,61 +146,34 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is not MainViewModel vm) return;
         bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
 
-        // Output picker open → it owns the keyboard; nothing else may act underneath.
-        if (vm.IsOutputPickerOpen)
+        // Esc first drops an armed star-rating change (and does nothing else), before any overlay closes on it.
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && vm.TrackList.CancelPendingRating())
         {
-            switch (e.Key)
-            {
-                case Key.Up:     vm.OutputPicker.Move(-1); break;
-                case Key.Down:   vm.OutputPicker.Move(+1); break;
-                case Key.Enter:  vm.OutputPicker.Commit(); break;
-                case Key.Escape: vm.OutputPicker.Cancel(); break;
-            }
             e.Handled = true;
             return;
         }
 
-        // Tag editor open → let it own input. The InputBox handles
-        // Tab/Enter/Esc/Backspace/Up/Down via its own KeyDown; we only need to
-        // suppress global shortcuts (space, 1, 2, P, etc.) from firing
-        // underneath when the user is typing a tag. Esc is a backstop in case
-        // focus isn't actually on the InputBox yet.
-        if (vm.IsTagEditorOpen)
+        // Esc slides an open cue panel back.
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && (vm.CuePane1?.IsOpen == true || vm.CuePane2?.IsOpen == true))
         {
-            // Own navigation/commit here so it works regardless of focus — the tag
-            // editor is shown by toggling a parent Panel's IsVisible, so the InputBox
-            // doesn't reliably receive focus and can't be relied on to catch keys.
-            // Letters fall through to the focused InputBox for typing.
-            var te = vm.TagEditor;
-            if (te is not null)
-            {
-                switch (e.Key)
-                {
-                    case Key.Escape: te.Close();                    e.Handled = true; break;
-                    case Key.Enter:  _ = te.CommitAndCloseAsync();  e.Handled = true; break;
-                    case Key.Tab:    _ = te.CommitAsync();          e.Handled = true; break;
-                    case Key.Down:   te.MoveSuggestion(+1);         e.Handled = true; break;
-                    case Key.Up:     te.MoveSuggestion(-1);         e.Handled = true; break;
-                    case Key.Back when string.IsNullOrEmpty(te.Input):
-                                     _ = te.RemoveLastChipAsync();  e.Handled = true; break;
-                }
-            }
+            vm.CuePane1?.Close();
+            vm.CuePane2?.Close();
+            e.Handled = true;
             return;
         }
 
-        // Controller guide open → swallow the app's own shortcuts, same isolation as
-        // the tag editor above (Space would otherwise open search underneath, 1 / 2
-        // would load decks). Esc is the only key it answers to; the drawing itself
-        // handles clicks via pointer events, not key events.
-        if (vm.IsFaceplateOpen)
+        // The tour comes before everything but F11, and steps aside while any modal is open so the modal keeps its
+        // keys. F1 always reaches it; a read step also takes Enter, Backspace and Esc; every other key passes on.
+        if (vm.Tutorial is { } tour && !vm.IsGuideBlocked && tour.HandleKey(e.Key, e.KeyModifiers))
         {
-            if (e.Key == Key.Escape) { vm.IsFaceplateOpen = false; e.Handled = true; }
+            e.Handled = true;
             return;
         }
 
-        // Shell modals, in priority order (crate picker, system report, layout wizard, settings, folders): the first open
-        // one owns the keyboard. Each modal's own keys come from its view model's HandleKey; the router adds
-        // Esc, Enter, Backspace and the swallow-or-pass-through rule for text.
+        // Every modal, in priority order (output picker, tag editor, crate picker, system report, layout wizard,
+        // settings, folders, track actions): the first open one owns the keyboard, so nothing acts underneath. Each
+        // modal's own keys come from its view model's HandleKey; the router adds Esc, Enter, Backspace and the
+        // swallow-or-pass-through rule for text (letters reach a focused text box, everything else is swallowed).
         foreach (var modal in vm.Modals)
         {
             if (!modal.IsOpen) continue;
@@ -184,31 +181,12 @@ public partial class MainWindow : Window, IKeyboard
             return;
         }
 
-        // Enter-mode action menu: arrows move + Enter fires, plus direct shortcuts
-        // (C crate, T tag), Esc closes.
-        if (vm.IsTrackActionsOpen)
+        // Controller guide open → swallow the app's own shortcuts (Space would otherwise open search underneath,
+        // 1 / 2 would load decks). Esc is the only key it answers to; the drawing itself handles clicks via
+        // pointer events, not key events.
+        if (vm.IsFaceplateOpen)
         {
-            // The name field of "New crate…" / "New tag…" owns the keyboard: it handles Enter and Esc itself.
-            if (vm.NewName.IsOpen) return;
-            var shifted = e.KeyModifiers == KeyModifiers.Shift;
-            switch (e.Key)
-            {
-                case Key.Up:     vm.TrackActions.Move(-1); e.Handled = true; break;
-                case Key.Down:   vm.TrackActions.Move(+1); e.Handled = true; break;
-                case Key.Enter:  vm.TrackActions.Commit();  e.Handled = true; break;
-                case Key.Escape: vm.TrackActions.Close();   e.Handled = true; break;
-                case Key.C: vm.TrackActions.Invoke(shifted ? TrackActionKind.NewCrate : TrackActionKind.AddToCrate); e.Handled = true; break;
-                case Key.T: vm.TrackActions.Invoke(shifted ? TrackActionKind.NewTag : TrackActionKind.Tag); e.Handled = true; break;
-                case Key.A: vm.TrackActions.Invoke(TrackActionKind.AddAllResults); e.Handled = true; break;
-                case Key.R: vm.TrackActions.Invoke(TrackActionKind.Rate); e.Handled = true; break;
-                case var k when k.Stars() is { } stars && e.KeyModifiers == KeyModifiers.None:
-                    vm.RateActionsRow(stars);
-                    vm.TrackActions.Close();
-                    e.Handled = true;
-                    break;
-            }
-            // Over the search overlay its box still has focus: no other key may type into it.
-            if (vm.IsSearchOpen) e.Handled = true;
+            if (e.Key == Key.Escape) { vm.IsFaceplateOpen = false; e.Handled = true; }
             return;
         }
 
@@ -328,11 +306,25 @@ public partial class MainWindow : Window, IKeyboard
         if (Enum.TryParse<TrackListSortColumn>(tag, out var column)) vm.TrackList.SortBy(column);
     }
 
-    /// <summary>A star in a Track List row was clicked: rate that song, or clear it when it is already that rating.</summary>
+    /// <summary>A star in a Track List row was clicked: rate an unrated song, or arm / confirm a change to a rated one.</summary>
     private void OnTrackListStarClicked(object? sender, StarClickedEventArgs e)
     {
         if (sender is Control { DataContext: TrackRow row } && DataContext is MainViewModel vm)
-            vm.TrackList.ClickStar(row.FilePath, row.Rating, e.Star);
+            vm.TrackList.ClickStar(row, e.Star);
+    }
+
+    /// <summary>Any press that is not on a rating star drops an armed rating change, so the old rating shows again.</summary>
+    private void OnAnyPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<StarRatingControl>(includeSelf: true) is not null) return;
+        if (DataContext is MainViewModel vm) vm.TrackList.CancelPendingRating();
+    }
+
+    /// <summary>A star list scrolled: the armed row may have gone, so drop the armed change.</summary>
+    private void OnAnyScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (e.OffsetDelta == default) return;
+        if (DataContext is MainViewModel vm) vm.TrackList.CancelPendingRating();
     }
 
     private RowSheen? _litSheen;
@@ -472,9 +464,29 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is MainViewModel vm) vm.OpenLayoutWizard();
     }
 
+    /// <summary>The chain between the decks: Magnalock on or off.</summary>
+    private void OnMagnalockClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) vm.ToggleMagnalock();
+    }
+
+    /// <summary>Settings ▸ Tour… and the top bar's "?" (F1 reaches the same menu): the tour's menu, to start, resume or replay a chapter.</summary>
+    private void OnTourClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) vm.Tutorial?.OpenMenu();
+    }
+
     private void OnSettingsClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel vm) vm.OpenSettings();
+    }
+
+    /// <summary>A click on a toast that has an action (a saved recording's folder) runs it.</summary>
+    private void OnToastPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        vm.ClickToast();
+        e.Handled = true;
     }
 
     private void OnEmptySearchRequested(object? sender, EventArgs e)
@@ -485,6 +497,22 @@ public partial class MainWindow : Window, IKeyboard
     private void OnFoldersClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel vm) vm.RequestChangeFolders();
+    }
+
+    /// <summary>Settings ▸ Import rekordbox library…: pick the collection XML (rekordbox: File ▸ Export Collection in
+    /// xml format) the same way the Folders panel picks a folder, and hand the pick to the App.</summary>
+    private async void OnImportRekordboxClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choose your rekordbox collection (.xml)",
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("rekordbox collection (.xml)") { Patterns = ["*.xml"] }],
+        });
+        if (files.Count == 0) return;
+        var uri = files[0].Path;
+        vm.RequestImportRekordbox(uri.IsFile ? uri.LocalPath : uri.ToString());
     }
 
 

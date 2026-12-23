@@ -1,10 +1,11 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
-using Sholto.App.Audio;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Loading;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>Track loading that hands out a fresh <see cref="TrackAnalysis"/> after every load and unload, as
 /// the real player does (the scripted loading never swaps), so a test can see what a session does with the
@@ -45,6 +46,13 @@ internal sealed class AnalysisSwappingLoading(ITrackLoading inner) : ITrackLoadi
     {
         _inner.Load(filePath, stereoSamples, sampleRate);
         Analysis = new TrackAnalysis();
+    }
+
+    public void Load(string filePath, AudioSamples audio)
+    {
+        var exact = audio.Samples.ToExactArray();
+        audio.Samples.Release();
+        Load(filePath, exact, audio.SampleRate);
     }
 
     public void Unload()

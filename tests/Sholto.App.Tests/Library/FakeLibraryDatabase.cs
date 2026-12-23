@@ -1,8 +1,8 @@
-using Sholto.App.Storage;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Lifecycle;
+using Sholto.App.Storage.Database;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>The library database as the lifecycle sees it. With a stack it "opens" to it (after
 /// <see cref="Release"/>, if it was built gated); with null it is the unavailable database: it never

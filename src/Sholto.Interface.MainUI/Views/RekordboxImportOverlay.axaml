@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ri="using:Sholto.Interface.MainUI.ViewModels.RekordboxImport"
+             x:Class="Sholto.Interface.MainUI.Views.RekordboxImportOverlay"
+             x:DataType="ri:RekordboxImportViewModel"
+             Focusable="False">
+
+    <UserControl.Resources>
+        <!-- Geometry, not colour: 16x16. The memory cue, saved loop and star chips reuse MemoryIcons and RatingIcons. -->
+        <StreamGeometry x:Key="RekordboxFoundGlyph">F0 M8,1A7,7 0 1 0 8,15A7,7 0 1 0 8,1Z M7,10.6L4.4,8L5.4,7L7,8.6L10.6,5L11.6,6Z</StreamGeometry>
+        <!-- Not found: a ring with a slash. -->
+        <StreamGeometry x:Key="RekordboxNotFoundGlyph">F0 M8,1.5A6.5,6.5 0 1 0 8,14.5A6.5,6.5 0 1 0 8,1.5Z M8,3A5,5 0 0 1 11.9,11.1L4.9,4.1A5,5 0 0 1 8,3Z M4.1,4.9L11.1,11.9A5,5 0 0 1 4.1,4.9Z</StreamGeometry>
+        <!-- A hot cue: a performance pad. -->
+        <StreamGeometry x:Key="RekordboxHotCueGlyph">F0 M3.5,2H12.5A1.5,1.5 0 0 1 14,3.5V12.5A1.5,1.5 0 0 1 12.5,14H3.5A1.5,1.5 0 0 1 2,12.5V3.5A1.5,1.5 0 0 1 3.5,2Z M5,5V11H11V5Z</StreamGeometry>
+        <!-- A beatgrid: a tall downbeat line, then three beat lines. -->
+        <StreamGeometry x:Key="RekordboxGridGlyph">M1.5,1.5H3.5V14.5H1.5Z M5.5,5H6.75V14.5H5.5Z M9.25,5H10.5V14.5H9.25Z M13,5H14.25V14.5H13Z</StreamGeometry>
+        <!-- A playlist: lines and a note. -->
+        <StreamGeometry x:Key="RekordboxPlaylistGlyph">M1.5,3H11V4.5H1.5Z M1.5,7H9V8.5H1.5Z M1.5,11H7.5V12.5H1.5Z M11.5,6H15V7.75H13.25V12.75A1.75,1.75 0 1 1 11.5,11Z</StreamGeometry>
+        <StreamGeometry x:Key="RekordboxWarnGlyph">M8,1.5L15,14.5H1Z M7.25,6H8.75V10H7.25Z M7.25,11.25H8.75V12.75H7.25Z</StreamGeometry>
+        <StreamGeometry x:Key="RekordboxCopyGlyph">F0 M5,2H13V10H11V11.5H13.5V1.5H4.5V4H5Z M2.5,4.5H10.5V14.5H2.5Z M4,6V13H9V6Z</StreamGeometry>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.chip">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+        </Style>
+        <Style Selector="ListBox.notFound ListBoxItem">
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+        <Style Selector="Button.copy">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,2"/>
+        </Style>
+        <Style Selector="Button.copy Path">
+            <Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="Button.copy:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
+        </Style>
+        <Style Selector="Button.copy:pointerover Path">
+            <Setter Property="Fill" Value="{DynamicResource SholtoTextBright}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The body only: ModalShell supplies the scrim, panel, title and Close button. -->
+    <StackPanel Spacing="12" Margin="0,8,0,0">
+
+        <!-- Reading, matching, writing: one line and a bar. -->
+        <StackPanel Spacing="8" IsVisible="{Binding IsWorking}">
+            <TextBlock Text="{Binding StatusLine}" FontSize="13"
+                       Foreground="{DynamicResource SholtoTextBright}"/>
+            <ProgressBar Height="6" MinHeight="6" CornerRadius="3"
+                         IsIndeterminate="{Binding IsIndeterminate}"
+                         Minimum="0" Maximum="{Binding ProgressMaximum}" Value="{Binding ProgressValue}"
+                         Foreground="{DynamicResource SholtoAccent}"
+                         Background="{DynamicResource SholtoSurfaceRaised}"/>
+        </StackPanel>
+
+        <!-- Finished: the summary chips, then the songs not found. -->
+        <StackPanel Spacing="12" IsVisible="{Binding IsFinished}">
+            <ItemsControl ItemsSource="{Binding Stats}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ri:RekordboxImportStat">
+                        <Border Classes="chip" ToolTip.Tip="{Binding Title}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                                      Fill="{DynamicResource SholtoAccent}"
+                                      DataContextChanged="OnStatGlyphContext"/>
+                                <TextBlock Text="{Binding CountText}" FontSize="13" FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Spacing="6" IsVisible="{Binding HasNotFound}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="Not in your music folder" FontSize="12" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextMuted}"/>
+                    <Button Grid.Column="1" Classes="copy" Click="OnCopyListClick">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Width="11" Height="11" Stretch="Uniform" Data="{StaticResource RekordboxCopyGlyph}"/>
+                            <TextBlock Text="Copy list"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <Border CornerRadius="8" BorderThickness="1"
+                        BorderBrush="{DynamicResource SholtoBorder}"
+                        Background="{DynamicResource SholtoSurface}">
+                    <ListBox Classes="notFound" ItemsSource="{Binding NotFound}" MaxHeight="220" Background="Transparent">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontFamily="monospace" FontSize="11.5"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Failed: a warning and the App's error. -->
+        <Grid ColumnDefinitions="20,*" ColumnSpacing="10" IsVisible="{Binding IsFailed}">
+            <Path Grid.Column="0" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Top"
+                  Fill="{DynamicResource SholtoStatusWarn}"
+                  Data="{StaticResource RekordboxWarnGlyph}"/>
+            <TextBlock Grid.Column="1" Text="{Binding ErrorText}" FontSize="13" TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource SholtoTextBright}"/>
+        </Grid>
+    </StackPanel>
+</UserControl>

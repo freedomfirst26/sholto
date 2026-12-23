@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Sholto.Interface.Bench.Rendering;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.Audio.Golden;
 
@@ -25,6 +26,7 @@ public sealed class DeterminismTests
         yield return new object[] { "eq", (Action<string>)scenarios.RenderEqBands };
         yield return new object[] { "filter", (Action<string>)scenarios.RenderFilterSweep };
         yield return new object[] { "echo", (Action<string>)scenarios.RenderEchoOnOff };
+        yield return new object[] { "pad_fx", (Action<string>)scenarios.RenderPadFx };
         yield return new object[] { "scratch", (Action<string>)scenarios.RenderScratch };
     }
 
@@ -58,7 +60,7 @@ public sealed class DeterminismTests
     [Fact]
     public void CrossProcess_TwoRendersOfSameTrack_AreByteIdentical()
     {
-        string repoRoot = FindRepoRoot();
+        string repoRoot = new RepoFolder().Path;
         string benchProj = Path.Combine(repoRoot, "tools", "Sholto.Interface.Bench", "Sholto.Interface.Bench.csproj");
         string fixturePath = Path.Combine(Path.GetTempPath(), $"sholto-det-fixture-{Guid.NewGuid():N}.wav");
         string outA = Path.Combine(Path.GetTempPath(), $"sholto-det-cross-a-{Guid.NewGuid():N}.wav");
@@ -98,6 +100,10 @@ public sealed class DeterminismTests
     private static readonly System.Threading.SemaphoreSlim s_buildLock = new(1, 1);
     private static string? s_benchDllPath;
 
+    /// <summary>The configuration this test assembly was built in (the folder above its target-framework folder, e.g. Debug or Release), so Bench is built and found in the same one.</summary>
+    private static readonly string Configuration =
+        new DirectoryInfo(AppContext.BaseDirectory).Parent?.Name ?? "Debug";
+
     private static string EnsureBenchBuilt(string benchProj)
     {
         s_buildLock.Wait();
@@ -111,7 +117,7 @@ public sealed class DeterminismTests
                 RedirectStandardError = true,
                 UseShellExecute = false,
             };
-            foreach (var arg in new[] { "build", benchProj, "-nologo", "-v", "quiet", "-nodeReuse:false", "-m:2", "-p:UseSharedCompilation=false" })
+            foreach (var arg in new[] { "build", benchProj, "-c", Configuration, "-nologo", "-v", "quiet", "-nodeReuse:false", "-m:2", "-p:UseSharedCompilation=false" })
                 build.ArgumentList.Add(arg);
             using (var buildProcess = Process.Start(build) ?? throw new InvalidOperationException("failed to start dotnet build"))
             {
@@ -122,7 +128,7 @@ public sealed class DeterminismTests
                     throw new InvalidOperationException($"`dotnet build {benchProj}` exited {buildProcess.ExitCode}.\n{bOut}\n{bErr}");
             }
 
-            string binDir = Path.Combine(Path.GetDirectoryName(benchProj)!, "bin");
+            string binDir = Path.Combine(Path.GetDirectoryName(benchProj)!, "bin", Configuration);
             string? dll = Directory.EnumerateFiles(binDir, "Sholto.Interface.Bench.dll", SearchOption.AllDirectories)
                 .OrderByDescending(File.GetLastWriteTimeUtc)
                 .FirstOrDefault();
@@ -156,16 +162,5 @@ public sealed class DeterminismTests
         if (process.ExitCode != 0)
             throw new InvalidOperationException(
                 $"`dotnet exec {dll} render ...` exited {process.ExitCode}.\nstdout:\n{stdout}\nstderr:\n{stderr}");
-    }
-
-    private static string FindRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "Sholto.slnx"))) return dir.FullName;
-            dir = dir.Parent;
-        }
-        throw new DirectoryNotFoundException($"could not find Sholto.slnx above {AppContext.BaseDirectory}");
     }
 }

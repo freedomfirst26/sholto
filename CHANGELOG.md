@@ -7,9 +7,81 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.5.0 — 2026-12-23
+
+### New
+
+- **Hot-cue tab.** A tab on each deck's right edge shows which hot cues are set, in their colours; click it to slide out the list of all eight. Click an empty row to set a cue at the playhead, a bar number to jump there, or the rest of a row to name it and pick a colour; the X deletes it. The list opens by itself when a loaded track has cues; the tab, Esc or a click elsewhere closes it.
+- **Play or Hold for each hot cue.** The round button on a cue's row picks what its pad does. Play (the default) jumps to the cue and plays on; Hold plays a paused deck only while you hold the pad, which is what every pad did before.
+- **Memory cues.** Save as many points on a track as you like with SHIFT + CUE/LOOP CALL ▶ (or M), each with a colour and an optional name. With no loop running, CUE/LOOP CALL ◀ ▶ (or [ and ]) jump between them; SHIFT + CUE/LOOP CALL ◀ (or Backspace) deletes the one you are on. Your old markers are now red memory cues.
+- **Saved loops.** Press SHIFT + CUE/LOOP CALL ▶ (or M) while a loop runs and it is saved with the track. Star one per track and it switches on by itself when the track plays into it.
+- **Memory cues and saved loops in the slide-out list.** The switch at the top of the hot-cue list shows them, with the same clicks to jump, name, colour and delete. On the waveform, click a flag to jump there, drag it to move it, or right-click it for more; drag the ends of a running loop to resize it.
+- **Manual loops with LOOP IN and LOOP OUT.** Press IN where the loop starts and OUT where it ends (or I and O); both snap to the beat. Press either again to move that end to where you are, or hold SHIFT and press it to slide that end with the jog wheel. SHIFT + 4 BEAT/EXIT (or L) brings back your last loop. Like beat loops, they need the track's stems.
+- **Key lock.** Change the tempo and the track keeps its key. It is on for both decks from the start; turn it off with the padlock beside the key, K / Shift + K, or SHIFT + SAMPLER then pad 1. Scratches and backspins still sound like vinyl.
+- **Auto gain.** Tracks play at the same loudness, so you don't ride TRIM on each new one; TRIM still works on top. If a track is still being analysed while it plays, its level eases into place. Hover a deck's title to see how much it is turned up or down, or tick Settings ▸ Show auto gain on the decks to keep that on screen. Settings ▸ Auto gain turns it off.
+- **Reverb, Flanger and Filter on PAD FX1 pads 5, 6 and 7.** Hold a pad for the effect and let go to end it. BEAT ◀ ▶ change its length, and the deck shows it, like "Reverb 4 beats".
+- **Section colours on the main waveform.** A thin band along the top shows the song's sections in the same colours as the section map, so you see a build or drop coming.
+- **Remove a wrong vocal bar.** Right-click a green vocal bar and choose Not vocals: it stays gone for that track, and the vocal clash warning stops counting it. Right-click the waveform and choose Restore detected vocals to bring the bars back.
+- **A guided tour.** Sholto offers a short tour when it opens; Not now means it won't ask again. A pointer shows each part of the screen, you try the moves, and the controller chapter lights each real button as you press it. Open it any time with the "?" at the top right, F1 or Settings ▸ Tour….
+- **Bring your own AI assistant.** Ask Claude Code to search your library, load and mix on the open app, or set, name and jump to your cues and saved loops. What it needs comes in the download; connect it with [one command](https://github.com/freedomfirst26/sholto/blob/main/docs/install.md#connect-an-ai-assistant-optional). It is on by default, and nothing outside this computer can reach it; the AI assistant switch in Settings ▸ Settings… turns it off.
+- **Choose where your mix recordings go.** Settings ▸ Folders… has a Recording folder card. When you stop recording, the message shows where the file is; click it to open the folder. If your folder can't be written to, the recording goes to your Music folder and Sholto tells you.
+- **Bring the next track in on the phrase (optional, off by default).** Press SHIFT + PLAY (or T for Deck 1, Shift + T for Deck 2) on the paused deck and it starts on the other deck's next phrase, in time, with a countdown in bars. Press again to cancel. To turn it on, put `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and restart Sholto. Until then SHIFT + PLAY is the same as PLAY, and T does nothing.
+- **See how close the audio came to dropping out.** Click the resources dot at the top right after a set: the system report shows how long the audio took to fill each buffer, how many missed the 20 ms limit, and how often it woke up late.
+
+### Improved
+
+- **Hot cues are easy to spot on the waveform and the overview.** Each is a line in its own colour with its pad number, and its name if you gave it one, instead of a plain marker.
+- **Your cues stay on the beat when you fix the beatgrid.** Nudge the grid, change the BPM or press Reset, and memory cues, saved loops, hot cues and the cue point move with their beats.
+- **PAD FX1 pads 2 and 3 have swapped.** Pad 2 is now Crush and pad 3 is Roll.
+- **Shift + jog wheel search is half as fast**, so it is easier to land where you want.
+- **Click the chain between the decks to turn Magnalock off.** Off, the platter moves freely and nothing snaps; BEAT SYNC still locks when you press it. Click again to turn it back on. Sholto remembers your choice.
+- **Sections are now Intro, Build, Drop, Breakdown, Outro or a plain Section on every track.** Verse and Chorus are gone. Songs already in your library change the next time you load them.
+- **Drum & bass gets DROP labels.** Two-step drops, and drops after a build that keeps its drums, are now recognised.
+- **The vocal clash warning only shows when you would hear the clash.** If either deck's vocals are off or its channel fader is down, it clears at once; it comes back when the vocals do. [How the warning works](https://github.com/freedomfirst26/sholto/blob/main/docs/deck.md#vocal-clash).
+- **A stem you turn down greys its band on the disc.** LOW is drums, MID the instrumental, HI the vocals. Hover the disc to see which stem is down.
+- **Sholto is 6 dB louder and no longer clips.** A limiter on the master and the headphones catches the peaks when two loud decks have TRIM and EQ pushed up.
+- **Stems sound like the track.** With every stem up the deck plays the original, treble included. Stems and 44.1 kHz WAV, AIFF and FLAC files also keep their top end.
+- **A pitched deck keeps its treble.** Off the tempo centre, or in a scratch or backspin, hi-hats and cymbals no longer turn dull or grainy.
+- **The EQ leaves the sound untouched once all three knobs are back at the centre.** Before, a touched EQ kept filtering for the rest of the track.
+- **The waveform, the overview and the platter move smoothly.** They used to move in small jumps, which showed as a faint flicker while a track played.
+- **The deck says "Processing stems 40%" while a song's stems are being made**, instead of "separating 40%".
+- **Analyse the songs in your Track List with one click.** The button beside Save as crate works out beats and key for every song in the list that needs it, in the background; click it again to stop. It replaces Settings ▸ Analyse whole library: for everything, load All Tracks into the Track List.
+- **A stray click no longer changes a song's star rating.** On a rated song, one click only previews the new rating; click the same star again within 3 seconds to keep it. Unrated songs still take one click, and Alt + 0 to 5 still rates at once.
+- **Every popup closes the same way**: Esc, a click outside it, or its close button. When Sholto needs an output device from you, a click outside does nothing: pick one or press Cancel.
+- **The decks blur behind menus and dialogs** instead of being hidden by a solid colour.
+- **Genre chips use your theme's accent colour** instead of a fixed teal, with white text.
+- **The beat squares beside the phase meter are gone.** The chain, the timing gauge, the milliseconds and the vocal clash badge are where they were.
+- **Small screen changes.** The system report's stats have icons, crates have their own icon, and the Layout Wizard shows its two pages as tabs.
+- **Sholto keeps a log file for each day**, for two weeks, in `~/.local/share/sholto/logs`. Attach it when you report a problem.
+
+### Fixed
+
+- **The headphones MIX knob on the DDJ-FLX4 now works.** Fully to CUE you hear only the decks you cued, fully to MASTER only what the crowd hears, and a blend in between, with MASTER CUE on or off. Until you turn the knob after starting Sholto, you hear the cue, plus the master if MASTER CUE is on.
+- **Muting the drums now really removes them.** On loud tracks about half of the drums kept playing, and on some tracks the whole song echoed. Tracks you split into stems before this version are split again, in the background, the next time you load them; until that is done the deck plays the original track.
+- **Loading a track or its stems no longer makes the other deck stutter.**
+- **Loading the track that is already on a deck leaves the deck alone.** It keeps playing, and your loops, cues, stems and tempo stay as they are.
+- **Cueing the other deck no longer changes the tempo of the deck that's playing.** With Magnalock, the deck that was already playing now always leads.
+- **Magnalock holds through a loop, and your nudges in it stick.** When the loop ends the lock keeps the deck where you put it. A locked pair also no longer jumps 20 ms forward and back now and then.
+- **Magnalock no longer lets go, or jumps a deck the wrong way, when the decks are held about half a bar apart.**
+- **The jog wheel nudges a looping deck again**, with the side ring or SHIFT + the platter. The loop keeps its start and end.
+- **Halving a loop stops at 1/32 of a beat** instead of shrinking to a buzz.
+- **Winding the jog wheel back no longer catches.** A steady turn now plays at a steady speed.
+- **The centre clicks on the DDJ-FLX4 are exact.** The tempo fader's centre plays at the track's own speed (it ran 0.05 % fast), and the EQ and TRIM knobs' centre leaves the sound as it is.
+- **SHIFT on either deck now counts.** SHIFT plus a hot-cue pad on the other deck deletes that cue instead of playing it out loud.
+- **SHIFT no longer sticks if the controller's USB cable drops while you hold it.** Before, pads could delete hot cues after it reconnected.
+- **The Echo pad on PAD FX1 is lit like the other effect pads**, not only while you hold it.
+- **A hot cue you set or delete shows on both decks straight away** when they hold the same track.
+- **Drops, builds and breakdowns start on the right bar.** A drop starts where the bass comes in, a build covers the whole riser, and phrase markers no longer land 4 bars late after an odd-length breakdown. A quiet passage and a much louder one no longer run together as one section.
+- **A drum fill no longer breaks a drop in two on the section map**, and a breakdown that only lifts at the very end reads as a breakdown, not a build.
+- **Green vocal bars no longer mark hi-hats and synth stabs** that leaked into the vocal stem.
+- **A very long recording no longer uses up memory for the rest of the session.** Loading a mix of an hour or more could also stop M4A songs loading afterwards.
+- **The Folders panel says why you can't continue.** If a folder has a problem, the reason shows in red under it.
+
 ### Housekeeping
 
-- **Windows builds are withdrawn for now; Sholto supports Linux only.**
+- **This release has no Windows download.** v1.4.2 is the last version with one. Sholto now runs on 64-bit Linux only.
+- **One installer, `sholto-setup`, sets Sholto up on Linux.** Run it again any time to re-check the tools Sholto needs. It checks each download, retries one that drops, and keeps your old GPU pack if a new one fails.
+- **The website has new pages** for DJs coming from rekordbox, DDJ-FLX4 owners on Linux and stems on Linux, plus a comparison of Sholto and Mixxx.
 
 ## v1.4.2 — 2026-12-18
 

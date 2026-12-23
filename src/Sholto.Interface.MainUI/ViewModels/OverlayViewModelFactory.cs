@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -19,5 +20,5 @@ public sealed class OverlayViewModelFactory(
 
     public CratePickerViewModel CratePicker() => new(_asker, _sender, _appThread);
 
-    public Naming.INewNameEntry NewName() => new Naming.NewNameEntryViewModel(_asker, _sender, _appThread, _tagRecency, new Naming.NewNameValidator());
+    public Naming.NewNameEntryViewModel NewName() => new Naming.NewNameEntryViewModel(_asker, _sender, _appThread, _tagRecency, new Naming.NewNameValidator());
 }

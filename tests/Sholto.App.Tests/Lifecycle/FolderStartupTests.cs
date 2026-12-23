@@ -1,8 +1,11 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Output;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.App.Tests.TestDoubles;
+using Sholto.Data.Folders;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The folders questions of the startup sequence, through the whole lifecycle: first run, an unreachable
 /// (unmounted) folder, the environment overrides, the menu, and the folders question coming before the output
@@ -115,6 +118,7 @@ public class FolderStartupTests
         rig.Lifecycle.Start();
 
         await Eventually(() => rig.FoldersAsked.Received.Count == 1);
+        await rig.OnAppThreadAsync(() => { });  // the count rises before the item is stored: let the handler finish
         var asked = rig.FoldersAsked.Received[0];
         Assert.Equal(FoldersReason.DriveNotFound, asked.Reason);
         Assert.Equal(Gone, asked.Music.Path);
@@ -135,6 +139,7 @@ public class FolderStartupTests
         rig.Lifecycle.Start();
 
         await Eventually(() => rig.FoldersAsked.Received.Count == 1);
+        await rig.OnAppThreadAsync(() => { });  // the count rises before the item is stored: let the handler finish
         var asked = rig.FoldersAsked.Received[0];
         Assert.Equal(FoldersReason.DriveNotFound, asked.Reason);
         Assert.Equal(FolderRowState.Missing, asked.Analysis.State);

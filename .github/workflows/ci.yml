@@ -1,44 +1,79 @@
 name: CI
 
-# Build and test on every push and pull request, on Linux. No branch or tag filter here:
+# Build and test on Linux only, but only before code reaches main: PRs into main, pushes to
+# release/** (release candidates), and by hand (gh workflow run ci.yml --ref <branch>). No runs for
+# develop or feature branches.
 # release.yml keeps its own v* tag trigger for releases.
 on:
-  push:
   pull_request:
+    branches: [main]
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+  workflow_call:      # release.yml runs the same suite before it publishes
 
 permissions:
   contents: read
 
+env:
+  # Microsoft.Testing.Platform sends telemetry unless told not to.
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build-and-test:
+    timeout-minutes: 15
     # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - uses: actions/cache@v5
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      # The beat-tracker golden tests need the converted weights. The same file and checksum as `just beat-model`,
-      # saved where the locator looks (~/.local/share/sholto/models).
-      - name: Fetch the beat model
-        run: |
-          dir="$HOME/.local/share/sholto/models"
-          mkdir -p "$dir"
-          curl -fL --retry 3 -o "$dir/beat-this-final0.sbm" https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
-          echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  $dir/beat-this-final0.sbm" | sha256sum -c -
+      - uses: ./.github/actions/setup-sholto
 
       - name: Build
-        run: dotnet build Sholto.slnx -nologo
+        run: dotnet build Sholto.slnx -c Release -nologo
 
+      # Native Microsoft.Testing.Platform (global.json opts dotnet test into it): every test module of the solution,
+      # four at a time (the runner has 4 vCPUs), without the Timing category. A module that hangs for 5 min is dumped.
       - name: Test
-        run: dotnet test Sholto.slnx --no-build --nologo
+        run: >-
+          dotnet test --solution Sholto.slnx -c Release --no-build
+          --max-parallel-test-modules 4
+          --filter-not-trait "Category=Timing"
+          --hangdump --hangdump-timeout 5m
+          --report-trx --results-directory TestResults
+
+      # Tests that assert or log wall-clock time run alone: one module at a time, one test at a time, so other tests do
+      # not take their CPU. Exit code 8 is "zero tests ran": most modules have no Timing test. Accepted cost: a module
+      # that loses its last Timing test also passes here silently. Its own results directory, because TRX file names
+      # (<assembly>_<tfm>_<arch>.trx) would otherwise overwrite the first pass's.
+      - name: Test (Timing)
+        run: >-
+          dotnet test --solution Sholto.slnx -c Release --no-build
+          --max-parallel-test-modules 1
+          --filter-trait "Category=Timing" --parallel none
+          --ignore-exit-code 8
+          --hangdump --hangdump-timeout 5m
+          --report-trx --results-directory TestResults/timing
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-trx
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+
+      # Hang dumps run to hundreds of MB, so they are uploaded only when a step failed.
+      - name: Upload hang dumps
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-hang-dumps
+          path: TestResults/**/*.dmp
+          if-no-files-found: ignore

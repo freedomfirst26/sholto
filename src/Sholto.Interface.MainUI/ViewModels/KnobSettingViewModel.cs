@@ -4,8 +4,9 @@ using Sholto.Interface.MainUI.Controls.Knob;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
-public sealed class KnobSettingViewModel : IKnobSettingViewModel
+/// <summary>One knob card in the Settings overlay: a value that snaps to its scale, shows at once and is sent
+/// to the App; the App's own value is shown with <see cref="Show"/> and never sent back.</summary>
+public sealed class KnobSettingViewModel : INotifyPropertyChanged
 {
     private readonly string _format;
     private readonly string _unit;

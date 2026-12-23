@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Sholto.Data;
+using Sholto.Data.Health;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.ViewModels;
 public interface ISystemReportCoordinator : INotifyPropertyChanged
 {
     /// <summary>The system report modal (the amber status dot): one row per external tool and a headline.</summary>
-    ISystemReportViewModel SystemReportModal { get; }
+    SystemReportViewModel SystemReportModal { get; }
 
     /// <summary>Whether the system report is showing (a pass-through to <see cref="SystemReportModal"/>).</summary>
     bool IsSystemReportOpen { get; }

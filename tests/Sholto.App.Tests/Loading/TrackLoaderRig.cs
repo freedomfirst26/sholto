@@ -3,14 +3,15 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
-using Sholto.TestSupport;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Tests.TestDoubles;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.App.Decks;
 using Sholto.App.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The production <see cref="TrackLoader"/> over a scanned <see cref="LibrarySessionRig"/> (the three
 /// tracks, none selected yet), a fake decoder and key analyzer, and a deck 1 whose re-analysis provider is
@@ -36,6 +37,7 @@ internal sealed class TrackLoaderRig
             Library.Library, new DeckPair(Library.Deck1, Library.Deck2), decoder, KeyStore,
             new FakeKeyAnalyzer(foundKey), Library.Reporter, appThread, Library.Bus, Pick,
             Guard, Undo, stems?.Invoke(Library.Reporter) ?? new UnavailableStemSeparator(),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             Logs.Create("TrackLoader"), Logs.Create("Track"));
         // On the pool, so the scan does not capture the test framework's synchronization context and wait on this blocked thread.
         Task.Run(() => Library.Library.ScanAsync("/music", null)).GetAwaiter().GetResult();

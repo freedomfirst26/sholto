@@ -1,6 +1,9 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>The track loader writes its lines through its logs, with the tag and text the console has always shown.</summary>
 public class TrackLoaderLogTests

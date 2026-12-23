@@ -1,7 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
@@ -92,11 +93,7 @@ public class CratePickerShellTests
         Assert.False(_picker.IsOpen);
 
         await _picker.OpenAsync(_row);
-        var scrim = _shell.FindControl<Grid>("Scrim")!;
-        var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        scrim.RaiseEvent(new Avalonia.Input.PointerPressedEventArgs(scrim, pointer, new Border(), default, 0,
-            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
-            KeyModifiers.None) { RoutedEvent = InputElement.PointerPressedEvent });
+        _shell.PressScrim();
         Assert.False(_picker.IsOpen);
     }
 }

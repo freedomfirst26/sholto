@@ -1,5 +1,5 @@
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Analysis.Tests;
 
@@ -9,7 +9,7 @@ internal sealed class ThrowingPeakAnalyzer(string message) : IWaveformPeakAnalyz
     private readonly string _message = message;
 
     public WaveformPeaks Compute(
-        float[] samples, int channels, int sampleRate,
+        ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true) =>
         throw new InvalidOperationException(_message);
 }

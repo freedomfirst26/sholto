@@ -20,7 +20,7 @@ internal sealed class SearchOverlayRailSync : ISearchOverlayRailSync
         _rail.ContainerPrepared += OnContainerPrepared;
     }
 
-    public void Sync(IGlanceViewModel glance)
+    public void Sync(GlanceViewModel glance)
     {
         _syncing = true;
         try
@@ -41,7 +41,7 @@ internal sealed class SearchOverlayRailSync : ISearchOverlayRailSync
         ScrollToHighlight(glance);
     }
 
-    public void SyncHighlight(IGlanceViewModel glance)
+    public void SyncHighlight(GlanceViewModel glance)
     {
         _syncing = true;
         try { _rail.SelectedIndex = glance.RailIndex; }
@@ -49,7 +49,7 @@ internal sealed class SearchOverlayRailSync : ISearchOverlayRailSync
         ScrollToHighlight(glance);
     }
 
-    public void Land(IGlanceViewModel glance, int added)
+    public void Land(GlanceViewModel glance, int added)
     {
         if (added <= 0) return;
         _landed = added;
@@ -74,7 +74,7 @@ internal sealed class SearchOverlayRailSync : ISearchOverlayRailSync
         foreach (var box in _rail.GetVisualDescendants().OfType<ListBoxItem>()) box.Classes.Set("landed", false);
     }
 
-    public bool Pick(IGlanceViewModel glance)
+    public bool Pick(GlanceViewModel glance)
     {
         if (_syncing) return false;
         var picked = _rail.SelectedIndex;
@@ -91,14 +91,14 @@ internal sealed class SearchOverlayRailSync : ISearchOverlayRailSync
         return true;
     }
 
-    private void ScrollToHighlight(IGlanceViewModel glance)
+    private void ScrollToHighlight(GlanceViewModel glance)
     {
         if (glance.RailIndex >= 0 && glance.RailIndex < glance.RailItems.Count)
             _rail.ScrollIntoView(glance.RailIndex);
     }
 
     /// <summary>Which crates and tags show a different count than last time: their rows tick as they are built.</summary>
-    private void MarkChangedCounts(IGlanceViewModel glance)
+    private void MarkChangedCounts(GlanceViewModel glance)
     {
         _tickKeys.Clear();
         foreach (var item in glance.RailItems)
@@ -129,7 +129,7 @@ internal sealed class SearchOverlayRailSync : ISearchOverlayRailSync
         else box.Classes.Set("landed", false);
     }
 
-    /// <summary>How many <see cref="IGlanceViewModel.Move"/> steps (headers skipped) lead from
+    /// <summary>How many <see cref="GlanceViewModel.Move"/> steps (headers skipped) lead from
     /// <paramref name="from"/> to <paramref name="to"/>, signed.</summary>
     private int SelectableSteps(IReadOnlyList<object> items, int from, int to)
     {

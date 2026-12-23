@@ -23,7 +23,8 @@ public sealed class CliArgumentsFactoryTests
     public void The_probe_needs_no_input_and_the_bench_switches_are_read()
     {
         Assert.True(_factory.Create(["--probe-device"]).ProbeDevice);
-        var a = _factory.Create(["--out", "/w", "--shift-offset", "5", "--threads", "2", "--timings", "x.wav"]);
+        var a = _factory.Create(["--out", "/w", "--shift-offset", "5", "--threads", "2", "--timings", "--ffmpeg", "/opt/ffmpeg", "x.wav"]);
+        Assert.Equal("/opt/ffmpeg", a.Ffmpeg);
         Assert.Equal(5, a.ShiftOffset);
         Assert.Equal(2, a.Threads);
         Assert.True(a.Timings);

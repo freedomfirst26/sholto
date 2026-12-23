@@ -1,10 +1,12 @@
+using Sholto.App.Transitions;
 using Sholto.App.VocalClash;
 
 namespace Sholto.App.Performance;
 
 /// <summary>The performance buckets, built together over one jog-recency instance.</summary>
 public sealed class PerformanceStack(
-    IPlatter platter, IScratchEngine scratch, IMagnetSnap magnet, IPerformanceTick tick, IPhaseMeter phaseMeter, IVocalClashMonitor vocalClash)
+    IPlatter platter, IScratchEngine scratch, IMagnetSnap magnet, IPerformanceTick tick, IPhaseMeter phaseMeter, IVocalClashMonitor vocalClash,
+    ITransitionConductor transition)
 {
     public IPlatter Platter { get; } = platter;
     public IScratchEngine Scratch { get; } = scratch;
@@ -15,4 +17,6 @@ public sealed class PerformanceStack(
     public IPhaseMeter PhaseMeter { get; } = phaseMeter;
     /// <summary>The vocal-clash forecast; call <see cref="IVocalClashMonitor.Start"/> next to <see cref="PhaseMeter"/>.</summary>
     public IVocalClashMonitor VocalClash { get; } = vocalClash;
+    /// <summary>The phrase transition (SHIFT + PLAY); call <see cref="ITransitionConductor.Start"/> after <see cref="VocalClash"/>.</summary>
+    public ITransitionConductor Transition { get; } = transition;
 }

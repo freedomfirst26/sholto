@@ -16,4 +16,8 @@ public interface ITrackCatalog
 
     /// <summary>Store a star rating (0 to 5) for one track. A scan only fills in a rating while the stored one is 0.</summary>
     Task SetRatingAsync(Guid trackId, int rating);
+
+    /// <summary>Store star ratings (0 to 5) for many tracks in one write. Only a stored rating of 0 is filled; one already
+    /// set is kept.</summary>
+    Task FillRatingsAsync(IReadOnlyList<(Guid TrackId, int Rating)> ratings);
 }

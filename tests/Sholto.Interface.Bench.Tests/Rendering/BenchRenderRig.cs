@@ -1,7 +1,11 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Audio;
+using Sholto.App.Analysis.Stores;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Timing;
 using Sholto.App.Dsp;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
@@ -25,8 +29,8 @@ public sealed class BenchRenderRig
             new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()),
-            new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory());
-        _renderer = new OfflineRenderer(new BenchDeck(factory), new EqualPowerCrossfade(), new CueOutputRouterFactory(Options.Create(new AudioTimingOptions())));
+            new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(), new NullKeyAnalysisStore());
+        _renderer = new OfflineRenderer(new BenchDeck(factory), new EqualPowerCrossfade(), new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())));
     }
 
     public RenderedWav Render(string sourceWavPath, double seconds, string outWavPath)

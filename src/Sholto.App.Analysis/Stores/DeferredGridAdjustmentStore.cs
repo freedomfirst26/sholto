@@ -9,7 +9,7 @@ public sealed class DeferredGridAdjustmentStore(Task<IGridAdjustmentStore?> stor
 {
     private readonly Task<IGridAdjustmentStore?> _store = store;
 
-    public async Task<(double? BpmOverride, double OffsetSec)?> TryGetAsync(string filePath, int gridVersion)
+    public async Task<SavedGridAdjustment?> TryGetAsync(string filePath, int gridVersion)
     {
         var s = await _store;
         return s is null ? null : await s.TryGetAsync(filePath, gridVersion);
@@ -19,5 +19,11 @@ public sealed class DeferredGridAdjustmentStore(Task<IGridAdjustmentStore?> stor
     {
         var s = await _store;
         if (s is not null) await s.PutAsync(filePath, bpmOverride, offsetSec, gridVersion);
+    }
+
+    public async Task<ImportedGrid?> TryGetImportedAsync(string filePath)
+    {
+        var s = await _store;
+        return s is null ? null : await s.TryGetImportedAsync(filePath);
     }
 }

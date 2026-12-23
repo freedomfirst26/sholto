@@ -38,8 +38,12 @@ public sealed class NoStaticsTests
     private static List<string> Found()
     {
         var folder = AppContext.BaseDirectory;
-        // sholto-stems is the stem worker exe (assembly name = executable name), so it does not match Sholto.*.
-        var names = Directory.GetFiles(folder, "Sholto.*.dll").Concat(Directory.GetFiles(folder, "sholto-stems.dll"))
+        // sholto-stems (the stem worker), sholto-setup (the installer) and sholto-mcp (the MCP bridge) are exes whose assembly name is the
+        // executable name, so they do not match Sholto.*.
+        var names = Directory.GetFiles(folder, "Sholto.*.dll")
+            .Concat(Directory.GetFiles(folder, "sholto-stems.dll"))
+            .Concat(Directory.GetFiles(folder, "sholto-setup.dll"))
+            .Concat(Directory.GetFiles(folder, "sholto-mcp.dll"))
             .Select(path => Path.GetFileNameWithoutExtension(path))
             .Where(name => !name.EndsWith(".Tests", StringComparison.Ordinal) && !name.Contains("TestSupport", StringComparison.Ordinal)
                            && !name.Contains("Harness", StringComparison.Ordinal))

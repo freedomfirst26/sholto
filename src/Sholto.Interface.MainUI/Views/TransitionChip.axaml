@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pt="using:Sholto.Interface.MainUI.PhraseTransitions"
+             x:Class="Sholto.Interface.MainUI.Views.TransitionChip"
+             x:DataType="pt:TransitionChipViewModel"
+             Focusable="False">
+    <!-- The phrase-transition countdown in the sync strip. Icon first: a clock and the bars to the line, the four beat
+         cells of the last bar, the mixing sliders, or the slashed circle when refused. Words only in the tooltip.
+         The countdown picture dims on the blink's off phase. -->
+    <UserControl.Styles>
+        <Style Selector="Panel#Picture.dim"><Setter Property="Opacity" Value="0.45"/></Style>
+        <Style Selector="StackPanel#Cells > Rectangle">
+            <Setter Property="Width" Value="3.5"/>
+            <Setter Property="Height" Value="14"/>
+            <Setter Property="RadiusX" Value="1"/>
+            <Setter Property="RadiusY" Value="1"/>
+            <Setter Property="Fill" Value="{DynamicResource SholtoTransition}"/>
+            <Setter Property="Opacity" Value="0.25"/>
+        </Style>
+        <Style Selector="StackPanel#Cells > Rectangle.lit"><Setter Property="Opacity" Value="1"/></Style>
+    </UserControl.Styles>
+
+    <Border Name="Chip" IsVisible="{Binding IsVisible}" ToolTip.Tip="{Binding ToolTip}"
+            BorderBrush="{DynamicResource SholtoTransition}" BorderThickness="1.5" CornerRadius="4"
+            Padding="5,2" Height="24" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Panel Name="Picture" Width="18" Height="18" Classes.dim="{Binding IsDimmed}">
+                <Viewbox Name="ClockGlyph" IsVisible="{Binding IsClock}" Stretch="Uniform">
+                    <Path Data="{StaticResource TransitionClockIcon}" Fill="{DynamicResource SholtoTransition}"/>
+                </Viewbox>
+                <StackPanel Name="Cells" IsVisible="{Binding IsBeatCells}" Orientation="Horizontal" Spacing="1"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Rectangle Classes.lit="{Binding BeatCells[0]}"/>
+                    <Rectangle Classes.lit="{Binding BeatCells[1]}"/>
+                    <Rectangle Classes.lit="{Binding BeatCells[2]}"/>
+                    <Rectangle Classes.lit="{Binding BeatCells[3]}"/>
+                </StackPanel>
+                <Viewbox Name="MixGlyph" IsVisible="{Binding IsMix}" Stretch="Uniform">
+                    <Path Data="{StaticResource TransitionMixIcon}" Fill="{DynamicResource SholtoTransition}"/>
+                </Viewbox>
+                <Viewbox Name="RefusedGlyph" IsVisible="{Binding IsRefused}" Stretch="Uniform">
+                    <Path Data="{StaticResource TransitionRefusedIcon}" Fill="{DynamicResource SholtoTransition}"/>
+                </Viewbox>
+            </Panel>
+            <TextBlock Name="Digit" Text="{Binding Digit}" IsVisible="{Binding Digit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Foreground="{DynamicResource SholtoTextBright}" FontSize="14" FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+</UserControl>

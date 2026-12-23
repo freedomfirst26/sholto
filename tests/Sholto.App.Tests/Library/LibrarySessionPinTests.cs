@@ -1,10 +1,12 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
 using Sholto.App.Library;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Pins the order in which the library session announces changes, and how a failing multiplier
 /// save is handled, so a restructuring of the session cannot reorder or lose them.</summary>

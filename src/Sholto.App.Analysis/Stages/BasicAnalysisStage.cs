@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
+using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
@@ -8,11 +9,12 @@ using Sholto.App.Analysis.Scheduling;
 namespace Sholto.App.Analysis.Stages;
 
 /// <summary>
-/// Computes a <see cref="BasicAnalysis"/> from a decoded track: waveform peaks plus
+/// Computes a <see cref="BasicAnalysis"/> from a decoded track: waveform peaks, integrated loudness, plus
 /// BPM/beats/downbeats from the beat analyser, synthesized into a
 /// constant-spacing beatgrid. Was previously a static factory method on
 /// <see cref="BasicAnalysis"/> itself; split out so the four collaborators below
-/// can be substituted by a test/Bench harness.
+/// can be substituted by a test/Bench harness. It is the compute tier of the
+/// basic-analysis provider chain: every call runs the stage.
 /// </summary>
 public sealed class BasicAnalysisStage(
     IBeatAnalyzer beatAnalyzer,
@@ -20,24 +22,30 @@ public sealed class BasicAnalysisStage(
     IWaveformDetailAnalyzer detailAnalyzer,
     IBeatgridAnalyzer beatgridAnalyzer,
     IAnalysisReporter reporter,
-    IBackgroundWork? background = null) : IBasicAnalysisStage
+    ILoudnessAnalyzer loudnessAnalyzer,
+    IBackgroundWork background) : IAnalysisProvider
 {
     // The peaks are CPU work that must yield to the audio thread: idle threads, not the shared pool.
-    private readonly IBackgroundWork _background = background ?? new PoolBackgroundWork();
+    private readonly IBackgroundWork _background = background;
     private readonly IBeatAnalyzer _beatAnalyzer = beatAnalyzer;
     private readonly IWaveformPeakAnalyzer _peakAnalyzer = peakAnalyzer;
     private readonly IWaveformDetailAnalyzer _detailAnalyzer = detailAnalyzer;
     private readonly IBeatgridAnalyzer _beatgridAnalyzer = beatgridAnalyzer;
     private readonly IAnalysisReporter _reporter = reporter;
-
-    public bool IsAvailable => true;
+    private readonly ILoudnessAnalyzer _loudnessAnalyzer = loudnessAnalyzer;
 
     /// <summary>
     /// Build waveform peaks from the decoded samples and run the beat analysis
     /// step for BPM + beats + downbeats. Reports progress through the reporter
     /// this instance was constructed with.
     /// </summary>
-    public Task<BasicAnalysis> RunAsync(
+    public Task<BasicAnalysis> GetAsync(
+        DecodedTrack track,
+        CancellationToken ct = default) =>
+        Begin(track.FilePath, ct).CompleteAsync(track);
+
+    /// <summary>The same as <see cref="GetAsync"/>: nothing is cached here, so there is nothing to bypass.</summary>
+    public Task<BasicAnalysis> RecomputeAsync(
         DecodedTrack track,
         CancellationToken ct = default) =>
         Begin(track.FilePath, ct).CompleteAsync(track);
@@ -81,6 +89,13 @@ public sealed class BasicAnalysisStage(
             }
         }, ct);
 
+        // Loudness (~0.1 s) runs beside both; auto gain reads it. A failure only costs auto gain, never the analysis.
+        var loudnessTask = _background.RunAsync(() =>
+        {
+            try { return _loudnessAnalyzer.Measure(stereoSamples, channels, sampleRate); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { return null; }
+        }, ct);
+
         // Only the beat step and the grid are inside this try, so a catch here always means Beats failed.
         // Peaks failures are reported as Waveform by the lambda above and surface at the await below.
         double bpm;
@@ -122,6 +137,10 @@ public sealed class BasicAnalysisStage(
             throw;
         }
 
-        return new BasicAnalysis(await peaksTask, bpm, beats, downbeats, rawBeats, rawDownbeats, health);
+        var peaks = await peaksTask;
+        double? loudness;
+        try { loudness = await loudnessTask; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { loudness = null; }
+        return new BasicAnalysis(peaks, bpm, beats, downbeats, rawBeats, rawDownbeats, health, loudness);
     }
 }

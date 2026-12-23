@@ -1,8 +1,9 @@
 using Sholto.App.Library.Tags;
-using Sholto.Data;
-using Sholto.App.Library;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.App.Browsing;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>The library queries against a real library session: with the tag and crate services attached
 /// each query returns the services' answer mapped to the Data types, with none attached each returns an

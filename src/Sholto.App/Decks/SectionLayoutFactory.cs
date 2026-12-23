@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Decks;
 
@@ -14,7 +14,7 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
 
     public SectionLayout Create(BasicAnalysis basic)
     {
-        var grid = GridOf(basic);
+        var grid = basic.TrackGrid();
         SectionLayout layout;
         if (grid.IsEmpty)
         {
@@ -22,8 +22,8 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
         }
         else
         {
-            var (phrases, sections) = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate);
-            layout = new SectionLayout(grid, phrases, sections);
+            var analysis = _analyzer.Analyze(basic.Peaks, grid, basic.Peaks.SampleRate);
+            layout = new SectionLayout(grid, analysis.Phrases, analysis.Sections);
         }
         _log.Info($"song sections: {layout.Sections.Count} " +
             $"(peaks={basic.Peaks.Min.Length}, downbeats={basic.DownbeatTimes.Length}, phase={layout.Phrases.PhaseBar})");
@@ -31,9 +31,4 @@ public sealed class SectionLayoutFactory(IPhraseSectionAnalyzer analyzer, ILog l
     }
 
     public SectionLayout Empty() => _empty;
-
-    /// <summary>The constant-spacing grid behind the analysis arrays, as long as the peaks (the track).</summary>
-    private Beatgrid GridOf(BasicAnalysis basic) =>
-        new(basic.BeatTimes, basic.DownbeatTimes, basic.Bpm,
-            basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak);
 }

@@ -2,10 +2,12 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
-using Sholto.Data;
+using Sholto.App.Audio.Decoding;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.BatchAnalysis;
 
@@ -23,7 +25,8 @@ namespace Sholto.App.Audio.BatchAnalysis;
 /// <c>TrackAnalysisRun</c>, so memory stays near MaxParallelTracks × one decoded track.</para>
 ///
 /// <para><b>Progress.</b> Reported through <see cref="IProgress{T}"/>; the analysis reporter handed
-/// to the key analyser is the do-nothing one, so library rows are not touched by a batch.</para>
+/// to the key analyser is the do-nothing one, so library rows are not touched by the analysers; a
+/// finished track reports its BPM and key instead, and the caller updates the row.</para>
 /// </summary>
 public sealed class BatchAnalyzer(
     IAudioFileDecoder decoder,
@@ -64,8 +67,7 @@ public sealed class BatchAnalyzer(
         {
             // Everything this track starts (beat_this, ffmpeg) is marked batch, so it can be frozen while a deck plays.
             using var batch = _batchContext?.Enter();
-            var state = await AnalyseAsync(path, ct).ConfigureAwait(false);
-            progress.Report(new BatchTrackProgress(path, state));
+            progress.Report(await AnalyseAsync(path, ct).ConfigureAwait(false));
         }
         catch (Exception ex)
         {
@@ -73,11 +75,11 @@ public sealed class BatchAnalyzer(
         }
     }
 
-    private async Task<BatchTrackState> AnalyseAsync(string path, CancellationToken ct)
+    private async Task<BatchTrackProgress> AnalyseAsync(string path, CancellationToken ct)
     {
         var storedBasic = await TryGetBasicAsync(path).ConfigureAwait(false);
         var storedKey = await TryGetKeyAsync(path).ConfigureAwait(false);
-        if (storedBasic is not null && storedKey is not null) return BatchTrackState.Skipped;
+        if (storedBasic is not null && storedKey is not null) return new BatchTrackProgress(path, BatchTrackState.Skipped);
         ct.ThrowIfCancellationRequested();
 
         // Begin before decoding so a beat-tracker miss overlaps the decode, as a deck prestart does.
@@ -86,10 +88,10 @@ public sealed class BatchAnalyzer(
         ct.ThrowIfCancellationRequested();
 
         var track = new DecodedTrack(path, samples, AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels);
-        await Task.WhenAll(
-            request.CompleteAsync(track),
-            storedKey is null ? ComputeKeyAsync(track, ct) : Task.CompletedTask).ConfigureAwait(false);
-        return BatchTrackState.Finished;
+        var basicTask = request.CompleteAsync(track);
+        var keyTask = storedKey is null ? ComputeKeyAsync(track, ct) : Task.FromResult(storedKey.Key);
+        await Task.WhenAll(basicTask, keyTask).ConfigureAwait(false);
+        return new BatchTrackProgress(path, BatchTrackState.Finished, Bpm: basicTask.Result.Bpm, Key: keyTask.Result);
     }
 
     private async Task<BasicAnalysis?> TryGetBasicAsync(string path)
@@ -115,10 +117,11 @@ public sealed class BatchAnalyzer(
     /// <summary>Compute then store the key, the shape of <c>TrackAnalysisRun.ComputeKeyAsync</c>
     /// after its cache lookup. A failed write is logged, not failed: the key is still right, the
     /// next run just computes it again.</summary>
-    private async Task ComputeKeyAsync(DecodedTrack track, CancellationToken ct)
+    private async Task<Key?> ComputeKeyAsync(DecodedTrack track, CancellationToken ct)
     {
         var key = await _keyAnalyzer.AnalyzeAsync(track, _reporter, ct).ConfigureAwait(false);
         try { await _keyStore.PutAsync(track.FilePath, key).ConfigureAwait(false); }
         catch (Exception ex) { _log.Error($"key cache write failed for {track.FilePath}: {ex.Message}"); }
+        return key.Key;
     }
 }

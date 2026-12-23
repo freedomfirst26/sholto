@@ -4,99 +4,95 @@
              Focusable="False">
 
     <UserControl.Styles>
-        <Style Selector="Border.tag">
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="6,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- Segmented tab. Fluent's template paints its own pointerover/pressed background, so every state is
+             set on the template's ContentPresenter. -->
+        <Style Selector="Button.seg">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Border.tag TextBlock">
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="LetterSpacing" Value="0.8"/>
+        <Style Selector="Button.seg /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="7"/>
         </Style>
-        <Style Selector="Border.tag.current">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
-            <Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/>
+        <Style Selector="Button.seg:pointerover /template/ ContentPresenter, Button.seg:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
         </Style>
-        <Style Selector="Border.tag.current TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+        <Style Selector="Button.seg.on">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+        <Style Selector="Button.seg.on /template/ ContentPresenter, Button.seg.on:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccent}"/>
         </Style>
 
-        <!-- Stepper -->
-        <Style Selector="Button.sn">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="4,2"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
-        </Style>
-        <Style Selector="Button.sn:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="Button.sn.on">
+        <Style Selector="Button.seg TextBlock.lbl">
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
-        </Style>
-        <Style Selector="Button.sn.done:pointerover">
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
-        </Style>
-        <Style Selector="Border.bub">
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
-        </Style>
-        <Style Selector="Button.on Border.bub">
-            <Setter Property="Background" Value="{DynamicResource SholtoAccent}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/>
-        </Style>
-        <Style Selector="Button.done Border.bub">
-            <Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/>
-        </Style>
-        <Style Selector="Border.bub TextBlock">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
         </Style>
-        <Style Selector="Button.on Border.bub TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource SholtoBgDeep}"/>
+        <Style Selector="Button.seg.done TextBlock.lbl, Button.seg:pointerover TextBlock.lbl">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
         </Style>
-        <Style Selector="Button.done Border.bub TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource SholtoAccent}"/>
+        <Style Selector="Button.seg.on TextBlock.lbl">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoOnAccent}"/>
         </Style>
-        <Style Selector="Border.ln">
-            <Setter Property="Width" Value="34"/>
-            <Setter Property="Height" Value="2"/>
-            <Setter Property="CornerRadius" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource SholtoBorder}"/>
+
+        <Style Selector="Button.seg Path.glyph">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/>
         </Style>
-        <Style Selector="Border.ln.done">
-            <Setter Property="Background" Value="{DynamicResource SholtoAccent}"/>
+        <Style Selector="Button.seg.on Path.glyph">
+            <Setter Property="Fill" Value="{DynamicResource SholtoOnAccent}"/>
+        </Style>
+        <Style Selector="Button.seg.done Path.glyph">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Button.seg Grid.badge">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Button.seg.done Grid.badge">
+            <Setter Property="IsVisible" Value="True"/>
         </Style>
     </UserControl.Styles>
 
-    <!-- Stepper: the done step shows what was picked and goes back when clicked. -->
-    <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Classes="sn" Classes.on="{Binding IsThemeStep}" Classes.done="{Binding IsWaveformStep}"
-                Click="OnBack">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-                <Border Classes="bub"><TextBlock Text="1"/></Border>
-                <TextBlock Text="Theme" VerticalAlignment="Center"/>
-                <Border Classes="tag current" IsVisible="{Binding IsWaveformStep}">
-                    <TextBlock Text="{Binding ThemeSummary}"/>
-                </Border>
-            </StackPanel>
-        </Button>
-        <Border Classes="ln" Classes.done="{Binding IsWaveformStep}" VerticalAlignment="Center"/>
-        <Button Classes="sn" Classes.on="{Binding IsWaveformStep}" IsHitTestVisible="False" Focusable="False">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-                <Border Classes="bub"><TextBlock Text="2"/></Border>
-                <TextBlock Text="Waveform" VerticalAlignment="Center"/>
-            </StackPanel>
-        </Button>
-    </StackPanel>
+    <!-- Two tabs, one per page. Back is always allowed; forward works as Next (the theme page is always valid).
+         The picked theme's name is the Theme tab's tooltip once the wizard has moved on. -->
+    <Border Width="260" Height="36" CornerRadius="9" Padding="3" BorderThickness="1"
+            Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}">
+        <UniformGrid Rows="1" ClipToBounds="True">
+            <Button Classes="seg" Classes.on="{Binding IsThemeStep}" Classes.done="{Binding IsWaveformStep}"
+                    Click="OnThemeClick" ToolTip.Tip="{Binding ThemeSummary}">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Panel Width="20" Height="20">
+                        <Path Classes="glyph" Data="{StaticResource WizardThemeGlyph}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Grid Classes="badge">
+                            <Ellipse Width="20" Height="20" Fill="{DynamicResource SholtoAccent}"/>
+                            <Path Width="14" Height="14" Stretch="Uniform" Data="{StaticResource WizardDoneGlyph}"
+                                  Fill="{DynamicResource SholtoOnAccent}"/>
+                        </Grid>
+                    </Panel>
+                    <TextBlock Classes="lbl" Text="Theme"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="seg" Classes.on="{Binding IsWaveformStep}" Click="OnWaveformClick">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Panel Width="20" Height="20">
+                        <Path Classes="glyph" Data="{StaticResource WizardWaveformGlyph}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Panel>
+                    <TextBlock Classes="lbl" Text="Waveform"/>
+                </StackPanel>
+            </Button>
+        </UniformGrid>
+    </Border>
 </UserControl>

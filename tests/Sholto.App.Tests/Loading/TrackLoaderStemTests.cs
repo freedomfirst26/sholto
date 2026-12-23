@@ -3,9 +3,10 @@ using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>Re-analysing a track also separates its stems, so the row ends up ticked (tempo, beats AND stems).</summary>
 public class TrackLoaderStemTests
@@ -29,7 +30,7 @@ public class TrackLoaderStemTests
         // The separator reports on the reporter the library listens to, as the app wires it.
         return new TrackLoaderRig(
             new FakeAudioFileDecoder(), new FakeAnalysisProvider(bpm: 126.5), new Key(PitchClass: 7, IsMajor: true),
-            reporter => new GatedStemSeparator(new CachingStemAnalysisStep(step, presence), gate, reporter));
+            reporter => new GatedStemSeparator(new CachingStemAnalysisStep(step, presence, new RecordingLogFactory().Create("Stems")), gate, reporter));
     }
 
     [Fact]

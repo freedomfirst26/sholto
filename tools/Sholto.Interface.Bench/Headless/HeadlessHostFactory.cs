@@ -1,15 +1,22 @@
 using Microsoft.Extensions.Options;
 using Sholto.App;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Timing;
+using Sholto.App.Decks;
 using Sholto.App.Dsp;
+using Sholto.App.Glance;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
-using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Gestures;
 
@@ -45,14 +52,14 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
         var stackFactory = new HeadlessInputStackFactory(
             bus, bus, bus, bus, bus,
             new CommandHandlersFactory(_appThread, bus, new NullHintCounter(), Options.Create(new GlanceOptions()), _logs,
-                Options.Create(new Sholto.App.Decks.BeatJumpOptions())),
+                Options.Create(new Sholto.App.Decks.BeatJumpOptions()), new Sholto.App.Recording.NullMixRecording()),
             new PerformanceFactory(_logs, bus),
-            new ControllerInputFactory(),
+            new ControllerInputFactory(_logs, phraseTransitions: true),
             Options.Create(new ScratchOptions()),
             Options.Create(new MagnetismOptions()),
-            new MasterCueOutput(),
+            new MasterCueOutput(_crossfade),
             new NullAppLifecycle());
-        var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+        var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
         return new HeadlessHost(
             coreFactory,
             new GestureHostFactory(Options.Create(new ControllerMappingsOptions())),

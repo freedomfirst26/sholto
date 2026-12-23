@@ -1,30 +1,33 @@
 using System.ComponentModel;
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <inheritdoc />
+/// <summary>Settings ▸ Layout Wizard…: the theme page, then the waveform style page. Picks are only tried on
+/// until <see cref="Apply"/> saves them; <see cref="Cancel"/> puts back what was in use.</summary>
 public sealed class LayoutWizardViewModel(
-    IWaveformStyleViewModel waveformStyle,
+    WaveformStyleViewModel waveformStyle,
     IWaveformStyleOptionFactory options,
     IWaveformPreviewRenderer previews,
     IDemoWaveformFactory demo,
     IWaveformPreviewScroll scroll,
     IAppThread appThread,
-    IThemeViewModel themes,
+    ThemeViewModel themes,
     IThemeOptionFactory themeOptions,
-    ILogFactory logs) : ILayoutWizardViewModel
+    ILogFactory logs) : IModalContent, INotifyPropertyChanged
 {
-    private readonly IWaveformStyleViewModel _waveformStyle = waveformStyle;
+    private readonly WaveformStyleViewModel _waveformStyle = waveformStyle;
     private readonly IWaveformStyleOptionFactory _optionFactory = options;
     private readonly IWaveformPreviewRenderer _previews = previews;
     private readonly IDemoWaveformFactory _demo = demo;
     private readonly IWaveformPreviewScroll _scroll = scroll;
     private readonly IAppThread _appThread = appThread;
-    private readonly IThemeViewModel _themes = themes;
+    private readonly ThemeViewModel _themes = themes;
     private readonly IThemeOptionFactory _themeOptionFactory = themeOptions;
     private readonly ILog _log = logs.Create("LayoutWizard");
 
@@ -37,10 +40,11 @@ public sealed class LayoutWizardViewModel(
     private readonly ModalButtons _themeButtons = new("Cancel", "← Back", "Next →");
     private readonly ModalButtons _waveformButtons = new("Cancel", "← Back", "Apply");
 
+    private LayoutWizardStep _step;
+
     private bool _isOpen;
     private IReadOnlyList<WaveformStyleOption> _options = [];
     private WaveformStyleOption? _selected;
-    private LayoutWizardStep _step;
     private IReadOnlyList<ThemeOption> _builtIn = [];
     private IReadOnlyList<ThemeOption> _user = [];
     private ThemeOption? _selectedTheme;
@@ -61,6 +65,7 @@ public sealed class LayoutWizardViewModel(
         }
     }
 
+    /// <summary>The page showing. A move re-reads everything derived from it.</summary>
     public LayoutWizardStep Step
     {
         get => _step;
@@ -68,23 +73,17 @@ public sealed class LayoutWizardViewModel(
         {
             if (_step == value) return;
             _step = value;
-            Notify(nameof(Step));
-            Notify(nameof(IsWaveformStep));
-            Notify(nameof(IsThemeStep));
-            Notify(nameof(Eyebrow));
-            Notify(nameof(Title));
-            Notify(nameof(Subtitle));
-            Notify(nameof(KeyHint));
-            Notify(nameof(Buttons));
-            Notify(nameof(CanGoBack));
+            foreach (var name in (string[])[nameof(Step), nameof(IsWaveformStep), nameof(IsThemeStep), nameof(Eyebrow),
+                         nameof(Title), nameof(Subtitle), nameof(KeyHint), nameof(Buttons), nameof(CanGoBack)])
+                Notify(name);
         }
     }
 
-    public bool IsWaveformStep => _step == LayoutWizardStep.Waveform;
+    public bool IsWaveformStep => Step == LayoutWizardStep.Waveform;
 
-    public bool IsThemeStep => _step == LayoutWizardStep.Theme;
+    public bool IsThemeStep => Step == LayoutWizardStep.Theme;
 
-    public string Eyebrow => IsThemeStep ? "LAYOUT WIZARD · THEME" : "LAYOUT WIZARD · WAVEFORM";
+    public string Eyebrow => "LAYOUT WIZARD";
 
     public string KeyHint => IsThemeStep
         ? "← → ↑ ↓  choose  ·  Home End  first / last  ·  Enter next  ·  Esc cancel"
@@ -317,19 +316,18 @@ public sealed class LayoutWizardViewModel(
 
     public void Next()
     {
-        if (!IsOpen || !IsThemeStep) return;
-        Step = LayoutWizardStep.Waveform;
+        if (IsOpen) Step = LayoutWizardStep.Waveform;
     }
 
     public void Back()
     {
-        if (!IsOpen || !IsWaveformStep) return;
-        Step = LayoutWizardStep.Theme;
+        if (IsOpen) Step = LayoutWizardStep.Theme;
     }
 
+    /// <summary>Save both picks and close. Only from the last page.</summary>
     public void Apply()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || !IsWaveformStep) return;
         if (_selected is { } s) _waveformStyle.Choose(s.Strategy);
         if (_selectedTheme is { } t) _themes.Choose(t.Theme);
         Close();

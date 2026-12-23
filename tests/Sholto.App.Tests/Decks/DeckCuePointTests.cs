@@ -1,7 +1,8 @@
 using Sholto.App.Decks;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The transport CUE button through real sessions: set, preview, return, default, persistence and light.</summary>
 public class DeckCuePointTests

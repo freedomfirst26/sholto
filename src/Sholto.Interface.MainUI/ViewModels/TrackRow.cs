@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Library;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -81,8 +81,34 @@ public sealed class TrackRow : INotifyPropertyChanged
         set { if (_rating == value) return; _rating = value; Notify(); Notify(nameof(RatingTip)); }
     }
 
+    private int? _pendingRating;
+    /// <summary>The rating a first click on this rated song proposes, shown as a preview until a second click on the
+    /// same star commits it; null when nothing is armed. Set by <see cref="IRatingClickConfirm"/>; presentation only,
+    /// the saved <see cref="Rating"/> is untouched.</summary>
+    public int? PendingRating
+    {
+        get => _pendingRating;
+        set
+        {
+            if (_pendingRating == value) return;
+            _pendingRating = value;
+            Notify();
+            Notify(nameof(PendingStars));
+            Notify(nameof(RatingTip));
+        }
+    }
+
+    /// <summary><see cref="PendingRating"/> for the star control: -1 when nothing is armed.</summary>
+    public int PendingStars => _pendingRating ?? -1;
+
     /// <summary>Tooltip for the stars.</summary>
-    public string RatingTip => _rating == 0 ? "Rate this song" : $"{_rating} of 5 stars (click the same star to clear)";
+    public string RatingTip => _pendingRating switch
+    {
+        0 => "Click again to clear the rating",
+        { } n => $"Click again to change rating to {n}★",
+        null when _rating == 0 => "Rate this song",
+        _ => $"{_rating} of {StarRatingExtensions.MaxStars} stars (click a star twice to change it)",
+    };
 
     private bool _stemsReady;
     /// <summary>True once Stem worker has produced the 4 stem WAVs for this track (this session,

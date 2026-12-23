@@ -1,6 +1,6 @@
 using Sholto.App.Lifecycle;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>One setting held in memory.</summary>
 internal sealed class FakeSettingPreference(string? value = null) : ISettingPreference

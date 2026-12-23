@@ -1,8 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
+             xmlns:views="using:Sholto.Interface.MainUI.Views"
              x:Class="Sholto.Interface.MainUI.Views.DeckView"
-             x:Name="Root">
+             x:Name="Root"
+             guide:GuideTarget.Id="deck">
 
     <!-- Row 0 is Auto so the section-map strip reserves height only when the map is
          actually shown; while it's hidden (feature flag off / no segments) the row
@@ -11,19 +14,25 @@
 
         <Panel Grid.Row="1">
             <controls:WaveformControl x:Name="Waveform"
+                                      guide:GuideTarget.Id="deck.waveform"
                                       GridEditMode="{Binding GridTuneActive}"
                                       Peaks="{Binding Peaks}"
                                       GridPeaks="{Binding GridPeaks}"
                                       VocalRegions="{Binding VocalRegions}"
                                       VocalsActive="{Binding VocalsActive}"
-                                      MarkerSecs="{Binding MarkerSecs}"
+                                      MemoryPoints="{Binding MemoryPoints}"
+                                      HotCues="{Binding HotCues}"
+                                      PendingLoopInSec="{Binding PendingLoopInSec}"
+                                      RunningSavedLoopId="{Binding RunningSavedLoopId}"
                                       CuePointSec="{Binding CuePointSec}"
                                       BeatTimes="{Binding BeatTimes}"
                                       DownbeatTimes="{Binding DownbeatTimes}"
                                       GridFitMarks="{Binding GridFitMarks}"
                                       ClashSpans="{Binding ClashSpans}"
                                       ClashNow="{Binding ClashNow}"
+                                      TransitionWindow="{Binding TransitionWindow}"
                                       PlayPosition="{Binding PlayPosition}"
+                                      AnchorTicks="{Binding AnchorTicks}" IsAdvancing="{Binding IsAdvancing}" PlayRatePerSec="{Binding PlayRatePerSec}"
                                       PlaybackSpeed="{Binding PlaybackSpeed}"
                                       DevicePixelsPerDetailColumn="{Binding DevicePixelsPerDetailColumn}"
                                       MinifyAboveColumnsPerDevicePixel="{Binding MinifyAboveColumnsPerDevicePixel}"
@@ -34,6 +43,10 @@
                                       LoopStartSec="{Binding LoopStartSec}"
                                       LoopEndSec="{Binding LoopEndSec}"
                                       IsGridNudged="{Binding IsGridNudged}"
+                                      Sections="{Binding Sections}"
+                                      FirstDownbeatSec="{Binding FirstDownbeatSec}"
+                                      BarPeriodSec="{Binding BarPeriodSec}"
+                                      MinimapPalette="{DynamicResource SholtoMinimapPalette}"
                                       Palette="{DynamicResource SholtoWaveformPalette}"
                                       StyleStrategy="{DynamicResource SholtoWaveformStyle}"/>
 
@@ -69,11 +82,14 @@
                 </StackPanel.Transitions>
 
                 <StackPanel Orientation="Vertical" Spacing="6">
-                <Grid Width="140" Height="140">
+                <!-- Tooltip names any band greyed for a turned-down stem; null (no tooltip) while none is. -->
+                <Grid Width="140" Height="140"
+                      ToolTip.Tip="{Binding StemBandsTip}">
                     <!-- Outer ring: colour by progress, opacity flashes near the end
                          (DiscRingOpacity flips 1.0↔0.35 in sync with the controller LED
                          while the deck is Ending — one clock in the VM drives both). -->
                     <Border Name="DiscRing" Width="140" Height="140"
+                            guide:GuideTarget.Id="deck.disc"
                             Opacity="{Binding DiscRingOpacity}">
                         <Ellipse Width="140" Height="140"
                                  Fill="{DynamicResource SholtoBgDeep}"
@@ -98,12 +114,18 @@
                     </Border>
 
                     <!-- Band bloom: three glows in the theme's bass / mid / high colours over BgDeep,
-                         brightness following the music at the playhead. -->
-                    <controls:DiscBloomControl Width="80" Height="80"
+                         brightness following the music at the playhead. A band whose stem is down
+                         (SHIFT + LOW drums, MID instrumental, HI vocals; muted or turned to silence)
+                         glows in the theme's muted colour instead. -->
+                    <controls:DiscBloomControl x:Name="BandBloom" Width="80" Height="80"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Base="{DynamicResource SholtoBgDeep}"
+                                               Muted="{DynamicResource SholtoTextMuted}"
                                                Palette="{DynamicResource SholtoWaveformPalette}"
-                                               Levels="{Binding Bloom}"/>
+                                               Levels="{Binding Bloom}"
+                                               LowDown="{Binding LowBandDown}"
+                                               MidDown="{Binding MidBandDown}"
+                                               HighDown="{Binding HighBandDown}"/>
 
                     <!-- BPM trio centred over the bloom:
                            original (small, only when tempo-shifted)
@@ -174,6 +196,7 @@
                                 HorizontalAlignment="Center"
                                 RenderTransformOrigin="50%,50%"
                                 Cursor="Hand"
+                                guide:GuideTarget.Id="deck.bpm"
                                 ToolTip.Tip="Double / Halve BPM"
                                 PointerPressed="OnBpmPressed">
                             <Border.Transitions>
@@ -210,7 +233,7 @@
                 </Grid>
 
                 <!-- Stems status: stands in the stem-chip slot until the stems land. Icon first, word beside it and in the tooltip. -->
-                <Border IsVisible="{Binding ShowStemsStatus}" HorizontalAlignment="Center" Height="16" Padding="6,0"
+                <Border guide:GuideTarget.Id="deck.stemStatus" IsVisible="{Binding ShowStemsStatus}" HorizontalAlignment="Center" Height="16" Padding="6,0"
                         CornerRadius="8" BorderThickness="1"
                         Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
                         ToolTip.Tip="{Binding StemsStatusTip}" AutomationProperties.Name="{Binding StemsStatusTip}">
@@ -233,6 +256,7 @@
                      Hidden until Separated stems are ready — the toggles do nothing
                      audibly without stems, so we don't show them as if they did. -->
                 <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center"
+                            guide:GuideTarget.Id="deck.stems"
                             IsVisible="{Binding HasStems}">
                     <Grid Width="42" Height="16" Opacity="{Binding VocalsChipOpacity}">
                         <Path Data="M 6 0 L 42 0 L 36 16 L 0 16 Z"
@@ -279,7 +303,9 @@
                 </StackPanel>
                 </StackPanel>
 
-                <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="320">
+                <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="320"
+                            ToolTip.Tip="{Binding AutoGainHover}"
+                            guide:GuideTarget.Id="deck.title">
                     <TextBlock Text="{Binding LoadedTrack.Title, FallbackValue=''}"
                                FontSize="22" FontWeight="Bold"
                                Foreground="{DynamicResource SholtoTextBright}"
@@ -292,15 +318,58 @@
                          same hue shows here and in the library row. Hidden until
                          KeyAnalysis lands. Dark text on the saturated chip stays
                          legible across the whole 24-key palette. -->
-                    <Border CornerRadius="6" Padding="8,2"
-                            Background="{Binding KeyBrush}"
-                            HorizontalAlignment="Left"
-                            Margin="0,4,0,0"
-                            IsVisible="{Binding HasKey}">
-                        <TextBlock Text="{Binding Camelot}"
-                                   FontSize="13" FontWeight="Bold"
-                                   Foreground="{DynamicResource SholtoKeyChipForeground}"/>
-                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="6"
+                                HorizontalAlignment="Left"
+                                Margin="0,4,0,0">
+                        <Border CornerRadius="6" Padding="8,2"
+                                Background="{Binding KeyBrush}"
+                                guide:GuideTarget.Id="deck.key"
+                                IsVisible="{Binding HasKey}">
+                            <TextBlock Text="{Binding Camelot}"
+                                       FontSize="13" FontWeight="Bold"
+                                       Foreground="{DynamicResource SholtoKeyChipForeground}"/>
+                        </Border>
+                        <!-- Key lock, beside the key chip: a closed padlock in the accent while on, an open one
+                             muted while off. Shown whenever a track is loaded, even before the key lands. Click
+                             (or K / Shift + K) flips it; the App answers with DeckKeyLockChanged. -->
+                        <Button x:Name="KeyLockButton"
+                                guide:GuideTarget.Id="deck.keylock"
+                                IsVisible="{Binding IsLoaded}"
+                                Click="OnKeyLockClick"
+                                ToolTip.Tip="{Binding KeyLockTip}"
+                                MinHeight="21" Width="21" Padding="2"
+                                CornerRadius="6" BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                            <Viewbox Stretch="Uniform">
+                                <Panel Width="24" Height="24">
+                                    <Path Fill="{DynamicResource SholtoAccent}" Data="{StaticResource KeyLockOnGlyph}"
+                                          IsVisible="{Binding KeyLockOn}"/>
+                                    <Path Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource KeyLockOffGlyph}"
+                                          IsVisible="{Binding !KeyLockOn}"/>
+                                </Panel>
+                            </Viewbox>
+                        </Button>
+                        <!-- Auto gain, after the key lock: the level bars glyph and the levelling in force ("−3.5 dB").
+                             Shown only while auto gain is on and the track's loudness is known. It shows state; it is
+                             not a button (Settings ▸ Auto gain turns it off). -->
+                        <Border x:Name="AutoGainChip"
+                                IsVisible="{Binding HasAutoGain}"
+                                ToolTip.Tip="{Binding AutoGainTip}"
+                                MinHeight="21" CornerRadius="6" Padding="5,1,7,1"
+                                BorderThickness="1" BorderBrush="{DynamicResource SholtoBorder}"
+                                Background="{DynamicResource SholtoSurfaceRaised}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                    <Path Width="24" Height="24" Fill="{DynamicResource SholtoAccent}"
+                                          Data="{StaticResource AutoGainGlyph}"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding AutoGainText}" FontSize="11" FontWeight="SemiBold"
+                                           FontFamily="monospace" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </StackPanel>
 
@@ -316,6 +385,7 @@
                  Lifted to the deck panel (not the 140px disc) so it has room and can't
                  be clipped; theme-accent outline follows the live theme. -->
             <Border x:Name="TuneEditor"
+                    guide:GuideTarget.Id="deck.tuner"
                     HorizontalAlignment="Left" VerticalAlignment="Center"
                     Margin="14,0,0,0"
                     Height="44" MinWidth="250"
@@ -428,10 +498,15 @@
                     </Button>
                 </StackPanel>
             </Border>
+
+            <!-- The slide-out: hot cues, and memory cues with saved loops, on a card whose edge is the tab at the deck's right. -->
+            <views:CuePane DataContext="{Binding #Root.CuePane}"
+                           IsVisible="{Binding #Root.CuePane, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         </Panel>
 
         <!-- Held-effect icons: one per effect while it is on (the pad is held), top right over the waveform. -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" IsHitTestVisible="False"
+                    guide:GuideTarget.Id="deck.effects"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0">
             <StackPanel.Styles>
                 <Style Selector="Border.held-effect">
@@ -462,9 +537,9 @@
                 <Path Data="{StaticResource EffectTransGlyph}" Width="30" Height="30" Stretch="Uniform"
                       Fill="{DynamicResource SholtoMint}"/>
             </Border>
-            <Border Classes="held-effect" Padding="10,6" IsVisible="{Binding HasBeatFxLabel}"
-                    VerticalAlignment="Center" ToolTip.Tip="Beat effect length (BEAT arrows)">
-                <TextBlock Text="{Binding BeatFxLabel}" VerticalAlignment="Center" FontSize="20"
+            <Border Classes="held-effect" Padding="10,6" IsVisible="{Binding HasPadEffectLabel}"
+                    VerticalAlignment="Center" ToolTip.Tip="Pad effect length (BEAT arrows)">
+                <TextBlock Text="{Binding PadEffectLabel}" VerticalAlignment="Center" FontSize="20"
                            Foreground="{DynamicResource SholtoMint}"/>
             </Border>
         </StackPanel>
@@ -474,6 +549,7 @@
              siblings paint on top). Hidden until sections exist. -->
         <Panel Grid.Row="0">
             <controls:MinimapControl x:Name="Minimap"
+                                     guide:GuideTarget.Id="deck.minimap"
                                      IsVisible="{Binding SectionMapVisible}"
                                      Peaks="{Binding GridPeaks}"
                                      Sections="{Binding Sections}"
@@ -481,10 +557,14 @@
                                      FirstDownbeatSec="{Binding FirstDownbeatSec}"
                                      BarPeriodSec="{Binding BarPeriodSec}"
                                      PlayPosition="{Binding PlayPosition}"
-                                     MarkerSecs="{Binding MarkerSecs}"
+                                      AnchorTicks="{Binding AnchorTicks}" IsAdvancing="{Binding IsAdvancing}" PlayRatePerSec="{Binding PlayRatePerSec}"
+                                     MemoryPoints="{Binding MemoryPoints}"
+                                     HotCues="{Binding HotCues}"
                                      CuePointSec="{Binding CuePointSec}"
                                      LoopStartSec="{Binding LoopStartSec}"
                                      LoopEndSec="{Binding LoopEndSec}"
+                                     TransitionLineSec="{Binding TransitionLineSec}"
+                                     TransitionEndSec="{Binding TransitionEndSec}"
                                      Palette="{DynamicResource SholtoMinimapPalette}"
                                      WaveformPalette="{DynamicResource SholtoWaveformPalette}"
                                      StyleStrategy="{DynamicResource SholtoWaveformStyle}"/>

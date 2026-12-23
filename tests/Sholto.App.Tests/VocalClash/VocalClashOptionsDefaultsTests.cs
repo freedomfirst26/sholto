@@ -1,7 +1,7 @@
 using Sholto.App.VocalClash;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 public class VocalClashOptionsDefaultsTests
 {

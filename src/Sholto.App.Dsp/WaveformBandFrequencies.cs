@@ -3,7 +3,7 @@ namespace Sholto.App.Dsp;
 /// <summary>
 /// The low/mid/high crossover points shared by the waveform's 3-band colouring
 /// (<c>Sholto.App.Analysis.WaveformPeakAnalyzer</c>) and the isolator EQ's crossover
-/// filters (<c>Sholto.App.Audio.BiquadEq3Band</c>). Defined here, in the shared
+/// filters (<c>Sholto.App.Audio.Mixing.BiquadEq3Band</c>). Defined here, in the shared
 /// dependency-free DSP leaf, so the waveform can never drift from what the
 /// LOW/MID/HIGH knobs actually cut — neither Sholto.App.Analysis nor Sholto.App.Audio
 /// has to reach into the other to share it.

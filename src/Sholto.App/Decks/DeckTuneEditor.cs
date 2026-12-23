@@ -1,5 +1,5 @@
-using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.App.Audio.Decks;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Decks;
 

@@ -1,10 +1,13 @@
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 using Sholto.TestSupport.Allocation;
-using Sholto.Data;
-using Sholto.Interface.Controller;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 using Xunit;
 using Sholto.Interface.Controller.Gestures;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The jog is the hottest path (~100 Hz): a platter turn from the controller side, through
 /// recognition, translation, the bus and the platter's seek accumulator, must allocate nothing per
@@ -20,7 +23,7 @@ public class PlatterCommandAllocationTests
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Register<TurnPlatter>(_rig.Platter);
         _rig.Tick.Start();
-        new ControllerInputFactory()
+        new ControllerInputFactory(new RecordingLogFactory())
             .Create(_surface, bus, new ImmediateAppThread(), _rig.Clock)
             .Start();
     }

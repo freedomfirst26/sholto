@@ -54,9 +54,7 @@ public sealed record ComplementOptions
             [SectionKind.Build] = [SectionKind.Build, SectionKind.Drop],
             [SectionKind.Drop] = [SectionKind.Drop, SectionKind.Build],
             [SectionKind.Breakdown] = [SectionKind.Build, SectionKind.Breakdown],
-            [SectionKind.Verse] = [SectionKind.Verse, SectionKind.Chorus],
-            [SectionKind.Chorus] = [SectionKind.Chorus, SectionKind.Verse],
-            [SectionKind.Bridge] = [SectionKind.Chorus, SectionKind.Build],
+            [SectionKind.Bridge] = [SectionKind.Build],
             [SectionKind.Outro] = [SectionKind.Intro, SectionKind.Build],
             [SectionKind.Section] = [SectionKind.Section],
         };

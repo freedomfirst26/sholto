@@ -1,9 +1,11 @@
 using Sholto.App.Lifecycle;
-using Sholto.App.Audio;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.App.Tests.TestDoubles;
+using Sholto.Data.Appearance;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The saved theme, waveform style and backspin settings restored at startup and saved on a later choice.</summary>
 public class SettingsRestorerTests

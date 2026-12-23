@@ -1,7 +1,7 @@
 using Xunit;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.WaveformStyles;
 
 public class WaveformBandScalingTests
 {

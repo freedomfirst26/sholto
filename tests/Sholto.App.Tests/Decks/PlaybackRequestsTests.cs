@@ -1,8 +1,15 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
+using Sholto.App.Tests.Library;
+using Sholto.Data.Cues;
 using Sholto.App.Decks;
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>PLAY presses through <see cref="PlaybackRequests"/>: a hot-cue preview in progress is latched and nothing
 /// else happens; with no preview, a playing scratch-capable deck brakes and any other deck toggles play.</summary>
@@ -17,6 +24,10 @@ public class PlaybackRequestsTests
         public void Attach(IHotCueStore store) { }
         public void Press(int deck, int pad, bool pressed) { }
         public void Delete(int deck, int pad) { }
+        public void SetMode(int deck, int pad, HotCueTriggerMode mode) { }
+        public void SetAtPlayhead(int deck, int pad) { }
+        public void Update(int deck, int pad, Sholto.Data.Mixer.CueColour colour, string? name) { }
+        public Task ReloadAsync(int deck) => Task.CompletedTask;
 
         public bool LatchPreview(int deck)
         {
@@ -40,6 +51,7 @@ public class PlaybackRequestsTests
         public IDeckMixer Mixer => _inner.Mixer;
         public IDeckEffects Effects => _inner.Effects;
         public IStemControl Stems => _inner.Stems;
+        public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
         public ITrackLoading Loading => _inner.Loading;
         public IDeckScratch Scratch => this;
         public IDeckPlayhead Playhead => _inner.Playhead;

@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Decks;
 
 namespace Sholto.Interface.MainUI.Controls.Minimap;
 
@@ -8,7 +8,6 @@ public sealed class MinimapSectionLabels : IMinimapSectionLabels
     {
         DeckSectionKind.Intro => "INTRO",   DeckSectionKind.Build => "BUILD",
         DeckSectionKind.Drop => "DROP",     DeckSectionKind.Breakdown => "BREAK",
-        DeckSectionKind.Verse => "VERSE",   DeckSectionKind.Chorus => "CHORUS",
         DeckSectionKind.Bridge => "BRIDGE", DeckSectionKind.Outro => "OUTRO",
         _ => "",
     };

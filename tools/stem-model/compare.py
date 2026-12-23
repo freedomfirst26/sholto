@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Dev-only: SDR in dB of the stems in directory B against the stems in directory A, per stem (16-bit WAVs).
+"""Dev-only: SDR in dB of the stems in directory B against the stems in directory A, per stem (16-bit WAVs), each at
+its true level: a stems.json beside the files says what every stem was divided by to fit them.
   python compare.py A/htdemucs B/htdemucs
 Needs numpy only."""
+import json
 import sys
 import wave
+from pathlib import Path
 
 import numpy as np
 
@@ -11,7 +14,9 @@ import numpy as np
 def read(path):
     with wave.open(str(path), "rb") as w:
         data = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
-    return data.reshape(-1, w.getnchannels())
+    manifest = Path(path).with_name("stems.json")
+    divisor = json.loads(manifest.read_text())["divisors"][Path(path).stem] if manifest.exists() else 1.0
+    return data.reshape(-1, w.getnchannels()) * divisor
 
 
 a, b = sys.argv[1], sys.argv[2]

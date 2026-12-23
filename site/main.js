@@ -6,6 +6,8 @@
   // The jump box: substring or initials, like Sholto's own search.
   var targets = [
     ['Drop the vocal. Keep the drums.','#stems','stems'],
+    ['Bring your own AI','#ai','ai assistant mcp'],
+    ['Talk your set into shape','#set-lists','ai assistant set list, coming soon'],
     ['Search that fits your mix','#search','Space'],
     ['Build tonight’s set while you search','#tracklist','track list crate'],
     ['See the whole song, phrase by phrase','#sections','DROP 16 waveform 3-band'],
@@ -37,7 +39,7 @@
   input.addEventListener('keydown', function(e){
     if (e.key==='ArrowDown' && shown.length){ sel=(sel+1)%shown.length; mark(); e.preventDefault(); }
     else if (e.key==='ArrowUp' && shown.length){ sel=(sel-1+shown.length)%shown.length; mark(); e.preventDefault(); }
-    else if (e.key==='Enter'){ var t = shown[sel] || (input.value.trim()==='' ? targets[8] : null); if (t){ location.hash = t[1].slice(1); hits.hidden=true; input.blur(); } e.preventDefault(); }
+    else if (e.key==='Enter'){ var t = shown[sel] || (input.value.trim()==='' ? targets.find(function(t){ return t[1]==='#install'; }) : null); if (t){ location.hash = t[1].slice(1); hits.hidden=true; input.blur(); } e.preventDefault(); }
     else if (e.key==='Escape'){ input.value=''; hits.hidden=true; input.blur(); }
   });
   input.addEventListener('blur', function(){ setTimeout(function(){ hits.hidden = true; }, 150); });

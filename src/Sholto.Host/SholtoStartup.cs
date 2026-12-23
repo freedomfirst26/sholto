@@ -1,17 +1,26 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
-using Sholto.Data;
-using Sholto.Interface.Controller;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.App;
 using Sholto.App.Lifecycle;
+using Sholto.App.Mixer;
 using Sholto.App.Recording;
 using Sholto.App.Settings;
 using Sholto.App.SystemResources;
 using Sholto.App.Audio.Dropouts;
-using Sholto.Interface.MainUI;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Host.AssistantAccess;
+using Sholto.Host.Configuration;
+using Sholto.Host.Platform;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 
@@ -64,6 +73,7 @@ public sealed class SholtoStartup : IApplicationStartup
     private readonly IAppThread _appThread;
     private readonly ICommandSender _sender;
     private readonly ITrayFactory _trayFactory;
+    private readonly IAssistantAccessSwitch _assistantAccess;
     private readonly ILog _log;
     private IDisposable? _tray;
 
@@ -87,6 +97,7 @@ public sealed class SholtoStartup : IApplicationStartup
         _appThread = appStack.AppThread;
         _sender = appStack.Sender;
         _trayFactory = appStack.TrayFactory;
+        _assistantAccess = appStack.AssistantAccess;
         _log = appStack.Logs.Create("");
     }
 
@@ -110,13 +121,16 @@ public sealed class SholtoStartup : IApplicationStartup
         // Debug setting, read once here: the deck view models take their options when they are built.
         _options.DeckView.Value.ShowGridFit = _stack.LibraryDatabase.PeekSetting(SettingsKeys.DebugShowGridFit) is "1" or "true";
         _seeds.UseViewModelStack(new ViewModelStack(
-            _options.Feature, _options.DeckView, _options.DropoutDisplay, _options.GlanceView, _options.WaveformStyle, _options.FoldersPanel,
+            _options.Feature, _options.DeckView, _options.DropoutDisplay, _options.GlanceView, _options.WaveformStyle, _options.FoldersPanel, _options.RatingClick,
             _stack.DeckFactory, _themeContext,
             _stack.AnalysisStack.SongSegments,
             _stack.TagRecency,
             _stack.LibrarySearch,
             _coreFactory,
-            new SettingSearchColumnStore(_stack.LibraryDatabase)));
+            new SettingSearchColumnStore(new PeekedSetting(_stack.LibraryDatabase, SettingsKeys.SearchColumnWidths)),
+            _options.Toast,
+            new SettingAutoGainChipStore(new PeekedSetting(_stack.LibraryDatabase, SettingsKeys.ShowAutoGainChip), _options.AutoGain),
+            _options.CuePane));
 
         var vm = _entities.CreateApplication();
         // The database opens after the first paint (see InitializeServices), so read the saved theme now,
@@ -150,6 +164,11 @@ public sealed class SholtoStartup : IApplicationStartup
 
     private void InitializeServices(MainViewModel vm, CoreStack core, IClassicDesktopStyleApplicationLifetime desktop)
     {
+        // The AI assistant switch (on by default): a per-user socket the sholto-mcp bridge talks to. Before the lifecycle opens
+        // the database, so that a saved "off" is read first. What an assistant asks for runs on this thread, so not before
+        // this method has finished.
+        _assistantAccess.Start();
+
         var controllerStack = _controllerStackFactory.Build(_options.Controllers.Value);
         _mappingRegistry = controllerStack.MappingRegistry;
 
@@ -197,6 +216,9 @@ public sealed class SholtoStartup : IApplicationStartup
         inputStack.Performance.Tick.Start();
         inputStack.Performance.PhaseMeter.Start();
         inputStack.Performance.VocalClash.Start();
+        // Phrase transitions are behind Features.PhraseTransitions (off by default): off, the conductor never starts.
+        if (_options.Feature.Value.PhraseTransitions)
+            inputStack.Performance.Transition.Start();
 
         // SHOLTO_DEBUG_STATS=1 → top-right CPU/RAM readout, sampled once per second.
         _processStats = _stack.ProcessStats;
@@ -212,6 +234,7 @@ public sealed class SholtoStartup : IApplicationStartup
 
         desktop.Exit += (_, _) =>
         {
+            _assistantAccess.Dispose();
             _resourceMonitor.Dispose();
             _xrunMonitor.Dispose();
             _inputStack?.Dispose();

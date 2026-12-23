@@ -1,5 +1,5 @@
 using Sholto.App.Audio.BatchAnalysis;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 
 namespace Sholto.App.Tests.Library;
 

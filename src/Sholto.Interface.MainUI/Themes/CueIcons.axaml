@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Hot-cue pad mode icons, 24x24, filled, geometry only (the colour comes from where they are used). -->
+
+    <!-- Play mode (tap jumps and keeps playing): a solid play triangle. -->
+    <StreamGeometry x:Key="CuePlayTriggerIcon">M8,4.5 L20,12 L8,19.5Z</StreamGeometry>
+    <!-- Hold mode (plays only while held): a play triangle over a bar. -->
+    <StreamGeometry x:Key="CuePlayHoldIcon">M8,3 L18,9.5 L8,16Z M5,19 H19 V21.5 H5Z</StreamGeometry>
+</ResourceDictionary>

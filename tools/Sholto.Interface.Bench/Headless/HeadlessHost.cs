@@ -1,6 +1,7 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Output;
 using Sholto.App.Dsp;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
@@ -54,7 +55,7 @@ public sealed class HeadlessHost(
     private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
 
-    public HeadlessSession RunScenario(Scenario.Scenario scenario)
+    public HeadlessSession RunScenario(BenchScenario scenario)
     {
         var session = Open();
 
@@ -68,7 +69,7 @@ public sealed class HeadlessHost(
         return session;
     }
 
-    public HeadlessSession RunScenario(Scenario.Scenario scenario, string outWavPath)
+    public HeadlessSession RunScenario(BenchScenario scenario, string outWavPath)
     {
         var gestures = _gestureHostFactory.CreateForRender();
         var (headless, session) = OpenCore(gestures);
@@ -87,6 +88,12 @@ public sealed class HeadlessHost(
     }
 
     public HeadlessSession Open() => OpenCore(_gestureHostFactory.Create()).Session;
+
+    public HeadlessRender OpenRender()
+    {
+        var (headless, session) = OpenCore(_gestureHostFactory.CreateForRender());
+        return new HeadlessRender(session, headless.Engine);
+    }
 
     private (HeadlessCore Core, HeadlessSession Session) OpenCore(GestureHost gestures)
     {

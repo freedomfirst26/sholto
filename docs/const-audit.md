@@ -64,7 +64,7 @@ the constructor into a field, never per block or per sample.
 | 10 | `FlashHalfPeriodMs = 400` | move → `DeckPlayOptions` (new, Sholto.App) | Timing of the end-of-track flash; a DJ may want a faster or slower warning. |
 | 12 | `NearEndPosition = 0.9` | move → `DeckPlayOptions` (new, Sholto.App) | Threshold for "near the end" warning; plausibly tuned per DJ. |
 
-### src/Sholto.App/CueRouting.cs
+### src/Sholto.App/Mixer/CueRouting.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -78,25 +78,25 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.Data
 
-### src/Sholto.Data/StemMuteChanged.cs
+### src/Sholto.Data/Stems/StemMuteChanged.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 8 | `StemsPerDeck = 3` | keep | Shared cross-project contract (controller feedback reads it). |
 
-### src/Sholto.Data/Origin.cs
+### src/Sholto.Data/Messaging/Origin.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 14 | `NoDeck = -1` | keep | Sentinel. |
 
-### src/Sholto.Data/DataBus.cs
+### src/Sholto.Data/Messaging/DataBus.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 13 | `MaxPublishDepth = 16` | keep | Guard: loop detection on nested publishes, not a feel value. |
 
-### src/Sholto.Data/SetBackspinTime.cs
+### src/Sholto.Data/Mixer/SetBackspinTime.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -104,7 +104,7 @@ the constructor into a field, never per block or per sample.
 | 12 | `Max = 3.0` | keep | Shared contract, as Min. |
 | 15 | `Default = 0.6` | keep | Shared contract: the setting's default lives with the command that carries it. |
 
-### src/Sholto.Data/SetBackspinDistance.cs
+### src/Sholto.Data/Mixer/SetBackspinDistance.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -174,7 +174,7 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.Audio
 
-### src/Sholto.App.Audio/EchoEffect.cs
+### src/Sholto.App.Audio/Effects/EchoEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -183,26 +183,26 @@ the constructor into a field, never per block or per sample.
 | 63 | `Dry = 1.0f` | keep | Maths: unity dry path, not a mix choice. |
 | 67 | `CapacitySeconds = 4.0` | move → `EffectOptions` | Capacity, duplicated in `BeatRepeatEffect.cs:50`. |
 
-### src/Sholto.App.Audio/BeatRepeatEffect.cs
+### src/Sholto.App.Audio/Effects/BeatRepeatEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 50 | `CapacitySeconds = 4.0` | move → `EffectOptions` | Capacity, duplicated in `EchoEffect.cs:67`. |
 
-### src/Sholto.App.Audio/StemFadeIn.cs
+### src/Sholto.App.Audio/Stems/StemFadeIn.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 18 | `FadeFrames = 256` | move → `DeclickOptions` (new, Sholto.App.Audio), read once in ctor | De-click fade length, duplicated in `ScratchDataProvider.cs:48`. |
 
-### src/Sholto.App.Audio/ScratchDataProvider.cs
+### src/Sholto.App.Audio/Scratching/ScratchDataProvider.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 36 | `NoPendingSeek = long.MinValue` | keep | Sentinel. |
 | 48 | `FadeFrames = 256` | move → `DeclickOptions`, read once in ctor | De-click fade length, duplicated in `StemFadeIn.cs:18`. |
 
-### src/Sholto.App.Audio/StemMixDataProvider.cs
+### src/Sholto.App.Audio/Stems/StemMixDataProvider.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -210,7 +210,7 @@ the constructor into a field, never per block or per sample.
 | 32 | `Drums = 0, Vocals = 1, Bass = 2, Other = 3` | keep | Format fact: stem buffer indices. |
 | 48 | `NoPendingSeek = long.MinValue` | keep | Sentinel. |
 
-### src/Sholto.App.Audio/DjFilter.cs
+### src/Sholto.App.Audio/Mixing/DjFilter.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -222,7 +222,7 @@ the constructor into a field, never per block or per sample.
 | 61 | `Q = 2.0f` | keep | Maths: filter coefficient (resonance) the drive was voiced against. |
 | 69 | `Drive = 2.0f` | keep | Maths: filter coefficient paired with Q. |
 
-### src/Sholto.App.Audio/BiquadEq3Band.cs
+### src/Sholto.App.Audio/Mixing/BiquadEq3Band.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -231,21 +231,21 @@ the constructor into a field, never per block or per sample.
 | 87 | `bwQ = 0.7071068f` | keep | Maths: 1/√2 Butterworth Q. |
 | 113 | `GainSmoothAlpha = 0.00045f` | keep | Maths: filter coefficient for click-free gain changes. |
 
-### src/Sholto.App.Audio/AudioFileDecoder.cs
+### src/Sholto.App.Audio/Decoding/AudioFileDecoder.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 27 | `TargetSampleRate = EngineAudio.SampleRate` | keep | Format fact: alias of the engine sample rate. |
 | 28 | `TargetChannels = 2` | keep | Format fact: stereo decode. |
 
-### src/Sholto.App.Audio/PipeWireRouter.cs
+### src/Sholto.App.Audio/PipeWire/PipeWireRouter.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 167 | `attempts = 10` | move → `AudioRoutingOptions` (new, Sholto.App.Audio) | Retry count a developer tunes for slow PipeWire startups. |
 | 168 | `delayMs = 300` | move → `AudioRoutingOptions` | Retry timing, as attempts. |
 
-### src/Sholto.App.Audio/EffectOutputStage.cs
+### src/Sholto.App.Audio/Effects/EffectOutputStage.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -253,19 +253,19 @@ the constructor into a field, never per block or per sample.
 | 28 | `ScratchFrames = 256` | keep | Buffer layout: scratch buffer size. |
 | 30 | `Normal = 0, FadingOut = 1, FadingIn = 2` | keep | Sentinel state values. |
 
-### src/Sholto.App.Audio/DeckEffect.cs
+### src/Sholto.App.Audio/Effects/DeckEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 38 | `MixParamId = 100` | keep | Protocol fact: parameter id. |
 
-### src/Sholto.App.Audio/DeckMixer.cs
+### src/Sholto.App.Audio/Decks/DeckMixer.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 39 | `DefaultBpm = 128.0` | keep | Sentinel fallback before analysis, already the single definition shared by echo and roll. |
 
-### src/Sholto.App.Audio/DeckLooping.cs
+### src/Sholto.App.Audio/Decks/DeckLooping.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -273,19 +273,19 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.Storage
 
-### src/Sholto.App.Storage/KeyAnalysisSerializer.cs
+### src/Sholto.App.Storage/Analysis/KeyAnalysisSerializer.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 20 | `Version = 1` | keep | Version: serialization format. |
 
-### src/Sholto.App.Storage/BasicAnalysisSerializer.cs
+### src/Sholto.App.Storage/Analysis/BasicAnalysisSerializer.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
 | 30 | `Version = 4` | keep | Version: serialization format. |
 
-### src/Sholto.App.Storage/SqlitePragmaInterceptor.cs
+### src/Sholto.App.Storage/Database/SqlitePragmaInterceptor.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -293,7 +293,7 @@ the constructor into a field, never per block or per sample.
 
 ## Sholto.App.ExternalTools
 
-### src/Sholto.App.ExternalTools/ProcessOutputTail.cs
+### src/Sholto.App.ExternalTools/Processes/ProcessOutputTail.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -312,7 +312,7 @@ the constructor into a field, never per block or per sample.
 | 25 | `RollPad = 1` | keep | Protocol fact: pad index. |
 | 26 | `SoloPadBase = 4` | keep | Protocol fact: first solo pad index. |
 
-### src/Sholto.Interface.Controller/ControllerInput.cs
+### src/Sholto.Interface.Controller/Gestures/ControllerInput.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|
@@ -641,8 +641,8 @@ the constructor into a field, never per block or per sample.
 | File:line | Verdict | Reason |
 |---|---|---|
 | `src/Sholto.App.Analysis/EngineAudio.cs:3` | n/a | Doc comment mentioning `const`. |
-| `src/Sholto.App.ExternalTools/ExternalToolCatalog.cs:11` | n/a | Doc comment mentioning `const`. |
-| `src/Sholto.App.ExternalTools/ExternalToolOptions.cs:39` | n/a | Doc comment mentioning `const`. |
+| `src/Sholto.App.ExternalTools/Discovery/ExternalToolCatalog.cs:11` | n/a | Doc comment mentioning `const`. |
+| `src/Sholto.App.ExternalTools/Discovery/ExternalToolOptions.cs:39` | n/a | Doc comment mentioning `const`. |
 
 ## Follow-ups (move verdicts not done here)
 

@@ -1,21 +1,15 @@
 using Sholto.App.Decks;
 using Sholto.App.Performance;
-using Sholto.Data;
-using Sholto.TestSupport;
+using Sholto.App.Tests.Decks;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The phase meter over two decks at 120 BPM (beats every 0.5 s).</summary>
 public class PhaseMeterTests
 {
-    private sealed class TwoDecks(IDeckSession deck1, IDeckSession deck2) : IDecks
-    {
-        public IDeckSession Deck1 { get; } = deck1;
-        public IDeckSession Deck2 { get; } = deck2;
-        public IDeckSession DeckFor(int deck) => deck == 0 ? Deck1 : Deck2;
-    }
-
     private readonly PhaseDeckRig _decks = new();
     private readonly DataBus _bus = new(new ThrowingFailureSink());
     private readonly RecordingHandler<PhaseMeterFrame> _frames = new();
@@ -25,7 +19,7 @@ public class PhaseMeterTests
     private PhaseMeter Meter(DeckSessionRig deck1, DeckSessionRig deck2)
     {
         _bus.Subscribe(_frames);
-        return new PhaseMeter(_clock, new TwoDecks(deck1.Session, deck2.Session), new BeatPositionReader(), _recency, _bus, new BarPhaseError(), new F9FakeMagnetSnap());
+        return new PhaseMeter(_clock, new DeckPair(deck1.Session, deck2.Session), new BeatPositionReader(), _recency, _bus, new BarPhaseError(), new F9FakeMagnetSnap());
     }
 
     [Fact]

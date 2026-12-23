@@ -1,6 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.TestDoubles;
 
 /// <summary>An event handler that keeps only the count and the last event, so receiving allocates nothing.</summary>
 internal sealed class CountingEventHandler<T> : IEventHandler<T> where T : struct, IEvent

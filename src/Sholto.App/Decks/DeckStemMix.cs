@@ -1,5 +1,6 @@
-using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.App.Audio.Stems;
+using Sholto.Data.Messaging;
+using Sholto.Data.Stems;
 
 namespace Sholto.App.Decks;
 

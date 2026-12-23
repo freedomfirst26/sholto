@@ -1,7 +1,8 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Library;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A transport that records the relative seeks it gets, moves the scripted playhead by them, and
 /// flips the scripted loading's play flag like a real deck.</summary>

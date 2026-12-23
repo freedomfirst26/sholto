@@ -9,5 +9,5 @@ internal sealed class TestWaveformPalette
 {
     public WaveformPalette Create() =>
         new WaveformPaletteFactory(new TestWaveformPresets().Create(), new TestThemeDefaults().Create())
-            .FromTheme(WaveformPreset.Bands, Colors.Black, Colors.Red, Colors.Green, Colors.White, Colors.Gray);
+            .FromTheme(WaveformPreset.Bands, Colors.Black, Colors.Red, Colors.Green, Colors.White, Colors.Gray, Colors.Cyan);
 }

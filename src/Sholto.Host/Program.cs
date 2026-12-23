@@ -2,7 +2,10 @@
 using Avalonia.Threading;
 using System;
 using System.Reflection;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Host.Configuration;
+using Sholto.Host.Crash;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 
@@ -23,16 +26,17 @@ sealed class Program
 
         IRenderingModeOrderFactory orderFactory = new RenderingModeOrderFactory();
         var renderingModes = orderFactory.Create(Environment.GetEnvironmentVariable("SHOLTO_RENDERER"));
-        BuildAvaloniaApp(renderingModes)
+        BuildAvaloniaApp(renderingModes, crashLogs)
             .AfterPlatformServicesSetup(_ => crashSources.AttachUiThread(Dispatcher.UIThread))
             .StartWithClassicDesktopLifetime(args);
     }
 
     // Framework-forced entry point (the Avalonia designer calls it): default rendering order.
-    public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(new RenderingModeOrderFactory().Create(null));
+    public static AppBuilder BuildAvaloniaApp() =>
+        BuildAvaloniaApp(new RenderingModeOrderFactory().Create(null), new CrashLogLocatorFactory().AppData());
 
     // Static only because Main (forced) is static.
-    private static AppBuilder BuildAvaloniaApp(X11RenderingMode[] renderingModes)
+    private static AppBuilder BuildAvaloniaApp(X11RenderingMode[] renderingModes, ICrashLogLocator logsFolder)
         // The entry point picks the world: LiveEntities = real FLX4, real window,
         // real view model. Avalonia's Configure<TApp>(Func<TApp>) overload is what
         // lets App take constructor dependencies at all — see ISholtoEntities.
@@ -42,7 +46,7 @@ sealed class Program
         // StartWithClassicDesktopLifetime's own setup. Avalonia's docs say nothing
         // here may touch Avalonia types or expect a SynchronizationContext; every
         // leaf SholtoStack builds was checked against that rule — see its class doc.
-        => AppBuilder.Configure(() => new Sholto.Interface.MainUI.App(new SholtoStartup(new AppStackFactory().Create())))
+        => AppBuilder.Configure(() => new Sholto.Interface.MainUI.App(new SholtoStartup(new AppStackFactory(logsFolder).Create())))
             .UsePlatformDetect()
             // No Vulkan by default: a Vulkan driver hang never throws, so Avalonia never falls back and the
             // window stays blank (seen on v1.4.0, NVIDIA RTX 3070, GPU memory nearly full). Opt in with
@@ -59,7 +63,7 @@ sealed class Program
             // their own; the app's one is built in AppStackFactory.Create.
             .With(new SkiaOptions
             {
-                MaxGpuResourceSizeBytes = new SholtoOptions(new ConsoleLogFactory(Console.Out)).Rendering.Value.MaxGpuResourceSizeBytes,
+                MaxGpuResourceSizeBytes = new SholtoOptions(new ConsoleLogFactory(Console.Out), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).Rendering.Value.MaxGpuResourceSizeBytes,
             })
 #if DEBUG
             .WithDeveloperTools()

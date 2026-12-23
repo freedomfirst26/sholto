@@ -1,6 +1,7 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.ToolBoundary;
+using Sholto.App.ExternalTools.Discovery;
 
 namespace Sholto.App.ExternalTools;
 

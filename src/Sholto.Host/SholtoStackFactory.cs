@@ -1,19 +1,29 @@
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.PipeWire;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stems;
 using Sholto.Interface.MainUI.Models;
-using Sholto.App.Audio;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Dsp;
-using Sholto.App.ExternalTools;
 using Sholto.App.Library;
 using Sholto.App.Settings;
 using Sholto.App.Storage;
 using Sholto.App.Lifecycle;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
+using Sholto.Host.Platform;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 
@@ -33,11 +43,20 @@ public sealed class SholtoStackFactory(
     ISholtoStorage storage,
     IAppThread appThread,
     IOptions<LoopOptions> loopOptions,
+    IOptions<VarispeedOptions> varispeedOptions,
+    IOptions<KeyLockOptions> keyLockOptions,
+    IOptions<StemMixtureOptions> stemMixtureOptions,
+    IOptions<PadEffectOptions> padEffectOptions,
+    IOptions<TrimOptions> trimOptions,
+    IOptions<EffectDriveOptions> effectDriveOptions,
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
-    ILogFactory logs) : ISholtoStackFactory
+    ILogFactory logs,
+    IBufferPool<float> samplePool) : ISholtoStackFactory
 {
+    // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
+    private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IBackgroundWork _background = background;
     private readonly IBatchRunContext _batchContext = batchContext;
     private readonly IBackgroundCommandFactory _backgroundCommands = backgroundCommands;
@@ -47,6 +66,12 @@ public sealed class SholtoStackFactory(
     private readonly ISholtoStorage _storage = storage;
     private readonly IAppThread _appThread = appThread;
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
+    private readonly IOptions<VarispeedOptions> _varispeedOptions = varispeedOptions;
+    private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
+    private readonly IOptions<StemMixtureOptions> _stemMixtureOptions = stemMixtureOptions;
+    private readonly IOptions<PadEffectOptions> _padEffectOptions = padEffectOptions;
+    private readonly IOptions<TrimOptions> _trimOptions = trimOptions;
+    private readonly IOptions<EffectDriveOptions> _effectDriveOptions = effectDriveOptions;
     private readonly ILogFactory _logs = logs;
     private readonly ILog _log = logs.Create("Tools");
 
@@ -83,15 +108,9 @@ public sealed class SholtoStackFactory(
         };
         var flacStrategy = new FlacDecodeStrategy(deckFormat);
         var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext);
-        var decoder = new AudioFileDecoder(
-        [
-            // MP3: ffmpeg decodes a 3:45 file in ~0.6 s vs NLayer's ~2.2 s; NLayer
-            // stays as the fallback when ffmpeg is missing or fails.
-            new FallbackDecodeStrategy(ffmpegStrategy, new Mp3DecodeStrategy(naudioDecoding)),
-            flacStrategy,
-            new WavDecodeStrategy(naudioDecoding),
-            ffmpegStrategy,
-        ]);
+        // ffmpeg first for MP3, WAV/AIFF and FLAC (stems included), in-process decoders as
+        // fallbacks; see AudioDecoderFactory for the lineup and why.
+        var decoder = new AudioDecoderFactory().Create(ffmpegStrategy, flacStrategy, naudioDecoding);
 
         // Stems: the raw step (runs stem worker unconditionally) and the cache
         // (pure filesystem query, same StemWorkspaceFor) are separate
@@ -113,24 +132,27 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
             toolStack.StemDevice, stemGate);
 
         var deckFactory = new DeckFactory(
             decoder, stemAnalysisStage, analysisStack.Reporter,
             analysisStack.Provider,
             analysisStack.KeyStore,
+            analysisStack.VocalRegionEdits,
             analysisStack.GridStore,
             analysisStack.KeyAnalyzer,
             analysisStack.BeatgridFactory,
-            // The ordered post-mix effect chain — EQ, filter, echo, in
-            // that order — is decided here at the composition root, not
-            // inside Deck/DeckFactory. See DeckEffectFactory's doc:
-            // a 4th effect is one more entry in that list, no change here.
-            new DeckEffectFactory(new TempoMath()).DeckChain,
-            new PlaybackProviderFactory(_loopOptions),
+            // The ordered post-mix effect chain is decided here at the
+            // composition root, not inside Deck/DeckFactory. See DeckEffectFactory.
+            new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _padEffectOptions).DeckChain,
+            // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
+            new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
+                new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
             _appThread,
             _loopOptions,
+            _keyLockOptions,
+            _stemMixtureOptions,
             _logs);
 
         // Pass 1 chunk 7: the rest of the world-touching statics, composed once

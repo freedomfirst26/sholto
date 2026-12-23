@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -11,7 +13,6 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <para>Events are published on the app thread, which is the UI thread, so the collection is changed
 /// directly.</para></summary>
 public sealed class LibraryRowsViewModel :
-    ILibraryRowsViewModel,
     IEventHandler<LibraryRowsChanged>,
     IEventHandler<TrackSummaryChanged>,
     IEventHandler<HarmonyReferenceChanged>,

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Xunit;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Stems;
 
 namespace Sholto.App.Audio.Tests;
 
@@ -15,8 +17,12 @@ public class StemMixOutputPinTests
     private const int TrackFrames = 48_000;
     private const int BufferFrames = 64;
 
-    // Captured on the unsplit provider.
-    private const ulong ExpectedMixed = 0x66439E7CDC00AD7DUL;
+    // Captured on the unsplit provider. ExpectedMixed re-pinned 2026-12-20: a seek past loop-out while a
+    // loop is set is now carried back into the loop at once (by whole periods) instead of playing one
+    // buffer out there and stepping back a period per buffer. Re-pinned 2026-12-20 again for the windowed-sinc
+    // varispeed read (the 1.37x and -0.8x stretches): every read returned the same frame count and left the
+    // playhead at the same position as the linear-interpolation reader did; only the sample values changed.
+    private const ulong ExpectedMixed = 0x570D0EDF663E6A7FUL;
     private const ulong ExpectedShortLoop = 0x4FB980A71394846CUL;
 
     [Fact]
@@ -36,7 +42,7 @@ public class StemMixOutputPinTests
         Reads(provider, buffer, hash, 80);
         provider.SetSpeed(1.37f);
         Reads(provider, buffer, hash, 40);
-        provider.Seek(60_000);                                  // outside the loop
+        provider.Seek(60_000);                                  // past loop-out: carried back into the loop
         Reads(provider, buffer, hash, 10);
         provider.SetSpeed(1f);
         provider.Seek(40_100);                                  // back inside the loop

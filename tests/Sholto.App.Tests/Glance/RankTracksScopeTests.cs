@@ -2,9 +2,13 @@ using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using Sholto.App.Glance;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
-using Sholto.Data;
-using Xunit.Abstractions;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.App.Tests.Glance;
 
@@ -274,14 +278,19 @@ public class RankTracksScopeTests(ITestOutputHelper output)
         var spy = new ThreadSpyRanker();
         var handler = new RankTracksHandler(s.Rig.Library.Library, s.Rig.Decks, spy, new GlanceScope(),
             new CrateMembershipCache(s.Rig.Library.Library), s.Rig.TrackList, Options.Create(new GlanceOptions()));
-        var caller = Environment.CurrentManagedThreadId;
-
-        await handler.Handle(new RankTracks("", 0) { CrateIds = [s.Peak] });
+        // xunit v3 runs tests on pool threads, which the handler's Task.Run may reuse once the test awaits. Call from a
+        // dedicated thread that stays blocked during the call, so the ranker can only run there if it ran inline.
+        var caller = await Task.Factory.StartNew(() =>
+        {
+            handler.Handle(new RankTracks("", 0) { CrateIds = [s.Peak] }).GetAwaiter().GetResult();
+            return Environment.CurrentManagedThreadId;
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         Assert.NotEqual(caller, spy.RankedOnThread);
         Assert.Equal(2, spy.RowCount);
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public async Task Ten_thousand_tracks_with_crate_and_tag_chips_cold_and_warm_are_timed()
     {

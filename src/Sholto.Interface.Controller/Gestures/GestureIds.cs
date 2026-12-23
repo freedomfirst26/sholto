@@ -1,3 +1,5 @@
+using Sholto.Data.Surface;
+
 namespace Sholto.Interface.Controller.Gestures;
 
 /// <summary>Every gesture the recognizer can emit. These ids are the join between
@@ -7,14 +9,15 @@ namespace Sholto.Interface.Controller.Gestures;
 internal static class GestureIds
 {
     // Transport
-    public const string PlayPress            = "play.press";
+    public const string PlayPress            = SharedGestureIds.PlayPress;
+    public const string PlayQueue            = SharedGestureIds.PlayQueue;
     public const string CueTransportPlain    = "cue.transport.press";
     public const string CueTransportRestart  = "cue.transport.shift";
     public const string CueHeadphoneToggle   = "cue.headphone.press";
     public const string MasterCueToggle      = "mastercue.press";
     public const string SyncPress            = "sync.press";
     public const string SyncCycleTempoRange  = "sync.shift";
-    public const string LoadPress            = "load.press";
+    public const string LoadPress            = SharedGestureIds.LoadPress;
 
     // Jog
     public const string JogTopTurn           = "jog.top.turn";
@@ -30,6 +33,7 @@ internal static class GestureIds
     public const string VolumeMove           = "volume.move";
     public const string TempoMove            = "tempo.move";
     public const string CrossfaderMove       = "crossfader.move";
+    public const string HeadphoneMixTurn     = "headphonemix.turn";
 
     // Pads
     public const string PadHotCuePress       = "pad.hotcue.press";
@@ -38,6 +42,9 @@ internal static class GestureIds
     public const string PadRoll              = "pad.padfx1.roll";
     public const string PadCrush             = "pad.padfx1.crush";
     public const string PadTrans             = "pad.padfx1.trans";
+    public const string PadReverb            = "pad.padfx1.reverb";
+    public const string PadFlanger           = "pad.padfx1.flanger";
+    public const string PadFilter            = "pad.padfx1.filter";
     public const string PadBeatJump          = "pad.beatjump.press";
     public const string PadBeatJumpHalve     = "pad.beatjump.halve";
     public const string PadBeatJumpDouble    = "pad.beatjump.double";
@@ -47,6 +54,7 @@ internal static class GestureIds
     public const string PadStemSoloDrums     = "pad.sampler.solo.drums";
     public const string PadStemSoloVocals    = "pad.sampler.solo.vocals";
     public const string PadStemSoloInstrumental = "pad.sampler.solo.instrumental";
+    public const string PadKeyLockToggle     = "pad.keyshift.keylock";
     public const string PadModeHotCue        = "padmode.hotcue.press";
     public const string PadModePadFx1        = "padmode.padfx1.press";
     public const string PadModeBeatJump      = "padmode.beatjump.press";
@@ -54,12 +62,19 @@ internal static class GestureIds
 
     // Loops and grid
     public const string BeatLoopToggle       = "beatloop.toggle";
-    public const string BeatLoopHalve        = "beatloop.halve";
-    public const string BeatLoopDouble       = "beatloop.double";
+    public const string Reloop               = SharedGestureIds.Reloop;
+    public const string LoopIn               = SharedGestureIds.LoopIn;
+    public const string LoopOut              = SharedGestureIds.LoopOut;
+    public const string LoopInAdjust         = "loop.in.shift";
+    public const string LoopOutAdjust        = "loop.out.shift";
+    public const string CueLoopCallPrev      = SharedGestureIds.CueLoopCallPrevious;
+    public const string CueLoopCallNext      = SharedGestureIds.CueLoopCallNext;
+    public const string MemoryDelete         = SharedGestureIds.DeleteCalledMemory;
+    public const string MemorySave           = "cueloopcall.next.shift";
     public const string GridNudgeBack        = "gridnudge.back";
     public const string GridNudgeForward     = "gridnudge.forward";
-    public const string BeatFxShorter        = "beatfx.shorter";
-    public const string BeatFxLonger         = "beatfx.longer";
+    public const string PadEffectShorter        = SharedGestureIds.PadEffectShorter;
+    public const string PadEffectLonger         = SharedGestureIds.PadEffectLonger;
 
     // Browse
     public const string BrowseTurn           = "browse.turn";

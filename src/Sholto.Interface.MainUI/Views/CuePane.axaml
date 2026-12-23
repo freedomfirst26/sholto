@@ -1,0 +1,298 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Sholto.Interface.MainUI.Controls"
+             xmlns:data="using:Sholto.Data.Mixer"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
+             x:Class="Sholto.Interface.MainUI.Views.CuePane">
+    <!-- DataContext: one deck's CuePaneViewModel. Sits over the deck's waveform area. The closed tab is the first 10 px
+         of the card (left corners rounded) plus the nub on its edge; the code-behind slides the two out as one (no fade:
+         everything is opaque). The switch on top picks the card's side: the eight hot cues, or the memory cues and saved
+         loops. A click away from the card (the transparent backdrop) closes it, as Esc does. -->
+    <UserControl.Resources>
+        <!-- The edit popover, one for every row: the row it is shown at is its DataContext (a CueEditViewModel). -->
+        <Flyout x:Key="Editor" Placement="Top" ShowMode="Standard" FlyoutPresenterClasses="cuepop">
+            <StackPanel Width="228" Spacing="10">
+                <TextBox x:Name="PadNameBox" Classes="name" Text="{Binding EditName, Mode=TwoWay}" PlaceholderText="Name" MaxLength="{Binding MaxNameLength}" KeyDown="OnNameKeyDown">
+                    <TextBox.InnerRightContent>
+                        <Button Classes="clear" IsVisible="{Binding HasEditName}" Click="OnClearNameClick" ToolTip.Tip="Clear name">
+                            <PathIcon Data="{StaticResource MemoryDeleteIcon}" Width="9" Height="9"/>
+                        </Button>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+                <StackPanel Orientation="Horizontal" Spacing="7" Margin="4,2">
+                        <Button Classes="sw" Tag="Pink" Click="OnSwatchClick" ToolTip.Tip="Pink">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Pink}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Pink" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Red" Click="OnSwatchClick" ToolTip.Tip="Red">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Red}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Red" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Orange" Click="OnSwatchClick" ToolTip.Tip="Orange">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Orange}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Orange" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Yellow" Click="OnSwatchClick" ToolTip.Tip="Yellow">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Yellow}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Yellow" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Green" Click="OnSwatchClick" ToolTip.Tip="Green">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Green}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Green" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Aqua" Click="OnSwatchClick" ToolTip.Tip="Aqua">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Aqua}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Aqua" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Blue" Click="OnSwatchClick" ToolTip.Tip="Blue">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Blue}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Blue" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                        <Button Classes="sw" Tag="Purple" Click="OnSwatchClick" ToolTip.Tip="Purple">
+                            <Panel>
+                                <Ellipse Margin="-4" StrokeThickness="2" Stroke="{DynamicResource SholtoTextBright}" IsVisible="{Binding EditColour, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static data:CueColour.Purple}}"/>
+                                <controls:CueColourDot Width="22" Height="22" Colour="Purple" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                            </Panel>
+                        </Button>
+                </StackPanel>
+            </StackPanel>
+        </Flyout>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <!-- The tab: the nub with the count, and beside it a clear strip over the part of the card that shows while closed.
+             The code-behind sets the width, so the strip is there only while the list is shut. -->
+        <Style Selector="Button.tab">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoOnAccent}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border x:Name="Strip" Margin="18,0,0,0" Background="Transparent"/>
+                        <Border x:Name="Nub" Width="18" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                CornerRadius="9,0,0,9" Background="{DynamicResource SholtoAccent}">
+                            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.tab:pointerover, Button.tab:focus-visible"><Setter Property="Foreground" Value="{DynamicResource SholtoOnPrimary}"/></Style>
+        <Style Selector="Button.tab:pointerover /template/ Border#Nub, Button.tab:focus-visible /template/ Border#Nub"><Setter Property="Background" Value="{DynamicResource SholtoPrimary}"/></Style>
+
+        <Style Selector="Button.sw"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style Selector="Button.sw /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="Button.clear"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style Selector="Button.clear:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+
+        <Style Selector="TextBox.name"><Setter Property="Height" Value="32"/><Setter Property="MinHeight" Value="32"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="10,0,4,0"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/><Setter Property="BorderThickness" Value="1"/></Style>
+        <Style Selector="TextBox.name /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/></Style>
+        <Style Selector="TextBox.name:pointerover /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/></Style>
+        <Style Selector="TextBox.name:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/><Setter Property="BorderThickness" Value="1.5"/></Style>
+
+        <Style Selector="FlyoutPresenter.cuepop">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="MinWidth" Value="0"/>
+        </Style>
+
+        <!-- Not clipped (nor is the list itself): while closed the flags stand left of their row, against the card's border. -->
+        <Style Selector="Button.row"><Setter Property="ClipToBounds" Value="False"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Padding" Value="2,0,6,0"/><Setter Property="Height" Value="24"/><Setter Property="CornerRadius" Value="6"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style Selector="Button.row /template/ ContentPresenter"><Setter Property="ClipToBounds" Value="False"/><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="Button.row:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+        <Style Selector="Button.row Button.padx"><Setter Property="IsVisible" Value="False"/></Style>
+        <Style Selector="Button.row:pointerover Button.padx"><Setter Property="IsVisible" Value="True"/></Style>
+
+        <!-- The switch's halves. -->
+        <Style Selector="Button.side"><Setter Property="Height" Value="18"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style Selector="Button.side /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="Button.side:pointerover /template/ ContentPresenter, Button.side.on /template/ ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <Style Selector="Button.side.on /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+
+        <Style Selector="Button.side Border.num"><Setter Property="BorderBrush" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="Button.side:pointerover Border.num, Button.side.on Border.num"><Setter Property="BorderBrush" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <Style Selector="Button.side PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="Button.side:pointerover PathIcon, Button.side.on PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+
+        <!-- A row's bar number, on both sides: a 44 x 20 plate you click over the row's full height. -->
+        <Style Selector="Button.goto">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <Border x:Name="Plate" Height="20" CornerRadius="5" Background="{DynamicResource SholtoBgDeep}">
+                            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.goto:pointerover, Button.goto:focus-visible"><Setter Property="Foreground" Value="{DynamicResource SholtoOnAccent}"/></Style>
+        <Style Selector="Button.goto:pointerover /template/ Border#Plate, Button.goto:focus-visible /template/ Border#Plate"><Setter Property="Background" Value="{DynamicResource SholtoAccent}"/></Style>
+
+        <!-- A saved loop's star: lit on the track's active loop. -->
+        <Style Selector="Button.star"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style Selector="Button.row Button.star /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="Button.star PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="Button.star:pointerover PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <Style Selector="Button.star.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoAccent}"/></Style>
+
+        <Style Selector="Button.plate"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style Selector="Button.row Button.plate /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <Style Selector="Button.row Button.plate:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="Foreground" Value="{DynamicResource SholtoAccent}"/></Style>
+        <Style Selector="Button.padx"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="CornerRadius" Value="9"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="Padding" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style Selector="Button.row Button.padx /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <Style Selector="Button.row Button.padx:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoBgDeep}"/><Setter Property="Foreground" Value="{DynamicResource SholtoAccent}"/></Style>
+    </UserControl.Styles>
+
+    <Panel x:Name="Layer" ClipToBounds="True" IsVisible="{Binding HasTrack}">
+        <!-- Click-away backdrop: a press anywhere outside the card closes it. -->
+        <Border Background="Transparent" IsVisible="{Binding IsOpen}" PointerPressed="OnBackdropPressed"/>
+
+        <!-- One piece: the nub on the left edge of the card. Closed, the code-behind parks it so only the card's first
+             10 px show, its flags squeezed to slivers; hover brings out the full flags, open the whole list. -->
+        <Grid x:Name="Slider" ColumnDefinitions="18,Auto" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button x:Name="Tab" Grid.ColumnSpan="2" guide:GuideTarget.Id="deck.cueTab" Classes="tab" Click="OnTabClick"
+                ToolTip.Tip="{Binding TabTip}" ToolTip.Placement="Left" Cursor="Hand" HorizontalAlignment="Left" VerticalAlignment="Stretch">
+            <TextBlock x:Name="Count" Text="{Binding Card.SetCount}" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Border x:Name="Card" Grid.Column="1" VerticalAlignment="Center"
+                CornerRadius="14,0,0,14" Padding="6,1" Width="248"
+                Background="{DynamicResource SholtoSurfaceRaised}"
+                BorderBrush="{DynamicResource SholtoAccent}" BorderThickness="1.5,1.5,0,1.5"
+                BoxShadow="{DynamicResource SholtoDeckShadow}">
+            <Grid RowDefinitions="20,192">
+            <Grid x:Name="Switch" ColumnDefinitions="*,*" Margin="8,0,2,0">
+                <Button x:Name="HotSide" Classes="side" Classes.on="{Binding IsHotSide}" Click="OnHotSideClick" VerticalAlignment="Center"
+                        ToolTip.Tip="Hot cues" AutomationProperties.Name="Hot cues">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="num" Width="13" Height="13" CornerRadius="3" BorderThickness="1" VerticalAlignment="Center">
+                            <TextBlock Text="1" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="HotCount" Text="{Binding Card.SetCount}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MemorySide" Grid.Column="1" Classes="side" Classes.on="{Binding IsMemorySide}" Click="OnMemorySideClick" VerticalAlignment="Center"
+                        ToolTip.Tip="Memory cues and saved loops" AutomationProperties.Name="Memory cues and saved loops">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource MemoryFlagIcon}" Width="12" Height="12" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="MemoryCount" Text="{Binding Memory.Count}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Panel Grid.Row="1">
+            <ItemsControl x:Name="HotRows" IsVisible="{Binding IsHotSide}" ItemsSource="{Binding Card.Pads}" HorizontalAlignment="Stretch" ClipToBounds="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Vertical"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="row" Click="OnPadClick" IsEnabled="{Binding $parent[ItemsControl].DataContext.HasTrack}">
+                            <!-- The memory row's columns, so that both sides line up -->
+                            <Grid Height="24" ColumnDefinitions="20,8,44,8,*,Auto,22,18">
+                                <!-- Flag: the slot number; filled with the cue colour when set, an outline when empty -->
+                                <controls:CueFlag Grid.Column="0" Width="20" Height="20"
+                                                  AttachedToVisualTree="OnFlagAttached" DetachedFromVisualTree="OnFlagDetached">
+                                    <Border IsVisible="{Binding IsEmpty}" BorderBrush="{DynamicResource SholtoPadOutline}" BorderThickness="1"/>
+                                    <controls:CueColourFill x:Name="PadFill" IsVisible="{Binding IsSet}" Colour="{Binding Colour}" Palette="{DynamicResource SholtoWaveformPalette}" FillOpacity="1"
+                                                            DarkBrush="{DynamicResource SholtoBgDeep}" LightBrush="{DynamicResource SholtoTextBright}"/>
+                                    <TextBlock IsVisible="{Binding IsEmpty}" Text="{Binding Number}" FontSize="13" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SholtoTextMuted}"/>
+                                    <TextBlock IsVisible="{Binding IsSet}" Text="{Binding Number}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{Binding #PadFill.OnBrush}"/>
+                                </controls:CueFlag>
+                                <Button Grid.Column="2" Classes="goto" IsVisible="{Binding IsSet}" Click="OnPadGoToClick" ToolTip.Tip="Jump here" Cursor="Hand"
+                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                    <TextBlock Text="{Binding Position}" FontSize="12" FontWeight="SemiBold" FontFeatures="+tnum"/>
+                                </Button>
+                                <!-- Name; empty slots show a + -->
+                                <TextBlock Grid.Column="4" IsVisible="{Binding IsEmpty}" Text="+" FontSize="13" FontWeight="Normal" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SholtoTextMuted}"/>
+                                <TextBlock Grid.Column="4" IsVisible="{Binding IsSet}" Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                                <Panel Grid.Column="6" IsVisible="{Binding IsSet}">
+                                    <Button Classes="padx" Click="OnPadDeleteClick" ToolTip.Tip="Delete" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                                        <PathIcon Data="{StaticResource MemoryDeleteIcon}" Width="9" Height="9"/>
+                                    </Button>
+                                </Panel>
+                                <Button Grid.Column="7" Classes="plate" IsVisible="{Binding IsSet}" Click="OnPadModeClick" ToolTip.Tip="{Binding ModeTip}" VerticalAlignment="Center">
+                                    <Panel>
+                                        <PathIcon Data="{StaticResource CuePlayTriggerIcon}" Width="10" Height="10" IsVisible="{Binding IsPlayMode}"/>
+                                        <PathIcon Data="{StaticResource CuePlayHoldIcon}" Width="10" Height="10" IsVisible="{Binding IsHoldMode}"/>
+                                    </Panel>
+                                </Button>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Memory side: a row per memory cue and saved loop, by start time. Click a row to edit it, its bar number to go there. -->
+            <Panel x:Name="MemoryRows" IsVisible="{Binding IsMemorySide}">
+                <TextBlock x:Name="MemoryHint" IsVisible="{Binding Memory.IsEmpty}" Margin="8,6"
+                           Text="MEMORY (or M) saves a cue or the running loop here."
+                           FontSize="12" Foreground="{DynamicResource SholtoTextMuted}" TextWrapping="Wrap"/>
+                <ScrollViewer x:Name="MemoryScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnMemoryScrolled">
+                    <ItemsControl x:Name="MemoryList" ItemsSource="{Binding Memory.Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="row" Click="OnMemoryRowClick">
+                                    <Panel Height="24">
+                                        <!-- The saved loop that is running now -->
+                                        <Border IsVisible="{Binding IsRunning}" IsHitTestVisible="False" Margin="-2,0,-6,0" CornerRadius="6"
+                                                BorderThickness="1" BorderBrush="{DynamicResource SholtoAccent}"/>
+                                        <Grid ColumnDefinitions="20,8,44,8,*,Auto,22,18">
+                                            <controls:CueColourGlyph Width="16" Height="16" IsVisible="{Binding IsCue}" Data="{StaticResource MemoryFlagIcon}"
+                                                                     Colour="{Binding Colour}" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                                            <controls:CueColourGlyph Width="18" Height="18" IsVisible="{Binding IsLoop}" Data="{StaticResource MemoryLoopIcon}"
+                                                                     Colour="{Binding Colour}" Palette="{DynamicResource SholtoWaveformPalette}"/>
+                                            <Button Grid.Column="2" Classes="goto" Click="OnMemoryGoToClick" ToolTip.Tip="Jump here" Cursor="Hand"
+                                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                                <TextBlock Text="{Binding Position}" FontSize="12" FontWeight="SemiBold" FontFeatures="+tnum"/>
+                                            </Button>
+                                            <TextBlock Grid.Column="4" Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"
+                                                       Foreground="{DynamicResource SholtoTextBright}"/>
+                                            <Border Grid.Column="5" IsVisible="{Binding HasLength}" Height="16" CornerRadius="8" Padding="6,0" Margin="4,0" VerticalAlignment="Center"
+                                                    Background="{DynamicResource SholtoAccentBg}" ToolTip.Tip="Loop length in beats">
+                                                <TextBlock Text="{Binding LengthDisplay}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                                            </Border>
+                                            <Button Grid.Column="6" Classes="padx" Click="OnMemoryDeleteClick" ToolTip.Tip="Delete" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                                                <PathIcon Data="{StaticResource MemoryDeleteIcon}" Width="9" Height="9"/>
+                                            </Button>
+                                            <Button Grid.Column="7" Classes="star" Classes.active="{Binding IsActive}" IsVisible="{Binding IsLoop}" VerticalAlignment="Center"
+                                                    Click="OnMemoryStarClick" ToolTip.Tip="Active loop: plays by itself when reached">
+                                                <PathIcon Data="{StaticResource MemoryStarIcon}" Width="13" Height="13"/>
+                                            </Button>
+                                        </Grid>
+                                    </Panel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <!-- Where the list is scrolled to, in the card's right padding; the code-behind sizes and moves it. -->
+                <Border x:Name="ScrollThumb" IsVisible="False" IsHitTestVisible="False" Width="3" CornerRadius="1.5" Margin="0,0,-5,0"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource SholtoTextMuted}"/>
+            </Panel>
+            </Panel>
+            </Grid>
+        </Border>
+        </Grid>
+    </Panel>
+</UserControl>

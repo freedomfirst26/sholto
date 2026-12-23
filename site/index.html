@@ -3,8 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sholto: DJ software for Linux</title>
-<meta name="description" content="Sholto: DJ software for mixing your own music on Linux, with the Pioneer DDJ-FLX4 (the only supported controller today). Free for everyone, including paid gigs. Open source (GPL-3.0-or-later).">
+<title>Sholto: the Linux DJ app with stems built in</title>
+<meta name="description" content="Sholto is the Linux DJ app with stems built in: it splits your own tracks into vocals, instrumental and drums, maps every phrase, and plays with the Pioneer DDJ-FLX4 or a mouse and keyboard. Free for everyone, paid gigs included. Open source (GPL-3.0-or-later).">
+<link rel="canonical" href="https://freedomfirst26.github.io/sholto/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sholto">
+<meta property="og:title" content="Sholto: the Linux DJ app with stems built in">
+<meta property="og:description" content="Sholto is the Linux DJ app with stems built in: it splits your own tracks into vocals, instrumental and drums, maps every phrase, and plays with the Pioneer DDJ-FLX4 or a mouse and keyboard. Free for everyone, paid gigs included. Open source (GPL-3.0-or-later).">
+<meta property="og:url" content="https://freedomfirst26.github.io/sholto/">
+<meta property="og:image" content="https://freedomfirst26.github.io/sholto/assets/social-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sholto: the Linux DJ app with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sholto: the Linux DJ app with stems built in">
+<meta name="twitter:description" content="Sholto is the Linux DJ app with stems built in: it splits your own tracks into vocals, instrumental and drums, maps every phrase, and plays with the Pioneer DDJ-FLX4 or a mouse and keyboard. Free for everyone, paid gigs included. Open source (GPL-3.0-or-later).">
+<meta name="twitter:image" content="https://freedomfirst26.github.io/sholto/assets/social-card.jpg">
+<meta name="twitter:image:alt" content="Sholto: the Linux DJ app with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@800&family=JetBrains+Mono:wght@500;700&family=Saira+Semi+Condensed:wght@600;700;800&display=swap">
@@ -18,10 +34,11 @@
     <a class="brand" href="#top" aria-label="Sholto home"><span class="s" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span><span class="name">Sholto</span></a>
     <div class="q" role="search">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#F4EBF1" stroke-width="2"/><path d="M10 10l4 4" stroke="#F4EBF1" stroke-width="2" stroke-linecap="round"/></svg>
-      <input id="jump" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to… try  stems, bpm, or initials like sfym" aria-label="Jump to a section" aria-controls="hits">
+      <input id="jump" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to… try stems or initials like sfym" aria-label="Jump to a section" aria-controls="hits">
       <span class="kc" title="Press Space to search">Space</span>
       <nav class="chips" aria-label="Sections">
         <a class="chip" href="#stems">Stems</a>
+        <a class="chip" href="#ai">Your AI</a>
         <a class="chip" href="#search">Search</a>
         <a class="chip" href="#controller">Controller</a>
         <a class="chip tag" href="#themes">#themes</a>
@@ -38,7 +55,7 @@
       <div>
         <span class="s big" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span>
         <h1>Mix your own music.</h1>
-        <p class="lede">DJ software for Linux, made for the Pioneer DDJ-FLX4, the only controller it supports today. A free alternative to Rekordbox and Serato, <em>free for everyone, paid gigs included.</em></p>
+        <p class="lede">The Linux DJ app with stems built in, made for the Pioneer DDJ-FLX4, the only controller it supports today. A free alternative to Rekordbox and Serato, <em>free for everyone, paid gigs included.</em></p>
         <div class="ctas">
           <a class="lk" href="#install"><span>⤓ Install</span><span class="kc">⏎</span></a>
           <a class="lk ghost" href="https://github.com/freedomfirst26/sholto"><span>Source on GitHub</span></a>
@@ -52,12 +69,12 @@
         <div class="slots" aria-hidden="true">
           <div class="slot ref">
             <svg class="plat" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#401E5A" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3DDC84" stroke-width="3" stroke-dasharray="70 107" transform="rotate(-90 20 20)"/><g class="spin"><circle cx="20" cy="20" r="11" fill="#1B0D31" stroke="#401E5A"/><path d="M20 20L20 10" stroke="#FF3D9F" stroke-width="2"/></g><text x="20" y="24" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="11" fill="#F4EBF1">1</text></svg>
-            <div><b>Seba - Storm</b><div class="meta"><span class="camelot" style="background:#2020C5">4A</span>175.0</div></div>
+            <div><b>Pressure Systems</b><div class="meta"><span class="camelot" style="background:#C52020">8A</span>128.0</div></div>
             <span class="lkey">⇧1</span>
           </div>
           <div class="slot d2">
             <svg class="plat" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#401E5A" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3DDC84" stroke-width="3" stroke-dasharray="40 107" transform="rotate(-90 20 20)"/><g class="spin"><circle cx="20" cy="20" r="11" fill="#1B0D31" stroke="#401E5A"/><path d="M20 20L20 10" stroke="#FFA8D6" stroke-width="2"/></g><text x="20" y="24" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="11" fill="#F4EBF1">2</text></svg>
-            <div><b>Seba - Time will Tell</b><div class="meta"><span class="camelot" style="background:#7320C5">5A</span>175.0</div></div>
+            <div><b>Static Bloom</b><div class="meta"><span class="camelot" style="background:#C57320">9A</span>128.0</div></div>
             <span class="lkey">⏎ ⇧2</span>
           </div>
         </div>
@@ -75,7 +92,7 @@
     </div>
   </div>
 
-  <!-- ===================== FEATURES ===================== -->
+  <!-- ===================== STEMS ===================== -->
   <div class="wrap">
 
     <article class="feat" id="stems">
@@ -100,6 +117,96 @@
         <figcaption class="cap">SHIFT + HI fades the vocals, SHIFT + LOW the drums. The chip dims as the level drops.</figcaption>
       </figure>
     </article>
+  </div>
+
+  <!-- ===================== BRING YOUR OWN AI ===================== -->
+  <section id="ai">
+    <div class="wrap">
+      <div class="aihead">
+        <div>
+          <div class="eyebrow"><span class="kc">MCP</span> Your assistant, your decks</div>
+          <h2 class="split">Bring your own AI</h2>
+          <p>Ask the AI assistant you already use, in plain words, and it works the Sholto you have open: it finds songs of yours that fit, loads and syncs a deck, sets and names your cues. You choose the songs, and you play them.</p>
+        </div>
+        <div class="side">
+          <a class="lk ghost" href="https://github.com/freedomfirst26/sholto/blob/main/docs/bring-your-own-ai.md"><span>Connect yours</span></a>
+          <div class="facts"><span class="kc">Made with MCP</span><span class="kc">Nothing connects until you connect it</span></div>
+        </div>
+      </div>
+      <div class="duo live">
+        <div class="asst" role="img" aria-label="A chat with your assistant. You ask what goes with the song on deck 1 and get three songs from your own library. You pick one and ask for it on deck 2, in sync. You ask for a hot cue on its drop, called Drop.">
+          <div class="ahead"><i></i><i></i><i></i><span>Your assistant</span></div>
+          <div class="talk"><div class="log">
+            <div class="msg you on">What goes with this one?</div>
+            <div class="msg on">Three of yours fit. Which one?
+              <div class="pick">
+                <div><i></i><b class="k8">8A</b>Midnight Circuit<em>126.0</em></div>
+                <div><i></i><b class="k9">9A</b>Static Bloom<em>128.0</em></div>
+                <div><i></i><b class="k8b">8B</b>Signal Fire<em>128.0</em></div>
+              </div>
+            </div>
+            <div class="msg you">Midnight Circuit. Load it on deck 2 and sync it.</div>
+            <div class="msg">It’s on deck 2, up from 126 to 128.</div>
+            <div class="msg you">Put a hot cue on the drop and call it Drop.</div>
+            <div class="msg">Hot cue 1 is Drop. Check it by ear.</div>
+          </div></div>
+          <span class="dots"><i></i><i></i><i></i></span>
+          <div class="typing"></div>
+        </div>
+        <div class="wire" aria-hidden="true"><i></i></div>
+        <figure class="panel" style="margin:0">
+          <video muted loop playsinline preload="none" width="720" height="504" poster="assets/assistant-poster.webp" data-still="assets/assistant-still.webp" aria-label="Sholto’s two decks. Pressure Systems plays on deck 1. Midnight Circuit appears on deck 2 at 126, changes to 128, and gets a hot cue named Drop. Then deck 2 starts and the two lock together.">
+            <source src="assets/assistant.mp4" type="video/mp4">
+            <img loading="lazy" src="assets/assistant-still.webp" width="720" height="504" alt="Both decks playing in sync, with a hot cue named Drop on deck 2">
+          </video>
+          <div class="foot"><span class="say">You ask. Sholto does it.</span><span class="real">Real app, made-up songs, waits cut short</span></div>
+        </figure>
+      </div>
+      <p class="fine">There is no assistant inside Sholto: you choose it, and nothing connects until you connect it. A switch in Settings turns it off. It works the Sholto app, not your controller, and it can’t hear the music. Once connected, it can read your songs and decks, and what it reads goes to the service behind it.</p>
+
+      <!-- BYO-AI launch: remove the "Coming soon" chip and the line under the drawing; add "sets" to what it reads, above -->
+      <div class="next" id="set-lists">
+        <div class="eyebrow"><span class="soon">Coming soon</span> Set lists</div>
+        <h3 class="split">Talk your set into shape</h3>
+        <p>Pick your songs and say how the set should run. The AI assistant you already use lays it out and plans the joins. You change what you don’t like, and you play it.</p>
+        <div class="duo">
+          <div class="asst" role="img" aria-label="A chat with your assistant. You say how your own five songs should run, move one by hand, ask what would fit in a gap and pick one, then play the set with your hands on the faders.">
+            <div class="ahead"><i></i><i></i><i></i><span>Your assistant</span></div>
+            <div class="talk"><div class="log">
+              <div class="msg you on">Put my #friday songs in a set called Harbour Friday.</div>
+              <div class="msg on">All five are in. How should it run?</div>
+              <div class="msg you">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
+              <div class="msg">Night Ferry is fourth, with two songs between the vocals. The joins are 16-bar blends.</div>
+              <div class="msg you">I moved Low Tide to open. Redo the joins around it.</div>
+              <div class="msg">Low Tide opens. Both joins are redone.</div>
+              <div class="msg you">What would fit between Night Ferry and Paper Satellites?</div>
+              <div class="msg">Three of yours would. Which one?
+                <div class="pick">
+                  <div><i></i><b class="k10">10A</b>Copper Wire<em>127.0</em></div>
+                  <div><i></i><b class="k9">9A</b>Slow Lantern<em>126.0</em></div>
+                  <div><i></i><b class="k10">10A</b>Tin Weather<em>125.5</em></div>
+                </div>
+              </div>
+              <div class="msg you">Copper Wire.</div>
+              <div class="msg">It’s fifth, joined on both sides.</div>
+            </div></div>
+            <span class="dots"><i></i><i></i><i></i></span>
+            <div class="typing">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
+            <div class="hands"><div class="ch"><div class="slit"><div class="knob"></div></div>1</div><div class="ch"><div class="slit"><div class="knob"></div></div>2</div></div>
+          </div>
+          <div class="wire" aria-hidden="true"><i></i></div>
+          <figure class="panel" style="margin:0">
+            <canvas role="img" aria-label="Your five songs in a set list. They move into the order you asked for, joins appear between them, and then the decks play the set."></canvas>
+            <div class="foot"><span>Drag a song. Click a join. It’s your set.</span></div>
+          </figure>
+        </div>
+        <p class="fine">This is a drawing of what is coming: set lists and planned joins are not in Sholto yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MORE FEATURES ===================== -->
+  <div class="wrap">
     <article class="feat flip" id="search">
       <div class="fcopy">
         <div class="eyebrow"><span class="kc">Space</span> Search</div>
@@ -111,9 +218,9 @@
       <figure class="shot" style="margin:0">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcset="assets/search-still.webp">
-          <img src="assets/search.webp" width="720" height="297" loading="lazy" alt="Typing the initials upom narrows the ranked list to Under Pressure (Original Mix)">
+          <img src="assets/search.webp" width="720" height="297" loading="lazy" alt="Typing the initials mcem narrows the ranked list to Midnight Circuit (Extended Mix)">
         </picture>
-        <figcaption class="cap">Typing <span class="mono">u p o m</span>. The list is ranked against Deck 1 before you type a letter.</figcaption>
+        <figcaption class="cap">Typing <span class="mono">m c e m</span>. The list is ranked against Deck 1 before you type a letter.</figcaption>
       </figure>
     </article>
     <article class="feat" id="tracklist">
@@ -124,7 +231,7 @@
         <p>Nothing is listed twice, you drag to reorder, and Save as crate keeps tonight’s list for next time. The list is still there when you restart Sholto.</p>
       </div>
       <figure class="shot" style="margin:0">
-        <img src="assets/row-actions.webp" width="760" height="131" loading="lazy" alt="A search row with three keys: load onto Deck 1, load onto Deck 2, add to the Track List">
+        <img src="assets/row-actions.webp" width="760" height="131" loading="lazy" alt="The highlighted search row with its keys: load onto Deck 1, load onto Deck 2, more actions, add to the Track List">
         <figcaption class="cap">The highlighted row. ↓1 and ↓2 load a deck, ≡+ adds the song to the Track List.</figcaption>
       </figure>
     </article>
@@ -136,8 +243,8 @@
         <p>The waveform is Rekordbox’s 3-BAND: bass in blue, mids in amber, highs in white, drawn sharp at one slice per screen pixel. Every kick is a blue block with a hard front, so you can line the beat grid up by eye.</p>
       </div>
       <figure class="shot" style="margin:0">
-        <img src="assets/waveform-3band.webp" width="1000" height="242" loading="lazy" alt="Deck 1 with its section map above the 3-BAND waveform: INTRO 32, DROP 112, BREAK, BUILD and DROP 80 named along the whole song, with the playhead inside DROP 112">
-        <figcaption class="cap">The section map names each phrase (INTRO 32, DROP 112, BREAK, BUILD, DROP 80) above the waveform. Bass blue, mids amber, highs white.</figcaption>
+        <img src="assets/waveform-3band.webp" width="1000" height="242" loading="lazy" alt="Deck 1 with its section map above the 3-BAND waveform: DROP 16, BREAK 8, BREAK 12 and OUTRO named along the whole song, with the playhead inside the first DROP 16">
+        <figcaption class="cap">The section map names each phrase (DROP 16, BREAK 8, BREAK 12, OUTRO) above the waveform. Bass blue, mids amber, highs white.</figcaption>
       </figure>
     </article>
     <article class="feat" id="platter">
@@ -167,11 +274,31 @@
         <img src="assets/magnet-snap.webp" width="760" height="431" loading="lazy" alt="Two decks on the same downbeat, with the phase meter centred and the chain closed between the discs">
       </figure>
     </article>
-
-
-
-
-
+    <article class="feat" id="vocal-clash">
+      <div class="fcopy">
+        <div class="eyebrow"><span class="kc">⚠</span> Vocal clash</div>
+        <h3 class="split">See the vocal clash before the crowd hears it</h3>
+        <p>When both decks’ vocals are about to sing over each other, Sholto hatches that stretch in red on both waveforms. A badge between the decks counts the bars down to it, and a red frame pulses while it happens.</p>
+        <p>It only warns when you can hear both singers. Drop one vocal with its SAMPLER pad or SHIFT + HI, or pull a fader down, and the warning clears at once.</p>
+        <p class="muted">Works once a track’s stems are ready. Until then the badge shows a grey “no vocal map”.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="assets/vocal-clash.webp" width="1000" height="446" loading="lazy" alt="Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms and a red VOCAL CLASH IN 2 BARS badge between the decks">
+        <figcaption class="cap">Two bars to go: the clash is hatched red on both decks.</figcaption>
+      </figure>
+    </article>
+    <article class="feat flip" id="record">
+      <div class="fcopy">
+        <div class="eyebrow"><span class="kc">●</span> Record</div>
+        <h3 class="split">Record your mix</h3>
+        <p>Click the round record button at the top right and Sholto records everything you play to a WAV file. The dot turns red and the time counts up beside it; click again to stop, and a message shows where the mix was saved.</p>
+        <p>Mixes go to your Music folder, or to any folder you pick with Folders… in the Settings menu.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="assets/record-mix.webp" width="500" height="64" loading="lazy" alt="The top bar while recording: the red record dot and 1:02:03 recorded">
+        <figcaption class="cap">Recording: the dot is red and the time counts up.</figcaption>
+      </figure>
+    </article>
   </div>
 
   <!-- ===================== CONTROLLER ===================== -->
@@ -250,7 +377,7 @@
             <button class="copybtn" type="button" data-copy="cmd"><span>Copy</span></button>
           </div>
           <ol class="steps">
-            <li><span class="n">1</span>Finds the newest release on GitHub and downloads it into <code>~/sholto</code>.</li>
+            <li><span class="n">1</span>Fetches the installer, <code>sholto-setup</code>, which finds the newest release on GitHub and downloads it into <code>~/sholto</code>.</li>
             <li><span class="n">2</span>Installs ffmpeg, and offers to set up real-time audio so the music does not drop out. It asks for your password once. Stems run natively (htdemucs through ONNX Runtime); Meta's weights download on first use. Beat finding is built in.</li>
             <li><span class="n">3</span>Adds Sholto to your app menu and starts it. It scans your Music folder; press 1 or 2 to load a track.</li>
           </ol>
@@ -262,13 +389,13 @@
             <pre>mkdir -p ~/sholto
 tar -xzf ~/Downloads/sholto-linux-x64.tar.gz -C ~/sholto
 cd ~/sholto
-bash install-deps.sh
+./sholto-setup
 ./Sholto</pre>
           </details>
           <details class="alt">
             <summary>Build from source</summary>
             <pre>git clone https://github.com/freedomfirst26/sholto.git
-cd Sholto
+cd sholto
 bash install.sh
 dotnet run -c Release --project src/Sholto.Host</pre>
           </details>
@@ -279,7 +406,7 @@ dotnet run -c Release --project src/Sholto.Host</pre>
           <dl>
             <div><dt>Computer</dt><dd>64-bit Linux with a desktop and sound (Ubuntu, Mint, Pop!_OS or Debian for the installer).</dd></div>
             <div><dt>Controller</dt><dd><span class="dot" style="background:var(--ok)"></span>Pioneer DDJ-FLX4 is the only controller supported today. It is optional: mouse and keyboard work.</dd></div>
-            <div><dt>Graphics card</dt><dd>Optional. An NVIDIA card with the optional GPU pack (about 2.1&nbsp;GB, NVIDIA CUDA and cuDNN, offered by the installer) speeds up stems and beat finding.</dd></div>
+            <div><dt>Graphics card</dt><dd>Optional. An NVIDIA card with the optional GPU pack (about 2.1&nbsp;GB, NVIDIA CUDA and cuDNN, installed by the installer when it finds the card) speeds up stems and beat finding.</dd></div>
             <div><dt>Disk</dt><dd>About 175&nbsp;MB per track for stems, kept so they load instantly next time. Settings ▸ Folders… can put them on another drive.</dd></div>
             <div><dt>Speakers</dt><dd>Plug them into the FLX4's master output. Sholto's output picker recommends the controller.</dd></div>
           </dl>
@@ -304,9 +431,11 @@ dotnet run -c Release --project src/Sholto.Host</pre>
         <details><summary>Do I need a DDJ-FLX4?</summary><div><p>No, but it is the only controller Sholto supports right now; other controllers and generic MIDI controllers do not work yet. Everything works from the mouse and keyboard. Plug the FLX4 in at any time and a green dot in the top bar shows it is connected.</p></div></details>
         <details><summary>Where do my speakers go?</summary><div><p>Into the DDJ-FLX4's master output, with your headphones in its headphone socket. On first start Sholto asks where to play and marks the controller RECOMMENDED: master and headphones from two different sound cards crackle.</p></div></details>
         <details><summary>Will two tracks stay in sync?</summary><div><p>Yes, if they were made to a steady tempo, as most electronic music is. Once Magnalock holds, the decks stay together until you take one back. Sholto gives each track one tempo, so a track with a live drummer (disco, funk, rock) drifts from its grid and needs nudging by hand.</p></div></details>
-        <details><summary>Does it run on Windows?</summary><div><p>No. Sholto runs on Linux only for now.</p></div></details>
+        <details><summary>Does it run on Windows or macOS?</summary><div><p>No. Sholto runs on 64-bit Linux only.</p></div></details>
         <details><summary>What music does it play?</summary><div><p>mp3, FLAC, WAV, AIFF and M4A/AAC from your own music folder. It analyses each track once for beats, tempo and key, then remembers.</p></div></details>
-        <details><summary>Something did not install. How do I check?</summary><div><p>On Linux, run <code>bash install-deps.sh --verify</code> in <code>~/sholto</code>. It runs each tool for real and tells you which one is broken and what you lose without it. In the app, the status dot turns amber and lists the same.</p></div></details>
+        <details><summary>Something did not install. How do I check?</summary><div><p>On Linux, run <code>./sholto-setup verify</code> in <code>~/sholto</code>. It runs each tool for real and tells you which one is broken and what you lose without it. In the app, the status dot turns amber and lists the same.</p></div></details>
+        <!-- BYO-AI launch: the assistant part becomes "You can connect one you already use to help lay out your set lists."; add "sets" to what it reads -->
+        <details><summary>Does Sholto have AI in it?</summary><div><p>There is no AI assistant in it, and nothing in it picks or mixes your songs. The beat finder and the stem splitter are trained models that run on your own computer. You can connect an assistant you already use: today it can find songs in your library, load and sync the decks and set your cues when you ask, and help with laying out your set lists is coming. Nothing connects until you do, and you can switch it off in Settings. What the assistant reads (song titles, artists, tags, file locations and your decks) goes to the service behind it.</p></div></details>
         <details><summary>How do I update?</summary><div><p>Run the same install command again. It skips the download if you already have the newest release, and keeps the app-menu entry up to date.</p></div></details>
       </div>
     </div>
@@ -332,10 +461,18 @@ dotnet run -c Release --project src/Sholto.Host</pre>
       <a href="https://github.com/freedomfirst26/sholto/blob/main/docs/license.md">Licence</a>
       <a href="https://github.com/freedomfirst26/sholto/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a>
     </nav>
+    <nav aria-label="Sholto on Linux">
+      <a href="rekordbox-linux.html">Rekordbox alternative for Linux</a>
+      <a href="ddj-flx4-linux.html">DDJ-FLX4 on Linux</a>
+      <a href="linux-dj-stems.html">Stems on Linux</a>
+      <a href="sholto-vs-mixxx.html">Sholto and Mixxx</a>
+    </nav>
     <span style="margin-left:auto">GPL-3.0-or-later · open source, free for everyone, commercial licence available. Pioneer and DDJ-FLX4 are trademarks of their owners.</span>
   </div>
 </footer>
 
 <script src="main.js" defer></script>
+<script src="ai-demo.js" defer></script>
+<script src="set-demo.js" defer></script>
 </body>
 </html>

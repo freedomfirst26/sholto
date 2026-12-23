@@ -3,13 +3,14 @@
              xmlns:vm="using:Sholto.Interface.MainUI.ViewModels"
              xmlns:v="using:Sholto.Interface.MainUI.Views"
              xmlns:glance="using:Sholto.Interface.MainUI.ViewModels.Glance"
-             xmlns:data="using:Sholto.Data"
+             xmlns:data="using:Sholto.Data.Mixer"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
              xmlns:chips="using:Sholto.Interface.MainUI.Controls.Chips"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.SearchOverlay"
              x:DataType="vm:MainViewModel"
-             IsVisible="{Binding IsSearchOpen}"
+             IsVisible="{Binding IsSearchOpen}" Background="Transparent"
              Focusable="False">
 
     <UserControl.Resources>
@@ -575,7 +576,7 @@
                 <!-- Header strip: the two decks, wide. A click on a deck loads the highlighted song there. -->
                 <Border Grid.Row="0" Background="{DynamicResource SholtoSurface}"
                         BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,0,0,1"
-                        Padding="11,10" DataContext="{Binding Glance.Header}" x:DataType="glance:IGlanceHeaderViewModel">
+                        Padding="11,10" guide:GuideTarget.Id="search.slots" DataContext="{Binding Glance.Header}" x:DataType="glance:GlanceHeaderViewModel">
                     <ItemsControl ItemsSource="{Binding Slots}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
@@ -690,7 +691,8 @@
 
                 <!-- Query row: the box plus what the query was understood as. -->
                 <Border Grid.Row="1" Padding="12,8" BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,0,0,1">
-                    <Border Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
+                    <Border guide:GuideTarget.Id="search.query"
+                            Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
                             BorderThickness="1" CornerRadius="6" Padding="10,0">
                         <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
                             <TextBlock Grid.Column="0" Text="🔍" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0"
@@ -710,7 +712,7 @@
                             </ItemsControl>
                             <TextBox x:Name="QueryBox" Grid.Column="2"
                                      Text="{Binding Glance.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Watermark="Name, initials (bsn), bpm:128, key:8A, #tag"
+                                     PlaceholderText="Name, initials (bsn), bpm:128, key:8A, #tag"
                                      FontSize="17" Padding="0,8" MinHeight="40"
                                      FontFamily="DejaVu Sans Mono, Consolas, monospace"
                                      BorderThickness="0" Background="Transparent"
@@ -756,7 +758,7 @@
                         <Grid RowDefinitions="Auto,*">
                         <!-- New crate / new tag from the "+" beside a heading: the name field opens above the list. -->
                         <v:NewNameField x:Name="RailNameField" Grid.Row="0" DataContext="{Binding Glance.NewName}" IsVisible="{Binding IsOpen}"/>
-                        <ListBox x:Name="RailList" Grid.Row="1" Classes="rail" Background="Transparent" BorderThickness="0"
+                        <ListBox x:Name="RailList" guide:GuideTarget.Id="search.rail" Grid.Row="1" Classes="rail" Background="Transparent" BorderThickness="0"
                                  Focusable="False" Padding="0,6" SelectionChanged="OnRailSelectionChanged">
                             <ListBox.DataTemplates>
                                 <DataTemplate DataType="glance:GlanceRailHeader" x:DataType="glance:GlanceRailHeader">
@@ -815,9 +817,8 @@
                                                 Background="{DynamicResource SholtoMint}" IsHitTestVisible="False"
                                                 IsVisible="{Binding IsActive}"/>
                                         <Grid ColumnDefinitions="Auto,*,28" Margin="12,0">
-                                            <Path Width="12" Height="12" VerticalAlignment="Center" Stretch="Uniform"
-                                                  Data="M6,1 L11,3.5 L11,8.5 L6,11 L1,8.5 L1,3.5 Z M1,3.5 L6,6 L11,3.5 M6,6 L6,11"
-                                                  Stroke="{DynamicResource SholtoMint}" StrokeThickness="1.2" StrokeJoin="Round"/>
+                                            <Path Width="14" Height="14" VerticalAlignment="Center" Stretch="Uniform"
+                                                  Fill="{DynamicResource SholtoMint}" Data="{StaticResource CrateIcon}"/>
                                             <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" FontSize="13.5" LineHeight="18"
                                                        Foreground="{DynamicResource SholtoMint}" TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center"/>
@@ -902,7 +903,7 @@
                                                           Stroke="{DynamicResource SholtoGenreChipForeground}" StrokeThickness="1.3"
                                                           StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Name}" FontSize="11" LineHeight="14"
-                                                           Foreground="{DynamicResource SholtoGenreChipForeground}"
+                                                           Foreground="{DynamicResource SholtoGenreChipText}"
                                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
                                             </Border>
@@ -1016,7 +1017,7 @@
 
                         <!-- The table is a virtualised ListBox filling its row: it is its own scroller, so only the
                              visible rows exist however many tracks the library has. -->
-                        <ListBox x:Name="ResultsList" Grid.Row="1" Classes="table"
+                        <ListBox x:Name="ResultsList" guide:GuideTarget.Id="search.results" Grid.Row="1" Classes="table"
                                  Background="Transparent" BorderThickness="0" Focusable="False" Padding="0"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  SelectionChanged="OnResultsSelectionChanged"
@@ -1117,7 +1118,7 @@
                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SholtoTextMuted}"/>
                                         <controls:StarRatingControl Grid.Column="7" Margin="12,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                                                    Rating="{Binding Row.Rating}" Star="{StaticResource RatingStarGlyph}"
+                                                                    Rating="{Binding Row.Rating}" PendingRating="{Binding Row.PendingStars}" Star="{StaticResource RatingStarGlyph}"
                                                                     FilledBrush="{DynamicResource SholtoAccent}"
                                                                     EmptyBrush="{DynamicResource SholtoTextMuted}"
                                                                     ToolTip.Tip="{Binding Row.RatingTip}"

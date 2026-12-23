@@ -1,8 +1,15 @@
 # Sholto — project guide for Claude
 
-Sholto is a 2-deck DJ application: .NET 10 + AvaloniaUI 11, targeting the Pioneer
-DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio). Local library, offline analysis, no cloud.
-Separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
+Sholto is a 2-deck DJ application: .NET 10 + AvaloniaUI 12, targeting the Pioneer
+DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio).
+Local library, offline analysis, no cloud. Linux is the only supported system: the Windows code is
+parked on branch `park/windows`. Separate-speaker master routing (`PipeWireRouter`) needs PipeWire.
+
+## Privacy
+
+Never write the owner's or any contributor's personal name anywhere in this repository or on GitHub: code, comments, tests, docs, plans, CHANGELOG, commit messages, branch names, PR titles and bodies. Say 'the maintainer' (decisions, approvals, hardware) or 'the DJ' (how the app is used).
+
+GitHub checks this on every pull request: the `privacy` workflow (`.github/workflows/privacy.yml`, since #282) fails when added lines, new file names, commit messages, or the PR title or body contain personal details. It is a safety net: names are only caught when the `SHOLTO_PRIVATE_TERMS` secret is set, and it is not a required check, so follow the rule yourself. See "Personal details check" in `docs/developers.md`.
 
 ## Repository layout
 
@@ -10,7 +17,7 @@ Separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 
 | Project | Role |
 |---|---|
-| `src/Sholto.Host` | The exe (`Exe`, assembly `Sholto.dll`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s build everything; `SholtoOptions` registers the options. References every other `src/` project. |
+| `src/Sholto.Host` | The exe (`WinExe`, assembly `Sholto.dll`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s build everything; `SholtoOptions` registers the options. References every other `src/` project. |
 | `src/Sholto.Interface.MainUI` | Avalonia UI **library** (not an exe): `Views/` (`.axaml` + `.axaml.cs`), `ViewModels/`, custom-drawn `Controls/`, `Theming/`, `Themes/`. |
 | `src/Sholto.Data` | The bus: Commands, Queries, Events, `IAppThread`, `IFrameClock`. References nothing. |
 | `src/Sholto.App` | Headless core: decks (`DeckSession`), command handlers, mixer, Glance search, cue routing; the per-area `*Options` (`ScratchOptions`, `MagnetismOptions`, `GlanceOptions`). |
@@ -24,11 +31,14 @@ Separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 | `src/Sholto.App.Library` | Library/file metadata (z440.atl.core tag reading). |
 | `src/Sholto.App.Dsp` | Shared DSP primitives: crossover frequencies, crossfade curve. |
 | `src/Sholto.App.ExternalTools` | Boundary to the ffmpeg and stem-worker (`sholto-stems`) subprocesses. |
+| `src/Sholto.App.GpuPack` | The GPU pack pins (`gpu-pack.json`, embedded) and `GpuPackFolder`, shared by the installer, the stem worker and the beat tracker. References nothing. |
+| `src/Sholto.App.Setup` | The installer's logic: every step behind an interface (apt, GPU pack, real-time group, app-menu entry, releases) and the one `SetupFlow`; `SetupOptions`. |
+| `src/Sholto.Setup` | The installer exe, `sholto-setup`: command line and composition root. |
 | `src/Sholto.Interface.Faceplate` | On-screen controller guide; joined to `Sholto.Interface.Controller` by gesture name only. |
 | `src/Sholto.Interface.Faceplate.Devices` | Per-device faceplate layouts (`DdjFlx4/`). |
 | `tools/Sholto.Interface.Bench` | Dev-only headless interface (no Avalonia, no MainUI): renders decks to WAV, measures it, runs scripted scan/gesture/midi scenarios as Commands on the bus (`render`, `measure`, `state`, `headless`, `latency`). |
 | `tools/Sholto.Interface.MainUI.Harness` | Dev-only MainUI test harness: drives the real window with no screen via Avalonia.Headless (`ui`, `screenshot`). Run: `dotnet run --project tools/Sholto.Interface.MainUI.Harness -- ui --scenario x.json`. |
-| `tests/` | 15 test projects plus `Sholto.TestSupport` (see Tests below). |
+| `tests/` | 19 test projects plus the `Sholto.TestSupport*` helper libraries. |
 
 ## Build / run / test
 
@@ -39,8 +49,11 @@ dotnet run   --project src/Sholto.Host/Sholto.Host.csproj    # build + run (same
 dotnet run   --project src/Sholto.Host/Sholto.Host.csproj --no-build   # run last build
 ```
 
-`src/Sholto.Interface.MainUI` is a library; it cannot be run. Tests: `dotnet test Sholto.slnx`
-(or `just test`) runs every test project.
+`src/Sholto.Interface.MainUI` is a library; it cannot be run. Tests: `dotnet test --solution Sholto.slnx`
+(or `just test`) runs every test project; one project: `dotnet test --project tests/<name>`. Tests are xUnit v3 on
+Microsoft.Testing.Platform (`global.json` opts `dotnet test` into it), so VSTest switches do not work: filter with
+`--filter-trait` / `--filter-not-trait "Category=Timing"` / `--filter-class`, not `--filter`; no `--nologo`, `-m` or
+VSTest's hang timeout (use `--hangdump`); coverage is `just coverage`.
 
 ### ⚠️ The dll-not-rebuilding trap (read this before trusting a screenshot)
 
@@ -90,7 +103,7 @@ Audio goes to the DDJ-FLX4 over OSS when it is connected, so to prove sound reco
 
 ## Analysis pipeline (event-driven)
 
-`Sholto.App.Audio/TrackAnalysis.cs` fires a **typed event per analysis stage**, then a
+`Sholto.App.Audio/Loading/TrackAnalysis.cs` fires a **typed event per analysis stage**, then a
 generic `AnyReady`. UI ViewModels subscribe to only the events they depend on and
 re-notify just the affected bindings (cause→effect is explicit):
 
@@ -148,10 +161,11 @@ Beat detection is in process (`Sholto.App.BeatTracking`: an independent C# imple
 ## Code conventions
 
 - No statics except extension methods and what the language or a framework forces (`Main`, `const`, Avalonia property registrations, EF migrations). Collaborators come in through constructors; anything built once comes from an injected factory instance, built at a composition root. Call sites never pass raw recipe arguments; a factory names the recipe (e.g. `BeatgridFactory.None()`).
+- Interfaces are for collaborators: services, factories, stores, painters, anything with behaviour a caller might substitute. Plain data and presentation types (view models, models, records, DTOs, POCOs) get no interface; inject and bind them as concrete types.
 - Prefer primary constructors: `public sealed class TagService(IDbContextFactory<SholtoDbContext> factory, TagNameNormalizer normalizer)` with `private readonly IDbContextFactory<SholtoDbContext> _factory = factory;`. Members use the `_field`, never the bare parameter (avoids the CS9124 capture-plus-store shape).
 - Do not use a primary constructor for: constructors with logic beyond assignment, classes with several constructors, private constructors, XAML-created controls, EF `DbContext`/converters.
 - One top-level type per file, named for the type.
-- Analyzers vs analysis stages: an analyzer (`I*Analyzer`, extends the empty marker `IAnalyzer`, in `Sholto.App.Analysis/Analyzers/<Thing>/`) computes one result itself. An analysis stage (`*AnalysisStage`, extends the empty marker `IAnalysisStage`, in `Sholto.App.Analysis/Stages/`) is a composite that runs several analyzers and external-tool steps in a fixed order — e.g. `BasicAnalysisStage` (beats + waveform peaks + beatgrid), `StemAnalysisStage` (stem worker + stem peaks + vocal regions). A composite of analyzers is always named `...AnalysisStage`, never `...Analyzer`. `IAnalysisStep` is different again: one external-tool process (the stem worker).
+- Analyzers vs analysis stages: an analyzer (`I*Analyzer`, extends the empty marker `IAnalyzer`, in `Sholto.App.Analysis/Analyzers/<Thing>/`) computes one result itself. An analysis stage (`*AnalysisStage`, in `Sholto.App.Analysis/Stages/`) is a composite that runs several analyzers and external-tool steps in a fixed order — e.g. `BasicAnalysisStage` (beats + waveform peaks + beatgrid), `StemAnalysisStage` (stem worker + stem peaks + vocal regions). The interface differs: `StemAnalysisStage` implements `IStemStage`, which extends `IAnalysisStage<TResult>` (`IsAvailable` + `RunAsync`); `BasicAnalysisStage` implements `IAnalysisProvider`, because it is the compute tier of the basic-analysis provider chain (caches and backfills wrap it). A composite of analyzers is always named `...AnalysisStage`, never `...Analyzer`. `IAnalysisStep` is different again: one external-tool process (the stem worker).
 - Tunable values go in options, not magic numbers. Extract anything a DJ or developer might plausibly change — timings, durations, thresholds, limits, capacities — or any constant duplicated in two places, into the options class for its area (e.g. `ScratchOptions`, `MagnetismOptions`, `GlanceOptions`), or a new one, one type per file, each default equal to today's value. Register it in `SholtoOptions` (`Sholto.Host`).
 - Leave as `const`: maths constants, sentinels and guards, format or protocol facts (MIDI notes, buffer layouts), layout pixels in XAML, and theme colours (those belong in theme JSON).
 - A class takes `IOptions<XOptions>` in its constructor and reads `.Value` once there, into a field. Never read options per frame or per sample, and never on the audio thread.
@@ -179,18 +193,64 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - Alpha variations of a theme colour are applied in code (`WithAlpha`), not stored as separate keys.
 - Exception: drawings of physical hardware (e.g. `DdjFlx4Layout.axaml`, the Pioneer controller) are not theme data.
 
+## Where work runs
+
+- **All development work runs in cloud sessions**: builds, tests, refactors, fixes. They are
+  launched from a stub on the desktop with `claude --cloud`.
+- A cloud session starts from `origin/develop`, commits as it goes and pushes its own `claude/*`
+  branch (the one exception to `<type>/<topic>` naming). It never pushes `develop` or `main` and
+  never opens or merges PRs.
+- The desktop agent takes that branch through the PR flow in Git conventions below: it opens the
+  PR into `develop` and merges it itself (`--merge --delete-branch`). Anything into `main` still
+  waits for the maintainer.
+- Cloud builders run the full test suite once, at the end, before their final push (never between
+  steps), and put the pass/fail counts in the commit body. This is the gate, because CI runs only
+  before `main`.
+- The desktop does only what needs the maintainer's PC: the live music library and its data, audio
+  hardware and the DDJ-FLX4 controller.
+
+**Before your final push** (every builder, cloud or local), in this order:
+
+1. `CHANGELOG.md` line under `## Unreleased` for any user-visible change ([Releases and the changelog](#releases-and-the-changelog)).
+2. README and docs updated ([Keep the README and docs in sync](#keep-the-readme-and-docs-in-sync)); run the `ship-feature` skill, which covers steps 1, 2 and the merge and delete below.
+3. Full test suite once, pass/fail counts in the commit body (above).
+4. Merge the latest `develop` in, then merge your branch into `develop` (or the feature branch you were given) ([Git conventions](#git-conventions)).
+
+**After your PR merges**, try once to delete your branch (`gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`). If the proxy refuses, stop: never commit anything to a branch after its PR is merged (no `BLOCKED.md`, no note), because that leaves it one commit ahead of `develop` and looks unmerged. The desktop deletes merged branches.
+
+## Shipping a feature (ship-feature)
+
+Every builder runs the `ship-feature` skill (`.claude/skills/ship-feature/SKILL.md`) when it ships a change.
+
+- Changelog: `CHANGELOG.md`, under `## Unreleased`, headings New / Improved / Fixed / Housekeeping.
+- Features: `README.md` `## Features` table: extend the new feature's area row by a few words, or add a row for a new area; the full bullet goes in `docs/features.md`.
+- Base branch: `develop`. Merge: PR via `gh api` (cloud) or `gh pr merge --merge` (local), merge commit.
+- Delete your branch once after the merge; if refused, stop. Never commit to a branch after its PR is merged.
+
 ## Git conventions
 
 - Remote `origin` = `git@github-freedomfirst26:freedomfirst26/sholto.git` (SSH host
   alias `github-freedomfirst26`); commit identity `freedomfirst26`.
 - **Do NOT add a Claude co-author trailer to commits.**
-- Branch model (git-flow release branches):
+- Branch model:
   - `main` = released code only. `develop` = integration branch and the default branch.
-  - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR with CI green.
-  - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
-- **Agents never push to `main` or tag a final release.** Agents push their work branch
-  and open a PR into `develop` (`gh pr create --base develop`, or `gh api`). Agents may
-  commit and push work branches.
+  - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR, with no CI wait (`develop` has no required check).
+    The maintainer does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
+  - A release promotes `develop` to `main` directly; `develop` is never deleted. `release/vX.Y.Z` is cut from `develop`
+    only when the maintainer asks; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
+- **Agents never push to `main` or tag a final release.** Agents push their work branch,
+  open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), merge it
+  themselves straight away (`gh pr merge --merge --delete-branch`) and remove their worktree.
+  No CI wait, nothing waits on the maintainer.
+  The only exception is anything into `main` (release promote, hotfix): that stays a PR that
+  The maintainer merges; agents print the commands and stop.
+- **Delete branches once merged.** After a PR into `develop` merges, delete its branch: remote with `gh pr merge --delete-branch` (or `gh api -X DELETE repos/freedomfirst26/sholto/git/refs/heads/<branch>`), then the local branch and worktree. Never delete a branch that has an open PR.
+- **Plans live on feature branches, never on `develop`.** Plans, specs and test-run logs live only on the feature branch that does the work (e.g. `docs/plans/<feature>/` on that branch). Remove them before the branch merges into `develop`; `develop` and `main` never carry plans. A builder whose plan is on another branch reads it with `git show origin/<branch>:<path>`.
+- **CI runs only before `main`**: on pushes to `release/**` and on the PR into `main`. It does not run
+  for PRs into `develop` or pushes to `develop` and work branches. Anyone may run it by hand when a
+  change is risky: `gh workflow run ci.yml --ref <branch>`.
+- Compile and test in your own cloud session instead of pushing to CI to find compile errors. Desktop
+  agents must not push repeatedly to test.
 
 ## Keep the README and docs in sync
 
@@ -204,12 +264,13 @@ the change, not an afterthought:
 - **Added or changed a user-facing feature?** Add/adjust its bullet in the right
   section of `docs/features.md` (and the **Keyboard** / **Your DDJ-FLX4** lists there,
   and the guide's keyboard table, if it has a shortcut or control), in plain language
-  a layman understands. Only touch `README.md` if it changes a headline feature or
-  its picture.
+  a layman understands. Also mention it in `README.md`: extend its area's row in the `## Features`
+  table by a few words, or add a row for a new area (see [Shipping a feature](#shipping-a-feature-ship-feature)).
 - **Added a new external dependency** — a system package, a CLI tool the app shells
   out to, or a runtime the user must install? Add it to **What it needs** in
   `docs/install.md`, marked **required** or **optional** (state what's lost
-  without it), *and* to `install.sh`.
+  without it), *and* to `SetupOptions` and `IRuntimeDependencies` (`Sholto.App.Setup`), which
+  `sholto-setup` installs from.
 
 Do it in the same commit that adds the feature/dependency. Don't overclaim —
 only list formats/features that actually work (e.g. the decoder strategies in
@@ -271,24 +332,25 @@ Notes are hand-written in `CHANGELOG.md` (Keep a Changelog style), not auto-gene
 `### Housekeeping`. Write for a DJ, not a developer: what changed at the decks,
 one or two lines, no class or file names. Internal-only refactors don't get a line.
 
-**Release flow** (the user runs the tag and promote steps; agents never do). Details: `.claude/commands/release.md`.
+**Release flow** (the maintainer merges into `main` and tags the final release; agents never do). Details: `.claude/commands/release.md`.
 
-1. **Cut RC:** branch `release/vX.Y.Z` from `develop`. There, rename `## Unreleased` to
-   `## vX.Y.Z` (fresh empty `## Unreleased` above), commit, push, tag `vX.Y.Z-rc.1`.
-   `release.yml` builds it as a prerelease (pages skips it); it reuses the `## vX.Y.Z` notes.
-2. **Test the RC on the maintainer's decks.** Fixes go on the release branch only; each fix gets a new tag
-   (`-rc.2`, ...) and is merged back to `develop`.
-3. **Promote:** PR `release/vX.Y.Z` -> `main` merged with a **merge commit** (never squash). Tag
-   `vX.Y.Z` on the merge commit and push it; check `git diff vX.Y.Z-rc.N vX.Y.Z` is empty (the final
-   tag must be the tested RC). `release.yml` rejects a final tag not on `origin/main`.
-4. **Merge back:** merge `main` into `develop`, delete `release/vX.Y.Z`.
-5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
+1. **Cut the changelog on `develop`** (CI switched on first): rename `## Unreleased` to `## vX.Y.Z — YYYY-MM-DD`
+   with a fresh empty `## Unreleased` above, landed by PR. Tag `vX.Y.Z-rc.1` on it; `release.yml` builds it as a
+   prerelease (pages skips it) and reuses the `## vX.Y.Z` notes.
+2. **Test the RC on the maintainer's decks.** Fixes land on `develop` by PR; each gets a new tag (`-rc.2`, ...).
+3. **Promote:** PR `develop` -> `main`, `build-and-test` and `privacy` both green, merged with a **merge commit**
+   (never squash, never deleting `develop`). Tag `vX.Y.Z` on the merge commit and push it; `git diff vX.Y.Z-rc.N vX.Y.Z`
+   must be empty. `release.yml` rejects a final tag not on `origin/main`.
+4. **After:** start the website by hand from `main` (`gh workflow run pages.yml --ref main`) and merge `main` back into `develop`.
+5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge `main` into `develop`.
 
 `.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file
-linux-x64 build (README + LICENSE + THIRD-PARTY-NOTICES + docs/license.md + install-deps.sh,
-sholto-deps.sh, get-sholto.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a version-less alias
+linux-x64 build (`Sholto`, `sholto-stems`, the installer `sholto-setup`, the MCP bridge `sholto-mcp`, `models/`, README + LICENSE +
+THIRD-PARTY-NOTICES + docs/license.md into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a version-less alias
 (`sholto-linux-x64.tar.gz`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
-body, and creates the GitHub Release with both archives attached. If the section is missing it warns
+body, and creates the GitHub Release with the archive and the standalone installer
+(`sholto-setup-linux-x64`) attached. The archive carries no install scripts;
+`get-sholto.sh` (the `curl | bash` bootstrap) and `install.sh` (build from source) are the only ones left. If the section is missing it warns
 and falls back to GitHub's auto-generated commit list.
 
 Versioning: pre-1.0 semver. Bump the minor for new features, the patch for a

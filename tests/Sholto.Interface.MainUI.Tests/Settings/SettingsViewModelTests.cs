@@ -1,10 +1,14 @@
 using Avalonia.Input;
-using Sholto.Data;
+using Sholto.Data.Assistant;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.ViewModels;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Settings;
 
 /// <summary>The Settings overlay's view model mirrors the App's backspin time and distance and sends the user's
 /// changes, snapped and clamped, as <see cref="SetBackspinTime"/> and <see cref="SetBackspinDistance"/>.</summary>
@@ -13,12 +17,14 @@ public class SettingsViewModelTests
     private readonly DataBus _bus = new(new ThrowingFailureSink());
     private readonly List<SetBackspinTime> _times = [];
     private readonly List<SetBackspinDistance> _distances = [];
+    private readonly List<SetAssistantAccess> _access = [];
     private readonly SettingsViewModel _vm;
 
     public SettingsViewModelTests()
     {
         _bus.Register(new TimeRecorder(_times));
         _bus.Register(new DistanceRecorder(_distances));
+        _bus.Register(new AccessRecorder(_access));
         _vm = new SettingsViewModel(_bus, _bus, new KnobScaleFactory());
     }
 
@@ -32,6 +38,12 @@ public class SettingsViewModelTests
     {
         private readonly List<SetBackspinDistance> _sent = sent;
         public void Handle(in SetBackspinDistance command) => _sent.Add(command);
+    }
+
+    private sealed class AccessRecorder(List<SetAssistantAccess> sent) : ICommandHandler<SetAssistantAccess>
+    {
+        private readonly List<SetAssistantAccess> _sent = sent;
+        public void Handle(in SetAssistantAccess command) => _sent.Add(command);
     }
 
     [Fact]
@@ -67,7 +79,7 @@ public class SettingsViewModelTests
         Assert.True(_vm.IsOpen);
         _vm.Close();
         Assert.False(_vm.IsOpen);
-        Assert.Equal([nameof(ISettingsViewModel.IsOpen), nameof(ISettingsViewModel.IsOpen)], changes);
+        Assert.Equal([nameof(SettingsViewModel.IsOpen), nameof(SettingsViewModel.IsOpen)], changes);
     }
 
     [Fact]
@@ -134,7 +146,7 @@ public class SettingsViewModelTests
     {
         Assert.Equal("SETTINGS", _vm.Eyebrow);
         Assert.Equal(ModalTone.Accent, _vm.Tone);
-        Assert.Equal("Platter feel", _vm.Title);
+        Assert.Equal("Platter feel and AI assistant", _vm.Title);
         Assert.Equal("Changes apply straight away and are remembered.", _vm.Subtitle);
         Assert.Equal(ModalWidth.Regular, _vm.Width);
         Assert.Equal(new ModalButtons("Close", null, null), _vm.Buttons);
@@ -160,7 +172,7 @@ public class SettingsViewModelTests
     }
 
     [Fact]
-    public void Tab_switches_which_knob_the_keys_move_and_shift_tab_does_too()
+    public void Tab_goes_time_distance_switch_and_shift_tab_goes_back()
     {
         Assert.True(_vm.HandleKey(Key.Tab, KeyModifiers.None));
         Assert.Same(_vm.Distance, _vm.ActiveKnob);
@@ -171,11 +183,112 @@ public class SettingsViewModelTests
         Assert.Equal(0.6, _vm.Time.Value);
         Assert.Equal(2.25, Assert.Single(_distances).Beats);
         Assert.Empty(_times);
-        Assert.True(_vm.HandleKey(Key.Tab, KeyModifiers.Shift));
+
+        Assert.True(_vm.HandleKey(Key.Tab, KeyModifiers.None));
+        AssertSwitchIsActive();
+        Assert.True(_vm.HandleKey(Key.Tab, KeyModifiers.None));
         Assert.Same(_vm.Time, _vm.ActiveKnob);
         Assert.True(_vm.Time.IsActive);
+        Assert.False(_vm.IsAssistantActive);
+
+        Assert.True(_vm.HandleKey(Key.Tab, KeyModifiers.Shift));
+        AssertSwitchIsActive();
+        Assert.True(_vm.HandleKey(Key.Tab, KeyModifiers.Shift));
+        Assert.Same(_vm.Distance, _vm.ActiveKnob);
+    }
+
+    private void AssertSwitchIsActive()
+    {
+        Assert.True(_vm.IsAssistantActive);
+        Assert.Null(_vm.ActiveKnob);
+        Assert.False(_vm.Time.IsActive);
         Assert.False(_vm.Distance.IsActive);
     }
+
+    private void TabToTheSwitch()
+    {
+        _vm.HandleKey(Key.Tab, KeyModifiers.None);
+        _vm.HandleKey(Key.Tab, KeyModifiers.None);
+    }
+
+    [Theory]
+    [InlineData(Key.Space)]
+    [InlineData(Key.Enter)]
+    public void Space_and_enter_flip_the_switch(Key key)
+    {
+        TabToTheSwitch();
+
+        Assert.True(_vm.HandleKey(key, KeyModifiers.None));
+        Assert.True(_vm.AssistantOn);
+        Assert.True(_vm.HandleKey(key, KeyModifiers.None));
+        Assert.False(_vm.AssistantOn);
+
+        Assert.Equal([true, false], _access.Select(c => c.On));
+        Assert.Equal(InterfaceIds.MainUI, _access[0].Origin.InterfaceId);
+    }
+
+    [Theory]
+    [InlineData(Key.Left)]
+    [InlineData(Key.Right)]
+    [InlineData(Key.Up)]
+    [InlineData(Key.Down)]
+    [InlineData(Key.Home)]
+    [InlineData(Key.End)]
+    public void Arrows_home_and_end_do_nothing_on_the_switch(Key key)
+    {
+        TabToTheSwitch();
+
+        Assert.True(_vm.HandleKey(key, KeyModifiers.None));
+
+        Assert.Empty(_access);
+        Assert.Empty(_times);
+        Assert.Empty(_distances);
+    }
+
+    [Fact]
+    public void Space_on_a_knob_does_not_flip_the_switch()
+    {
+        _vm.HandleKey(Key.Space, KeyModifiers.None);
+
+        Assert.False(_vm.AssistantOn);
+        Assert.Empty(_access);
+    }
+
+    [Fact]
+    public void The_apps_assistant_state_is_shown_and_not_sent_back()
+    {
+        var changes = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        _bus.Publish(new AssistantAccessChanged(true, "taken"));
+
+        Assert.True(_vm.AssistantOn);
+        Assert.Equal("taken", _vm.AssistantProblem);
+        Assert.True(_vm.HasAssistantProblem);
+        Assert.Contains(nameof(SettingsViewModel.AssistantOn), changes);
+        Assert.Contains(nameof(SettingsViewModel.AssistantProblem), changes);
+        Assert.Contains(nameof(SettingsViewModel.HasAssistantProblem), changes);
+
+        _bus.Publish(new AssistantAccessChanged(false, null));
+
+        Assert.False(_vm.AssistantOn);
+        Assert.False(_vm.HasAssistantProblem);
+        Assert.Empty(_access);
+    }
+
+    [Fact]
+    public void Turning_the_switch_off_hides_its_problem()
+    {
+        _bus.Publish(new AssistantAccessChanged(true, "taken"));
+
+        _vm.AssistantOn = false;
+
+        Assert.False(_vm.HasAssistantProblem);
+        Assert.False(Assert.Single(_access).On);
+    }
+
+    [Fact]
+    public void The_key_hint_names_the_switch() => Assert.Contains("Space flips the switch", _vm.KeyHint);
 
     [Fact]
     public void Home_and_end_jump_the_active_knob_to_its_ends()

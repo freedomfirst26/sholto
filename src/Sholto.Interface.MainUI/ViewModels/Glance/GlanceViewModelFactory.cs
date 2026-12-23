@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.ViewModels.Naming;
 
@@ -9,9 +12,9 @@ namespace Sholto.Interface.MainUI.ViewModels.Glance;
 /// collaborators and hands them in through the constructor.</summary>
 public sealed class GlanceViewModelFactory(
     ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
-    IFrameClock clock, IGlanceRowSource rowSource, ITagRecency tagRecency, IGlanceHeaderViewModel header,
+    IFrameClock clock, IGlanceRowSource rowSource, ITagRecency tagRecency, GlanceHeaderViewModel header,
     IMotionPreference motion, IOptions<GlanceViewOptions> options,
-    ILogFactory logs) : IGlanceViewModelFactory
+    IRatingClickConfirm ratings, ILogFactory logs) : IGlanceViewModelFactory
 {
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -20,9 +23,10 @@ public sealed class GlanceViewModelFactory(
     private readonly IFrameClock _clock = clock;
     private readonly IGlanceRowSource _rowSource = rowSource;
     private readonly ITagRecency _tagRecency = tagRecency;
-    private readonly IGlanceHeaderViewModel _header = header;
+    private readonly GlanceHeaderViewModel _header = header;
     private readonly IMotionPreference _motion = motion;
     private readonly IOptions<GlanceViewOptions> _options = options;
+    private readonly IRatingClickConfirm _ratings = ratings;
     private readonly ILogFactory _logs = logs;
 
     public GlanceViewModel Create() => new(
@@ -32,6 +36,7 @@ public sealed class GlanceViewModelFactory(
         new GlanceRail(_asker, _appThread, _tagRecency, new GlanceRailItemsFactory(), _options, _logs),
         new GlanceTrackList(_sender, _tagRecency, _clock, _options), new GlanceRowSorter(),
         new NewNameEntryViewModel(_asker, _sender, _appThread, _tagRecency, new NewNameValidator()),
+        _ratings,
         _options.Value.KeyboardShortcutsEnabled, _options.Value.TrackListLandedFlashMs,
         _options.Value.EmptySlotOpacity);
 }

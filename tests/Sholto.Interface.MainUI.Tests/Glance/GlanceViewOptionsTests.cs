@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
@@ -29,8 +30,12 @@ public class GlanceViewOptionsTests
         Assert.Equal(0.3, new DeckViewOptions().StemChipMinOpacity);
 
     [Fact]
-    public void Beat_fx_label_linger_defaults_to_two_seconds() =>
-        Assert.Equal(2.0, new DeckViewOptions().BeatFxLabelLingerSeconds);
+    public void Stem_band_down_level_defaults_to_five_hundredths() =>
+        Assert.Equal(0.05, new DeckViewOptions().StemBandDownLevel);
+
+    [Fact]
+    public void Pad_effect_label_linger_defaults_to_two_seconds() =>
+        Assert.Equal(2.0, new DeckViewOptions().PadEffectLabelLingerSeconds);
 
     [Fact]
     public void Waveform_style_defaults_equal_the_former_constants()

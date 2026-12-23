@@ -8,7 +8,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Sholto.Data;
+using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -82,7 +82,7 @@ public partial class SearchOverlay : UserControl
         SearchPanel.MaxHeight = Math.Max(MinPanelHeight, window.Height * HeightShare);
     }
 
-    private IGlanceViewModel? Glance => _vm?.Glance;
+    private GlanceViewModel? Glance => _vm?.Glance;
 
     private void Attach()
     {
@@ -134,23 +134,23 @@ public partial class SearchOverlay : UserControl
         {
             switch (e.PropertyName)
             {
-                case nameof(IGlanceViewModel.Rows): _results.Sync(g); break;
-                case nameof(IGlanceViewModel.TableIndex): _results.SyncHighlight(g); break;
-                case nameof(IGlanceViewModel.RailItems): _rail.Sync(g); break;
-                case nameof(IGlanceViewModel.RailIndex): _rail.SyncHighlight(g); break;
-                case nameof(IGlanceViewModel.Zone): SyncZone(); break;
-                case nameof(IGlanceViewModel.Target): SyncTarget(); break;
-                case nameof(IGlanceViewModel.TrackListCount): OnTrackListCount(g); break;
-                case nameof(IGlanceViewModel.Chips): SyncChips(); break;
-                case nameof(IGlanceViewModel.IsReassessing): _results.SyncReassessing(g); break;
-                case nameof(IGlanceViewModel.ScopeEmptyText): _results.SyncEmpty(g); break;
+                case nameof(GlanceViewModel.Rows): _results.Sync(g); break;
+                case nameof(GlanceViewModel.TableIndex): _results.SyncHighlight(g); break;
+                case nameof(GlanceViewModel.RailItems): _rail.Sync(g); break;
+                case nameof(GlanceViewModel.RailIndex): _rail.SyncHighlight(g); break;
+                case nameof(GlanceViewModel.Zone): SyncZone(); break;
+                case nameof(GlanceViewModel.Target): SyncTarget(); break;
+                case nameof(GlanceViewModel.TrackListCount): OnTrackListCount(g); break;
+                case nameof(GlanceViewModel.Chips): SyncChips(); break;
+                case nameof(GlanceViewModel.IsReassessing): _results.SyncReassessing(g); break;
+                case nameof(GlanceViewModel.ScopeEmptyText): _results.SyncEmpty(g); break;
             }
         }
         switch (e.PropertyName)
         {
-            case nameof(IGlanceViewModel.ClearArmedText): SyncClearHint(); break;
-            case nameof(IGlanceViewModel.CompletionSuffix):
-            case nameof(IGlanceViewModel.Query): SyncCompletion(); break;
+            case nameof(GlanceViewModel.ClearArmedText): SyncClearHint(); break;
+            case nameof(GlanceViewModel.CompletionSuffix):
+            case nameof(GlanceViewModel.Query): SyncCompletion(); break;
         }
     }
 
@@ -190,7 +190,7 @@ public partial class SearchOverlay : UserControl
     private void SyncChips()
     {
         if (Glance is not { } glance) return;
-        QueryBox.Watermark = glance.Chips.Count > 0 ? ChipWatermark : DefaultWatermark;
+        QueryBox.PlaceholderText = glance.Chips.Count > 0 ? ChipWatermark : DefaultWatermark;
         RemoveChipHint.IsVisible = glance.Chips.Count > 0;
         _results.SyncEmpty(glance);
     }
@@ -212,7 +212,7 @@ public partial class SearchOverlay : UserControl
     }
 
     /// <summary>The Track List grew while search is open: its entry in the side list shows where it landed.</summary>
-    private void OnTrackListCount(IGlanceViewModel glance)
+    private void OnTrackListCount(GlanceViewModel glance)
     {
         var added = glance.TrackListCount - _lastTrackListCount;
         _lastTrackListCount = glance.TrackListCount;
@@ -225,7 +225,7 @@ public partial class SearchOverlay : UserControl
     /// <summary>The rail's name field closed: the keyboard goes back to the search box.</summary>
     private void OnNewNameChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ViewModels.Naming.INewNameEntry.IsOpen) && _vm?.Glance.NewName.IsOpen == false && IsVisible)
+        if (e.PropertyName == nameof(ViewModels.Naming.NewNameEntryViewModel.IsOpen) && _vm?.Glance.NewName.IsOpen == false && IsVisible)
             Dispatcher.UIThread.Post(() => QueryBox.Focus());
     }
 
@@ -367,7 +367,7 @@ public partial class SearchOverlay : UserControl
     }
 
     /// <summary>Moves the highlight to the row a control belongs to; false when it is no longer in the list.</summary>
-    private bool HighlightRowOf(object? sender, out IGlanceViewModel glance)
+    private bool HighlightRowOf(object? sender, out GlanceViewModel glance)
     {
         glance = null!;
         if (Glance is not { } g || sender is not Control { DataContext: GlanceRow row }) return false;
@@ -464,7 +464,7 @@ public partial class SearchOverlay : UserControl
     private void OnResultStarClicked(object? sender, StarClickedEventArgs e)
     {
         if (sender is Control { DataContext: GlanceRow row } && _vm is not null)
-            _vm.Glance.ClickStar(row.FilePath, row.Row.Rating, e.Star);
+            _vm.Glance.ClickStar(row.Row, e.Star);
         e.Handled = true;
         QueryBox.Focus();
     }

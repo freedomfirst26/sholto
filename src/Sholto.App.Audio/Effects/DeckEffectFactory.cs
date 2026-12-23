@@ -1,0 +1,69 @@
+using Microsoft.Extensions.Options;
+using SoundFlow.Abstracts;
+using SoundFlow.Structs;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Tempo;
+using Sholto.Data.Effects;
+using SfEngine = SoundFlow.Abstracts.AudioEngine;
+
+namespace Sholto.App.Audio.Effects;
+
+/// <summary>
+/// One deck's post-mix effect chain, as an ORDERED list of factories rather
+/// than hardcoded types. <see cref="Deck.AttachEngine"/> walks this in order
+/// and adds each built modifier to the deck's mixer. List order is chain
+/// order, because SoundFlow's own <c>SoundComponent.Process</c> iterates its
+/// modifier array in the order modifiers were added.
+///
+/// A factory can't run before <c>AttachEngine</c> has the SoundFlow engine
+/// and format — that constraint is why this is a list of delegates handed in
+/// at composition (<see cref="DeckFactory"/>/<c>SholtoStackFactory</c>,
+/// <c>BenchDeckFactory</c>) rather than a list of already-built modifiers.
+/// </summary>
+public sealed class DeckEffectFactory : IDeckEffectFactory
+{
+    /// <summary>Builds the chain, handing the shared <paramref name="tempoMath"/>
+    /// to the tempo-synced effects that need it at their construction.</summary>
+    public DeckEffectFactory(
+        ITempoMath tempoMath,
+        IOptions<TrimOptions> trimOptions,
+        IOptions<EffectDriveOptions> driveOptions,
+        IOptions<PadEffectOptions> padEffectOptions)
+    {
+        var padEffects = padEffectOptions.Value;
+        var trim = trimOptions.Value;
+        float driveReference = (float)driveOptions.Value.InputReference;
+        Chain =
+        [
+            (_, format) => new BiquadEq3Band(format, new EffectOutputStage(format)),
+            (_, format) => new DjFilter(format, new EffectOutputStage(format), driveReference),
+            (_, format) => new EchoEffect(format, tempoMath, new EffectOutputStage(format)),
+            (_, format) => new BeatRepeatEffect(format, tempoMath, new EffectOutputStage(format)),
+            (_, format) => new CrushEffect(format, new EffectOutputStage(format), driveReference),
+            (_, format) => new TransEffect(format, new EffectOutputStage(format)),
+            // PAD FX1 pads 5-7.
+            (_, format) => new ReverbEffect(format, tempoMath, new EffectOutputStage(format), padEffects),
+            (_, format) => new FlangerEffect(format, new EffectOutputStage(format), padEffects),
+            (_, format) => new FilterSweepEffect(format, new EffectOutputStage(format), padEffects),
+        ];
+        DeckChain =
+        [
+            (_, format) => new TrimEffect(format, new EffectOutputStage(format), trim),
+            // Chain[1] is the COLOR filter: it goes last so it colours the pad FX as well as the dry deck (a pad
+            // effect engaged while the knob is turned still follows the knob).
+            Chain[0], .. Chain.Skip(2),
+            Chain[1],
+        ];
+    }
+
+    /// <summary>The effects at their fixed positions: EQ, COLOR filter, then the pad FX (echo, beat-repeat, crush, trans,
+    /// reverb, flanger, filter sweep). Shared by the real app (<c>SholtoStackFactory</c>) and Sholto.Interface.Bench
+    /// (<c>BenchDeckFactory</c>) so both build identical effects; a deck plays them in <see cref="DeckChain"/> order.</summary>
+    public IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> Chain { get; }
+
+    /// <summary>What a deck is built with: the TRIM gain first (ahead of the EQ), then the EQ, the pad FX (echo, roll,
+    /// crush, trans, reverb, flanger, filter sweep) and the COLOR filter LAST, so the filter stacks with them. Kept apart from
+    /// <see cref="Chain"/> so the effects keep their positions there.</summary>
+    public IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> DeckChain { get; }
+}

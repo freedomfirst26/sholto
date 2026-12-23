@@ -1,9 +1,15 @@
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Harmony;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Loading;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Effects;
+using Sholto.Data.Loading;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
 
 namespace Sholto.App.Decks;
 
@@ -29,6 +35,10 @@ public interface IDeckSession : IDeckPorts
     /// Not raised for a multiplier restored from disk by a load.</summary>
     event Action<string, double>? BpmMultiplierChosen;
 
+    /// <summary>The user turned this deck's Key lock on or off, with the new value; not raised by
+    /// <see cref="RestoreKeyLock"/>. The lifecycle remembers it per deck.</summary>
+    event Action<bool>? KeyLockChosen;
+
     // ---- Load ---------------------------------------------------------------------------------
     Track? LoadedTrack { get; }
     DeckLoadState LoadState { get; }
@@ -45,6 +55,15 @@ public interface IDeckSession : IDeckPorts
     void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0);
 
     void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0);
+
+    /// <summary>As <see cref="LoadTrack(Track, string, float[], double)"/>, from decoded audio in a (pooled) buffer; the deck takes the caller's
+    /// reference. By default copies to an exact array.</summary>
+    void LoadTrack(Track track, string filePath, AudioSamples audio, double bpmMultiplier = 1.0)
+    {
+        var exact = audio.Samples.ToExactArray();
+        audio.Samples.Release();
+        LoadTrack(track, filePath, exact, bpmMultiplier);
+    }
 
     void LoadFailed();
 
@@ -71,6 +90,16 @@ public interface IDeckSession : IDeckPorts
     /// <summary>The per-frame tick: follow the audio deck's transport and position, then advance the
     /// end-of-track flash from the frame clock. Allocates nothing.</summary>
     void SyncPlayPosition();
+
+    /// <summary>Monotonic ticks (<see cref="Sholto.Data.Timing.IMonotonicClock"/> time base) at which <see cref="PlayPosition"/> was true,
+    /// from the audio callback's stamp; 0 when there is none.</summary>
+    long AnchorTicks { get; }
+
+    /// <summary>The playhead is moving on its own right now: playing, and not scrubbed or scratched.</summary>
+    bool IsAdvancing { get; }
+
+    /// <summary>How fast <see cref="PlayPosition"/> grows per second while advancing: playback speed over the track's length in seconds.</summary>
+    double PlayRatePerSec { get; }
 
     // ---- Analysis, markers, segments ----------------------------------------------------------
     TrackAnalysis Analysis { get; }
@@ -118,6 +147,10 @@ public interface IDeckSession : IDeckPorts
     /// (clamped to the fader range). False when there is nothing to do.</summary>
     bool MatchEffectiveBpm(double targetBpm);
 
+    /// <summary>Play at <paramref name="bpm"/>, a tempo chosen on purpose, wherever the physical fader is (clamped to the
+    /// fader range); soft takeover then holds it until the fader crosses it. False with no analysed tempo or no range.</summary>
+    bool SetEffectiveBpm(double bpm);
+
     /// <summary>Where the physical tempo fader last was (0..1), even while soft takeover ignored it; NaN until it has moved.</summary>
     double PhysicalTempoPosition { get; }
 
@@ -128,6 +161,20 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>Cycle the pitch-fader range: 6 % -> 10 % -> 16 % -> WIDE -> 6 %.</summary>
     void CycleTempoRange();
+
+    // ---- Key lock -----------------------------------------------------------------------------
+
+    /// <summary>Key lock: tempo changes keep the track in its key. Raises <see cref="DeckChange.KeyLock"/>.</summary>
+    bool KeyLock { get; }
+
+    /// <summary>The user sets Key lock; raises <see cref="KeyLockChosen"/> when it changes.</summary>
+    void SetKeyLock(bool on);
+
+    /// <summary>The user flips Key lock; raises <see cref="KeyLockChosen"/>.</summary>
+    void ToggleKeyLock();
+
+    /// <summary>Key lock from disk: changes the deck, never raises <see cref="KeyLockChosen"/>.</summary>
+    void RestoreKeyLock(bool on);
 
     // ---- Grid, tune editor --------------------------------------------------------------------
     bool GridEditActive { get; }
@@ -171,6 +218,11 @@ public interface IDeckSession : IDeckPorts
 
     void SetCrossfadeGain(float gain);
 
+    /// <summary>Automation gain 0..1 (default 1), multiplied into the mixer volume on top of the DJ's
+    /// channel x crossfade gain. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or
+    /// <see cref="IsMuted"/>, and raises no change.</summary>
+    double AutomationGain { get; set; }
+
     bool CueActive { get; set; }
 
     bool EchoActive { get; set; }
@@ -186,4 +238,12 @@ public interface IDeckSession : IDeckPorts
     /// <summary>The deck's trans (beat gate): engaged while held. Setting it drives the effect and publishes
     /// <see cref="TransChanged"/>.</summary>
     bool TransActive { get; set; }
+
+    /// <summary>True while the held PAD FX1 effect <paramref name="effectId"/> (a <see cref="DeckEffectIds"/> id: Reverb, Flanger or
+    /// Filter sweep) is engaged on this deck.</summary>
+    bool IsPadEffectActive(string effectId);
+
+    /// <summary>Engage or release a held PAD FX1 effect: drives the effect's enable parameter and publishes
+    /// <see cref="PadEffectChanged"/>. Unknown ids do nothing.</summary>
+    void SetPadEffectActive(string effectId, bool on);
 }

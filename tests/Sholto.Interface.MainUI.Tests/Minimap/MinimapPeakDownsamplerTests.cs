@@ -1,6 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.MainUI.Controls.Minimap;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.Interface.MainUI.Tests.Minimap;
 

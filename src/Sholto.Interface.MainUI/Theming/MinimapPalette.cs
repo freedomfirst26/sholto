@@ -1,5 +1,5 @@
 using Avalonia.Media;
-using Sholto.Data;
+using Sholto.Data.Decks;
 
 namespace Sholto.Interface.MainUI.Theming;
 
@@ -19,10 +19,9 @@ public sealed record MinimapPalette(
     Color BuildUp,
     Color Drop,
     Color Breakdown,
-    Color Verse,
-    Color Chorus,
     Color Bridge,
-    Color Outro)
+    Color Outro,
+    Color Transition)   // phrase transition: the box round the coming mix (the theme's "transition", else primary)
 {
     /// <summary>The colour of a section kind; a neutral <see cref="DeckSectionKind.Section"/> takes the label
     /// colour, which the minimap bakes as a quiet tint.</summary>
@@ -32,8 +31,6 @@ public sealed record MinimapPalette(
         DeckSectionKind.Build     => BuildUp,
         DeckSectionKind.Drop      => Drop,
         DeckSectionKind.Breakdown => Breakdown,
-        DeckSectionKind.Verse     => Verse,
-        DeckSectionKind.Chorus    => Chorus,
         DeckSectionKind.Bridge    => Bridge,
         DeckSectionKind.Outro     => Outro,
         _                         => Label,

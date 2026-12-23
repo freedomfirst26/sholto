@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
-using Sholto.Data;
 using SkiaSharp;
 
 namespace Sholto.Interface.MainUI.Controls;

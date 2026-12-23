@@ -1,6 +1,7 @@
-using Sholto.App.Audio;
+using Sholto.App.Analysis.Analyzers.Beats;
+using Sholto.App.Audio.Decks;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>A beatgrid that records the calls it gets and does nothing else.</summary>
 internal sealed class F9SpyBeatgrid : IDeckBeatgrid
@@ -17,6 +18,11 @@ internal sealed class F9SpyBeatgrid : IDeckBeatgrid
         add { }
         remove { }
     }
+
+    public event Action<Beatgrid, Beatgrid>? GridAdjusted;
+
+    /// <summary>Raise <see cref="GridAdjusted"/> as a DJ adjustment would.</summary>
+    public void RaiseGridAdjusted(Beatgrid before, Beatgrid after) => GridAdjusted?.Invoke(before, after);
 
     public void ApplyGridAdjustment(double? bpmOverride, double offsetSec)
     {

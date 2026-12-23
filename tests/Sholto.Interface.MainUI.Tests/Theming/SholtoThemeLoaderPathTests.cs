@@ -1,9 +1,9 @@
 using Sholto.Interface.MainUI.Theming;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Theming;
 
 /// <summary>Pins the user themes folder: <c>$XDG_CONFIG_HOME/sholto/themes</c>,
-/// falling back to <c>~/.config/sholto/themes</c>. Tests that set <c>XDG_CONFIG_HOME</c> restore it.</summary>
+/// falling back to <c>~/.config/sholto/themes</c>, exactly as before. Tests that set <c>XDG_CONFIG_HOME</c> restore it.</summary>
 [Collection(XdgConfigHomeCollection)]
 public class SholtoThemeLoaderPathTests
 {
@@ -24,7 +24,7 @@ public class SholtoThemeLoaderPathTests
     }
 
     [Fact]
-    public void UserThemesDir_honours_XDG_CONFIG_HOME_on_linux()
+    public void UserThemesDir_honours_XDG_CONFIG_HOME()
     {
         var expected = Path.Combine("/tmp/xdg-config-test", "sholto", "themes");
 
@@ -32,7 +32,7 @@ public class SholtoThemeLoaderPathTests
     }
 
     [Fact]
-    public void UserThemesDir_falls_back_to_dot_config_on_linux_without_XDG_CONFIG_HOME()
+    public void UserThemesDir_falls_back_to_dot_config_without_XDG_CONFIG_HOME()
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "sholto", "themes");
 

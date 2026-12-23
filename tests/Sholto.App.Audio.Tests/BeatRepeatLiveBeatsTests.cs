@@ -1,4 +1,6 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.TestSupport.Decks;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 
@@ -13,7 +15,7 @@ public class BeatRepeatLiveBeatsTests
     [Fact]
     public void Changing_Beats_while_the_roll_is_held_repeats_at_the_new_length()
     {
-        var roll = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain
+        var roll = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain
             .Select(f => f(null!, Format)).Single(m => m is BeatRepeatEffect);
         int Period(double beats) => (int)Math.Round(beats * (60.0 / DeckMixer.DefaultBpm) * Rate);
 

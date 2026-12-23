@@ -43,26 +43,38 @@ public sealed record PhraseSectionOptions
     /// <summary>A change point must be the strongest within this many bars either side.</summary>
     public int ChangePeakGapBars { get; init; } = 4;
 
-    /// <summary>Snap radius (bars) to an 8-bar phrase line.</summary>
+    /// <summary>Snap radius (bars) to an 8-bar phrase line. No change point ever moves further than this.</summary>
     public int Snap8Bars { get; init; } = 2;
 
-    /// <summary>Snap radius to a 16-bar line (wider than 8: prefer the stronger line).</summary>
-    public int Snap16Bars { get; init; } = 3;
+    /// <summary>Snap radius (bars) to a half-phrase line (4 bars after an 8-bar line), for a change point no 8-bar line is within reach of.</summary>
+    public int HalfPhraseSnapBars { get; init; } = 1;
 
-    /// <summary>Snap radius to a 32-bar line.</summary>
-    public int Snap32Bars { get; init; } = 4;
+    /// <summary>A change point only snaps to a half-phrase line when its novelty is at least this; weaker ones with no 8-bar line in reach are dropped.</summary>
+    public float HalfPhraseMinStrength { get; init; } = 2.0f;
 
-    /// <summary>Interior sections shorter than this are merged into their most similar neighbour. The first and last are kept (intro / outro remainder).</summary>
-    public int MinSectionBars { get; init; } = 8;
+    /// <summary>Two neighbouring sections with the same label stay apart when the low level, bass presence or loudness steps by at least this much across the boundary between them (phrase before vs phrase after).</summary>
+    public float KeepStepLevel { get; init; } = 0.4f;
+
+    /// <summary>Interior sections shorter than this are merged into their most similar neighbour. The first and last are kept (intro / outro remainder). 4 is the shortest span two phrase or half-phrase lines can leave, so nothing is merged away from its line.</summary>
+    public int MinSectionBars { get; init; } = 4;
 
     /// <summary>Drop: low-band level (relative to the sustained maximum) must reach this.</summary>
     public float DropLowLevel { get; init; } = 0.85f;
 
-    /// <summary>Drop: high-band level (relative to the sustained maximum) must reach this. Lower than the low level because real high bands wander more.</summary>
+    /// <summary>High-band level (relative to the sustained maximum) at which the section before a drop counts as already at
+    /// drop level, so it is no release. A Drop itself needs only <see cref="DanceDropHighLevel"/>.</summary>
     public float DropHighLevel { get; init; } = 0.75f;
 
-    /// <summary>Drop: minimum share of bars with a kick.</summary>
-    public float DropKickMin { get; init; } = 0.6f;
+    /// <summary>Drop: high-band level (relative to the sustained maximum) must reach this; lower than <see cref="DropHighLevel"/> because drum &amp; bass
+    /// drops often open with quieter hats than the risers that set the high-band reference.</summary>
+    public float DanceDropHighLevel { get; init; } = 0.6f;
+
+    /// <summary>A Build reaches back over an earlier released span whose high band is at most this much below the Build's.</summary>
+    public float BuildExtendHighMargin { get; init; } = 0.1f;
+
+    /// <summary>Drop: minimum share of beats with a kick. 0.4 so a two-step drum & bass drop (kick on beat 1
+    /// and the "and" of 3, which scores 0.5-0.75) passes, not only a kick on every beat.</summary>
+    public float DropKickMin { get; init; } = 0.4f;
 
     /// <summary>Drop: minimum bass presence.</summary>
     public float DropBassMin { get; init; } = 0.6f;
@@ -70,7 +82,10 @@ public sealed record PhraseSectionOptions
     /// <summary>A section whose high band rises by at least <see cref="RisingHigh"/> is a build, never a Drop candidate.</summary>
     public bool RisingExcludesDrop { get; init; } = true;
 
-    /// <summary>A Drop needs a "release" before it: the previous section lacks kick or bass (below <see cref="ReleaseMax"/>) or its high band rises by at least <see cref="RisingHigh"/>.</summary>
+    /// <summary>A Drop needs a "release" before it: the previous section lacks kick or bass (below this) or its high
+    /// band rises by at least <see cref="RisingHigh"/>; it is also enough
+    /// that the previous section is not at drop-level energy (low below <see cref="DropLowLevel"/> or high below
+    /// <see cref="DropHighLevel"/>). Also the bass level below which a section after a drop is a Breakdown.</summary>
     public float ReleaseMax { get; init; } = 0.5f;
 
     /// <summary>Rise of the high band (relative, last third minus first third of a section) that counts as a build.</summary>
@@ -79,12 +94,19 @@ public sealed record PhraseSectionOptions
     /// <summary>Build: kick share at or above this counts as "kick present".</summary>
     public float BuildKickMin { get; init; } = 0.5f;
 
+    /// <summary>A run of at most this many bars that dips (low below <see cref="DropLowLevel"/> or bass below
+    /// <see cref="DropBassMin"/>) between two bars at drop level is a drum fill: the labeller reads it as the bars
+    /// around it, so a fill never turns part of a drop into a Build or Breakdown island. 0 turns this off.</summary>
+    public int FillMaxBars { get; init; } = 2;
+
+    /// <summary>After a drop, a section with no kick or no bass is a Breakdown even when its high band rises, unless
+    /// the rise is sustained: the middle third must already sit this share of <see cref="RisingHigh"/> above the
+    /// first third. A breakdown that stays down and only lifts at the end is not a Build.</summary>
+    public float SustainedRiseShare { get; init; } = 0.33f;
+
     /// <summary>If Drops would cover more than this share of the audible track, it is a flat master and nothing is called a Drop.</summary>
     public float MaxDropShare { get; init; } = 0.7f;
 
     /// <summary>Songs with no drop: first/last section quieter than this share of the loudest sections is Intro / Outro.</summary>
     public float IntroOutroLevel { get; init; } = 0.8f;
-
-    /// <summary>Songs with no drop: two sections whose features differ by less than this (largest per-feature gap) repeat each other.</summary>
-    public float RepeatDistance { get; init; } = 0.2f;
 }

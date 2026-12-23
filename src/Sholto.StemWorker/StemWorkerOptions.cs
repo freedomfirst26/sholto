@@ -7,6 +7,14 @@ public sealed class StemWorkerOptions
     /// (<c>StemPaths.ModelDir</c>), shared with every stem separated by demucs before.</summary>
     public string ModelDir { get; set; } = "htdemucs";
 
+    /// <summary>The file written beside the four stems with their divisors. Pinned: the app reads it
+    /// (<c>StemPaths.ManifestFileName</c>).</summary>
+    public string StemSetManifestFileName { get; set; } = "stems.json";
+
+    /// <summary>What the manifest says about how the source was decoded: ffmpeg, whose handling of an MP3's encoder delay is the
+    /// one the deck's own decode has.</summary>
+    public string DecoderName { get; set; } = "ffmpeg";
+
     /// <summary>The weightless graph shipped under <c>models/</c> beside the executable.</summary>
     public string GraphFileName { get; set; } = "htdemucs_core.onnx";
 
@@ -34,7 +42,8 @@ public sealed class StemWorkerOptions
     /// <summary>Segments in flight between the pipeline stages (prepare, network, inverse transform).</summary>
     public int PipelineDepth { get; set; } = 3;
 
-    /// <summary>The ffmpeg that decodes the input to 44.1 kHz stereo floats. Found on PATH.</summary>
+    /// <summary>The ffmpeg that decodes the input to 44.1 kHz stereo floats. Found on PATH unless <c>--ffmpeg</c>
+    /// names it: the app passes the one its decks decode with, so both start the track at the same sample.</summary>
     public string FfmpegPath { get; set; } = "ffmpeg";
 
     /// <summary>How long the one-off checkpoint download may take.</summary>
@@ -42,7 +51,4 @@ public sealed class StemWorkerOptions
 
     /// <summary>Length of the generated clip the self-test separates.</summary>
     public TimeSpan SelfTestLength { get; set; } = TimeSpan.FromSeconds(10);
-
-    /// <summary>Overrides the GPU pack folder when set (an environment variable name, read once at start).</summary>
-    public string GpuPackVariable { get; set; } = "SHOLTO_GPU_PACK";
 }

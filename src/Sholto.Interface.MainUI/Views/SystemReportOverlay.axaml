@@ -2,12 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Sholto.Interface.MainUI.ViewModels"
              x:Class="Sholto.Interface.MainUI.Views.SystemReportOverlay"
-             x:DataType="vm:ISystemReportViewModel"
+             x:DataType="vm:SystemReportViewModel"
              Focusable="False">
 
     <UserControl.Resources>
         <!-- Geometry, not colour. The warning triangle is the same shape as the search overlay's DeckSlotWarnGlyph. -->
-        <StreamGeometry x:Key="ReportWarnGlyph">M8,1.5L15,14.5H1Z M7.25,6H8.75V10H7.25Z M7.25,11.25H8.75V12.75H7.25Z</StreamGeometry>
         <StreamGeometry x:Key="ReportOkGlyph">F0 M8,1A7,7 0 1 0 8,15A7,7 0 1 0 8,1Z M7,10.6L4.4,8L5.4,7L7,8.6L10.6,5L11.6,6Z</StreamGeometry>
         <StreamGeometry x:Key="ReportTickGlyph">M2.5,8.2L3.7,7L6.3,9.6L12.3,3.6L13.5,4.8L6.3,12Z</StreamGeometry>
         <!-- Fallback: a ring with its right half filled. -->
@@ -42,6 +41,13 @@
         </Style>
         <Style Selector="Border.pill.missing TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SholtoStatusAttention}"/>
+        </Style>
+        <Style Selector="Path.statIcon">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/>
         </Style>
         <Style Selector="Button.copy">
             <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
@@ -100,27 +106,61 @@
                 BorderThickness="1" CornerRadius="8" Padding="14,10" IsVisible="{Binding HasResources}">
             <StackPanel Spacing="4">
                 <StackPanel Orientation="Horizontal" Spacing="18">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="CPU" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
-                        <TextBlock Text="{Binding CpuText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="Processor (CPU) load">
+                        <Path Classes="statIcon" Data="{StaticResource SystemCpuGlyph}"/>
+                        <TextBlock Text="CPU" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding CpuText}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextBright}"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="Memory" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
-                        <TextBlock Text="{Binding MemoryText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="Memory (RAM) in use">
+                        <Path Classes="statIcon" Data="{StaticResource SystemMemoryGlyph}"/>
+                        <TextBlock Text="Memory" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding MemoryText}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextBright}"/>
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding HasGpu}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="GPU" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
-                        <TextBlock Text="{Binding GpuUsageText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="Graphics card (GPU) load">
+                        <Path Classes="statIcon" Data="{StaticResource SystemGpuGlyph}"/>
+                        <TextBlock Text="GPU" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding GpuUsageText}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextBright}"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="VRAM" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
-                        <TextBlock Text="{Binding GpuMemoryText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="Graphics card memory (VRAM) in use">
+                        <Path Classes="statIcon" Data="{StaticResource SystemVramGlyph}"/>
+                        <TextBlock Text="VRAM" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding GpuMemoryText}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource SholtoTextBright}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding StemDeviceText}" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding StemDeviceText}">
+                        <Path Classes="statIcon" Data="{StaticResource SystemStemsGpuGlyph}" IsVisible="{Binding StemsOnGpu}"/>
+                        <Path Classes="statIcon" Data="{StaticResource SystemStemsCpuGlyph}" IsVisible="{Binding StemsOnCpu}"/>
+                        <TextBlock Text="{Binding StemDeviceText}" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SholtoTextMuted}"/>
+                    </StackPanel>
                 </StackPanel>
-                <TextBlock Text="{Binding GpuName}" IsVisible="{Binding HasGpu}" FontSize="11" FontFamily="monospace"
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasGpu}" ToolTip.Tip="Graphics card">
+                    <Path Classes="statIcon" Data="{StaticResource SystemGpuGlyph}"/>
+                    <TextBlock Text="{Binding GpuName}" FontSize="11" FontFamily="monospace" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextMuted}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SholtoSurface}" BorderBrush="{DynamicResource SholtoBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="14,10" IsVisible="{Binding HasAudioTiming}">
+            <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{DynamicResource SholtoStatusOk}" Data="{StaticResource ReportTickGlyph}"
+                          IsVisible="{Binding AudioTimingClean}"/>
+                    <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{DynamicResource SholtoStatusAttention}" Data="{StaticResource ReportWarnGlyph}"
+                          IsVisible="{Binding AudioTimingHasMisses}"/>
+                    <TextBlock Text="Audio timing" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <TextBlock Text="{Binding AudioTimingMissText}" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextMuted}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding AudioTimingCallbackText}" FontFamily="monospace" FontSize="11.5"
+                           Foreground="{DynamicResource SholtoTextBright}"/>
+                <TextBlock Text="{Binding AudioTimingGapText}" FontFamily="monospace" FontSize="11.5"
                            Foreground="{DynamicResource SholtoTextMuted}"/>
             </StackPanel>
         </Border>

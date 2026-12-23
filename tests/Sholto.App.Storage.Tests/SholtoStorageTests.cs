@@ -2,9 +2,9 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.EntityFrameworkCore;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Storage;
+using Sholto.App.Storage.Analysis;
 using Sholto.App.Storage.Entities;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Storage.Tests;
 
@@ -41,7 +41,7 @@ public class SholtoStorageTests
             Assert.Null(await cache.TryGetAsync(trackFile));   // miss
 
             var analysis = new BasicAnalysis(
-                new WaveformPeaksFactory().None(), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
+                new WaveformPeaks([], [], [], [], [], 512, 48000), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
             await cache.PutAsync(trackFile, analysis);
             var hit = await cache.TryGetAsync(trackFile);
             Assert.NotNull(hit);
@@ -92,7 +92,8 @@ public class SholtoStorageTests
         var ser = new BasicAnalysisSerializer();
         var original = AnalysisWithDetail();
         // A v7 blob is the v8 layout without its trailing section: two empty arrays (i32 each) and the health flag (i32).
-        byte[] v7 = ser.Encode(original)[..^12];
+        // The v9 loudness flag (i32, absent) comes after it, so 16 bytes come off a current blob.
+        byte[] v7 = ser.Encode(original)[..^16];
         BitConverter.GetBytes(7u).CopyTo(v7, 0);
 
         var back = ser.Decode(v7)!;
@@ -102,6 +103,31 @@ public class SholtoStorageTests
         Assert.Equal(original.Bpm, back.Bpm);
         Assert.Equal(original.BeatTimes, back.BeatTimes);
         Assert.Equal([1, 2, 3], back.Peaks.Detail!.Low);
+    }
+
+    [Fact]
+    public void Serializer_v9_roundtrips_the_loudness()
+    {
+        var ser = new BasicAnalysisSerializer();
+        var back = ser.Decode(ser.Encode(AnalysisWithDetail() with { LoudnessLufs = -8.25 }))!;
+
+        Assert.Equal(-8.25, back.LoudnessLufs);
+    }
+
+    [Fact]
+    public void Serializer_decodes_a_v8_blob_with_no_loudness_and_everything_else_intact()
+    {
+        var ser = new BasicAnalysisSerializer();
+        var original = AnalysisWithDetail() with { RawBeatTimes = [0.5, 1.0], LoudnessLufs = -9.0 };
+        // A v8 blob is the v9 layout without its trailing loudness section (i32 flag + f64).
+        byte[] v8 = ser.Encode(original)[..^12];
+        BitConverter.GetBytes(8u).CopyTo(v8, 0);
+
+        var back = ser.Decode(v8)!;
+
+        Assert.Null(back.LoudnessLufs);
+        Assert.Equal([0.5, 1.0], back.RawBeatTimes!);
+        Assert.Equal(original.Bpm, back.Bpm);
     }
 
     [Fact]
@@ -122,12 +148,12 @@ public class SholtoStorageTests
     {
         var ser = new BasicAnalysisSerializer();
         var analysis = new BasicAnalysis(
-            new WaveformPeaksFactory().None(), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
+            new WaveformPeaks([], [], [], [], [], 512, 48000), 128.0, new double[] { 0.0 }, new double[] { 0.0 });
         byte[] blob = ser.Encode(analysis);
         Assert.NotNull(ser.Decode(blob));
 
         // Rewrite the version header to v3, as a pre-fix cached blob would carry.
-        BitConverter.GetBytes(BasicAnalysisSerializer.Version - 2).CopyTo(blob, 0);
+        BitConverter.GetBytes(3u).CopyTo(blob, 0);
         Assert.Null(ser.Decode(blob));
     }
 }

@@ -1,8 +1,14 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Timing;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 
 namespace Sholto.App.Audio.Golden;
 
@@ -26,7 +32,7 @@ internal sealed class Scenarios
 {
     private readonly IBenchDeckFactory _deckFactory;
     private readonly IBenchDeck _benchDeck;
-    private readonly ICueOutputRouterFactory _routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+    private readonly ICueOutputRouterFactory _routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
     private readonly IOfflineRenderer _renderer;
 
     /// <summary>Composes the render path the way Sholto.Interface.Bench's Program does. The
@@ -39,7 +45,8 @@ internal sealed class Scenarios
                 "The golden scenarios load via Deck.Load, which never reaches AnalysisProvider."));
         _deckFactory = new BenchDeckFactory(new AudioFileDecoder([]), new NoStemAnalysisStep(), analysisProvider,
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Analyzers.Waveform.WaveformBandOptions()),
-            new Sholto.Data.ImmediateAppThread(), new RecordingLogFactory());
+            new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(),
+            new Sholto.App.Analysis.Stores.NullKeyAnalysisStore());
         _benchDeck = new BenchDeck(_deckFactory);
         _renderer = new OfflineRenderer(_benchDeck, new EqualPowerCrossfade(), _routers);
     }
@@ -133,6 +140,27 @@ internal sealed class Scenarios
         session.Advance(TimeSpan.FromSeconds(0.5)); // echo feeding — at least one repeat lands
         deck.SetEcho(false);
         session.Advance(TimeSpan.FromSeconds(0.4)); // tail ringing out, no new input
+    }
+
+    /// <summary>The switched pad FX one after another (roll, TRANS, reverb, flanger), 0.25 s each, through <see cref="Deck.SetParam"/> like the pads. The reverb's tail rings on under the
+    /// flanger. Crush and filter sweep are left out: they call the platform maths library per sample or per block, so
+    /// SwitchedEffectOutputPinTests pins them instead.</summary>
+    public void RenderPadFx(string outWavPath)
+    {
+        var engine = _benchDeck.CreateEngine();
+        var deck = _benchDeck.Create(engine);
+        deck.Load("golden:padfx", Signal.ToneStackA(1.5), Signal.SampleRate);
+        deck.Play();
+
+        using var session = new RenderSession(_renderer, _routers, [deck], engine, _deckFactory.DeckFormat, outWavPath);
+        var step = TimeSpan.FromSeconds(0.25);
+
+        foreach (string id in new[] { DeckEffectIds.Roll, DeckEffectIds.Trans, DeckEffectIds.Reverb, DeckEffectIds.Flanger })
+        {
+            deck.SetParam(id, 0, 1);
+            session.Advance(step);
+            deck.SetParam(id, 0, 0);
+        }
     }
 
     /// <summary>Forward → reverse → double-speed forward → released, via

@@ -1,5 +1,11 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
@@ -14,6 +20,9 @@ internal sealed class GlanceRig
 {
     public DataBus Bus { get; } = new(new ThrowingFailureSink());
     public FakeFrameClock Clock { get; } = new();
+
+    /// <summary>The star-click guard the Glance (and a rig's Track List) share.</summary>
+    public RatingClickConfirm Ratings { get; }
     public FakeDeckClockSource Decks { get; } = new();
     public List<object> Log { get; } = [];
     public LibraryRowsViewModel Library { get; }
@@ -67,9 +76,10 @@ internal sealed class GlanceRig
         Bus.Register(new LoggingCommandHandler<ClearTrackList>(Log));
         Bus.Register(new LoggingCommandHandler<UndoLastLoad>(Log));
         Header = new GlanceHeaderViewModel(Decks, Clock, Bus, new DeckSlotFactory(Decks, new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions())));
+        Ratings = new RatingClickConfirm(Bus, Clock, Options.Create(new RatingClickOptions()));
         Glance = new GlanceViewModelFactory(
             Bus, Bus, Bus, new ImmediateAppThread(), Clock, Library, new TagRecency(), Header,
-            new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions { KeyboardShortcutsEnabled = keyboardShortcuts }), new RecordingLogFactory()).Create();
+            new FixedMotionPreference(reducedMotion), Options.Create(new GlanceViewOptions { KeyboardShortcutsEnabled = keyboardShortcuts }), Ratings, new RecordingLogFactory()).Create();
     }
 
     public IEnumerable<SetSearchPick> Picks => Log.OfType<SetSearchPick>();

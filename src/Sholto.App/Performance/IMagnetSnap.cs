@@ -1,9 +1,15 @@
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
 
 namespace Sholto.App.Performance;
 
-/// <summary>Magnetic beat-snap: link state, the snap factor, and the engaged, release, quantize state machine.</summary>
-public interface IMagnetSnap
+/// <summary>Magnetic beat-snap: link state, the snap factor, and the engaged, release, quantize state machine. Handles
+/// <see cref="SyncDeck"/> (the BEAT SYNC button) through <see cref="SyncTo"/>.
+/// <para>While Magnalock is off (<see cref="IMagnalockSwitch"/>) the decks are never eligible, so <see cref="Factor"/> is 0
+/// and nothing snaps, holds the wheel or glows by itself. <see cref="SyncTo"/> still locks, and that lock holds until it
+/// breaks as usual.</para></summary>
+public interface IMagnetSnap : ICommandHandler<SyncDeck>
 {
     /// <summary>Raised whenever the link between the decks changes: Off, Eligible (tempos match) or Locked (snapped and holding).</summary>
     event Action<MagnetLink>? LinkChanged;
@@ -22,4 +28,8 @@ public interface IMagnetSnap
     /// <summary>BEAT SYNC: match <paramref name="deck"/>'s tempo to the other deck and phase-align its grid to
     /// the other deck's. False when either deck has no analysis, one is scratching, or a tempo is unknown.</summary>
     bool SyncTo(int deck);
+
+    /// <summary>This deck's tempo was just set on purpose. The leader of a held lock keeps it: the follower follows. Any other
+    /// deck is let go, and while both decks play nothing snaps by itself until the DJ jogs or presses BEAT SYNC.</summary>
+    void Yield(int deck);
 }

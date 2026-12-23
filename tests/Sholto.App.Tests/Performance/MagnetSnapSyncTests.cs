@@ -1,12 +1,13 @@
+using Sholto.Data.Messaging;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
-using Sholto.TestSupport;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>BEAT SYNC: <see cref="MagnetSnap.SyncTo"/> matches the pressed deck's tempo and phase-aligns its grid to the other deck.</summary>
 public class MagnetSnapSyncTests
@@ -42,8 +43,8 @@ public class MagnetSnapSyncTests
         var synced = Rig(120, 2.0, 5.3);
         ((ScriptedPorts)reference.Ports).Spy.Play();
         ((ScriptedPorts)synced.Ports).Spy.Play();
-        var magnet = new MagnetSnap(new TwoDecks(reference.Session, synced.Session), null!, new BeatPositionReader(), new ManualFrameClock(),
-            Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
+        var magnet = new MagnetSnapFactory().Create(new TwoDecks(reference.Session, synced.Session), null!, new BeatPositionReader(), new ManualFrameClock(),
+            Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError(), new MagnalockSwitch(new DataBus(new ThrowingFailureSink()), Options.Create(new MagnetismOptions())));
 
         Assert.True(magnet.SyncTo(1));
 

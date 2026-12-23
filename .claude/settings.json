@@ -1,5 +1,42 @@
 {
   "env": {
     "GRAPHIFY_BACKEND": "none"
+  },
+  "permissions": {
+    "allow": [
+      "Bash",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_REMOTE\" = \"true\" ] && bash \"$CLAUDE_PROJECT_DIR/tools/cloud/setup.sh\" || true",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|SendMessage|mcp__.*[Gg]it[Hh]ub.*__.*(create|update|add|push|merge|write|edit|comment|review|reply|submit|fork).*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/privacy/check_private_info.py\"; [ ! -f \"$f\" ] || python3 \"$f\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

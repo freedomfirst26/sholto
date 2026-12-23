@@ -6,11 +6,15 @@ using Sholto.App.Analysis.Processing;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
+using Sholto.App.Loading;
 using Sholto.Interface.Bench.Rendering;
 
 namespace Sholto.Interface.Bench.Headless;
@@ -46,13 +50,13 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
     {
         var engine = _benchDeck.CreateEngine();
         // A filesystem query against a directory that never exists always answers "not present".
-        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-bench-no-stems"));
+        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-bench-no-stems"), new StemManifestFile());
 
         var capturingFactory = new CapturingDeckFactory(_deckFactory);
         var sectionOptions = new PhraseSectionOptions();
         var sectionAnalyzer = new PhraseSectionAnalyzer(
             new BarFeatureExtractor(sectionOptions), new PhraseSectionLabeler(sectionOptions), sectionOptions);
-        var sessions = new DeckSessionFactory(capturingFactory, sectionAnalyzer, _clock, _appThread, _publisher, _logs);
+        var sessions = new DeckSessionFactory(capturingFactory, sectionAnalyzer, _clock, _appThread, _publisher, _logs, new NullAudioCallbackStamp());
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var reporter = new AnalysisReporter(new[] { AnalysisSteps.Beats });
@@ -63,7 +67,10 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             new GatedStemSeparator(new NoOpStemAnalysisStep(), new SemaphoreStemGate(), reporter),
             Microsoft.Extensions.Options.Options.Create(new LoadOptions()),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()),
-            _logs).Build(deck1, deck2);
+            _logs,
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
+            rekordboxImportOptions: null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MagnetismOptions()),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(deck1, deck2);
 
         var decks = capturingFactory.Created.ToArray();
         decks[0].AttachEngine(engine, _deckFactory.DeckFormat);

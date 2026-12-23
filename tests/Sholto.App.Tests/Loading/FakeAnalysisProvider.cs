@@ -1,9 +1,9 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Loading;
 
 /// <summary>Always "analyses" to the BPM it was given.</summary>
 internal sealed class FakeAnalysisProvider(double bpm) : IAnalysisProvider

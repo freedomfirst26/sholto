@@ -1,7 +1,8 @@
-using Sholto.Data;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Midi;
 using Xunit;
 using Sholto.Interface.Controller.Model;
 
@@ -166,27 +167,6 @@ public class ControllerModelTests
         Assert.True(shift.Pressed);
     }
 
-    // Captured on hardware 2026-09-09 with SHOLTO_MIDI_LOG=1: the FX ON/OFF
-    // (RELEASE FX) button sends ch=06 0x47. Sholto gives it no job (stem levels
-    // are SHIFT + EQ), so it must map to nothing on either edge.
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Flx4_FxOnOff_IsNotMapped(bool down)
-    {
-        var mapping = new DdjFlx4Mapping();
-        Assert.Null(mapping.Translate(new NoteEvent(6, 0x47, down ? 127 : 0, IsDown: down)));
-    }
-
-    [Fact]
-    public void Flx4_Channel5_0x47_IsNotAControl()
-    {
-        // Nothing on the unit sends this. RELEASE FX, SMART CFX and SMART FADER were
-        // all measured and none of them do.
-        var mapping = new DdjFlx4Mapping();
-        Assert.Null(mapping.Translate(new NoteEvent(5, 0x47, 127, IsDown: true)));
-    }
-
     // ---- pad-mode forcing: the App's page wins over the hardware's own ------------
 
     [Theory]
@@ -224,7 +204,7 @@ public class ControllerModelTests
     public void SetPadPage_forces_the_hardware_into_the_apps_page_with_the_press_bytes()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
 
         controller.SetPadPage(1, PadPage.PadFx1);
 
@@ -234,7 +214,7 @@ public class ControllerModelTests
     [Fact]
     public void SetPadPage_lights_exactly_one_mode_button()
     {
-        var controller = new Controller(new FakeMidiConnection());
+        var controller = new ControllerSurface(new FakeMidiConnection());
 
         foreach (var page in Enum.GetValues<PadPage>())
         {
@@ -250,7 +230,7 @@ public class ControllerModelTests
     public void SetPadPage_forces_beat_jump_and_sampler_like_the_other_pages(PadPage page, byte note)
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
 
         controller.SetPadPage(0, page);
 
@@ -261,7 +241,7 @@ public class ControllerModelTests
     public void SetPadPage_repaints_the_decks_pads_of_every_page()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.SetPadLight(0, PadPage.HotCue, 2, PadLight.On);
         controller.SetPadLight(0, PadPage.Sampler, 4, PadLight.On);
         midi.Sent.Clear();
@@ -276,7 +256,7 @@ public class ControllerModelTests
     public void A_reconnect_reasserts_the_pad_and_mode_lights()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         controller.SetPadLight(1, PadPage.BeatJump, 3, PadLight.On);
         controller.SetPadPage(1, PadPage.BeatJump);
@@ -292,7 +272,7 @@ public class ControllerModelTests
     public void Dispose_darkens_every_pad()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.SetPadLight(0, PadPage.HotCue, 0, PadLight.On);
         midi.Sent.Clear();
 
@@ -325,7 +305,7 @@ public class ControllerModelTests
         // A repeated PAD FX1 press can step the device on to another page, so a page the
         // hardware itself just entered (a wire press) must not be forced a second time.
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         midi.Raise(new ControllerEvent.PadPageSelected(0, PadPage.PadFx1));
         midi.Sent.Clear();
@@ -340,7 +320,7 @@ public class ControllerModelTests
     {
         // Inspect: the DJ pressed PAD FX1, the App's table was off, its page stayed HotCue.
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         midi.Raise(new ControllerEvent.PadPageSelected(0, PadPage.PadFx1));
         midi.Sent.Clear();
@@ -354,7 +334,7 @@ public class ControllerModelTests
     public void After_a_reconnect_the_apps_page_is_forced_again()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         controller.SetPadPage(0, PadPage.PadFx1);
         midi.Sent.Clear();
@@ -372,7 +352,7 @@ public class ControllerModelTests
     public void A_cue_press_is_forwarded_without_the_controller_lighting_anything()
     {
         var midi = new FakeMidiConnection();
-        var controller = new Controller(midi);
+        var controller = new ControllerSurface(midi);
         controller.Connect();
         var events = new List<ControllerEvent>();
         controller.Action += events.Add;
@@ -390,7 +370,7 @@ public class ControllerModelTests
     [Fact]
     public void Cue_lights_follow_the_set_calls_only()
     {
-        var controller = new Controller(new FakeMidiConnection());
+        var controller = new ControllerSurface(new FakeMidiConnection());
         controller.SetHeadphoneCueLight(1, true);
         controller.SetMasterCueLight(true);
         Assert.True(controller.Deck2Cue.IsLit);

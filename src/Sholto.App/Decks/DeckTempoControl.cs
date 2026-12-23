@@ -1,5 +1,6 @@
-using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Tempo;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Decks;
 
@@ -20,7 +21,7 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
     private double _bpmMultiplier = 1.0;
     private bool _wasMagnetAdjusted;
 
-    // Soft takeover after a magnet match. The fader is read MSB-only (128 steps), so one step is 1/127.
+    // Soft takeover after a magnet match or a chosen BPM. The fader is read MSB-only (128 steps), so one step is 1/127.
     private const double PickupTolerance = 1.0 / 127;
     private bool _pickupPending;
     private double _magnetPosition;
@@ -28,6 +29,7 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
 
     public event Action<DeckChange>? Changed;
     public event Action<double>? BpmMultiplierChosen;
+    public event Action<bool>? KeyLockChosen;
 
     public double PhysicalTempoPosition => _lastPhysicalPosition;
 
@@ -81,11 +83,8 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         Changed?.Invoke(DeckChange.BpmMultiplier);
     }
 
-    public void ClearMagnet()
-    {
-        _pickupPending = false;
-        WasMagnetAdjusted = false;
-    }
+    /// <summary>A new track, or none: no magnet touched it. The tempo itself survives a load, so soft takeover does too.</summary>
+    public void ClearMagnet() => WasMagnetAdjusted = false;
 
     /// <summary>Source BPM x user multiplier x current playback speed: what the user actually hears.</summary>
     public double EffectiveBpm => SourceBpm * _bpmMultiplier * _tempo.PlaybackSpeed;
@@ -123,6 +122,27 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         // lie since the deck wasn't actually retuned.
         if (Math.Abs(targetBpm - current) < MatchDeadZoneBpm) return false;
 
+        if (!MoveTempoTo(targetBpm, current)) return false;
+        // Flag this as a magnet-driven adjustment so the OriginalBpm chip pops out even though the actual
+        // shift may be far below IsTempoShifted's 0.2 % threshold (a 176.5 -> 176.6 lock is only 0.06 %).
+        WasMagnetAdjusted = true;
+        return true;
+    }
+
+    public bool SetEffectiveBpm(double bpm)
+    {
+        double current = EffectiveBpm;
+        if (bpm <= 0 || current <= 0 || _tempo.TempoRange <= 0) return false;
+        // Already there: nothing moves, so the fader keeps whatever hold it has.
+        if (Math.Abs(bpm - current) >= MatchDeadZoneBpm && !MoveTempoTo(bpm, current)) return false;
+        WasMagnetAdjusted = false;
+        return true;
+    }
+
+    /// <summary>Moves the tempo from <paramref name="current"/> to <paramref name="targetBpm"/>, or as near as the range allows,
+    /// and arms soft takeover there. The physical fader has not moved, so its last reading is left alone. False with no range.</summary>
+    private bool MoveTempoTo(double targetBpm, double current)
+    {
         // Work in PlaybackSpeed-space to dodge any subtlety in how SourceBpm / BpmMultiplier compose.
         // EffectiveBpm scales linearly with PlaybackSpeed, so the ratio is what we need.
         double desiredPlaybackSpeed = _tempo.PlaybackSpeed * (targetBpm / current);
@@ -138,16 +158,13 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         _magnetPosition = Math.Clamp(pos, 0.0, 1.0);
         ApplyTempoPosition(_magnetPosition);
         _pickupPending = true;
-        // Flag this as a magnet-driven adjustment so the OriginalBpm chip pops out even though the actual
-        // shift may be far below IsTempoShifted's 0.2 % threshold (a 176.5 -> 176.6 lock is only 0.06 %).
-        WasMagnetAdjusted = true;
         return true;
     }
 
     /// <summary>Forward the FLX-4 tempo fader to the player. Position 0..1, 0.5 = unity. User-driven: also
     /// clears the magnet-adjusted flag, since reaching the matched position means "I'm taking control back."
-    /// After a magnet match the physical fader is somewhere else than the matched tempo, so the move is
-    /// ignored (soft takeover) until the fader reaches or crosses the matched position.</summary>
+    /// After a magnet match or a chosen BPM the physical fader is somewhere else than the deck's tempo, so the move is
+    /// ignored (soft takeover) until the fader reaches or crosses that tempo's position.</summary>
     public void SetTempoPosition(double pos)
     {
         double previous = _lastPhysicalPosition;
@@ -199,5 +216,29 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         double next = _tempoRangeStops[(idx + 1) % _tempoRangeStops.Length];
         SetTempoRange(next);
         _log.Info($"tempo range -> {(next >= 0.99 ? "WIDE" : $"+-{next * 100:F0}%")}");
+    }
+
+    // ---- Key lock ------------------------------------------------------------------------------
+
+    public bool KeyLock => _tempo.KeyLock;
+
+    public void SetKeyLock(bool on)
+    {
+        if (!ApplyKeyLock(on)) return;
+        _log.Info($"key lock -> {(on ? "on" : "off")}");
+        KeyLockChosen?.Invoke(on);
+    }
+
+    public void ToggleKeyLock() => SetKeyLock(!_tempo.KeyLock);
+
+    public void RestoreKeyLock(bool on) => ApplyKeyLock(on);
+
+    /// <summary>Writes the tempo model and raises <see cref="DeckChange.KeyLock"/>; false when it was already so.</summary>
+    private bool ApplyKeyLock(bool on)
+    {
+        if (_tempo.KeyLock == on) return false;
+        _tempo.KeyLock = on;
+        Changed?.Invoke(DeckChange.KeyLock);
+        return true;
     }
 }

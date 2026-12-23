@@ -11,6 +11,12 @@ public sealed class BarPhaseError : IBarPhaseError
         return diffBars * moving.BeatsPerBar;
     }
 
+    public double BeatsFromHeld(in BeatPosition moving, in BeatPosition other, double heldBeats)
+    {
+        double beatsPerBar = Math.Max(moving.BeatsPerBar, 1);
+        return WrapHalf((Beats(moving, other) - heldBeats) / beatsPerBar) * beatsPerBar;
+    }
+
     public double Ms(in BeatPosition moving, in BeatPosition other, double bpm) => Beats(moving, other) * MsPerMinute / bpm;
 
     private double BarPhase(in BeatPosition p) => (p.BeatInBar - 1 + p.BeatFraction) / Math.Max(p.BeatsPerBar, 1);

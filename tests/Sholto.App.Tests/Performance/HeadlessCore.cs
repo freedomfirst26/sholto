@@ -4,33 +4,39 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
+using Sholto.App.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>A real headless <see cref="CoreStack"/> built from the Sholto.App factories: real pure-compute
 /// collaborators, no database, no audio device, no stems on disk, decks from <see cref="TestDeckFactory"/>.
 /// The app thread is immediate and the bus throws on a failed handler.</summary>
 internal sealed class HeadlessCore
 {
-    public HeadlessCore()
+    /// <param name="rekordboxImport">False builds the core as the host does with Features.RekordboxImport off.</param>
+    public HeadlessCore(bool rekordboxImport = true)
     {
         var bus = new DataBus(new ThrowingFailureSink());
         var appThread = new ImmediateAppThread();
-        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"));
+        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemManifestFile());
         var clock = new SettableFrameClock();
         var sessions = new DeckSessionFactory(
-            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), clock, appThread, bus, new RecordingLogFactory());
+            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());
         Core = new CoreFactory(
             new TrackScanner(new FileRatingScale()), new NullKeyAnalysisStore(), stemPresence,
             new AnalysisReporter(new[] { AnalysisSteps.Beats }), new KeyAnalyzer(Microsoft.Extensions.Options.Options.Create(new KeyAnalysisOptions())), new AudioFileDecoder([]),
-            new EqualPowerCrossfade(), appThread, bus, clock, new Sholto.TestSupport.UnavailableStemSeparator(),
+            new EqualPowerCrossfade(), appThread, bus, clock, new Sholto.TestSupport.Tools.UnavailableStemSeparator(),
             Microsoft.Extensions.Options.Options.Create(new LoadOptions()),
-            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()), new RecordingLogFactory()).Build(sessions.Create(0), sessions.Create(1));
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()), new RecordingLogFactory(),
+            Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
+            rekordboxImport ? Microsoft.Extensions.Options.Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()) : null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MagnetismOptions()),
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(sessions.Create(0), sessions.Create(1));
         Bus = bus;
     }
 

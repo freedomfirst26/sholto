@@ -1,8 +1,12 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Recording;
 using Sholto.App.Dsp;
 using SoundComponent = SoundFlow.Abstracts.SoundComponent;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
+using Sholto.Interface.Bench.Scenario;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -31,7 +35,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
         TimeSpan duration,
         string outWavPath)
     {
-        var router = routerFactory.Create(engine, deviceFormat, sources);
+        var router = routerFactory.Create(engine, deviceFormat, sources, masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         long totalFrames = (long)(duration.TotalSeconds * deviceFormat.SampleRate);
         RenderFrames(router, writer, totalFrames, deviceFormat.Channels);
@@ -67,14 +71,14 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
     /// produces output (via <see cref="RenderFrames"/>); everything else takes
     /// effect instantly, same as flipping a control between two renders. Both decks
     /// are unloaded before it returns or throws, so no source file is left open.</summary>
-    public void RenderScenario(Scenario.Scenario scenario, AudioFormat deviceFormat, string outWavPath)
+    public void RenderScenario(BenchScenario scenario, AudioFormat deviceFormat, string outWavPath)
     {
         var engine = benchDeck.CreateEngine();
         var deck1 = benchDeck.Create(engine);
         var deck2 = benchDeck.Create(engine);
         try
         {
-            var router = routerFactory.Create(engine, deviceFormat, [deck1, deck2]);
+            var router = routerFactory.Create(engine, deviceFormat, [deck1, deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
 
             var runner = new Scenario.ScenarioRunner(

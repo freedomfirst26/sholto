@@ -33,4 +33,18 @@ public sealed class SettingsKeys
     public const string DebugShowGridFit = "debug_show_grid_fit";
     // Prefix of one key per one-time hint ("hint_shown:faceplate"): how many times it has been shown, as an integer.
     public const string HintShownPrefix = "hint_shown:";
+    // The first-run tour's progress: `Status|stepId|chapter,chapter`; absent or unreadable = not started.
+    public const string TutorialProgress = "tutorial_progress";
+    // Prefix of one key per deck ("key_lock_deck:0", "key_lock_deck:1"): that deck's Key lock, "1" on or "0" off; absent = the deck's default (on).
+    public const string KeyLockDeckPrefix = "key_lock_deck:";
+    // Auto gain (loudness levelling of both decks): "1" on or "0" off; absent = AutoGainOptions.OnByDefault (on).
+    public const string AutoGain = "auto_gain";
+    // Magnalock (the automatic beat-snap between the decks): "1" on or "0" off; absent = MagnetismOptions.OnByDefault (on).
+    public const string Magnalock = "magnalock";
+    // Whether the auto gain chip shows on the decks: "1" shown or "0" hidden; absent = AutoGainOptions.ShowChipByDefault (hidden).
+    public const string ShowAutoGainChip = "show_auto_gain_chip";
+    // The folder mix recordings are written to, as a full path; absent or empty = the default (the OS Music folder).
+    public const string MixRecordingFolder = "mix_recording_folder";
+    // Whether an AI assistant may connect (the switch in Settings): "1" on or "0" off; absent = settings.json's Features.Mcp (on).
+    public const string AssistantAccess = "assistant_access";
 }

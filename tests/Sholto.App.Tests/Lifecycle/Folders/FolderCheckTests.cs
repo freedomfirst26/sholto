@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Lifecycle.Folders;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>What makes an analysis folder acceptable beside a music folder: the library scan takes every
 /// <c>.wav</c> under the music folder, so stems must never land in it, and the folder must be writable.</summary>

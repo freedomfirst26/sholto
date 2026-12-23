@@ -1,7 +1,7 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.Interface.MainUI.Harness.Showcase;
 
@@ -16,19 +16,23 @@ public sealed class ShowcaseAnalysisFactory(IDemoWaveformFactory demo) : IShowca
 
     private readonly IDemoWaveformFactory _demo = demo;
 
-    public BasicAnalysis Create(double seconds)
+    public BasicAnalysis Create(double seconds, double? bpm = null)
     {
         var source = _demo.Peaks;
+        // Another tempo is the same waveform read at another rate, so the kicks still sit on the beats.
+        double tempo = bpm ?? _demo.Bpm;
+        double stretch = tempo / _demo.Bpm;
+        int rate = (int)Math.Round(source.SampleRate * stretch);
         int spp = source.SamplesPerPeak;
-        int n = (int)Math.Round(seconds * source.SampleRate / spp);
+        int n = (int)Math.Round(seconds * rate / spp);
         var peaks = new WaveformPeaks(
             Tile(source.Min, n), Tile(source.Max, n),
-            Tile(source.Low, n), Tile(source.Mid, n), Tile(source.High, n), spp, source.SampleRate)
+            Tile(source.Low, n), Tile(source.Mid, n), Tile(source.High, n), spp, rate)
         {
-            Detail = TileDetail(source.Detail, seconds),
+            Detail = TileDetail(source.Detail, seconds, stretch),
         };
 
-        double beat = 60.0 / _demo.Bpm;
+        double beat = 60.0 / tempo;
         int beats = (int)Math.Floor(seconds / beat);
         var beatTimes = new double[beats];
         var downbeats = new double[(beats + BeatsPerBar - 1) / BeatsPerBar];
@@ -37,16 +41,16 @@ public sealed class ShowcaseAnalysisFactory(IDemoWaveformFactory demo) : IShowca
             beatTimes[i] = i * beat;
             if (i % BeatsPerBar == 0) downbeats[i / BeatsPerBar] = i * beat;
         }
-        return new BasicAnalysis(peaks, _demo.Bpm, beatTimes, downbeats);
+        return new BasicAnalysis(peaks, tempo, beatTimes, downbeats);
     }
 
-    private WaveformDetail? TileDetail(WaveformDetail? source, double seconds)
+    private WaveformDetail? TileDetail(WaveformDetail? source, double seconds, double stretch)
     {
         if (source is null || source.Columns == 0) return null;
-        int n = (int)Math.Round(seconds * source.ColumnsPerSecond);
+        int n = (int)Math.Round(seconds * source.ColumnsPerSecond * stretch);
         return new WaveformDetail(
             TileBytes(source.Low, n), TileBytes(source.Mid, n), TileBytes(source.High, n),
-            source.SamplesPerColumn, source.SampleRate);
+            source.SamplesPerColumn, (int)Math.Round(source.SampleRate * stretch));
     }
 
     private byte[] TileBytes(byte[] source, int n)

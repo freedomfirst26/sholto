@@ -17,22 +17,20 @@ public sealed class MinimapPaletteFactory : IMinimapPaletteFactory
     private Color WithAlpha(Color c, byte a) => Color.FromArgb(a, c.R, c.G, c.B);
 
     public MinimapPalette FromTheme(Color bgDeep, Color primary, Color accent, Color mint,
-        Color textBright, Color border)
+        Color textBright, Color border, Color transition)
     {
         var backdrop  = bgDeep;
         var playhead  = mint;
         var label     = textBright;
         var divider   = WithAlpha(bgDeep, 0xB0);
         var drop      = accent;
-        var chorus    = Blend(accent, mint, 0.30);
         var buildUp   = primary;
-        var verse     = Blend(primary, border, 0.50);
         var breakdown = Blend(accent, primary, 0.50);
         var bridge    = mint;
         var intro     = border;
         var outro     = Blend(border, bgDeep, 0.50);
 
         return new MinimapPalette(backdrop, playhead, label, divider,
-            intro, buildUp, drop, breakdown, verse, chorus, bridge, outro);
+            intro, buildUp, drop, breakdown, bridge, outro, transition);
     }
 }

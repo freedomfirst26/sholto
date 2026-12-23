@@ -1,6 +1,5 @@
-using System;
-using System.IO;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -9,10 +8,7 @@ internal sealed class TestThemeDefaults
 {
     public ThemeDefaults Create()
     {
-        var dir = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(dir, "src", "Sholto.Interface.MainUI", "Themes", "defaults.json")))
-            dir = Path.GetDirectoryName(dir) ?? throw new FileNotFoundException("defaults.json");
-        var json = File.ReadAllText(Path.Combine(dir, "src", "Sholto.Interface.MainUI", "Themes", "defaults.json"));
+        var json = File.ReadAllText(new RepoFolder().Combine("src", "Sholto.Interface.MainUI", "Themes", "defaults.json"));
         return new ThemeDefaults(new ThemeDefaultColoursFactory().Create(json));
     }
 }

@@ -1,0 +1,539 @@
+using Microsoft.Extensions.Options;
+using System.Numerics;
+using System.Threading;
+using Sholto.App.Analysis;
+using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Resampling;
+using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.TimeStretch;
+using SoundFlow.Enums;
+using SoundFlow.Interfaces;
+using SoundFlow.Metadata.Models;
+using SoundFlow.Structs;
+
+namespace Sholto.App.Audio.Stems;
+
+/// <summary>
+/// One <see cref="ISoundDataProvider"/> that holds the 4 decoded stem WAVs of
+/// a track and mixes them on demand. The audio thread reads from a single
+/// player → single resampler → single position; per-stem mute / level is a
+/// lock-free <c>Volatile.Write</c> to one of four floats.
+///
+/// This replaces the per-deck 4-SoundPlayer arrangement that ran 4× the
+/// resampling and forced the SoundFlow mixer to sum streams every buffer. With
+/// this provider in front of a single <see cref="SoundFlow.Components.SoundPlayer"/>
+/// stem playback costs exactly the same as single-track playback.
+///
+/// Layout: each stem array is interleaved stereo float32 at the decoder's
+/// target sample rate (<see cref="AudioFileDecoder.TargetSampleRate"/>). All
+/// four arrays are required to be the same length; the
+/// constructor truncates to <c>min(lengths)</c> if they differ.
+/// </summary>
+public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider, IHandoverTarget
+{
+    public const int StemCount = 4;
+    public const int Drums = 0, Vocals = 1, Bass = 2, Other = 3;
+
+    // Not readonly: Dispose() nulls out the entries so the 4 × ~40 MB stem
+    // arrays can be reclaimed by GC even if some other code briefly keeps a
+    // reference to the provider itself (e.g. SoundPlayer hasn't finalised yet).
+    // The audio thread won't read after Dispose because the SoundPlayer has
+    // been Disposed first — see Deck.TearDownPlayers.
+    private float[][]? _stems;
+    private readonly int _length;            // total interleaved-sample length per stem (always even — stereo)
+    private double _position;                // fractional source position in interleaved samples (sub-sample precision for vinyl-mode speed); written only by the audio thread, inside ReadBytes
+
+    // Seek requests from other threads. Seek never touches _position: it parks
+    // the clamped target here (Interlocked.Exchange) and ReadBytes takes it
+    // once at the top of the next buffer, so a seek can't be overwritten by a
+    // read that was already in flight. NoPendingSeek = nothing requested.
+    // A later Seek before the next buffer simply replaces an earlier one.
+    private const long NoPendingSeek = long.MinValue;
+    private long _pendingSeek = NoPendingSeek;
+
+    // Per-stem gain. Set via SetGain from UI/MIDI threads; read once per buffer
+    // by the audio thread. Volatile keeps the read/write safe across cores
+    // without locks.
+    private float _g0 = 1f, _g1 = 1f, _g2 = 1f, _g3 = 1f;
+
+    // Vinyl-style speed (1.0 = unity, <1 slower & lower pitch, >1 faster & higher,
+    // 0 = held/frozen, negative = reverse). Negative speed is how a platter
+    // scratch drives this provider (see Deck.ScratchRate) — the tempo fader
+    // never goes negative, so sign alone tells ReadChunk which regime it's in.
+    // Set lock-free; the audio thread reads it once per buffer.
+    private float _speed = 1f;
+    public void SetSpeed(float speed) => Volatile.Write(ref _speed, speed);
+
+    // Key lock flag (1 = on), set lock-free from any thread; the audio thread
+    // reads it once per buffer.
+    private int _keyLock;
+    public void SetKeyLock(bool on) => Volatile.Write(ref _keyLock, on ? 1 : 0);
+
+    /// <summary>The Key lock last asked for through <see cref="SetKeyLock"/> (what the deck wants, not
+    /// whether this buffer stretched).</summary>
+    internal bool KeyLockRequested => Volatile.Read(ref _keyLock) != 0;
+
+    /// <summary>The speed last asked for through <see cref="SetSpeed"/>, before the top-speed clamp.</summary>
+    internal float RequestedSpeed => Volatile.Read(ref _speed);
+
+    // Key lock: the stretcher (one per provider), the gain-weighted stem sum as
+    // its grain source (stretched once, not once per stem; nulled on Dispose with
+    // the stems), and the speed range it stretches in (KeyLockOptions.MinSpeed /
+    // MaxSpeed, read once here). _lastStretched is whether the previous buffer
+    // took the stretched path; audio-thread only.
+    private readonly IKeyLockStretcher _stretcher;
+    private StemMixGrainSource? _grainSource;
+    private readonly double _keyLockMinSpeed;
+    private readonly double _keyLockMaxSpeed;
+    private bool _lastStretched;
+
+    // Fastest read speed either way (VarispeedOptions.MaxSpeed), read once in the
+    // constructor; a requested speed beyond it is clamped once per buffer.
+    private readonly float _maxSpeed;
+
+    // The vinyl-speed read (windowed sinc) for every speed but a steady 1x; audio-thread only.
+    private readonly PolyphaseSincReader _reader;
+
+    // The (clamped) speed the previous buffer ended on; each buffer ramps from it
+    // to the new speed. NaN until the first buffer, which starts at its own speed.
+    // Audio-thread only.
+    private float _lastSpeed = float.NaN;
+
+    // Active loop region (see StemLoopBounds), published by the control thread; null = no loop.
+    private StemLoopBounds? _loopBounds;      // published by control thread (Volatile)
+    public void SetLoop(LoopRegion? loop)
+    {
+        Volatile.Write(ref _loopBounds,
+            loop is { } r ? new StemLoopBounds(r.StartSample, r.EndSample) : null);
+    }
+    public LoopRegion? ActiveLoop
+    {
+        get
+        {
+            var bounds = Volatile.Read(ref _loopBounds);
+            return bounds is null ? null : new LoopRegion(bounds.Start, bounds.End);
+        }
+    }
+
+    // Crossfade length at the loop wrap, from LoopOptions.FadeMs (default 256 frames, ~5.3 ms at
+    // 48 kHz). Clamped to 24..4800 frames (0.5-100 ms) so the audio thread never mixes a fade
+    // longer than 100 ms (would smear transients badly).
+    private readonly int _loopFadeFrames;
+
+    private StemLoopTail? _loopTail;          // published by UI thread (Volatile)
+    private StemLoopCrossfade _loopCrossfade; // wrap crossfade state; only audio thread touches
+
+    /// <summary>Build the crossfade tail for the current loop. Reads
+    /// the loop fade length frames of source audio starting at
+    /// <paramref name="loopEndSample"/> (per stem, no gain applied — gains
+    /// are baked in at fade-mix time so mutes are respected). Call from the
+    /// UI thread immediately BEFORE <see cref="SetLoop"/>, and again on any
+    /// <c>loopEnd</c> change (halve/double). Pass <c>loopEndSample</c> in
+    /// interleaved-sample units, same as the rest of this class.</summary>
+    public void BuildLoopTail(long loopEndSample)
+    {
+        var stems = _stems;
+        if (stems is null)
+        {
+            Volatile.Write(ref _loopTail, null);
+            return;
+        }
+        long available = Math.Max(0, _length - loopEndSample) / 2;
+        int frames = (int)Math.Min(_loopFadeFrames, available);
+        if (frames <= 0)
+        {
+            Volatile.Write(ref _loopTail, null);
+            return;
+        }
+        var tail = new float[StemCount][];
+        for (int s = 0; s < StemCount; s++)
+        {
+            tail[s] = new float[frames * 2];
+            Array.Copy(stems[s], loopEndSample, tail[s], 0, frames * 2);
+        }
+        Volatile.Write(ref _loopTail, new StemLoopTail(tail, frames));
+    }
+
+    // Seek declick and loop-wrap crossfade: audio-thread-only mutable structs, called in place.
+    private StemFadeIn _fadeIn;
+
+    /// <summary>Provider at the default <see cref="VarispeedOptions"/>.</summary>
+    public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions)
+        : this(stems, sampleRate, loopOptions, Options.Create(new VarispeedOptions()))
+    {
+    }
+
+    /// <summary>Provider with its own Key lock stretcher at the default <see cref="KeyLockOptions"/>.</summary>
+    public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
+        IOptions<VarispeedOptions> varispeedOptions)
+        : this(stems, sampleRate, loopOptions, varispeedOptions,
+            new KeyLockStretcher(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()))
+    {
+    }
+
+    /// <summary>Provider with its own vinyl-speed reader over a kernel built from <paramref name="varispeedOptions"/>.</summary>
+    public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
+        IOptions<VarispeedOptions> varispeedOptions, IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions)
+        : this(stems, sampleRate, loopOptions, varispeedOptions, stretcher, keyLockOptions,
+            new PolyphaseSincReader(new SincKernel(varispeedOptions), varispeedOptions))
+    {
+    }
+
+    public StemMixDataProvider(StemSamples stems, int sampleRate, IOptions<LoopOptions> loopOptions,
+        IOptions<VarispeedOptions> varispeedOptions, IKeyLockStretcher stretcher, IOptions<KeyLockOptions> keyLockOptions,
+        PolyphaseSincReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(stems);
+
+        float[] drums = stems.Drums.Segment.Array!, vocals = stems.Vocals.Segment.Array!,
+            bass = stems.Bass.Segment.Array!, other = stems.Other.Segment.Array!;
+        _stems = [drums, vocals, bass, other];
+        _length = stems.Length; // the shortest stem; a pooled array can be longer than its stem
+        SampleRate = sampleRate;
+        // 48 frames per ms at 48 kHz.
+        _loopFadeFrames = Math.Clamp((int)(loopOptions.Value.FadeMs * 48 + 1e-6), 24, 4800);
+        _maxSpeed = (float)Math.Abs(varispeedOptions.Value.MaxSpeed);
+        _stretcher = stretcher;
+        _grainSource = new StemMixGrainSource(drums, vocals, bass, other, stems.Length);
+        _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
+        _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
+        _reader = reader;
+    }
+
+    /// <summary>Set a stem's gain (0 = mute, 1 = unity). Lock-free.</summary>
+    public void SetGain(int stem, float gain)
+    {
+        switch (stem)
+        {
+            case Drums:  Volatile.Write(ref _g0, gain); break;
+            case Vocals: Volatile.Write(ref _g1, gain); break;
+            case Bass:   Volatile.Write(ref _g2, gain); break;
+            default:     Volatile.Write(ref _g3, gain); break;
+        }
+    }
+
+    // — ISoundDataProvider —
+
+    // A seek not yet applied by the audio thread is reported as the position,
+    // so a caller reading Position straight after Seek sees its own target.
+    public int Position
+    {
+        get
+        {
+            long pending = Volatile.Read(ref _pendingSeek);
+            return pending != NoPendingSeek ? (int)pending : (int)Volatile.Read(ref _position);
+        }
+    }
+    public int Length => _length;
+    public bool CanSeek => true;
+    public SampleFormat SampleFormat => SampleFormat.F32;
+    public int SampleRate { get; set; }
+    public bool IsDisposed { get; private set; }
+    public SoundFormatInfo? FormatInfo => null;
+
+    public event EventHandler<EventArgs>? EndOfStreamReached;
+    public event EventHandler<PositionChangedEventArgs>? PositionChanged;
+
+    public int ReadBytes(Span<float> buffer)
+    {
+        // Apply any seek requested since the last buffer. Taken exactly once;
+        // this is the only place a Seek reaches _position, and it runs on the
+        // audio thread, so _position has a single writer.
+        long pendingSeek = Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
+        bool seeked = pendingSeek != NoPendingSeek;
+        if (seeked)
+        {
+            Volatile.Write(ref _position, (double)pendingSeek);
+            _fadeIn.Arm();
+        }
+
+        // Snapshot speed + gains + loop once per buffer. The speed is clamped to the
+        // reader's top speed and ramps across this buffer from where the last one ended.
+        float speed = Math.Clamp(Volatile.Read(ref _speed), -_maxSpeed, _maxSpeed);
+        float startSpeed = float.IsNaN(_lastSpeed) ? speed : _lastSpeed;
+        _lastSpeed = speed;
+        float g0 = Volatile.Read(ref _g0);
+        float g1 = Volatile.Read(ref _g1);
+        float g2 = Volatile.Read(ref _g2);
+        float g3 = Volatile.Read(ref _g3);
+        var loopBoundsSnap = Volatile.Read(ref _loopBounds);
+        long loopStartSnap = loopBoundsSnap?.Start ?? long.MinValue;
+        long loopEndSnap   = loopBoundsSnap?.End ?? long.MinValue;
+        bool looping = loopBoundsSnap is not null && loopEndSnap > loopStartSnap;
+        // Latest tail published by UI thread; used to ARM a new fade. The
+        // audio thread, once a fade is in flight, holds the chosen tail in
+        // the crossfade so a concurrent BuildLoopTail can't shift the
+        // ramp mid-fade.
+        var loopTailSnap = Volatile.Read(ref _loopTail);
+
+        // Dispose may have nulled _stems out from under us between buffers.
+        var stems = _stems;
+        var grains = _grainSource;
+        if (stems is null || grains is null) return 0;
+
+        // A playhead at or past loop-out while a loop is set (the loop was just halved or
+        // resized behind it, or a seek landed past it) is carried back into the loop by whole
+        // periods, keeping its phase, before either path reads. Both paths then only ever
+        // start a buffer before loop-out; a playhead before loop-in still plays on until it
+        // arrives. Without this the Key lock path, which wraps only a buffer that starts inside
+        // the loop, ran on past loop-out for good (bug 2026-12-20).
+        bool carried = CarryIntoLoop(looping, loopStartSnap, loopEndSnap);
+        if (carried) _fadeIn.Arm();
+
+        // Key lock: stretch whenever it is on, the speed is off unity and both
+        // ends of this buffer's ramp are inside the stretch range. A seek or a
+        // change of path forgets the stretcher's last grain and declicks.
+        bool stretched = Volatile.Read(ref _keyLock) != 0
+            && !(startSpeed == 1f && speed == 1f)
+            && InKeyLockRange(startSpeed) && InKeyLockRange(speed);
+        if (seeked || carried || stretched != _lastStretched)
+        {
+            _stretcher.Reset();
+            _fadeIn.Arm();
+            _lastStretched = stretched;
+        }
+
+        int outFrames = buffer.Length / 2;
+        int written = 0;
+
+        if (stretched)
+        {
+            written = ReadStretched(buffer, outFrames, startSpeed, speed, g0, g1, g2, g3, grains,
+                looping, loopStartSnap, loopEndSnap);
+            if (written == 0) EndOfStreamReached?.Invoke(this, EventArgs.Empty);
+            _fadeIn.Apply(buffer[..(written * 2)]);
+            return written * 2;
+        }
+
+        // Chunked outer loop: each iteration fills up to the next "must stop"
+        // boundary — either the loop-end (if looping) or end-of-track — then
+        // wraps or breaks. A single buffer can survive any number of wraps,
+        // which matters for very short loops.
+        while (written < outFrames)
+        {
+            int sampleOffset = written * 2;
+            int produced = ReadChunk(buffer.Slice(sampleOffset),
+                outFrames - written, startSpeed, speed, written, outFrames, g0, g1, g2, g3,
+                stems, grains, looping, loopStartSnap, loopEndSnap);
+            if (produced == 0) break;
+
+            // If a wrap-crossfade is in flight (armed by a previous wrap, in
+            // this buffer or an earlier one), mix the tail into the START of
+            // the frames we just produced. The fade ramps the tail OUT while
+            // the fresh post-wrap audio (already in `buffer`) ramps IN, so the
+            // first frame after a wrap is sample-continuous with what played
+            // just before it.
+            if (_loopCrossfade.IsActive)
+            {
+                _loopCrossfade.Mix(buffer.Slice(sampleOffset, produced * 2),
+                    g0, g1, g2, g3);
+            }
+
+            written += produced;
+
+            // Wrap. Subtract the period (don't snap to loopStart) so any
+            // sub-sample carry from vinyl-mode speed is preserved across the
+            // seam — the next frame is read at exactly the phase the
+            // resampler was on, not rounded down to an integer position.
+            double pos = Volatile.Read(ref _position);
+            if (looping && pos >= loopEndSnap)
+            {
+                long period = loopEndSnap - loopStartSnap;
+                Volatile.Write(ref _position, pos - period);
+
+                // Arm a fade for the NEXT chunk (which will read fresh audio
+                // from loopStart). Skip if a fade is already running — for a
+                // loop short enough that we wrap twice within the loop fade length
+                // (< 5 ms at default settings, which would mean a loop length
+                // < 5 ms — vanishingly unlikely in DJ use) we'd otherwise
+                // restart the ramp mid-fade and click.
+                if (loopTailSnap is not null)
+                    _loopCrossfade.ArmIfIdle(loopTailSnap);
+            }
+        }
+
+        int producedSamples = written * 2;
+        if (written == 0) EndOfStreamReached?.Invoke(this, EventArgs.Empty);
+        // Seek-armed declick fade (jog wheel / manual seeks only — wrap doesn't
+        // arm this any more). Applied at end of buffer because Seek happens
+        // between buffers, so the fade always lands at the buffer start.
+        _fadeIn.Apply(buffer[..producedSamples]);
+        return producedSamples;
+    }
+
+    /// <summary>The Key lock path: the stretcher renders the gain-weighted stem sum. When the buffer starts
+    /// inside the loop, grains read through it (<see cref="StemMixGrainSource"/> maps past loop-out back to
+    /// loop-in and crossfades the seam), and the playhead wraps by whole periods after each render; the vinyl
+    /// path's wrap crossfade tail is not used here. Returns frames written.</summary>
+    private int ReadStretched(Span<float> buffer, int outFrames, float startSpeed, float speed,
+        float g0, float g1, float g2, float g3, StemMixGrainSource grains,
+        bool looping, long loopStart, long loopEnd)
+    {
+        double pos = Volatile.Read(ref _position);
+        bool inLoop = looping && pos >= loopStart && pos < loopEnd;
+        grains.SetMix(g0, g1, g2, g3, inLoop, loopStart / 2, loopEnd / 2, _loopFadeFrames);
+
+        double srcFrame = pos / 2.0;
+        double loopEndFrame = loopEnd / 2.0;
+        double periodFrames = (loopEnd - loopStart) / 2.0;
+        int written = 0;
+        while (written < outFrames)
+        {
+            // Resume the buffer's ramp where the last render left it.
+            float from = startSpeed + (speed - startSpeed) * (written / (float)outFrames);
+            int produced = _stretcher.Render(grains, buffer.Slice(written * 2, (outFrames - written) * 2),
+                ref srcFrame, from, speed);
+            written += produced;
+
+            bool wrapped = false;
+            while (inLoop && srcFrame >= loopEndFrame)
+            {
+                srcFrame -= periodFrames;
+                wrapped = true;
+            }
+            if (produced == 0 && !wrapped) break;
+        }
+        Volatile.Write(ref _position, srcFrame * 2.0);
+        return written;
+    }
+
+    /// <summary>Moves a playhead at or past loop-out back into the loop by whole periods; true when it moved.</summary>
+    private bool CarryIntoLoop(bool looping, long loopStart, long loopEnd)
+    {
+        if (!looping) return false;
+        double pos = Volatile.Read(ref _position);
+        if (pos < loopEnd) return false;
+        long period = loopEnd - loopStart;
+        Volatile.Write(ref _position, loopStart + (pos - loopStart) % period);
+        return true;
+    }
+
+    private bool InKeyLockRange(float speed) => speed >= _keyLockMinSpeed && speed <= _keyLockMaxSpeed;
+
+    /// <summary>Fill up to <paramref name="maxFrames"/> output frames, stopping
+    /// at end-of-track or — when looping — at loop-out. Returns frames written.
+    /// Position is advanced; the caller decides whether to wrap or break based
+    /// on where Position landed. The speed ramps from <paramref name="startSpeed"/>
+    /// to <paramref name="speed"/> over the whole buffer of <paramref name="rampFrames"/>
+    /// frames, of which this chunk starts at frame <paramref name="rampOffset"/>.</summary>
+    private int ReadChunk(Span<float> outBuf, int maxFrames, float startSpeed, float speed,
+        int rampOffset, int rampFrames,
+        float g0, float g1, float g2, float g3,
+        float[][] stems, StemMixGrainSource grains, bool looping, long loopStart, long loopEnd)
+    {
+        var s0 = stems[0];
+        var s1 = stems[1];
+        var s2 = stems[2];
+        var s3 = stems[3];
+
+        double pos = Volatile.Read(ref _position);
+        int maxSrcFrame = (_length / 2) - 2;     // forward reads stop here, as they always have
+
+        bool steady = startSpeed == speed;
+        if (steady && speed == 1f)
+        {
+            int ipos = (int)pos & ~1;            // align to a frame boundary
+            // Source end for this chunk: loop-out (if looping and we're inside
+            // the loop) wins over end-of-track. Before loop-in, ignore loop
+            // bounds until the playhead arrives (ReadBytes has already carried
+            // a playhead past loop-out back inside).
+            int chunkEnd = _length;
+            if (looping && ipos < loopEnd && ipos >= loopStart)
+                chunkEnd = (int)Math.Min(loopEnd, _length);
+            int framesAvailable = (chunkEnd - ipos) / 2;
+            int frames = Math.Min(maxFrames, framesAvailable);
+            if (frames <= 0) return 0;
+
+            int samples = frames * 2;
+            // Vector<float> body + scalar tail. Plain * and + (never a fused
+            // multiply-add) in the scalar loop's left-to-right order, so every
+            // lane rounds exactly like the scalar code: output is bit-identical.
+            var a0 = new ReadOnlySpan<float>(s0, ipos, samples);
+            var a1 = new ReadOnlySpan<float>(s1, ipos, samples);
+            var a2 = new ReadOnlySpan<float>(s2, ipos, samples);
+            var a3 = new ReadOnlySpan<float>(s3, ipos, samples);
+            var dst = outBuf[..samples];
+            int width = Vector<float>.Count;
+            int vectorEnd = samples - samples % width;
+            if (g0 == 1f && g1 == 1f && g2 == 1f && g3 == 1f)
+            {
+                int i = 0;
+                for (; i < vectorEnd; i += width)
+                {
+                    var sum = new Vector<float>(a0[i..]) + new Vector<float>(a1[i..])
+                            + new Vector<float>(a2[i..]) + new Vector<float>(a3[i..]);
+                    sum.CopyTo(dst[i..]);
+                }
+                for (; i < samples; i++)
+                    dst[i] = a0[i] + a1[i] + a2[i] + a3[i];
+            }
+            else
+            {
+                var vg0 = new Vector<float>(g0);
+                var vg1 = new Vector<float>(g1);
+                var vg2 = new Vector<float>(g2);
+                var vg3 = new Vector<float>(g3);
+                int i = 0;
+                for (; i < vectorEnd; i += width)
+                {
+                    var sum = new Vector<float>(a0[i..]) * vg0 + new Vector<float>(a1[i..]) * vg1
+                            + new Vector<float>(a2[i..]) * vg2 + new Vector<float>(a3[i..]) * vg3;
+                    sum.CopyTo(dst[i..]);
+                }
+                for (; i < samples; i++)
+                    dst[i] = a0[i] * g0 + a1[i] * g1
+                           + a2[i] * g2 + a3[i] * g3;
+            }
+            Volatile.Write(ref _position, (double)(ipos + samples));
+            return frames;
+        }
+
+        // Vinyl-speed path (any speed but a steady 1x): the windowed-sinc read of the gain-weighted stem sum,
+        // filtered once per deck. Stop the chunk before the source crosses loop-out (or track-end), so the
+        // caller's wrap logic runs at the right moment; kernel taps just past loop-out read the track's natural
+        // continuation, which the wrap crossfade also starts from. Reverse runs out of groove at the start of
+        // the track into silence pinned at 0 (never a short chunk: SoundFlow would stop the deck mid-scratch),
+        // and speed 0 re-emits the same position, the parked-platter sound, with a full chunk. A loop can't be
+        // active during a top-platter scratch, so reverse never meets a loop bound.
+        double srcFrame = pos / 2.0;
+        double boundaryFrame = looping && srcFrame * 2.0 >= loopStart && srcFrame * 2.0 < loopEnd
+            ? loopEnd / 2.0
+            : maxSrcFrame;
+        grains.SetMix(g0, g1, g2, g3, false, 0, 0, 0);
+        int read = _reader.Read(grains, outBuf, maxFrames, startSpeed, speed, rampOffset, rampFrames,
+            ref srcFrame, boundaryFrame, maxSrcFrame);
+        Volatile.Write(ref _position, srcFrame * 2.0);
+        return read;
+    }
+
+    /// <summary>Take over from the deck's previous provider at <paramref name="position"/> without a seek's declick: called by
+    /// <see cref="HandoverFeed"/> on the audio thread, before this provider's first read. With Key lock stretching, that read
+    /// starts a fresh stretcher and so declicks, from the frame the previous provider ended on.</summary>
+    void IHandoverTarget.StartAt(int position, float lastLeft, float lastRight)
+    {
+        Interlocked.Exchange(ref _pendingSeek, NoPendingSeek);
+        Volatile.Write(ref _position, (double)Math.Clamp(position & ~1, 0, _length));
+        _fadeIn.ContinueFrom(lastLeft, lastRight);
+    }
+
+    public void Seek(int offset)
+    {
+        var clamped = Math.Clamp(offset, 0, _length);
+        Interlocked.Exchange(ref _pendingSeek, clamped);
+        PositionChanged?.Invoke(this, new PositionChangedEventArgs(clamped));
+    }
+
+    public void Dispose()
+    {
+        IsDisposed = true;
+        // Release the 4 × stem buffers. ReadBytes guards against this so the
+        // audio thread won't NRE if it's still running when Dispose fires.
+        // Volatile to publish the null reliably across threads.
+        Volatile.Write(ref _stems, null);
+        Volatile.Write(ref _grainSource, null);
+        Volatile.Write(ref _loopTail, null);
+    }
+}

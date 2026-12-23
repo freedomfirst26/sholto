@@ -11,11 +11,13 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Sholto.App.Tests" />
+    <InternalsVisibleTo Include="Sholto.App.Audio.Tests" />
     <InternalsVisibleTo Include="Sholto.Interface.MainUI.Tests" />
+    <InternalsVisibleTo Include="Sholto.Host.Tests" />
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Sholto.App.ExternalTools" />
+    <Using Include="Sholto.App.ExternalTools.StemWorker" />
     <Using Include="Sholto.TestSupport.Logging" />
   </ItemGroup>
 

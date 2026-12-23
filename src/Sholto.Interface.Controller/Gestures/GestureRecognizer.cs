@@ -1,4 +1,9 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Interface.Controller.Midi;
+using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Gestures;
 
@@ -16,8 +21,11 @@ namespace Sholto.Interface.Controller.Gestures;
 ///
 /// <para>Not thread-safe. Call it on the UI thread, as the App already does.</para>
 /// </summary>
-internal sealed class GestureRecognizer : IGestureRecognizer
+internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecognizer
 {
+    /// <summary>False: SHIFT + PLAY is a plain play / pause, as before phrase transitions existed.</summary>
+    private readonly bool _phraseTransitions = phraseTransitions;
+
     /// <summary>How long the browse knob must be held to mean "re-analyse" rather
     /// than "nothing". Matches the timer this replaces in Orchestrator.</summary>
     public readonly TimeSpan BrowseHold = TimeSpan.FromSeconds(1);
@@ -26,6 +34,8 @@ internal sealed class GestureRecognizer : IGestureRecognizer
     /// as on Rekordbox's FLX4 layout.</summary>
     private const int BeatJumpHalvePad = 6;
     private const int BeatJumpDoublePad = 7;
+    /// <summary>The KEY SHIFT pad (0-based) that toggles Key lock: pad 1.</summary>
+    private const int KeyLockPad = 0;
 
     private readonly bool[] _shiftHeld = new bool[2];
     private readonly bool[] _platterTouched = new bool[2];
@@ -35,6 +45,10 @@ internal sealed class GestureRecognizer : IGestureRecognizer
     private bool _browseHoldFired;
 
     public bool IsShiftHeld(int deck) => deck is 0 or 1 && _shiftHeld[deck];
+
+    /// <summary>Either deck's SHIFT is down. The FLX4 firmware remaps only its own deck's buttons, so Shift on one
+    /// side and a press on the other arrives as the plain note.</summary>
+    private bool IsAnyShiftHeld() => _shiftHeld[0] || _shiftHeld[1];
     public bool IsPlatterTouched(int deck) => deck is 0 or 1 && _platterTouched[deck];
 
     /// <summary>Resolve one event. Returns null when the event carries no gesture —
@@ -67,7 +81,13 @@ internal sealed class GestureRecognizer : IGestureRecognizer
 
             // ---- transport
             case ControllerEvent.PlayPressed p:
-                return new Gesture(GestureIds.PlayPress, p.Deck, evt);
+                // The firmware sends Shift + PLAY on its own note (ShiftPlayPressed); the held-state check is the
+                // fallback for a firmware that sends the plain note instead, as for Shift + CUE, and for SHIFT held on the other
+                // deck (the firmware shifts only its own deck's buttons).
+                return new Gesture(_phraseTransitions && IsAnyShiftHeld() ? GestureIds.PlayQueue : GestureIds.PlayPress, p.Deck, evt);
+
+            case ControllerEvent.ShiftPlayPressed sp:
+                return new Gesture(_phraseTransitions ? GestureIds.PlayQueue : GestureIds.PlayPress, sp.Deck, evt);
 
             case ControllerEvent.TransportCuePressed { Pressed: false } cueRelease:
                 return new Gesture(GestureIds.CueTransportPlain, cueRelease.Deck, evt);
@@ -86,7 +106,7 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                 return new Gesture(GestureIds.CueHeadphoneToggle, ct.Deck, evt);
 
             case ControllerEvent.MasterCuePressed:
-                return new Gesture(GestureIds.MasterCueToggle, -1, evt);
+                return new Gesture(GestureIds.MasterCueToggle, Origin.NoDeck, evt);
 
             case ControllerEvent.BeatSyncPressed bs:
                 return new Gesture(GestureIds.SyncPress, bs.Deck, evt);
@@ -114,7 +134,7 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                 if (!hc.Pressed)
                     return hc.Shifted ? null : new Gesture(GestureIds.PadHotCuePress, hc.Deck, evt);
                 return new Gesture(
-                    hc.Shifted || IsShiftHeld(hc.Deck) ? GestureIds.PadHotCueDelete : GestureIds.PadHotCuePress,
+                    hc.Shifted || IsAnyShiftHeld() ? GestureIds.PadHotCueDelete : GestureIds.PadHotCuePress,
                     hc.Deck, evt);
 
             case ControllerEvent.BeatJumpPad bj:
@@ -138,6 +158,10 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                     _ => GestureIds.PadStemSoloInstrumental,
                 }, ss.Deck, evt);
 
+            // KEY SHIFT page: only pad 1 has a job (Key lock), and only its press.
+            case ControllerEvent.KeyShiftPad ks:
+                return ks.Pad == KeyLockPad && ks.Pressed ? new Gesture(GestureIds.PadKeyLockToggle, ks.Deck, evt) : null;
+
             case ControllerEvent.EchoHold eh:
                 return new Gesture(GestureIds.PadEcho, eh.Deck, evt);
 
@@ -150,27 +174,49 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             case ControllerEvent.TransHold th:
                 return new Gesture(GestureIds.PadTrans, th.Deck, evt);
 
+            case ControllerEvent.ReverbHold rv:
+                return new Gesture(GestureIds.PadReverb, rv.Deck, evt);
+
+            case ControllerEvent.FlangerHold fl:
+                return new Gesture(GestureIds.PadFlanger, fl.Deck, evt);
+
+            case ControllerEvent.FilterHold fh:
+                return new Gesture(GestureIds.PadFilter, fh.Deck, evt);
+
             // ---- loops and grid
             case ControllerEvent.BeatLoopToggle bl:
                 return new Gesture(GestureIds.BeatLoopToggle, bl.Deck, evt);
             // A BEAT LOOP pad does what the 4 BEAT button does, at the pad's own length.
             case ControllerEvent.BeatLoopPad lp:
                 return new Gesture(GestureIds.BeatLoopToggle, lp.Deck, evt);
-            case ControllerEvent.BeatLoopHalve bh:
-                return new Gesture(GestureIds.BeatLoopHalve, bh.Deck, evt);
-            case ControllerEvent.BeatLoopDouble bd:
-                return new Gesture(GestureIds.BeatLoopDouble, bd.Deck, evt);
+            // The loop section's Shift chords arrive on their own notes, so the event already says which it is.
+            case ControllerEvent.Reloop rl:
+                return new Gesture(GestureIds.Reloop, rl.Deck, evt);
+            case ControllerEvent.LoopIn li:
+                return new Gesture(GestureIds.LoopIn, li.Deck, evt);
+            case ControllerEvent.LoopOut lo:
+                return new Gesture(GestureIds.LoopOut, lo.Deck, evt);
+            case ControllerEvent.LoopAdjust la:
+                return new Gesture(la.Edge == LoopEdge.Out ? GestureIds.LoopOutAdjust : GestureIds.LoopInAdjust, la.Deck, evt);
+            case ControllerEvent.CueLoopCall cc:
+                return new Gesture(
+                    cc.Direction == CallDirection.Previous ? GestureIds.CueLoopCallPrev : GestureIds.CueLoopCallNext,
+                    cc.Deck, evt);
+            case ControllerEvent.MemoryDelete md:
+                return new Gesture(GestureIds.MemoryDelete, md.Deck, evt);
+            case ControllerEvent.MemorySave ms:
+                return new Gesture(GestureIds.MemorySave, ms.Deck, evt);
 
             case ControllerEvent.NudgeGrid n:
                 // The shared BEAT arrows: with a Shift held they nudge the grid; plain, they
-                // halve or double the selected beat effect. Deck stays as sent (-1); choosing a
+                // halve or double the pad effect's length. Deck stays as sent (-1); choosing a
                 // deck is the Orchestrator's job, not the recognizer's.
                 if (IsShiftHeld(0) || IsShiftHeld(1))
                     return new Gesture(
                         n.Beats < 0 ? GestureIds.GridNudgeBack : GestureIds.GridNudgeForward,
                         n.Deck, evt);
                 return new Gesture(
-                    n.Beats < 0 ? GestureIds.BeatFxShorter : GestureIds.BeatFxLonger,
+                    n.Beats < 0 ? GestureIds.PadEffectShorter : GestureIds.PadEffectLonger,
                     n.Deck, evt);
 
             // ---- continuous controls
@@ -189,11 +235,13 @@ internal sealed class GestureRecognizer : IGestureRecognizer
             case ControllerEvent.TempoMoved t:
                 return new Gesture(GestureIds.TempoMove, t.Deck, evt);
             case ControllerEvent.CrossfaderMoved:
-                return new Gesture(GestureIds.CrossfaderMove, -1, evt);
+                return new Gesture(GestureIds.CrossfaderMove, Origin.NoDeck, evt);
+            case ControllerEvent.HeadphoneMixMoved:
+                return new Gesture(GestureIds.HeadphoneMixTurn, Origin.NoDeck, evt);
 
             // ---- browse
             case ControllerEvent.BrowseRotated:
-                return new Gesture(GestureIds.BrowseTurn, -1, evt);
+                return new Gesture(GestureIds.BrowseTurn, Origin.NoDeck, evt);
 
             case ControllerEvent.BrowsePressed:
                 // A press alone means nothing yet. It becomes "short" on release or
@@ -213,7 +261,7 @@ internal sealed class GestureRecognizer : IGestureRecognizer
                 _browsePressedAt = null;
                 _browsePressEvent = null;
                 _browseHoldFired = false;
-                return fired ? null : new Gesture(GestureIds.BrowsePressShort, -1, evt);
+                return fired ? null : new Gesture(GestureIds.BrowsePressShort, Origin.NoDeck, evt);
             }
 
             // ---- jog wheel
@@ -237,6 +285,6 @@ internal sealed class GestureRecognizer : IGestureRecognizer
         if (nowUtc - _browsePressedAt.Value < BrowseHold) return [];
 
         _browseHoldFired = true;
-        return [new Gesture(GestureIds.BrowsePressHold, -1, _browsePressEvent!)];
+        return [new Gesture(GestureIds.BrowsePressHold, Origin.NoDeck, _browsePressEvent!)];
     }
 }

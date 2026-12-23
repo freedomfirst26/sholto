@@ -1,6 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.TestDoubles;
 
 /// <summary>An event subscriber that runs the action it was given: an interface answering the App's
 /// question from inside the event.</summary>

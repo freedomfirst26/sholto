@@ -1,9 +1,10 @@
 using Sholto.App.Library;
 using System.Diagnostics;
 using Sholto.App.Glance;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Mixer;
+using Sholto.Data.Tracklist;
 using Microsoft.Extensions.Options;
-using Xunit.Abstractions;
 
 namespace Sholto.App.Tests.Glance;
 
@@ -128,16 +129,20 @@ public class RankTracksHandlerTests(ITestOutputHelper output)
         var spy = new SpyRanker();
         var handler = new RankTracksHandler(rig.Library.Library, rig.Decks, spy, new GlanceScope(),
             new CrateMembershipCache(rig.Library.Library), rig.TrackList, Options.Create(new GlanceOptions()));
-        var callerThread = Environment.CurrentManagedThreadId;
-
-        var pending = handler.Handle(new RankTracks("", 1));
-        await pending;
+        // xunit v3 runs tests on pool threads, which the handler's Task.Run may reuse once the test awaits. Call from a
+        // dedicated thread that stays blocked during the call, so the ranker can only run there if it ran inline.
+        var callerThread = await Task.Factory.StartNew(() =>
+        {
+            handler.Handle(new RankTracks("", 1)).GetAwaiter().GetResult();
+            return Environment.CurrentManagedThreadId;
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         Assert.NotEqual(callerThread, spy.RankedOnThread);
         Assert.Equal(3, spy.RowCount);
         Assert.Equal(0, spy.Reference!.Value.Deck);
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public async Task Ranking_a_synthetic_ten_thousand_track_library_is_timed()
     {

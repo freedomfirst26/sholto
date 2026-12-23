@@ -1,6 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.TestDoubles;
 
 /// <summary>Remembers which command types got a handler.</summary>
 internal sealed class RecordingCommandRegistry : ICommandRegistry

@@ -1,6 +1,6 @@
 using Sholto.App.Lifecycle.Folders;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle.Folders;
 
 /// <summary>A directory rename that behaves as if the two folders were on different drives: it refuses, except
 /// for the renames <paramref name="allow"/> lets through (to the real rename) and for a <c>.partial</c> folder

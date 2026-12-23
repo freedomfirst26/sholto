@@ -1,6 +1,7 @@
 using Sholto.App.Decks;
+using Sholto.App.Tests.Loading;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The tune editor and two-point grid edit over a spy beatgrid.</summary>
 public class DeckTuneEditorTests

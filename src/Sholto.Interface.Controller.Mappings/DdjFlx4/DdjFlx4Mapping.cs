@@ -1,4 +1,7 @@
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Loops;
+using Sholto.Data.Surface;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Mappings.DdjFlx4;
@@ -8,6 +11,7 @@ namespace Sholto.Interface.Controller.Mappings.DdjFlx4;
 ///
 /// Channels observed:
 ///   1 / 2    Deck 1 / Deck 2 transport + jog wheels + channel faders
+///   5        The BEAT ◀ ▶ arrows (the rest of the BEAT FX section has no job and is not translated)
 ///   7        Top scroll-wheel cluster, crossfader, LOAD 1 / LOAD 2 buttons
 ///   8 / 10   Deck 1 / Deck 2 pads
 ///   9 / 11   Deck 1 / Deck 2 pads with Shift held (same notes); 11 also carries the legacy big browse
@@ -20,6 +24,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 {
     private const int PadsPerPage = 8;
     private const int PadPageCount = 8;
+    private const int CentreDetent = 64;
+    private const double CentredPosition = 0.5;
+    private const double StepsPerUnitBelowCentre = 128.0;
+    private const double StepsPerUnitAboveCentre = 126.0;
 
     private readonly DdjFlx4Options _o;
 
@@ -50,7 +58,7 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.JogTouch(Deck: msg.Channel == _o.Deck0Channel ? 0 : 1, Touching: msg.IsDown);
 
         // Pads that need both edges: the HOT CUE pads (a paused jump plays while the pad is held) and
-        // PAD FX1 pads 1 to 4 (echo, roll, crush and trans, all held: on while the pad is down, off on release). These
+        // PAD FX1 pads 1 to 7 (echo, crush, roll, trans, reverb, flanger and filter, all held: on while the pad is down, off on release). These
         // checks have to sit above the press-only filter below.
         if (msg.Channel == _o.PadDeck0Channel || msg.Channel == _o.PadDeck1Channel)
         {
@@ -58,11 +66,17 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             if (msg.Key == _o.PadFx1NoteBase)
                 return new ControllerEvent.EchoHold(deck, Pressed: msg.IsDown);
             if (msg.Key == _o.PadFx1NoteBase + 1)
-                return new ControllerEvent.RollHold(deck, Pressed: msg.IsDown);
-            if (msg.Key == _o.PadFx1NoteBase + 2)
                 return new ControllerEvent.CrushHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 2)
+                return new ControllerEvent.RollHold(deck, Pressed: msg.IsDown);
             if (msg.Key == _o.PadFx1NoteBase + 3)
                 return new ControllerEvent.TransHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 4)
+                return new ControllerEvent.ReverbHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 5)
+                return new ControllerEvent.FlangerHold(deck, Pressed: msg.IsDown);
+            if (msg.Key == _o.PadFx1NoteBase + 6)
+                return new ControllerEvent.FilterHold(deck, Pressed: msg.IsDown);
 
             int pad = msg.Key - _o.PadNoteBase;
             if ((uint)pad < PadsPerPage)
@@ -91,9 +105,12 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             if (!msg.IsDown)
             {
                 if (msg.Key == _o.PadFx1NoteBase) return new ControllerEvent.EchoHold(deck, Pressed: false);
-                if (msg.Key == _o.PadFx1NoteBase + 1) return new ControllerEvent.RollHold(deck, Pressed: false);
-                if (msg.Key == _o.PadFx1NoteBase + 2) return new ControllerEvent.CrushHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 1) return new ControllerEvent.CrushHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 2) return new ControllerEvent.RollHold(deck, Pressed: false);
                 if (msg.Key == _o.PadFx1NoteBase + 3) return new ControllerEvent.TransHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 4) return new ControllerEvent.ReverbHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 5) return new ControllerEvent.FlangerHold(deck, Pressed: false);
+                if (msg.Key == _o.PadFx1NoteBase + 6) return new ControllerEvent.FilterHold(deck, Pressed: false);
                 return null;
             }
             int pad = msg.Key - _o.PadNoteBase;
@@ -113,19 +130,22 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return new ControllerEvent.PlayPressed(Deck: 0);
         if (msg.Channel == _o.Deck1Channel && msg.Key == _o.PlayNote)
             return new ControllerEvent.PlayPressed(Deck: 1);
+        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.ShiftPlayNote)
+            return new ControllerEvent.ShiftPlayPressed(Deck: 0);
+        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.ShiftPlayNote)
+            return new ControllerEvent.ShiftPlayPressed(Deck: 1);
 
         // (The CUE transport button is matched above, with both edges. CueNote below is the unrelated headphone-cue toggle.)
 
         // Headphone CUE buttons (per deck) — toggle this deck into the
-        // pre-fader headphone cue mix (output ch3-4). Master/cue blend is done
-        // by the FLX-4 hardware MIXING knob, so we only track membership.
+        // pre-fader headphone cue mix (output ch3-4). The cue/master blend is the
+        // HEADPHONES MIX knob, a CC the software mixes (see the CC translation below).
         if (msg.Channel == _o.Deck0Channel && msg.Key == _o.CueNote)
             return new ControllerEvent.CueToggle(Deck: 0);
         if (msg.Channel == _o.Deck1Channel && msg.Key == _o.CueNote)
             return new ControllerEvent.CueToggle(Deck: 1);
 
-        // MASTER CUE — headphone monitor of master. The FLX-4 does the audio
-        // blend in hardware; we route the press to the model only to light its LED.
+        // MASTER CUE — fold the master mix into the headphone cue side (done in software, in the output router).
         if (msg.Channel == _o.MasterCueChannel && msg.Key == _o.MasterCueNote)
             return new ControllerEvent.MasterCuePressed();
 
@@ -137,11 +157,12 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 
         // The press-only pads. Each page has its own note range on the same pad channel, so the pages
         // need no tracking here: BEAT JUMP pads jump by their beats, SAMPLER pads 1-3 mute and 5-7 solo
-        // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats. The KEYBOARD, PAD FX2
-        // and KEY SHIFT pads have no job: they fall through to null and send nothing.
-        // (HOT CUE and the PAD FX1 echo and roll pads are matched above,
+        // Vocals / Instrumental / Drums, BEAT LOOP pads toggle a loop of their beats, KEY SHIFT pads report
+        // their press (the recognizer gives pad 1 the Key lock toggle; the rest mean nothing). The KEYBOARD
+        // and PAD FX2 pads have no job: they fall through to null and send nothing.
+        // (HOT CUE and PAD FX1 pads 1 to 7 are matched above,
         // since they need both edges.) The Controller tracks the active page only to know
-        // which pad LEDs to repaint on a page switch (see Controller.SetPadPage).
+        // which pad LEDs to repaint on a page switch (see ControllerSurface.SetPadPage).
         if (msg.Channel == _o.PadDeck0Channel || msg.Channel == _o.PadDeck1Channel)
         {
             int deck = msg.Channel == _o.PadDeck0Channel ? 0 : 1;
@@ -161,6 +182,10 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             int loopPad = msg.Key - _o.PadBeatLoopNoteBase;
             if ((uint)loopPad < PadsPerPage && loopPad < _o.BeatLoopPadBeats.Length)
                 return new ControllerEvent.BeatLoopPad(deck, loopPad, _o.BeatLoopPadBeats[loopPad]);
+
+            int keyShiftPad = msg.Key - _o.PadKeyShiftNoteBase;
+            if ((uint)keyShiftPad < PadsPerPage)
+                return new ControllerEvent.KeyShiftPad(deck, keyShiftPad, Pressed: true);
         }
 
         // The four pad-mode buttons, alone or with Shift (the firmware sends the chord as its own note) —
@@ -174,20 +199,32 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                     return new ControllerEvent.PadPageSelected(deck, (PadPage)page);
         }
 
-        // Beat-loop trio: 4 BEAT / EXIT, ½×, 2×. Deck0Channel = deck 0,
-        // Deck1Channel = deck 1 on the FLX-4 (confirmed via raw MIDI capture).
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopToggleNote)
-            return new ControllerEvent.BeatLoopToggle(Deck: 0, Bars: _o.BeatLoopToggleBars);
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopHalveNote)
-            return new ControllerEvent.BeatLoopHalve(Deck: 0);
-        if (msg.Channel == _o.Deck0Channel && msg.Key == _o.BeatLoopDoubleNote)
-            return new ControllerEvent.BeatLoopDouble(Deck: 0);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopToggleNote)
-            return new ControllerEvent.BeatLoopToggle(Deck: 1, Bars: _o.BeatLoopToggleBars);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopHalveNote)
-            return new ControllerEvent.BeatLoopHalve(Deck: 1);
-        if (msg.Channel == _o.Deck1Channel && msg.Key == _o.BeatLoopDoubleNote)
-            return new ControllerEvent.BeatLoopDouble(Deck: 1);
+        // The loop section: IN, OUT, 4 BEAT / EXIT and CUE/LOOP CALL ◀ ▶, and their Shift chords (each its own
+        // note). Deck0Channel = deck 0, Deck1Channel = deck 1 on the FLX-4 (confirmed via raw MIDI capture).
+        if (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel)
+        {
+            int deck = msg.Channel == _o.Deck0Channel ? 0 : 1;
+            if (msg.Key == _o.BeatLoopToggleNote)
+                return new ControllerEvent.BeatLoopToggle(deck, Bars: _o.BeatLoopToggleBars);
+            if (msg.Key == _o.BeatLoopHalveNote)
+                return new ControllerEvent.CueLoopCall(deck, CallDirection.Previous);
+            if (msg.Key == _o.BeatLoopDoubleNote)
+                return new ControllerEvent.CueLoopCall(deck, CallDirection.Next);
+            if (msg.Key == _o.LoopInNote)
+                return new ControllerEvent.LoopIn(deck);
+            if (msg.Key == _o.LoopOutNote)
+                return new ControllerEvent.LoopOut(deck);
+            if (msg.Key == _o.LoopInAdjustNote)
+                return new ControllerEvent.LoopAdjust(deck, LoopEdge.In);
+            if (msg.Key == _o.LoopOutAdjustNote)
+                return new ControllerEvent.LoopAdjust(deck, LoopEdge.Out);
+            if (msg.Key == _o.ReloopNote)
+                return new ControllerEvent.Reloop(deck);
+            if (msg.Key == _o.MemoryDeleteNote)
+                return new ControllerEvent.MemoryDelete(deck);
+            if (msg.Key == _o.MemorySaveNote)
+                return new ControllerEvent.MemorySave(deck);
+        }
 
         // Beatgrid nudge: dedicated FLX-4 buttons (captured via MIDI dump).
         // NudgeGridBackNote = nudge back 1 beat, NudgeGridForwardNote = nudge
@@ -216,26 +253,40 @@ public sealed class DdjFlx4Mapping : IControllerMapping
         return null;
     }
 
+    /// <summary>A centre-detented control's 7-bit MSB as 0..1 with the detent (64) at exactly 0.5: 0..64 over 128
+    /// steps, 64..127 over 126, so 0 → 0, 64 → 0.5, 127 → 1 and the map stays strictly increasing. (A plain
+    /// value / 127 puts the detent at 0.504: +0.07 dB on an EQ band, +0.05 dB of trim, +0.05 % of tempo.)</summary>
+    private double Centred(int value) => value <= CentreDetent
+        ? value / StepsPerUnitBelowCentre
+        : CentredPosition + (value - CentreDetent) / StepsPerUnitAboveCentre;
+
     public ControllerEvent? Translate(CcEvent msg)
     {
         // Crossfader: 14-bit value, MSB only (LSB ignored — 128 steps is enough).
         if (msg.Channel == _o.CrossfaderChannel && msg.Control == _o.CrossfaderControl)
             return new ControllerEvent.CrossfaderMoved(msg.Value / 127.0);
 
+        // HEADPHONES MIX (CUE ↔ MASTER): 14-bit, MSB only, so fully CUE is exactly 0 and fully MASTER exactly 1 (an
+        // MSB/LSB pair would reach 1 only when the LSB lands at 127 too). The LSB (0x2C) matches nothing and is dropped.
+        if (msg.Channel == _o.HeadphoneMixChannel && msg.Control == _o.HeadphoneMixControl)
+            return new ControllerEvent.HeadphoneMixMoved(msg.Value / 127.0);
+
         // Per-deck channel volume faders: 14-bit, MSB on Deck0Channel / Deck1Channel.
         if (msg.Control == _o.ChannelVolumeControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
             return new ControllerEvent.ChannelVolumeMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
 
-        // Per-deck TRIM knob: 14-bit, MSB only (128 steps). Centre = unity.
+        // Per-deck TRIM knob: 14-bit, MSB only (128 steps), centre = unity.
         if (msg.Control == _o.TrimControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
-            return new ControllerEvent.TrimMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
+            return new ControllerEvent.TrimMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, Centred(msg.Value));
 
         // Per-deck tempo fader: 14-bit, MSB only (LSB ignored; 128 steps is
         // plenty for pitch fader resolution). Pioneer convention: top of the
         // fader sends MSB = 0 (slow / negative pitch), bottom sends MSB = 127
-        // (fast / positive pitch). Centre detent ≈ 64.
+        // (fast / positive pitch).
         if (msg.Control == _o.TempoControl && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
-            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, msg.Value / 127.0);
+        {
+            return new ControllerEvent.TempoMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, Centred(msg.Value));
+        }
 
         // Per-deck COLOR / FILTER knob (14-bit, MSB only here — LSB is
         // ignored, 128 steps is plenty for a one-knob filter sweep). Both
@@ -249,6 +300,8 @@ public sealed class DdjFlx4Mapping : IControllerMapping
 
         // Per-deck EQ pots (14-bit, MSB only here). FLX-4 sends HI/MID/LOW on
         // their own controls — Deck0Channel = Deck 1, Deck1Channel = Deck 2.
+        // Centre = a flat band (unity gain, the EQ's bypass) and, in stem-level
+        // mode, a stem at exactly unity.
         if ((msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel) &&
             (msg.Control == _o.EqHighControl || msg.Control == _o.EqMidControl || msg.Control == _o.EqLowControl))
         {
@@ -258,7 +311,7 @@ public sealed class DdjFlx4Mapping : IControllerMapping
                 var c when c == _o.EqMidControl  => EqBand.Mid,
                 _                                => EqBand.Low,
             };
-            return new ControllerEvent.EqMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, band, msg.Value / 127.0);
+            return new ControllerEvent.EqMoved(msg.Channel == _o.Deck0Channel ? 0 : 1, band, Centred(msg.Value));
         }
 
         // Top scroll-wheel rotation: signed 7-bit delta.

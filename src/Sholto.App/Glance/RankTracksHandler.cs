@@ -1,8 +1,11 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
-using Sholto.Data;
+using Sholto.Data.Library;
+using Sholto.Data.Messaging;
+using Sholto.Data.Tracklist;
 
 namespace Sholto.App.Glance;
 

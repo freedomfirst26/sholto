@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.VocalClash;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 /// <summary>The vocal-clash projection at 120 BPM (a bar is 2 s, 32 bars = 64 s).</summary>
 public class VocalClashForecasterTests
@@ -74,13 +74,14 @@ public class VocalClashForecasterTests
     }
 
     [Fact]
-    public void One_silenced_side_is_Potential_with_non_live_spans()
+    public void One_silenced_side_is_None_with_no_spans()
     {
         var f = _forecaster.Forecast(Deck(0, (10, 20)), Snap(0, 1, false, null, null, (10, 20)), Bpm);
 
-        Assert.Equal(VocalClashState.Potential, f.State);
+        Assert.Equal(VocalClashState.None, f.State);
         Assert.False(f.Live);
-        Assert.Equal(1, f.Deck1.Count);
+        Assert.Equal(0, f.Deck1.Count);
+        Assert.Equal(0, f.Deck2.Count);
     }
 
     [Fact]

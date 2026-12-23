@@ -5,6 +5,8 @@ using Xunit;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.TestSupport.Platform;
+using Sholto.Host.Configuration;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host.Tests;
 
@@ -56,7 +58,7 @@ public class StemPathHashTests
         Assert.Equal(16, hash.Length);
     }
 
-    [LinuxOnlyFact("HashPath runs Path.GetFullPath, which prefixes a drive letter to /Music/... on Windows, so the pinned hash is of a Linux path.")]
+    [LinuxOnlyFact("HashPath runs Path.GetFullPath, so the pinned hash is of a Linux path.")]
     public void KnownInput_HashesToPinnedValue()
     {
         // CONTRACT: this encoding names every stem directory on disk. Changing

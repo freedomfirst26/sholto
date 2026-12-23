@@ -3,10 +3,15 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Controls.Minimap;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Controls.MemoryMarks;
+using Sholto.Interface.MainUI.Controls.Playhead;
 
 namespace Sholto.Interface.MainUI.Controls;
 
@@ -28,12 +33,22 @@ namespace Sholto.Interface.MainUI.Controls;
 /// </summary>
 public sealed class MinimapControl : Control
 {
-    private const double MarkerHalfWidth = 4;
-    private const double MarkerHeight = 5.2;
-
     // Avalonia constructs this control from XAML with no constructor arguments
     // (see WaveformControl's matching field doc) — instance fields, not static type-name calls.
     private readonly IMinimapGeometry _geometry = new MinimapGeometry();
+    // Forced field initialisers (XAML-created control): the draw-time clock, and the extrapolator that carries the playhead between audio stamps.
+    private readonly IMonotonicClock _clock = new StopwatchMonotonicClock();
+    private readonly IPlayheadExtrapolator _extrapolator;
+    private readonly IMinimapCueBrushes _cueBrushes = new MinimapCueBrushes();
+    private readonly IMinimapMarkerPainter _markerPainter;
+    private readonly IMinimapHotCuePainter _hotCuePainter;
+    private readonly IMinimapTransitionPainter _transitionPainter;
+    private TopLevel? _frameTopLevel;
+    private bool _frameLoopRunning;
+    // Forced field initialisers (XAML-created control): finding the memory glyph under the mouse, and the click/drag state.
+    private readonly IMemoryHitTester _hitTester = new MemoryHitTester(new MinimapGeometry());
+    private readonly IMemoryPointerGesture _gesture = new MemoryPointerGesture();
+    private Avalonia.Input.Cursor? _handCursor;
 
     /// <summary>The sections in bars; with <see cref="BarPeriodSec"/> they place the blocks on the strip.</summary>
     public static readonly StyledProperty<IReadOnlyList<DeckSection>?> SectionsProperty =
@@ -57,9 +72,14 @@ public sealed class MinimapControl : Control
     public static readonly StyledProperty<double> PlayPositionProperty =
         AvaloniaProperty.Register<MinimapControl, double>(nameof(PlayPosition));
 
-    /// <summary>Cue positions in seconds, drawn as small down-triangles on the top edge.</summary>
-    public static readonly StyledProperty<double[]?> MarkerSecsProperty =
-        AvaloniaProperty.Register<MinimapControl, double[]?>(nameof(MarkerSecs));
+    /// <summary>The deck's memory cues and saved loops: each memory cue a small down-triangle in its colour on
+    /// the top edge, each saved loop a bar in its colour on the bottom edge (dim unless it is the active loop).</summary>
+    public static readonly StyledProperty<MemoryPoint[]?> MemoryPointsProperty =
+        AvaloniaProperty.Register<MinimapControl, MemoryPoint[]?>(nameof(MemoryPoints));
+
+    /// <summary>The deck's hot cues, each a small up-triangle in its colour on the bottom edge.</summary>
+    public static readonly StyledProperty<HotCue[]?> HotCuesProperty =
+        AvaloniaProperty.Register<MinimapControl, HotCue[]?>(nameof(HotCues));
 
     /// <summary>The deck's cue point in seconds (the transport CUE button's), drawn as a flag in the cue-point colour; null draws nothing.</summary>
     public static readonly StyledProperty<double?> CuePointSecProperty =
@@ -70,6 +90,16 @@ public sealed class MinimapControl : Control
 
     public static readonly StyledProperty<double?> LoopEndSecProperty =
         AvaloniaProperty.Register<MinimapControl, double?>(nameof(LoopEndSec));
+
+    /// <summary>The phrase line of a queued or running transition, in this deck's seconds; with
+    /// <see cref="TransitionEndSec"/> it draws a bracket in the transition colour (a line when the two are equal). Null
+    /// draws nothing.</summary>
+    public static readonly StyledProperty<double?> TransitionLineSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double?>(nameof(TransitionLineSec));
+
+    /// <summary>The end of the transition window in this deck's seconds; null or not after the line draws only the line.</summary>
+    public static readonly StyledProperty<double?> TransitionEndSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double?>(nameof(TransitionEndSec));
 
     public static readonly StyledProperty<MinimapPalette?> PaletteProperty =
         AvaloniaProperty.Register<MinimapControl, MinimapPalette?>(nameof(Palette));
@@ -87,12 +117,8 @@ public sealed class MinimapControl : Control
     private readonly SolidColorBrush _played = new();
     private readonly SolidColorBrush _playhead = new();
     private readonly SolidColorBrush _playheadHalo = new();
-    private readonly SolidColorBrush _marker = new();
-    private readonly SolidColorBrush _cuePoint = new();
     private readonly SolidColorBrush _loopFill = new();
     private readonly SolidColorBrush _loopEdge = new();
-    private readonly StreamGeometry _markerShape = new();
-
     // The picture on screen, and what the strip's size and scale are now. Bakes run off the UI thread, so
     // the picture can trail the request: until a new one lands the last one is drawn, stretched to fit.
     private WriteableBitmap? _baked;
@@ -113,10 +139,58 @@ public sealed class MinimapControl : Control
         int Generation, WaveformPeaks Peaks, MinimapStructure? Structure, MinimapPalette Palette,
         WaveformPalette Waveform, IWaveformStyleStrategy Style, int PixelWidth, int PixelHeight, double Scale);
 
+    public static readonly StyledProperty<long> AnchorTicksProperty =
+        AvaloniaProperty.Register<MinimapControl, long>(nameof(AnchorTicks));
+
+    public static readonly StyledProperty<bool> IsAdvancingProperty =
+        AvaloniaProperty.Register<MinimapControl, bool>(nameof(IsAdvancing));
+
+    public static readonly StyledProperty<double> PlayRatePerSecProperty =
+        AvaloniaProperty.Register<MinimapControl, double>(nameof(PlayRatePerSec));
+
+    /// <summary>Monotonic ticks at which <see cref="PlayPosition"/> was true.</summary>
+    public long AnchorTicks { get => GetValue(AnchorTicksProperty); set => SetValue(AnchorTicksProperty, value); }
+
+    /// <summary>The playhead moves on its own: redraw every frame with the playhead extrapolated to the draw instant.</summary>
+    public bool IsAdvancing { get => GetValue(IsAdvancingProperty); set => SetValue(IsAdvancingProperty, value); }
+
+    public double PlayRatePerSec { get => GetValue(PlayRatePerSecProperty); set => SetValue(PlayRatePerSecProperty, value); }
+
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _frameTopLevel = TopLevel.GetTopLevel(this);
+        StartFrameLoop();
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        _frameTopLevel = null;
+        _frameLoopRunning = false;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void StartFrameLoop()
+    {
+        if (_frameLoopRunning || !IsAdvancing || _frameTopLevel is null) return;
+        _frameLoopRunning = true;
+        _frameTopLevel.RequestAnimationFrame(OnAnimationFrame);
+    }
+
+    private void OnAnimationFrame(TimeSpan _)
+    {
+        _frameLoopRunning = false;
+        if (!IsAdvancing || _frameTopLevel is null) return;
+        InvalidateVisual();
+        StartFrameLoop();
+    }
+
     static MinimapControl()
     {
-        AffectsRender<MinimapControl>(PlayPositionProperty, MarkerSecsProperty, CuePointSecProperty,
-            LoopStartSecProperty, LoopEndSecProperty, PaletteProperty, WaveformPaletteProperty);
+        IsAdvancingProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.StartFrameLoop());
+        AffectsRender<MinimapControl>(PlayPositionProperty, MemoryPointsProperty, HotCuesProperty, CuePointSecProperty,
+            LoopStartSecProperty, LoopEndSecProperty, TransitionLineSecProperty, TransitionEndSecProperty,
+            PaletteProperty, WaveformPaletteProperty);
         PeaksProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.OnPeaksChanged());
         SectionsProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
         PhraseGridProperty.Changed.AddClassHandler<MinimapControl>((c, _) => c.Invalidate());
@@ -129,18 +203,15 @@ public sealed class MinimapControl : Control
 
     public MinimapControl()
     {
-        // Display-only: transport is controller-only, so clicks fall through
-        // and no hand cursor appears over the strip.
-        IsHitTestVisible = false;
+        var tuning = new PlayheadExtrapolationOptions();
+        _extrapolator = new PlayheadExtrapolator(tuning.MaxExtrapolationSec, tuning.JumpSec, _clock.Frequency);
+        // Transport stays controller-only: only presses on a memory cue's triangle or a saved loop's bar are taken
+        // (click = call, drag = move, right-click = menu); every other press falls through, unhandled.
         // The baked picture is already one pixel per device pixel; never smooth it.
         RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
-        using (var ctx = _markerShape.Open())
-        {
-            ctx.BeginFigure(new Point(-MarkerHalfWidth, 0), true);
-            ctx.LineTo(new Point(MarkerHalfWidth, 0));
-            ctx.LineTo(new Point(0, MarkerHeight));
-            ctx.EndFigure(true);
-        }
+        _markerPainter = new MinimapMarkerPainter(_geometry, _cueBrushes);
+        _hotCuePainter = new MinimapHotCuePainter(_geometry, _cueBrushes);
+        _transitionPainter = new MinimapTransitionPainter(_geometry);
     }
 
     public IReadOnlyList<DeckSection>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
@@ -149,10 +220,13 @@ public sealed class MinimapControl : Control
     public double BarPeriodSec { get => GetValue(BarPeriodSecProperty); set => SetValue(BarPeriodSecProperty, value); }
     public WaveformPeaks? Peaks { get => GetValue(PeaksProperty); set => SetValue(PeaksProperty, value); }
     public double PlayPosition { get => GetValue(PlayPositionProperty); set => SetValue(PlayPositionProperty, value); }
-    public double[]? MarkerSecs { get => GetValue(MarkerSecsProperty); set => SetValue(MarkerSecsProperty, value); }
+    public MemoryPoint[]? MemoryPoints { get => GetValue(MemoryPointsProperty); set => SetValue(MemoryPointsProperty, value); }
+    public HotCue[]? HotCues { get => GetValue(HotCuesProperty); set => SetValue(HotCuesProperty, value); }
     public double? CuePointSec { get => GetValue(CuePointSecProperty); set => SetValue(CuePointSecProperty, value); }
     public double? LoopStartSec { get => GetValue(LoopStartSecProperty); set => SetValue(LoopStartSecProperty, value); }
     public double? LoopEndSec { get => GetValue(LoopEndSecProperty); set => SetValue(LoopEndSecProperty, value); }
+    public double? TransitionLineSec { get => GetValue(TransitionLineSecProperty); set => SetValue(TransitionLineSecProperty, value); }
+    public double? TransitionEndSec { get => GetValue(TransitionEndSecProperty); set => SetValue(TransitionEndSecProperty, value); }
     public MinimapPalette? Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
     public WaveformPalette? WaveformPalette { get => GetValue(WaveformPaletteProperty); set => SetValue(WaveformPaletteProperty, value); }
     public IWaveformStyleStrategy? StyleStrategy { get => GetValue(StyleStrategyProperty); set => SetValue(StyleStrategyProperty, value); }
@@ -200,9 +274,11 @@ public sealed class MinimapControl : Control
         if (Palette is { } p)
         {
             _backdrop.Color = p.Backdrop;
-            _played.Color = WithAlpha(p.Backdrop, 0.55);
+            _played.Color = p.Backdrop.WithOpacity(0.55);
             _playhead.Color = p.Playhead;
-            _playheadHalo.Color = WithAlpha(p.Backdrop, 1);
+            _playheadHalo.Color = p.Backdrop.WithOpacity(1);
+            _hotCuePainter.Retone(p);
+            _transitionPainter.Retone(p);
         }
         Invalidate();
     }
@@ -213,18 +289,16 @@ public sealed class MinimapControl : Control
     {
         if (WaveformPalette is { } w)
         {
-            _marker.Color = WithAlpha(w.Marker, 1);
-            _cuePoint.Color = WithAlpha(w.CuePoint, 1);
-            _loopFill.Color = WithAlpha(w.Loop, 0.3);
-            _loopEdge.Color = WithAlpha(w.Loop, 1);
+            _cueBrushes.Retone(w);
+            _markerPainter.Retone(w);
+            _loopFill.Color = w.Loop.WithOpacity(0.3);
+            _loopEdge.Color = w.Loop.WithOpacity(1);
         }
         if (_bakedWaveformPalette is null || WaveformPalette is null || StyleStrategy is not { } style
             || !style.BakesSameColours(_bakedWaveformPalette, WaveformPalette))
             _dirty = true;
         InvalidateVisual();
     }
-
-    private Color WithAlpha(Color c, double alpha) => Color.FromArgb((byte)Math.Round(alpha * 255), c.R, c.G, c.B);
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -327,7 +401,7 @@ public sealed class MinimapControl : Control
             ? new Rect(0, 0, _bakedSource.Width / _wantedScale, _bakedSource.Height / _wantedScale)
             : strip);
 
-        double px = _geometry.X(PlayPosition, w);
+        double px = _geometry.X(_extrapolator.At(PlayPosition, AnchorTicks, PlayRatePerSec, IsAdvancing, _clock.Ticks), w);
         context.FillRectangle(_played, new Rect(0, 0, px, h));
 
         if (WaveformPalette is not null)
@@ -340,29 +414,97 @@ public sealed class MinimapControl : Control
                 context.FillRectangle(_loopEdge, new Rect(Math.Max(loop.Left, loop.Right - 1), 0, 1, h));
             }
 
-            if (CuePointSec is double cueSec)
-            {
-                double cx = _geometry.XOfSeconds(cueSec, _trackSecs, w);
-                context.FillRectangle(_cuePoint, new Rect(cx - 0.5, 0, 1.5, h));
-                using (context.PushTransform(Matrix.CreateTranslation(cx, 0)))
-                    context.DrawGeometry(_cuePoint, null, _markerShape);
-            }
+            if (CuePointSec is double cueSec) _markerPainter.DrawCuePoint(context, cueSec, _trackSecs, w, h);
 
-            if (MarkerSecs is { Length: > 0 } markers)
+            if (_cueBrushes.HasColours)
             {
-                for (int i = 0; i < markers.Length; i++)
-                {
-                    double mx = _geometry.XOfSeconds(markers[i], _trackSecs, w);
-                    using (context.PushTransform(Matrix.CreateTranslation(mx, 0)))
-                        context.DrawGeometry(_marker, null, _markerShape);
-                }
+                if (_gesture.WithPreview(MemoryPoints) is { Length: > 0 } points)
+                    _markerPainter.DrawMemoryPoints(context, points, _trackSecs, w, h);
+                if (HotCues is { Length: > 0 } cues)
+                    _hotCuePainter.Draw(context, cues, _trackSecs, w, h);
             }
         }
+
+        _transitionPainter.Draw(context, TransitionLineSec, TransitionEndSec, _trackSecs, w, h);
 
         // Snap to whole device pixels (the bake is drawn 1:1 in device pixels, so a DIP-rounded line blurs
         // at fractional render scales): a 4 px backdrop halo under a 2 px playhead, 1 px outline each side.
         double devLeft = Math.Round(px * _wantedScale) - 1;
         context.FillRectangle(_playheadHalo, new Rect((devLeft - 1) / _wantedScale, 0, 4 / _wantedScale, h));
         context.FillRectangle(_playhead, new Rect(devLeft / _wantedScale, 0, 2 / _wantedScale, h));
+    }
+
+    /// <summary>A memory cue's triangle or a saved loop's bar was clicked: call it.</summary>
+    public event Action<int>? MemoryPointClicked
+    {
+        add => _gesture.Clicked += value;
+        remove => _gesture.Clicked -= value;
+    }
+
+    /// <summary>A memory cue's triangle or a saved loop's bar was dragged and let go: the point's id, its new start and
+    /// end (null for a memory cue) in track seconds, and whether to snap (false while Alt is held).</summary>
+    public event Action<int, double, double?, bool>? MemoryPointDragged
+    {
+        add => _gesture.Dragged += value;
+        remove => _gesture.Dragged -= value;
+    }
+
+    /// <summary>A memory cue's triangle or a saved loop's bar was right-clicked: open its menu.</summary>
+    public event Action<int>? MemoryPointContextRequested
+    {
+        add => _gesture.ContextRequested += value;
+        remove => _gesture.ContextRequested -= value;
+    }
+
+    private double SecondsAt(double x) => Bounds.Width <= 0 ? 0 : Math.Clamp(x / Bounds.Width, 0, 1) * _trackSecs;
+
+    private MemoryHit HitAt(Point pos) =>
+        _hitTester.Minimap(_gesture.WithPreview(MemoryPoints), _trackSecs, Bounds.Width, Bounds.Height, pos.X, pos.Y);
+
+    protected override void OnPointerPressed(Avalonia.Input.PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        var current = e.GetCurrentPoint(this);
+        bool right = current.Properties.IsRightButtonPressed;
+        if (!right && !current.Properties.IsLeftButtonPressed) return;
+        // Shift-click belongs to the phrase transitions.
+        if ((e.KeyModifiers & Avalonia.Input.KeyModifiers.Shift) != 0) return;
+        var pos = current.Position;
+        if (!_gesture.Press(HitAt(pos), MemoryPoints, pos.X, SecondsAt(pos.X), right)) return;
+        e.Handled = true;
+        if (_gesture.IsActive) e.Pointer.Capture(this);
+    }
+
+    protected override void OnPointerMoved(Avalonia.Input.PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var pos = e.GetPosition(this);
+        if (_gesture.IsActive)
+        {
+            _gesture.Move(pos.X, SecondsAt(pos.X));
+            if (_gesture.Preview is not null) InvalidateVisual();
+            e.Handled = true;
+            return;
+        }
+        Cursor = HitAt(pos).IsHit ? _handCursor ??= new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) : null;
+    }
+
+    protected override void OnPointerReleased(Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (!_gesture.IsActive) return;
+        var pos = e.GetPosition(this);
+        _gesture.Release(pos.X, SecondsAt(pos.X), snap: (e.KeyModifiers & Avalonia.Input.KeyModifiers.Alt) == 0);
+        e.Pointer.Capture(null);
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerCaptureLost(Avalonia.Input.PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (!_gesture.IsActive) return;
+        _gesture.Cancel();
+        InvalidateVisual();
     }
 }

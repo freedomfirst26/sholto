@@ -47,7 +47,7 @@ Type the first letter of each word, with no spaces. Use at least two letters.
 | Queen — Don't Stop Me Now | `dsmn` (see below) |
 | Calvin Harris — This Is What You Came For (feat. Rihanna) | `tiwycf` |
 
-![The search box with the initials mcem typed, and Midnight Circuit (Extended Mix) as the one result](../pictures/glance-initials.webp)
+![The search box with the initials mcem typed, and Aurelia Vance's Midnight Circuit (Extended Mix) as the one result, its load keys showing in place of the title](../pictures/glance-initials.webp)
 
 How Sholto works out the initials:
 
@@ -94,7 +94,7 @@ result by typing a real word.
 - Tracks with no key yet are left out.
 - One key at a time. If you type two, the last one counts.
 
-![The search box with bpm:124-128 key:8a typed, a BPM 124–128 label and a KEY 8A label beside it, and the two matching tracks listed](../pictures/glance-tokens.webp)
+![The search box with bpm:124-128 key:8a typed, a BPM 124–128 label and a KEY 8A label beside it, and the matching tracks listed, one of them already on the other deck](../pictures/glance-tokens.webp)
 
 ## Tags
 
@@ -134,7 +134,7 @@ Click a crate or tag in the side list, or press **Enter** on it, and it becomes
 a chip in the search box. The results narrow to it. Do it again to take the
 chip off.
 
-![The search box holding a crate chip and a tag chip, with those two marked in the side list](../pictures/glance-chips.webp)
+![The search box holding a Peak time crate chip with #vocal typed after it, the crate marked in the side list, and the list narrowed to the songs that match both](../pictures/glance-chips.webp)
 
 - A click replaces: clicking a different crate, tag or the Track List swaps the
   current chip for it, so a click leaves one chip. Clicking the item that is already
@@ -231,7 +231,7 @@ Every row has a violet list mark, **≡+** when the song isn't in the Track List
 and **≡✓** when it is: click it, or press **Ctrl + L** on the highlighted row, to add
 or remove the song. The highlighted or hovered row also shows a **↓1** and **↓2** key (load onto that deck; the target deck's is filled) and a **≡+** key; a crate or tag shows a list-plus on hover that adds all its songs. A row flashes violet when it is added, and the Track List at the top of the side list washes violet and shows how many songs landed.
 
-![The first rows of the search list: the highlighted row shows a Deck 1, a Deck 2 and a Track List key](../pictures/glance-row-actions.webp)
+![The first rows of the search list: the highlighted row shows a Deck 1, a Deck 2, an actions (...) and a Track List key](../pictures/glance-row-actions.webp)
 
 **Ctrl + Shift + L**, or the list button beside the result count, adds every result to the Track List in the order shown, skipping songs already in it, and says how many it added (the song actions menu has the same as **Add all results**, key **A**).
 

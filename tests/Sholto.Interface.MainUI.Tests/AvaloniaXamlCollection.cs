@@ -1,11 +1,10 @@
 namespace Sholto.Interface.MainUI.Tests;
 
 /// <summary>
-/// Avalonia 11.3 parses reflection-binding paths into one process-wide list
-/// (<c>BindingExpressionGrammar.s_pool</c>), which is safe only on a single UI thread.
-/// Under the headless <c>NullDispatcherImpl</c> every thread counts as the UI thread, so test
-/// classes that build XAML in parallel corrupt it ("Collection was modified" in
-/// <c>ExpressionNodeFactory.CreateFromAst</c>).
+/// Avalonia parses reflection-binding paths into one process-wide list
+/// (<c>BindingExpressionGrammar.s_pool</c>), which is safe only on a single UI thread, and since Avalonia 12
+/// controls may only be touched from that thread. <c>xunit.runner.json</c> runs all tests on one thread;
+/// the collection also keeps these classes in order should that ever change.
 /// Classes in this collection run one at a time, and every test class that builds a XAML view
 /// or a <c>Binding</c> must join it.
 /// </summary>

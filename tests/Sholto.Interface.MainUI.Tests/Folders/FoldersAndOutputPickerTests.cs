@@ -1,6 +1,10 @@
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Interface.MainUI.Lifecycle;
+using Sholto.Interface.MainUI.Tests.ViewModels;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Folders;
 
 /// <summary>The Folders panel and the output picker are never open together: a question arriving while the other
 /// one is open waits until it closes, and the menu refuses to open one over the other. (The App's half, the

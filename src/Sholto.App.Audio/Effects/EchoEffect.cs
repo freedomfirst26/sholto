@@ -1,0 +1,164 @@
+using System.Threading;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Tempo;
+using Sholto.App.Dsp;
+using Sholto.Data.Effects;
+using SoundFlow.Structs;
+
+namespace Sholto.App.Audio.Effects;
+
+/// <summary>
+/// Per-deck beat-synced dub echo: a feedback delay line whose time locks to the
+/// track's tempo (default 1/2 beat — classic dub slap-back). Toggling it OFF is
+/// deliberately NOT a bypass — the existing tail keeps ringing out (feedback
+/// keeps decaying, wet stays audible) while simply refusing new input into the
+/// line, exactly like letting go of a physical echo-out button. Toggling ON
+/// resumes feeding input in.
+///
+/// Modeled on <see cref="BiquadEq3Band"/>'s lock-free pattern: UI/MIDI threads
+/// write target state via <see cref="SetEnabled"/> / <see cref="SetTempo"/>; the
+/// audio thread reads it once per buffer. The delay line is a fixed-capacity
+/// ring buffer allocated once at construction — no allocation in the hot path.
+///
+/// <see cref="SetTempo"/> is now called continuously while the echo runs —
+/// <see cref="DeckMixer"/> re-derives BPM×speed on every tempo-fader move and
+/// every analysis update and pushes it here (see DeckMixer.PushEchoTempo) —
+/// not just once on enable. Design call: changing <c>_delaySamples</c> while a
+/// tail is ringing moves the read cursor, which is a discontinuity in the
+/// delayed signal — audibly a click, and a pitch/glitch artefact if the jump
+/// is large. Taking the simple option here rather than building a
+/// crossfading or resampling delay line, because the jumps in practice are
+/// tiny: at 128 BPM a 0.1% tempo-fader nudge shifts a half-beat delay by
+/// ~23 samples (well under a millisecond — inaudible). The one case that
+/// isn't small is a <c>BpmMultiplier</c> half/double click (a full-beat jump
+/// in the delay target), which will be audibly discontinuous; that's accepted
+/// as a rare, momentary artefact rather than a reason to add a resampling
+/// delay line — that would be a feature (smooth tempo-tracking delay), not a
+/// fix for "echo ignores tempo changes".
+///
+/// Mix scales only the delayed signal; the delay line and feedback never see
+/// it, so the tail keeps ringing at Mix 0 and is there when Mix returns.
+///
+/// The input-feed ramp snaps onto 0 or 1 (<see cref="SmoothingExtensions.SmoothToward"/>) instead of decaying
+/// into subnormals, and every sample written to the delay line is flushed to zero below
+/// <see cref="DenormalExtensions.FlushBelow"/>: a tail at 0.55 feedback would otherwise end on the smallest
+/// subnormal forever (0.55 times it rounds back to it).
+/// </summary>
+public sealed class EchoEffect : BeatSyncedEffect
+{
+    /// <inheritdoc/>
+    public override string EffectId => DeckEffectIds.Echo;
+
+    // Repeat time. The default is the classic dub half-beat slap-back.
+    private const double MinBeats = 0.125, MaxBeats = 4, DefaultBeats = 0.5;
+
+    // Feedback delay character. Not user-tunable in v1 — see class doc.
+    private const float Feedback = 0.55f;
+    private const float Wet = 0.5f;
+    private const float Dry = 1.0f;
+
+    // Ring buffer sized generously (4 s per channel) so even a slow track's
+    // half-beat delay fits comfortably — 4s covers half-beats down to 30 BPM.
+    private const double CapacitySeconds = 4.0;
+
+    private readonly int _sampleRate;
+    private readonly int _capacityFrames;
+    // One ring buffer per channel — keeps left/right delay fully independent.
+    private readonly float[][] _delayLine;
+
+    // Shared write cursor (index into every channel's ring buffer at once) —
+    // valid as long as Process() advances it exactly once per frame, after
+    // every channel in that frame has read+written.
+    private int _writePos;
+
+    // Target delay length in samples — recomputed by OnTimingChanged, read lock-free.
+    private int _delaySamples;
+
+    // The on/off switch ramped over ~5ms so a toggle mid-buffer doesn't click.
+    private float _inputGain;
+    private readonly float _gainAlpha;
+
+    private readonly ITempoMath _tempoMath;
+
+    internal EchoEffect(AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage)
+        : base(outputStage, MinBeats, MaxBeats, DefaultBeats)
+    {
+        _tempoMath = tempoMath;
+        _sampleRate = format.SampleRate;
+        int channels = Math.Max(1, format.Channels);
+
+        _capacityFrames = (int)(_sampleRate * CapacitySeconds);
+        _delayLine = new float[channels][];
+        for (int c = 0; c < channels; c++) _delayLine[c] = new float[_capacityFrames];
+
+        // ~5 ms one-pole ramp for the input-feed gain (same shape as
+        // BiquadEq3Band's GainSmoothAlpha, just tau-matched to the spec's
+        // "ramp over ~5ms on toggle" instead of that class's slower knob feel).
+        _gainAlpha = _tempoMath.FiveMsGainAlpha(_sampleRate);
+
+        OnTimingChanged(); // sane default so a delay exists even before the first enable
+    }
+
+    /// <summary>Recompute the delay time: <see cref="BeatSyncedEffect.Beats"/> ×
+    /// (60/bpm) × sample rate, clamped to the ring buffer's capacity. Called
+    /// on enable and then continuously while the echo runs, from every
+    /// tempo-fader move and every analysis update (see
+    /// <see cref="DeckMixer"/>) — see the class doc for the accepted
+    /// discontinuity this causes when the target moves while a tail is
+    /// ringing.</summary>
+    protected override void OnTimingChanged()
+    {
+        int samples = _tempoMath.BeatsToSamples(Beats, Bpm, _sampleRate, _capacityFrames);
+        Volatile.Write(ref _delaySamples, samples);
+    }
+
+    /// <inheritdoc/>
+    protected override void ResetState()
+    {
+        _inputGain = 0f;
+        _writePos = 0;
+        foreach (var line in _delayLine) Array.Clear(line);
+    }
+
+    protected override void ProcessBuffer(Span<float> buffer, int channels)
+    {
+        bool on = IsOn;
+        int delaySamples = Volatile.Read(ref _delaySamples);
+        float targetGain = on ? 1f : 0f;
+        float gain = _inputGain;
+        int lineCount = _delayLine.Length;
+        int capacity = _capacityFrames;
+        int writePos = _writePos;
+
+        int frames = buffer.Length / channels;
+        for (int i = 0; i < frames; i++)
+        {
+            gain = gain.SmoothToward(targetGain, _gainAlpha);
+
+            int readPos = writePos - delaySamples;
+            if (readPos < 0) readPos += capacity;
+
+            int baseIdx = i * channels;
+            int chCount = Math.Min(channels, lineCount);
+            for (int ch = 0; ch < chCount; ch++)
+            {
+                var line = _delayLine[ch];
+                float input = buffer[baseIdx + ch];
+                float delayed = line[readPos];
+
+                // Feedback continues regardless of `on` — that's the tail-out
+                // behaviour. Only the freshly-fed input is gated by `gain`,
+                // which is what stops NEW energy entering the line when off.
+                line[writePos] = (input * gain + delayed * Feedback).FlushDenormal();
+                buffer[baseIdx + ch] = input * Dry + delayed * Wet;
+            }
+
+            writePos++;
+            if (writePos >= capacity) writePos = 0;
+        }
+
+        _writePos = writePos;
+        _inputGain = gain;
+    }
+}

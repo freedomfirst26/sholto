@@ -1,6 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.TestDoubles;
 
 /// <summary>An event handler for a flow that publishes from another thread: a test awaits the first event
 /// that arrives (with a timeout) instead of polling. Later events are ignored.</summary>

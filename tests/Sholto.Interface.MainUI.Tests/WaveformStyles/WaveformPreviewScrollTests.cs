@@ -1,5 +1,5 @@
 using Sholto.TestSupport.Allocation;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.WaveformStyles;
@@ -11,6 +11,7 @@ public class WaveformPreviewScrollTests
         public DateTime Now => DateTime.UtcNow;
         public readonly List<(IFrameTickHandler Handler, int Order)> Subscribed = [];
         public void Subscribe(IFrameTickHandler handler, int order) => Subscribed.Add((handler, order));
+        public void Unsubscribe(IFrameTickHandler handler) => Subscribed.RemoveAll(s => ReferenceEquals(s.Handler, handler));
     }
 
     private static readonly DateTime T0 = new(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc);

@@ -1,8 +1,8 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
 using Sholto.App.Decks;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A deck's channel fader x crossfade gain, applied to its mixer.</summary>
 public class DeckGainTests
@@ -64,5 +64,54 @@ public class DeckGainTests
         _gain.ChannelGain = 0.25;
 
         Assert.Equal([DeckChange.Volume, DeckChange.ChannelGain], changes);
+    }
+
+    [Fact]
+    public void Automation_gain_defaults_to_one()
+    {
+        Assert.Equal(1.0, _gain.AutomationGain);
+    }
+
+    [Fact]
+    public void Automation_gain_multiplies_the_mixer_volume()
+    {
+        _gain.ChannelGain = 0.8;
+        _gain.SetCrossfadeGain(1f);
+        _gain.AutomationGain = 0.5;
+
+        Assert.Equal(0.4f, _ports.Mixer.Volume, 6);
+    }
+
+    [Fact]
+    public void Automation_gain_leaves_effective_gain_alone()
+    {
+        _gain.ChannelGain = 0.8;
+        _gain.AutomationGain = 0.5;
+
+        Assert.Equal(0.8, _gain.EffectiveGain, 6);
+        Assert.Equal(0.8, _gain.ChannelGain!.Value, 6);
+        Assert.False(_gain.IsMuted);
+    }
+
+    [Fact]
+    public void Setting_automation_gain_raises_no_change()
+    {
+        var changes = new List<DeckChange>();
+        _gain.Changed += changes.Add;
+
+        _gain.AutomationGain = 0.5;
+
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void Automation_gain_is_clamped_to_zero_to_one()
+    {
+        _gain.AutomationGain = 1.7;
+        Assert.Equal(1.0, _gain.AutomationGain);
+
+        _gain.AutomationGain = -0.3;
+        Assert.Equal(0.0, _gain.AutomationGain);
+        Assert.Equal(0f, _ports.Mixer.Volume);
     }
 }

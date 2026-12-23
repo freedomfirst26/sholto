@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Timing;
 
 namespace Sholto.App.Audio.Tests.Recording;
 
@@ -13,10 +15,10 @@ public class CueOutputRouterTapTests
     private readonly MiniAudioEngine _engine = new();
     private readonly AudioFormat _stereo = new() { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
     private readonly AudioFormat _device = new() { SampleRate = 48000, Channels = 4, Format = SampleFormat.F32 };
-    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()));
+    private readonly ICueOutputRouterFactory _factory = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new Sholto.App.Audio.Tests.Recording.TransparentStaging().Options));
 
     private CueOutputRouter Router(IMasterTap tap, float masterGain, bool cueActive) =>
-        _factory.Create(_engine, _device, [new ConstantSource(_engine, _stereo, 0.5f, masterGain, cueActive)], false, tap);
+        _factory.Create(_engine, _device, [new ConstantSource(_engine, _stereo, 0.5f, masterGain, cueActive)], false, tap, null);
 
     [Fact]
     public void Router_HandsMixedMasterBufferToTap()
@@ -60,7 +62,7 @@ public class CueOutputRouterTapTests
     public void Factory_NewOverload_PassesTap()
     {
         var tap = new CapturingTap();
-        var router = _factory.Create(_engine, _device, [], masterCueActive: true, tap);
+        var router = _factory.Create(_engine, _device, [], masterCueActive: true, tap, null);
 
         router.Process(new float[Frames * 4], 4);
 
@@ -72,8 +74,7 @@ public class CueOutputRouterTapTests
     public void The_overloads_without_a_tap_record_nothing_and_still_mix()
     {
         var buffer = new float[Frames * 2];
-        var router = _factory.Create(_engine, _stereo, [new ConstantSource(_engine, _stereo, 0.5f, 1f, false)]);
-        router.Volume = UnityGain.CentrePanVolume;
+        var router = _factory.Create(_engine, _stereo, [new ConstantSource(_engine, _stereo, 0.5f, 1f, false)], false, new NullMasterTap(), null);
 
         router.Process(buffer, 2);
 

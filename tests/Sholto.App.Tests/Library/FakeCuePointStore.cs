@@ -1,6 +1,6 @@
 using Sholto.App.Library.Markers;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Cue points held in memory, per track.</summary>
 internal sealed class FakeCuePointStore : ICuePointStore

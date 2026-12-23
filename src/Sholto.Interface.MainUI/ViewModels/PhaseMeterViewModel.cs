@@ -1,13 +1,14 @@
 using System.ComponentModel;
 using System.Globalization;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>See <see cref="IPhaseMeterViewModel"/>. Fed by the App's <see cref="PhaseMeterFrame"/>, replayed on subscribe.
+/// <summary>See <see cref="PhaseMeterViewModel"/>. Fed by the App's <see cref="PhaseMeterFrame"/>, replayed on subscribe.
 /// The strings are rebuilt only when the rounded millisecond value, its sign or <c>HasOffset</c> changes, so a steady
 /// frame allocates nothing.</summary>
-public sealed class PhaseMeterViewModel : IPhaseMeterViewModel, IEventHandler<PhaseMeterFrame>
+public sealed class PhaseMeterViewModel : IEventHandler<PhaseMeterFrame>, INotifyPropertyChanged
 {
     /// <summary>The same value as the meter control's default TightMs: inside it the tooltip says "In time".</summary>
     private const int InTimeMs = 10;
@@ -18,17 +19,11 @@ public sealed class PhaseMeterViewModel : IPhaseMeterViewModel, IEventHandler<Ph
     private string _text = string.Empty;
     private string _tooltip = NoGridTooltip;
 
-    public PhaseMeterViewModel(IEventSubscriber subscriber)
-    {
-        subscriber.Subscribe<PhaseMeterFrame>(this);
-    }
+    public PhaseMeterViewModel(IEventSubscriber subscriber) => subscriber.Subscribe<PhaseMeterFrame>(this);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public int Deck1BeatInBar => _frame.Deck1BeatInBar;
-    public int Deck1BeatsPerBar => _frame.Deck1BeatsPerBar;
-    public int Deck2BeatInBar => _frame.Deck2BeatInBar;
-    public int Deck2BeatsPerBar => _frame.Deck2BeatsPerBar;
+    public int BeatsPerBar => _frame.BeatsPerBar;
     public bool HasOffset => _frame.HasOffset;
     public double OffsetBeats => _frame.OffsetBeats;
     public double OffsetMs => _frame.OffsetMs;
@@ -43,10 +38,7 @@ public sealed class PhaseMeterViewModel : IPhaseMeterViewModel, IEventHandler<Ph
         var old = _frame;
         _frame = e;
 
-        if (e.Deck1BeatInBar != old.Deck1BeatInBar) Notify(nameof(Deck1BeatInBar));
-        if (e.Deck1BeatsPerBar != old.Deck1BeatsPerBar) Notify(nameof(Deck1BeatsPerBar));
-        if (e.Deck2BeatInBar != old.Deck2BeatInBar) Notify(nameof(Deck2BeatInBar));
-        if (e.Deck2BeatsPerBar != old.Deck2BeatsPerBar) Notify(nameof(Deck2BeatsPerBar));
+        if (e.BeatsPerBar != old.BeatsPerBar) Notify(nameof(BeatsPerBar));
         if (e.HasOffset != old.HasOffset) Notify(nameof(HasOffset));
         if (e.OffsetBeats != old.OffsetBeats) Notify(nameof(OffsetBeats));
         if (e.OffsetMs != old.OffsetMs) Notify(nameof(OffsetMs));

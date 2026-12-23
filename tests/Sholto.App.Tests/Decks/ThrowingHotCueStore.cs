@@ -1,7 +1,7 @@
 using Sholto.App.Library.Markers;
-using Sholto.Data;
+using Sholto.Data.Cues;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>A hot-cue store whose writes always fail, and whose list fails when asked to.</summary>
 internal sealed class ThrowingHotCueStore(bool listFails) : IHotCueStore

@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Sholto.Data;
+using Sholto.Data.Health;
+using Sholto.Data.Messaging;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>The resources dot's state, taken only from the App's <see cref="ResourcesChanged"/> (replayed on subscribe).</summary>
-public sealed class ResourcesViewModel : IResourcesViewModel, IEventHandler<ResourcesChanged>
+public sealed class ResourcesViewModel : IEventHandler<ResourcesChanged>, INotifyPropertyChanged
 {
     private bool _available;
     private ResourceLevel _level;

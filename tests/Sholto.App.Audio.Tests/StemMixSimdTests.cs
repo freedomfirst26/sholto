@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Stems;
 using Sholto.TestSupport.Allocation;
 using Xunit;
 
@@ -35,7 +37,7 @@ public class StemMixSimdTests
         for (int i = 0; i < expected.Length; i++)
         {
             int k = start + i;
-            expected[i] = stems.Drums[k] + stems.Vocals[k] + stems.Bass[k] + stems.Other[k];
+            expected[i] = stems.Drums.Span[k] + stems.Vocals.Span[k] + stems.Bass.Span[k] + stems.Other.Span[k];
         }
         AssertBitEqual(expected, actual);
     }
@@ -59,8 +61,8 @@ public class StemMixSimdTests
         for (int i = 0; i < expected.Length; i++)
         {
             int k = start + i;
-            expected[i] = stems.Drums[k] * g0 + stems.Vocals[k] * g1
-                        + stems.Bass[k] * g2 + stems.Other[k] * g3;
+            expected[i] = stems.Drums.Span[k] * g0 + stems.Vocals.Span[k] * g1
+                        + stems.Bass.Span[k] * g2 + stems.Other.Span[k] * g3;
         }
         AssertBitEqual(expected, actual);
     }

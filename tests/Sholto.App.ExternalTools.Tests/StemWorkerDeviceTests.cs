@@ -8,7 +8,7 @@ namespace Sholto.App.ExternalTools.Tests;
 public class StemWorkerDeviceTests
 {
     private const string ProbeRigReason =
-        "ProbeRig fakes the stem worker as a #! shell script and marks it executable with SetUnixFileMode; neither exists on Windows.";
+        "ProbeRig fakes the stem worker as a #! shell script and marks it executable with SetUnixFileMode.";
 
     [Theory]
     [InlineData(StemDevice.Cuda, "cuda")]
@@ -16,7 +16,7 @@ public class StemWorkerDeviceTests
     public async Task The_worker_is_always_told_its_device_explicitly(StemDevice device, string expected)
     {
         var tool = new ArgsRecordingTool();
-        var step = new ToolStemAnalysisStep(tool, _ => "/work", new FixedStemDevice(device), new ToolOutcomeFactory());
+        var step = new ToolStemAnalysisStep(tool, _ => "/work", new FixedStemDevice(device), new ToolOutcomeFactory(), "ffmpeg");
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => step.AnalyzeAsync("/music/a.mp3", new NullAnalysisReporter()));
 
@@ -24,6 +24,18 @@ public class StemWorkerDeviceTests
         var at = args.ToList().IndexOf("-d");
         Assert.True(at >= 0, "no -d flag was passed");
         Assert.Equal(expected, args[at + 1]);
+    }
+
+    [Fact]
+    public async Task The_worker_decodes_with_the_same_ffmpeg_as_the_decks()
+    {
+        var tool = new ArgsRecordingTool();
+        var step = new ToolStemAnalysisStep(tool, _ => "/work", new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory(), "/opt/ffmpeg");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => step.AnalyzeAsync("/music/a.mp3", new NullAnalysisReporter()));
+
+        var args = tool.Args!.ToList();
+        Assert.Equal("/opt/ffmpeg", args[args.IndexOf("--ffmpeg") + 1]);
     }
 
     [LinuxOnlyFact(ProbeRigReason)]

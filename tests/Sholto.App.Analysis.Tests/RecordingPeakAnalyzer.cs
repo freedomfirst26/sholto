@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Analysis.Tests;
 
@@ -10,12 +10,11 @@ internal sealed class RecordingPeakAnalyzer(Func<bool> otherWorkStarted) : IWave
 {
     private readonly Func<bool> _otherWorkStarted = otherWorkStarted;
     private readonly WaveformPeakAnalyzer _real = new(
-        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())),
-        new WaveformPeaksFactory());
+        new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
     public bool OtherWorkRanAlongside { get; private set; }
 
     public WaveformPeaks Compute(
-        float[] samples, int channels, int sampleRate,
+        ReadOnlySpan<float> samples, int channels, int sampleRate,
         int samplesPerPeak = WaveformDefaults.SamplesPerPeak, bool normalizeBands = true)
     {
         OtherWorkRanAlongside = SpinWait.SpinUntil(_otherWorkStarted, 3000);

@@ -17,7 +17,7 @@ public class LayoutWizardThemeStepTests
         _rig.Open();
         Assert.Equal(LayoutWizardStep.Theme, Wizard.Step);
         Assert.True(Wizard.IsThemeStep);
-        Assert.Equal("LAYOUT WIZARD · THEME", Wizard.Eyebrow);
+        Assert.Equal("LAYOUT WIZARD", Wizard.Eyebrow);
 
         Wizard.Back();
         Assert.Equal(LayoutWizardStep.Theme, Wizard.Step);
@@ -26,7 +26,7 @@ public class LayoutWizardThemeStepTests
         Assert.Equal(LayoutWizardStep.Waveform, Wizard.Step);
         Assert.True(Wizard.IsWaveformStep);
         Assert.False(Wizard.IsThemeStep);
-        Assert.Equal("LAYOUT WIZARD · WAVEFORM", Wizard.Eyebrow);
+        Assert.Equal("LAYOUT WIZARD", Wizard.Eyebrow);
 
         Wizard.Next();
         Assert.Equal(LayoutWizardStep.Waveform, Wizard.Step);
@@ -353,5 +353,24 @@ public class LayoutWizardThemeStepTests
         Wizard.Next();
         Assert.Equal(before, _rig.Context.Current);
         Assert.True(Wizard.IsThemeStep);
+    }
+
+    [Fact]
+    public void Waveform_tab_jumps_forward_from_the_theme_page_and_Theme_tab_jumps_back()
+    {
+        _rig.Open();
+        LayoutWizardViewModel tabs = Wizard;
+
+        tabs.Back(); // clicking the Theme tab while on Theme does nothing
+        Assert.Equal(LayoutWizardStep.Theme, Wizard.Step);
+
+        tabs.Next(); // Waveform tab
+        Assert.Equal(LayoutWizardStep.Waveform, Wizard.Step);
+
+        tabs.Next(); // Waveform tab again: no-op
+        Assert.Equal(LayoutWizardStep.Waveform, Wizard.Step);
+
+        tabs.Back(); // Theme tab
+        Assert.Equal(LayoutWizardStep.Theme, Wizard.Step);
     }
 }

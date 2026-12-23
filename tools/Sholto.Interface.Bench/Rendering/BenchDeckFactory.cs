@@ -1,4 +1,11 @@
-using Sholto.Data;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
+using Sholto.Data.Logging;
+using Sholto.Data.Timing;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stems;
 using Microsoft.Extensions.Options;
@@ -8,11 +15,14 @@ using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Reporting;
+using Sholto.App.Analysis.Pooling;
+using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Audio;
+using Sholto.App.Audio.TimeStretch;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 
@@ -44,15 +54,20 @@ namespace Sholto.Interface.Bench.Rendering;
 /// <param name="appThread">The app thread every deck marshals onto.</param>
 /// <param name="logs">The log factory every deck's diagnostics go through.</param>
 public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisStep stemStep, IAnalysisProvider analysisProvider,
-    IOptions<WaveformBandOptions> waveformBands, IAppThread appThread, ILogFactory logs) : IBenchDeckFactory
+    IOptions<WaveformBandOptions> waveformBands, IAppThread appThread, ILogFactory logs, IKeyAnalysisStore keyStore)
+    : IBenchDeckFactory
 {
+    private readonly IKeyAnalysisStore _keyStore = keyStore;
     private readonly ILogFactory _logs = logs;
     private readonly BeatgridFactory _beatgrids = new();
-    private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()));
+    // Providers stretch at the default KeyLockOptions (each gets its own stretcher), and every deck
+    // starts with Key lock at its default (on), as SholtoOptions registers it.
+    private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()), Options.Create(new VarispeedOptions()),
+        new KeyLockStretcherFactory(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()));
+    private readonly IOptions<KeyLockOptions> _keyLock = Options.Create(new KeyLockOptions());
 
-    // The same effect chain the real app composes (SholtoStackFactory), built here
-    // so Bench renders through identical EQ -> filter -> echo -> beat-repeat.
-    private readonly IDeckEffectFactory _effects = new DeckEffectFactory(new TempoMath());
+    // The reverb, flanger and filter sweep at their defaults, as SholtoOptions registers them.
+    private readonly IOptions<PadEffectOptions> _padEffects = Options.Create(new PadEffectOptions());
 
     /// <summary>The format every Bench deck is attached with: 48 kHz stereo F32,
     /// the same deck format <see cref="AudioEngine"/> uses.</summary>
@@ -80,23 +95,28 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         // which always throws (see class doc above).
         new StemAnalysisStage(
             stemStep,
-            new StemDecoder(decoder),
-            new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands), new WaveformPeaksFactory()),
-            new VocalRegionAnalyzer(),
+            new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions())), new StemManifestFile()),
+            new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands)),
+            new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck")),
             new AnalysisReporter(Array.Empty<string>()),
             new FixedStemDevice(StemDevice.Cpu),
             new SemaphoreStemGate()),
         reporter: new AnalysisReporter(Array.Empty<string>()),
         analysisProvider: analysisProvider,
-        keyStore: new NullKeyAnalysisStore(),
+        keyStore: _keyStore,
+        vocalEdits: new NullVocalRegionEditStore(),
         gridStore: new NullGridAdjustmentStore(),
         keyAnalyzer: new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
         beatgrids: _beatgrids,
-        effectFactories: _effects.DeckChain,
+        // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
+        // trim -> EQ -> pad FX -> COLOR filter.
+        effectFactories: new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _padEffects).DeckChain,
         playbackProviders: _playbackProviders,
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),
+        keyLockOptions: _keyLock,
         scratches: new DeckScratchFactory(),
         stemsStatus: new StemsStatusFactory(),
+        stemMixture: new StemMixtureBalancer(),
         log: _logs.Create("Deck"));
 }

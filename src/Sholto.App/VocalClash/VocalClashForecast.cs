@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.VocalClash;
 
@@ -9,7 +9,7 @@ public sealed class VocalClashForecast
 
     public VocalClashState State { get; set; }
 
-    /// <summary>Real seconds until the first clash starts, 0 when it already has. Meaningful for Potential, Ahead, Soon, Now.</summary>
+    /// <summary>Real seconds until the first clash starts, 0 when it already has. Meaningful for Ahead, Soon, Now.</summary>
     public double StartSec { get; set; }
 
     /// <summary>Real seconds the first clash lasts from its start, or from now when it is under way.</summary>
@@ -30,7 +30,7 @@ public sealed class VocalClashForecast
     /// <summary>The clashes in deck 2's own track seconds.</summary>
     public ClashSpanBuffer Deck2 { get; } = new(MaxSpans);
 
-    /// <summary>True when both vocals are audible, so the spans are live rather than potential.</summary>
+    /// <summary>True whenever a clash is reported (a clash is only reported while both vocals are audible).</summary>
     public bool Live { get; set; }
 
     public void Reset(VocalClashState state)

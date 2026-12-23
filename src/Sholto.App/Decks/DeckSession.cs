@@ -1,12 +1,25 @@
+using Sholto.App.Analysis.Pooling;
+using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.Timing;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Decks;
 
@@ -26,6 +39,8 @@ public sealed class DeckSession : IDeckSession
     private readonly IAppThread _appThread;
     private readonly IEventPublisher _publisher;
     private readonly ILog _log;
+    private readonly IDeckHeldEffects _heldEffects;
+    private readonly IAudioCallbackStamp _callbackStamp;
 
     private Track? _loadedTrack;
     private DeckLoadState _loadState = DeckLoadState.Idle;
@@ -34,9 +49,10 @@ public sealed class DeckSession : IDeckSession
     private bool _isScratching;
     private double _magneticGlowSec = -1;
 
-    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents,
-        IAppThread appThread, IEventPublisher publisher, ILog log)
+    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents, IDeckHeldEffects heldEffects,
+        IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp callbackStamp)
     {
+        _callbackStamp = callbackStamp;
         Index = index;
         _ports = ports;
         _gain = gain;
@@ -48,10 +64,13 @@ public sealed class DeckSession : IDeckSession
         _tempoControl = tempoControl;
         _tempoControl.Changed += Raise;
         _tempoControl.BpmMultiplierChosen += OnBpmMultiplierChosen;
+        _tempoControl.KeyLockChosen += OnKeyLockChosen;
         _playPhase = playPhase;
         _playPhase.Changed += Raise;
         _analysisEvents = analysisEvents;
         _analysisEvents.Changed += Raise;
+        _heldEffects = heldEffects;
+        _heldEffects.Changed += Raise;
         _appThread = appThread;
         _publisher = publisher;
         _log = log;
@@ -64,10 +83,7 @@ public sealed class DeckSession : IDeckSession
         // Publish the full starting picture so a subscriber that joins later is replayed it.
         _playPhase.PublishCurrent();
         _stemMix.PublishCurrent();
-        PublishEcho();
-        PublishRoll();
-        PublishCrush();
-        PublishTrans();
+        _heldEffects.PublishCurrent();
     }
 
     public int Index { get; }
@@ -75,8 +91,11 @@ public sealed class DeckSession : IDeckSession
     public event Action<DeckChange>? Changed;
     public event Action<DeckLoadState>? LoadStateChanged;
     public event Action<string, double>? BpmMultiplierChosen;
+    public event Action<bool>? KeyLockChosen;
 
     private void Raise(DeckChange change) => Changed?.Invoke(change);
+
+    private void OnKeyLockChosen(bool on) => KeyLockChosen?.Invoke(on);
 
     private void OnBpmMultiplierChosen(double multiplier)
     {
@@ -92,6 +111,7 @@ public sealed class DeckSession : IDeckSession
     public IDeckMixer Mixer => _ports.Mixer;
     public IDeckEffects Effects => _ports.Effects;
     public IStemControl Stems => _ports.Stems;
+    public IDeckVocalEdits VocalEdits => _ports.VocalEdits;
     public ITrackLoading Loading => _ports.Loading;
     public IDeckScratch Scratch => _ports.Scratch;
     public IDeckPlayhead Playhead => _ports.Playhead;
@@ -163,15 +183,8 @@ public sealed class DeckSession : IDeckSession
         // in parallel so the published state matches.
         Reset.ResetControls();
         _stemMix.ResetForNewTrack();
-        // ResetControls also switches the echo off on the audio side; say so.
-        PublishEcho();
-        // ...and the roll, which it flushes the same way.
-        _rollActive = false;
-        PublishRoll();
-        _crushActive = false;
-        PublishCrush();
-        _transActive = false;
-        PublishTrans();
+        // ResetControls also switches every held effect off on the audio side; say so.
+        _heldEffects.ResetForNewTrack();
         Loading.BeginLoad(track.FilePath);
         // Loading.Analysis was just replaced with a fresh instance; hook onto it so the new track's
         // analyses reach this session, not the previous track's stale subscription.
@@ -201,9 +214,13 @@ public sealed class DeckSession : IDeckSession
         Raise(DeckChange.AnalysisReset);
     }
 
-    public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0)
+    public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0) =>
+        LoadTrack(track, filePath,
+            new AudioSamples(new PooledBuffer<float>(samples), AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels), bpmMultiplier);
+
+    public void LoadTrack(Track track, string filePath, AudioSamples audio, double bpmMultiplier = 1.0)
     {
-        Loading.Load(filePath, samples, sampleRate: AudioFileDecoder.TargetSampleRate);
+        Loading.Load(filePath, audio);
         // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
         // per-type events from the new instance reach the session.
         _analysisEvents.Rebind();
@@ -271,17 +288,34 @@ public sealed class DeckSession : IDeckSession
         // end-flash track reality. Skipped mid-scratch: the Deck force-starts a paused track while the
         // platter is held and restores the real state on release.
         if (!IsScratching) IsPlaying = Loading.IsPlaying;
-        PlayPosition = Playhead.PlayPosition;
+        PublishAnchoredPosition();
         _playPhase.UpdateFlash();
     }
 
-    private void PublishEcho() => _publisher.Publish(new EchoChanged(Index, Effects.EchoActive));
+    public long AnchorTicks { get; private set; }
 
-    private void PublishRoll() => _publisher.Publish(new RollChanged(Index, _rollActive));
+    public bool IsAdvancing => _hasAnchor && Loading.IsPlaying && !IsScrubbing && !IsScratching;
 
-    private void PublishCrush() => _publisher.Publish(new CrushChanged(Index, _crushActive));
+    private bool _hasAnchor;
 
-    private void PublishTrans() => _publisher.Publish(new TransChanged(Index, _transActive));
+    public double PlayRatePerSec { get; private set; }
+
+    /// <summary>Reads the position together with the moment the audio callback made it true (seqlock: the stamp's sequence must be
+    /// even and unchanged around the read; otherwise the last good anchor is kept and the position is not updated this tick), then
+    /// sets the anchor fields before the position, so the frame the position change publishes carries them. Allocates nothing.</summary>
+    private void PublishAnchoredPosition()
+    {
+        var stamp = _callbackStamp;
+        long before = stamp.Sequence;
+        long ticks = stamp.Ticks;
+        double position = Playhead.PlayPosition;
+        if ((before & 1) != 0 || before != stamp.Sequence) return;
+        double trackSeconds = Playhead.TrackSeconds;
+        AnchorTicks = ticks;
+        PlayRatePerSec = trackSeconds > 0 ? Tempo.PlaybackSpeed / trackSeconds : 0;
+        _hasAnchor = ticks != 0 && PlayRatePerSec > 0;
+        PlayPosition = position;
+    }
 
     // ---- Beat positions ------------------------------------------------------------------------
     public double NearestDownbeatSec() => NearestIn(Analysis.Basic?.DownbeatTimes);
@@ -342,6 +376,8 @@ public sealed class DeckSession : IDeckSession
 
     public bool MatchEffectiveBpm(double targetBpm) => _tempoControl.MatchEffectiveBpm(targetBpm);
 
+    public bool SetEffectiveBpm(double bpm) => _tempoControl.SetEffectiveBpm(bpm);
+
     public double PhysicalTempoPosition => _tempoControl.PhysicalTempoPosition;
 
     public void SetTempoPosition(double pos) => _tempoControl.SetTempoPosition(pos);
@@ -349,6 +385,15 @@ public sealed class DeckSession : IDeckSession
     public void SetTempoRange(double range) => _tempoControl.SetTempoRange(range);
 
     public void CycleTempoRange() => _tempoControl.CycleTempoRange();
+
+    // ---- Key lock ------------------------------------------------------------------------------
+    public bool KeyLock => _tempoControl.KeyLock;
+
+    public void SetKeyLock(bool on) => _tempoControl.SetKeyLock(on);
+
+    public void ToggleKeyLock() => _tempoControl.ToggleKeyLock();
+
+    public void RestoreKeyLock(bool on) => _tempoControl.RestoreKeyLock(on);
 
     // ---- Grid edit, tune editor ----------------------------------------------------------------
     public bool GridEditActive => _tuneEditor.GridEditActive;
@@ -455,6 +500,12 @@ public sealed class DeckSession : IDeckSession
 
     public void SetCrossfadeGain(float gain) => _gain.SetCrossfadeGain(gain);
 
+    public double AutomationGain
+    {
+        get => _gain.AutomationGain;
+        set => _gain.AutomationGain = value;
+    }
+
     /// <summary>Headphone cue (PFL) membership: the deck is summed into the ch3-4 headphone mix at full
     /// level, pre-fader. The Deck is the source of truth: the setter flows to it, it raises CueChanged and
     /// we re-raise.</summary>
@@ -464,57 +515,35 @@ public sealed class DeckSession : IDeckSession
         set => Mixer.CueActive = value;
     }
 
-    private bool _rollActive;
-
     /// <summary>The deck's beat-repeat roll on/off state (the "roll" effect's enable parameter).</summary>
     public bool RollActive
     {
-        get => _rollActive;
-        set
-        {
-            Effects.SetParam("roll", 0, value ? 1 : 0);
-            _rollActive = value;
-            PublishRoll();
-        }
+        get => _heldEffects.RollActive;
+        set => _heldEffects.RollActive = value;
     }
-
-    private bool _crushActive;
 
     /// <summary>The deck's bitcrusher on/off state (the "crush" effect's enable parameter).</summary>
     public bool CrushActive
     {
-        get => _crushActive;
-        set
-        {
-            Effects.SetParam("crush", 0, value ? 1 : 0);
-            _crushActive = value;
-            PublishCrush();
-        }
+        get => _heldEffects.CrushActive;
+        set => _heldEffects.CrushActive = value;
     }
-
-    private bool _transActive;
 
     /// <summary>The deck's trans (beat gate) on/off state (the "trans" effect's enable parameter).</summary>
     public bool TransActive
     {
-        get => _transActive;
-        set
-        {
-            Effects.SetParam("trans", 0, value ? 1 : 0);
-            _transActive = value;
-            PublishTrans();
-        }
+        get => _heldEffects.TransActive;
+        set => _heldEffects.TransActive = value;
     }
+
+    public bool IsPadEffectActive(string effectId) => _heldEffects.IsPadEffectActive(effectId);
+
+    public void SetPadEffectActive(string effectId, bool on) => _heldEffects.SetPadEffectActive(effectId, on);
 
     /// <summary>The deck's beat-synced echo on/off state.</summary>
     public bool EchoActive
     {
-        get => Effects.EchoActive;
-        set
-        {
-            Effects.SetEcho(value);
-            Raise(DeckChange.Echo);
-            PublishEcho();
-        }
+        get => _heldEffects.EchoActive;
+        set => _heldEffects.EchoActive = value;
     }
 }

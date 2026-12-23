@@ -1,5 +1,6 @@
-using Sholto.Data;
+using Sholto.Data.Surface;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -45,8 +46,8 @@ public class DdjFlx4MappingPadTests
         ControllerEvent expected = (note - 0x10) switch
         {
             0 => new ControllerEvent.EchoHold(deck, Pressed: false),
-            1 => new ControllerEvent.RollHold(deck, Pressed: false),
-            2 => new ControllerEvent.CrushHold(deck, Pressed: false),
+            1 => new ControllerEvent.CrushHold(deck, Pressed: false),
+            2 => new ControllerEvent.RollHold(deck, Pressed: false),
             _ => new ControllerEvent.TransHold(deck, Pressed: false),
         };
         Assert.Equal(expected, Up(channel, note));
@@ -91,8 +92,8 @@ public class DdjFlx4MappingPadTests
             {
                 if (channel == 11 && note == 0x15) continue;   // the legacy browse press, pinned below
                 Assert.Null(Down(channel, note));
-                // A PAD FX1 effect pad (the first four) still held when Shift goes down releases on the Shift channel (4ce049d).
-                if (noteBase == 0x10 && note < noteBase + 4) Assert.NotNull(Up(channel, note));
+                // A PAD FX1 effect pad (the first seven) still held when Shift goes down releases on the Shift channel (4ce049d).
+                if (noteBase == 0x10 && note < noteBase + 7) Assert.NotNull(Up(channel, note));
                 else Assert.Null(Up(channel, note));
             }
     }
@@ -139,16 +140,20 @@ public class DdjFlx4MappingPadTests
     // ---- PAD FX1 ------------------------------------------------------------------
 
     [Fact]
-    public void Pad_fx1_pad_one_echoes_and_pad_two_rolls_on_both_edges()
+    public void Pad_fx1_pad_one_echoes_pad_two_crushes_and_pad_three_rolls_on_both_edges()
     {
         Assert.Equal(new ControllerEvent.EchoHold(0, true), Down(8, 0x10));
         Assert.Equal(new ControllerEvent.EchoHold(0, false), Up(8, 0x10));
         Assert.Equal(new ControllerEvent.EchoHold(1, true), Down(10, 0x10));
         Assert.Equal(new ControllerEvent.EchoHold(1, false), Up(10, 0x10));
-        Assert.Equal(new ControllerEvent.RollHold(1, true), Down(10, 0x11));
-        Assert.Equal(new ControllerEvent.RollHold(1, false), Up(10, 0x11));
-        Assert.Equal(new ControllerEvent.CrushHold(0, true), Down(8, 0x12));
-        Assert.Equal(new ControllerEvent.CrushHold(1, false), Up(10, 0x12));
+        Assert.Equal(new ControllerEvent.CrushHold(1, true), Down(10, 0x11));
+        Assert.Equal(new ControllerEvent.CrushHold(1, false), Up(10, 0x11));
+        Assert.Equal(new ControllerEvent.CrushHold(0, true), Down(8, 0x11));
+        Assert.Equal(new ControllerEvent.CrushHold(0, false), Up(8, 0x11));
+        Assert.Equal(new ControllerEvent.RollHold(0, true), Down(8, 0x12));
+        Assert.Equal(new ControllerEvent.RollHold(0, false), Up(8, 0x12));
+        Assert.Equal(new ControllerEvent.RollHold(1, true), Down(10, 0x12));
+        Assert.Equal(new ControllerEvent.RollHold(1, false), Up(10, 0x12));
     }
 
     [Fact]
@@ -160,9 +165,36 @@ public class DdjFlx4MappingPadTests
     }
 
     [Fact]
-    public void Pad_fx1_pads_five_to_eight_do_nothing()
+    public void Pad_fx1_pads_five_to_seven_hold_reverb_flanger_and_filter_on_both_edges()
     {
-        for (var note = 0x14; note <= 0x17; note++) Assert.Null(Down(8, note));
+        Assert.Equal(new ControllerEvent.ReverbHold(0, true), Down(8, 0x14));
+        Assert.Equal(new ControllerEvent.ReverbHold(0, false), Up(8, 0x14));
+        Assert.Equal(new ControllerEvent.FlangerHold(0, true), Down(8, 0x15));
+        Assert.Equal(new ControllerEvent.FlangerHold(1, false), Up(10, 0x15));
+        Assert.Equal(new ControllerEvent.FilterHold(1, true), Down(10, 0x16));
+        Assert.Equal(new ControllerEvent.FilterHold(0, false), Up(8, 0x16));
+    }
+
+    [Fact]
+    public void Pad_fx1_pad_eight_does_nothing()
+    {
+        Assert.Null(Down(8, 0x17));
+        Assert.Null(Up(8, 0x17));
+    }
+
+    [Theory]
+    [InlineData(0x14)]
+    [InlineData(0x15)]
+    [InlineData(0x16)]
+    public void A_pad_fx1_pad_five_to_seven_release_on_the_shift_channel_lets_go(int note)
+    {
+        ControllerEvent expected = note switch
+        {
+            0x14 => new ControllerEvent.ReverbHold(0, Pressed: false),
+            0x15 => new ControllerEvent.FlangerHold(0, Pressed: false),
+            _ => new ControllerEvent.FilterHold(0, Pressed: false),
+        };
+        Assert.Equal(expected, Up(9, note));
     }
 
     // ---- BEAT JUMP ----------------------------------------------------------------

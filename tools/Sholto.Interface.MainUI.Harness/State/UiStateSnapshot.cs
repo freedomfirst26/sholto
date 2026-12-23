@@ -1,5 +1,5 @@
+using Sholto.App.Audio.Decks;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.App.Audio;
 using Sholto.Interface.Bench.State;
 
 namespace Sholto.Interface.MainUI.Harness.State;
@@ -15,17 +15,36 @@ public sealed class UiStateSnapshot
     public int TracksCount { get; init; }
     public bool IsSearchOpen { get; init; }
     public double Crossfader { get; init; }
+
+    /// <summary>The tour step on screen, or the one it stopped at; null when the tour has none or the harness built none.</summary>
+    public string? TutorialStepId { get; init; }
+
+    /// <summary>A tour step is on screen.</summary>
+    public bool TutorialShowing { get; init; }
+
     public IReadOnlyList<DeckStateSnapshot> Decks { get; init; } = [];
+
+    /// <summary>The phrase transition: stage, decks, bars, and each deck's fractional bar.</summary>
+    public TransitionStateSnapshot Transition { get; init; } = new();
+
+    /// <summary>The transition after each step that changed its stage: the bars and error when it happened.</summary>
+    public IReadOnlyList<TransitionStateSnapshot> TransitionTimeline { get; init; } = [];
 
     public UiStateSnapshot() { }
 
-    /// <summary>Snapshots <paramref name="vm"/> and the concrete <paramref name="decks"/> as they are right now.</summary>
-    public UiStateSnapshot(MainViewModel vm, IReadOnlyList<Deck> decks)
+    /// <summary>Snapshots <paramref name="vm"/>, the concrete <paramref name="decks"/> and the phrase
+    /// <paramref name="transition"/> as they are right now, with the transition's <paramref name="timeline"/>.</summary>
+    public UiStateSnapshot(MainViewModel vm, IReadOnlyList<Deck> decks, TransitionStateSnapshot transition,
+        IReadOnlyList<TransitionStateSnapshot> timeline)
     {
         SelectedTrackIndex = vm.SelectedTrackIndex;
         TracksCount = vm.Tracks.Count;
         IsSearchOpen = vm.IsSearchOpen;
         Crossfader = vm.Crossfader;
+        TutorialStepId = vm.Tutorial?.CurrentStep?.Id;
+        TutorialShowing = vm.Tutorial?.IsShowing ?? false;
         Decks = [.. decks.Select(d => new DeckStateSnapshot(d))];
+        Transition = transition;
+        TransitionTimeline = timeline;
     }
 }

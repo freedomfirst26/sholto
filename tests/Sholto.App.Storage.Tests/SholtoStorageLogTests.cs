@@ -1,7 +1,8 @@
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Storage;
 using Sholto.App.Storage.Backup;
-using Sholto.Data;
+using Sholto.App.Storage.Database;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage.Tests;
 
@@ -13,7 +14,7 @@ public class SholtoStorageLogTests
         using var temp = new TempSqliteDatabase();
         var logs = new RecordingLogFactory();
         var storage = new SholtoStorage(
-            new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs);
+            new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs);
 
         await storage.OpenAsync(temp.Path);
 

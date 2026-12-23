@@ -10,27 +10,39 @@ on:
 permissions:
   contents: write        # needed to create the Release and upload assets
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  # The full suite, the same one CI runs, gates the release: a failing test stops the run before anything is published.
+  # Its concurrency group is ci-<ref>, apart from this workflow's release-<ref>, so the two do not block each other.
+  test:
+    uses: ./.github/workflows/ci.yml
+
   build:
-    runs-on: ubuntu-latest
+    needs: test
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        # Self-contained builds cross-publish fine from Linux, so every RID runs
-        # on this same ubuntu runner. Each entry names its archive format, the
-        # platform word used in the asset name, and the scripts it ships.
+        # Self-contained builds cross-publish fine from Linux, so every RID runs on this same ubuntu runner.
+        # Each entry names its archive format, the platform word used in the asset name, the installer's file name in
+        # the archive (setup) and the name it is also attached under as a standalone asset (setup_asset).
         include:
           - rid: linux-x64
             platform: linux-x64
             ext: tar.gz
-            scripts: install-deps.sh sholto-deps.sh get-sholto.sh
+            setup: sholto-setup
+            setup_asset: sholto-setup-linux-x64
 
     env:
       ARCHIVE: sholto-${{ github.ref_name }}-${{ matrix.platform }}.${{ matrix.ext }}
       ALIAS: sholto-${{ matrix.platform }}.${{ matrix.ext }}
+      SETUP_ASSET: ${{ matrix.setup_asset }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -47,17 +59,11 @@ jobs:
               fi ;;
           esac
 
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v4
+      # .NET, the NuGet cache and the Beat This! weights (converted, MIT), which ship beside the binary in models/, where
+      # the app looks first. The download is checked against the SHA-256 the app also checks.
+      - uses: ./.github/actions/setup-sholto
         with:
-          dotnet-version: '10.0.x'
-
-      # Optional: reuse NuGet packages across runs to speed the build up.
-      - uses: actions/cache@v5
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
-          restore-keys: nuget-${{ runner.os }}-
+          model-dir: dist/models
 
       - name: Publish self-contained single file
         run: |
@@ -78,25 +84,32 @@ jobs:
             -o dist
           ls dist/models
 
-      # The Beat This! weights (converted, MIT) ship beside the binary in models/, where the app looks first.
-      # The download is checked against the SHA-256 the app also checks.
-      - name: Fetch the beat model
+      # The installer, sholto-setup: release lookup, runtime tools, GPU pack, app-menu entry and self-test. It ships in
+      # the archive and as a standalone asset, which get-sholto.sh downloads.
+      - name: Publish the installer
         run: |
-          mkdir -p dist/models
-          curl -fL -o dist/models/beat-this-final0.sbm https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
-          echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  dist/models/beat-this-final0.sbm" | sha256sum -c -
-          cp tools/beat-model/LICENSE-beat-this.txt dist/models/
+          dotnet publish src/Sholto.Setup/Sholto.Setup.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
+
+      # The MCP bridge, sholto-mcp: an AI assistant starts it, and it talks to the running Sholto. Not trimmed or NativeAOT:
+      # the MCP SDK is not proven under either here.
+      - name: Publish the MCP bridge
+        run: |
+          dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
+
+      - name: Ship the beat model's licence
+        run: cp tools/beat-model/LICENSE-beat-this.txt dist/models/
 
       # The version-less alias is a copy of the archive, so
       # releases/latest/download/sholto-<platform>.<ext> always works.
       - name: Package
         run: |
-          cp README.md LICENSE NOTICE TRADEMARKS.md THIRD-PARTY-NOTICES.md ${{ matrix.scripts }} dist/
+          cp README.md LICENSE NOTICE TRADEMARKS.md THIRD-PARTY-NOTICES.md dist/
           mkdir -p dist/docs && cp docs/license.md dist/docs/
           cp pictures/sholto-icon-256.png dist/sholto.png
           rm -f dist/*.pdb
           tar -C dist -czf "$ARCHIVE" .
           cp "$ARCHIVE" "$ALIAS"
+          cp "dist/${{ matrix.setup }}" "$SETUP_ASSET"
 
       # Release notes come from CHANGELOG.md: the "## <tag>" section for this tag
       # (everything up to the next "## " heading). If the section is missing,
@@ -114,16 +127,17 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::No '## ${{ github.ref_name }}' section in CHANGELOG.md; using auto-generated notes"
+            echo "::warning::No '## $NOTES_TAG' section in CHANGELOG.md; using auto-generated notes"
           fi
 
       - name: Attach to the GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             ${{ env.ARCHIVE }}
             ${{ env.ALIAS }}
-          # Release candidates (v0.9.0-rc1) publish as prereleases, so
+            ${{ env.SETUP_ASSET }}
+          # Release candidates (v0.9.0-rc.1) publish as prereleases, so
           # releases/latest keeps pointing at the last full release.
           prerelease: ${{ contains(github.ref_name, '-rc') }}
           body_path: ${{ steps.notes.outputs.found == 'true' && 'release-notes.md' || '' }}

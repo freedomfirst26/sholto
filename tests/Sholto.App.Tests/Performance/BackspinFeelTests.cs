@@ -1,8 +1,11 @@
 using Sholto.App.Performance;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Surface;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 public class BackspinFeelTests
 {

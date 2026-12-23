@@ -1,11 +1,16 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Appearance;
+using Sholto.Data.Decks;
+using Sholto.Data.Loading;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Stems;
 using Sholto.App.Decks;
+using Sholto.Data.Effects;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The deck session's own logic, with no view model and no Avalonia: the CanPlay gate on
 /// TogglePlay, fader pickup (an unmeasured fader plays at unity), the end-of-track flash phase read off
@@ -104,6 +109,24 @@ public class DeckSessionTests
             [new StemMuteChanged(0, 0, false), new StemMuteChanged(0, 1, false), new StemMuteChanged(0, 2, false)],
             stems.Received);
         Assert.Equal([new EchoChanged(0, false)], echo.Received);
+    }
+
+    [Fact]
+    public void Engaging_and_releasing_a_pad_effect_drives_it_and_publishes_each_change()
+    {
+        var deck = new TestDeckFactory().Create();
+        var rig = new DeckSessionRig(new ScriptedPorts(deck, effects: new RememberingEffects(deck.Effects)));
+        var changes = new RecordingHandler<PadEffectChanged>();
+        using var sub = rig.Bus.Subscribe(changes);
+        changes.Received.Clear();
+
+        rig.Session.SetPadEffectActive(DeckEffectIds.Reverb, true);
+        Assert.True(rig.Session.IsPadEffectActive(DeckEffectIds.Reverb));
+        Assert.False(rig.Session.IsPadEffectActive(DeckEffectIds.Flanger));
+        rig.Session.SetPadEffectActive(DeckEffectIds.Reverb, false);
+        rig.Session.SetPadEffectActive("nonsense", true);
+
+        Assert.Equal([new PadEffectChanged(0, DeckEffectIds.Reverb, true), new PadEffectChanged(0, DeckEffectIds.Reverb, false)], changes.Received);
     }
 
     [Fact]

@@ -1,10 +1,10 @@
 using Sholto.App;
-using Sholto.App.Audio;
-using Sholto.Data;
+using Sholto.App.Audio.Decks;
+using Sholto.Data.Loading;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Scenario;
-using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 
 namespace Sholto.Interface.Bench.Headless;
 

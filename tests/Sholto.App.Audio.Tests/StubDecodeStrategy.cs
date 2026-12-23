@@ -1,3 +1,6 @@
+using Sholto.App.Analysis.Pooling;
+using Sholto.App.Audio.Decoding;
+
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>Test strategy that claims .mp3, counts calls and returns a marker
@@ -17,4 +20,6 @@ public sealed class StubDecodeStrategy(float marker, bool fails = false) : IAudi
         if (_fails) throw new InvalidOperationException("stub failure");
         return [_marker];
     }
+
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) => pool.Adopt(Decode(filePath));
 }

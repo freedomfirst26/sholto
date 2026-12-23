@@ -1,9 +1,10 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.App.Audio;
+using Sholto.App.Analysis.Stores;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Dsp;
-using Sholto.Data;
+using Sholto.Data.Timing;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 
@@ -23,7 +24,7 @@ public sealed class HeadlessTestHostFactory
             new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()),
-            appThread, new RecordingLogFactory());
+            appThread, new RecordingLogFactory(), new NullKeyAnalysisStore());
         return new HeadlessHostFactory(new BenchDeck(deckFactory), deckFactory, decoder, new DeckAdvance(deckFactory), appThread, new EqualPowerCrossfade(), new RecordingLogFactory());
     }
 }

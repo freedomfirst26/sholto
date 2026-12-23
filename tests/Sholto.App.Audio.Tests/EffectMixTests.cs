@@ -1,4 +1,5 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Effects;
+using Sholto.TestSupport.Decks;
 using SoundFlow.Abstracts;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
@@ -19,7 +20,7 @@ public sealed class EffectMixTests
     /// (fills echo's delay and finishes roll's capture pass). Returns the effect and the cursor.</summary>
     private static (DeckEffect effect, int cursor) NewPrimed(int index)
     {
-        var effect = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[index](null!, Format);
+        var effect = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[index](null!, Format);
         switch (effect.EffectId)
         {
             case "echo":
@@ -98,7 +99,7 @@ public sealed class EffectMixTests
     [InlineData(3)]
     public void Mix_param_id_sets_only_mix_on_every_effect(int index)
     {
-        var effect = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[index](null!, Format);
+        var effect = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[index](null!, Format);
         var row = Assert.Single(effect.Params.ToArray(), p => p.Id == DeckEffect.MixParamId);
         Assert.Equal("Mix", row.Name);
         Assert.Equal(0.0, row.Min);
@@ -217,8 +218,8 @@ public sealed class EffectMixTests
     [Fact]
     public void Echo_tail_survives_mix_zero_and_back()
     {
-        var a = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[2](null!, Format);
-        var b = (DeckEffect)new DeckEffectFactory(new TempoMath()).Chain[2](null!, Format);
+        var a = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[2](null!, Format);
+        var b = (DeckEffect)new DeckEffectFactoryBuilder().Build().Chain[2](null!, Format);
         Assert.Equal("echo", a.EffectId);
         a.SetParam(0, 1); b.SetParam(0, 1);
         int ca = 0, cb = 0;

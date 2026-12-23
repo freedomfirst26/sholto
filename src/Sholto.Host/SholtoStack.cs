@@ -1,13 +1,16 @@
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.PipeWire;
 using Sholto.Interface.MainUI.ViewModels;
-using Sholto.App.Audio;
 using Sholto.App.Dsp;
-using Sholto.App.ExternalTools;
 using Sholto.App.Library;
-using Sholto.App.Storage;
 using Sholto.App.Lifecycle;
 using SoundFlow.Structs;
+using Sholto.Host.Platform;
+using Sholto.Host.Stacks;
 
 namespace Sholto.Host;
 
@@ -23,7 +26,7 @@ namespace Sholto.Host;
 /// bundled here was checked against that rule during the trunk hoist (2026-09-12): none
 /// constructs a window, a <c>Dispatcher</c>/<c>DispatcherTimer</c>, or touches Avalonia
 /// styles/themes/resources. <see cref="ThemeContext"/> (via the theme catalog) is the one leaf that does NOT
-/// belong here — <see cref="Theming.ThemeCatalogFactory"/> resolves bundled themes
+/// belong here — <see cref="Sholto.Interface.MainUI.Theming.ThemeStackFactory"/> resolves bundled themes
 /// through Avalonia's <c>AssetLoader</c> (<c>avares://</c>), which needs a live
 /// application — so it stays a field on <c>App</c>, built in
 /// <c>OnFrameworkInitializationCompleted</c> exactly as before.</para>

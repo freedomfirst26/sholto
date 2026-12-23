@@ -1,4 +1,7 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Recording;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 using SoundFlow.Structs;
 
@@ -31,7 +34,7 @@ public sealed class RenderSession : IDisposable
     public RenderSession(IOfflineRenderer renderer, ICueOutputRouterFactory routerFactory, IReadOnlyList<IMixSource> sources, SfEngine engine, AudioFormat deviceFormat, string outWavPath)
     {
         _renderer = renderer;
-        _router = routerFactory.Create(engine, deviceFormat, sources);
+        _router = routerFactory.Create(engine, deviceFormat, sources, masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         _writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         _sampleRate = deviceFormat.SampleRate;
         _channels = deviceFormat.Channels;

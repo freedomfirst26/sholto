@@ -1,16 +1,23 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using SoundFlow.Interfaces;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.Tests.Signals;
 
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>The varispeed read loop of both in-memory providers: top-speed clamp, the
-/// per-buffer speed ramp, the box filter beyond 1x, and the untouched reads at steady
-/// speeds up to 1x. Every test runs against the whole-track provider and the stem mix
+/// per-buffer speed ramp, the stretched anti-alias kernel beyond 1x, the exact copy at a
+/// steady 1x and the windowed-sinc read at other steady speeds. Every test runs against the whole-track provider and the stem mix
 /// (with the track in the drums stem and the other stems silent).</summary>
 public class VarispeedReaderTests
 {
     private const int SampleRate = 48000;
+
+    private readonly TestSignals _signals = new();
 
     public static TheoryData<string> Providers => new() { "scratch", "stems" };
 
@@ -85,8 +92,8 @@ public class VarispeedReaderTests
     public void A_step_from_1x_to_8x_ramps_across_the_buffer_with_no_jump(string kind)
     {
         // Each source frame holds its own index, so every output sample is the
-        // read position it came from (the centred box filter of a straight line
-        // is the line itself).
+        // read position it came from (the symmetric, DC-normalised sinc of a
+        // straight line is the line itself).
         const int frames = 256;
         var provider = Make(kind, Stereo(20_000, f => f));
         var before = Read(provider, frames);
@@ -119,7 +126,7 @@ public class VarispeedReaderTests
         Assert.Equal(8f, steady[0] - after[(frames - 1) * 2], 3);
     }
 
-    // — J4: box filter beyond 1x —
+    // — J4: anti-alias filter beyond 1x —
 
     [Theory]
     [InlineData("scratch", 5000.0)]
@@ -147,7 +154,7 @@ public class VarispeedReaderTests
     private static (double Filtered, double Plain) EnergyAt8x(string kind, double hz)
     {
         const int frames = 2048;
-        const int skip = 4; // the first output frame's box reaches before the track start
+        const int skip = 20; // the first output frames' kernel (16 · 8 frames each side) reaches before the track start
         var source = Stereo(frames * 8 + 64, f => (float)Math.Sin(2 * Math.PI * hz * f / SampleRate));
         var provider = Make(kind, source);
         SetSpeed(provider, 8f);
@@ -167,13 +174,13 @@ public class VarispeedReaderTests
         return (filtered / (frames - skip), plain / (frames - skip));
     }
 
-    // — J5: steady speeds up to 1x read exactly as before —
+    // — J5: steady 1x is an exact copy; other steady speeds read the band-limited signal —
 
     [Theory]
     [MemberData(nameof(Providers))]
     public void Steady_1x_reads_the_source_samples_exactly(string kind)
     {
-        var source = Noise(10_000);
+        var source = _signals.NoiseFrames(10_000, 130, 1f);
         var provider = Make(kind, source);
         var first = Read(provider, 512);
         var second = Read(provider, 512);
@@ -185,36 +192,38 @@ public class VarispeedReaderTests
     }
 
     [Theory]
-    [InlineData("scratch", 0.5f)]
-    [InlineData("stems", 0.5f)]
-    [InlineData("scratch", 0.73f)]
-    [InlineData("stems", 0.73f)]
-    public void Steady_forward_speed_below_1x_is_plain_two_point_interpolation(string kind, float speed)
+    [InlineData("scratch", 0.5f, 1000.0)]
+    [InlineData("stems", 0.5f, 1000.0)]
+    [InlineData("scratch", 0.73f, 1000.0)]
+    [InlineData("stems", 0.73f, 12000.0)]
+    [InlineData("scratch", 0.73f, 15000.0)]
+    public void Steady_forward_speed_below_1x_reads_the_band_limited_signal_between_samples(string kind, float speed,
+        double hz)
     {
-        var source = Noise(10_000);
-        var provider = Make(kind, source);
+        var provider = Make(kind, _signals.SineFrames(10_000, hz, 1));
         SetSpeed(provider, speed);
         var output = new List<float>();
         output.AddRange(Read(provider, 512));
         output.AddRange(Read(provider, 512));
 
+        // The first frames' kernel reaches before the track start, where the source is silence.
         double srcFrame = 0;
         for (int of = 0; of < 1024; of++)
         {
-            AssertPlainFrame(source, srcFrame, output, of);
+            if (srcFrame >= 20) AssertSineFrame(hz, srcFrame, output, of);
             srcFrame += speed;
         }
     }
 
     [Theory]
-    [InlineData("scratch", -0.5f)]
-    [InlineData("stems", -0.5f)]
-    [InlineData("scratch", -1f)]
-    [InlineData("stems", -1f)]
-    public void Steady_reverse_speed_up_to_1x_is_plain_two_point_interpolation(string kind, float speed)
+    [InlineData("scratch", -0.5f, 1000.0)]
+    [InlineData("stems", -0.5f, 1000.0)]
+    [InlineData("scratch", -1f, 12000.0)]
+    [InlineData("stems", -1f, 15000.0)]
+    public void Steady_reverse_speed_up_to_1x_reads_the_band_limited_signal_between_samples(string kind, float speed,
+        double hz)
     {
-        var source = Noise(10_000);
-        var provider = Make(kind, source);
+        var provider = Make(kind, _signals.SineFrames(10_000, hz, 1));
         provider.Seek(8_000 * 2);
         SetSpeed(provider, speed);
         var output = new List<float>();
@@ -226,27 +235,32 @@ public class VarispeedReaderTests
         double srcFrame = 8_000;
         for (int of = 0; of < 1024; of++)
         {
-            if (of >= fadeFrames) AssertPlainFrame(source, srcFrame, output, of);
+            if (of >= fadeFrames) AssertSineFrame(hz, srcFrame, output, of);
             srcFrame += speed;
         }
     }
 
-    private static void AssertPlainFrame(float[] source, double srcFrame, List<float> output, int of)
+    [Theory]
+    [MemberData(nameof(Providers))]
+    public void A_parked_platter_holds_one_value(string kind)
     {
-        int iFrame = (int)Math.Floor(srcFrame);
-        float frac = (float)(srcFrame - iFrame);
-        int idx = iFrame * 2;
-        float left = source[idx] + frac * (source[idx + 2] - source[idx]);
-        float right = source[idx + 1] + frac * (source[idx + 3] - source[idx + 1]);
-        Assert.Equal(left, output[of * 2]);
-        Assert.Equal(right, output[of * 2 + 1]);
+        var provider = Make(kind, _signals.NoiseFrames(10_000, 130, 1f));
+        provider.Seek(5_000 * 2);
+        Read(provider, 512);                       // past the seek declick
+        SetSpeed(provider, 0f);
+        Read(provider, 512);                       // the ramp down to 0
+        var held = Read(provider, 512);
+        for (int i = 2; i < held.Length; i++) Assert.Equal(held[i % 2], held[i]);
+        Assert.NotEqual(0f, held[0]);
     }
 
-    private static float[] Noise(int frames)
+    /// <summary>The output frame equals the continuous sine at the read position, to -80 dB of full scale.</summary>
+    private static void AssertSineFrame(double hz, double srcFrame, List<float> output, int of)
     {
-        var random = new Random(130);
-        var data = new float[frames * 2];
-        for (int i = 0; i < data.Length; i++) data[i] = (float)(random.NextDouble() * 2 - 1);
-        return data;
+        double expected = Math.Sin(2 * Math.PI * hz * srcFrame / SampleRate);
+        Assert.True(Math.Abs(output[of * 2] - expected) < 1e-4,
+            $"frame {of} at {srcFrame}: {output[of * 2]} vs {expected}");
+        Assert.True(Math.Abs(output[of * 2 + 1] - expected) < 1e-4,
+            $"frame {of} at {srcFrame}: {output[of * 2 + 1]} vs {expected}");
     }
 }

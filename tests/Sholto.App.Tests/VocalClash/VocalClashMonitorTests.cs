@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
+using Sholto.App.Tests.Performance;
 using Sholto.App.VocalClash;
-using Sholto.Data;
-using Sholto.TestSupport;
+using Sholto.Data.Messaging;
+using Sholto.Data.VocalClash;
 using Sholto.TestSupport.Allocation;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.VocalClash;
 
 /// <summary>The vocal-clash monitor over two scripted decks at 120 BPM.</summary>
 public class VocalClashMonitorTests
@@ -104,12 +105,17 @@ public class VocalClashMonitorTests
     }
 
     [Fact]
-    public void Raising_the_fader_turns_Potential_into_Ahead()
+    public void A_silenced_deck_clears_a_showing_clash_and_raising_it_brings_it_back()
     {
+        Script(Snap(4), Snap(4));
+        _monitor.OnFrame(_clock.Now);
+        Assert.Equal(VocalClashState.Ahead, _warnings.Received[^1].State);
+
         Script(Snap(4), Snap(4, audible: false));
         _monitor.OnFrame(_clock.Now);
-        Assert.Equal(VocalClashState.Potential, _warnings.Received[^1].State);
-        Assert.False(_spans.Received[^1].Spans[0].Live);
+        Assert.Equal(VocalClashState.None, _warnings.Received[^1].State);
+        Assert.Empty(_spans.Received[^1].Spans);
+        Assert.Empty(_spans.Received[^2].Spans);
 
         Script(Snap(4), Snap(4));
         _monitor.OnFrame(_clock.Now);

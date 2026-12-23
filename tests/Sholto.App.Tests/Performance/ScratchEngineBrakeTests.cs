@@ -1,11 +1,9 @@
 using Microsoft.Extensions.Options;
-using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
-using Sholto.Data;
 using Xunit;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Performance;
 
 /// <summary>The vinyl brake (pause on a scratch-capable deck) spins a playing deck down to a stop and then
 /// pauses it. Pause presses are raised on the engine

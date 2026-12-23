@@ -1,6 +1,9 @@
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.App.Browsing;
+using Sholto.Data.Folders;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Timing;
 
 namespace Sholto.App.Lifecycle.Folders;
 

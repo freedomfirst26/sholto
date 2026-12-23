@@ -1,4 +1,5 @@
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
 using Sholto.Interface.Faceplate.Model;
 using Sholto.Interface.Faceplate.ViewModels;
@@ -17,7 +18,7 @@ public class FaceplateCommandReceivedTests
 
     public FaceplateCommandReceivedTests()
     {
-        _vm = new FaceplateViewModel(new FaceplateDocLoader().Load(new DdjFlx4Faceplate()), _sender);
+        _vm = new FaceplateViewModel(new FaceplateDocLoader(new FaceplateDocFactory()).Load(new DdjFlx4Faceplate()), _sender);
         _vm.BlinkRequested += _blinked.Add;
     }
 
@@ -88,12 +89,12 @@ public class FaceplateCommandReceivedTests
     [Fact]
     public void The_pad_roll_selects_pad_2_and_blinks()
     {
-        FromController("HoldRoll", "deck.pad.2", "pad.padfx1.roll", deck: 0);
+        FromController("HoldRoll", "deck.pad.3", "pad.padfx1.roll", deck: 0);
 
-        Assert.Equal("deck.pad.2", _vm.Selected!.Id);
+        Assert.Equal("deck.pad.3", _vm.Selected!.Id);
         Assert.Equal(0, _vm.SelectedDeck);
         Assert.Equal("pad.padfx1.roll", _vm.ActiveRowId);
-        Assert.Equal(["deck.pad.2"], _blinked);
+        Assert.Equal(["deck.pad.3"], _blinked);
     }
 
     [Theory]
@@ -211,7 +212,7 @@ public class FaceplateCommandReceivedTests
     public void A_view_model_subscribed_to_the_bus_follows_inspect_mode_and_echoed_commands()
     {
         var bus = new DataBus(new ThrowingFailureSink());
-        var overlayDocLoader = new FaceplateDocLoader();
+        var overlayDocLoader = new FaceplateDocLoader(new FaceplateDocFactory());
         // The overlay itself needs Avalonia; build the
         // view model and subscribe it the way FaceplateOverlayFactory does.
         var vm = new FaceplateViewModel(overlayDocLoader.Load(new DdjFlx4Faceplate()), bus);

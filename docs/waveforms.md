@@ -1,9 +1,9 @@
 # Waveform styles
 
 Each deck's waveform can be drawn two ways. Both show the same track, the same
-beatgrid, loops, markers and vocal lane; only the drawing of the music changes.
+beatgrid, loops, memory cues, hot cues and vocal lane; only the drawing of the music changes.
 
-![A real track drawn in 3-BAND: blue kicks with hard fronts, amber mids, white highs](../pictures/waveform-3band.webp)
+![A track drawn in 3-BAND: blue kicks with hard fronts, amber mids, white highs](../pictures/waveform-3band.webp)
 
 | Style | What you see |
 |---|---|
@@ -16,7 +16,7 @@ unless a theme overrides them (see [themes.md](themes.md)). Tracks analysed by a
 
 ## Choosing one
 
-**Settings ▸ Layout Wizard…**, then **Next** to the waveform step.
+**Settings ▸ Layout Wizard…**, then the **Waveform** tab (or **Next**) for the waveform step.
 
 ![The Layout Wizard's waveform step, with RGB and 3-BAND previews side by side](../pictures/wizard-waveform.webp)
 

@@ -1,6 +1,11 @@
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Library.Crates;
-using Sholto.Data;
+using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
 using System.Text.Json;
 
 namespace Sholto.App.Lifecycle;

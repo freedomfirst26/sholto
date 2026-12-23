@@ -5,15 +5,20 @@ public sealed record StemPaths(string Vocals, string Drums, string Bass, string 
 {
     public IEnumerable<string> All { get { yield return Vocals; yield return Drums; yield return Bass; yield return Other; } }
 
+    /// <summary>The manifest the stem worker writes beside the four files (its <c>StemSetManifestFileName</c>).</summary>
+    public const string ManifestFileName = "stems.json";
+
+    /// <summary>Where this set's <see cref="StemSetManifest"/> is, if it has one.</summary>
+    public string Manifest => Path.Combine(Path.GetDirectoryName(Drums) ?? "", ManifestFileName);
+
     /// <summary>The stem worker output subfolder stem worker itself creates under <c>--out</c>
     /// (named after the separation model, <c>htdemucs</c> by default — pinned, not a
-    /// machine fact). This is a real contract: <c>sholto-deps.sh</c> asserts the exact
-    /// same <c>htdemucs/&lt;stem&gt;.wav</c> layout, and <see cref="StemFilePresence"/>
+    /// machine fact). This is a real contract: <see cref="StemFilePresence"/>
     /// builds every cached stem path from this value — changing it orphans every
     /// existing user's cache.
     ///
     /// Lives here (not on the <c>Sholto.App.ExternalTools</c> stem worker tool descriptor)
-    /// because both <c>Sholto.App.ExternalTools.StemWorkerTool</c> (verifying a run's output)
+    /// because both <c>Sholto.App.ExternalTools.StemWorker.StemWorkerTool</c> (verifying a run's output)
     /// and <see cref="StemFilePresence"/>/<c>ToolStemAnalysisStep</c> in this project
     /// (deciding where a run should write, and whether it already has) need to agree
     /// on the exact same layout — a helper shared by both sides of that boundary has

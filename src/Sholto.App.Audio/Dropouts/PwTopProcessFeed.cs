@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.Dropouts;
 

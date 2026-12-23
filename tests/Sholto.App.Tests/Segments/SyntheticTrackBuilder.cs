@@ -2,7 +2,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
-using Sholto.Data;
+using Sholto.Data.Appearance;
 
 namespace Sholto.App.Tests.Segments;
 
@@ -113,7 +113,7 @@ internal sealed class SyntheticTrackBuilder(double bpm)
         SectionKind.Drop => (1.0, 0.90, 1.0),
         SectionKind.Breakdown => (0.02, 0.50, 0.15),
         SectionKind.Outro => (0.45 * (1 - p), 0.05, 0.10 * (1 - p)),
-        SectionKind.Chorus => (0.80, 0.70, 0.60),
-        _ => (0.60, 0.50, 0.40), // Verse, Bridge, Section
+        SectionKind.Bridge => (0.80, 0.70, 0.60),
+        _ => (0.60, 0.50, 0.40), // Section
     };
 }

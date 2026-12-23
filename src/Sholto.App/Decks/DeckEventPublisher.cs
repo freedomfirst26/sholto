@@ -1,13 +1,21 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Loading;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Stems;
+using Sholto.Data.VocalClash;
+using Sholto.App.Browsing;
 
 namespace Sholto.App.Decks;
 
 /// <summary>Turns one deck session's <see cref="IDeckSession.Changed"/> into the state events an interface
-/// follows: content (<see cref="DeckContentChanged"/>), tempo, loop, editing,
+/// follows: content (<see cref="DeckContentChanged"/>), tempo, Key lock, loop, editing,
 /// markers, volume and the per-frame <see cref="DeckFrame"/>. The session already publishes the transport
 /// phase, the stem mutes and the echo itself; cue routing publishes the headphone cue. Everything here runs
 /// on the app thread (the session raises <c>Changed</c> there), and the per-frame path allocates nothing:
@@ -28,6 +36,7 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
         PublishEdit();
         PublishMarkers();
         PublishMix();
+        PublishKeyLock();
         PublishFrame();
         _session.Changed += OnChanged;
     }
@@ -84,13 +93,17 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
             case DeckChange.Volume:
                 PublishMix();
                 break;
+            case DeckChange.KeyLock:
+                PublishKeyLock();
+                break;
         }
     }
 
     private void PublishFrame() =>
         _publisher.Publish(new DeckFrame(
             _session.Index, _session.PlayPosition, _session.PlaybackSeconds, _session.Tempo.PlaybackSpeed,
-            _session.IsScrubbing, _session.IsScratching, _session.MagneticGlowSec));
+            _session.IsScrubbing, _session.IsScratching, _session.MagneticGlowSec,
+            _session.AnchorTicks, _session.IsAdvancing, _session.PlayRatePerSec));
 
     private void PublishContent() =>
         _publisher.Publish(new DeckContentChanged(
@@ -147,6 +160,8 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
             _session.Index, _session.EditOpen, _session.GridEditActive, _session.Beatgrid.IsGridNudged));
 
     private void PublishMarkers() => _publisher.Publish(new DeckMarkersChanged(_session.Index, _session.MarkerSecs));
+
+    private void PublishKeyLock() => _publisher.Publish(new DeckKeyLockChanged(_session.Index, _session.KeyLock));
 
     private void PublishMix() =>
         _publisher.Publish(new DeckMixChanged(

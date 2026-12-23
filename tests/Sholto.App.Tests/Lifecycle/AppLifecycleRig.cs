@@ -1,18 +1,28 @@
+using Sholto.Data.Timing;
+using Sholto.App.Audio.Output;
+using Sholto.App.Decks.MemoryCues;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio;
 using Sholto.App.Settings;
-using Sholto.App.Storage;
-using Sholto.Data;
+using Sholto.App.Tests.Library;
+using Sholto.App.Tests.Loading;
+using Sholto.App.Tests.TestDoubles;
+using Sholto.Data.Appearance;
+using Sholto.Data.Folders;
+using Sholto.Data.Messaging;
+using Sholto.Data.Output;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Surface;
 using Sholto.App.Decks;
 using Sholto.App.Glance;
-using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Performance;
+using Sholto.App.Storage.Database;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 /// <summary>The production <see cref="AppLifecycle"/> over a <see cref="LibrarySessionRig"/>'s library, a fake
 /// database (with every port faked in memory, or unavailable), settings preferences over it, fake output
@@ -50,7 +60,8 @@ internal sealed class AppLifecycleRig
         string? musicDirOverride = null,
         string? analysisDirOverride = null,
         AudioDevice[]? devices = null,
-        SystemCheck? systemCheck = null)
+        SystemCheck? systemCheck = null,
+        bool rekordboxImport = true)
     {
         // A rig given a music override is not about the folders question, so the analysis folder is fixed too
         // (a temp folder) unless a test gives one: otherwise a fresh install would ask for it.
@@ -62,9 +73,9 @@ internal sealed class AppLifecycleRig
         Tags = new FakeTagService(new Dictionary<Guid, IReadOnlyList<string>>());
         Stack = databaseAvailable
             ? new DatabaseStack(
-                Tags, Library.Crates, Markers, new FakeHotCueStore(), new FakeCuePointStore(), Library.Catalog, Settings, Library.Multipliers,
+                Tags, Library.Crates, new FakeHotCueStore(), new FakeCuePointStore(), Library.Catalog, Settings, Library.Multipliers,
                 new FakeBasicAnalysisStore(new Dictionary<string, double>()), new NullKeyAnalysisStore(),
-                new FakeGridAdjustmentStore())
+                new FakeGridAdjustmentStore(), new NullVocalRegionEditStore(), MemoryPoints, new FakeMarkerGridStore(), new FakeLibraryImportStore())
             : null;
         Database = new FakeLibraryDatabase(Stack, gated);
         ThemePreference = new SettingPreference(Database, SettingsKeys.Theme);
@@ -80,8 +91,14 @@ internal sealed class AppLifecycleRig
         Library.Bus.Subscribe(BackspinTimeAnnounced);
         Library.Bus.Subscribe(BackspinDistanceAnnounced);
         BackspinFeel = new BackspinFeel(Library.Bus);
+        AutoGain = new DeckAutoGain(new DeckPair(Library.Deck1, Library.Deck2), new AutoGainLevel(Options.Create(new AutoGainOptions())),
+            Library.Bus, new ManualFrameClock(), Options.Create(new AutoGainOptions()));
+        AutoGain.Start();
+        Magnalock = new MagnalockSwitch(Library.Bus, Options.Create(new MagnetismOptions()));
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
-        DeckMarkers = new DeckMarkers(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, Library.Bus);
+        DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2),
+            new DeckTrackSaves(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, new MarkerWriteQueue(), Logs.Create("Memory")), appThread, Library.Bus,
+            new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), Logs.Create("Memory"));
         var folderOptions = Options.Create(new AnalysisFolderOptions());
         Folders = new LibraryFolders(
             MusicDirPreference, AnalysisDirPreference, AnalysisFolder, new SemaphoreStemGate(),
@@ -89,22 +106,29 @@ internal sealed class AppLifecycleRig
             Library.Library, Database, appThread, Library.Bus, musicDirOverride, analysisDirOverride,
             Directory.CreateTempSubdirectory("sholto-legacy-").FullName, Logs.Create("Library"), Logs.Create("Folders"));
         Lifecycle = new AppLifecycle(
-            Database, Library.Library, DeckMarkers, new NullDeckHotCues(), new NullDeckCuePoint(),
+            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, rekordboxImport ? RekordboxImport : null,
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
+            new KeyLockSettings(new DeckPair(Library.Deck1, Library.Deck2),
+                [SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "0", "KeyLock"), SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "1", "KeyLock")]),
+            new AutoGainSettings(AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
+            new MagnalockSettings(Magnalock, SavedSwitch(SettingsKeys.Magnalock, "Magnalock")),
             new TrackListPersistence(
                 Database, Library.Library, TrackListPreference, LegacyShortlistPreference, TrackList, Codec, appThread,
                 Logs.Create("TrackList"), Logs.Create("Shortlist")),
             Folders,
             new OutputDeviceChooser(
                 Enumerator, Audio, new FakeControllerSoundCard(ControllerCard), OutputDevicePreference, appThread, Library.Bus, Logs.Create("")),
-            Audio, systemCheck ?? new SystemCheck([]), appThread, Library.Bus);
+            Audio, systemCheck ?? new SystemCheck([]), appThread, Library.Bus, Logs.Create(""));
         Library.Bus.Subscribe(FoldersAsked);
         Library.Bus.Subscribe(DeviceAsked);
         Library.Bus.Subscribe(ThemeFound);
         Library.Bus.Subscribe(WaveformStyleFound);
     }
+
+    private PersistedSwitch SavedSwitch(string key, string logName) =>
+        new(new PersistedChoice(new SettingPreference(Database, key), _appThread, Logs.Create(logName)));
 
     public const string ControllerCard = "DDJ-FLX4 Analog";
 
@@ -112,7 +136,9 @@ internal sealed class AppLifecycleRig
     /// <summary>Every line the lifecycle's parts wrote.</summary>
     public RecordingLogFactory Logs { get; } = new();
     public FakeTagService Tags { get; }
-    public FakeMarkerService Markers { get; } = new();
+    public FakeMemoryPointStore MemoryPoints { get; } = new();
+    public RecordingGridFollower GridFollower { get; } = new();
+    public RecordingRekordboxImport RekordboxImport { get; } = new();
     public FakeSettingsStore Settings { get; } = new();
     public DatabaseStack? Stack { get; }
     public FakeLibraryDatabase Database { get; }
@@ -128,9 +154,11 @@ internal sealed class AppLifecycleRig
     public TrackList TrackList { get; }
     public SavedTrackListCodec Codec { get; } = new();
     public BackspinFeel BackspinFeel { get; }
+    public DeckAutoGain AutoGain { get; }
+    public MagnalockSwitch Magnalock { get; }
     public FakeAudioOutputEnumerator Enumerator { get; }
     public RecordingAudioOutput Audio { get; } = new();
-    public DeckMarkers DeckMarkers { get; }
+    public DeckMemory DeckMemory { get; }
     public AnalysisFolder AnalysisFolder { get; } = new();
     public LibraryFolders Folders { get; }
     public AppLifecycle Lifecycle { get; }

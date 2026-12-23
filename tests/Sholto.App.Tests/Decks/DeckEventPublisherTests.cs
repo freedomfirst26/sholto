@@ -1,13 +1,19 @@
+using Sholto.App.Tests.TestDoubles;
 using Sholto.TestSupport.Allocation;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Analysis.Stems;
-using Sholto.App.Audio;
 using Sholto.App.Library;
 using Sholto.App.Tests.Segments;
-using Sholto.Data;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.VocalClash;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>What a deck session announces on the bus through its event publisher: the whole starting picture
 /// from the first moment (replayed to a late subscriber), then an event for each change an interface

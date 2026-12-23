@@ -28,7 +28,7 @@ internal sealed class SearchOverlayResultsSync : ISearchOverlayResultsSync
         _results.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrolled);
     }
 
-    public void Sync(IGlanceViewModel glance)
+    public void Sync(GlanceViewModel glance)
     {
         _syncing = true;
         try
@@ -42,7 +42,7 @@ internal sealed class SearchOverlayResultsSync : ISearchOverlayResultsSync
         ScrollToHighlight(glance);
     }
 
-    public void SyncEmpty(IGlanceViewModel glance)
+    public void SyncEmpty(GlanceViewModel glance)
     {
         var none = glance.Rows.Count == 0;
         var scoped = glance.ScopeEmptyText;
@@ -79,7 +79,7 @@ internal sealed class SearchOverlayResultsSync : ISearchOverlayResultsSync
         }
     }
 
-    public void SyncHighlight(IGlanceViewModel glance)
+    public void SyncHighlight(GlanceViewModel glance)
     {
         _syncing = true;
         try { _results.SelectedIndex = glance.Rows.Count == 0 ? -1 : glance.TableIndex; }
@@ -87,14 +87,14 @@ internal sealed class SearchOverlayResultsSync : ISearchOverlayResultsSync
         ScrollToHighlight(glance);
     }
 
-    public void SyncReassessing(IGlanceViewModel glance)
+    public void SyncReassessing(GlanceViewModel glance)
     {
         _results.Classes.Set("reassessing", glance.IsReassessing);
         _shimmer.IsVisible = glance.IsReassessing;
         _shimmer.Classes.Set("running", glance.IsReassessing && glance.AnimateResults);
     }
 
-    public void Flash(IGlanceViewModel glance, string path)
+    public void Flash(GlanceViewModel glance, string path)
     {
         if (!glance.AnimateResults) return;
         for (var i = 0; i < glance.Rows.Count; i++)
@@ -109,7 +109,7 @@ internal sealed class SearchOverlayResultsSync : ISearchOverlayResultsSync
         }
     }
 
-    public bool Pick(IGlanceViewModel glance)
+    public bool Pick(GlanceViewModel glance)
     {
         if (_syncing) return false;
         var picked = _results.SelectedIndex;
@@ -126,7 +126,7 @@ internal sealed class SearchOverlayResultsSync : ISearchOverlayResultsSync
         if (e.Source is ScrollViewer scroll) _shimmer.ScrollOffset = scroll.Offset.Y;
     }
 
-    private void ScrollToHighlight(IGlanceViewModel glance)
+    private void ScrollToHighlight(GlanceViewModel glance)
     {
         if (glance.TableIndex >= 0 && glance.TableIndex < glance.Rows.Count)
             _results.ScrollIntoView(glance.TableIndex);

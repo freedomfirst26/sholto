@@ -1,4 +1,9 @@
-using Sholto.Data;
+using Sholto.Data.Analysis;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -30,4 +35,14 @@ public sealed class DeckTuneEditorCommands(int deck, ICommandSender sender) : ID
         _sender.Send(new ResetDeckToAnalysis(_deck, Ui("tune-editor.reset", "click")));
 
     public void ClickGrid(double seconds) => _sender.Send(new ClickGrid(_deck, seconds, Ui("waveform", "click")));
+
+    public void EraseVocalRegion(double startSec, double endSec) =>
+        _sender.Send(new EraseVocalRegion(_deck, startSec, endSec, Ui("waveform.vocal-bar", "context-menu")));
+
+    public void RestoreVocalRegions() =>
+        _sender.Send(new RestoreVocalRegions(_deck, Ui("waveform.vocal-bar", "context-menu")));
+
+    // Stamped with the lock's guide target id (deck.keylock), not the deck-numbered control name the others use.
+    public void ToggleKeyLock() =>
+        _sender.Send(new ToggleKeyLock(_deck, new Origin(InterfaceIds.MainUI, "deck.keylock", "click", _deck)));
 }

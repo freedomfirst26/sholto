@@ -1,4 +1,5 @@
 using Sholto.Interface.Controller;
+using Sholto.Interface.Controller.Midi;
 
 namespace Sholto.Interface.Controller.Tests;
 

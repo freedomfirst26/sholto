@@ -1,7 +1,9 @@
 using System.Text.Json;
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Dsp;
 using Sholto.Interface.Bench.Beats;
+using Sholto.Interface.Bench.Phrases;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Bench.Sound;
@@ -31,6 +33,9 @@ namespace Sholto.Interface.Bench;
 /// <param name="deckAdvance">Advances deck position without rendering.</param>
 /// <param name="headlessHost">Builds the headless graph and runs scenarios against it.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
+/// <param name="channelTest">Plays a tone on one output channel of a 4-channel device.</param>
+/// <param name="autoGain">Proves auto gain levels two tracks of different loudness.</param>
+/// <param name="loadStall">Measures whether loading a track and its stems on one deck stalls the other deck's audio.</param>
 internal sealed class BenchCli(
     IScenarioFactory scenarioFactory,
     IOfflineRenderer offlineRenderer,
@@ -41,7 +46,11 @@ internal sealed class BenchCli(
     ICrossfadeCurve crossfade,
     IInputLatencyBenchmark latency,
     IBeatsCommand beats,
-    Stems.IStemsCommand stems)
+    Stems.IStemsCommand stems,
+    IPhrasesCommand phrases,
+    Channels.IChannelTestCommand channelTest,
+    AutoGain.IAutoGainCommand autoGain,
+    LoadStall.ILoadStallCommand loadStall)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -64,6 +73,10 @@ internal sealed class BenchCli(
                 "latency" => Latency(),
                 "beats" => beats.Run(args[1..]),
                 "stems" => stems.Run(args[1..]),
+                "phrases" => phrases.Run(args[1..]),
+                "channel-test" => channelTest.Run(args[1..]),
+                "autogain" => autoGain.Run(args[1..]),
+                "load-stall" => loadStall.Run(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -97,6 +110,16 @@ internal sealed class BenchCli(
               beats      <file> [-o out.beats]   (built-in beat tracker, decoded like the app; writes TIME<TAB>BEAT_NUMBER lines)
               stems      <file> [--shift-offset N] [-d cpu|cuda|auto] [--threads N]   (runs the bundled stem worker, prints per-stage
                           timings: decode, STFT, ORT, iSTFT, write)
+              phrases    [--crate NAME] [--db PATH]   (measures the phrase-section analyser against your Memory markers in a crate,
+                          default phrase-truth; opens the library read-only; prints a row per label, the detections with
+                          no label, hit rates, bar-error and phase-error histograms and the warning metric)
+              channel-test --channel <1-4> [--device "<name>"] [--seconds 3] [--exclusive]   (plays 440 Hz on that output channel only of
+                          a 4-channel device, default the first reporting 4+ channels; prints the device and share mode)
+              load-stall [--dir <fixture folder>] [--gc-policy-off]   (deck 1 plays in real time while deck 2 loads a 5-minute track and
+                         its stems 3 times; prints late callbacks, longest gap and each load's GC pause; exit 1 on a late callback)
+              autogain   --track <a> --track2 <b> --out-dir <dir> [--duration 20]   (measures both with the app's loudness analyser,
+                          plays each through a deck with auto gain off then on, measures the WAVs with ffmpeg ebur128;
+                          exit 0 when the two land within 1 LU with auto gain on)
               latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 
@@ -105,7 +128,7 @@ internal sealed class BenchCli(
             Scenario JSON: { "actions": [ { "action": "load"|"gain"|"play"|"crossfader"|"wait"|
               "scan"|"gesture"|"midi", ... } ] }. (key / click / screenshot are harness-only.)
               "gesture" drives the real controller input/command bus/performance stack —
-              see Scenario.cs and Sholto.Interface.Bench/Controller/ScenarioGestureFactory.cs for the
+              see BenchScenario.cs and Sholto.Interface.Bench/Controller/ScenarioGestureFactory.cs for the
               field each ControllerEvent needs. "midi" translates a raw NoteEvent/CcEvent
               through the FLX-4 mapping first, one layer above "gesture". Both, and "scan",
               are headless-only (they need the core + input stack, which only the headless

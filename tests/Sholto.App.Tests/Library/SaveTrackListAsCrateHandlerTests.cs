@@ -1,8 +1,12 @@
 using Sholto.App.Glance;
 using Sholto.App.Library;
-using Sholto.Data;
+using Sholto.App.Browsing;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Library;
 
 /// <summary>Save as crate: the Track List's songs, in order, land in a new crate; the list itself is unchanged; a taken
 /// name gets a number. The fakes answer with completed tasks and the app thread is immediate, so each save is done

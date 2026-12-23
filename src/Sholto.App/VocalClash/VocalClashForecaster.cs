@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.VocalClash;
 
 namespace Sholto.App.VocalClash;
 
@@ -21,6 +21,13 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
 
     public VocalClashForecast Forecast(in DeckVocalSnapshot deck1, in DeckVocalSnapshot deck2, double bpm)
     {
+        // A clash needs both decks' vocals to be heard: with either side silenced there is nothing to warn about.
+        if (!(deck1.Audible && deck2.Audible))
+        {
+            _result.Reset(VocalClashState.None);
+            return _result;
+        }
+
         if (deck1.Regions is null || deck2.Regions is null)
         {
             _result.Reset(VocalClashState.Unknown);
@@ -41,7 +48,6 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
             return _result;
         }
 
-        var live = deck1.Audible && deck2.Audible;
         var first0 = _clash.Start(0);
         var first1 = _clash.End(0);
         var start = Math.Max(first0, 0);
@@ -49,13 +55,12 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
         var barSec = bpm > 0 ? BeatsPerBar * SecondsPerMinute / bpm : 0;
 
         VocalClashState state;
-        if (!live) state = VocalClashState.Potential;
-        else if (start <= NowTolSec) state = VocalClashState.Now;
+        if (start <= NowTolSec) state = VocalClashState.Now;
         else if (barSec > 0 && start <= _options.SoonBars * barSec + Eps) state = VocalClashState.Soon;
         else state = VocalClashState.Ahead;
 
         _result.Reset(state);
-        _result.Live = live;
+        _result.Live = true;
         _result.StartSec = start;
         _result.LengthSec = length;
         if (barSec > 0)

@@ -1,23 +1,45 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
-using Sholto.App;
+using Sholto.Data.Analysis;
+using Sholto.Data.Appearance;
+using Sholto.Data.Cues;
+using Sholto.Data.Decks;
+using Sholto.Data.Folders;
+using Sholto.Data.Library;
+using Sholto.Data.Loading;
+using Sholto.Data.Logging;
+using Sholto.Data.Loops;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Output;
+using Sholto.Data.PadEffects;
+using Sholto.Data.Recording;
+using Sholto.Data.Stems;
+using Sholto.Data.Surface;
+using Sholto.Data.Timing;
+using Sholto.Data.Tracklist;
+using Sholto.Data.Transitions;
+using Sholto.Data.Tutorial;
+using Sholto.Data.VocalClash;
+using Sholto.App.Commands;
+using Sholto.App.Mixer;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Loops;
+using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Glance;
 using Sholto.App.Lifecycle;
 using Sholto.App.Library;
+using Sholto.App.Browsing;
 using Sholto.App.Performance;
-using Sholto.App.Recording;
+using Sholto.App.Transitions;
 
 namespace Sholto.App;
 
 /// <summary>Builds every command and query handler and registers them on the bus.</summary>
-/// <param name="beatJumpOptions">The BEAT JUMP size bounds; null takes <see cref="BeatJumpOptions"/>' defaults.</param>
-/// <param name="mixRecording">Records the mix on <see cref="ToggleMixRecording"/>; null records nothing.</param>
 public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher publisher, IHintCounter hintCounter, IOptions<GlanceOptions> glanceOptions,
-    ILogFactory logs, IOptions<BeatJumpOptions>? beatJumpOptions = null, ICommandHandler<ToggleMixRecording>? mixRecording = null) : ICommandHandlersFactory
+    ILogFactory logs, IOptions<BeatJumpOptions> beatJumpOptions, ICommandHandler<ToggleMixRecording> mixRecording) : ICommandHandlersFactory
 {
-    private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions ?? Options.Create(new BeatJumpOptions());
-    private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording ?? new NullMixRecording();
+    private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions;
+    private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording;
     private readonly IHintCounter _hintCounter = hintCounter;
     private readonly IOptions<GlanceOptions> _glanceOptions = glanceOptions;
     private readonly IAppThread _appThread = appThread;
@@ -25,14 +47,16 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
     private readonly ILogFactory _logs = logs;
 
     public void Register(ICommandRegistry registry, IQueryRegistry queries, CoreStack core, ICueRouting cueRouting,
-        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle)
+        IInspectMode inspectMode, IPlatter platter, IAppLifecycle lifecycle, ITransitionConductor? transition)
     {
         var transport = new TransportCommandHandlers(core.Decks, core.Playback, cueRouting, core.CuePoint);
         registry.Register<TogglePlay>(transport);
         registry.Register<PressCue>(transport);
         registry.Register<RestartTrack>(transport);
+        registry.Register<SeekDeck>(transport);
         registry.Register<ToggleHeadphoneCue>(transport);
         registry.Register<ToggleMasterCue>(transport);
+        registry.Register<SetHeadphoneMix>(transport);
         registry.Register<CycleTempoRange>(transport);
 
         // Record the master output to a WAV file, and stop.
@@ -47,42 +71,62 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetFilter>(mixer);
         registry.Register<SetTempo>(mixer);
 
-        var beatFx = new BeatFxLengths(core.Decks, _publisher);
-        registry.Register<ChangeBeatFxLength>(new BeatFxCommandHandlers(beatFx));
-
-        var pads = new PadCommandHandlers(core.Decks, cueRouting, core.HotCues, new BeatJumpSize(_beatJumpOptions), beatFx);
+        var pads = new PadCommandHandlers(core.Decks, cueRouting, core.HotCues, new BeatJumpSize(_beatJumpOptions),
+            new PadEffectLengths(core.Decks, _publisher));
         registry.Register<ToggleStem>(pads);
         registry.Register<HoldEcho>(pads);
         registry.Register<HoldRoll>(pads);
         registry.Register<HoldCrush>(pads);
         registry.Register<HoldTrans>(pads);
+        registry.Register<HoldPadEffect>(pads);
+        registry.Register<ChangePadEffectLength>(pads);
         registry.Register<SelectPadPage>(pads);
         registry.Register<PressHotCue>(pads);
         registry.Register<DeleteHotCue>(pads);
+        registry.Register<UpdateHotCue>(pads);
+        registry.Register<SetHotCueMode>(pads);
+        registry.Register<SetHotCueAtPlayhead>(pads);
         registry.Register<BeatJump>(pads);
         registry.Register<HalveBeatJump>(pads);
         registry.Register<DoubleBeatJump>(pads);
         registry.Register<SoloStem>(pads);
 
-        var loops = new LoopCommandHandlers(core.Decks, core.Markers);
+        var loops = new LoopCommandHandlers(core.Decks);
         registry.Register<ToggleBeatLoop>(loops);
         registry.Register<HalveLoop>(loops);
         registry.Register<DoubleLoop>(loops);
         registry.Register<NudgeGrid>(loops);
-        registry.Register<AddMarker>(loops);
         registry.Register<OpenGridEditor>(loops);
 
-        var browse = new BrowseCommandHandlers(core.Library);
-        registry.Register<RotateBrowse>(browse);
+        // Manual LOOP IN / LOOP OUT, RELOOP, the IN / OUT ADJUST toggle and a dragged loop edge.
+        var manualLoop = new ManualLoopCommandHandlers(core.ManualLoop);
+        registry.Register<PressLoopIn>(manualLoop);
+        registry.Register<PressLoopOut>(manualLoop);
+        registry.Register<Reloop>(manualLoop);
+        registry.Register<ToggleLoopAdjust>(manualLoop);
+        registry.Register<MoveLoopEdge>(manualLoop);
+
+        // MEMORY, CUE/LOOP CALL (halve / double a running loop, else call a memory point), DELETE, and the screen's
+        // call, edit and delete of one memory cue or saved loop.
+        var memory = new MemoryCommandHandlers(core.Decks, core.Memory);
+        registry.Register<AddMarker>(memory);
+        registry.Register<PressCueLoopCall>(memory);
+        registry.Register<DeleteCalledMemory>(memory);
+        registry.Register<CallMemoryPoint>(memory);
+        registry.Register<UpdateMemoryPoint>(memory);
+        registry.Register<DeleteMemoryPoint>(memory);
+
         registry.Register<SetSearchPick>(core.SearchPick);
         registry.Register<LoadSelectedIntoDeck>(core.Loader);
+        registry.Register<LoadTrackIntoDeck>(core.Loader);
         registry.Register<UndoLastLoad>(core.Loader);
 
-        // The library commands and queries (selection, tags, crates) and the on-screen deck tuning.
-        var membership = new CrateMembershipCache(core.Library);
+        // The library commands and queries (selection, browse knob, tags, crates) and the on-screen deck tuning.
+        var membership = core.CrateMembership;
         var library = new LibraryCommandHandlers(core.Library, _appThread, _publisher, membership,
             _logs.Create("Tags"), _logs.Create("Crate"));
         registry.Register<SelectTrack>(library);
+        registry.Register<RotateBrowse>(library);
         registry.Register<SetTrackRating>(library);
         registry.Register<AddTagToTrack>(library);
         registry.Register<RemoveTagFromTrack>(library);
@@ -124,6 +168,10 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<ToggleTuneEditor>(tuning);
         registry.Register<CloseTuneEditor>(tuning);
         registry.Register<ClickGrid>(tuning);
+        // Key lock flipped per deck; the lifecycle remembers it.
+        registry.Register<ToggleKeyLock>(tuning);
+        registry.Register<EraseVocalRegion>(tuning);
+        registry.Register<RestoreVocalRegions>(tuning);
 
         registry.Register<ReportDeviceConnection>(new DeviceConnectionHandler(_publisher));
 
@@ -133,13 +181,22 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
 
         registry.Register<TouchPlatter>(platter);
         registry.Register<TurnPlatter>(platter);
+        if (transition is not null)
+            registry.Register<QueueTransition>(transition);
         // How long a flung platter coasts after release (Settings ▸ Backspin release); the lifecycle saves it.
         registry.Register<SetBackspinTime>(core.BackspinFeel);
         registry.Register<SetBackspinDistance>(core.BackspinFeel);
+        // Auto gain on or off (Settings ▸ Auto gain); the lifecycle saves it.
+        registry.Register<SetAutoGain>(core.AutoGain);
+        // Magnalock on or off (the chain between the decks); the lifecycle saves it.
+        registry.Register<ToggleMagnalock>(core.Magnalock);
         registry.Register<ReanalyzeSelected>(core.Loader);
-        // Settings ▸ Analyse whole library, and its cancel.
-        registry.Register<AnalyzeLibrary>(core.LibraryAnalysis);
-        registry.Register<CancelLibraryAnalysis>(core.LibraryAnalysis);
+        // Track List ▸ Analyse, and its stop.
+        registry.Register<AnalyzeTrackList>(core.TrackListAnalysis);
+        registry.Register<CancelTrackListAnalysis>(core.TrackListAnalysis);
+        // Settings ▸ Import rekordbox library…; switched off, nothing handles it, so it does nothing.
+        if (core.RekordboxImport is not null)
+            registry.Register<Sholto.Data.RekordboxImport.ImportRekordboxLibrary>(core.RekordboxImport);
 
         // The folders question's answer, the menu's change request and the check of a pick are the folders'.
         registry.Register<ChooseFolders>(lifecycle.Folders);

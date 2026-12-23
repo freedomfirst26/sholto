@@ -1,9 +1,9 @@
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Scenario;
-using ControllerEvent = Sholto.Interface.Controller.ControllerEvent;
-using EqBand = Sholto.Interface.Controller.EqBand;
-using JogSource = Sholto.Interface.Controller.JogSource;
-using PadPage = Sholto.Data.PadPage;
+using ControllerEvent = Sholto.Interface.Controller.Midi.ControllerEvent;
+using EqBand = Sholto.Interface.Controller.Model.EqBand;
+using JogSource = Sholto.Interface.Controller.Model.JogSource;
+using PadPage = Sholto.Data.Surface.PadPage;
 
 namespace Sholto.Interface.Bench.Tests;
 
@@ -62,6 +62,14 @@ public sealed class ScenarioGestureFactoryTests
         var evt = Assert.IsType<ControllerEvent.PlayPressed>(
             _factory.Create(Gesture("PlayPressed", deck: 2)));
         Assert.Equal(1, evt.Deck);
+    }
+
+    [Fact]
+    public void ShiftPlayPressed_Deck1_MapsToZeroIndexedDeckZero()
+    {
+        var evt = Assert.IsType<ControllerEvent.ShiftPlayPressed>(
+            _factory.Create(Gesture("ShiftPlayPressed", deck: 1)));
+        Assert.Equal(0, evt.Deck);
     }
 
     [Fact]

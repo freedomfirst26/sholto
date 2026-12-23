@@ -1,9 +1,13 @@
 using Microsoft.Extensions.Options;
-using Sholto.Data;
+using Sholto.Data.Folders;
+using Sholto.Data.Messaging;
+using Sholto.Data.Recording;
+using Sholto.Data.Surface;
+using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.ViewModels;
 
-namespace Sholto.Interface.MainUI.Tests;
+namespace Sholto.Interface.MainUI.Tests.Folders;
 
 /// <summary>The Folders panel's view model: two independent rows, a checked pair, Continue only when both are
 /// fine, and a panel that stays open and ignores dismiss until the App answers.</summary>
@@ -26,7 +30,8 @@ public class FoldersViewModelTests
             _checks.Add(q);
             return _check(q);
         }));
-        _vm = new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(), Options.Create(new FoldersPanelOptions()), new RecordingLogFactory());
+        _vm = new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
+                new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener()), Options.Create(new FoldersPanelOptions()), new RecordingLogFactory());
     }
 
     private sealed class AnswerRecorder(List<ChooseFolders> sent) : ICommandHandler<ChooseFolders>
@@ -45,6 +50,63 @@ public class FoldersViewModelTests
         new FolderRow(null, FolderRowState.NotChosen, null)));
 
     private void ShowChange() => _vm.Show(Needed(FoldersReason.Change, Ok("/music"), Ok("/analysis")));
+
+    [Fact]
+    public void Carries_the_recording_folder_card_beside_the_two_rows()
+    {
+        _bus.Publish(new MixRecordingFolderChanged("/home/demo/Mixes", false));
+        var vm = new FoldersViewModel(_bus, _bus, _bus, new FolderRowViewModelFactory(),
+            new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener()), Options.Create(new FoldersPanelOptions()),
+            new RecordingLogFactory());
+
+        Assert.Equal("/home/demo/Mixes", vm.Recording.PathText);
+        Assert.True(vm.Recording.CanUseDefault);
+        Assert.Equal(2, vm.Rows.Count);
+    }
+
+    [Fact]
+    public void First_run_with_no_suggestion_says_why_Continue_is_off()
+    {
+        _check = q => Task.FromResult(new FolderCheckResult(null, null, null));
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/Data/Music");
+
+        Assert.False(_vm.CanConfirm);
+        Assert.Equal("Choose an analysis folder.", _vm.Analysis.Problem);
+    }
+
+    [Fact]
+    public void First_run_with_an_unanswered_check_says_why_Continue_is_off()
+    {
+        _check = _ => null!;
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/Data/Music");
+
+        Assert.False(_vm.CanConfirm);
+        Assert.NotNull(_vm.Analysis.Problem);
+    }
+
+    [Fact]
+    public void A_check_that_keeps_changing_its_suggestion_still_settles()
+    {
+        int n = 0;
+        _check = q => Task.FromResult(new FolderCheckResult(null, null, n++ % 2 == 0 ? "/a" : "/b"));
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/Data/Music");
+
+        Assert.True(_vm.CanConfirm);
+        Assert.True(_checks.Count < 10);
+    }
+
+    [Fact]
+    public void First_run_pick_of_a_music_folder_lights_up_Continue_with_a_followed_suggestion()
+    {
+        ShowFirstRun();
+        _vm.Pick(_vm.Music, "/media/s/Data/Music/");
+
+        Assert.True(_vm.CanConfirm);
+        Assert.Equal(Suggested, _vm.Analysis.Path);
+    }
 
     [Fact]
     public void Picking_music_moves_an_analysis_default_nobody_picked()

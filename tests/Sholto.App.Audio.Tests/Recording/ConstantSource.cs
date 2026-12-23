@@ -1,5 +1,6 @@
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
+using Sholto.App.Audio.Mixing;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Tests.Recording;
@@ -16,7 +17,7 @@ internal sealed class ConstantSource : SoundComponent, IMixSource
         _level = level;
         MasterGain = masterGain;
         CueActive = cueActive;
-        Volume = UnityGain.CentrePanVolume;
+        this.UseUnityGain();
     }
 
     public override string Name { get; set; } = "ConstantSource";

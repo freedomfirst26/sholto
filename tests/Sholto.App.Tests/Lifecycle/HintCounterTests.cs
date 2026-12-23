@@ -1,8 +1,10 @@
 using Sholto.App.Lifecycle;
 using Sholto.App.Settings;
-using Sholto.Data;
+using Sholto.Data.Messaging;
+using Sholto.Data.Surface;
+using Sholto.Data.Tutorial;
 
-namespace Sholto.App.Tests;
+namespace Sholto.App.Tests.Lifecycle;
 
 public class HintCounterTests
 {

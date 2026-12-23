@@ -13,8 +13,28 @@ beat-model:
     mv "$dir/beat-this-final0.sbm.part" "$dir/beat-this-final0.sbm"
     echo "Saved $dir/beat-this-final0.sbm"
 
+# Release (the audio code runs about 6x faster) and at most 4 projects at once, to stay inside the desktop's memory:
+# -m:4 caps the build (MSBuild), --max-parallel-test-modules 4 caps the test run.
 test:
-    dotnet test
+    dotnet build Sholto.slnx -c Release -m:4
+    dotnet test --solution Sholto.slnx -c Release --no-build --max-parallel-test-modules 4
+
+# Run one test project by folder name, e.g. just test-project Sholto.App.Audio.Tests
+test-project name:
+    dotnet test --project tests/{{name}} -c Release
+
+# Quick run: no wall-clock Timing tests, and none of the slow Golden / BeatTracking assemblies
+test-fast:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for p in tests/*Tests; do
+        case "$p" in *Golden*|*BeatTracking*) continue;; esac
+        dotnet test --project "$p" -c Release --filter-not-trait "Category=Timing"
+    done
+
+# Code coverage of the whole suite, as Cobertura XML in each module's TestResults folder
+coverage:
+    dotnet test --solution Sholto.slnx -c Release --coverage --coverage-output-format cobertura
 
 run:
     dotnet run --project src/Sholto.Host/Sholto.Host.csproj

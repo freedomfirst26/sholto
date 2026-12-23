@@ -1,4 +1,4 @@
-using Sholto.Data;
+using Sholto.Data.Timing;
 
 namespace Sholto.Interface.MainUI.Tests;
 
@@ -10,4 +10,6 @@ internal sealed class FakeFrameClock : IFrameClock
     public void Advance(double seconds) => Now = Now.AddSeconds(seconds);
 
     public void Subscribe(IFrameTickHandler handler, int order) { }
+
+    public void Unsubscribe(IFrameTickHandler handler) { }
 }

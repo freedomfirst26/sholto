@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stems on Linux: a DJ app that splits your tracks itself</title>
+<meta name="description" content="Sholto is the Linux DJ app with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
+<link rel="canonical" href="https://freedomfirst26.github.io/sholto/linux-dj-stems.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sholto">
+<meta property="og:title" content="Stems on Linux: a DJ app that splits your tracks itself">
+<meta property="og:description" content="Sholto is the Linux DJ app with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
+<meta property="og:url" content="https://freedomfirst26.github.io/sholto/linux-dj-stems.html">
+<meta property="og:image" content="https://freedomfirst26.github.io/sholto/assets/social-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sholto: the Linux DJ app with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stems on Linux: a DJ app that splits your tracks itself">
+<meta name="twitter:description" content="Sholto is the Linux DJ app with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
+<meta name="twitter:image" content="https://freedomfirst26.github.io/sholto/assets/social-card.jpg">
+<meta name="twitter:image:alt" content="Sholto: the Linux DJ app with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@800&family=JetBrains+Mono:wght@500;700&family=Saira+Semi+Condensed:wght@600;700;800&display=swap">
+<meta name="theme-color" content="#0B0412">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lp">
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Sholto home"><span class="s" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span><span class="name">Sholto</span></a>
+    <span style="flex:1"></span>
+    <a class="lk sm" href="./#install"><span>⤓ <span class="label">Install</span></span></a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="kc">STEMS</span> on Linux</div>
+        <h1 class="split">Stem separation on Linux, built into the decks</h1>
+        <p class="lede">Sholto is the Linux DJ app with stems built in. It splits every track you load into vocals, instrumental and drums, on your own computer, from the files you already have. <em>No stem files to buy, no cloud.</em></p>
+        <div class="ctas">
+          <a class="lk" href="./#install"><span>⤓ Install</span></a>
+          <a class="lk ghost" href="https://github.com/freedomfirst26/sholto"><span>Source on GitHub</span></a>
+        </div>
+        <div class="facts" aria-label="At a glance"><span class="kc">64-bit Linux</span><span class="kc">free, GPL-3.0</span><span class="kc">stems built in</span><span class="kc">DDJ-FLX4 optional</span></div>
+      </div>
+      <figure class="shot" style="margin:0">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/stems-still.webp"><img src="assets/stems.webp" width="960" height="236" alt="Deck 1: the VOX chip goes hollow, then DRMS, then both come back"></picture>
+        <figcaption class="cap">Hollow chip means muted: vocals off, then drums off, then both back.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="wrap">
+    <article class="feat" id="how">
+      <div class="fcopy">
+        <div class="eyebrow"><span class="kc">SHIFT</span>+<span class="kc">HI</span><span class="kc">MID</span><span class="kc">LOW</span> Play them</div>
+        <h2 class="split">Can I split stems live on Linux?</h2>
+        <p>Yes. Load a track and Sholto separates it in the background. On a DDJ-FLX4, hold SHIFT and the EQ knobs become stem faders: HI rides the vocals, MID the instrumental, LOW the drums. SAMPLER pads 1 to 3 mute a stem and 5 to 7 solo one.</p>
+        <p class="muted">Muting and soloing stems is done from a DDJ-FLX4 today: SHIFT and the EQ knobs, or the SAMPLER pads. Without the controller Sholto still makes the stems and shows the vocal clash warning, but there is no on-screen stem control yet.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/stemeq-still.webp"><img src="assets/stemeq.webp" width="720" height="280" loading="lazy" alt="Deck 1 with SHIFT held: turning HI fades the vocals out and back, turning LOW fades the drums out and back"></picture>
+        <figcaption class="cap">Turning HI and LOW with SHIFT held. The chips dim as the level drops.</figcaption>
+      </figure>
+    </article>
+    <article class="feat flip" id="clash">
+      <div class="fcopy">
+        <div class="eyebrow"><span class="kc">VOCAL CLASH</span> Warning</div>
+        <h2 class="split">Know before two vocals collide</h2>
+        <p>Because Sholto knows where each track’s vocals are, it marks the bars where both decks would sing at once, hatched in red on both waveforms, and counts down to it: VOCAL CLASH IN 8 BARS. Drop one vocal and the warning clears.</p>
+        <p>The same analysis names every section of the song (intro, build, drop) with its length in bars.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="assets/waveform-3band.webp" width="1000" height="242" loading="lazy" alt="Deck 1 with its section map above the 3-band waveform: DROP 16, BREAK 8, BREAK 12 and OUTRO named along the whole song">
+        <figcaption class="cap">The section map above the waveform.</figcaption>
+      </figure>
+    </article>
+    <article class="feat" id="speed" style="display:block">
+      <div class="eyebrow"><span class="kc">CPU</span><span class="kc">GPU</span> How long it takes</div>
+      <h2 class="split">Do I need a graphics card for stems?</h2>
+      <p>No. Separation runs on the processor and takes from half a minute to a few minutes per track, once; after that the stems load instantly. With an NVIDIA card and the optional GPU pack (about 2.1&nbsp;GB, offered by the installer when it finds the card) it takes seconds.</p>
+      <p>Sholto uses htdemucs, Meta’s open separation model, run through ONNX Runtime. Its weights (84&nbsp;MB) download the first time you need them. Stems take about 175&nbsp;MB of disk per track, and Settings ▸ Folders… can put them on another drive.</p>
+    </article>
+  </div>
+  <section id="faq">
+    <div class="wrap">
+      <div class="eyebrow"><span class="kc">?</span> Questions</div>
+      <h2 class="split">Questions people ask</h2>
+      <div class="faq">
+        <details><summary>Which Linux DJ apps do stems?</summary><div><p>Sholto makes stems itself from ordinary tracks. Recent versions of <a href="https://mixxx.org/">Mixxx</a> play ready-made stem files (.stem.mp4), which you make or buy elsewhere. See <a href="sholto-vs-mixxx.html">Sholto and Mixxx</a>.</p></div></details>
+        <details><summary>Which formats can it split?</summary><div><p>Anything Sholto plays: mp3, FLAC, WAV, AIFF and M4A/AAC.</p></div></details>
+        <details><summary>How many stems?</summary><div><p>Three you can control: vocals, instrumental and drums.</p></div></details>
+        <details><summary>Can I control stems without a controller?</summary><div><p>Not yet. Muting and soloing stems is done from a DDJ-FLX4 today: SHIFT and the EQ knobs, or the SAMPLER pads. Without the controller Sholto still makes the stems and shows the vocal clash warning, but there is no on-screen stem control yet.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="panel final">
+        <div><h2>Try it on your own music</h2><p style="margin:8px 0 0">One line in a terminal installs it on Ubuntu, Mint, Pop!_OS or Debian. Free, open source, no account.</p></div>
+        <a class="lk" href="./#install"><span>⤓ Install</span></a>
+      </div>
+      <div class="related" aria-label="More">
+        <a class="chip" href="./">See every feature</a>
+        <a class="chip" href="rekordbox-linux.html">Rekordbox alternative for Linux</a>
+        <a class="chip" href="ddj-flx4-linux.html">DDJ-FLX4 on Linux</a>
+        <a class="chip" href="sholto-vs-mixxx.html">Sholto and Mixxx</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="s" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span>
+    <nav aria-label="Footer">
+      <a href="./">Home</a>
+      <a href="https://github.com/freedomfirst26/sholto">GitHub</a>
+      <a href="https://github.com/freedomfirst26/sholto/tree/main/docs">The guide</a>
+      <a href="https://github.com/freedomfirst26/sholto/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/freedomfirst26/sholto/blob/main/docs/license.md">Licence</a>
+    </nav>
+    <span style="margin-left:auto">GPL-3.0-or-later. Pioneer, DDJ-FLX4 and rekordbox are trademarks of AlphaTheta Corporation; Serato of Serato Limited; Mixxx of its developers. Sholto is not connected with any of them.</span>
+  </div>
+</footer>
+</body>
+</html>

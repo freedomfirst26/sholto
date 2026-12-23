@@ -1,6 +1,12 @@
-using Sholto.App.Audio;
+using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Scratching;
+using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Tempo;
 
-namespace Sholto.App.Tests;
+
+namespace Sholto.App.Tests.Decks;
 
 /// <summary>The scripted ports with the looping swapped for a recording one.</summary>
 internal sealed class LoopingPorts(ScriptedPorts inner, IDeckLooping looping) : IDeckPorts
@@ -14,6 +20,7 @@ internal sealed class LoopingPorts(ScriptedPorts inner, IDeckLooping looping) : 
     public IDeckMixer Mixer => _inner.Mixer;
     public IDeckEffects Effects => _inner.Effects;
     public IStemControl Stems => _inner.Stems;
+    public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
     public ITrackLoading Loading => _inner.Loading;
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckPlayhead Playhead => _inner.Playhead;
