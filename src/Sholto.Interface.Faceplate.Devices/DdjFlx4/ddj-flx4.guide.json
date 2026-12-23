@@ -279,7 +279,7 @@
           "with": [
             "deck.padmode.padfx1"
           ],
-          "result": "Echoes this deck, in time with the beat, while you hold the pad. Let go and the echo tail rings out rather than cutting dead. Lit while the echo is on."
+          "result": "Echoes this deck, in time with the beat, while you hold the pad. Let go and the echo tail rings out rather than cutting dead. Always lit."
         },
         {
           "id": "pad.beatjump.press",
