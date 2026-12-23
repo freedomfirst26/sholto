@@ -5,7 +5,7 @@ using Sholto.App.Decks;
 
 namespace Sholto.App.Performance;
 
-/// <summary>See <see cref="IPhaseMeter"/>. Publishes only when a beat number changes, the offset's presence flips, the nudged deck changes, or the offset moves by half a millisecond.</summary>
+/// <summary>See <see cref="IPhaseMeter"/>. Publishes only when the bar length changes, the offset's presence flips, the nudged deck changes, or the offset moves by half a millisecond.</summary>
 public sealed class PhaseMeter(IFrameClock clock, IDecks decks, IBeatPositionReader reader, IJogRecencyReader recency, IEventPublisher publisher, IBarPhaseError barPhase, IMagnetSnap magnet) : IPhaseMeter
 {
     private const int Order = 10;
@@ -53,9 +53,7 @@ public sealed class PhaseMeter(IFrameClock clock, IDecks decks, IBeatPositionRea
         }
 
         var frame = new PhaseMeterFrame(
-            p1.Valid ? p1.BeatInBar : 0, p1.Valid ? p1.BeatsPerBar : 4,
-            p2.Valid ? p2.BeatInBar : 0, p2.Valid ? p2.BeatsPerBar : 4,
-            hasOffset, beats, ms, nudged, hasOffset && _magnet.IsLocked, deck1.IsPlaying && deck2.IsPlaying);
+            p1.Valid ? p1.BeatsPerBar : 4, hasOffset, beats, ms, nudged, hasOffset && _magnet.IsLocked, deck1.IsPlaying && deck2.IsPlaying);
 
         if (_published && !Changed(frame)) return;
         _published = true;
@@ -80,9 +78,7 @@ public sealed class PhaseMeter(IFrameClock clock, IDecks decks, IBeatPositionRea
     }
 
     private bool Changed(in PhaseMeterFrame f) =>
-        f.Deck1BeatInBar != _last.Deck1BeatInBar || f.Deck1BeatsPerBar != _last.Deck1BeatsPerBar
-        || f.Deck2BeatInBar != _last.Deck2BeatInBar || f.Deck2BeatsPerBar != _last.Deck2BeatsPerBar
-        || f.HasOffset != _last.HasOffset || f.Locked != _last.Locked || f.BothPlaying != _last.BothPlaying || f.NudgedDeck != _last.NudgedDeck
+        f.BeatsPerBar != _last.BeatsPerBar || f.HasOffset != _last.HasOffset || f.Locked != _last.Locked || f.BothPlaying != _last.BothPlaying || f.NudgedDeck != _last.NudgedDeck
         || (f.HasOffset && Math.Abs(f.OffsetMs - _last.OffsetMs) >= PublishStepMs);
 
     /// <summary>The clock cannot unsubscribe; stop ticking instead.</summary>

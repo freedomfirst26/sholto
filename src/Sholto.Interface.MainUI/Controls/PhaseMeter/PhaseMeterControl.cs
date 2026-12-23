@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 
 namespace Sholto.Interface.MainUI.Controls.PhaseMeter;
@@ -9,17 +8,13 @@ namespace Sholto.Interface.MainUI.Controls.PhaseMeter;
 /// <summary>
 /// The phase meter: an offset gauge whose marker shows how far apart the two decks' beats are. The marker's shape says how bad it is before its colour
 /// does: a circle when in time, a triangle pointing at the deck that is ahead when off, the same triangle plus a bar when far off.
-/// Either side of it, a beat counter per deck (the current beat is filled, the downbeat block is wider), drawn only while
-/// <see cref="BarsOff"/> says the decks are on different beats of the bar, and then in the warning colour; otherwise that space
-/// stays empty, and the control keeps its width so the gauge centre stays on the playheads.
+/// The control is wider than the gauge, so the chain and the milliseconds beside it keep their distance.
 /// The drawn offset is eased over time so audio-buffer jitter does not make the marker flicker between shapes.
 /// Plain <see cref="DrawingContext"/> primitives; every brush is a styled property bound to a theme resource.
 /// </summary>
 public sealed class PhaseMeterControl : Control
 {
     private const double MeterWidth = 360, MeterHeight = 28;
-    private const double Deck1CounterEnd = 72, Deck2CounterStart = 288;
-    private const double DownbeatBlockWidth = 18, BeatBlockWidth = 14, BlockHeight = 14, BlockGap = 4, BlockRadius = 2;
     private const double GaugeCentre = 180, GaugeHalfWidth = 96, GaugeTrackHeight = 4, TickWidth = 1, TickHeight = 20;
     private const double BandHeight = 8, MarkerSize = 12, ErrorBarHeight = 2;
     /// <summary>Ease time constant, about the same as 0.35 per 16 ms frame; time-based so a long gap between renders lands on the target.</summary>
@@ -30,12 +25,8 @@ public sealed class PhaseMeterControl : Control
     private const double DefaultMsPerBeat = 468.75;
     private const double MinBeatsForTempo = 0.002;
 
-    public static readonly StyledProperty<int> Deck1BeatInBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(Deck1BeatInBar));
-    public static readonly StyledProperty<int> Deck1BeatsPerBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(Deck1BeatsPerBar), 4);
-    public static readonly StyledProperty<int> Deck2BeatInBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(Deck2BeatInBar));
-    public static readonly StyledProperty<int> Deck2BeatsPerBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(Deck2BeatsPerBar), 4);
-    /// <summary>The bars are out of line: the beat counters show, in <see cref="WarnBrush"/>. Otherwise they are not drawn.</summary>
-    public static readonly StyledProperty<bool> BarsOffProperty = AvaloniaProperty.Register<PhaseMeterControl, bool>(nameof(BarsOff));
+    /// <summary>Beats in a bar, which sets the gauge's full scale.</summary>
+    public static readonly StyledProperty<int> BeatsPerBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(BeatsPerBar), 4);
     public static readonly StyledProperty<bool> HasOffsetProperty = AvaloniaProperty.Register<PhaseMeterControl, bool>(nameof(HasOffset));
     public static readonly StyledProperty<double> OffsetBeatsProperty = AvaloniaProperty.Register<PhaseMeterControl, double>(nameof(OffsetBeats));
     public static readonly StyledProperty<double> OffsetMsProperty = AvaloniaProperty.Register<PhaseMeterControl, double>(nameof(OffsetMs));
@@ -54,7 +45,7 @@ public sealed class PhaseMeterControl : Control
     public static readonly StyledProperty<IBrush?> TickBrushProperty = AvaloniaProperty.Register<PhaseMeterControl, IBrush?>(nameof(TickBrush));
 
     /// <summary>The gauge's full scale: half a bar, in beats.</summary>
-    private double MaxOffsetBeats => Math.Max(Deck1BeatsPerBar, 1) / 2.0;
+    private double MaxOffsetBeats => Math.Max(BeatsPerBar, 1) / 2.0;
 
     private double _shownBeats;
     private double _shownMs;
@@ -66,17 +57,12 @@ public sealed class PhaseMeterControl : Control
     static PhaseMeterControl()
     {
         AffectsRender<PhaseMeterControl>(
-            Deck1BeatInBarProperty, Deck1BeatsPerBarProperty, Deck2BeatInBarProperty, Deck2BeatsPerBarProperty, BarsOffProperty,
-            HasOffsetProperty, LockedProperty, OffsetBeatsProperty, OffsetMsProperty, TightMsProperty, LooseMsProperty,
+            BeatsPerBarProperty, HasOffsetProperty, LockedProperty, OffsetBeatsProperty, OffsetMsProperty, TightMsProperty, LooseMsProperty,
             OkBrushProperty, OkTintBrushProperty, WarnBrushProperty,
             ErrorBrushProperty, TrackBrushProperty, TickBrushProperty);
     }
 
-    public int Deck1BeatInBar { get => GetValue(Deck1BeatInBarProperty); set => SetValue(Deck1BeatInBarProperty, value); }
-    public int Deck1BeatsPerBar { get => GetValue(Deck1BeatsPerBarProperty); set => SetValue(Deck1BeatsPerBarProperty, value); }
-    public int Deck2BeatInBar { get => GetValue(Deck2BeatInBarProperty); set => SetValue(Deck2BeatInBarProperty, value); }
-    public int Deck2BeatsPerBar { get => GetValue(Deck2BeatsPerBarProperty); set => SetValue(Deck2BeatsPerBarProperty, value); }
-    public bool BarsOff { get => GetValue(BarsOffProperty); set => SetValue(BarsOffProperty, value); }
+    public int BeatsPerBar { get => GetValue(BeatsPerBarProperty); set => SetValue(BeatsPerBarProperty, value); }
     public bool HasOffset { get => GetValue(HasOffsetProperty); set => SetValue(HasOffsetProperty, value); }
     public bool Locked { get => GetValue(LockedProperty); set => SetValue(LockedProperty, value); }
     public double OffsetBeats { get => GetValue(OffsetBeatsProperty); set => SetValue(OffsetBeatsProperty, value); }
@@ -97,34 +83,7 @@ public sealed class PhaseMeterControl : Control
         double originX = Math.Max(0, (Bounds.Width - MeterWidth) / 2);
         using var shift = ctx.PushTransform(Matrix.CreateTranslation(originX, 0));
 
-        var warn = WarnBrush;
-        if (BarsOff && warn is not null)
-        {
-            var pen = new ImmutablePen(warn.ToImmutable(), 1);
-            DrawCounter(ctx, Deck1BeatInBar, Deck1BeatsPerBar, Deck1CounterEnd - CounterWidth(Deck1BeatsPerBar), warn, pen);
-            DrawCounter(ctx, Deck2BeatInBar, Deck2BeatsPerBar, Deck2CounterStart, warn, pen);
-        }
         DrawGauge(ctx);
-    }
-
-    private double CounterWidth(int beats)
-    {
-        int n = Math.Max(beats, 1);
-        return DownbeatBlockWidth + (n - 1) * (BeatBlockWidth + BlockGap);
-    }
-
-    private void DrawCounter(DrawingContext ctx, int beatInBar, int beatsPerBar, double x, IBrush? lit, IPen? unlitPen)
-    {
-        bool hasGrid = beatInBar > 0;
-        using var fade = hasGrid ? default : ctx.PushOpacity(InactiveOpacity);
-        double y = (MeterHeight - BlockHeight) / 2;
-        for (int beat = 1; beat <= Math.Max(beatsPerBar, 1); beat++)
-        {
-            double width = beat == 1 ? DownbeatBlockWidth : BeatBlockWidth;
-            var rect = new RoundedRect(new Rect(x, y, width, BlockHeight), BlockRadius);
-            ctx.DrawRectangle(beat == beatInBar ? lit : null, beat == beatInBar ? null : unlitPen, rect);
-            x += width + BlockGap;
-        }
     }
 
     private void DrawGauge(DrawingContext ctx)

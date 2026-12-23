@@ -599,7 +599,7 @@
         <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}" CuePane="{Binding $parent[Window].DataContext.CuePane2}"/>
 
         <!-- The sync strip between the decks: the chain (off, open when the tempos match, closed on a green disc when
-             locked), the phase meter (the offset gauge, plus a beat counter per deck shown only while the bars are out of line) and the offset in ms. The columns
+             locked), the phase meter (the offset gauge) and the offset in ms. The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
         <Border x:Name="SyncStrip" guide:GuideTarget.Id="sync.strip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
                 BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
@@ -667,19 +667,12 @@
                 </Border>
                 <pm:PhaseMeterControl Grid.Column="1" guide:GuideTarget.Id="sync.phase" Width="360" Height="28" VerticalAlignment="Center"
                                       DataContext="{Binding PhaseMeter}"
-                                      Deck1BeatInBar="{Binding Deck1BeatInBar}" Deck1BeatsPerBar="{Binding Deck1BeatsPerBar}"
-                                      Deck2BeatInBar="{Binding Deck2BeatInBar}" Deck2BeatsPerBar="{Binding Deck2BeatsPerBar}"
-                                      BarsOff="{Binding BarsOff}"
+                                      BeatsPerBar="{Binding BeatsPerBar}"
                                       HasOffset="{Binding HasOffset}" Locked="{Binding Locked}" OffsetBeats="{Binding OffsetBeats}" OffsetMs="{Binding OffsetMs}"
                                       OkBrush="{DynamicResource SholtoStatusOk}" OkTintBrush="{DynamicResource SholtoStatusOkTint}"
                                       WarnBrush="{DynamicResource SholtoStatusWarn}" ErrorBrush="{DynamicResource SholtoStatusError}"
                                       TrackBrush="{DynamicResource SholtoBorder}" TickBrush="{DynamicResource SholtoTextMuted}"
                                       ToolTip.Tip="{Binding OffsetTooltip}"/>
-                <!-- Hover areas over the two beat counters (72 px each end of the meter), there only while the bars are out of line. -->
-                <Panel x:Name="BarCounterTips" Grid.Column="1" Width="360" DataContext="{Binding PhaseMeter}" IsVisible="{Binding BarsOff}">
-                    <Border Width="72" HorizontalAlignment="Left" Background="Transparent" ToolTip.Tip="{Binding BarsOffTooltip}"/>
-                    <Border Width="72" HorizontalAlignment="Right" Background="Transparent" ToolTip.Tip="{Binding BarsOffTooltip}"/>
-                </Panel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                     <TextBlock DataContext="{Binding PhaseMeter}" Text="{Binding OffsetText}"
                                IsVisible="{Binding HasOffset}"
