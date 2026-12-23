@@ -25,6 +25,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Shell;
 
 namespace Sholto.Host.Stacks;
@@ -128,8 +129,14 @@ public sealed class LiveEntities(
         // The view models know the bus and nothing else of the App: they subscribe to its events and send
         // it commands and queries.
         var rows = new LibraryRowsViewModel(_subscriber, new TrackRowFactory(l.Theme));
+        // The set while it plays: the set list and both decks show it. Off with either flag, and then there is no START.
+        var setPlay = l.Features.Value is { SetLists: true, PhraseTransitions: true }
+            ? new SetPlayViewModel(_sender, _asker, _subscriber, _appThread, _logs.Create("SetPlayView"))
+            : null;
+        // The join the decks hold of the set on screen: the set list says which set, both decks show it.
+        var setOnDecks = l.Features.Value.SetLists ? new SetJoinOnDecks(_subscriber) : null;
         var deckViewModels = new DeckViewModelFactory(_subscriber, _sender, l.Theme, l.Features, l.DeckView, l.WaveformStyle,
-            new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(), new RideAlongProjector());
+            new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(setPlay, setOnDecks), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
@@ -166,10 +173,11 @@ public sealed class LiveEntities(
                 new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
-            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
+            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions, setPlay), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
-            l.CuePane, l.Features).Create();
+            l.CuePane, l.Features,
+            l.Features.Value.SetLists ? new SetListViewModelFactory(_sender, _asker, _subscriber, _appThread, l.Theme, _logs, setPlay, setOnDecks) : null).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

@@ -7,36 +7,53 @@ using Sholto.Interface.Mcp.Tests.Doubles;
 
 namespace Sholto.Interface.Mcp.Tests.EndToEnd;
 
-/// <summary>The whole adapter over a real bus, app thread and socket. The app behind the bus has deck 2 loaded and handles
-/// only <see cref="TogglePlay"/>.</summary>
+/// <summary>The whole adapter over a real bus, app thread and socket. Unless a test brings its own app, the one behind the bus
+/// has deck 2 loaded and handles only <see cref="TogglePlay"/>.</summary>
 public sealed class PumpedAdapter : IDisposable
 {
     // Short: a Unix socket path holds at most 108 bytes.
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "smcp-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly RecordingFailureSink _failures = new();
     private readonly DataBus _bus;
     private readonly PumpedAppThread _appThread;
     private readonly IMcpAdapter _adapter;
     private bool _stopped;
 
-    public PumpedAdapter()
+    public PumpedAdapter() : this(setLists: false, app: null)
+    {
+    }
+
+    /// <param name="setLists">Features.SetLists: true adds the song and set list tools.</param>
+    /// <param name="app">Builds the app behind the bus, on the app thread, before the adapter starts; null for the small one.</param>
+    public PumpedAdapter(bool setLists, Action<DataBus, IAppThread, IFrameClock>? app)
     {
         SocketPath = Path.Combine(_folder, "m.sock");
-        _bus = new DataBus(new RecordingFailureSink());
+        _bus = new DataBus(_failures);
         Play = new TogglePlayDouble(_bus);
-        _bus.Register(Play);
-        Load(1);
-
         var clock = new ManualFrameClock();
         _appThread = new PumpedAppThread(clock);
+        _appThread.Run(() =>
+        {
+            if (app is not null)
+            {
+                app(_bus, _appThread, clock);
+                return;
+            }
+            _bus.Register(Play);
+            Load(1);
+        });
         _adapter = new McpAdapterFactory(_bus, _bus, _bus, _appThread, clock,
             Options.Create(new McpOptions { SocketPath = SocketPath }), new RecordingLogFactory(), TimeProvider.System,
-            phraseTransitions: false, setLists: false).Create();
+            phraseTransitions: false, setLists: setLists).Create();
         _appThread.Run(_adapter.Start);
     }
 
     public string SocketPath { get; }
 
     public TogglePlayDouble Play { get; }
+
+    /// <summary>Every handler that threw on the bus.</summary>
+    public IReadOnlyList<HandlerFailure> Failures => _failures.Failures;
 
     public void LoadDeck1() => _appThread.Run(() => Load(0));
 

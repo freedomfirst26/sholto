@@ -22,6 +22,7 @@
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/CueIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/TransitionIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/CrateIcons.axaml"/>
+                <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/SetListIcons.axaml"/>
                 <ResourceInclude Source="avares://Sholto.Interface.MainUI/Themes/SystemIcons.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

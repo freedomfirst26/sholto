@@ -17,6 +17,7 @@ using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
@@ -273,6 +274,34 @@ public sealed class MainViewModel :
     /// half empty and half full.</summary>
     public bool ShowTrackListEmpty => TrackList.IsEmpty && Tracks.Count == 0;
 
+    private readonly SetListViewModel? _setLists;
+
+    /// <summary>The set lists; null while <c>Features.SetLists</c> is off, and then nothing of them is on screen.</summary>
+    public SetListViewModel? SetLists
+    {
+        get => _setLists;
+        init
+        {
+            _setLists = value;
+            if (value is null) return;
+            value.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(SetListViewModel.IsShown)) return;
+                Notify(nameof(ShowSetList));
+                Notify(nameof(ShowTrackListRows));
+            };
+            value.Notice += text => _toast.Show(text);
+        }
+    }
+
+    public bool HasSetLists => SetLists is not null;
+
+    /// <summary>The list area shows a set, not the Track List.</summary>
+    public bool ShowSetList => SetLists is { IsShown: true };
+
+    /// <summary>The Track List with its strip, column headers and watermark: it is not empty and no set covers it.</summary>
+    public bool ShowTrackListRows => !ShowTrackListEmpty && !ShowSetList;
+
     public bool LibraryUnreachableVisible => !string.IsNullOrEmpty(_libraryUnreachablePath);
 
     void IEventHandler<LibraryUnreachableChanged>.Handle(in LibraryUnreachableChanged e)
@@ -474,9 +503,9 @@ public sealed class MainViewModel :
         TrackList = trackList;
         TrackList.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(TrackListViewModel.IsEmpty)) Notify(nameof(ShowTrackListEmpty));
+            if (e.PropertyName == nameof(TrackListViewModel.IsEmpty)) NotifyTrackListEmpty();
         };
-        rows.Items.CollectionChanged += (_, _) => Notify(nameof(ShowTrackListEmpty));
+        rows.Items.CollectionChanged += (_, _) => NotifyTrackListEmpty();
         WaveformStyle = waveformStyle;
         LayoutWizard = layoutWizard;
         Settings = settings;
@@ -558,6 +587,12 @@ public sealed class MainViewModel :
         set => _themes.Choose(value);
     }
 
+    private void NotifyTrackListEmpty()
+    {
+        Notify(nameof(ShowTrackListEmpty));
+        Notify(nameof(ShowTrackListRows));
+    }
+
     private void OnThemeShown()
     {
         Notify(nameof(Theme));
@@ -567,6 +602,7 @@ public sealed class MainViewModel :
         _rows.RefreshThemeBindings();
         Deck1.RefreshThemeBindings();
         Deck2.RefreshThemeBindings();
+        SetLists?.RefreshThemeBindings();
     }
 
     /// <summary>Apply the theme saved last time, if the catalog still has one of that name. Not a user

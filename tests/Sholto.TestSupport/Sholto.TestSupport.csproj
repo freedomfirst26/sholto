@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Test doubles and rigs shared by more than one test project (App.Tests, MainUI.Tests). -->
+  <!-- Test doubles and rigs shared by more than one test project (App.Tests, MainUI.Tests, Host.Tests). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,6 +12,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Sholto.App.Tests" />
     <InternalsVisibleTo Include="Sholto.App.Audio.Tests" />
+    <InternalsVisibleTo Include="Sholto.Host.Tests" />
     <InternalsVisibleTo Include="Sholto.Interface.MainUI.Tests" />
   </ItemGroup>
 

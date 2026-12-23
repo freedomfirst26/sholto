@@ -8,6 +8,7 @@ namespace Sholto.Interface.MainUI.Harness.Showcase;
 public interface IShowcaseAnalysisFactory
 {
     /// <summary>An analysis covering <paramref name="seconds"/> of audio: waveform peaks, BPM, every beat
-    /// and every downbeat, all on one consistent grid.</summary>
-    BasicAnalysis Create(double seconds);
+    /// and every downbeat, all on one consistent grid. <paramref name="bpm"/> stretches it to that tempo (default: the
+    /// demo tempo).</summary>
+    BasicAnalysis Create(double seconds, double? bpm = null);
 }

@@ -66,13 +66,15 @@ Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on 
 
 `{ "Features": { "Mcp": true } }` in the same file, then a restart, lets Claude Code drive the open app (off by default); see the next section.
 
+`{ "Features": { "SetLists": true } }` turns on set lists (off by default). Sets are built through Claude, so it needs `Mcp` on as well to be of use, and `PhraseTransitions` to play one; see [Set lists](#set-lists).
+
 ## Driving Sholto from Claude Code (MCP)
 
 With this on, Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is off by default. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
 
 ### Setting it up
 
-1. Turn the flag on in `~/.config/sholto/settings.json`, keeping whatever else is in the file, then restart Sholto. `PhraseTransitions` is only needed for `queue_transition`.
+1. Turn the flag on in `~/.config/sholto/settings.json`, keeping whatever else is in the file, then restart Sholto. `PhraseTransitions` is only needed for `queue_transition` and `start_set_list`, and `SetLists` only for [set lists](#set-lists).
 
    ```json
    { "Features": { "Mcp": true, "PhraseTransitions": true } }
@@ -96,7 +98,7 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 ### The tools
 
-`connection_status` is answered by the bridge; the other 27 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+`connection_status` is answered by the bridge; the other 27 come from the app, plus nine more with `Features.SetLists` on ([below](#set-lists)). Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
 
 | Tool | Inputs | What it does |
 |---|---|---|
@@ -130,11 +132,40 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exceptions are EQ and filter, which the app does not report back: `get_state` shows the last value sent through MCP, not where the knob is, and the ratings and tags, whose answer repeats what was sent.
 
-A screenshot shows only Sholto's window, even when other windows cover it. Menus, drop-down lists, tooltips and the pad editor's pop-up are windows of their own, so they are not in it; Sholto's own panels are. The files go in a `screenshots` folder beside the socket, open to your user only, and the newest 10 are kept.
+### Set lists
+
+A **set list** is a saved running order: a named list of songs, with a **join** between each two neighbours. A join says which bar the outgoing song leaves on, which bar the incoming one enters on, how many bars they overlap, the style (`blend` or `cut`) and an optional note. It is not a crate (a box of songs in no order) and not the Track List (tonight's one working list). You talk and Claude builds; the set list screen shows the result, and there the DJ can move or remove songs, change joins and play the set ([Playing and mixing](features.md#playing-and-mixing)).
+
+Turn on both flags, then restart Sholto. Add `"PhraseTransitions": true` to play a set as well as build one.
+
+```json
+{ "Features": { "Mcp": true, "SetLists": true } }
+```
+
+Then ask, for example, "Build me a warm-up called Harbour Friday. Start with Pressure Systems, stay around 124, smooth 16-bar blends."
+
+**Bars count from 0**, the first downbeat, in every tool: the bar a DJ calls 97 is 96 here. A bar is 4 beats.
+
+| Tool | Inputs | What it does |
+|---|---|---|
+| `get_song_details` | `track_ids` | Looks inside 1 to 10 songs that need not be in a deck: tempo, key, bars, phrase lines, sections with their energy (1 to 10) and vocals. Vocals are known once the song has been on a deck with stems. |
+| `analyze_songs` | `track_ids` | Starts analysing 1 to 50 songs (beats and key) in the background and returns at once. One run at a time; it waits while a deck plays. |
+| `list_set_lists` | none | Lists the saved sets, newest edit first. |
+| `get_set_list` | `set_id` | Reads one set: its songs, its joins, and what is wrong with a join that is not ready. |
+| `save_set_list` | `set_id?`, `revision?`, `name?`, `songs?` | Creates a set, or replaces the name or the whole running order of one. |
+| `set_joins` | `set_id`, `revision`, `joins` | Plans or clears joins: all of them or none. Both songs must be analysed. |
+| `delete_set_list` | `set_id`, `revision`, `confirm` | Deletes a set and its joins for good. The songs stay in the library. |
+| `start_set_list` | `set_id`, `from_entry_id?` | Plays a set: Sholto loads each next song and starts it on its bar, in time and in tempo. You press the first PLAY and do the fades, and can take over at any moment. |
+| `stop_set_list` | none | Stops following the set. It touches no deck. |
+
+- Every change names the `revision` it was made from. If the set has changed since, it is refused and nothing is saved.
+- Every change answers with the whole set as saved.
+- A join lives while its two songs are neighbours. Move them apart and it is kept aside; put them back together and it returns. Take a song out and its joins are gone.
+- If a song's beat grid moves, its joins follow or ask to be checked. They are never lost.
 
 ### What it refuses
 
-- **Deleting** (`delete_hot_cue`, `remove_track_tag`) needs `confirm: true`.
+- **Deleting** (`delete_hot_cue`, `remove_track_tag`, `delete_set_list`) needs `confirm: true`.
 - **Cutting what the audience hears** needs saying so: `load_track` onto a playing deck needs `replace_playing: true`; `seek` and `jump_to_hot_cue` on a playing deck need `while_playing: true`.
 - **Repeating a call is safe** for the on/off controls. `play` on a playing deck, muting a muted stem or queueing a transition that is already queued changes nothing.
 
