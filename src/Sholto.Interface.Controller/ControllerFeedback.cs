@@ -9,6 +9,7 @@ using Sholto.Data.Stems;
 using Sholto.Data.Surface;
 using Sholto.Data.Transitions;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 
 namespace Sholto.Interface.Controller;
 
@@ -24,15 +25,17 @@ namespace Sholto.Interface.Controller;
 /// pad with a saved cue; PAD FX1 pad 1 is the echo (lit while on), pads 2-7 are always lit and pad 8 stays dark;
 /// BEAT JUMP and BEAT LOOP pads are all lit; SAMPLER pads 1-3 are lit while their stem is audible and
 /// pads 5-7 while it is the only audible one; KEY SHIFT pad 1 is lit while the deck's Key lock is on and
-/// pads 2-8 stay dark; KEYBOARD and PAD FX2 pads have no job and stay dark.</summary>
-public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber subscriber, ILoopLightBlinker loopLights)
+/// pads 2-8 stay dark; KEYBOARD and PAD FX2 pads have no job and stay dark. BEAT SYNC, IN and OUT go through
+/// <see cref="IPlayLightChase"/>, which runs them with the beat while a deck plays.</summary>
+public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber subscriber, ILoopLightBlinker loopLights, IPlayLightChase chase)
     : IControllerFeedback, IEventHandler<DeckLoopEditChanged>,
       IEventHandler<DeckPlayStateChanged>, IEventHandler<StemMuteChanged>, IEventHandler<EchoChanged>,
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
       IEventHandler<DeckCueLightChanged>, IEventHandler<DeckLoopChanged>, IEventHandler<DeckContentChanged>,
       IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>,
-      IEventHandler<BeatFxChanged>
+      IEventHandler<BeatFxChanged>, IEventHandler<DeckFrame>, IEventHandler<DeckSectionsChanged>,
+      IEventHandler<DeckMixChanged>
 {
     private const int Decks = 2;
     private const int PadsPerPage = 8;
@@ -54,6 +57,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private readonly IControlSurface _surface = surface;
     private readonly IEventSubscriber _subscriber = subscriber;
     private readonly ILoopLightBlinker _loopLights = loopLights;
+    private readonly IPlayLightChase _chase = chase;
     private readonly bool[] _play = new bool[Decks];
     private readonly bool[] _loaded = new bool[Decks];
     private readonly bool[,] _stemLit = new bool[Decks, StemMuteChanged.StemsPerDeck];
@@ -90,6 +94,9 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckKeyLockChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<BeatFxChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckSectionsChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckMixChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckFrame>(this));
         // Nothing publishes the pads that are always lit, so paint them here (and again on a reconnect,
         // which resubscribes).
         for (var deck = 0; deck < Decks; deck++)
@@ -107,7 +114,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         for (var deck = 0; deck < Decks; deck++)
         {
             _surface.SetPlayLight(deck, PlayLight(deck));
-            _surface.SetBeatSyncLight(deck, _play[deck]);
+            _chase.SetBeatSyncLight(deck, _play[deck]);
             _loopLights.Reapply(deck);
             _surface.SetTrackLoadedLight(deck, _loaded[deck]);
             PaintHotCuePads(deck);
@@ -143,8 +150,15 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             _ => false,
         };
         _surface.SetPlayLight(e.Deck, PlayLight(e.Deck));
-        _surface.SetBeatSyncLight(e.Deck, _play[e.Deck]);
+        _chase.SetBeatSyncLight(e.Deck, _play[e.Deck]);
+        _chase.SetPlaying(e.Deck, e.Phase is PlayPhase.Playing or PlayPhase.Ending);
     }
+
+    public void Handle(in DeckFrame e) => _chase.SetPosition(e.Deck, e.PlaybackSeconds);
+
+    public void Handle(in DeckSectionsChanged e) => _chase.SetSections(e);
+
+    public void Handle(in DeckMixChanged e) => _chase.SetMix(e);
 
     /// <summary>While a deck is queued (Armed, or PreRoll before the line) its PLAY blinks with
     /// <see cref="TransitionChanged.FlashOn"/>; any other stage hands PLAY back to the deck's play state.</summary>
@@ -160,12 +174,16 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
 
     public void Handle(in DeckLoopChanged e)
     {
-        if (InRange(e.Deck)) _loopLights.SetLoop(e.Deck, e.Active);
+        if (!InRange(e.Deck)) return;
+        _chase.SetLoopActive(e.Deck, e.Active);
+        _loopLights.SetLoop(e.Deck, e.Active);
     }
 
     public void Handle(in DeckLoopEditChanged e)
     {
-        if (InRange(e.Deck)) _loopLights.SetEdit(e.Deck, e.PendingInSec is not null, e.Adjusting);
+        if (!InRange(e.Deck)) return;
+        _chase.SetLoopEditing(e.Deck, e.PendingInSec is not null || e.Adjusting != LoopEdge.None);
+        _loopLights.SetEdit(e.Deck, e.PendingInSec is not null, e.Adjusting);
     }
 
     public void Handle(in DeckContentChanged e)

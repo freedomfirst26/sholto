@@ -10,6 +10,7 @@ using Sholto.App.Memory;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Host.Configuration;
@@ -76,7 +77,9 @@ public sealed class InputStackFactory(
         // the adapter's subscribe replays a full picture), cue routing publishes its own, and the
         // controller adapter maps them all to LEDs.
         cueRouting.Start();
-        var feedback = new ControllerFeedback(surface, _subscriber, new LoopLightBlinker(surface, clock));
+        var chase = new PlayLightChase(surface, new PlayLightPattern(options.PlayLightChase),
+            new PlayLightHandover(options.PlayLightChase), options.PlayLightChase);
+        var feedback = new ControllerFeedback(surface, _subscriber, new LoopLightBlinker(chase, clock), chase);
         feedback.Subscribe();
 
         // Both input interfaces always send commands on the one bus; the gate above decides what happens

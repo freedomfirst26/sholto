@@ -121,6 +121,8 @@ More: [deck.md](deck.md).
 
 ## Your DDJ-FLX4
 
+- **Lights that follow the beat** — a playing deck steps its lights with the bar: LOOP IN on beat 1, LOOP OUT on beat 2; BEAT SYNC stays lit and blinks off on beat 3. In the last 4 bars before the next section all three flash together, twice as fast in the last bar. A running loop keeps IN and OUT, and a deck faded out under the other stops its lights.
+
 Plug it in and it works. Click the controller icon in the top bar for a picture of
 your DDJ-FLX4 with every knob, pad and button explained, including the Shift
 combinations. Press anything on the real controller and the guide lights up the

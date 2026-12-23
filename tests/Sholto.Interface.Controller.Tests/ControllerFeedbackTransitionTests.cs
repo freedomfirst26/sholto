@@ -3,6 +3,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Data.Transitions;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 
 namespace Sholto.Interface.Controller.Tests;
 
@@ -16,7 +17,7 @@ public class ControllerFeedbackTransitionTests
 
     private ControllerFeedback Make()
     {
-        var feedback = new ControllerFeedback(_surface, _bus, new LoopLightBlinker(_surface, _clock));
+        var feedback = new ControllerFeedback(_surface, _bus, new LoopLightBlinker(_surface, _clock), new NullPlayLightChase(_surface));
         feedback.Subscribe();
         return feedback;
     }

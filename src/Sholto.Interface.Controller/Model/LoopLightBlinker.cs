@@ -3,7 +3,7 @@ using Sholto.Data.Timing;
 
 namespace Sholto.Interface.Controller.Model;
 
-public sealed class LoopLightBlinker(IControlSurface surface, IFrameClock clock) : ILoopLightBlinker, IFrameTickHandler
+public sealed class LoopLightBlinker(ILoopLightSink surface, IFrameClock clock) : ILoopLightBlinker, IFrameTickHandler
 {
     private const int Decks = 2;
     /// <summary>Half of a loop LED's blink period: the end-of-track PLAY flash's rhythm (400 ms lit, 400 ms dark),
@@ -12,7 +12,7 @@ public sealed class LoopLightBlinker(IControlSurface surface, IFrameClock clock)
     /// <summary>Interface order on the frame clock (the App core is 0..99).</summary>
     private const int FrameOrder = 100;
 
-    private readonly IControlSurface _surface = surface;
+    private readonly ILoopLightSink _surface = surface;
     private readonly IFrameClock _clock = clock;
     private readonly bool[] _loop = new bool[Decks];
     private readonly bool[] _loopInPending = new bool[Decks];

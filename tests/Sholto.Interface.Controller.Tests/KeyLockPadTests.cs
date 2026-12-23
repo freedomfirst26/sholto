@@ -6,6 +6,7 @@ using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -73,7 +74,7 @@ public class KeyLockPadTests
     {
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)));
+        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)), new NullPlayLightChase(surface));
         feedback.Subscribe();
 
         bus.Publish(new DeckKeyLockChanged(0, true));
@@ -89,7 +90,7 @@ public class KeyLockPadTests
     {
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)));
+        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)), new NullPlayLightChase(surface));
         feedback.Subscribe();
 
         bus.Publish(new DeckKeyLockChanged(0, true));
@@ -107,7 +108,7 @@ public class KeyLockPadTests
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Publish(new DeckKeyLockChanged(1, true));
-        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)));
+        using var feedback = new ControllerFeedback(surface, bus, new LoopLightBlinker(surface, new ManualFrameClock(T0)), new NullPlayLightChase(surface));
 
         feedback.Subscribe();
         Assert.Equal(PadLight.On, surface.Pads[1, (int)PadPage.KeyShift, 0]);
@@ -124,7 +125,7 @@ public class KeyLockPadTests
         var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)));
+        using var feedback = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)), new NullPlayLightChase(controller));
         feedback.Subscribe();
         midi.Sent.Clear();
 

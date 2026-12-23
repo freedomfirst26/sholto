@@ -18,7 +18,7 @@ namespace Sholto.Interface.Controller;
 /// caused it. A scripted surface has no LEDs to drive, but still has to answer to
 /// the shape — its implementations are simply no-ops for the output side.</para>
 /// </summary>
-public interface IControlSurface : IDisposable
+public interface IControlSurface : ILoopLightSink, IDisposable
 {
     /// <summary>High-level semantic events for the App.</summary>
     event Action<ControllerEvent>? Action;
@@ -40,10 +40,6 @@ public interface IControlSurface : IDisposable
 
     /// <summary>Output command from the App (via ControllerFeedback): drive a deck's BEAT SYNC LED.</summary>
     void SetBeatSyncLight(int deck, bool on);
-
-    /// <summary>Output command from the App (via ControllerFeedback): drive a deck's loop IN and OUT LEDs. A blinking
-    /// LED is driven by ControllerFeedback alternating these values on the frame clock.</summary>
-    void SetLoopLights(int deck, bool inOn, bool outOn);
 
     /// <summary>Output command from the App (via ControllerFeedback): drive a deck's track-loaded light.</summary>
     void SetTrackLoadedLight(int deck, bool on);

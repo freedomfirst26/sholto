@@ -14,6 +14,7 @@ using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 
 namespace Sholto.Interface.Bench.Headless;
 
@@ -66,7 +67,9 @@ public sealed class HeadlessInputStackFactory(
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
-        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, new LoopLightBlinker(gestures.Surface, gestures.Clock));
+        var chaseOptions = Options.Create(new PlayLightChaseOptions { AudibleGain = new VocalClashOptions().AudibleGain });
+        var chase = new PlayLightChase(gestures.Surface, new PlayLightPattern(chaseOptions), new PlayLightHandover(chaseOptions), chaseOptions);
+        var feedback = new ControllerFeedback(gestures.Surface, _subscriber, new LoopLightBlinker(chase, gestures.Clock), chase);
         feedback.Subscribe();
 
         _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();

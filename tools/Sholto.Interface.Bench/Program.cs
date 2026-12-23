@@ -41,6 +41,7 @@ using Sholto.Interface.Bench.Stems;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 
 namespace Sholto.Interface.Bench;
 
@@ -75,7 +76,7 @@ internal static class Program
         var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs, beatFxCatalog).Create();
         var ledBus = new DataBus(new BenchHandlerFailureSink());
         var ledSurface = new ScriptedControlSurface();
-        var ledFeedback = new ControllerFeedback(ledSurface, ledBus, new LoopLightBlinker(ledSurface, new ManualFrameClock()));
+        var ledFeedback = new ControllerFeedback(ledSurface, ledBus, new LoopLightBlinker(ledSurface, new ManualFrameClock()), new NullPlayLightChase(ledSurface));
 
         // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
         var gpuPack = new GpuPackFolderFactory().Create();

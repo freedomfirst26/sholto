@@ -6,6 +6,7 @@ using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 using Sholto.Interface.Controller.Tests.Pipeline;
 
 namespace Sholto.Interface.Controller.Tests;
@@ -141,7 +142,7 @@ public class DdjFlx4ShiftPageTests
             foreach (var page in new[] { PadPage.Keyboard, PadPage.PadFx2, PadPage.KeyShift })
                 for (var pad = 0; pad < 8; pad++)
                     surface.SetPadLight(deck, page, pad, PadLight.On);   // whatever was there before
-        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()), new LoopLightBlinker(surface, new ManualFrameClock(T0)));
+        using var feedback = new ControllerFeedback(surface, new DataBus(new ThrowingFailureSink()), new LoopLightBlinker(surface, new ManualFrameClock(T0)), new NullPlayLightChase(surface));
 
         feedback.Subscribe();
 
@@ -186,7 +187,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var live = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)));
+        using var live = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)), new NullPlayLightChase(controller));
         live.Subscribe();
         bus.Publish(new PadPageChanged(0, PadPage.HotCue));
         midi.Sent.Clear();
@@ -211,7 +212,7 @@ public class DdjFlx4ShiftPageTests
         var controller = new ControllerSurface(midi);
         controller.Connect();
         var bus = new DataBus(new ThrowingFailureSink());
-        using var feedback = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)));
+        using var feedback = new ControllerFeedback(controller, bus, new LoopLightBlinker(controller, new ManualFrameClock(T0)), new NullPlayLightChase(controller));
         feedback.Subscribe();
         midi.Sent.Clear();
 

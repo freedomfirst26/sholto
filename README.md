@@ -19,7 +19,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
-| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
+| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control, and its lights run with the beat of the playing deck. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot-cue tab** | A tab on each deck's right edge shows how many hot cues are set and slides out a list of all eight: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. It opens by itself when a loaded track has hot cues, which also show as numbered, named lines on the waveform and overview. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Beat FX (echo, reverb, flanger, filter sweep) on the FLX4's BEAT FX section. |

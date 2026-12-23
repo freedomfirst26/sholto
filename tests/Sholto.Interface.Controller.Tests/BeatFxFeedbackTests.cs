@@ -1,4 +1,5 @@
 using Sholto.Interface.Controller.Model;
+using Sholto.Interface.Controller.PlayLights;
 using Sholto.TestSupport.Allocation;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Messaging;
@@ -19,7 +20,7 @@ public class BeatFxFeedbackTests
 
     private ControllerFeedback Make(ControllerSurface controller)
     {
-        var feedback = new ControllerFeedback(controller, _bus, new LoopLightBlinker(controller, _clock));
+        var feedback = new ControllerFeedback(controller, _bus, new LoopLightBlinker(controller, _clock), new NullPlayLightChase(controller));
         feedback.Subscribe();
         return feedback;
     }
@@ -50,7 +51,7 @@ public class BeatFxFeedbackTests
     public void Reapply_repaints_the_light()
     {
         var surface = new RecordingControlSurface();
-        using var feedback = new ControllerFeedback(surface, _bus, new LoopLightBlinker(surface, _clock));
+        using var feedback = new ControllerFeedback(surface, _bus, new LoopLightBlinker(surface, _clock), new NullPlayLightChase(surface));
         feedback.Subscribe();
         _bus.Publish(State(on: true));
         surface.BeatFxOn = false;

@@ -30,6 +30,7 @@ using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
+using Sholto.Interface.Controller.PlayLights;
 using Sholto.Interface.Mcp;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
@@ -79,6 +80,7 @@ public sealed class SholtoOptions
     public IOptions<GridHealthOptions> GridHealth { get; }
     public IOptions<RenderingOptions> Rendering { get; }
     public IOptions<LoadOptions> Load { get; }
+    public IOptions<PlayLightChaseOptions> PlayLightChase { get; }
     public IOptions<HotCueOptions> HotCue { get; }
 
     /// <summary>Manual LOOP IN / LOOP OUT: quantize, the shortest loop, the edge adjust step.</summary>
@@ -185,6 +187,8 @@ public sealed class SholtoOptions
         GridHealth = Options.Create(new GridHealthOptions());
         Rendering = Options.Create(new RenderingOptions());
         Load = Options.Create(new LoadOptions());
+        // "Heard in the main mix" is decided in one place: the vocal clash warning's gain.
+        PlayLightChase = Options.Create(new PlayLightChaseOptions { AudibleGain = VocalClash.Value.AudibleGain });
         HotCue = Options.Create(new HotCueOptions());
         ManualLoop = Options.Create(new ManualLoopOptions());
         MemoryCue = Options.Create(new MemoryCueOptions());

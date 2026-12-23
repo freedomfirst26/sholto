@@ -14,9 +14,10 @@ namespace Sholto.Data.Decks;
 /// <param name="FirstDownbeatSec">Time of bar 0.</param>
 /// <param name="BarPeriodSec">Seconds per bar.</param>
 /// <param name="TotalBars">Whole bars in the track (the minimap's bar-axis length).</param>
+/// <param name="BeatsPerBar">Beats in a bar of the grid.</param>
 public readonly record struct DeckSectionsChanged(
     int Deck, IReadOnlyList<DeckSection> Sections, DeckPhraseGrid PhraseGrid,
-    double FirstDownbeatSec, double BarPeriodSec, int TotalBars) : IStateEvent
+    double FirstDownbeatSec, double BarPeriodSec, int TotalBars, int BeatsPerBar = 4) : IStateEvent
 {
     public int Slot => Deck;
 }

@@ -135,7 +135,7 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
         int totalBars = grid.IsEmpty ? 0 : (int)(grid.DurationSec / grid.BarPeriodSec);
         _publisher.Publish(new DeckSectionsChanged(
             _session.Index, sections, new DeckPhraseGrid(_session.PhraseGrid.PhaseBar, _session.PhraseGrid.PhraseBars),
-            grid.FirstDownbeatSec, grid.BarPeriodSec, totalBars));
+            grid.FirstDownbeatSec, grid.BarPeriodSec, totalBars, grid.BeatsPerBar));
     }
 
     private void PublishTempo() =>
