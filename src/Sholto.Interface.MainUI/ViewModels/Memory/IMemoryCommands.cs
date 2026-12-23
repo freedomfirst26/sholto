@@ -1,9 +1,9 @@
 using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 
-namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+namespace Sholto.Interface.MainUI.ViewModels.Memory;
 
-/// <summary>The memory panel's and the waveform's actions on one deck's memory points: each sends exactly one
+/// <summary>The memory list's and the waveform's actions on one deck's memory points: each sends exactly one
 /// command, with the MainUI origin naming what on screen was used (<paramref name="gesture"/>).</summary>
 public interface IMemoryCommands
 {

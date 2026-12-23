@@ -18,8 +18,8 @@ public sealed class DemoStateSeeder(IEventPublisher publisher, MainViewModel vm,
     /// <summary>Deck 1's memory as a DJ would have built it, for the docs picture ("MemoryDemo"): the harness has no
     /// memory store, so the App's state events are published the way the memory and loop areas publish them. On the
     /// beats round the playhead (the waveform shows about three bars): three memory cues (one named), two saved loops
-    /// (the later one active), two hot cues and a running 2-beat loop that is also a saved loop; then the memory panel
-    /// opens. Pause the deck first so the playhead stays inside the loop.</summary>
+    /// (the later one active), two hot cues and a running 2-beat loop that is also a saved loop; then the
+    /// slide-out shows its memory side. Pause the deck first so the playhead stays inside the loop.</summary>
     public void SeedMemory()
     {
         var deck = _deck1;
@@ -45,8 +45,9 @@ public sealed class DemoStateSeeder(IEventPublisher publisher, MainViewModel vm,
         ]));
         _publisher.Publish(new DeckLoopChanged(0, true, B(-1), B(1)));
         _settler.Settle();
-        if (_vm.Deck1 is not DeckViewModel deck1) throw new InvalidOperationException("MemoryDemo needs the real deck 1 view model.");
-        deck1.ToggleMemoryPanel();
+        var pane = _vm.CuePane1 ?? throw new InvalidOperationException("MemoryDemo needs deck 1's slide-out.");
+        if (!pane.IsOpen) pane.Toggle();
+        pane.ShowMemory();
         _settler.Settle();
     }
 

@@ -1,14 +1,13 @@
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
+using Sholto.Interface.MainUI.ViewModels.CuePane;
 
-namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+namespace Sholto.Interface.MainUI.ViewModels.Memory;
 
-/// <summary>One row of the memory panel: a memory cue or a saved loop as the App last described it, plus the row's
-/// own presentation state (renaming, picking a colour). Every change is a command; the row changes when the App
-/// answers with a new list. The same row is kept for the same point id while the panel lives.</summary>
-public sealed class MemoryRowViewModel(IMemoryCommands commands) : INotifyPropertyChanged
+/// <summary>One row of the slide-out's memory side: a memory cue or a saved loop as the App last described it, and its
+/// edit popover. Every change is a command; the row changes when the App answers with a new list. The same row is kept
+/// for the same point id while the list lives.</summary>
+public sealed class MemoryRowViewModel(IMemoryCommands commands) : CueEditViewModel
 {
     private readonly IMemoryCommands _commands = commands;
 
@@ -16,11 +15,8 @@ public sealed class MemoryRowViewModel(IMemoryCommands commands) : INotifyProper
     private string _position = "";
     private double? _lengthBeats;
     private bool _isRunning;
-    private bool _isRenaming;
-    private string _editName = "";
-    private bool _isPickingColour;
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public override int MaxNameLength => 64;
 
     /// <summary>Takes the App's latest view of the point. <paramref name="position"/> is "bar.beat";
     /// <paramref name="lengthBeats"/> a saved loop's length in grid beats (null for a memory cue or with no grid).</summary>
@@ -76,58 +72,20 @@ public sealed class MemoryRowViewModel(IMemoryCommands commands) : INotifyProper
     /// <summary>The saved loop playing as the running loop now.</summary>
     public bool IsRunning => _isRunning;
 
-    /// <summary>The name box is open.</summary>
-    public bool IsRenaming => _isRenaming;
-
-    /// <summary>The text in the name box while renaming.</summary>
-    public string EditName
-    {
-        get => _editName;
-        set => Set(ref _editName, value ?? "", nameof(EditName));
-    }
-
-    /// <summary>The eight colour swatches are showing.</summary>
-    public bool IsPickingColour => _isPickingColour;
-
-    /// <summary>Click the row: call the point.</summary>
+    /// <summary>Click the bar number: go there (a saved loop also switches on).</summary>
     public void Call() => _commands.Call(_point.Id, "click");
 
-    /// <summary>Set the name (blank clears it). Sends nothing when the name would not change.</summary>
-    public void Rename(string? name)
+    /// <summary>Click the row: open the popover with its name and colours.</summary>
+    public void BeginEdit() => Open(_point.Name, _point.Colour);
+
+    /// <summary>Recolour the point (the waveform's right-click menu).</summary>
+    public void SetColour(CueColour colour) => Apply(colour, _point.Name ?? "");
+
+    protected override void Apply(CueColour colour, string name)
     {
-        var trimmed = name?.Trim();
-        var newName = string.IsNullOrEmpty(trimmed) ? null : trimmed;
-        if (newName == _point.Name) return;
-        _commands.Update(_point with { Name = newName }, "rename");
-    }
-
-    /// <summary>Double-click the name: open the name box with the current name.</summary>
-    public void BeginRename()
-    {
-        EditName = _point.Name ?? "";
-        Set(ref _isRenaming, true, nameof(IsRenaming));
-    }
-
-    /// <summary>Enter or leaving the box: save the typed name and close the box.</summary>
-    public void CommitRename()
-    {
-        if (!_isRenaming) return;
-        Set(ref _isRenaming, false, nameof(IsRenaming));
-        Rename(_editName);
-    }
-
-    /// <summary>Esc in the box: close it, keep the old name.</summary>
-    public void CancelRename() => Set(ref _isRenaming, false, nameof(IsRenaming));
-
-    /// <summary>Click the colour dot: show or hide the eight swatches.</summary>
-    public void ToggleColourPicker() => Set(ref _isPickingColour, !_isPickingColour, nameof(IsPickingColour));
-
-    /// <summary>Pick a swatch: recolour the point and hide the swatches.</summary>
-    public void SetColour(CueColour colour)
-    {
-        Set(ref _isPickingColour, false, nameof(IsPickingColour));
-        if (colour == _point.Colour) return;
-        _commands.Update(_point with { Colour = colour }, "colour");
+        var trimmed = name.Trim();
+        var edited = _point with { Colour = colour, Name = trimmed.Length == 0 ? null : trimmed };
+        if (edited != _point) _commands.Update(edited, "edit");
     }
 
     /// <summary>The star: make this saved loop the track's active loop, or stop it being one. Memory cues have none.</summary>
@@ -138,14 +96,9 @@ public sealed class MemoryRowViewModel(IMemoryCommands commands) : INotifyProper
     }
 
     /// <summary>The ×: delete the point.</summary>
-    public void Delete() => _commands.Delete(_point.Id, "delete");
-
-    private void Set<T>(ref T field, T value, string name)
+    public void Delete()
     {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return;
-        field = value;
-        Notify(name);
+        _commands.Delete(_point.Id, "delete");
+        Close();
     }
-
-    private void Notify([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

@@ -3,7 +3,7 @@ using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 
-namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+namespace Sholto.Interface.MainUI.ViewModels.Memory;
 
 /// <summary>Sends one deck's memory-point commands (see <see cref="IMemoryCommands"/>).</summary>
 public sealed class MemoryCommands(int deck, ICommandSender sender) : IMemoryCommands
