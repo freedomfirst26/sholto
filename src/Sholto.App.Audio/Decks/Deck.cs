@@ -445,6 +445,12 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <see cref="DeckLooping.EnableBeatLoop"/> for the full behaviour.</summary>
     public void EnableBeatLoop(int bars) => _loops.EnableBeatLoop(bars);
 
+    /// <summary>Engage a loop of a length in beats. See <see cref="DeckLooping.EnableBeatLoopBeats"/>.</summary>
+    public void EnableBeatLoopBeats(double beats) => _loops.EnableBeatLoopBeats(beats);
+
+    /// <summary>A BEAT LOOP pad press. See <see cref="DeckLooping.ResizeOrToggleBeatLoopBeats"/>.</summary>
+    public void ResizeOrToggleBeatLoopBeats(double beats) => _loops.ResizeOrToggleBeatLoopBeats(beats);
+
     /// <summary>Halve the active loop's length. See <see cref="DeckLooping.HalveLoop"/>.</summary>
     public void HalveLoop() => _loops.HalveLoop();
 

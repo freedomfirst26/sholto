@@ -35,6 +35,12 @@ internal sealed class DeckLooping(
     /// wrap-crossfade tail has nowhere to fit.</summary>
     private const long MinLoopLengthSamples = 64;
 
+    private const int BeatsPerBar = 4;
+    // Halving a bar this many times reaches 1/1024 of a beat; nothing a pad asks for is shorter.
+    private const int MaxHalvings = 12;
+    // A ratio of 2^12 or more is further than any two pad lengths (1/4 to 32 beats) apart.
+    private const int MaxResizeSteps = 12;
+
     private readonly Func<StemMixDataProvider?> _stemProvider = stemProvider;
     private readonly Func<TrackAnalysis> _analysis = analysis;
     private readonly Func<long> _positionFrames = positionFrames;
@@ -63,7 +69,58 @@ internal sealed class DeckLooping(
     /// — confirmed with the user's workflow — we treat the parameter as BARS,
     /// not beats. Default 4 = a 4-bar loop, which is the musically useful
     /// scale for DJing (it's a phrase, not just a beat).</para></summary>
-    public void EnableBeatLoop(int bars)
+    public void EnableBeatLoop(int bars) => ToggleGridLoop(bars, halvings: 0);
+
+    /// <inheritdoc/>
+    public void EnableBeatLoopBeats(double beats)
+    {
+        if (!(beats > 0)) return;
+        if (beats >= BeatsPerBar)
+        {
+            var bars = beats / BeatsPerBar;
+            if (bars == Math.Floor(bars) && bars <= int.MaxValue) EnableBeatLoop((int)bars);
+            return;
+        }
+
+        var halvings = 0;
+        double length = BeatsPerBar;
+        while (length > beats && halvings < MaxHalvings)
+        {
+            length /= 2;
+            halvings++;
+        }
+        if (length == beats) ToggleGridLoop(1, halvings);
+    }
+
+    /// <inheritdoc/>
+    public void ResizeOrToggleBeatLoopBeats(double beats)
+    {
+        if (!(beats > 0)) return;
+        if (_activeLoop is null) { EnableBeatLoopBeats(beats); return; }
+        if (_activeLoopBeats == beats) { ExitLoop(); return; }
+
+        if (DoublingsBetween(_activeLoopBeats, beats) is { } doublings) StepLength(doublings);
+        else
+        {
+            ExitLoop();
+            EnableBeatLoopBeats(beats);
+        }
+    }
+
+    /// <summary>How many doublings (negative: halvings) take a loop of <paramref name="current"/> beats to
+    /// <paramref name="wanted"/>; null when the current length is unknown or the ratio is not a power of two.</summary>
+    private int? DoublingsBetween(double? current, double wanted)
+    {
+        if (current is not > 0) return null;
+        var doublings = Math.Round(Math.Log2(wanted / current.Value));
+        return Math.Abs(doublings) < MaxResizeSteps && current.Value * Math.Pow(2, doublings) == wanted
+            ? (int)doublings
+            : null;
+    }
+
+    /// <summary>Exit the running loop, or engage one of <paramref name="bars"/> bars on the grid, its length halved
+    /// <paramref name="halvings"/> times before it is published.</summary>
+    private void ToggleGridLoop(int bars, int halvings)
     {
         if (_activeLoop is not null) { ExitLoop(); return; }
         var stemProvider = _stemProvider();
@@ -177,63 +234,76 @@ internal sealed class DeckLooping(
             return;
         }
 
+        double wantedBeats = bars * 4.0;
+        var (region, loopBeats) = Step(new LoopRegion(inSample, outSample), wantedBeats, -halvings);
+
         // Build the wrap-crossfade tail BEFORE publishing the loop region, so
         // the audio thread can't see a loop active without a tail to fade
         // with. (SetLoop publishes the region as one immutable snapshot, and
         // BuildLoopTail's Volatile.Write completes before that publish.)
-        stemProvider.BuildLoopTail(outSample);
-
-        var region = new LoopRegion(inSample, outSample);
+        stemProvider.BuildLoopTail(region.EndSample);
         _activeLoop = region;
-        _activeLoopBeats = bars * 4.0;
+        _activeLoopBeats = loopBeats;
         stemProvider.SetLoop(region);
-        double actualLen = (outSample - inSample) / 2.0 / AudioFileDecoder.TargetSampleRate;
-        double expectedLen = bars * secondsPerBar;
-        _log.Info($"loop ON [{_mode}]: {bars} bars @ {bpm:F1} BPM, {inSec:F3}s → {outSec:F3}s, length {actualLen:F3}s (expected {expectedLen:F3}s, source: {source})");
+        double actualLen = region.LengthSamples / 2.0 / AudioFileDecoder.TargetSampleRate;
+        double expectedLen = bars * secondsPerBar / Math.Pow(2, halvings);
+        string size = halvings == 0 ? $"{bars} bars" : $"{loopBeats:0.####} beats";
+        _log.Info($"loop ON [{_mode}]: {size} @ {bpm:F1} BPM, {inSec:F3}s → {inSec + actualLen:F3}s, length {actualLen:F3}s (expected {expectedLen:F3}s, source: {source})");
         LoopChanged?.Invoke(region);
     }
 
     /// <summary>Halve the active loop's length (loop-in stays, loop-out moves).
     /// Floor at 64 samples. No-op if not looping.</summary>
-    public void HalveLoop()
-    {
-        var stemProvider = _stemProvider();
-        if (_activeLoop is null || stemProvider is null) return;
-        var r = _activeLoop.Value;
-        long newLen = r.LengthSamples / 2;
-        if (newLen < MinLoopLengthSamples) { _log.Info("loop: at minimum length"); return; }
-        // Keep loop-out frame-aligned (stereo, so even).
-        newLen &= ~1L;
-        var next = new LoopRegion(r.StartSample, r.StartSample + newLen);
-        _activeLoop = next;
-        _activeLoopBeats /= 2;
-        stemProvider.BuildLoopTail(next.EndSample);
-        stemProvider.SetLoop(next);
-        _log.Info($"loop ½×: now {next.LengthSamples} samples");
-        LoopChanged?.Invoke(next);
-    }
+    public void HalveLoop() => StepLength(-1);
 
     /// <summary>Double the active loop's length, clamped to track end. No-op if
     /// not looping.</summary>
-    public void DoubleLoop()
+    public void DoubleLoop() => StepLength(1);
+
+    /// <summary>Double the running loop <paramref name="doublings"/> times (negative: halve it) and publish the result
+    /// once. A loop already at the shortest length is left alone.</summary>
+    private void StepLength(int doublings)
     {
         var stemProvider = _stemProvider();
-        if (_activeLoop is null || stemProvider is null) return;
-        var r = _activeLoop.Value;
-        long newLen = r.LengthSamples * 2;
-        long maxSample = _sampleCount() * 2;
-        long newOut = r.StartSample + newLen;
-        bool clamped = newOut > maxSample;
-        if (clamped) newOut = maxSample;
-        if (newOut <= r.StartSample) return;
-        var next = new LoopRegion(r.StartSample, newOut & ~1L);
-        _activeLoop = next;
-        // Cut short by the track's end, the loop is no longer a whole number of the grid's beats.
-        _activeLoopBeats = clamped ? null : _activeLoopBeats * 2;
+        if (_activeLoop is not { } running || stemProvider is null) return;
+        if (doublings > 0 && running.StartSample >= _sampleCount() * 2) return;   // no track left to grow into
+        var (next, beats) = Step(running, _activeLoopBeats, doublings);
+        // A halving always shortens, so an unchanged loop means none fitted. A doubling stuck at the track's end
+        // still publishes: its length in beats is no longer known.
+        if (doublings < 0 && next == running) return;
+
         stemProvider.BuildLoopTail(next.EndSample);
+        _activeLoop = next;
+        _activeLoopBeats = beats;
+        // Even with a scratch holding the wrap off, unlike ResizeLoop: a halve or double puts the loop back in.
         stemProvider.SetLoop(next);
-        _log.Info($"loop 2×: now {next.LengthSamples} samples");
+        _log.Info($"loop {(doublings == -1 ? "½" : $"{Math.Pow(2, doublings):0.####}")}×: now {next.LengthSamples} samples");
         LoopChanged?.Invoke(next);
+    }
+
+    /// <summary>The loop <paramref name="region"/> becomes after <paramref name="doublings"/> doublings (negative:
+    /// halvings) from the same loop-in. Worked out a step at a time, because each halving rounds down to a whole
+    /// frame and stops at the shortest loop, and each doubling stops at the track's end.</summary>
+    private (LoopRegion Region, double? Beats) Step(LoopRegion region, double? beats, int doublings)
+    {
+        for (var i = doublings; i < 0; i++)
+        {
+            long length = region.LengthSamples / 2;
+            if (length < MinLoopLengthSamples) { _log.Info("loop: at minimum length"); break; }
+            // Keep loop-out frame-aligned (stereo, so even).
+            region = region with { EndSample = region.StartSample + (length & ~1L) };
+            beats /= 2;
+        }
+
+        long maxSample = _sampleCount() * 2;
+        for (var i = 0; i < doublings; i++)
+        {
+            long end = region.StartSample + region.LengthSamples * 2;
+            // Cut short by the track's end, the loop is no longer a whole number of the grid's beats.
+            beats = end > maxSample ? null : beats * 2;
+            region = region with { EndSample = Math.Min(end, maxSample) };
+        }
+        return (region, beats);
     }
 
     /// <summary>Exit the active loop; playback continues forward from the

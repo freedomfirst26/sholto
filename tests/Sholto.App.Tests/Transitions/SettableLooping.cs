@@ -19,6 +19,14 @@ internal sealed class SettableLooping : IDeckLooping
     {
     }
 
+    public void EnableBeatLoopBeats(double beats)
+    {
+    }
+
+    public void ResizeOrToggleBeatLoopBeats(double beats)
+    {
+    }
+
     public void HalveLoop()
     {
     }
