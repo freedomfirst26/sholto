@@ -9,16 +9,16 @@ namespace Sholto.App.Analysis.Stores;
 /// </summary>
 public interface IGridAdjustmentStore
 {
-    /// <summary>Returns (bpmOverride, offsetSec) for the track, or null if no adjustment has
+    /// <summary>Returns the saved adjustment for the track, or null if no adjustment has
     /// been saved or the one saved was made against a different <paramref name="gridVersion"/>
     /// (the row is kept, not deleted).</summary>
-    Task<(double? BpmOverride, double OffsetSec)?> TryGetAsync(string filePath, int gridVersion);
+    Task<SavedGridAdjustment?> TryGetAsync(string filePath, int gridVersion);
 
     /// <summary>Upsert the adjustment for a track, stamped with <paramref name="gridVersion"/>.
     /// Pass bpmOverride=null to mean "use detected BPM" while still recording a phase offset.</summary>
     Task PutAsync(string filePath, double? bpmOverride, double offsetSec, int gridVersion);
 
-    /// <summary>The steady-tempo grid a library import (rekordbox) stored for the track, as (bpm, first
+    /// <summary>The steady-tempo grid a library import (rekordbox) stored for the track (bpm and first
     /// downbeat in track seconds), or null when none was imported.</summary>
-    Task<(double Bpm, double DownbeatSec)?> TryGetImportedAsync(string filePath);
+    Task<ImportedGrid?> TryGetImportedAsync(string filePath);
 }

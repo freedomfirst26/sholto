@@ -1,4 +1,4 @@
-namespace Sholto.App.Browsing.Rekordbox;
+namespace Sholto.App.Analysis.Stores;
 
 /// <summary>A steady-tempo 4/4 beatgrid read from rekordbox: its tempo and the track second of a downbeat (beat 1 of
 /// a bar).</summary>

@@ -174,7 +174,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
                 if (path != _currentFilePath()) return;
                 if (adj is not null)
                 {
-                    ApplyGridAdjustment(adj.Value.BpmOverride, adj.Value.OffsetSec);
+                    ApplyGridAdjustment(adj.BpmOverride, adj.OffsetSec);
                     await RecoverMatchedGridAsync(path);
                 }
                 else
