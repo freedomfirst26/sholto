@@ -4,13 +4,12 @@ using System.Globalization;
 using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 
-namespace Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+namespace Sholto.Interface.MainUI.ViewModels.Memory;
 
-/// <summary>One deck's memory panel (it slides over the disc like the tune editor) and the memory chip that opens
-/// it: one row per memory cue and saved loop, sorted by start, and the actions the waveform and minimap forward
-/// (call, move, resize the running loop). Whether it is open is presentation state, kept here; the points are the
-/// App's, set by the deck view model from <see cref="DeckMemoryChanged"/>.</summary>
-public sealed class MemoryPanelViewModel(IMemoryCommands commands) : INotifyPropertyChanged
+/// <summary>One deck's memory cues and saved loops: one row each, sorted by start, shown on the memory side of the
+/// deck's slide-out, and the actions the waveform and minimap forward (call, move, resize the running loop). The
+/// points are the App's, set by the deck view model from <see cref="DeckMemoryChanged"/>.</summary>
+public sealed class MemoryListViewModel(IMemoryCommands commands) : INotifyPropertyChanged
 {
     private const int BeatsPerBar = 4;
     // A position this close below a beat line counts as on it (float noise in seconds → beats).
@@ -23,46 +22,32 @@ public sealed class MemoryPanelViewModel(IMemoryCommands commands) : INotifyProp
     private int? _runningId;
     private double _firstDownbeatSec;
     private double _barPeriodSec;
-    private bool _isOpen;
-    private int _cueCount;
-    private int _loopCount;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>A row's name box has opened (the view focuses it).</summary>
-    public event Action<MemoryRowViewModel>? RenameStarted;
+    /// <summary>The App sent the deck's list, with this many points (also when nothing in it changed).</summary>
+    public event Action<int>? PointsArrived;
 
     /// <summary>One row per point, sorted by start.</summary>
     public ObservableCollection<MemoryRowViewModel> Rows { get; } = [];
 
-    public bool IsOpen => _isOpen;
-
-    /// <summary>How many memory cues the track has (the chip's pin count).</summary>
-    public int CueCount => _cueCount;
-
-    /// <summary>How many saved loops the track has (the chip's loop count).</summary>
-    public int LoopCount => _loopCount;
+    /// <summary>How many memory cues and saved loops the track has.</summary>
+    public int Count => _points.Length;
 
     public bool IsEmpty => _points.Length == 0;
-
-    /// <summary>The chip: open the panel, or close it if it is open.</summary>
-    public void Toggle() => SetOpen(!_isOpen);
-
-    public void Open() => SetOpen(true);
-
-    /// <summary>Esc, a click on the backdrop, or the panel's ×.</summary>
-    public void Close() => SetOpen(false);
 
     /// <summary>The App's list for this deck (sorted by start).</summary>
     public void SetPoints(MemoryPoint[] points)
     {
+        var changed = points.Length != _points.Length;
         _points = points;
-        var cues = 0;
-        foreach (var p in points) if (!p.IsLoop) cues++;
-        SetCount(ref _cueCount, cues, nameof(CueCount));
-        SetCount(ref _loopCount, points.Length - cues, nameof(LoopCount));
-        Notify(nameof(IsEmpty));
+        if (changed)
+        {
+            Notify(nameof(Count));
+            Notify(nameof(IsEmpty));
+        }
         Rebuild();
+        PointsArrived?.Invoke(points.Length);
     }
 
     /// <summary>The saved loop playing as the running loop, or null.</summary>
@@ -103,15 +88,6 @@ public sealed class MemoryPanelViewModel(IMemoryCommands commands) : INotifyProp
     /// <summary>A running-loop handle dragged: move that edge.</summary>
     public void MoveLoopEdge(LoopEdge edge, double sec) => _commands.MoveLoopEdge(edge, sec, "drag");
 
-    /// <summary>Rename from a flag's menu: open the panel with that row's name box open.</summary>
-    public void BeginRename(int id)
-    {
-        if (RowFor(id) is not { } row) return;
-        Open();
-        row.BeginRename();
-        RenameStarted?.Invoke(row);
-    }
-
     /// <summary>"bar.beat" of a time, 1-based from the first downbeat (4 beats a bar); "m:ss" with no grid.</summary>
     public string PositionOf(double sec)
     {
@@ -142,25 +118,22 @@ public sealed class MemoryPanelViewModel(IMemoryCommands commands) : INotifyProp
             row.Update(p, PositionOf(p.StartSec), LengthBeatsOf(p), p.IsLoop && p.Id == _runningId);
             ordered.Add(row);
         }
-        foreach (var id in _rowsById.Keys.Where(id => !live.Contains(id)).ToList()) _rowsById.Remove(id);
+        foreach (var id in _rowsById.Keys.Where(id => !live.Contains(id)).ToList())
+        {
+            _rowsById[id].Close();
+            _rowsById.Remove(id);
+        }
 
-        if (ordered.SequenceEqual(Rows)) return;
-        Rows.Clear();
-        foreach (var row in ordered) Rows.Add(row);
-    }
-
-    private void SetOpen(bool open)
-    {
-        if (open == _isOpen) return;
-        _isOpen = open;
-        Notify(nameof(IsOpen));
-    }
-
-    private void SetCount(ref int field, int value, string name)
-    {
-        if (field == value) return;
-        field = value;
-        Notify(name);
+        // Only what moved: a row being edited keeps its place on screen, and its popover, when another point changes.
+        for (var i = Rows.Count - 1; i >= 0; i--)
+            if (!live.Contains(Rows[i].Id)) Rows.RemoveAt(i);
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            if (i < Rows.Count && ReferenceEquals(Rows[i], ordered[i])) continue;
+            var at = Rows.IndexOf(ordered[i]);
+            if (at < 0) Rows.Insert(i, ordered[i]);
+            else Rows.Move(at, i);
+        }
     }
 
     private void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

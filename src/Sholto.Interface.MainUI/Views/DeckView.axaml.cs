@@ -57,18 +57,6 @@ public partial class DeckView : UserControl
         if (DataContext is DeckViewModel vm) vm.ToggleKeyLock();
     }
 
-    /// <summary>The memory chip: open or close the memory panel.</summary>
-    private void OnMemoryChipClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is DeckViewModel vm) vm.ToggleMemoryPanel();
-    }
-
-    /// <summary>Click anywhere outside the memory panel (the transparent backdrop) closes it.</summary>
-    private void OnMemoryBackdropPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
-    {
-        if (DataContext is DeckViewModel vm) vm.CloseMemoryPanel();
-    }
-
     /// <summary>Right-click on the waveform away from any memory point, with vocal bars showing: "Not vocals" when the click
     /// is on a green bar, and "Restore detected vocals" to bring back every bar the DJ has erased.</summary>
     private void OpenVocalMenu(Control target, VocalRegion? bar)
@@ -91,11 +79,11 @@ public partial class DeckView : UserControl
     /// loops) and Delete, each acting on that point's row.</summary>
     private void OpenMemoryMenu(Control target, int id)
     {
-        if (DataContext is not DeckViewModel vm || vm.MemoryPanel.RowFor(id) is not { } row) return;
+        if (DataContext is not DeckViewModel vm || vm.Memory.RowFor(id) is not { } row) return;
         var palette = this.FindResource("SholtoWaveformPalette") as Theming.WaveformPalette;
 
         var rename = new MenuItem { Header = "Rename" };
-        rename.Click += (_, _) => vm.MemoryPanel.BeginRename(id);
+        rename.Click += (_, _) => CuePane?.EditMemory(id);
 
         var colour = new MenuItem { Header = "Colour" };
         var swatches = new List<MenuItem>();

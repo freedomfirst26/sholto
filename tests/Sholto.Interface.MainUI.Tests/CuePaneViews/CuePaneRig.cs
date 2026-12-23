@@ -15,6 +15,7 @@ using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 using CuePaneView = Sholto.Interface.MainUI.Views.CuePane;
 
 namespace Sholto.Interface.MainUI.Tests.CuePaneViews;
@@ -28,23 +29,27 @@ internal sealed class CuePaneRig
     private readonly TourTestWindow _window;
     private readonly DataBus _bus = new(new ThrowingFailureSink());
 
-    public CuePaneRig(int cues, bool reducedMotion = true, CuePaneOptions? options = null)
+    public CuePaneRig(int cues, bool reducedMotion = true, CuePaneOptions? options = null, MemoryPoint[]? memory = null)
     {
         AvaloniaTestApp.EnsureStarted();
-        Vm = new CuePaneViewModel(new CueDeckCardViewModel(0, _bus, _bus),
+        Vm = new CuePaneViewModel(new CueDeckCardViewModel(0, _bus, _bus), new MemoryListViewModel(new MemoryCommands(0, _bus)),
             Options.Create(options ?? new CuePaneOptions()), new FixedMotionPreference(reducedMotion));
         View = new CuePaneView { DataContext = Vm };
         var waveform = new Border { Background = Brushes.Black };
         waveform.PointerPressed += (_, _) => WaveformPresses++;
         _window = new TourTestWindow(Width, Height, new Panel { Children = { waveform, View } });
         _bus.Publish(new DeckContentChanged(0, new DeckTrack("/a.mp3", "T", "A", TimeSpan.FromMinutes(5)), DeckLoadState.Loaded, true, null));
+        Vm.Memory.SetGrid(0, 2.0);   // 120 BPM
+        Vm.Memory.SetPoints(memory ?? []);
         _bus.Publish(new DeckHotCuesChanged(0, [.. Enumerable.Range(0, cues).Select(i => new HotCue(i, 10 * i, (CueColour)i, $"Cue {i + 1}"))]));
-        OpenedOnLoad = Vm.IsOpen;
+        (OpenedOnLoad, OpenedOnMemory) = (Vm.IsOpen, Vm.IsMemorySide);
         Vm.Close();
         Settle();
     }
 
     public bool OpenedOnLoad { get; }
+    public bool OpenedOnMemory { get; }
+    public DataBus Bus => _bus;
     public int WaveformPresses { get; private set; }
     public CuePaneViewModel Vm { get; }
     public CuePaneView View { get; }
@@ -86,6 +91,13 @@ internal sealed class CuePaneRig
         Window.MouseDown(new Point(x, y), MouseButton.Left);
         Window.MouseUp(new Point(x, y), MouseButton.Left);
         Settle();
+    }
+
+    /// <summary>A real click at the middle of a control.</summary>
+    public void Click(Control on)
+    {
+        var at = on.TranslatePoint(new Point(on.Bounds.Width / 2, on.Bounds.Height / 2), Window)!.Value;
+        Click(at.X, at.Y);
     }
 
     public void Close() => _window.Close();

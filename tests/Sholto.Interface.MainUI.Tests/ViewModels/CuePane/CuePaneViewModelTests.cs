@@ -7,6 +7,7 @@ using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.Interface.MainUI.Tests.ViewModels.CuePane;
@@ -29,7 +30,7 @@ public class CuePaneViewModelTests
     {
         sender ??= new();
         var card = new CueDeckCardViewModel(0, new NoEvents(), sender);
-        return new CuePaneViewModel(card, Options.Create(new CuePaneOptions()), new FixedMotionPreference(false));
+        return new CuePaneViewModel(card, new MemoryListViewModel(new MemoryCommands(0, sender)), Options.Create(new CuePaneOptions()), new FixedMotionPreference(false));
     }
 
     [Fact]
@@ -75,6 +76,82 @@ public class CuePaneViewModelTests
         Load(pane);
         Cues(pane);
         Assert.False(pane.IsOpen);
+    }
+
+    private static void Memory(CuePaneViewModel pane, params MemoryPoint[] points) => pane.Memory.SetPoints(points);
+
+    private static readonly MemoryPoint Flag = new(7, 12, null, CueColour.Red, "In", false);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_track_with_only_memory_opens_on_the_memory_side_whichever_list_comes_first(bool hotFirst)
+    {
+        var pane = Pane();
+        Load(pane);
+        if (hotFirst) { Cues(pane); Assert.False(pane.IsOpen); Memory(pane, Flag); }
+        else { Memory(pane, Flag); Assert.False(pane.IsOpen); Cues(pane); }
+        Assert.True(pane.IsOpen);
+        Assert.True(pane.IsMemorySide);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_track_with_both_opens_on_the_hot_cues(bool hotFirst)
+    {
+        var pane = Pane();
+        Load(pane);
+        if (!hotFirst) Memory(pane, Flag);
+        Cues(pane, new HotCue(0, 10, CueColour.Pink, ""));
+        if (hotFirst) Memory(pane, Flag);
+        Assert.True(pane.IsOpen);
+        Assert.True(pane.IsHotSide);
+    }
+
+    [Fact]
+    public void Saving_the_first_memory_cue_mid_set_does_not_open_the_pane()
+    {
+        var pane = Pane();
+        Load(pane);
+        Cues(pane);
+        Memory(pane);
+        Assert.False(pane.IsOpen);
+        Memory(pane, Flag);
+        Assert.False(pane.IsOpen);
+    }
+
+    [Fact]
+    public void Opened_by_hand_it_starts_on_the_hot_cues_and_the_switch_changes_side()
+    {
+        var pane = Pane();
+        Load(pane);
+        Cues(pane);
+        Memory(pane, Flag);
+        pane.Close();
+        pane.Toggle();
+        Assert.True(pane.IsHotSide);
+        pane.ShowMemory();
+        Assert.True(pane.IsMemorySide);
+        Assert.False(pane.IsHotSide);
+        pane.ShowHotCues();
+        Assert.True(pane.IsHotSide);
+        Assert.True(pane.IsOpen);
+    }
+
+    [Fact]
+    public void Rename_on_the_waveform_opens_the_memory_side_and_asks_for_that_row()
+    {
+        var pane = Pane();
+        Load(pane);
+        Memory(pane, Flag);
+        var asked = new List<MemoryRowViewModel>();
+        pane.MemoryEditRequested += asked.Add;
+        pane.EditMemory(99);
+        Assert.False(pane.IsOpen);
+        pane.EditMemory(7);
+        Assert.True(pane.IsOpen && pane.IsMemorySide);
+        Assert.Same(pane.Memory.RowFor(7), Assert.Single(asked));
     }
 
     [Fact]

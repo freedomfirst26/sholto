@@ -101,7 +101,7 @@ write("vocal-clash",a)
 write("vocal-clash-unknown",clash_decks(vocals2=False)+[shot("clash-unknown")])
 # Memory cues and saved loops: deck 1 paused (P), then the "MemoryDemo" click target publishes its made-up memory
 # (three memory cues, one named; two saved loops, one active; two hot cues; a running loop that is a saved loop) and
-# opens the memory panel over the disc. 2x, cropped by compose.py to deck 1.
+# slides the list out on its memory side. 2x, cropped by compose.py to deck 1.
 a=base(x_sec=40, y_sec=5, theme=hero)+[{"action":"key","key":"P"},{"action":"wait","seconds":1.0},{"action":"click","target":"MemoryDemo"},
     {"action":"wait","seconds":0.6},shot("memory")]
 write("memory",a)
