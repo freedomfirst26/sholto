@@ -600,8 +600,8 @@
              Lives in the list's row (0) but anchored to its bottom edge, so the
              gradient extends *into* the list. Dark at the bottom (where the deck
              meets the list), fading transparent upward. -->
-        <Border Grid.Row="0" VerticalAlignment="Bottom" Height="32"
-                IsHitTestVisible="False">
+        <Border Name="ListShadow" Grid.Row="0" VerticalAlignment="Bottom" Height="32"
+                IsHitTestVisible="False" IsVisible="{Binding !ShowSetList}">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                     <GradientStop Color="Transparent" Offset="0.0"/>
@@ -609,6 +609,9 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
+
+        <!-- Under a set the list ends on a plain divider: its last row is read right to the edge. -->
+        <Border Name="SetListDivider" Grid.Row="1" IsHitTestVisible="False" IsVisible="{Binding ShowSetList}" Background="{DynamicResource SholtoBorder}"/>
 
         <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}" CuePane="{Binding $parent[Window].DataContext.CuePane1}"/>
         <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}" CuePane="{Binding $parent[Window].DataContext.CuePane2}"/>

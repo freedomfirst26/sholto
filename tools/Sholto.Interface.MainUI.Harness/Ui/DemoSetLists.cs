@@ -22,10 +22,13 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
     private readonly DateTime _today = new(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc);
     private List<SetListDetail> _sets = [];
 
-    /// <summary>The sets are saved, one after the other, as when Claude has made them.</summary>
-    public void Announce()
+    /// <summary>The sets are saved, one after the other, as when Claude has made them. A song of the first set
+    /// that a deck holds, by its title, takes that file, so the decks show its join.</summary>
+    public void Announce(IReadOnlyList<string?> onDecks)
     {
         _sets = [Mixed("Harbour Friday"), Repeated("Warm Up", 12, JoinState.Ready), Repeated("Peak Hour", 16, JoinState.Unplanned)];
+        _sets[0] = _sets[0] with { Songs = [.. _sets[0].Songs.Select(place =>
+            OnDeck(place, onDecks.FirstOrDefault(file => file?.EndsWith($" - {place.Song.Title}.mp3", StringComparison.Ordinal) == true)))] };
         foreach (var set in _sets) _publisher.Publish(new SetListsChanged(set.Id, set.Revision, Deleted: false));
     }
 

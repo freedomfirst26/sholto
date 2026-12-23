@@ -1,5 +1,6 @@
 using Sholto.Data.SetLists;
 using Sholto.Data.Transitions;
+using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.SetLists;
 
@@ -198,6 +199,54 @@ public class SetPlayViewModelTests
 
         Assert.Equal(200.5, windows.Create(Transition(TransitionStage.Idle), 0, _clock)!.LineSec);
     }
+
+    [Fact]
+    public void With_no_set_playing_the_decks_show_the_join_of_the_set_on_screen()
+    {
+        var onDecks = new SetJoinOnDecks(_rig.Bus);
+        onDecks.Show(_rig.Planned(_rig.Set, 100, 8));
+        var windows = new TransitionWindowFactory(_rig.Vm, onDecks);
+        var asked = 0;
+        windows.Changed += () => asked++;
+        var idle = Transition(TransitionStage.Idle);
+
+        _rig.Holds(0, "/music/song2.mp3");
+        _rig.Holds(1, "/music/song3.mp3");
+        Assert.Equal(1, asked);
+        Assert.Equal((200.5, 232.5, true, false), Shape(windows.Create(idle, 0, _clock)!));
+        Assert.Equal((16.5, 48.5, false, false), Shape(windows.Create(idle, 1, _clock)!));
+
+        // The playing set takes over, even before it has a join to show, and gives back when it stops.
+        _rig.Say(SetPlayStage.Loading);
+        Assert.Null(windows.Create(idle, 0, _clock));
+        Assert.Equal(2, asked);
+        _rig.SayOff();
+        Assert.NotNull(windows.Create(idle, 0, _clock));
+        Assert.Equal(3, asked);
+    }
+
+    [Theory]
+    [InlineData(TransitionStage.Armed, JoinStyle.Blend, true, false)]
+    [InlineData(TransitionStage.PreRoll, JoinStyle.Cut, false, true)]
+    [InlineData(TransitionStage.Running, JoinStyle.Blend, false, false)]
+    public void The_chip_between_the_decks_says_blend_or_cut_while_it_counts_down(TransitionStage stage, JoinStyle style, bool blend, bool cut)
+    {
+        _rig.Sets.PutSilently(_rig.Set with { Songs = [.. _rig.Set.Songs.Select(place => place with { ToNext = place.ToNext is { } join ? join with { Style = style } : null })] });
+        var chip = new TransitionChipViewModelFactory(_rig.Bus, setPlay: _rig.Vm).Create();
+        _rig.Bus.Publish(Transition(stage));
+        Assert.False(chip.IsBlend || chip.IsCut);   // queued by hand: no set, no style
+
+        var told = new List<string?>();
+        chip.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        _rig.Say(stage == TransitionStage.Running ? SetPlayStage.Running : SetPlayStage.Armed, bars: 6);
+
+        Assert.Equal((blend, cut), (chip.IsBlend, chip.IsCut));
+        Assert.Contains(nameof(chip.IsBlend), told);
+        Assert.Contains(nameof(chip.IsCut), told);
+    }
+
+    private (double Line, double End, bool Outgoing, bool Countdown) Shape(WaveformTransitionWindow window) =>
+        (window.LineSec, window.EndSec, window.IsOutgoing, window.ShowCountdown);
 
     private TransitionChanged Transition(TransitionStage stage) => new(stage, 0, 1, 152, 16, 16, 6, 0, false, TransitionRefusal.None);
 }

@@ -131,3 +131,7 @@ save(crop(load("tracklist-analyse"),(0,34,340,66),2),"tracklist-analyse")
 # Section colours on the main waveform: deck 1's minimap and waveform row, 2x. Window coordinates measured from the
 # harness shot: deck 1's minimap labels from y 296, the waveform row ending at y 584. Re-measure when the deck layout changes.
 save(crop(load("waveform-sections"),(0,296,1200,584),2),"waveform-sections")
+# Set lists (1440x1038 window, rows from y 68): the list with its third join open, down to deck 1's section map (y 438-502),
+# where the join of the two loaded songs is marked, 2x; and the whole window while the set plays.
+save(crop(load("set-review"),(0,30,1440,502),2),"set-list-join")
+save(load("set-playing"),"set-list-playing")

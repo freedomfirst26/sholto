@@ -89,14 +89,14 @@
                                         <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"
                                                    Foreground="{DynamicResource SholtoTextBright}" VerticalAlignment="Center"/>
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" ToolTip.Tip="Songs" Background="Transparent">
-                                            <Viewbox Width="14" Height="14"><Panel Width="24" Height="24"><Path Data="{StaticResource SetListSongsIcon}" Fill="{DynamicResource SholtoTextMuted}"/></Panel></Viewbox>
-                                            <TextBlock Text="{Binding Songs}" FontSize="13" Foreground="{DynamicResource SholtoTextMuted}" VerticalAlignment="Center"/>
+                                            <Viewbox Width="15" Height="15"><Panel Width="24" Height="24"><Path Data="{StaticResource SetListSongsIcon}" Fill="{DynamicResource SholtoMint}"/></Panel></Viewbox>
+                                            <TextBlock Text="{Binding Songs}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" ToolTip.Tip="Joins planned" Background="Transparent"
                                                     IsVisible="{Binding HasJoins}">
-                                            <Panel IsVisible="{Binding IsAllPlanned}"><Viewbox Width="14" Height="14"><Panel Width="24" Height="24"><Path Data="{StaticResource SetJoinDoneIcon}" Fill="{DynamicResource SholtoStatusOk}"/></Panel></Viewbox></Panel>
-                                            <Panel IsVisible="{Binding IsPartPlanned}"><Viewbox Width="14" Height="14"><Panel Width="24" Height="24"><Path Data="{StaticResource SyncLinkLockedGlyph}" Fill="{DynamicResource SholtoPrimary}"/></Panel></Viewbox></Panel>
-                                            <Panel IsVisible="{Binding IsUnplanned}"><Viewbox Width="14" Height="14"><Panel Width="24" Height="24"><Path Data="{StaticResource SetJoinUnplannedIcon}" Fill="{DynamicResource SholtoTextMuted}"/></Panel></Viewbox></Panel>
+                                            <Panel IsVisible="{Binding IsAllPlanned}"><Viewbox Width="17" Height="17"><Panel Width="24" Height="24"><Path Data="{StaticResource SetJoinDoneIcon}" Fill="{DynamicResource SholtoStatusOk}"/></Panel></Viewbox></Panel>
+                                            <Panel IsVisible="{Binding IsPartPlanned}"><Viewbox Width="17" Height="17"><Panel Width="24" Height="24"><Path Data="{StaticResource SyncLinkLockedGlyph}" Fill="{DynamicResource SholtoPrimary}"/></Panel></Viewbox></Panel>
+                                            <Panel IsVisible="{Binding IsUnplanned}"><Viewbox Width="17" Height="17"><Panel Width="24" Height="24"><Path Data="{StaticResource SetJoinUnplannedIcon}" Fill="{DynamicResource SholtoTextMuted}"/></Panel></Viewbox></Panel>
                                             <TextBlock Text="{Binding JoinsText}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Grid>
