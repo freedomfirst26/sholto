@@ -35,7 +35,7 @@ internal sealed class LibrarySessionRig
     /// <param name="deck1Provider">Replaces deck 1's analysis provider (the one a forced re-analysis uses), or null.</param>
     public LibrarySessionRig(IAppThread appThread, IAnalysisProvider? deck1Provider, params Track[] tracks)
         : this(appThread, new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create(), deck1Provider)).Session,
-            new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create())).Session, tracks)
+            new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()), index: 1).Session, tracks)
     {
     }
 

@@ -21,6 +21,7 @@ public sealed class GlanceViewModel :
     IFrameTickHandler,
     IEventHandler<LoadConfirmPending>,
     IEventHandler<LoadAccepted>,
+    IEventHandler<TrackAlreadyOnDeck>,
     IEventHandler<LibraryRowsChanged>,
     IEventHandler<TrackSummaryChanged>,
     IEventHandler<TrackListChanged>,
@@ -93,6 +94,7 @@ public sealed class GlanceViewModel :
         clock.Subscribe(this, ClockOrder);
         subscriber.Subscribe<LoadConfirmPending>(this);
         subscriber.Subscribe<LoadAccepted>(this);
+        subscriber.Subscribe<TrackAlreadyOnDeck>(this);
         subscriber.Subscribe<LibraryRowsChanged>(this);
         subscriber.Subscribe<TrackSummaryChanged>(this);
         subscriber.Subscribe<TrackListChanged>(this);
@@ -500,6 +502,8 @@ public sealed class GlanceViewModel :
     }
 
     public void Handle(in LoadAccepted e) => Close();
+
+    public void Handle(in TrackAlreadyOnDeck e) => Close();
 
     // A new crate or tag shows in the rail at once (the typed rail text still filters it).
     public void Handle(in CrateCreated e) { if (IsOpen) RefreshRail(); }

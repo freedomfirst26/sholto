@@ -93,6 +93,18 @@ public sealed class AppSnapshotTests : IDisposable
     }
 
     [Fact]
+    public void A_track_already_on_the_deck_is_kept_for_its_deck()
+    {
+        _snapshot.Start();
+        var already = new TrackAlreadyOnDeck(0, "/m/a.flac");
+
+        _bus.Publish(already);
+
+        Assert.Equal(already, _snapshot.Deck(0).LastAlreadyOnDeck);
+        Assert.Null(_snapshot.Deck(1).LastAlreadyOnDeck);
+    }
+
+    [Fact]
     public void Startup_settled_sets_ready()
     {
         _snapshot.Start();
