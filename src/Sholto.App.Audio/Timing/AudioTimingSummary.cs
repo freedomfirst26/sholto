@@ -7,7 +7,8 @@ namespace Sholto.App.Audio.Timing;
 /// <param name="AudioThreadAllocatedBytes">Bytes the audio thread has allocated since its first callback. Sholto's own callback allocates nothing,
 /// so this is flat on a stereo device. On a 4-channel device it grows by 80 bytes a callback: SoundFlow's multichannel pan makes one float[4]
 /// in the router's <c>Process</c> and one in the device's master mixer. A background garbage collection can also add up to 8 KB that was never
-/// allocated (the runtime does not take the unused rest of the thread's allocation block back off its counter).</param>
+/// allocated (the runtime does not take the unused rest of the thread's allocation block back off its counter), and
+/// SoundFlow allocates a new 8 or 16 KB buffer when another thread has taken its spare one from the shared array pool.</param>
 public sealed record AudioTimingSummary(CallbackTimingSnapshot Duration, CallbackTimingSnapshot Gaps, double DeadlineMs,
     long AudioThreadAllocatedBytes = -1)
 {
