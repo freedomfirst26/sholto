@@ -145,9 +145,52 @@ public class SetListWindowTests
         finally { rig.Window.Close(); }
     }
 
-    private async Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(params JoinState[] joins)
+    [Fact]
+    public async Task Start_is_not_there_while_phrase_transitions_are_off()
     {
-        var rig = await TrackListDragRig.CreateAsync(features: new FeatureOptions { SetLists = true });
+        var (rig, _) = await OpenAsync(JoinState.Ready);
+        try
+        {
+            Assert.False(rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SetPlayButton").IsEffectivelyVisible);
+        }
+        finally { rig.Window.Close(); }
+    }
+
+    [Fact]
+    public async Task A_playing_set_lights_the_button_dims_the_played_and_counts_down()
+    {
+        var (rig, _) = await OpenAsync(new FeatureOptions { SetLists = true, PhraseTransitions = true }, JoinState.Ready, JoinState.Ready);
+        try
+        {
+            var button = rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SetPlayButton");
+            Assert.True(button.IsEffectivelyVisible);
+            Assert.False(button.Classes.Contains("playing"));
+            var rows = rig.Vm.SetLists!.Rows;
+
+            var set = (await rig.Library.Bus.Ask<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(new GetSetLists())).Single();
+            rig.Library.Bus.Publish(new SetPlayChanged(set.Id, SetPlayStage.Armed, SetPlayReason.None, rows[1].EntryId, 0, rows[2].EntryId, 1, 6));
+            rig.Window.Settle();
+
+            Assert.True(button.Classes.Contains("playing"));
+            var cells = rig.Window.GetVisualDescendants().OfType<Grid>().Where(g => g.Name == "SongCells").ToArray();
+            Assert.Equal(1, cells.Count(g => g.Opacity < 1));
+            var pill = Assert.Single(rig.Window.GetVisualDescendants().OfType<Button>(), b => b.Name == "JoinCountdownButton" && b.IsEffectivelyVisible);
+            Assert.Contains(pill.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "6");
+            Assert.Equal(["2"], rig.Window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "NextDeck" && b.IsEffectivelyVisible)
+                .Select(b => ((TextBlock)b.Child!).Text));
+
+            Click(rig.Window, pill);
+            Assert.True(rows[1].Join!.IsOpen);
+        }
+        finally { rig.Window.Close(); }
+    }
+
+    private Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(params JoinState[] joins) =>
+        OpenAsync(new FeatureOptions { SetLists = true }, joins);
+
+    private async Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(FeatureOptions features, params JoinState[] joins)
+    {
+        var rig = await TrackListDragRig.CreateAsync(features: features);
         var sets = new MemorySetLists(rig.Library.Bus) { AnswersAtOnce = true };
         sets.Put(_demo.With("Harbour Friday", joins));
         rig.Vm.SetLists!.IsShown = true;

@@ -129,8 +129,12 @@ public sealed class LiveEntities(
         // The view models know the bus and nothing else of the App: they subscribe to its events and send
         // it commands and queries.
         var rows = new LibraryRowsViewModel(_subscriber, new TrackRowFactory(l.Theme));
+        // The set while it plays: the set list and both decks show it. Off with either flag, and then there is no START.
+        var setPlay = l.Features.Value is { SetLists: true, PhraseTransitions: true }
+            ? new SetPlayViewModel(_sender, _asker, _subscriber, _appThread, _logs.Create("SetPlayView"))
+            : null;
         var deckViewModels = new DeckViewModelFactory(_subscriber, _sender, l.Theme, l.Features, l.DeckView, l.WaveformStyle,
-            new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(), new RideAlongProjector());
+            new DiscBloomFactory(_clock), _clock, new TransitionWindowFactory(setPlay), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
@@ -171,7 +175,7 @@ public sealed class LiveEntities(
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
             l.CuePane, l.Features,
-            l.Features.Value.SetLists ? new SetListViewModelFactory(_sender, _asker, _subscriber, _appThread, l.Theme, _logs) : null).Create();
+            l.Features.Value.SetLists ? new SetListViewModelFactory(_sender, _asker, _subscriber, _appThread, l.Theme, _logs, setPlay) : null).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

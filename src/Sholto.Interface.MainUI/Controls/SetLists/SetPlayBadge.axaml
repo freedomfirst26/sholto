@@ -3,4 +3,21 @@
              xmlns:sl="using:Sholto.Interface.MainUI.SetLists"
              x:Class="Sholto.Interface.MainUI.Controls.SetLists.SetPlayBadge"
              x:DataType="sl:SetSongRowViewModel"
-             Focusable="False"/>
+             Focusable="False">
+    <!-- The song that plays: a triangle. The next one: the number of its deck, faint until it is loaded there. -->
+    <UserControl.Styles>
+        <Style Selector="Border#NextDeck"><Setter Property="Background" Value="{DynamicResource SholtoLoadDeck1}"/></Style>
+        <Style Selector="Border#NextDeck.deck2"><Setter Property="Background" Value="{DynamicResource SholtoLoadDeck2}"/></Style>
+        <Style Selector="Border#NextDeck.waiting"><Setter Property="Opacity" Value="0.45"/></Style>
+    </UserControl.Styles>
+    <Panel Background="Transparent" ToolTip.Tip="{Binding PlayTip}" IsVisible="{Binding IsOnDeck}">
+        <Viewbox Name="PlayingGlyph" Width="14" Height="14" IsVisible="{Binding IsCurrent}">
+            <Panel Width="24" Height="24"><Path Data="{StaticResource SetPlayIcon}" Fill="{DynamicResource SholtoStatusOk}"/></Panel>
+        </Viewbox>
+        <Border Name="NextDeck" Classes.deck2="{Binding IsOnDeck2}" Classes.waiting="{Binding IsWaiting}" Width="18" Height="18" CornerRadius="4"
+                IsVisible="{Binding IsNext}">
+            <TextBlock Text="{Binding DeckText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{DynamicResource SholtoBgDeep}"/>
+        </Border>
+    </Panel>
+</UserControl>

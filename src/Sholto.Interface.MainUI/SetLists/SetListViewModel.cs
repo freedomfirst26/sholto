@@ -42,7 +42,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     private int _dropGap;
 
     public SetListViewModel(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
-        IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker, ILog log)
+        IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker, ILog log, SetPlayViewModel? play = null)
     {
         _sender = sender;
         _asker = asker;
@@ -52,6 +52,12 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         _log = log;
         Picker = picker;
         Picker.Chosen += Open;
+        Play = play;
+        if (play is not null)
+        {
+            play.Changed += MarkPlay;
+            play.Notice += text => Notice?.Invoke(text);
+        }
         subscriber.Subscribe<LibraryDatabaseAttached>(this);
         subscriber.Subscribe<SetListsChanged>(this);
         subscriber.Subscribe<SetListWriteFinished>(this);
@@ -65,6 +71,9 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     public event Action<string>? Notice;
 
     public SetPickerViewModel Picker { get; }
+
+    /// <summary>The set while it plays; null while phrase transitions are off, and then there is no START.</summary>
+    public SetPlayViewModel? Play { get; }
 
     public ObservableCollection<SetSongRowViewModel> Rows { get; } = [];
 
@@ -249,6 +258,8 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
             Rows[i].Apply(places[i], i + 1, i > 0 ? places[i - 1].Song : null);
         }
 
+        MarkPlay();
+
         // The highlighted song stays highlighted; when it was removed, the one that took its place is.
         var index = selected is { } id ? IndexOf(id) : -1;
         SelectedIndex = index >= 0 ? index : Math.Min(selectedAt, Rows.Count - 1);
@@ -256,6 +267,11 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         Notify(nameof(HasNoSets));
         Notify(nameof(Name));
         Notify(nameof(Chips));
+    }
+
+    private void MarkPlay()
+    {
+        if (_set is { } set) Play?.Mark(set.Id, Rows);
     }
 
     // ---- What the DJ does ----------------------------------------------------------------------
@@ -267,6 +283,12 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         _openId = id;
         Picker.Show(_sets, _openId);
         ReadOpenSet();
+    }
+
+    /// <summary>START the open set, or STOP the one that plays.</summary>
+    public void TogglePlay()
+    {
+        if (_set is { } set) Play?.Toggle(set.Id);
     }
 
     /// <summary>Open <paramref name="join"/> in place, or close it; any other closes.</summary>

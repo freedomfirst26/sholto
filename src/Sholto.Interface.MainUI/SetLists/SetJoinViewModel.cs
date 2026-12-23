@@ -11,6 +11,7 @@ public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
 {
     private SetJoin _join = join;
     private bool _isOpen;
+    private SetJoinPlay? _play;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -29,6 +30,24 @@ public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
         }
     }
 
+    /// <summary>What the playing set makes of this join; null while it has nothing to do with it.</summary>
+    public SetJoinPlay? Play
+    {
+        get => _play;
+        set
+        {
+            if (_play == value) return;
+            _play = value;
+            Notify(nameof(Icon));
+            Notify(nameof(ShowLength));
+            Notify(nameof(HasCountdown));
+            Notify(nameof(ShowNode));
+            Notify(nameof(ShowCountdown));
+            Notify(nameof(CountdownText));
+            Notify(nameof(Tip));
+        }
+    }
+
     public bool IsOpen
     {
         get => _isOpen;
@@ -38,10 +57,12 @@ public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
             _isOpen = value;
             Notify();
             Notify(nameof(ShowLength));
+            Notify(nameof(ShowNode));
+            Notify(nameof(ShowCountdown));
         }
     }
 
-    public SetJoinIcon Icon => _join.State switch
+    public SetJoinIcon Icon => _play?.Icon ?? _join.State switch
     {
         JoinState.SongMissing => SetJoinIcon.Missing,
         JoinState.NeedsAnalysis => SetJoinIcon.Analyse,
@@ -53,10 +74,19 @@ public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
 
     public string LengthText => _join.LengthBars.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>The bars beside the picture: only for a join that is ready, and not while it is open.</summary>
-    public bool ShowLength => _join.State == JoinState.Ready && !_isOpen;
+    /// <summary>The bars beside the picture: only for a join that is ready and still ahead, and not while it is open.</summary>
+    public bool ShowLength => _join.State == JoinState.Ready && !_isOpen && _play is null;
 
-    public string Tip => _join.State switch
+    public bool HasCountdown => _play?.BarsToGo is not null;
+
+    public string CountdownText => _play?.BarsToGo?.ToString(CultureInfo.InvariantCulture) ?? "";
+
+    /// <summary>The closed join is its round picture, or while it counts down the pill with the bars.</summary>
+    public bool ShowNode => !_isOpen && !HasCountdown;
+
+    public bool ShowCountdown => !_isOpen && HasCountdown;
+
+    public string Tip => _play?.Tip ?? _join.State switch
     {
         JoinState.SongMissing => "A song's file is missing",
         JoinState.NeedsAnalysis => "A song needs analysing",

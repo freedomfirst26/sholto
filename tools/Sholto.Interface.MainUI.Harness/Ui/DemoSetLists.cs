@@ -2,15 +2,17 @@ using Sholto.Data.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Timing;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
 /// <summary>Made-up sets, kept in memory, answering the bus as the App does: the harness has no library database. The
 /// first holds eight songs with a join of each common kind; an edit works, but a pair that has not met before is
-/// unplanned. There while <c>SHOLTO_HARNESS_SETLISTS</c> is 1; the "SetLists" click target announces them.</summary>
+/// unplanned. There while <c>SHOLTO_HARNESS_SETLISTS</c> is 1; the "SetLists" click target announces them. No set really
+/// plays: "SetPlay:Armed" and the other stages publish what the App's player and conductor would say.</summary>
 public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread) :
     IQueryHandler<GetSetLists, Task<IReadOnlyList<SetListSummary>>>, IQueryHandler<GetSetList, Task<SetListDetail?>>,
-    ICommandHandler<SaveSetList>
+    ICommandHandler<SaveSetList>, ICommandHandler<StartSetList>, ICommandHandler<StopSetList>
 {
     private readonly IEventPublisher _publisher = publisher;
     private readonly IAppThread _appThread = appThread;
@@ -39,6 +41,42 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
         var save = command;
         _appThread.Post(() => Save(save));
     }
+
+    public void Handle(in StartSetList command) => Play(SetPlayStage.Planned, SetPlayReason.None, null, null);
+
+    public void Handle(in StopSetList command)
+    {
+        _publisher.Publish(new SetPlayChanged(Guid.Empty, SetPlayStage.Off, SetPlayReason.None, Guid.Empty, -1, Guid.Empty, -1, 0));
+        _publisher.Publish(new TransitionChanged(TransitionStage.Idle, -1, -1, 0, 0, 0, 0, 0, false, TransitionRefusal.None));
+    }
+
+    /// <summary>The first set as it stands with its third song on deck 1 and its fourth on deck 2 (the last song alone when
+    /// Finished). The two songs take the files the decks hold, so the playhead shows. Answers the bar each deck would be on.</summary>
+    public (int Deck1, int Deck2) Play(SetPlayStage stage, SetPlayReason why, string? onDeck1, string? onDeck2)
+    {
+        const int at = 2;
+        var set = _sets[0];
+        var songs = set.Songs.ToArray();
+        songs[at] = OnDeck(songs[at], onDeck1);
+        songs[at + 1] = OnDeck(songs[at + 1], onDeck2);
+        _sets[0] = set = set with { Revision = set.Revision + 1, Songs = songs };
+        _publisher.Publish(new SetListsChanged(set.Id, set.Revision, Deleted: false));
+
+        var join = songs[at].ToNext!;
+        var bars = stage switch { SetPlayStage.Planned => 96, SetPlayStage.Armed => 6, SetPlayStage.Running => 9, _ => 0 };
+        var transition = stage switch
+        {
+            SetPlayStage.Armed => TransitionStage.Armed, SetPlayStage.Running => TransitionStage.Running, _ => TransitionStage.Idle,
+        };
+        _publisher.Publish(new TransitionChanged(transition, 0, 1, join.FromBar, join.ToBar, join.LengthBars, bars, 0, true, TransitionRefusal.None));
+        _publisher.Publish(stage == SetPlayStage.Finished
+            ? new SetPlayChanged(set.Id, stage, why, songs[^1].EntryId, 0, Guid.Empty, -1, 0)
+            : new SetPlayChanged(set.Id, stage, why, songs[at].EntryId, 0, songs[at + 1].EntryId, 1, bars));
+        return stage == SetPlayStage.Running ? (join.FromBar + join.LengthBars - bars, join.ToBar + join.LengthBars - bars) : (join.FromBar - bars, join.ToBar);
+    }
+
+    private SetSong OnDeck(SetSong place, string? file) =>
+        file is null ? place : place with { Song = place.Song with { FilePath = file } };
 
     private void Save(SaveSetList save)
     {
@@ -90,7 +128,7 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
         var ids = songs.Select(_ => Guid.NewGuid()).ToArray();
         var places = songs.Select((song, i) => new SetSong(ids[i], song, i == joins.Length
             ? null
-            : new SetJoin(ids[i], ids[i + 1], joins[i].State) { LengthBars = joins[i].Bars, Style = joins[i].Style })).ToArray();
+            : new SetJoin(ids[i], ids[i + 1], joins[i].State) { FromBar = 152, ToBar = 16, LengthBars = joins[i].Bars, Style = joins[i].Style })).ToArray();
         return new SetListDetail(Guid.NewGuid(), name, 1, _today, places, seconds, 0);
     }
 

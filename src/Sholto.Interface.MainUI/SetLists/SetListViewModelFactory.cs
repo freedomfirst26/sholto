@@ -8,7 +8,7 @@ namespace Sholto.Interface.MainUI.SetLists;
 
 /// <inheritdoc cref="ISetListViewModelFactory"/>
 public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber,
-    IAppThread appThread, IThemeContext theme, ILogFactory logs) : ISetListViewModelFactory
+    IAppThread appThread, IThemeContext theme, ILogFactory logs, SetPlayViewModel? play = null) : ISetListViewModelFactory
 {
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -16,7 +16,8 @@ public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker a
     private readonly IAppThread _appThread = appThread;
     private readonly IThemeContext _theme = theme;
     private readonly ILogFactory _logs = logs;
+    private readonly SetPlayViewModel? _play = play;
 
     public SetListViewModel Create(TrackListViewModel trackList) =>
-        new(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), _logs.Create("SetListView"));
+        new(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), _logs.Create("SetListView"), _play);
 }

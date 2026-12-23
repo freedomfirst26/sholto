@@ -18,6 +18,8 @@ public sealed class SetSongRowViewModel(Guid entryId, IThemeContext theme) : INo
     private SetJoinViewModel? _join;
     private int _number;
     private double _bpmStep;
+    private SetSongPlay _play;
+    private double? _playPosition;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -59,6 +61,39 @@ public sealed class SetSongRowViewModel(Guid entryId, IThemeContext theme) : INo
         : (_bpmStep > 0 ? "+" : "−") + Math.Abs(_bpmStep).ToString("F1", CultureInfo.InvariantCulture);
 
     public bool IsSlower => _bpmStep < 0;
+
+    /// <summary>The song's part in the playing set.</summary>
+    public SetSongPlay Play
+    {
+        get => _play;
+        set
+        {
+            if (_play == value) return;
+            _play = value;
+            Notify("");
+        }
+    }
+
+    public bool IsPlayed => _play.Part == SetSongPart.Played;
+    public bool IsCurrent => _play.Part == SetSongPart.Current;
+    public bool IsNext => _play.Part == SetSongPart.Next;
+    public bool IsOnDeck => IsCurrent || IsNext;
+    public bool IsOnDeck2 => IsOnDeck && _play.Deck == 1;
+    public bool IsWaiting => _play.IsWaiting;
+    public string DeckText => IsOnDeck ? (_play.Deck + 1).ToString(CultureInfo.InvariantCulture) : "";
+    public string? PlayTip => IsOnDeck ? _play.Tip : null;
+
+    /// <summary>How far the song that plays has come, 0 to 1; null for every other song.</summary>
+    public double? PlayPosition
+    {
+        get => _playPosition;
+        set
+        {
+            if (_playPosition == value) return;
+            _playPosition = value;
+            Notify();
+        }
+    }
 
     /// <summary>Bring the row to <paramref name="place"/>, the <paramref name="number"/>th song, after <paramref name="before"/>.</summary>
     public void Apply(SetSong place, int number, SongProfile? before)
