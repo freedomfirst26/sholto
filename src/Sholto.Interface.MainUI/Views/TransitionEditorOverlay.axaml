@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Sholto.Interface.MainUI.Controls"
+             xmlns:pt="using:Sholto.Interface.MainUI.PhraseTransitions"
+             x:Class="Sholto.Interface.MainUI.Views.TransitionEditorOverlay"
+             x:DataType="pt:TransitionEditorViewModel"
+             Focusable="False">
+    <!-- The body only: ModalShell supplies the scrim, panel, title, buttons and hint. Left, how the decks swap; right, what
+         each deck keeps during a blend. The outgoing deck's line and heading wear its own colour, and so do the incoming's. -->
+    <UserControl.Resources>
+        <!-- A stem chip as on the decks, a little larger: filled when it plays, hollow when it does not. Background is the
+             stem's colour. -->
+        <ControlTheme x:Key="StemToggle" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Width="56" Height="21" Background="Transparent">
+                        <Path x:Name="Filled" Data="M 8 0 L 56 0 L 48 21 L 0 21 Z" Fill="{TemplateBinding Background}" IsVisible="False"/>
+                        <Path Data="M 8 0 L 56 0 L 48 21 L 0 21 Z" Stroke="{TemplateBinding Background}" StrokeThickness="1"/>
+                        <ContentPresenter x:Name="Off" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Background}" Opacity="0.7"
+                                          FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter x:Name="On" Content="{TemplateBinding Content}" Foreground="{DynamicResource SholtoStemChipForeground}"
+                                          FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:checked /template/ Path#Filled"><Setter Property="IsVisible" Value="True"/></Style>
+            <Style Selector="^:checked /template/ ContentPresenter#On"><Setter Property="IsVisible" Value="True"/></Style>
+            <Style Selector="^:checked /template/ ContentPresenter#Off"><Setter Property="IsVisible" Value="False"/></Style>
+            <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.35"/></Style>
+        </ControlTheme>
+        <DataTemplate x:Key="Column" x:DataType="pt:TransitionColumnViewModel">
+            <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+                <ToggleButton x:Name="VOX" Theme="{StaticResource StemToggle}" Content="VOX" IsChecked="{Binding Vocals, Mode=TwoWay}"
+                              Background="{DynamicResource SholtoStemVocals}" IsEnabled="{Binding StemsAvailable}"/>
+                <ToggleButton x:Name="INST" Theme="{StaticResource StemToggle}" Content="INST" IsChecked="{Binding Instrumental, Mode=TwoWay}"
+                              Background="{DynamicResource SholtoStemInstrumental}" IsEnabled="{Binding StemsAvailable}"/>
+                <ToggleButton x:Name="DRMS" Theme="{StaticResource StemToggle}" Content="DRMS" IsChecked="{Binding Drums, Mode=TwoWay}"
+                              Background="{DynamicResource SholtoStemDrums}" IsEnabled="{Binding StemsAvailable}"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*,*">
+                <StackPanel Grid.Column="0" Spacing="0">
+                    <Panel Width="60" Height="60">
+                        <c:RotaryKnob x:Name="LowKnob" Classes.off="{Binding IsLowOff}"
+                                      Value="{Binding Low, Mode=TwoWay}" DefaultValue="{Binding DefaultLow}" Scale="{Binding Scale}"/>
+                        <!-- Held back, back at the end: a dotted arrow from the stop round to full. Drawn in the knob's 96-unit box. -->
+                        <Viewbox x:Name="ComesBack" IsVisible="{Binding LowComesBack}" ToolTip.Tip="Comes back at the end of the blend">
+                            <Canvas Width="96" Height="96">
+                                <Path Data="M7.4,58.9 A42,42 0 1 1 88.6,58.9" Stroke="{DynamicResource SholtoStatusError}"
+                                      StrokeThickness="2.5" StrokeDashArray="0.4,2.2" StrokeLineCap="Round"/>
+                                <Path Data="M86.6,67.5 L94.6,58.6 L81.6,55.4Z" Fill="{DynamicResource SholtoStatusError}"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Panel>
+                    <TextBlock Classes="band" Classes.off="{Binding IsLowOff}" Text="LOW"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="0">
+                    <Panel Width="60" Height="60">
+                        <c:RotaryKnob x:Name="MidKnob" Classes.off="{Binding IsMidOff}"
+                                      Value="{Binding Mid, Mode=TwoWay}" DefaultValue="1" Scale="{Binding Scale}"/>
+                    </Panel>
+                    <TextBlock Classes="band" Classes.off="{Binding IsMidOff}" Text="MID"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="0">
+                    <Panel Width="60" Height="60">
+                        <c:RotaryKnob x:Name="HighKnob" Classes.off="{Binding IsHighOff}"
+                                      Value="{Binding High, Mode=TwoWay}" DefaultValue="1" Scale="{Binding Scale}"/>
+                    </Panel>
+                    <TextBlock Classes="band" Classes.off="{Binding IsHighOff}" Text="HIGH"/>
+                </StackPanel>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.card">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Background" Value="{DynamicResource SholtoSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="Button.card:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="Button.card:disabled"><Setter Property="Opacity" Value="0.4"/></Style>
+        <Style Selector="Button.card.chosen /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/>
+        </Style>
+        <Style Selector="Path.line">
+            <Setter Property="Stroke" Value="{DynamicResource SholtoLoadDeck1}"/>
+            <Setter Property="StrokeThickness" Value="2.5"/>
+        </Style>
+        <Style Selector="Path.line.deck2"><Setter Property="Stroke" Value="{DynamicResource SholtoLoadDeck2}"/></Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="LetterSpacing" Value="1.5"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoLoadDeck1}"/>
+        </Style>
+        <Style Selector="TextBlock.heading.deck2"><Setter Property="Foreground" Value="{DynamicResource SholtoLoadDeck2}"/></Style>
+        <Style Selector="StackPanel.column:disabled"><Setter Property="Opacity" Value="0.35"/></Style>
+        <Style Selector="c|RotaryKnob">
+            <Setter Property="Cursor" Value="SizeNorthSouth"/>
+            <Setter Property="Palette" Value="{DynamicResource SholtoKnobPalette}"/>
+        </Style>
+        <Style Selector="c|RotaryKnob.off"><Setter Property="Palette" Value="{DynamicResource SholtoKnobOffPalette}"/></Style>
+        <Style Selector="TextBlock.band">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="TextBlock.band.off"><Setter Property="Foreground" Value="{DynamicResource SholtoStatusError}"/></Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="148,*,*" ColumnSpacing="14" Margin="0,12,0,0">
+        <StackPanel Grid.Column="0" Spacing="10">
+            <Button x:Name="BlendCard" Classes="card" Classes.chosen="{Binding IsBlend}" Command="{Binding SelectBlend}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="One step a bar: the outgoing deck goes down as the incoming one comes up">
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                    <Canvas Width="120" Height="56" HorizontalAlignment="Center">
+                        <Path Classes="line" Classes.deck2="{Binding Out.IsDeck2}" Data="M0,6.0 H15 V12.3 H30 V18.6 H45 V24.9 H60 V31.1 H75 V37.4 H90 V43.7 H105 V50.0 H120"/>
+                        <Path Classes="line" Classes.deck2="{Binding In.IsDeck2}" Data="M0,50.0 H15 V43.7 H30 V37.4 H45 V31.1 H60 V24.9 H75 V18.6 H90 V12.3 H105 V6.0 H120"/>
+                    </Canvas>
+                    <TextBlock Grid.Row="1" Text="Blend" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <Panel x:Name="BlendTick" Grid.RowSpan="2" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                           IsVisible="{Binding IsBlend}">
+                        <Ellipse Fill="{DynamicResource SholtoAccent}"/>
+                        <Path Data="M4,8.2 L7,11 L12,5.2" Stroke="{DynamicResource SholtoOnAccent}" StrokeThickness="2"/>
+                    </Panel>
+                </Grid>
+            </Button>
+            <Button x:Name="CutCard" Classes="card" Classes.chosen="{Binding IsCut}" Command="{Binding SelectCut}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="The whole swap on the phrase line">
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                    <Canvas Width="120" Height="56" HorizontalAlignment="Center">
+                        <Path Classes="line" Classes.deck2="{Binding Out.IsDeck2}" Data="M0,6 H58.5 V50"/>
+                        <Path Classes="line" Classes.deck2="{Binding In.IsDeck2}" Data="M61.5,50 V6 H120"/>
+                    </Canvas>
+                    <TextBlock Grid.Row="1" Text="Cut" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <Panel x:Name="CutTick" Grid.RowSpan="2" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                           IsVisible="{Binding IsCut}">
+                        <Ellipse Fill="{DynamicResource SholtoAccent}"/>
+                        <Path Data="M4,8.2 L7,11 L12,5.2" Stroke="{DynamicResource SholtoOnAccent}" StrokeThickness="2"/>
+                    </Panel>
+                </Grid>
+            </Button>
+        </StackPanel>
+        <StackPanel x:Name="OutColumn" Grid.Column="1" Classes="column" Spacing="14" IsEnabled="{Binding Out.IsEnabled}" VerticalAlignment="Center">
+            <TextBlock Classes="heading" Classes.deck2="{Binding Out.IsDeck2}" Text="OUT"/>
+            <ContentControl Content="{Binding Out}" ContentTemplate="{StaticResource Column}" HorizontalContentAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel x:Name="InColumn" Grid.Column="2" Classes="column" Spacing="14" IsEnabled="{Binding In.IsEnabled}" VerticalAlignment="Center">
+            <TextBlock Classes="heading" Classes.deck2="{Binding In.IsDeck2}" Text="IN"/>
+            <ContentControl Content="{Binding In}" ContentTemplate="{StaticResource Column}" HorizontalContentAlignment="Stretch"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
