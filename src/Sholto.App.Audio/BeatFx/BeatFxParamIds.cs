@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Effects;
+using Sholto.Data.Effects;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -7,7 +8,7 @@ namespace Sholto.App.Audio.BeatFx;
 public sealed class BeatFxParamIds
 {
     /// <summary>The rack's <see cref="DeckEffect.EffectId"/>.</summary>
-    public const string EffectId = "beatfx";
+    public const string EffectId = DeckEffectIds.BeatFxRack;
 
     /// <summary>On (non-zero) or off (0).</summary>
     public const int Enabled = 0;

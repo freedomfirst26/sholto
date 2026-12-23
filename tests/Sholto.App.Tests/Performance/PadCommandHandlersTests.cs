@@ -8,6 +8,7 @@ using Sholto.App.Tests.Library;
 using Sholto.App.Tests.Segments;
 using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Cues;
+using Sholto.Data.Effects;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 using Sholto.Data.PadEffects;
@@ -45,12 +46,12 @@ public class PadCommandHandlersTests
     [Fact]
     public void A_held_pad_effect_engages_on_the_pressed_deck_only_and_releases_on_let_go()
     {
-        _handlers.Handle(new HoldPadEffect(0, PadEffectIds.Flanger, true, PadOrigin));
-        Assert.True(_rig1.Session.IsPadEffectActive(PadEffectIds.Flanger));
-        Assert.False(_rig2.Session.IsPadEffectActive(PadEffectIds.Flanger));
+        _handlers.Handle(new HoldPadEffect(0, DeckEffectIds.Flanger, true, PadOrigin));
+        Assert.True(_rig1.Session.IsPadEffectActive(DeckEffectIds.Flanger));
+        Assert.False(_rig2.Session.IsPadEffectActive(DeckEffectIds.Flanger));
 
-        _handlers.Handle(new HoldPadEffect(0, PadEffectIds.Flanger, false, PadOrigin));
-        Assert.False(_rig1.Session.IsPadEffectActive(PadEffectIds.Flanger));
+        _handlers.Handle(new HoldPadEffect(0, DeckEffectIds.Flanger, false, PadOrigin));
+        Assert.False(_rig1.Session.IsPadEffectActive(DeckEffectIds.Flanger));
     }
 
     [Fact]

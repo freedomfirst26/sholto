@@ -1,5 +1,6 @@
 using System.Threading;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
@@ -20,7 +21,7 @@ namespace Sholto.App.Audio.Effects;
 public sealed class TrimEffect : DeckEffect
 {
     /// <summary>The id this effect answers to on <see cref="IDeckEffects.SetParam"/>.</summary>
-    public const string EffectKey = "trim";
+    public const string EffectKey = DeckEffectIds.Trim;
 
     /// <summary>The Position parameter's id.</summary>
     public const int PositionParamId = 1;

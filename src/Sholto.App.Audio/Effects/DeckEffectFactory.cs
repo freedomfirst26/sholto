@@ -5,6 +5,7 @@ using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Tempo;
+using Sholto.Data.Effects;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Effects;
@@ -68,10 +69,10 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
         {
             members.Add(entry.Id switch
             {
-                BeatFxIds.Echo => new EchoEffect(engine, format, tempoMath, new EffectOutputStage(format)),
-                BeatFxIds.Reverb => new ReverbEffect(engine, format, tempoMath, new EffectOutputStage(format), options),
-                BeatFxIds.Flanger => new FlangerEffect(engine, format, new EffectOutputStage(format), options),
-                BeatFxIds.Filter => new FilterSweepEffect(engine, format, new EffectOutputStage(format), options),
+                DeckEffectIds.Echo => new EchoEffect(engine, format, tempoMath, new EffectOutputStage(format)),
+                DeckEffectIds.Reverb => new ReverbEffect(engine, format, tempoMath, new EffectOutputStage(format), options),
+                DeckEffectIds.Flanger => new FlangerEffect(engine, format, new EffectOutputStage(format), options),
+                DeckEffectIds.BeatFxFilter => new FilterSweepEffect(engine, format, new EffectOutputStage(format), options),
                 _ => throw new ArgumentException($"No Beat FX effect for catalogue id '{entry.Id}'.", nameof(catalog)),
             });
         }

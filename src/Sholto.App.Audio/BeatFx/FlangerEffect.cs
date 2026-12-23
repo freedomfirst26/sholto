@@ -2,6 +2,7 @@ using System.Threading;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
+using Sholto.Data.Effects;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
@@ -21,7 +22,7 @@ namespace Sholto.App.Audio.BeatFx;
 public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "flanger";
+    public override string EffectId => DeckEffectIds.Flanger;
 
     /// <summary>Id of the on/off parameter.</summary>
     public const int EnabledParamId = 0;
