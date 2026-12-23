@@ -25,14 +25,13 @@ public sealed class MainViewModelFactory(
     SystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, TrackListViewModel trackList,
     ITransitionChipViewModelFactory transitionChip,
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
-    ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers, IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
+    ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers,
     IToastDelay toastDelay, IFolderOpener folderOpener,
     IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
     private readonly IFolderOpener _folderOpener = folderOpener;
-    private readonly IOptions<PhaseMeterDisplayOptions> _phaseMeterDisplay = phaseMeterDisplay;
     private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay;
     private readonly ThemeViewModel _themes = themes;
     private readonly IOverlayViewModelFactory _overlays = overlays;
@@ -77,7 +76,7 @@ public sealed class MainViewModelFactory(
             new TrackActionsCoordinator(_overlays, _trackActions),
             new SystemReportCoordinator(_systemReport),
             faceplate,
-            new PhaseMeterViewModel(_subscriber, _phaseMeterDisplay),
+            new PhaseMeterViewModel(_subscriber),
             new VocalClashViewModel(_subscriber),
             _transitionChip.Create())
         {

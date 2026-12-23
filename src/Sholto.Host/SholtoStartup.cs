@@ -129,7 +129,6 @@ public sealed class SholtoStartup : IApplicationStartup
             _stack.LibrarySearch,
             _coreFactory,
             new SettingSearchColumnStore(new PeekedSetting(_stack.LibraryDatabase, SettingsKeys.SearchColumnWidths)),
-            _options.PhaseMeterDisplay,
             _options.Toast,
             new SettingAutoGainChipStore(new PeekedSetting(_stack.LibraryDatabase, SettingsKeys.ShowAutoGainChip), _options.AutoGain),
             _options.CuePane));
