@@ -23,7 +23,7 @@ internal sealed class TransitionSim
     /// <summary>Where the first downbeat sits in each track.</summary>
     public const double FirstDownbeatSec = 0.5;
 
-    /// <summary>How long each track is, in bars from its first downbeat.</summary>
+    /// <summary>How long each track is by default, in bars from its first downbeat.</summary>
     public const int TrackBars = 70;
 
     private const int SampleRate = 48000;
@@ -36,10 +36,12 @@ internal sealed class TransitionSim
 
     /// <summary>Every line the conductor logged.</summary>
     public RecordingLogFactory Logs { get; } = new();
+    private readonly int _trackBars;
     private int _tracks;
 
-    public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0)
+    public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0, int trackBars = TrackBars)
     {
+        _trackBars = trackBars;
         Decks = new MagnetSimDecks(Create(0, phaseBarA), Create(1, phaseBarB));
         SetGrid(0, bpmA, FirstDownbeatSec);
         SetGrid(1, bpmB, FirstDownbeatSec);
@@ -124,10 +126,10 @@ internal sealed class TransitionSim
     public void SetGrid(int deck, double bpm, double firstDownbeatSec)
     {
         double beat = bpm > 0 ? 60.0 / bpm : 0;
-        int beats = TrackBars * 4;
+        int beats = _trackBars * 4;
         var beatTimes = bpm > 0 ? Enumerable.Range(0, beats).Select(i => firstDownbeatSec + i * beat).ToArray() : [];
-        var downbeats = bpm > 0 ? Enumerable.Range(0, TrackBars).Select(i => firstDownbeatSec + i * 4 * beat).ToArray() : [];
-        double seconds = FirstDownbeatSec + TrackBars * 4 * (60.0 / 124) + 1;
+        var downbeats = bpm > 0 ? Enumerable.Range(0, _trackBars).Select(i => firstDownbeatSec + i * 4 * beat).ToArray() : [];
+        double seconds = FirstDownbeatSec + _trackBars * 4 * (60.0 / 124) + 1;
         int peaks = (int)Math.Ceiling(seconds * SampleRate / SamplesPerPeak);
         var flat = new float[peaks];
         _ports[deck].ScriptedLoading.Analysis.Set(new BasicAnalysis(
