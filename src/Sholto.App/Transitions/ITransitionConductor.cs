@@ -10,8 +10,11 @@ namespace Sholto.App.Transitions;
 /// performance tick at 0, before the meters).
 /// <para>Handles <see cref="QueueTransition"/> (SHIFT + PLAY, T): queue its deck to come in on the other deck's next
 /// phrase line, or cancel the transition already queued for it.</para></summary>
-public interface ITransitionConductor : IFrameTickHandler, ICommandHandler<QueueTransition>, IPlannedTransitions
+public interface ITransitionConductor : IFrameTickHandler, ICommandHandler<QueueTransition>
 {
     /// <summary>Subscribe to the frame clock and publish the idle state.</summary>
     void Start();
+
+    /// <summary>Where the transition stands now.</summary>
+    TransitionStage Stage { get; }
 }

@@ -8,7 +8,6 @@ using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Recording;
-using Sholto.Data.SetLists;
 using Sholto.Data.Stems;
 using Sholto.Data.Transitions;
 
@@ -24,16 +23,13 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
     IEventHandler<CrossfaderChanged>, IEventHandler<BeatFxChanged>, IEventHandler<TransitionChanged>,
     IEventHandler<LoadConfirmPending>, IEventHandler<MagnetLinkChanged>, IEventHandler<MixRecordingChanged>,
-    IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>,
-    IEventHandler<SetPlayChanged>
+    IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>
 {
     private readonly IEventSubscriber _subscriber = subscriber;
     private readonly DeckSnapshot[] _decks = [new(0), new(1)];
     private readonly List<IDisposable> _subscriptions = [];
 
     public MixSnapshot Mix { get; } = new() { PhraseTransitionsOn = phraseTransitions };
-
-    public SetPlayChanged SetPlay { get; private set; }
 
     public DeckSnapshot Deck(int deck) => _decks[deck];
 
@@ -62,7 +58,6 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<MixRecordingChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<SelectionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StartupSettled>(this));
-        _subscriptions.Add(_subscriber.Subscribe<SetPlayChanged>(this));
     }
 
     public void Dispose()
@@ -161,8 +156,6 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     void IEventHandler<SelectionChanged>.Handle(in SelectionChanged e) => Mix.Selection = e;
 
     void IEventHandler<StartupSettled>.Handle(in StartupSettled e) => Mix.StartupSettled = true;
-
-    void IEventHandler<SetPlayChanged>.Handle(in SetPlayChanged e) => SetPlay = e;
 
     private DeckSnapshot? Find(int deck) => deck >= 0 && deck < _decks.Length ? _decks[deck] : null;
 

@@ -29,7 +29,7 @@ public class TrackListAnalysisRegistrationTests
             Options.Create(new Sholto.App.Decks.BeatJumpOptions()),
             new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
             registry, bus, rig.Core, new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus), new InspectMode(bus),
-            rig.Platter, new NullAppLifecycle(), transition: null, setPlayer: null);
+            rig.Platter, new NullAppLifecycle(), transition: null);
 
         Assert.IsType<TrackListAnalysisHandler>(rig.Core.TrackListAnalysis);
         Assert.Contains(typeof(AnalyzeTrackList), registry.Registered);

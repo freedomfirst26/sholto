@@ -27,35 +27,14 @@ public class RankTracksHandlerTests(ITestOutputHelper output)
     private static GlanceHandlerRig RigWithFacts()
     {
         var rig = new GlanceHandlerRig(Ref, Match, Clash);
-        SeedFacts(rig);
-        return rig;
-    }
-
-    private static void SeedFacts(GlanceHandlerRig rig) =>
         rig.Seed(new Dictionary<string, (string, double)>
         {
             [Ref.FilePath] = ("8A", 125.5),
             [Match.FilePath] = ("8A", 128.0),
             [Clash.FilePath] = ("3B", 90.0),
         });
-
-    /// <summary>The same rows with catalog ids; the id is Ref's. <paramref name="multiplier"/> is the DJ's half/double choice for Ref.</summary>
-    private async Task<(GlanceHandlerRig Rig, Guid RefId)> RigWithIdsAsync(double multiplier = 1)
-    {
-        var rig = new GlanceHandlerRig(Ref, Match, Clash);
-        var lib = rig.Library;
-        var id = lib.Catalog.Assign(Ref.FilePath);
-        lib.Catalog.Assign(Match.FilePath);
-        lib.Catalog.Assign(Clash.FilePath);
-        await Task.Run(() => lib.Library.ScanAsync("/music", lib.Stack()));
-        // After the scan, which builds the rows afresh.
-        SeedFacts(rig);
-        lib.Library.SeedKnownBpmMultipliers(new Dictionary<string, double> { [Ref.FilePath] = multiplier });
-        return (rig, id);
+        return rig;
     }
-
-    private (string, FitLevel, double?, bool) Facts(RankedTrack row) =>
-        (row.Summary.Title, row.Fit, row.TempoDeltaPercent is { } delta ? Math.Round(delta, 6) : null, row.IsReference);
 
     [Fact]
     public async Task Ranks_the_rows_against_the_deck_that_is_not_the_target()
@@ -87,67 +66,6 @@ public class RankTracksHandlerTests(ITestOutputHelper output)
         Assert.False(result.FitActive);
         Assert.Equal(-1, result.ReferenceDeck);
         Assert.All(result.Rows, r => Assert.Equal(FitLevel.None, r.Fit));
-    }
-
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.5)]
-    public async Task Ranking_after_an_unloaded_song_equals_ranking_with_it_in_the_other_deck(double multiplier)
-    {
-        var (rig, id) = await RigWithIdsAsync(multiplier);
-        var handler = HandlerFor(rig);
-
-        var unloaded = await handler.Handle(new RankTracks("", 1) { ReferenceTrackId = id });
-        rig.Load(0, Ref, sourceBpm: 125.5 * multiplier, camelot: "8A");
-        var loaded = await handler.Handle(new RankTracks("", 1));
-
-        Assert.True(unloaded.FitActive);
-        Assert.Equal(-1, unloaded.ReferenceDeck);
-        Assert.Equal(loaded.ReferenceKey, unloaded.ReferenceKey);
-        Assert.Equal(loaded.ReferenceBpm!.Value, unloaded.ReferenceBpm!.Value, 6);
-        Assert.Equal(loaded.Rows.Select(Facts), unloaded.Rows.Select(Facts));
-    }
-
-    [Fact]
-    public async Task A_named_song_is_the_reference_even_when_a_deck_holds_another()
-    {
-        var (rig, id) = await RigWithIdsAsync();
-        rig.Load(0, Clash, sourceBpm: 90, camelot: "3B");
-
-        var result = await HandlerFor(rig).Handle(new RankTracks("", 1) { ReferenceTrackId = id });
-
-        Assert.Equal(_keys.Key("8A"), result.ReferenceKey);
-        Assert.Equal(125.5, result.ReferenceBpm);
-    }
-
-    [Fact]
-    public async Task An_unknown_song_id_is_no_reference_even_with_a_deck_loaded()
-    {
-        var (rig, _) = await RigWithIdsAsync();
-        rig.Load(0, Ref, sourceBpm: 125.5, camelot: "8A");
-
-        var result = await HandlerFor(rig).Handle(new RankTracks("", 1) { ReferenceTrackId = Guid.NewGuid() });
-
-        Assert.False(result.FitActive);
-        Assert.Null(result.ReferenceKey);
-        Assert.Equal(3, result.Rows.Count);
-        Assert.DoesNotContain(result.Rows, row => row.IsReference);
-    }
-
-    [Theory]
-    [InlineData("clash", 250, false, "Clash,Ref")]
-    [InlineData("", 1, false, "Match,Ref")]
-    [InlineData("", 250, true, "Ref")]
-    public async Task A_named_songs_own_row_survives_the_text_the_cap_and_the_Track_List(
-        string text, int maxResults, bool trackListOnly, string titles)
-    {
-        var (rig, id) = await RigWithIdsAsync();
-
-        var result = await HandlerFor(rig, maxResults).Handle(
-            new RankTracks(text, 1) { ReferenceTrackId = id, TrackListOnly = trackListOnly });
-
-        Assert.Equal(titles, string.Join(',', result.Rows.Select(row => row.Summary.Title)));
-        Assert.True(result.Rows[^1].IsReference);
     }
 
     [Fact]

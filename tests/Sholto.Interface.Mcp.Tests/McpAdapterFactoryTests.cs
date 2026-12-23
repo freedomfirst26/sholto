@@ -15,7 +15,7 @@ public sealed class McpAdapterFactoryTests
         var bus = new DataBus(failures);
         var factory = new McpAdapterFactory(bus, bus, bus, new ImmediateAppThread(),
             new ManualFrameClock(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)), Options.Create(new McpOptions()),
-            new RecordingLogFactory(), TimeProvider.System, phraseTransitions: false, setLists: false);
+            new RecordingLogFactory(), TimeProvider.System, phraseTransitions: false);
 
         var adapter = factory.Create();
         adapter.Start();

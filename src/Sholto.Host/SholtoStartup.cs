@@ -222,8 +222,6 @@ public sealed class SholtoStartup : IApplicationStartup
         // Phrase transitions are behind Features.PhraseTransitions (off by default): off, the conductor never starts.
         if (_options.Feature.Value.PhraseTransitions)
             inputStack.Performance.Transition.Start();
-        // The set player follows the conductor. Null unless Features.SetLists and PhraseTransitions are both on.
-        inputStack.SetPlayer?.Start();
 
         // SHOLTO_DEBUG_STATS=1 → top-right CPU/RAM readout, sampled once per second.
         _processStats = _stack.ProcessStats;

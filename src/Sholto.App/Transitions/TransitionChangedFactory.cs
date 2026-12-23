@@ -25,7 +25,7 @@ public sealed class TransitionChangedFactory(IDeckBars bars, ITransitionAutomati
 
     public TransitionChanged Create(TransitionStage stage, TransitionPlan plan)
     {
-        int length = _automation.LengthBars(plan);
+        int length = _automation.LengthBars;
         int barsToGo = 0, beatsToGo = 0;
         bool flash = false;
         if (stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running)

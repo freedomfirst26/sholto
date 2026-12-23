@@ -12,8 +12,6 @@ namespace Sholto.App.Transitions;
 /// the outgoing deck (re-plan after a jump); start the incoming deck silently <see cref="TransitionOptions.PreRollBars"/>
 /// before the line, tempo- and bar-locked; keep it locked and on its planned bar; hand the line and the window to
 /// the automation; publish <see cref="TransitionChanged"/> when anything shown changed.
-/// <para>A planned join runs the same way on its own bars. When the DJ takes over inside its window the transition is
-/// done and both decks carry on as they are.</para>
 /// <para>The magnet aligns bar phase only (it wraps at half a bar), so the conductor also checks the incoming deck
 /// is on the right whole bar. When the magnet's lock breaks the conductor re-syncs the incoming deck on the same
 /// frame, so the magnet's own centre-zone snap never gets the dwell it needs to seek the outgoing deck.</para></summary>
@@ -81,20 +79,6 @@ public sealed class TransitionConductor : ITransitionConductor
 
     public TransitionStage Stage => _stage;
 
-    public TransitionRefusal Why => _stage == TransitionStage.Refused ? _why : TransitionRefusal.None;
-
-    public void Arm(int toDeck, PlannedJoin join)
-    {
-        if (toDeck is not (0 or 1)) return;
-        if (_stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running) return;
-        Queue(toDeck, join);
-    }
-
-    public void Cancel(int toDeck)
-    {
-        if (_stage is TransitionStage.Armed or TransitionStage.PreRoll && _plan!.ToDeck == toDeck) Cancel();
-    }
-
     public void Start()
     {
         _clock.Subscribe(this, Order);
@@ -108,11 +92,11 @@ public sealed class TransitionConductor : ITransitionConductor
         if (_stage is TransitionStage.Armed or TransitionStage.PreRoll)
         {
             // Again on the queued deck cancels; the other deck is the playing one, so a press there means nothing.
-            Cancel(toDeck);
+            if (_plan!.ToDeck == toDeck) Cancel();
             return;
         }
         if (_stage == TransitionStage.Running) return;
-        Queue(toDeck, null);
+        Queue(toDeck);
     }
 
     public void OnFrame(DateTime now)
@@ -137,13 +121,13 @@ public sealed class TransitionConductor : ITransitionConductor
 
     // ---- Queue ---------------------------------------------------------------------------------------------
 
-    private void Queue(int toDeck, PlannedJoin? join)
+    private void Queue(int toDeck)
     {
         // What BEAT SYNC on a paused deck does: tempo only. The fader range cannot be read, so the plan factory
         // refuses afterwards when the match fell short.
         MatchTempo(toDeck);
         Info($"queue requested: deck {toDeck + 1} in, deck {2 - toDeck} out");
-        var outcome = Plan(toDeck, join);
+        var outcome = _plans.Create(toDeck);
         if (outcome.Plan is null)
         {
             Refuse(toDeck, outcome.Why);
@@ -151,11 +135,6 @@ public sealed class TransitionConductor : ITransitionConductor
         }
         Arm(outcome.Plan);
     }
-
-    /// <summary>A plan for the join's bars, or for the next phrase line without one. Planning again passes the plan's own
-    /// join, so a planned bar is never swapped for a phrase line.</summary>
-    private TransitionPlanOutcome Plan(int toDeck, PlannedJoin? join) =>
-        join is { } planned ? _plans.Create(toDeck, planned) : _plans.Create(toDeck);
 
     private void MatchTempo(int toDeck)
     {
@@ -211,7 +190,7 @@ public sealed class TransitionConductor : ITransitionConductor
             else Replan(plan);
             return;
         }
-        if (plan.FromBar - barA > _decks.DeckFor(plan.FromDeck).PhraseGrid.PhraseBars && Plan(plan.ToDeck, plan.Join).Plan != plan)
+        if (plan.FromBar - barA > _decks.DeckFor(plan.FromDeck).PhraseGrid.PhraseBars && _plans.Create(plan.ToDeck).Plan != plan)
         {
             // A jump back, a hot cue or a grid nudge left the line more than a phrase away. (A press just before a line
             // plans the line after, also more than a phrase away: then a new plan comes out the same and this one stands.)
@@ -264,20 +243,8 @@ public sealed class TransitionConductor : ITransitionConductor
     private void FrameRunning()
     {
         var plan = _plan!;
-        if (plan.Join is not null && _takeOver.TookOver(plan, _started))
-        {
-            // The room hears both decks now: let go of them as they are. Restore would pause the incoming one.
-            Info("taken over in the window: both decks carry on");
-            Finish(plan);
-            return;
-        }
         KeepLocked(plan);
         if (!_automation.Advance(plan, _bars.Bar(plan.FromDeck) - plan.FromBar)) return;
-        Finish(plan);
-    }
-
-    private void Finish(TransitionPlan plan)
-    {
         _automation.Finish(plan);
         _stage = TransitionStage.Done;
     }
@@ -360,7 +327,7 @@ public sealed class TransitionConductor : ITransitionConductor
     {
         Info("outgoing deck jumped: planning again");
         Restore(plan);
-        var outcome = Plan(plan.ToDeck, plan.Join);
+        var outcome = _plans.Create(plan.ToDeck);
         if (outcome.Plan is null) Refuse(plan.ToDeck, outcome.Why);
         else Arm(outcome.Plan);
     }

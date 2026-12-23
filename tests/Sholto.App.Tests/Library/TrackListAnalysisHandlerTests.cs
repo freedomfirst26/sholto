@@ -35,8 +35,8 @@ public class TrackListAnalysisHandlerTests
     private TrackListAnalysisHandler Handler(IBatchAnalyzer? analyzer) => Handler(new FakeBatchAnalyzerFactory(analyzer));
 
     private TrackListAnalysisHandler Handler(FakeBatchAnalyzerFactory factory) =>
-        new(_list, new LibraryAnalysisRunner(factory, _rig.LibraryCatalog, _rig.Library, new ImmediateAppThread(),
-            new RecordingLogFactory().Create("LibraryAnalysis")), _events, new RecordingLogFactory().Create("TrackListAnalysis"));
+        new(_list, _rig.LibraryCatalog, _rig.Library, factory, new ImmediateAppThread(), _events,
+            new RecordingLogFactory().Create("TrackListAnalysis"));
 
     [Fact]
     public async Task Only_track_list_songs_the_catalog_knows_go_to_the_analyser_in_list_order()

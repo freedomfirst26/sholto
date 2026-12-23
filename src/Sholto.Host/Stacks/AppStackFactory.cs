@@ -25,13 +25,11 @@ using Sholto.App.Storage.Backup;
 using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Keyboard;
 using Sholto.App;
-using Sholto.App.Decks;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.Recording;
-using Sholto.App.SetLists;
 using Sholto.App.Settings;
 using Sholto.App.Storage.Database;
 using Sholto.App.SystemResources;
@@ -192,9 +190,6 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.ManualLoop, options.MemoryCue,
             // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
             options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, samplePool,
-            // Behind Features.SetLists: off, the core builds no set list stack, so nothing handles its commands.
-            options.Feature.Value.SetLists ? options.SetList : null,
-            new SectionLayoutFactory(stack.AnalysisStack.SongSegments, logs.Create("SongProfiles")), stack.AnalysisStack.BarFeatures, TimeProvider.System,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,
@@ -218,10 +213,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording,
                 beatFxCatalog, options.BeatFx), new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
-                new SetPlayerFactory(), logs),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
-            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions,
-                options.Feature.Value.SetLists), logs);
+            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions), logs);
     }
 }

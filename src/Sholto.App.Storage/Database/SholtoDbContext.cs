@@ -25,10 +25,6 @@ internal sealed class SholtoDbContext : DbContext
     public DbSet<VocalRegionEdit> VocalRegionEdits => Set<VocalRegionEdit>();
     public DbSet<Marker> Markers => Set<Marker>();
     public DbSet<MarkerLink> MarkerLinks => Set<MarkerLink>();
-    public DbSet<SetList> SetLists => Set<SetList>();
-    public DbSet<SetListEntry> SetListEntries => Set<SetListEntry>();
-    public DbSet<SetListJoin> SetListJoins => Set<SetListJoin>();
-    public DbSet<VocalDetection> VocalDetections => Set<VocalDetection>();
 
     public SholtoDbContext(DbContextOptions<SholtoDbContext> options) : base(options) { }
 
@@ -182,58 +178,6 @@ internal sealed class SholtoDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(l => l.FromMarkerId);
             e.HasIndex(l => l.ToMarkerId);
-        });
-
-        mb.Entity<SetList>(e =>
-        {
-            e.HasKey(s => s.Id);
-            e.Property(s => s.Id).ValueGeneratedNever();
-            e.Property(s => s.Name).IsRequired().HasMaxLength(100).UseCollation("NOCASE");
-            e.HasIndex(s => s.Name).IsUnique().HasDatabaseName("IX_SetLists_Name");
-        });
-
-        mb.Entity<SetListEntry>(e =>
-        {
-            e.HasKey(x => x.Id);
-            e.Property(x => x.Id).ValueGeneratedNever();
-            e.HasOne(x => x.SetList)
-                .WithMany(s => s.Entries)
-                .HasForeignKey(x => x.SetListId)
-                .OnDelete(DeleteBehavior.Cascade);
-            // Restrict: a song must never vanish silently from a set.
-            e.HasOne(x => x.Track)
-                .WithMany()
-                .HasForeignKey(x => x.TrackId)
-                .OnDelete(DeleteBehavior.Restrict);
-            // Not unique: a reorder rewrites positions row by row, and a unique index would trip halfway.
-            e.HasIndex(x => new { x.SetListId, x.Position });
-            e.HasIndex(x => x.TrackId);
-        });
-
-        mb.Entity<SetListJoin>(e =>
-        {
-            e.HasKey(j => new { j.FromEntryId, j.ToEntryId });
-            e.HasOne(j => j.FromEntry)
-                .WithMany(x => x.JoinsOut)
-                .HasForeignKey(j => j.FromEntryId)
-                .OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(j => j.ToEntry)
-                .WithMany()
-                .HasForeignKey(j => j.ToEntryId)
-                .OnDelete(DeleteBehavior.Cascade);
-            e.Property(j => j.Style).HasConversion<string>();
-            e.Property(j => j.Note).IsRequired().HasMaxLength(200).HasDefaultValue("");
-            e.HasIndex(j => j.ToEntryId);
-        });
-
-        mb.Entity<VocalDetection>(e =>
-        {
-            e.HasKey(x => x.TrackId);
-            e.Property(x => x.Regions).IsRequired();
-            e.HasOne(x => x.Track)
-                .WithOne()
-                .HasForeignKey<VocalDetection>(x => x.TrackId)
-                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
