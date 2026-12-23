@@ -3,7 +3,8 @@ using Sholto.App.Decks;
 namespace Sholto.App.Transitions;
 
 /// <summary>Phase 1's sound: the incoming deck is silent through the pre-roll and opens fully on the line. The
-/// outgoing deck is never touched.</summary>
+/// outgoing deck is never touched. A planned join then holds its window open for the DJ to mix in; a phrase queue has
+/// no window.</summary>
 public sealed class GateAutomation(IDecks decks) : ITransitionAutomation
 {
     private const double Silent = 0.0;
@@ -11,14 +12,14 @@ public sealed class GateAutomation(IDecks decks) : ITransitionAutomation
 
     private readonly IDecks _decks = decks;
 
-    public int LengthBars(TransitionPlan plan) => 0;
+    public int LengthBars(TransitionPlan plan) => plan.Join?.LengthBars ?? 0;
 
     public void Begin(TransitionPlan plan) => _decks.DeckFor(plan.ToDeck).AutomationGain = Silent;
 
     public bool Advance(TransitionPlan plan, double barsIn)
     {
         _decks.DeckFor(plan.ToDeck).AutomationGain = Open;
-        return true;
+        return barsIn >= LengthBars(plan);
     }
 
     public void Finish(TransitionPlan plan) => _decks.DeckFor(plan.ToDeck).AutomationGain = Open;
