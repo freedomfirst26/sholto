@@ -107,7 +107,7 @@ Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block 
 
 ![Two real tracks on the same downbeat: green marks on the beat and a chain-link icon between the decks](pictures/magnet-snap.webp)
 
-Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
+Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm, and one click on the chain between the decks turns it off. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
 
 **Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
 

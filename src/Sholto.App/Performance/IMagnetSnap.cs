@@ -5,7 +5,10 @@ using Sholto.Data.Messaging;
 namespace Sholto.App.Performance;
 
 /// <summary>Magnetic beat-snap: link state, the snap factor, and the engaged, release, quantize state machine. Handles
-/// <see cref="SyncDeck"/> (the BEAT SYNC button) through <see cref="SyncTo"/>.</summary>
+/// <see cref="SyncDeck"/> (the BEAT SYNC button) through <see cref="SyncTo"/>.
+/// <para>While Magnalock is off (<see cref="IMagnalockSwitch"/>) the decks are never eligible, so <see cref="Factor"/> is 0
+/// and nothing snaps, holds the wheel or glows by itself. <see cref="SyncTo"/> still locks, and that lock holds until it
+/// breaks as usual.</para></summary>
 public interface IMagnetSnap : ICommandHandler<SyncDeck>
 {
     /// <summary>Raised whenever the link between the decks changes: Off, Eligible (tempos match) or Locked (snapped and holding).</summary>

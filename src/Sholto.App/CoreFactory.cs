@@ -46,12 +46,14 @@ public sealed class CoreFactory(
     IOptions<MemoryCueOptions> memoryCueOptions,
     IOptions<RekordboxImportOptions>? rekordboxImportOptions,
     IOptions<AutoGainOptions> autoGainOptions,
+    IOptions<MagnetismOptions> magnetismOptions,
     IBufferPool<float> samplePool,
     BatchScheduling? batchScheduling = null,
     IPlaybackActivityReporter? playbackReporter = null) : ICoreFactory
 {
     private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions;
+    private readonly IOptions<MagnetismOptions> _magnetismOptions = magnetismOptions;
     // Null while the rekordbox import is switched off: no import is built, so nothing handles its command.
     private readonly IOptions<RekordboxImportOptions>? _rekordboxImportOptions = rekordboxImportOptions;
     private readonly IOptions<MemoryCueOptions> _memoryCueOptions = memoryCueOptions;
@@ -112,9 +114,11 @@ public sealed class CoreFactory(
             new CrateImportFactory(), importOptions, _logs.Create("Rekordbox"));
         var autoGain = new DeckAutoGain(decks, new AutoGainLevel(_autoGainOptions), _publisher, _frameClock, _autoGainOptions);
         autoGain.Start();
+        var magnalock = new MagnalockSwitch(_publisher, _magnetismOptions);
+        magnalock.Start();
         var manualLoop = new ManualLoopControl(decks, snap, savedLoopBeats, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, trackList, trackListAnalysis,
-            manualLoop, gridFollower, membership, rekordboxImport, autoGain);
+            manualLoop, gridFollower, membership, rekordboxImport, autoGain, magnalock);
     }
 }

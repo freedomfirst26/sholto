@@ -70,6 +70,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Click the chain between the decks to turn Magnalock off.** Off, the platter moves the deck freely and it stays where you put it: no snap, no hold on the wheel, no green glow. BEAT SYNC still locks when you press it. Click the chain again to turn it back on; Sholto remembers your choice.
 - **Loading the track that is already on a deck leaves the deck alone.** Press LOAD again for the same song and nothing restarts: it keeps playing, with no "Press again to confirm load", and your loops, cues, stems and tempo stay as they are. After you re-analyse a track, loading it again on a stopped deck still picks up the new beats.
 - **Auto gain no longer jumps on a track that is already playing.** Start a brand new track before Sholto has finished analysing it and its level now eases up or down over a few seconds instead of stepping.
 - **SHIFT no longer sticks if the controller's USB cable drops while you hold it.** Before, pads could delete hot cues after it reconnected, until you pressed SHIFT again.

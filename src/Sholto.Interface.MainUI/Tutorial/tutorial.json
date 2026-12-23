@@ -177,7 +177,7 @@
         "body": "When the green circle sits on the centre tick, the beats of both decks land together." },
       { "id": "mixing.magnet", "target": "sync.magnet",
         "title": "Magnalock",
-        "body": "An open chain means Magnalock is ready. A closed chain on green means the decks are locked." },
+        "body": "An open chain means Magnalock is ready; a closed chain on green means the decks are locked. Click the chain to turn it off or on." },
       { "id": "mixing.mute", "target": "deck", "deck": 1,
         "title": "Turned down",
         "body": "A deck turned all the way down washes red, so you know it can't be heard." }

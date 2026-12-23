@@ -57,7 +57,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(111, commands.Count);
+        Assert.Equal(112, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

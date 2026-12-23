@@ -5,6 +5,9 @@ namespace Sholto.App.Decks;
 /// source can override them later without touching the view model.</summary>
 public sealed class MagnetismOptions
 {
+    /// <summary>Whether Magnalock is on before the DJ has chosen (the setting, once chosen, wins).</summary>
+    public bool OnByDefault { get; set; } = true;
+
     /// <summary>How close the two decks' tempos must be, as a fraction (0.04 = 4%),
     /// for the magnet to engage. At/under this the beat-snap locks tempo + phase;
     /// over it the decks are treated as un-matched and the magnet stays off. 0.5%

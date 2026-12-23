@@ -91,6 +91,11 @@ save(crop(load("system-report"),(280,113,920,787),2),"system-report")
 # margin above and 6 px below (the section map starts there), 2x. Measured from the harness shot (window coordinates):
 # the ring runs the full width from y 62 to 108, the card from y 137 to 290. Re-measure when the layout or the card changes.
 save(crop(load("tour-library"),(0,62-24,1200,290+6),2),"tour-library")
+# Magnalock's switch: the strip between the decks, from the chain to the offset, on (open chain) above off (slashed), 2x.
+# Window coordinates: the strip runs y 582-618 at 1200x900, the chain centred on x 395. Re-measure when the layout changes.
+ms=[crop(load(n),(360,582,850,618),2) for n in ("magnalock-on","magnalock-off")]
+c=Image.new("RGB",(ms[0].width,ms[0].height*2+12),BG); c.paste(ms[0],(0,0)); c.paste(ms[1],(0,ms[0].height+12))
+save(c,"magnalock-switch")
 # Key lock: each deck's title, key chip and lock, deck 1 (Key lock off, open padlock) above deck 2 (on, closed padlock
 # in the accent), 2x. Window coordinates measured from the harness shot: the deck 1 key chip is centred on y 498, deck 2's on
 # y 814 (each crop takes the title above it). Re-measure when the deck layout changes.
