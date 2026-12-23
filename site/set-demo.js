@@ -1,7 +1,7 @@
-/* The "Talk your set into shape" demo (index.html, section #ai): a chat beside Sholto's set list, drawn on a canvas.
+/* The "Talk your set into shape" demo (index.html, section #set-lists): a chat beside Sholto's set list, drawn on a canvas.
    All songs and artists are made up. It plays only while on screen; reduced motion shows one still, the finished order. */
 (function(){
-  var root = document.querySelector('#ai .duo');
+  var root = document.querySelector('#set-lists .duo');
   if (!root) return;
 
   /* ---------- the app's colours (The Birthday Massacre theme) ---------- */

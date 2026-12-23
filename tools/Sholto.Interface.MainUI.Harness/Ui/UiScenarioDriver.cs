@@ -179,7 +179,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 FrameTime(a.Index ?? 60);
                 break;
             case "analyse":
-                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals, a.Lufs, a.StemsPercent)));
+                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals, a.Lufs, a.StemsPercent, a.Bpm)));
                 break;
             case "controller":
                 Outcomes.Add(Track("controller", $"controller {(a.On!.Value ? "plugged in" : "unplugged")}", () =>
@@ -305,7 +305,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// BPM, stems, and the key if one is given), as if the analysers had finished: the harness has none, so
     /// without this a loaded deck shows no waveform. Goes through the deck's real
     /// <c>TrackAnalysis</c>, so every consumer reacts exactly as it does to real results.</summary>
-    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool? vocals = null, double? lufs = null, int? stemsPercent = null)
+    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool? vocals = null, double? lufs = null, int? stemsPercent = null, double? bpm = null)
     {
         // A key-press load decodes off the UI thread; the deck swaps in a fresh TrackAnalysis when the
         // samples land, so wait for that before filling it.
@@ -325,7 +325,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException($"analyse: no stored analysis for {realTrack} in {db}");
             analysis.Set(stored);
         }
-        else analysis.Set(_showcase.Create(seconds) with { LoudnessLufs = lufs });
+        else analysis.Set(_showcase.Create(seconds, bpm) with { LoudnessLufs = lufs });
         if (_keys.TryFromCamelot(camelot, out var key)) analysis.Set(new KeyAnalysis(key));
         // Stems "landed" so the stem chips show; nothing reads the files unless a stem is played, and the
         // harness plays no audio.
@@ -535,6 +535,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _demos.SeedCuePanels();
             return;
         }
+        if (target == "AssistantCue")
+        {
+            _demos.SeedAssistantCue();
+            return;
+        }
         if (target is "CueTabHover" or "CueTab")
         {
             // Deck 1's hot-cue tab: the real pointer rests on it ("CueTabHover"), or clicks it.
@@ -693,7 +698,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Assistant:on|off|problem\", \"Folders\", \"SystemReport\", \"RecordMix\", \"Magnalock\", \"RekordboxImportDemo\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Assistant:on|off|problem\", \"Folders\", \"SystemReport\", \"RecordMix\", \"Magnalock\", \"RekordboxImportDemo\", \"MemoryDemo\", \"AssistantCue\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
