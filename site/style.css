@@ -162,6 +162,61 @@ ul.ticks li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;tra
 .stems span{transform:skewX(-12deg);font:700 11px var(--body);padding:3px 10px;color:#000}
 .stems .d{background:var(--drums)} .stems .v{background:var(--vocals)} .stems .n{background:transparent;border:1.5px solid var(--inst);color:var(--inst)}
 
+/* bring your own AI: a chat beside the set list (drawn by set-demo.js). The chat and the mixer are not Sholto, so they are grey */
+.soon{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:4px;background:var(--warn);color:var(--bgdeep);font:700 12px/1 var(--body);letter-spacing:.04em}
+.aihead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px 40px;align-items:end;margin-bottom:26px}
+.aihead p{max-width:60ch;margin-bottom:0;text-wrap:pretty}
+.aihead .side{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.aihead .facts{margin:0;justify-content:flex-end}
+#ai .fine{max-width:none;margin:16px 0 0;font-size:14px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:minmax(0,330px) 34px minmax(0,1fr);align-items:stretch}
+.duo canvas{display:block;width:100%;height:540px}
+.asst{position:relative;display:flex;flex-direction:column;height:581px;background:#1C1C1F;border:1px solid #3A3A40;border-radius:12px;overflow:hidden;color:#ECECEE;font-size:15px;line-height:1.42}
+.asst .ahead{display:flex;align-items:center;gap:8px;flex:none;height:40px;padding:0 14px;background:#26262A;font-weight:600;font-size:13px;color:#B9B9C0}
+.asst .ahead i{width:9px;height:9px;border-radius:50%;background:#4A4A52}
+.asst .ahead span{margin-left:6px}
+.talk{flex:1;min-height:0;position:relative;overflow:hidden}
+.log{position:absolute;left:0;right:0;bottom:0;min-height:100%;padding:16px 14px 4px;display:flex;flex-direction:column;gap:12px}
+.msg{display:none}
+.msg.on{display:block;animation:msgin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes msgin{from{opacity:0;transform:translateY(8px)}}
+.msg.you{align-self:flex-end;max-width:90%;background:#3B3B42;border-radius:12px 12px 3px 12px;padding:8px 12px}
+.typing{flex:none;margin:10px 12px 12px;height:88px;border:1px solid #45454D;border-radius:10px;padding:9px 12px;background:#151517}
+.typing::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:1px;background:#ECECEE;vertical-align:-2px}
+.duo.run .typing::after{animation:caret 1s steps(2) infinite}
+@keyframes caret{50%{opacity:0}}
+.dots{display:inline-flex;flex:none;gap:4px;height:14px;align-items:center;margin-left:16px;opacity:0}
+.dots.on{opacity:1}
+.dots i{width:6px;height:6px;border-radius:50%;background:#8A8A94}
+.duo.run .dots.on i{animation:dot 1s infinite}
+.duo.run .dots.on i:nth-child(2){animation-delay:.15s}
+.duo.run .dots.on i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{transform:translateY(-3px);background:#ECECEE}}
+.wire{position:relative}
+.wire::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--border)}
+.wire i{position:absolute;top:50%;left:0;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--primary);opacity:0}
+.pick{display:grid;gap:2px;margin-top:7px}
+.pick div{display:grid;grid-template-columns:4px 32px 1fr auto;gap:9px;align-items:center;font-size:14px;padding:3px 8px 3px 0;border-radius:4px;transition:background .2s}
+.pick.got div:first-child{background:#3B3B42}
+.pick i{height:20px;border-radius:2px;background:var(--ok)}
+.pick b{font:700 11px var(--body);color:#fff;text-align:center;border-radius:3px;padding:2px 0}
+.pick .k9{background:#C46F1E} .pick .k10{background:#B9B91C}
+.pick em{font:500 12.5px var(--mono);color:#A5A5AE}
+.hands{position:absolute;inset:auto 0 0;height:62%;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;padding:16px 40px 14px;
+  background:linear-gradient(#35353A,#26262A);border-top:1px solid #55555E;box-shadow:0 -18px 40px rgba(0,0,0,.55);
+  transform:translateY(105%);visibility:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
+.hands.on{transform:none;visibility:visible;transition-delay:0s}
+.ch{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:10px;height:100%;font:700 15px var(--mono);color:#C9C9D0}
+.slit{position:relative;width:70px;height:100%;background:linear-gradient(90deg,transparent 32px,#0D0D0F 32px 38px,transparent 38px),repeating-linear-gradient(#5A5A62 0 1px,transparent 1px 10%)}
+.knob{position:absolute;left:11px;width:48px;height:28px;margin-top:-14px;border-radius:4px;background:linear-gradient(#E4E4E8,#A9A9B1 45%,#111 46% 54%,#A9A9B1 55%,#77777F);box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.knob::after{content:"";position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.22);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+@media (max-width:900px){
+  .aihead{grid-template-columns:1fr;gap:18px} .aihead .side{align-items:flex-start} .aihead .facts{justify-content:flex-start}
+  .duo{grid-template-columns:1fr} .duo .panel{order:-2} .duo canvas{height:450px} .asst{height:430px}
+  .wire{order:-1;height:22px} .wire::before{left:50%;right:auto;top:0;bottom:0;width:3px;height:auto;margin:0 -1.5px} .wire i{left:50%;top:0}
+}
+@media (prefers-reduced-motion:reduce){.msg.on{animation:none}.hands{transition:none}}
+
 /* controller */
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 22px;margin-top:20px}
 .keys div{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
