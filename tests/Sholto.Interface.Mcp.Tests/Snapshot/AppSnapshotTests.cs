@@ -1,0 +1,142 @@
+using Sholto.Data.Decks;
+using Sholto.Data.Health;
+using Sholto.Data.Loading;
+using Sholto.Data.Messaging;
+using Sholto.Data.Mixer;
+using Sholto.Data.Stems;
+using Sholto.Interface.Mcp.Snapshot;
+using Sholto.Interface.Mcp.Tests.Doubles;
+
+namespace Sholto.Interface.Mcp.Tests.Snapshot;
+
+/// <summary>The snapshot follows a real bus.</summary>
+public sealed class AppSnapshotTests : IDisposable
+{
+    private readonly RecordingFailureSink _failures = new();
+    private readonly DataBus _bus;
+    private readonly AppSnapshot _snapshot;
+
+    public AppSnapshotTests()
+    {
+        _bus = new DataBus(_failures);
+        _snapshot = new AppSnapshot(_bus, phraseTransitions: false);
+    }
+
+    public void Dispose()
+    {
+        _snapshot.Dispose();
+        Assert.Empty(_failures.Failures);
+    }
+
+    [Fact]
+    public void State_published_before_Start_is_replayed()
+    {
+        _bus.Publish(new CrossfaderChanged(0.25));
+        _bus.Publish(new DeckPlayStateChanged(1, PlayPhase.Playing, false));
+
+        _snapshot.Start();
+
+        Assert.Equal(0.25, _snapshot.Mix.Crossfader.Position);
+        Assert.True(_snapshot.Deck(1).IsPlaying);
+        Assert.False(_snapshot.Deck(0).IsPlaying);
+    }
+
+    [Fact]
+    public void Stem_events_land_in_their_slot()
+    {
+        _snapshot.Start();
+
+        _bus.Publish(new StemMuteChanged(1, 2, true));
+        _bus.Publish(new StemLevelChanged(0, 1, 0.4));
+
+        Assert.True(_snapshot.Deck(1).StemMuted[2]);
+        Assert.Equal([false, false, false], _snapshot.Deck(0).StemMuted);
+        Assert.Equal([1, 0.4, 1], _snapshot.Deck(0).StemLevel);
+    }
+
+    [Fact]
+    public void Events_for_a_deck_or_stem_that_does_not_exist_are_ignored()
+    {
+        _snapshot.Start();
+
+        _bus.Publish(new DeckPlayStateChanged(2, PlayPhase.Playing, false));
+        _bus.Publish(new DeckPlayStateChanged(-1, PlayPhase.Playing, false));
+        _bus.Publish(new StemMuteChanged(0, 3, true));
+
+        Assert.False(_snapshot.Deck(0).IsPlaying);
+        Assert.False(_snapshot.Deck(1).IsPlaying);
+        Assert.Empty(_failures.Failures);
+    }
+
+    [Fact]
+    public void A_failed_load_is_remembered_on_its_deck()
+    {
+        _snapshot.Start();
+        var failed = new TrackLoadFailed(1, "/m/a.flac", "A");
+
+        _bus.Publish(failed);
+
+        Assert.Equal(failed, _snapshot.Deck(1).LastLoadFailure);
+        Assert.Null(_snapshot.Deck(0).LastLoadFailure);
+    }
+
+    [Fact]
+    public void An_accepted_load_is_remembered_on_its_deck()
+    {
+        _snapshot.Start();
+        var accepted = new LoadAccepted(0, "/m/a.flac", "A", "X");
+
+        _bus.Publish(accepted);
+
+        Assert.Equal(accepted, _snapshot.Deck(0).LastLoadAccepted);
+        Assert.Null(_snapshot.Deck(1).LastLoadAccepted);
+    }
+
+    [Fact]
+    public void Startup_settled_sets_ready()
+    {
+        _snapshot.Start();
+        Assert.False(_snapshot.Mix.StartupSettled);
+
+        _bus.Publish(new StartupSettled());
+
+        Assert.True(_snapshot.Mix.StartupSettled);
+    }
+
+    [Fact]
+    public void After_Dispose_events_no_longer_land()
+    {
+        _snapshot.Start();
+        _bus.Publish(new CrossfaderChanged(0.25));
+
+        _snapshot.Dispose();
+        _bus.Publish(new CrossfaderChanged(0.75));
+
+        Assert.Equal(0.25, _snapshot.Mix.Crossfader.Position);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PhraseTransitionsOn_comes_from_the_constructor(bool on)
+    {
+        using var snapshot = new AppSnapshot(_bus, on);
+
+        Assert.Equal(on, snapshot.Mix.PhraseTransitionsOn);
+    }
+
+    [Fact]
+    public void A_deck_frame_allocates_nothing()
+    {
+        var handler = (IEventHandler<DeckFrame>)_snapshot;
+        var frame = new DeckFrame(0, 0.5, 60, 1, false, false, -1);
+        handler.Handle(in frame);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++) handler.Handle(in frame);
+        var after = GC.GetAllocatedBytesForCurrentThread();
+
+        Assert.Equal(before, after);
+        Assert.Equal(60, _snapshot.Deck(0).Frame.PlaybackSeconds);
+    }
+}
