@@ -13,6 +13,7 @@ using Sholto.Interface.Faceplate;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
 using Sholto.Interface.Faceplate.Model;
 using Sholto.Interface.Faceplate.Views;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
@@ -104,12 +105,16 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
                     new HintPolicyFactory(asker, sender, _logs).Always()),
             new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
             options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(), options.PhaseMeterDisplay,
-            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature).Create();
+            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature,
+            options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs) : null).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), sender, subscriber).Create(device);
         var window = new MainWindow(overlay, themeCatalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), _logs,
             new ModalScrimBrushFactory(options.ModalBlur), new ModalBlurFactory(options.ModalBlur)) { DataContext = vm };
+        // SHOLTO_HARNESS_WINDOW ("1440x1100") sizes the window; unset, it opens at the size the app gives it.
+        if (Environment.GetEnvironmentVariable("SHOLTO_HARNESS_WINDOW")?.Split('x') is [var width, var height])
+            (window.Width, window.Height) = (int.Parse(width), int.Parse(height));
         return new BenchApp(vm, window, headless.Deck1, headless.Deck2, headless.Core, uiClock);
     }
 

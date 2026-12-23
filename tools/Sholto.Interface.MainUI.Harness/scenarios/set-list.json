@@ -1,0 +1,75 @@
+{
+  "actions": [
+    {
+      "action": "click",
+      "target": "Named:ShowSetListButton"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-none.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetLists"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-list.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "Named:JoinButton",
+      "index": 3
+    },
+    {
+      "action": "screenshot",
+      "out": "set-join-open.png",
+      "scale": 1
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "click",
+      "target": "Named:SetNameButton"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-picker.png",
+      "scale": 1
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "key",
+      "key": "Down"
+    },
+    {
+      "action": "key",
+      "key": "Down"
+    },
+    {
+      "action": "key",
+      "key": "Delete"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-removed.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "Named:ShowTrackListButton"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-off.png",
+      "scale": 1
+    }
+  ]
+}

@@ -74,8 +74,13 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, GestureHost gestureHost, CoreStack core, IReadOnlyList<Deck> decks,
     IScenarioGestureFactory gestureFactory, ICoreSnapshot snapshot, IStateDiff diff, IShowcaseAnalysisFactory showcase,
     IKeyFactory keys, IEventPublisher publisher, IDemoLibrary demoLibrary, ITransitionWatch transition,
-    IUiSettler settler, IDemoStateSeeder demos, ITourDriver tour)
+    IUiSettler settler, IDemoStateSeeder demos, ITourDriver tour, DemoSetLists? setLists = null)
 {
+    /// <summary>A real pointer click on the visible control of this name; with an index, on that one of several ("Named:JoinButton").</summary>
+    private const string NamedTargetPrefix = "Named:";
+
+    private readonly DemoSetLists? _setLists = setLists;
+
     /// <summary>How long a screenshot lets background work (preview bakes, posted analysis events) land
     /// before it captures, ticking the performance clock so the decks' play positions are current.</summary>
     private const int SettleMs = 400;
@@ -599,6 +604,17 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _tour.ClickCard(target[TourCardPrefix.Length..]);
             return;
         }
+        if (target == "SetLists")
+        {
+            (_setLists ?? throw new InvalidOperationException("Set lists are off: run with SHOLTO_HARNESS_SETLISTS=1.")).Announce();
+            _settler.Settle();
+            return;
+        }
+        if (target.StartsWith(NamedTargetPrefix, StringComparison.Ordinal))
+        {
+            ClickNamed(target[NamedTargetPrefix.Length..], index);
+            return;
+        }
         if (target.StartsWith(TourTargetPrefix, StringComparison.Ordinal))
         {
             _tour.Click(target[TourTargetPrefix.Length..], target);
@@ -621,7 +637,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"SetLists\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
@@ -635,6 +651,19 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         _window.MouseDown(pointInWindow, MouseButton.Left);
         _window.MouseUp(pointInWindow, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
+    }
+
+    private void ClickNamed(string name, int index)
+    {
+        _settler.Settle();
+        var control = _window.GetVisualDescendants().OfType<Control>().Where(c => c.Name == name && c.IsEffectivelyVisible).ElementAtOrDefault(index)
+            ?? throw new InvalidOperationException($"No visible control {index} named {name}.");
+        var at = control.TranslatePoint(new Avalonia.Point(control.Bounds.Width / 2, control.Bounds.Height / 2), _window)
+            ?? throw new InvalidOperationException($"{name} is not in the window's visual tree.");
+        _window.MouseMove(at);
+        _window.MouseDown(at, MouseButton.Left);
+        _window.MouseUp(at, MouseButton.Left);
+        _settler.Settle();
     }
 
     /// <summary>Lets background work settle, renders one frame and writes it as a PNG. Requires the
