@@ -241,7 +241,7 @@ public sealed class MemoryCueToolsTests
 
         PlayheadAt(80);
         Assert.True(_harness.Finish(outcome).IsError);
-        Assert.Equal(["error:the playhead moved to saved loop 9 but the loop did not start; loops need the track's stems, which are not loaded yet"],
+        Assert.Equal(["error:the playhead moved to saved loop 9 but the loop did not start; loops need the track's stems, which may not be loaded yet"],
             _replies.Calls);
     }
 

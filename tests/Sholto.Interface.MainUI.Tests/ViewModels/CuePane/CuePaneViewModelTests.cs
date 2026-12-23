@@ -213,7 +213,7 @@ public class CuePaneViewModelTests
     }
 
     private static void Grid(CuePaneViewModel pane, int deck, double firstDownbeatSec, double barPeriodSec) =>
-        ((IEventHandler<DeckSectionsChanged>)(object)pane.Card).Handle(
+        ((IEventHandler<DeckSectionsChanged>)pane.Card).Handle(
             new DeckSectionsChanged(deck, [], new DeckPhraseGrid(0, 8), firstDownbeatSec, barPeriodSec, 100));
 
     [Fact]

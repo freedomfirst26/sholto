@@ -39,9 +39,12 @@ internal sealed class McpMemoryRig : IDisposable
 
     public McpMemoryRig()
     {
+        Track = LibrarySessionRig.Alpha with { FilePath = Path.Combine(_folder, "a.mp3") };
+        Directory.CreateDirectory(_folder);
+        File.WriteAllBytes(Track.FilePath, []);
         var deck1 = new DeckSessionRig(new SeekRecordingPorts(_ports, new SeekRecordingTransport(_ports))).Session;
         var deck2 = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()), index: 1).Session;
-        _library = new LibrarySessionRig(_appThread, deck1, deck2, [LibrarySessionRig.Alpha]);
+        _library = new LibrarySessionRig(_appThread, deck1, deck2, [Track]);
         var log = _library.Logs.Create("Memory");
         Memory = new DeckMemory(_library.Decks, new DeckTrackSaves(_library.Decks, _library.Library, _appThread, _writes, log), _appThread,
             _library.Bus, new BeatSnap(), new SavedLoopBeats(), Options.Create(new MemoryCueOptions()), log);
@@ -63,14 +66,15 @@ internal sealed class McpMemoryRig : IDisposable
 
     private DeckMemory Memory { get; }
 
-    private Track Track => LibrarySessionRig.Alpha;
+    /// <summary>Its file is on disk (empty): the library database takes no track whose file is gone.</summary>
+    private Track Track { get; }
 
     /// <summary>Opens the database, scans the track into it and loads that on deck 1, playhead at 32 s.</summary>
     public async Task StartAsync()
     {
         _database = await new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), _library.Logs), new SholtoDbContextOptionsFactory(),
             new LibraryBackup(), new LibraryLocation(), _library.Logs).OpenAsync(Path.Combine(_folder, "library.db"));
-        await _library.Library.ScanAsync("/music",
+        await _library.Library.ScanAsync(_folder,
             new LibraryStack(_database.Tracks, _database.Tags, _database.BasicAnalyses, _database.TempoMultipliers));
         await RunAsync(() =>
         {
@@ -81,7 +85,8 @@ internal sealed class McpMemoryRig : IDisposable
             _library.Deck1.LoadTrack(Track, Track.FilePath, [], bpmMultiplier: 1.0);
             _ports.ScriptedPlayhead.PositionFrames = 32L * AudioFileDecoder.TargetSampleRate;
         });
-        await SettleAsync();
+        // The deck takes cues only once it has read the track's saved ones.
+        await Memory.ReloadAsync(0);
     }
 
     /// <summary>Calls a tool as Claude does and hands back its answer.</summary>
