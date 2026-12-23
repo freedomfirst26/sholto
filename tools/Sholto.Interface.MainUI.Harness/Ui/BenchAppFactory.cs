@@ -104,7 +104,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
                     new HintPolicyFactory(asker, sender, _logs).Always()),
             new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
             options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(),
-            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature).Create();
+            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature, motion).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), sender, subscriber).Create(device);

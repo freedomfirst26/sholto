@@ -106,11 +106,12 @@ save(c,"key-lock")
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
-# Hot-cue tab: deck 1's right edge with the tab closed, then the same spot with the pane slid out, stacked, 2x.
+# Hot-cue tab: deck 1's right edge with the tab closed, hovered, then with the list slid out, stacked, 2x.
 # Window coordinates measured from the harness shot: the pane and its tab run x 966-1200, y 364-566, the memory chip from
 # x 874, the waveform row ends at y 582. Re-measure when the deck layout changes.
-t=crop(load("cue-tab"),(860,364,1200,582),2); o=crop(load("cue-pane"),(860,364,1200,582),2)
-c=Image.new("RGB",(t.width,t.height*2+12),BG); c.paste(t,(0,0)); c.paste(o,(0,t.height+12))
+shots=[crop(load(n),(860,364,1200,582),2) for n in ("cue-tab","cue-hover","cue-pane")]
+t=shots[0]; c=Image.new("RGB",(t.width,t.height*3+24),BG)
+for i,s in enumerate(shots): c.paste(s,(0,i*(t.height+12)))
 save(c,"cue-tab")
 # The controller guide, whole window, 1x
 save(load("faceplate"),"sholto-faceplate")

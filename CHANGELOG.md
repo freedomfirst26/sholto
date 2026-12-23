@@ -28,6 +28,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The hot-cue tab shows which cues are set, in their colours.** The closed tab is now the edge of the list itself: eight colour slots and the count on a small nub. Point at it to see the numbered flags, click to slide the whole list out, click the nub to put it back. Row 8 is no longer cut off at the bottom.
 - **Hot cues show as a list, so full cue names are readable.** The hot-cue card is now eight rows (slot 1 at the top) instead of pads, and the tab shows how many cues are set.
 - **Hot cues in the list show clearer Play / Hold mode icons.** A play triangle means Play; a triangle over a bar means Hold, with proportions fixed so each reads clearly at a glance. Hovering an icon shows what it does.
 - **A deck's hot-cue card opens by itself when you load a track with hot cues.** A track without hot cues leaves it closed; close it and it stays closed until the next load.

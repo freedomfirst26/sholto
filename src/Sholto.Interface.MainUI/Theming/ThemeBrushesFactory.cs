@@ -50,6 +50,10 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoOnAccent"]      = theme.Accent is SolidColorBrush accent && Luminance(accent.Color) > 0.5
             ? theme.BgDeep
             : Brushes.White;
+        // The same rule for a label on the primary colour (the hot-cue tab's count while hovered).
+        resources["SholtoOnPrimary"]     = theme.Primary is SolidColorBrush onPrimary && Luminance(onPrimary.Color) > 0.5
+            ? theme.BgDeep
+            : Brushes.White;
         // Faint primary wash behind the Layout Wizard's active step.
         if (theme.Primary is SolidColorBrush primary)
             resources["SholtoPrimaryTint"] = Solid(WithAlpha(primary.Color, 0x10));
