@@ -1,8 +1,20 @@
 # Bring your own AI
 
-You pick the songs and you play them. An AI assistant you already use can help with the work around that, when you ask it to, in your own words. A suggestion is only ever an answer to your question.
+Ask the AI assistant you already use, in plain words, and it does it in the Sholto you have open:
 
-You bring the assistant. Sholto has none inside, and nothing connects until you connect it.
+> What goes with this one?
+
+> Midnight Circuit. Load it on deck 2 and sync it.
+
+> Put a hot cue on the drop and call it Drop.
+
+![A chat with an assistant beside Sholto's two decks: three songs that fit, the chosen one loaded on deck 2 and synced to 128, and a hot cue named Drop](../pictures/own-ai.webp)
+
+*The three requests, and what they did on the decks. The songs are made up.*
+
+You choose the songs and you play them. It helps when you ask, and a suggestion is only ever an answer to your question.
+
+You bring the assistant. Sholto has none inside, and nothing connects until you connect it. It works the Sholto app, not your controller, and it can't hear the music.
 
 It is made with **MCP**, an open standard that lets an AI assistant use other programs.
 
@@ -11,7 +23,7 @@ It is made with **MCP**, an open standard that lets an AI assistant use other pr
 
 - Find songs in your library that suit the one on a deck.
 - Get songs ready: named hot cues, tags and star ratings.
-- Load, start, sync and loop the decks, to practise a mix or test Sholto.
+- Load, sync, start and loop the decks, for your next song, to practise a mix or to test Sholto.
 
 It comes with Sholto. [Connecting your assistant](#connecting-your-assistant) takes one command, and a switch in Settings turns it off.
 

@@ -214,7 +214,11 @@ The website's clips and stills, and the README pictures made from the same shots
 ```bash
 bash tools/Sholto.Interface.MainUI.Harness/SiteCaptures/capture.sh
 node tools/site-card/render.js
+node tools/Sholto.Interface.MainUI.Harness/SiteCaptures/assistant-picture.js
 ```
+
+The last one makes `pictures/own-ai.webp` from the website's assistant demo, whose chat (`site/ai-demo.js`) is timed to the
+`assistant` clip: change one and check the other.
 
 Every picture and clip shows made-up songs (`DocScreenshots/tracks.tsv`), never real ones. Both scripts run four
 scenarios at once; set `JOBS` to change that. Name scenarios after the work folder to retake only those:

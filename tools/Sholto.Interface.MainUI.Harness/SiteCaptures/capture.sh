@@ -4,7 +4,7 @@
 #   bash tools/Sholto.Interface.MainUI.Harness/SiteCaptures/capture.sh [WORKDIR] [SCENARIO...]
 # Run DocScreenshots/capture.sh first: vocal-clash and record-mix are copies of its pictures.
 # Needs ffmpeg and python3 with Pillow. Writes site/assets/* and four files in pictures/. Look at every output before
-# committing it, then make the link-preview card again: node tools/site-card/render.js
+# committing it, then run node tools/site-card/render.js (link-preview card) and node "$HERE/assistant-picture.js" (pictures/own-ai.webp)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
