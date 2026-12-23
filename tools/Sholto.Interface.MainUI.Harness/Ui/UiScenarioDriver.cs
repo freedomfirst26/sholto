@@ -89,6 +89,12 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>A real pointer click on a button of the tour's card ("TourCard:BackButton", "TourCard:NextButton").</summary>
     private const string TourCardPrefix = "TourCard:";
 
+    // The middle of the hot-cue tab's nub, from the tab's left edge.
+    private const double CueTabNubX = 9;
+
+    // Where the pointer rests for the next screenshots, or null: changing the render scale loses the hover.
+    private Avalonia.Point? _pointerRest;
+
     private const string StarTargetPrefix = "Star:";
 
     private const int StarCount = 5;
@@ -394,6 +400,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// harness can actually reach today rather than pretending to be general.</summary>
     private void ClickTarget(string target, int index)
     {
+        _pointerRest = null;
         if (target == "LayoutWizard")
         {
             _vm.OpenLayoutWizard();
@@ -485,6 +492,22 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (target == "CuePanelsDemo")
         {
             _demos.SeedCuePanels();
+            return;
+        }
+        if (target is "CueTabHover" or "CueTab")
+        {
+            // Deck 1's hot-cue tab: the real pointer rests on it ("CueTabHover"), or clicks it.
+            var tab = _window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "Tab" && b.Classes.Contains("tab"));
+            var nub = tab.TranslatePoint(new Avalonia.Point(CueTabNubX, tab.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The hot-cue tab is not in the window's visual tree.");
+            _window.MouseMove(nub);
+            _pointerRest = target == "CueTabHover" ? nub : null;
+            if (target == "CueTab")
+            {
+                _window.MouseDown(nub, MouseButton.Left);
+                _window.MouseUp(nub, MouseButton.Left);
+            }
+            _settler.Settle();
             return;
         }
         if (target == "MemoryDemo")
@@ -656,6 +679,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (scale != 1) SetRenderScaling(scale);
         try
         {
+            if (_pointerRest is { } rest) _window.MouseMove(rest);
             _settler.Settle(settleMs);
             using var frame = _window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException(

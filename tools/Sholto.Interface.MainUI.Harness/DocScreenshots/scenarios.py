@@ -106,10 +106,12 @@ a=base(x_sec=40, y_sec=5, theme=hero)+[{"action":"key","key":"P"},{"action":"wai
     {"action":"wait","seconds":0.6},shot("memory")]
 write("memory",a)
 # Hot-cue tab: both decks playing, then the "CuePanelsDemo" click target publishes made-up hot cues and memory cues and
-# slides both panes out over the right of their decks; Esc then tucks them away, leaving the closed tabs with their
-# count of set cues. 2x, cropped by compose.py to deck 1's right edge.
+# slides both panes out over the right of their decks; Esc then tucks them away, leaving the closed tabs (the edge of the
+# list and the count), and the pointer on deck 1's tab brings out its numbered flags. 2x, cropped by compose.py to deck
+# 1's right edge.
 a=base(x_sec=40, y_sec=5, theme=hero)[:-1]+[{"action":"click","target":"CuePanelsDemo"},{"action":"wait","seconds":0.6},shot("cue-pane"),
-    {"action":"key","key":"Escape"},{"action":"wait","seconds":0.6},shot("cue-tab")]
+    {"action":"key","key":"Escape"},{"action":"wait","seconds":0.6},shot("cue-tab"),
+    {"action":"click","target":"CueTabHover"},{"action":"wait","seconds":0.6},shot("cue-hover")]
 write("cue-pane",a)
 # The controller guide with deck 1's jog wheel picked by a touch, in a 1920x1080 window, 1x; then at 1200x750, 2x, for
 # site/assets/sholto-faceplate.webp (resized to 1000x625). The guide is opened before the window grows: that click parks the pointer mid-window, which at full size would hover FX SELECT.

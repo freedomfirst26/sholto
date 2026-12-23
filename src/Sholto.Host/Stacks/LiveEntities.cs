@@ -169,7 +169,7 @@ public sealed class LiveEntities(
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(),
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
-            l.CuePane, l.Features).Create();
+            l.CuePane, l.Features, motion).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

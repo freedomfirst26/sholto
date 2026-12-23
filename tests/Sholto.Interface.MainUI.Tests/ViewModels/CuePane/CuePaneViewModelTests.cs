@@ -29,7 +29,7 @@ public class CuePaneViewModelTests
     {
         sender ??= new();
         var card = new CueDeckCardViewModel(0, new NoEvents(), sender);
-        return new CuePaneViewModel(card, Options.Create(new CuePaneOptions()));
+        return new CuePaneViewModel(card, Options.Create(new CuePaneOptions()), new FixedMotionPreference(false));
     }
 
     [Fact]

@@ -81,6 +81,7 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
             FolderOpener,
             autoGainChip: null,
             Options.Create(new CuePaneOptions()),
-            Options.Create(Features)).Create();
+            Options.Create(Features),
+            new FixedMotionPreference(false)).Create();
     }
 }

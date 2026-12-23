@@ -27,7 +27,8 @@ public sealed class MainViewModelFactory(
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
     ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers,
     IToastDelay toastDelay, IFolderOpener folderOpener,
-    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features)
+    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features,
+    IMotionPreference motion)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
@@ -59,6 +60,7 @@ public sealed class MainViewModelFactory(
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
     private readonly IOptions<CuePaneOptions> _cuePane = cuePane;
     private readonly IOptions<FeatureOptions> _features = features;
+    private readonly IMotionPreference _motion = motion;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -92,7 +94,7 @@ public sealed class MainViewModelFactory(
     {
         var left = new CueDeckCardViewModel(0, _subscriber, _sender);
         var right = new CueDeckCardViewModel(1, _subscriber, _sender);
-        return (new CuePaneViewModel(left, _cuePane),
-            new CuePaneViewModel(right, _cuePane));
+        return (new CuePaneViewModel(left, _cuePane, _motion),
+            new CuePaneViewModel(right, _cuePane, _motion));
     }
 }
