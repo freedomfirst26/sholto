@@ -59,6 +59,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<TogglePlay>(transport);
         registry.Register<PressCue>(transport);
         registry.Register<RestartTrack>(transport);
+        registry.Register<SeekDeck>(transport);
         registry.Register<ToggleHeadphoneCue>(transport);
         registry.Register<ToggleMasterCue>(transport);
         registry.Register<SetHeadphoneMix>(transport);
@@ -136,6 +137,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
 
         registry.Register<SetSearchPick>(core.SearchPick);
         registry.Register<LoadSelectedIntoDeck>(core.Loader);
+        registry.Register<LoadTrackIntoDeck>(core.Loader);
         registry.Register<UndoLastLoad>(core.Loader);
 
         // The library commands and queries (selection, browse knob, tags, crates) and the on-screen deck tuning.
