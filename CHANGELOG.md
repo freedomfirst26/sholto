@@ -7,6 +7,8 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.5.0 — 2026-12-23
+
 ### New
 
 - **Hot-cue tab.** A tab on each deck's right edge shows which hot cues are set, in their colours; click it to slide out the list of all eight. Click an empty row to set a cue at the playhead, a bar number to jump there, or the rest of a row to name it and pick a colour; the X deletes it. The list opens by itself when a loaded track has cues; the tab, Esc or a click elsewhere closes it.
