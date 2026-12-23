@@ -6,11 +6,11 @@ namespace Sholto.App.Audio.Tests;
 /// Answers synchronously, so a load applies the adjustment before the call returns.</summary>
 internal sealed class SavedGridAdjustmentStore(double? bpmOverride, double offsetSec) : IGridAdjustmentStore
 {
-    private readonly (double? BpmOverride, double OffsetSec)? _saved = (bpmOverride, offsetSec);
+    private readonly SavedGridAdjustment? _saved = new(bpmOverride, offsetSec);
 
     public int Puts { get; private set; }
 
-    public Task<(double? BpmOverride, double OffsetSec)?> TryGetAsync(string filePath, int gridVersion) =>
+    public Task<SavedGridAdjustment?> TryGetAsync(string filePath, int gridVersion) =>
         Task.FromResult(_saved);
 
     public Task PutAsync(string filePath, double? bpmOverride, double offsetSec, int gridVersion)
@@ -20,7 +20,7 @@ internal sealed class SavedGridAdjustmentStore(double? bpmOverride, double offse
     }
 
     /// <summary>The imported grid every track answers with; null (the default) means none was imported.</summary>
-    public (double Bpm, double DownbeatSec)? Imported { get; set; }
+    public ImportedGrid? Imported { get; set; }
 
-    public Task<(double Bpm, double DownbeatSec)?> TryGetImportedAsync(string filePath) => Task.FromResult(Imported);
+    public Task<ImportedGrid?> TryGetImportedAsync(string filePath) => Task.FromResult(Imported);
 }
