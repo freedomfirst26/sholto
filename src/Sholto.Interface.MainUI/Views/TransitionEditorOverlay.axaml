@@ -28,17 +28,17 @@
             <Style Selector="^:checked /template/ Path#Filled"><Setter Property="IsVisible" Value="True"/></Style>
             <Style Selector="^:checked /template/ ContentPresenter#On"><Setter Property="IsVisible" Value="True"/></Style>
             <Style Selector="^:checked /template/ ContentPresenter#Off"><Setter Property="IsVisible" Value="False"/></Style>
-            <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.35"/></Style>
+            <Style Selector="^.waiting"><Setter Property="Opacity" Value="0.35"/></Style>
         </ControlTheme>
         <DataTemplate x:Key="Column" x:DataType="pt:TransitionColumnViewModel">
             <StackPanel Spacing="10">
                 <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
                 <ToggleButton x:Name="VOX" Theme="{StaticResource StemToggle}" Content="VOX" IsChecked="{Binding Vocals, Mode=TwoWay}"
-                              Background="{DynamicResource SholtoStemVocals}" IsEnabled="{Binding StemsAvailable}"/>
+                              Background="{DynamicResource SholtoStemVocals}" IsEnabled="{Binding StemsAvailable}" Classes.waiting="{Binding !StemsAvailable}"/>
                 <ToggleButton x:Name="INST" Theme="{StaticResource StemToggle}" Content="INST" IsChecked="{Binding Instrumental, Mode=TwoWay}"
-                              Background="{DynamicResource SholtoStemInstrumental}" IsEnabled="{Binding StemsAvailable}"/>
+                              Background="{DynamicResource SholtoStemInstrumental}" IsEnabled="{Binding StemsAvailable}" Classes.waiting="{Binding !StemsAvailable}"/>
                 <ToggleButton x:Name="DRMS" Theme="{StaticResource StemToggle}" Content="DRMS" IsChecked="{Binding Drums, Mode=TwoWay}"
-                              Background="{DynamicResource SholtoStemDrums}" IsEnabled="{Binding StemsAvailable}"/>
+                              Background="{DynamicResource SholtoStemDrums}" IsEnabled="{Binding StemsAvailable}" Classes.waiting="{Binding !StemsAvailable}"/>
                 </StackPanel>
                 <Grid ColumnDefinitions="*,*,*">
                 <StackPanel Grid.Column="0" Spacing="0">
