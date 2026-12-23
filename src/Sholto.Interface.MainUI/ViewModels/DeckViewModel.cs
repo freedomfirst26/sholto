@@ -19,7 +19,7 @@ using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Controls.Playhead;
-using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -76,7 +76,7 @@ public sealed class DeckViewModel :
     private readonly IDeckGridFitDisplay _gridFit;
     private readonly ITransitionWindowFactory _transitionWindows;
     private readonly IRideAlongProjector _rideAlong;
-    private readonly MemoryPanelViewModel _memoryPanel;
+    private readonly MemoryListViewModel _memory;
 
     // Property names announced together, in the order the bindings are told.
     private readonly string[] _contentNames =
@@ -176,16 +176,12 @@ public sealed class DeckViewModel :
         IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckStemBands stemBands, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
         IDeckGridFitDisplay gridFit, IFrameClock clock, double padEffectLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
-        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
+        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryListViewModel memory,
         IMonotonicClock? monotonic = null, IPlayheadExtrapolator? discPlayhead = null)
     {
         _monotonic = monotonic ?? new StopwatchMonotonicClock();
         _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);
-        _memoryPanel = memoryPanel;
-        _memoryPanel.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(MemoryPanelViewModel.IsOpen)) Notify(nameof(IsMemoryPanelOpen));
-        };
+        _memory = memory;
         _transitionWindows = transitionWindows;
         _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
@@ -253,25 +249,18 @@ public sealed class DeckViewModel :
     /// <summary>The lock beside the key chip: flip this deck's Key lock.</summary>
     public void ToggleKeyLock() => _editor.ToggleKeyLock();
 
-    // ---- Memory panel and mouse editing (see MemoryPanelViewModel) ------------------------------
-    /// <summary>The memory panel over the disc and the chip that opens it.</summary>
-    public MemoryPanelViewModel MemoryPanel => _memoryPanel;
-
-    public bool IsMemoryPanelOpen => _memoryPanel.IsOpen;
-
-    /// <summary>The memory chip: open the panel, or close it.</summary>
-    public void ToggleMemoryPanel() => _memoryPanel.Toggle();
-
-    public void CloseMemoryPanel() => _memoryPanel.Close();
+    // ---- Memory cues and saved loops, and their mouse editing (see MemoryListViewModel) ------------
+    /// <summary>This deck's memory cues and saved loops: the memory side of its slide-out.</summary>
+    public MemoryListViewModel Memory => _memory;
 
     /// <summary>A flag, bracket, triangle or bar clicked on the waveform or minimap: call that point.</summary>
-    public void ClickMemoryPoint(int id) => _memoryPanel.Call(id);
+    public void ClickMemoryPoint(int id) => _memory.Call(id);
 
     /// <summary>A flag or bracket dragged and let go: move the point.</summary>
-    public void DragMemoryPoint(int id, double startSec, double? endSec, bool snap) => _memoryPanel.Move(id, startSec, endSec, snap);
+    public void DragMemoryPoint(int id, double startSec, double? endSec, bool snap) => _memory.Move(id, startSec, endSec, snap);
 
     /// <summary>A running-loop handle dragged: move that edge of the running loop.</summary>
-    public void DragLoopEdge(LoopEdge edge, double sec) => _memoryPanel.MoveLoopEdge(edge, sec);
+    public void DragLoopEdge(LoopEdge edge, double sec) => _memory.MoveLoopEdge(edge, sec);
 
     // ---- Events: the App tells us -------------------------------------------------------------
     /// <summary>The hot path (once per frame per deck): compare, store, notify only what moved.</summary>
@@ -376,7 +365,7 @@ public sealed class DeckViewModel :
         }
         _sectionMap.Apply(e);
         foreach (var name in _sectionNames) Notify(name);
-        _memoryPanel.SetGrid(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
+        _memory.SetGrid(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
         UpdateGridFit();
         UpdateTransitionWindow();
         UpdateRideAlong();
@@ -472,7 +461,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _memoryPoints = e.Points;
         Notify(nameof(MemoryPoints));
-        _memoryPanel.SetPoints(e.Points);
+        _memory.SetPoints(e.Points);
         UpdateRunningSavedLoop();
     }
 
@@ -509,7 +498,7 @@ public sealed class DeckViewModel :
         }
         if (id == _runningSavedLoopId) return;
         _runningSavedLoopId = id;
-        _memoryPanel.SetRunning(id);
+        _memory.SetRunning(id);
         Notify(nameof(RunningSavedLoopId));
     }
 

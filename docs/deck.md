@@ -289,17 +289,18 @@ name.
   the track plays forward into it with no loop running (not while an optional
   phrase-queued start, off by default, is under way).
 
-**The memory panel.** The memory chip under the waveform shows a pin with the
-number of memory cues and a loop with the number of saved loops; click it and the
-list slides over the disc, like the tempo tuner. Each row has a colour dot, a cue or
-loop icon, the bar and beat, the name, the loop's length in beats, a star for the
-active loop and a × to delete. Click a row to jump there; double-click the name to
-rename it; click the dot for the eight colours. Esc, a click outside or its × closes
-it.
+**In the slide-out.** The list at the right of the waveform has a switch at the top:
+hot cues on one half, memory cues and saved loops on the other, each with its count.
+Each memory row has a flag or a loop icon in its colour, the bar and beat, the name,
+the loop's length in beats, a star for the active loop and, when you point at it, a ×
+to delete. Click the bar number to jump there; click the row to rename it or pick one
+of the eight colours. The running loop's row is outlined. Esc or a click outside closes
+the editor first, then the list. The list opens by itself on this side when the track
+you load has memory cues or saved loops but no hot cues.
 
 **On the waveform and the overview** you can click a flag or a saved loop's bar to
 jump there, drag it to move it (snapped to the beat), drag a running loop's handles
-to resize it, and right-click a flag for **Rename**, **Colour**, **Active loop** and
+to resize it, and right-click a flag for **Rename** (opens the slide-out at that row), **Colour**, **Active loop** and
 **Delete**.
 
 **Fixing the grid moves them too.** Nudging the beatgrid or changing its BPM moves
@@ -310,7 +311,7 @@ track never moves them.
 
 Markers dropped with **M** in older versions show as red memory cues.
 
-![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the memory panel open over the disc and the hot-cue list open on the right](../pictures/memory-cues.webp)
+![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the slide-out on the right showing its memory side: five rows, each with its bar number, name and loop length](../pictures/memory-cues.webp)
 
 ## Magnalock
 

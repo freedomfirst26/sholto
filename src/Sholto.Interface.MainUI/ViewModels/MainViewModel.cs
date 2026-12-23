@@ -611,15 +611,9 @@ public sealed class MainViewModel :
     /// <summary>Highlight row <paramref name="index"/>, clamped to the visible rows by the App.</summary>
     public void SelectTrack(int index) => _sender.Send(new SelectTrack(index, true, Ui("library", "select")));
 
-    /// <summary>Esc on the main view: closes an open deck tuner or memory panel (true), else does nothing (false).</summary>
+    /// <summary>Esc on the main view: closes an open deck tuner (true), else does nothing (false).</summary>
     public bool HandleEscape()
     {
-        if (Deck1.IsMemoryPanelOpen || Deck2.IsMemoryPanelOpen)
-        {
-            Deck1.CloseMemoryPanel();
-            Deck2.CloseMemoryPanel();
-            return true;
-        }
         if (Deck1.EditOpen || Deck2.EditOpen)
         {
             Deck1.CloseEditor();

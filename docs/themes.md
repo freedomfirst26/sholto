@@ -1,6 +1,6 @@
 # Themes
 
-![The same two decks in four themes: The Birthday Massacre, Classic, Aphex Twin and Type O Negative](../pictures/themes-montage.webp)
+![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](../pictures/themes-montage.webp)
 
 ## Picking one
 

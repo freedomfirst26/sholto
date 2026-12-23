@@ -499,40 +499,9 @@
                 </StackPanel>
             </Border>
 
-            <!-- Memory chip, bottom right over the waveform: how many memory cues (pin) and saved loops (loop) the
-                 track has; click opens the memory panel. -->
-            <Button x:Name="MemoryChip"
-                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,250,18"
-                    Padding="8,3" CornerRadius="11" BorderThickness="1"
-                    Background="{DynamicResource SholtoSurfaceRaised}"
-                    BorderBrush="{DynamicResource SholtoBorder}"
-                    IsVisible="{Binding IsLoaded}"
-                    Click="OnMemoryChipClick"
-                    ToolTip.Tip="Memory cues and saved loops">
-                <StackPanel Orientation="Horizontal" Spacing="5" DataContext="{Binding MemoryPanel}">
-                    <PathIcon Data="{StaticResource MemoryPinIcon}" Width="12" Height="12" Foreground="{DynamicResource SholtoTextBright}"/>
-                    <TextBlock Text="{Binding CueCount}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
-                               Foreground="{DynamicResource SholtoTextBright}"/>
-                    <PathIcon Data="{StaticResource MemoryLoopIcon}" Width="13" Height="13" Margin="4,0,0,0" Foreground="{DynamicResource SholtoTextBright}"/>
-                    <TextBlock Text="{Binding LoopCount}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
-                               Foreground="{DynamicResource SholtoTextBright}"/>
-                </StackPanel>
-            </Button>
-
-            <!-- Hot-cue pane: the cue chip beside the memory chip, and the card of pads that slides in from the right edge. -->
+            <!-- The slide-out: hot cues, and memory cues with saved loops, on a card whose edge is the tab at the deck's right. -->
             <views:CuePane DataContext="{Binding #Root.CuePane}"
                            IsVisible="{Binding #Root.CuePane, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-
-            <!-- Click-away backdrop for the memory panel, as for the tune editor. -->
-            <Border Background="Transparent"
-                    IsVisible="{Binding MemoryPanel.IsOpen}"
-                    PointerPressed="OnMemoryBackdropPressed"/>
-
-            <!-- Memory panel: slides in from the left over the disc, like the tune editor. -->
-            <views:MemoryPanel x:Name="MemoryPanelView"
-                               DataContext="{Binding MemoryPanel}"
-                               HorizontalAlignment="Left" VerticalAlignment="Center"
-                               Margin="14,0,0,0"/>
         </Panel>
 
         <!-- Held-effect icons: one per effect while it is on (the pad is held), top right over the waveform. -->

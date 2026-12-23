@@ -23,7 +23,7 @@ namespace Sholto.Interface.MainUI.Tests.CuePaneViews;
 public class CueTabTests
 {
     // Points in the window, x from the deck's right edge: the closed nub, the closed strip near the top, beside the nub.
-    private const double Edge = CuePaneRig.Width, Middle = CuePaneRig.Height / 2, OpenCard = 214;
+    private const double Edge = CuePaneRig.Width, Middle = CuePaneRig.Height / 2, OpenCard = 248;
 
     [Theory]
     [InlineData(0)]
@@ -82,8 +82,8 @@ public class CueTabTests
             rig.Settle();
             Assert.Equal(closed, rig.Flags.Select(f => (rig.Face(f).Y, rig.Face(f).Height)));
             Assert.InRange(rig.Card.Bounds.Top, 0, CuePaneRig.Height);
-            Assert.InRange(rig.Card.Bounds.Height, 207, CuePaneRig.Height);   // 8 rows, padding and border, nothing cut
-            Assert.InRange(rig.Face(rig.Flags[7]).Bottom, 0, CuePaneRig.Height - 5);
+            Assert.InRange(rig.Card.Bounds.Height, 217, CuePaneRig.Height);   // the switch, 8 rows, padding and border, nothing cut
+            Assert.InRange(rig.Face(rig.Flags[7]).Bottom, 0, CuePaneRig.Height - 3);
         }
         finally { rig.Close(); }
     }
@@ -276,7 +276,7 @@ public class CueTabTests
             rig.Vm.Toggle();
             Assert.True(rig.CardShown < OpenCard, "it jumped");
             WaitUntil(rig, () => rig.CardShown == OpenCard && rig.View.FlagGrowth == 1);
-            Assert.Contains(places, x => x is > 0 and < 204);
+            Assert.Contains(places, x => x is > 0 and < 238);
 
             places.Clear();
             rig.Settle();

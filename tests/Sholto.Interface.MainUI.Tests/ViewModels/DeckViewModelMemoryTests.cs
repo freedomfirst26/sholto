@@ -6,15 +6,15 @@ using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Tests.ViewModels;
 
-/// <summary>The deck view model feeds its memory panel from the App's events and forwards the waveform's mouse
+/// <summary>The deck view model feeds its memory list from the App's events and forwards the waveform's mouse
 /// editing as commands for its deck.</summary>
 [Collection(DeckViewModelCollection.Name)]
-public class DeckViewModelMemoryPanelTests
+public class DeckViewModelMemoryTests
 {
     private readonly DeckViewModelRig rig = new();
 
     [Fact]
-    public void Memory_points_the_grid_and_the_running_loop_reach_the_panel()
+    public void Memory_points_the_grid_and_the_running_loop_reach_the_list()
     {
         rig.Bus.Publish(new DeckSectionsChanged(0, [], new DeckPhraseGrid(0, 8), 0, 2.0, 60));
         rig.Bus.Publish(new DeckMemoryChanged(0,
@@ -24,31 +24,19 @@ public class DeckViewModelMemoryPanelTests
         ]));
         rig.Bus.Publish(new DeckLoopChanged(0, true, 20.0, 24.0));
 
-        var rows = rig.Deck.MemoryPanel.Rows;
+        var rows = rig.Deck.Memory.Rows;
         Assert.Equal([1, 2], rows.Select(r => r.Id));
         Assert.Equal("6.1", rows[0].Position);
         Assert.True(rows[1].IsRunning);
-        Assert.Equal(1, rig.Deck.MemoryPanel.CueCount);
-        Assert.Equal(1, rig.Deck.MemoryPanel.LoopCount);
+        Assert.Equal(2, rig.Deck.Memory.Count);
     }
 
     [Fact]
-    public void Another_decks_memory_does_not_reach_this_panel()
+    public void Another_decks_memory_does_not_reach_this_list()
     {
         rig.Bus.Publish(new DeckMemoryChanged(1, [new MemoryPoint(1, 10.0, null, CueColour.Red, null, false)]));
 
-        Assert.Empty(rig.Deck.MemoryPanel.Rows);
-    }
-
-    [Fact]
-    public void Toggling_the_panel_notifies_IsMemoryPanelOpen()
-    {
-        rig.Deck.ToggleMemoryPanel();
-        Assert.True(rig.Deck.IsMemoryPanelOpen);
-        rig.Deck.CloseMemoryPanel();
-
-        Assert.False(rig.Deck.IsMemoryPanelOpen);
-        Assert.Equal(2, rig.Changed.Count(n => n == nameof(DeckViewModel.IsMemoryPanelOpen)));
+        Assert.Empty(rig.Deck.Memory.Rows);
     }
 
     [Fact]

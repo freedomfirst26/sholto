@@ -6,7 +6,7 @@ using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -52,5 +52,5 @@ public sealed class DeckViewModelFactory(
             _clock, _deckView.Value.PadEffectLabelLingerSeconds,
             _waveformStyle.DeckDevicePixelsPerDetailColumn, _waveformStyle.DeckMinifyAboveColumnsPerDevicePixel,
             _transitionWindows, _rideAlong,
-            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)));
+            new MemoryListViewModel(new MemoryCommands(deck, _sender)));
 }

@@ -21,7 +21,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
-| **Hot-cue tab** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list of all eight: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. It opens by itself when a loaded track has hot cues, which also show as numbered, named lines on the waveform and overview. |
+| **Hot-cue tab** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list of all eight: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. A switch at its top shows the track's memory cues and saved loops the same way. It opens by itself when a loaded track has cues. Hot cues also show as numbered, named lines on the waveform and overview. |
 | **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
@@ -89,11 +89,11 @@ More options, what gets installed, and how to check it all works: [docs/install.
 
 ## Make it yours
 
-![The same two decks in four themes: The Birthday Massacre, Classic, Aphex Twin and Type O Negative](pictures/themes-montage.webp)
+![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](pictures/themes-montage.webp)
 
-Eleven themes recolour the library, key chips, section names and decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
+Six of the eleven themes. Each recolours the track list, the selected row, the key chips and the decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
 
-![The Layout Wizard trying themes on, one after another, while the app behind it changes colour](pictures/theme-tryon.webp)
+![The Layout Wizard trying on all eleven themes, one after another: the panel and the track list behind it change colour each time](pictures/theme-tryon.webp)
 
 Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizard…**
 

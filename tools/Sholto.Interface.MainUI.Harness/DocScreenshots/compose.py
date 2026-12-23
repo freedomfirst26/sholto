@@ -1,10 +1,11 @@
 """Crops, labels and encodes the raw harness captures into the WebP images under pictures/.
 
-Usage: compose.py WORKDIR PICTURES_DIR. Needs Pillow (python3-pil) and the Noto Sans font."""
-import sys, os
+Usage: compose.py WORKDIR PICTURES_DIR. Needs Pillow (python3-pil) and the Noto Sans font (DejaVu Sans if it is missing)."""
+import glob, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 R=f"{os.path.abspath(sys.argv[1])}/raw"; P=sys.argv[2]
 F="/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
+if not os.path.exists(F): F="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=(18,12,26)
 def load(n): return Image.open(f"{R}/{n}.png").convert("RGB")
 def crop(im, box, s):  # box in window (1x) coordinates
@@ -17,13 +18,22 @@ def label(im, text, xy, size):
     d.rounded_rectangle((l-pad,t-pad,r+pad,b+pad),radius=pad,fill=(0,0,0)); d.text((x,y),text,font=f,fill=(255,255,255))
 
 hero=load("main-The_Birthday_Massacre"); save(hero,"sholto-hero")
-# montage 2x2
-names=[("main-The_Birthday_Massacre","The Birthday Massacre"),("main-Classic","Classic"),("main-Aphex_Twin","Aphex Twin"),("main-Type_O_Negative","Type O Negative")]
-g=16; w,h=1200,900; m=Image.new("RGB",(2*w+3*g,2*h+3*g),BG)
-for i,(n,t) in enumerate(names):
-    im=load(n).resize((w,h),Image.LANCZOS); d0=ImageDraw.Draw(im); tw=d0.textlength(t,font=ImageFont.truetype(F,28)); label(im,t,(w-int(tw)-30,h-56),28)
-    m.paste(im,(g+(i%2)*(w+g), g+(i//2)*(h+g)))
-save(m,"themes-montage")
+# Theme montage, 3x2, 2x: per theme its name on its own accent colour, then the track list's title, BPM and key columns down
+# to the selected row, then deck 1's disc and title with only the faded start of the waveform (its colours are the same in
+# every theme, so more of it makes the tiles look alike). Six of the eleven, picked by eye as the ones furthest apart.
+# Window coordinates measured from the 1060x900 harness shot: column headers from y 70, the selected row ends at y 239, deck 1's
+# waveform row starts at y 364, the stem chips end at y 555. Re-measure when the layout changes.
+names=["The Birthday Massacre","Silence Groove","The Prodigy","Aphex Twin","Serato","Dimmu Borgir"]
+THEMES=f"{os.path.dirname(os.path.abspath(__file__))}/../../../src/Sholto.Interface.MainUI/Themes"
+accents={t["name"]:t["accent"] for t in (json.load(open(f)) for f in glob.glob(f"{THEMES}/*.json")) if "name" in t and "accent" in t}
+g,band=36,96; f=ImageFont.truetype(F,64); tiles=[]
+for n in names:
+    im=load(f"theme-{n.replace(' ','_')}"); a=crop(im,(395,70,865,239),2); b=crop(im,(0,372,470,564),2)
+    t=Image.new("RGB",(a.width,band+a.height+b.height),accents[n]); t.paste(a,(0,band)); t.paste(b,(0,band+a.height))
+    ImageDraw.Draw(t).text((t.width//2,band//2),n,font=f,fill=(0,0,0),anchor="mm"); tiles.append(t)
+w,h=tiles[0].size; m=Image.new("RGB",(3*w+2*g,2*h+g),(140,140,146))  # mid grey: the gaps show on a light and a dark page
+for i,t in enumerate(tiles): m.paste(t,(i%3*(w+g),i//3*(h+g)))
+save(m.resize((1800,m.height*1800//m.width),Image.LANCZOS),"themes-montage")
 # wizard steps, 2x captures, panel crops with a margin
 save(crop(load("wiz-theme"),(130,140,1070,760),2),"wizard-theme")
 save(crop(load("wiz-wave"),(130,186,1070,713),2),"wizard-waveform")
@@ -51,8 +61,9 @@ for n,b,(tx,ty) in boxes:
     d.rectangle(tuple(v*s for v in b),outline=Y,width=6)
     l,t,r,bb=d.textbbox((tx*s,ty*s),str(n),font=f); d.rectangle((l-10,t-8,r+10,bb+8),fill=(0,0,0)); d.text((tx*s,ty*s),str(n),font=f,fill=Y)
 save(an,"sholto-guide-annotated")
-# live theme try-on animation
-frames=[Image.open(f"{R}/tryon-{i:02d}.png").convert("RGB").resize((640,480),Image.LANCZOS) for i in range(11)]
+# live theme try-on animation: the wizard with the track list blurred behind it. Cropped to stop at the panel's foot, so the
+# decks' waveforms, which keep their colours, stay out of it.
+frames=[crop(load(f"tryon-{i:02d}"),(100,20,1100,740),2).resize((1000,720),Image.LANCZOS) for i in range(11)]
 path=f"{P}/theme-tryon.webp"; frames[0].save(path,"WEBP",save_all=True,append_images=frames[1:],duration=1100,loop=0,quality=80,method=6)
 print("theme-tryon", os.path.getsize(path)//1024,"KB")
 # Glance deck slots: the header strip, full width, 2x, one deck playing with the other empty (the target), then the same deck loaded and paused
@@ -102,13 +113,13 @@ save(c,"magnalock-switch")
 k=load("key-lock"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
 c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
 save(c,"key-lock")
-# Memory cues and saved loops: deck 1's section map and waveform row with the memory panel open over the disc, 2x.
+# Memory cues and saved loops: deck 1's section map and waveform row with the slide-out on its memory side, 2x.
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
 # Hot-cue tab: deck 1's right edge with the tab closed, hovered, then with the list slid out, stacked, 2x.
-# Window coordinates measured from the harness shot: the pane and its tab run x 966-1200, y 364-566, the memory chip from
-# x 874, the waveform row ends at y 582. Re-measure when the deck layout changes.
+# Window coordinates measured from the harness shot: the pane and its tab run x 966-1200, y 364-582; the crop starts at
+# x 860, the waveform row ends at y 582. Re-measure when the deck layout changes.
 shots=[crop(load(n),(860,364,1200,582),2) for n in ("cue-tab","cue-hover","cue-pane")]
 t=shots[0]; c=Image.new("RGB",(t.width,t.height*3+24),BG)
 for i,s in enumerate(shots): c.paste(s,(0,i*(t.height+12)))
