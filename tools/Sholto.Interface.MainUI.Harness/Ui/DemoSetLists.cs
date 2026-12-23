@@ -12,7 +12,7 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// unplanned. There while <c>SHOLTO_HARNESS_SETLISTS</c> is 1; the "SetLists" click target announces them.</summary>
 public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread) :
     IQueryHandler<GetSetLists, Task<IReadOnlyList<SetListSummary>>>, IQueryHandler<GetSetList, Task<SetListDetail?>>,
-    IQueryHandler<GetSongOverview, Task<SongOverview?>>, ICommandHandler<SaveSetList>
+    IQueryHandler<GetSongOverview, Task<SongOverview?>>, ICommandHandler<SaveSetList>, ICommandHandler<SetJoins>
 {
     private readonly IEventPublisher _publisher = publisher;
     private readonly IAppThread _appThread = appThread;
@@ -62,6 +62,31 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
     {
         var save = command;
         _appThread.Post(() => Save(save));
+    }
+
+    public void Handle(in SetJoins command)
+    {
+        var joins = command;
+        _appThread.Post(() => Plan(joins));
+    }
+
+    private void Plan(SetJoins command)
+    {
+        var at = _sets.FindIndex(set => set.Id == command.SetListId);
+        if (at < 0) return;
+        var old = _sets[at];
+        var songs = old.Songs.Select(place => command.Joins.FirstOrDefault(draft => draft.FromEntryId == place.EntryId) is { } draft
+            ? place with
+            {
+                ToNext = place.ToNext! with
+                {
+                    State = JoinState.Ready, FromBar = draft.FromBar, ToBar = draft.ToBar, LengthBars = draft.LengthBars, Style = draft.Style, Note = draft.Note,
+                },
+            }
+            : place).ToArray();
+        _sets[at] = old with { Revision = old.Revision + 1, Songs = songs };
+        _publisher.Publish(new SetListWriteFinished(command.RequestId, SetListWriteResult.Saved, "", _sets[at]));
+        _publisher.Publish(new SetListsChanged(old.Id, _sets[at].Revision, Deleted: false));
     }
 
     private void Save(SaveSetList save)

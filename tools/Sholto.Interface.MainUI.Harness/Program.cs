@@ -84,6 +84,7 @@ internal static class Program
             bus.Register<GetSetList, Task<SetListDetail?>>(setLists);
             bus.Register<GetSongOverview, Task<SongOverview?>>(setLists);
             bus.Register<SaveSetList>(setLists);
+            bus.Register<SetJoins>(setLists);
         }
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
         // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays
