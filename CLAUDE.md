@@ -9,7 +9,7 @@ parked on branch `park/windows`. Separate-speaker master routing (`PipeWireRoute
 
 Never write the owner's or any contributor's personal name anywhere in this repository or on GitHub: code, comments, tests, docs, plans, CHANGELOG, commit messages, branch names, PR titles and bodies. Say 'the maintainer' (decisions, approvals, hardware) or 'the DJ' (how the app is used).
 
-This is no longer enforced on GitHub (the `no-private-names` workflow was removed 2026-12-20); the check is kept local only, so follow the rule yourself.
+GitHub checks this on every pull request: the `privacy` workflow (`.github/workflows/privacy.yml`, since #282) fails when added lines, new file names, commit messages, or the PR title or body contain personal details. It is a safety net: names are only caught when the `SHOLTO_PRIVATE_TERMS` secret is set, and it is not a required check, so follow the rule yourself. See "Personal details check" in `docs/developers.md`.
 
 ## Repository layout
 
@@ -232,11 +232,12 @@ Every builder runs the `ship-feature` skill (`.claude/skills/ship-feature/SKILL.
 - Remote `origin` = `git@github-freedomfirst26:freedomfirst26/sholto.git` (SSH host
   alias `github-freedomfirst26`); commit identity `freedomfirst26`.
 - **Do NOT add a Claude co-author trailer to commits.**
-- Branch model (git-flow release branches):
+- Branch model:
   - `main` = released code only. `develop` = integration branch and the default branch.
   - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR, with no CI wait (`develop` has no required check).
     The maintainer does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
-  - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
+  - A release promotes `develop` to `main` directly; `develop` is never deleted. `release/vX.Y.Z` is cut from `develop`
+    only when the maintainer asks; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
 - **Agents never push to `main` or tag a final release.** Agents push their work branch,
   open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), merge it
   themselves straight away (`gh pr merge --merge --delete-branch`) and remove their worktree.
@@ -331,18 +332,17 @@ Notes are hand-written in `CHANGELOG.md` (Keep a Changelog style), not auto-gene
 `### Housekeeping`. Write for a DJ, not a developer: what changed at the decks,
 one or two lines, no class or file names. Internal-only refactors don't get a line.
 
-**Release flow** (the user runs the tag and promote steps; agents never do). Details: `.claude/commands/release.md`.
+**Release flow** (the maintainer merges into `main` and tags the final release; agents never do). Details: `.claude/commands/release.md`.
 
-1. **Cut RC:** branch `release/vX.Y.Z` from `develop`. There, rename `## Unreleased` to
-   `## vX.Y.Z` (fresh empty `## Unreleased` above), commit, push, tag `vX.Y.Z-rc.1`.
-   `release.yml` builds it as a prerelease (pages skips it); it reuses the `## vX.Y.Z` notes.
-2. **Test the RC on the maintainer's decks.** Fixes go on the release branch only; each fix gets a new tag
-   (`-rc.2`, ...) and is merged back to `develop`.
-3. **Promote:** PR `release/vX.Y.Z` -> `main` merged with a **merge commit** (never squash). Tag
-   `vX.Y.Z` on the merge commit and push it; check `git diff vX.Y.Z-rc.N vX.Y.Z` is empty (the final
-   tag must be the tested RC). `release.yml` rejects a final tag not on `origin/main`.
-4. **Merge back:** merge `main` into `develop`, delete `release/vX.Y.Z`.
-5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
+1. **Cut the changelog on `develop`** (CI switched on first): rename `## Unreleased` to `## vX.Y.Z — YYYY-MM-DD`
+   with a fresh empty `## Unreleased` above, landed by PR. Tag `vX.Y.Z-rc.1` on it; `release.yml` builds it as a
+   prerelease (pages skips it) and reuses the `## vX.Y.Z` notes.
+2. **Test the RC on the maintainer's decks.** Fixes land on `develop` by PR; each gets a new tag (`-rc.2`, ...).
+3. **Promote:** PR `develop` -> `main`, `build-and-test` and `privacy` both green, merged with a **merge commit**
+   (never squash, never deleting `develop`). Tag `vX.Y.Z` on the merge commit and push it; `git diff vX.Y.Z-rc.N vX.Y.Z`
+   must be empty. `release.yml` rejects a final tag not on `origin/main`.
+4. **After:** start the website by hand from `main` (`gh workflow run pages.yml --ref main`) and merge `main` back into `develop`.
+5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge `main` into `develop`.
 
 `.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file
 linux-x64 build (`Sholto`, `sholto-stems`, the installer `sholto-setup`, the MCP bridge `sholto-mcp`, `models/`, README + LICENSE +
