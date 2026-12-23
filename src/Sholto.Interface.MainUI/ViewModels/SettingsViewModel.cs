@@ -97,6 +97,11 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
         }
     }
 
+    public bool AssistantOn { get; set; }
+    public string? AssistantProblem => null;
+    public bool HasAssistantProblem => false;
+    public bool IsAssistantActive => false;
+
     public KnobSettingViewModel Time { get; }
 
     public KnobSettingViewModel Distance { get; }

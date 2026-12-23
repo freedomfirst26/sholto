@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Sholto.App.ExternalTools.Discovery;
 using Sholto.TestSupport.Platform.Repository;
 
 namespace Sholto.App.Setup.Tests.Packaging;
@@ -27,6 +28,26 @@ public sealed class ReleaseScriptsTests
         Assert.Contains("setup_asset: sholto-setup-linux-x64", workflow);
         Assert.DoesNotContain("windows", workflow);
         Assert.Contains("${{ env.SETUP_ASSET }}", workflow);
+    }
+
+    [Fact]
+    public void Release_publishes_the_mcp_bridge_the_way_it_publishes_the_installer()
+    {
+        const string setup = "dotnet publish src/Sholto.Setup/Sholto.Setup.csproj";
+        const string bridge = "dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj";
+        var lines = Read(".github/workflows/release.yml").Split('\n').Select(line => line.Trim()).ToList();
+
+        var installer = Assert.Single(lines, line => line.StartsWith(setup, StringComparison.Ordinal));
+        Assert.Contains(installer.Replace(setup, bridge), lines);
+        Assert.True(lines.FindIndex(line => line.StartsWith(bridge, StringComparison.Ordinal))
+                    < lines.FindIndex(line => line.StartsWith("tar -C dist", StringComparison.Ordinal)), "published after the archive is made");
+    }
+
+    [Fact]
+    public void The_bridge_ships_under_the_name_setup_looks_for()
+    {
+        Assert.Contains($"<AssemblyName>{ExternalToolNames.McpBridge}</AssemblyName>",
+            Read("src/Sholto.McpBridge/Sholto.McpBridge.csproj"));
     }
 
     [Fact]

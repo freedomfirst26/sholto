@@ -27,12 +27,12 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
     private Socket? _listener;
     private bool _disposed;
 
-    public void Start()
+    public string? Start()
     {
         if (string.IsNullOrEmpty(_options.SocketPath))
         {
             _log.Warn("MCP socket path is empty; not listening");
-            return;
+            return null;
         }
 
         try
@@ -44,6 +44,8 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
             CloseListener();
             _log.Error($"could not listen on {_options.SocketPath}; MCP is off: {ex.Message}");
         }
+
+        return null;
     }
 
     public void Dispose()
