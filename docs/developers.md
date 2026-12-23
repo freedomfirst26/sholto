@@ -83,10 +83,13 @@ python3 -m unittest discover -s tools/privacy           # its tests
 
 `{ "Features": { "RekordboxImport": true } }` in `~/.config/sholto/settings.json`, then a restart, turns on Settings ▸ Import rekordbox library… (off by default: not yet tried on a real library).
 
-`{ "Features": { "Mcp": true } }` in the same file, then a restart, lets Claude Code drive the open app (off by default); see the next section.
+`{ "Features": { "Mcp": true } }` in the same file, then a restart, lets an AI assistant drive the open app (off by default); see the next section, and [Bring your own AI](bring-your-own-ai.md) for what a DJ does with it. <!-- BYO-AI launch: no longer off by default -->
 
 ## Driving Sholto from Claude Code (MCP)
 
+This is the technical reference. For what to ask, what stays with the DJ and privacy, see [Bring your own AI](bring-your-own-ai.md).
+
+<!-- BYO-AI launch: update "off by default" here and in the module table above, the flag and bridge steps in "Setting it up", and "Not in this version" -->
 With this on, Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is off by default. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
 
 ### Setting it up
