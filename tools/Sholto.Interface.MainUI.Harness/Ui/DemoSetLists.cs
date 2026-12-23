@@ -1,8 +1,10 @@
+using Sholto.Data.Cues;
 using Sholto.Data.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Timing;
 using Sholto.Data.Transitions;
+using Kind = Sholto.Data.Decks.DeckSectionKind;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
@@ -12,6 +14,7 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// plays: "SetPlay:Armed" and the other stages publish what the App's player and conductor would say.</summary>
 public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread) :
     IQueryHandler<GetSetLists, Task<IReadOnlyList<SetListSummary>>>, IQueryHandler<GetSetList, Task<SetListDetail?>>,
+    IQueryHandler<GetSongOverview, Task<SongOverview?>>,
     ICommandHandler<SaveSetList>, ICommandHandler<StartSetList>, ICommandHandler<StopSetList>
 {
     private readonly IEventPublisher _publisher = publisher;
@@ -34,6 +37,28 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
     {
         var id = query.SetListId;
         return Task.FromResult(_sets.Find(set => set.Id == id));
+    }
+
+    /// <summary>A made-up waveform that follows the song's sections: full drops, thin breakdowns.</summary>
+    public Task<SongOverview?> Handle(in GetSongOverview query)
+    {
+        var id = query.TrackId;
+        int columns = query.Columns;
+        var song = _sets.SelectMany(set => set.Songs).Select(place => place.Song).FirstOrDefault(song => song.TrackId == id);
+        if (song is not { TotalBars: > 0 }) return Task.FromResult<SongOverview?>(null);
+        var noise = new Random(song.Title.Length);
+        var overview = new SongOverview(new float[columns], new float[columns], new float[columns]);
+        for (int i = 0; i < columns; i++)
+        {
+            int bar = i * song.TotalBars / columns;
+            var section = song.Sections.First(section => bar < section.StartBar + section.Bars);
+            float energy = section.Energy / 10f;
+            bool thin = section.Kind == Kind.Breakdown;
+            overview.Low[i] = energy * (thin ? 0.45f : 1) * (0.72f + 0.28f * noise.NextSingle());
+            overview.Mid[i] = (thin ? 0.75f : energy * 0.62f) * (0.7f + 0.3f * noise.NextSingle());
+            overview.High[i] = energy * (0.55f + 0.45f * noise.NextSingle());
+        }
+        return Task.FromResult<SongOverview?>(overview);
     }
 
     public void Handle(in SaveSetList command)
@@ -98,44 +123,76 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
     {
         SongProfile[] songs =
         [
-            Song("Pressure Systems", "Delta Fold", 9, false, 124.0, 342),
-            Song("Low Tide", "Lumen Society", 9, false, 124.5, 365),
-            Song("Glass Harbour", "Oblique Strategy", 4, false, 125.0, 351),
-            Song("Night Ferry", "Aurelia Vance", 4, false, 126.0, 380),
-            Song("Paper Satellites", "Faultline Radio", 11, false, 126.0, 336),
-            Song("Copper Wire", "Iris Kade", 11, false, 127.0, 371),
-            Song("Signal Lost", "Kessa", 1, true, 136.0, 328),
+            Song("Pressure Systems", "Delta Fold", 9, false, 124.0, 342,
+                (Kind.Intro, 32), (Kind.Drop, 48), (Kind.Breakdown, 16), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Outro, 32)),
+            Song("Low Tide", "Lumen Society", 9, false, 124.5, 365,
+                (Kind.Intro, 32), (Kind.Section, 16), (Kind.Drop, 32), (Kind.Breakdown, 24), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Outro, 32)),
+            Song("Glass Harbour", "Oblique Strategy", 4, false, 125.0, 351,
+                (Kind.Intro, 16), (Kind.Drop, 48), (Kind.Breakdown, 32), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Outro, 32)),
+            Song("Night Ferry", "Aurelia Vance", 4, false, 126.0, 380,
+                (Kind.Intro, 32), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Breakdown, 24), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Outro, 32)),
+            Song("Paper Satellites", "Faultline Radio", 11, false, 126.0, 336,
+                (Kind.Intro, 32), (Kind.Drop, 40), (Kind.Breakdown, 24), (Kind.Build, 8), (Kind.Drop, 40), (Kind.Outro, 32)),
+            Song("Copper Wire", "Iris Kade", 11, false, 127.0, 371,
+                (Kind.Intro, 32), (Kind.Section, 16), (Kind.Drop, 48), (Kind.Breakdown, 16), (Kind.Build, 8), (Kind.Drop, 40), (Kind.Outro, 32)),
+            Song("Signal Lost", "Kessa", 1, true, 136.0, 328,
+                (Kind.Intro, 16), (Kind.Drop, 64), (Kind.Breakdown, 16), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Outro, 32)),
             Song("Afterimage", "Tarn", 6, false, 128.0, 404) with { State = SongProfileState.NeedsAnalysis },
         ];
-        (JoinState State, int Bars, JoinStyle Style)[] joins =
+        (JoinState State, int Leave, int Enter, int Bars, JoinStyle Style)[] joins =
         [
-            (JoinState.Ready, 16, JoinStyle.Blend), (JoinState.Ready, 16, JoinStyle.Blend), (JoinState.Ready, 16, JoinStyle.Blend),
-            (JoinState.Ready, 8, JoinStyle.Cut), (JoinState.Ready, 16, JoinStyle.Blend), (JoinState.TempoTooFar, 16, JoinStyle.Blend),
-            (JoinState.NeedsAnalysis, 0, JoinStyle.Blend),
+            (JoinState.Ready, 152, 16, 16, JoinStyle.Blend), (JoinState.Ready, 160, 0, 16, JoinStyle.Blend), (JoinState.Ready, 152, 16, 16, JoinStyle.Blend),
+            (JoinState.Ready, 168, 16, 8, JoinStyle.Cut), (JoinState.Ready, 144, 16, 16, JoinStyle.Blend), (JoinState.TempoTooFar, 160, 0, 16, JoinStyle.Blend),
+            (JoinState.NeedsAnalysis, 0, 0, 0, JoinStyle.Blend),
         ];
         return Set(name, songs, joins, 2530);
     }
 
     private SetListDetail Repeated(string name, int count, JoinState state)
     {
-        var songs = Enumerable.Range(1, count).Select(i => Song($"Demo Song {i}", "Demo Artist", i % 12, i % 2 == 0, 120 + i * 0.5, 300 + i * 7));
+        var songs = Enumerable.Range(1, count).Select(i => Song($"Demo Song {i}", "Demo Artist", i % 12, i % 2 == 0, 120 + i * 0.5, 300 + i * 7,
+            (Kind.Intro, 32), (Kind.Drop, 48), (Kind.Breakdown, 24), (Kind.Drop, 40), (Kind.Outro, 32)));
         var bars = state == JoinState.Ready ? 16 : 0;
-        return Set(name, [.. songs], [.. Enumerable.Repeat((state, bars, JoinStyle.Blend), count - 1)], count * 300);
+        return Set(name, [.. songs], [.. Enumerable.Repeat((state, 144, 0, bars, JoinStyle.Blend), count - 1)], count * 300);
     }
 
-    private SetListDetail Set(string name, SongProfile[] songs, (JoinState State, int Bars, JoinStyle Style)[] joins, double seconds)
+    private SetListDetail Set(string name, SongProfile[] songs, (JoinState State, int Leave, int Enter, int Bars, JoinStyle Style)[] joins, double seconds)
     {
         var ids = songs.Select(_ => Guid.NewGuid()).ToArray();
         var places = songs.Select((song, i) => new SetSong(ids[i], song, i == joins.Length
             ? null
-            : new SetJoin(ids[i], ids[i + 1], joins[i].State) { FromBar = 152, ToBar = 16, LengthBars = joins[i].Bars, Style = joins[i].Style })).ToArray();
+            : new SetJoin(ids[i], ids[i + 1], joins[i].State)
+            {
+                FromBar = joins[i].Leave, ToBar = joins[i].Enter, LengthBars = joins[i].Bars, Style = joins[i].Style,
+            })).ToArray();
         return new SetListDetail(Guid.NewGuid(), name, 1, _today, places, seconds, 0);
     }
 
-    private SongProfile Song(string title, string artist, int pitchClass, bool major, double bpm, double seconds) =>
-        new(Guid.NewGuid(), SongProfileState.Ready)
+    /// <summary>The grid is stretched to the song's length, so the strips fill their width.</summary>
+    private SongProfile Song(string title, string artist, int pitchClass, bool major, double bpm, double seconds,
+        params (Kind Kind, int Bars)[] parts)
+    {
+        var sections = new List<SongProfileSection>();
+        int bars = 0;
+        foreach (var (kind, length) in parts)
+        {
+            sections.Add(new SongProfileSection(kind, bars, length, Energy(kind)));
+            bars += length;
+        }
+        return new SongProfile(Guid.NewGuid(), SongProfileState.Ready)
         {
             FilePath = $"/home/demo/Music/{title}.mp3", Title = title, Artist = artist, Bpm = bpm, DurationSec = seconds,
-            Key = new KeyRef(pitchClass, major),
+            Key = new KeyRef(pitchClass, major), TotalBars = bars, BarPeriodSec = bars > 0 ? seconds / bars : 0, Sections = sections,
+            PhraseGrid = new DeckPhraseGrid(0, 8),
         };
+    }
+
+    private int Energy(Kind kind) => kind switch
+    {
+        Kind.Drop => 10,
+        Kind.Section => 7,
+        Kind.Build => 6,
+        Kind.Breakdown => 3,
+        _ => 5,
+    };
 }

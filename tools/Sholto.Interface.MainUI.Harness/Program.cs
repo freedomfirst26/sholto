@@ -84,6 +84,7 @@ internal static class Program
         {
             bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(setLists);
             bus.Register<GetSetList, Task<SetListDetail?>>(setLists);
+            bus.Register<GetSongOverview, Task<SongOverview?>>(setLists);
             bus.Register<SaveSetList>(setLists);
             bus.Register<StartSetList>(setLists);
             bus.Register<StopSetList>(setLists);

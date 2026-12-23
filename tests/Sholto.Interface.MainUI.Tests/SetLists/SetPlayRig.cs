@@ -24,9 +24,10 @@ internal sealed class SetPlayRig : ICommandHandler<StartSetList>, ICommandHandle
         Vm = new SetPlayViewModel(Bus, Bus, Bus, new ImmediateAppThread(), logs.Create("SetPlay"));
         Vm.Notice += Notices.Add;
         var theme = new ThemeStackFactory(logs).Build().Context;
+        var overviews = new OverviewRig().Cache;
         Rows = Set.Songs.Select((place, i) =>
         {
-            var row = new SetSongRowViewModel(place.EntryId, theme);
+            var row = new SetSongRowViewModel(place.EntryId, theme, overviews);
             row.Apply(place, i + 1, null);
             return row;
         }).ToArray();

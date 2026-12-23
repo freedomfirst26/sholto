@@ -1,6 +1,30 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sl="using:Sholto.Interface.MainUI.SetLists"
+             xmlns:s="using:Sholto.Interface.MainUI.Controls.SetLists"
              x:Class="Sholto.Interface.MainUI.Controls.SetLists.SetSongStrip"
              x:DataType="sl:SetSongRowViewModel"
-             Focusable="False"/>
+             Focusable="False">
+    <UserControl.Styles>
+        <Style Selector="s|SetSongStrip">
+            <Setter Property="Palette" Value="{DynamicResource SholtoMinimapPalette}"/>
+            <Setter Property="WaveformPalette" Value="{DynamicResource SholtoWaveformPalette}"/>
+            <Setter Property="StyleStrategy" Value="{DynamicResource SholtoWaveformStyle}"/>
+        </Style>
+        <Style Selector="Path.missing">
+            <Setter Property="Data" Value="{StaticResource SetJoinMissingIcon}"/>
+            <Setter Property="Fill" Value="{DynamicResource SholtoStatusError}"/>
+        </Style>
+        <Style Selector="Path:not(.missing)">
+            <Setter Property="Data" Value="{StaticResource SetJoinAnalyseIcon}"/>
+            <Setter Property="Fill" Value="{DynamicResource SholtoLoadTrackList}"/>
+        </Style>
+    </UserControl.Styles>
+    <!-- A song with no analysis has no picture: a plain line, with what is wrong in the middle. -->
+    <Panel Name="AnalyseLine" IsVisible="{Binding !IsAnalysed}">
+        <Border Height="2" VerticalAlignment="Center" Background="{DynamicResource SholtoBorder}"/>
+        <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Panel Width="24" Height="24" Background="Transparent" ToolTip.Tip="{Binding NotAnalysedTip}"><Path Classes.missing="{Binding IsFileMissing}"/></Panel>
+        </Viewbox>
+    </Panel>
+</UserControl>
