@@ -87,13 +87,13 @@ For now this needs a terminal and the .NET 10 SDK, which `install.sh` sets up wh
 - **The fades.** It can put a fader or knob in a position, but it can't ride one smoothly.
 - **Your controller.** It works the Sholto app. No fader or knob on your DDJ-FLX4 moves, so one it has set on screen may not match the one under your hand.
 - **The moment.** An answer can take several seconds. Ask for what comes next, not for something that has to land on a beat.
-- **Recording, crates, memory cues, pad effects, headphone cue, key lock and trim.** It can't use those.
+- **Recording, crates, pad effects, headphone cue, key lock and trim.** It can't use those.
 
 It can get things wrong, like any AI assistant, so check what it did before you play it out.
 
 ### What protects your music
 
-Sholto refuses to replace a song that is playing, jump around in it, or delete a hot cue or tag, unless your assistant states that this is what it means to do. It never changes your music files, and it can only load songs already in your library. If the wrong song loads, **Ctrl + Z** puts the last one back within 10 seconds.
+Sholto refuses to replace a song that is playing, jump around in it, or delete a cue, saved loop or tag, unless your assistant states that this is what it means to do. It never changes your music files, and it can only load songs already in your library. If the wrong song loads, **Ctrl + Z** puts the last one back within 10 seconds.
 
 ## Privacy
 

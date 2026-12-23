@@ -291,10 +291,16 @@ name.
 
 **In the slide-out.** The list at the right of the waveform has a switch at the top:
 hot cues on one half, memory cues and saved loops on the other, each with its count.
+Both halves work the same way: click a row's bar number to jump there (the list stays
+open, and a stopped deck stays stopped), click anywhere else on the row to rename or
+recolour it, and point at it for the × that deletes it.
+
 Each memory row has a flag or a loop icon in its colour, the bar and beat, the name,
-the loop's length in beats, a star for the active loop and, when you point at it, a ×
-to delete. Click the bar number to jump there; click the row to rename it or pick one
-of the eight colours. The running loop's row is outlined. Esc or a click outside closes
+the loop's length in beats and a star for the active loop. The running loop's row is
+outlined. Each hot-cue row has its pad number in the cue's colour, the bar and beat,
+the name and a round button that picks **Play mode** (the pad jumps to the cue and the
+deck plays on) or **Hold mode** (the deck plays only while you hold the pad).
+A name can be up to 64 characters. Esc or a click outside closes
 the editor first, then the list. The list opens by itself on this side when the track
 you load has memory cues or saved loops but no hot cues.
 
@@ -367,11 +373,13 @@ the entire track is drawn in your waveform style (3-BAND or RGB) on a faint tint
 of the section's colour. What you have already played is dimmed, a line marks
 where you are, coloured
 triangles along the top edge mark your memory cues, bars along the bottom edge
-your saved loops (dim unless active), small triangles along the bottom your hot
+your saved loops (dim unless active), full-height lines in their colour, each with a
+numbered tab at the bottom and a small label (its name, or its pad number), your hot
 cues, an orange flag marks the deck's CUE-button cue point and a tinted span marks an active loop. The colours come
 from your theme. Clicking a memory cue or saved loop on it jumps there (and you
-can drag it to move it); anywhere else it does nothing — use the platter or
-**SHIFT + CUE** to move.
+can drag it to move it); anywhere else, hot cues included, it does nothing — use the
+platter or **SHIFT + CUE** to move, and a hot cue's pad or its bar number in the
+slide-out list to jump to it.
 
 ## Waveform
 
