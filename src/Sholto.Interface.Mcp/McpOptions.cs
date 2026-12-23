@@ -15,6 +15,9 @@ public sealed class McpOptions
     /// <summary>How long a seek waits for the playhead to land.</summary>
     public double SeekWaitSeconds { get; set; } = 1;
 
+    /// <summary>How long saving a memory cue or a loop waits for the library to give it its id.</summary>
+    public double CueSaveWaitSeconds { get; set; } = 2;
+
     /// <summary>How long a load waits for the track to be ready to play.</summary>
     public double LoadWaitSeconds { get; set; } = 30;
 

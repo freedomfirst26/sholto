@@ -14,26 +14,28 @@ public sealed class AdapterEndToEndTests : IDisposable
     public void Dispose() => _app.Dispose();
 
     [Fact]
-    public async Task The_list_names_exactly_the_26_tools()
+    public async Task The_list_names_exactly_the_31_tools_of_the_app()
     {
         var tools = await ListAsync();
 
         Assert.Equal(
             [
-                "add_track_tag", "cancel_transition", "cue", "delete_hot_cue", "exit_loop", "get_state", "jump_to_hot_cue",
+                "add_track_tag", "cancel_transition", "cue", "delete_hot_cue", "delete_memory_cue", "edit_hot_cue", "edit_memory_cue",
+                "exit_loop", "get_state", "jump_to_hot_cue", "jump_to_memory_cue",
                 "load_track", "pause", "play", "queue_transition", "remove_track_tag", "search_library", "seek",
-                "set_crossfader", "set_eq", "set_filter", "set_hot_cue", "set_loop", "set_stem", "set_tempo", "set_track_rating",
+                "set_crossfader", "set_eq", "set_filter", "set_hot_cue", "set_loop", "set_memory_cue", "set_saved_loop",
+                "set_stem", "set_tempo", "set_track_rating",
                 "set_volume", "sync", "undo_load",
             ],
             Names(tools, _ => true));
     }
 
     [Fact]
-    public async Task Only_the_two_delete_tools_are_destructive()
+    public async Task Only_the_three_delete_tools_are_destructive()
     {
         var tools = await ListAsync();
 
-        Assert.Equal(["delete_hot_cue", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
+        Assert.Equal(["delete_hot_cue", "delete_memory_cue", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
         Assert.Equal(["get_state", "search_library"], Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
     }
 

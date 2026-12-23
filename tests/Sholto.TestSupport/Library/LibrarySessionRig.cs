@@ -45,7 +45,8 @@ internal sealed class LibrarySessionRig
     {
     }
 
-    private LibrarySessionRig(IAppThread appThread, IDeckSession deck1, IDeckSession deck2, Track[] tracks)
+    /// <summary>The library over the caller's own deck sessions and app thread.</summary>
+    public LibrarySessionRig(IAppThread appThread, IDeckSession deck1, IDeckSession deck2, Track[] tracks)
     {
         Tracks = tracks.Length > 0 ? tracks : [Alpha, Bravo, Charlie];
         Deck1 = deck1;

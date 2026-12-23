@@ -8,6 +8,9 @@ namespace Sholto.Data.Cues;
 /// itself when playback reaches its start with no loop running.</summary>
 public readonly record struct MemoryPoint(int Id, double StartSec, double? EndSec, CueColour Colour, string? Name, bool IsActiveLoop)
 {
+    /// <summary>The longest name an interface lets the DJ give a memory cue, a saved loop or a hot cue.</summary>
+    public const int MaxNameLength = 64;
+
     /// <summary>True for a saved loop (it has an end), false for a memory cue.</summary>
     public bool IsLoop => EndSec is not null;
 }

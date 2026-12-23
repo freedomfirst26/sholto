@@ -47,6 +47,8 @@ public sealed class GetStateToolTests
         Assert.Equal("get_state", _tool.Descriptor.Name);
         Assert.True(_tool.Descriptor.ReadOnly);
         Assert.False(_tool.Descriptor.Destructive);
+        Assert.Contains("memory cues", _tool.Descriptor.Description);
+        Assert.Contains("saved loops", _tool.Descriptor.Description);
         using var schema = JsonDocument.Parse(_tool.Descriptor.InputSchema);
         Assert.Equal("object", schema.RootElement.GetProperty("type").GetString());
     }

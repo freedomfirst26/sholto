@@ -16,8 +16,6 @@ public sealed class MemoryRowViewModel(IMemoryCommands commands) : CueEditViewMo
     private double? _lengthBeats;
     private bool _isRunning;
 
-    public override int MaxNameLength => 64;
-
     /// <summary>Takes the App's latest view of the point. <paramref name="position"/> is "bar.beat";
     /// <paramref name="lengthBeats"/> a saved loop's length in grid beats (null for a memory cue or with no grid).</summary>
     public void Update(MemoryPoint point, string position, double? lengthBeats, bool isRunning)

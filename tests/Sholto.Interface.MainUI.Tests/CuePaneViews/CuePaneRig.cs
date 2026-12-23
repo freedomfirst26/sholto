@@ -32,18 +32,32 @@ internal sealed class CuePaneRig
     public CuePaneRig(int cues, bool reducedMotion = true, CuePaneOptions? options = null, MemoryPoint[]? memory = null)
     {
         AvaloniaTestApp.EnsureStarted();
-        Vm = new CuePaneViewModel(new CueDeckCardViewModel(0, _bus, _bus), new MemoryListViewModel(new MemoryCommands(0, _bus)),
+        Vm = new CuePaneViewModel(new CueDeckCardViewModel(0, _bus, _bus, new BarBeatFormatter()), new MemoryListViewModel(new MemoryCommands(0, _bus), new BarBeatFormatter()),
             Options.Create(options ?? new CuePaneOptions()), new FixedMotionPreference(reducedMotion));
         View = new CuePaneView { DataContext = Vm };
         var waveform = new Border { Background = Brushes.Black };
         waveform.PointerPressed += (_, _) => WaveformPresses++;
         _window = new TourTestWindow(Width, Height, new Panel { Children = { waveform, View } });
         _bus.Publish(new DeckContentChanged(0, new DeckTrack("/a.mp3", "T", "A", TimeSpan.FromMinutes(5)), DeckLoadState.Loaded, true, null));
-        Vm.Memory.SetGrid(0, 2.0);   // 120 BPM
+        SetGrid(0, 2.0);   // 120 BPM
         Vm.Memory.SetPoints(memory ?? []);
         _bus.Publish(new DeckHotCuesChanged(0, [.. Enumerable.Range(0, cues).Select(i => new HotCue(i, 10 * i, (CueColour)i, $"Cue {i + 1}"))]));
         (OpenedOnLoad, OpenedOnMemory) = (Vm.IsOpen, Vm.IsMemorySide);
         Vm.Close();
+        Settle();
+    }
+
+    /// <summary>A new grid from the App, given to both sides as the deck does.</summary>
+    public void SetGrid(double firstDownbeatSec, double barPeriodSec)
+    {
+        _bus.Publish(new DeckSectionsChanged(0, [], new DeckPhraseGrid(0, 8), firstDownbeatSec, barPeriodSec, 150));
+        Vm.Memory.SetGrid(firstDownbeatSec, barPeriodSec);
+    }
+
+    /// <summary>Replaces the deck's hot cues.</summary>
+    public void SetHotCues(params HotCue[] cues)
+    {
+        _bus.Publish(new DeckHotCuesChanged(0, cues));
         Settle();
     }
 
