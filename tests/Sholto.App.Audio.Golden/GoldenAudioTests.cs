@@ -29,8 +29,8 @@ namespace Sholto.App.Audio.Golden;
 ///                          the bypass dead-zone crossing both directions.
 ///   - echo on/off        : Deck.SetEcho, including the tail-ring-out (NOT a
 ///                          bypass) behaviour when turned off.
-///   - pad FX             : roll, TRANS, reverb and flanger, then the Beat FX
-///                          rack on reverb, through Deck.SetParam.
+///   - pad FX             : roll, TRANS, reverb and flanger, through
+///                          Deck.SetParam.
 ///   - scratch            : Deck.ScratchRate/EndScratch — reverse and
 ///                          double-speed, reachable because Deck.Load (not
 ///                          LoadStreaming) sets up a scratchable provider.

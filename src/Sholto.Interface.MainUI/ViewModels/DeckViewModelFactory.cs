@@ -49,7 +49,7 @@ public sealed class DeckViewModelFactory(
             new DeckAnalysisDisplay(_noPeaks, _theme),
             new DeckSectionMap(_features.Value.ShowSectionMap),
             new DeckGridFitDisplay(_deckView.Value.ShowGridFit, new GridFitMarkFactory(), _deckView.Value.GridFitMarkThresholdMs),
-            _clock, _deckView.Value.BeatFxLabelLingerSeconds,
+            _clock, _deckView.Value.PadEffectLabelLingerSeconds,
             _waveformStyle.DeckDevicePixelsPerDetailColumn, _waveformStyle.DeckMinifyAboveColumnsPerDevicePixel,
             _transitionWindows, _rideAlong,
             new MemoryPanelViewModel(new MemoryCommands(deck, _sender)));

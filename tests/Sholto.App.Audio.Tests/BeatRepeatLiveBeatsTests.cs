@@ -1,4 +1,3 @@
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.TestSupport.Decks;

@@ -1,11 +1,10 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Surface;
 
 namespace Sholto.Interface.Keyboard;
 
 /// <summary>The keyboard's gestures. Play, load and the loop and memory keys share their ids with the
 /// controller's PLAY, SHIFT + PLAY (queue a phrase transition), LOAD, LOOP IN / OUT, Shift + 4 BEAT/EXIT (reloop) and CUE/LOOP CALL buttons (the guide
-/// describes them by id); the Beat FX keys share the controller's BEAT FX ids (FX ON/OFF, FX SELECT, BEAT ◀ ▶, LEVEL/DEPTH, CH SELECT);
+/// describes them by id), and so do , and . with its BEAT ◀ ▶;
 /// the others (Key lock's K among them: the FLX4's is a KEY SHIFT pad) exist only on the keyboard.</summary>
 internal static class KeyboardGestureIds
 {
@@ -23,12 +22,6 @@ internal static class KeyboardGestureIds
     public const string CueLoopCallNext = SharedGestureIds.CueLoopCallNext;
     public const string DeleteCalledMemory = SharedGestureIds.DeleteCalledMemory;
     public const string KeyLockToggle = "keylock.toggle";
-    public const string BeatFxToggle = SharedGestureIds.BeatFxToggle;
-    public const string BeatFxSelectPrevious = SharedGestureIds.BeatFxSelectPrevious;
-    public const string BeatFxSelectNext = SharedGestureIds.BeatFxSelectNext;
-    public const string BeatFxShorter = SharedGestureIds.BeatFxShorter;
-    public const string BeatFxLonger = SharedGestureIds.BeatFxLonger;
-    public const string BeatFxLevelDown = "beatfx.level.down";
-    public const string BeatFxLevelUp = "beatfx.level.up";
-    public const string BeatFxChannel = SharedGestureIds.BeatFxChannel;
+    public const string PadEffectShorter = SharedGestureIds.PadEffectShorter;
+    public const string PadEffectLonger = SharedGestureIds.PadEffectLonger;
 }

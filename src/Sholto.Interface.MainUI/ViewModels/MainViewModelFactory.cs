@@ -14,7 +14,7 @@ using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide, transition-chip and Beat FX strip collaborators and hands them in through the
+/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide and transition-chip collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     ThemeViewModel themes, IOverlayViewModelFactory overlays, LibraryRowsViewModel rows, ICommandSender sender,

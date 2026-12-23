@@ -7,7 +7,6 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
@@ -65,14 +64,13 @@ internal static class Program
         var appThread = new ImmediateAppThread();
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        var beatFxCatalog = new BeatFxCatalog();
         var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread, logs,
-            new NullKeyAnalysisStore(), beatFxCatalog);
+            new NullKeyAnalysisStore());
         var benchDeck = new BenchDeck(deckFactory);
         var crossfade = new EqualPowerCrossfade();
         var deckAdvance = new DeckAdvance(deckFactory);
 
-        var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs, beatFxCatalog).Create();
+        var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs).Create();
         var ledBus = new DataBus(new BenchHandlerFailureSink());
         var ledSurface = new ScriptedControlSurface();
         var ledFeedback = new ControllerFeedback(ledSurface, ledBus, new LoopLightBlinker(ledSurface, new ManualFrameClock()));
@@ -114,7 +112,7 @@ internal static class Program
         var loadStall = new LoadStallCommand(
             new LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
-                    logs, new PreparedKeyAnalysisStore(), beatFxCatalog)),
+                    logs, new PreparedKeyAnalysisStore())),
                 decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool), new StemMixtureBalancer(),
                 routers,
                 new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(),

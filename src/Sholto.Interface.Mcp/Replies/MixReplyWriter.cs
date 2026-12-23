@@ -17,21 +17,6 @@ internal sealed class MixReplyWriter
         json.WriteEndObject();
     }
 
-    public void WriteBeatFx(Utf8JsonWriter json, MixSnapshot mix)
-    {
-        var fx = mix.BeatFx;
-        json.WriteStartObject("beat_fx");
-        json.WriteString("effect", fx.EffectId ?? "");   // null until the first event
-        json.WriteString("name", fx.EffectName ?? "");
-        json.WriteBoolean("on", fx.On);
-        json.WriteRounded("level", fx.Level);
-        json.WriteRounded("beats", fx.Beats);
-        json.WriteLower("channel", fx.Channel);
-        json.WriteNumber("index", fx.Index);
-        json.WriteNumber("count", fx.Count);
-        json.WriteEndObject();
-    }
-
     public void WriteTransition(Utf8JsonWriter json, MixSnapshot mix)
     {
         var transition = mix.Transition;

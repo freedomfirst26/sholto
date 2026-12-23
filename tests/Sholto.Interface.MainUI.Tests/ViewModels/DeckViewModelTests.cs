@@ -3,7 +3,6 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
@@ -314,7 +313,7 @@ public class DeckViewModelTests
     [InlineData("echo")]
     [InlineData("roll")]
     [InlineData("trans")]
-    public void The_beat_fx_length_chip_shows_while_the_effect_is_on_and_clears_after_the_linger(string effect)
+    public void The_pad_effect_length_chip_shows_while_the_effect_is_on_and_clears_after_the_linger(string effect)
     {
         void Set(bool on)
         {
@@ -328,14 +327,14 @@ public class DeckViewModelTests
         bool Flag() => effect switch { "echo" => rig.Deck.EchoActive, "roll" => rig.Deck.RollActive, _ => rig.Deck.TransActive };
 
         Set(true);
-        rig.Bus.Publish(new BeatFxLengthChanged(0, effect, 0.5));
+        rig.Bus.Publish(new PadEffectLengthChanged(0, effect, 0.5));
         Assert.True(Flag());
-        Assert.True(rig.Deck.HasBeatFxLabel);
+        Assert.True(rig.Deck.HasPadEffectLabel);
 
         Set(false);
         Assert.False(Flag());
         rig.Clock.Advance(PastLinger);
-        Assert.False(rig.Deck.HasBeatFxLabel);
+        Assert.False(rig.Deck.HasPadEffectLabel);
     }
 
     [Theory]
@@ -344,54 +343,54 @@ public class DeckViewModelTests
     [InlineData(DeckEffectIds.FilterSweep, 8.0, "Filter 8 beats")]
     public void A_held_pad_effect_shows_its_name_and_length_for_as_long_as_it_is_held(string id, double beats, string label)
     {
-        rig.Bus.Publish(new BeatFxLengthChanged(0, id, beats));
+        rig.Bus.Publish(new PadEffectLengthChanged(0, id, beats));
         rig.Bus.Publish(new PadEffectChanged(0, id, true));
         rig.Clock.Advance(PastLinger);
 
-        Assert.True(rig.Deck.HasBeatFxLabel);
-        Assert.Equal(label, rig.Deck.BeatFxLabel);
+        Assert.True(rig.Deck.HasPadEffectLabel);
+        Assert.Equal(label, rig.Deck.PadEffectLabel);
 
         rig.Bus.Publish(new PadEffectChanged(0, id, false));
         rig.Clock.Advance(PastLinger);
-        Assert.False(rig.Deck.HasBeatFxLabel);
+        Assert.False(rig.Deck.HasPadEffectLabel);
     }
 
     [Fact]
     public void Crush_shows_its_name_with_no_length()
     {
-        rig.Bus.Publish(new BeatFxLengthChanged(0, "roll", 0.5));
+        rig.Bus.Publish(new PadEffectLengthChanged(0, "roll", 0.5));
         rig.Clock.Advance(PastLinger);
         rig.Bus.Publish(new CrushChanged(0, true));
 
         Assert.True(rig.Deck.CrushActive);
-        Assert.True(rig.Deck.HasBeatFxLabel);
-        Assert.Equal("Crush", rig.Deck.BeatFxLabel);
+        Assert.True(rig.Deck.HasPadEffectLabel);
+        Assert.Equal("Crush", rig.Deck.PadEffectLabel);
     }
 
     [Fact]
     public void Rapid_pad_presses_keep_the_label_on_the_newest_effect_and_the_old_release_does_not_clear_it()
     {
-        rig.Bus.Publish(new BeatFxLengthChanged(0, "echo", 0.5));
+        rig.Bus.Publish(new PadEffectLengthChanged(0, "echo", 0.5));
         rig.Bus.Publish(new EchoChanged(0, true));
         rig.Clock.Advance(0.3);
         rig.Bus.Publish(new CrushChanged(0, true));
-        Assert.Equal("Crush", rig.Deck.BeatFxLabel);
+        Assert.Equal("Crush", rig.Deck.PadEffectLabel);
 
         rig.Bus.Publish(new EchoChanged(0, false));
-        Assert.Equal("Crush", rig.Deck.BeatFxLabel);
+        Assert.Equal("Crush", rig.Deck.PadEffectLabel);
         rig.Clock.Advance(PastLinger);
-        Assert.True(rig.Deck.HasBeatFxLabel);
+        Assert.True(rig.Deck.HasPadEffectLabel);
 
-        rig.Bus.Publish(new BeatFxLengthChanged(0, "roll", 0.25));
+        rig.Bus.Publish(new PadEffectLengthChanged(0, "roll", 0.25));
         rig.Bus.Publish(new RollChanged(0, true));
-        Assert.Equal("Roll 1/4", rig.Deck.BeatFxLabel);
+        Assert.Equal("Roll 1/4", rig.Deck.PadEffectLabel);
         rig.Bus.Publish(new CrushChanged(0, false));
-        Assert.Equal("Roll 1/4", rig.Deck.BeatFxLabel);
-        Assert.True(rig.Deck.HasBeatFxLabel);
+        Assert.Equal("Roll 1/4", rig.Deck.PadEffectLabel);
+        Assert.True(rig.Deck.HasPadEffectLabel);
 
         rig.Bus.Publish(new RollChanged(0, false));
         rig.Clock.Advance(PastLinger);
-        Assert.False(rig.Deck.HasBeatFxLabel);
+        Assert.False(rig.Deck.HasPadEffectLabel);
     }
 
     [Fact]

@@ -120,6 +120,18 @@ public class FaceplateDocTests
         Assert.Contains($"[[{eqId}]]", gesture.Result);
     }
 
+    [Theory]
+    [InlineData("fx.onoff")]
+    [InlineData("fx.select.up")]
+    [InlineData("fx.select.down")]
+    [InlineData("fx.leveldepth")]
+    [InlineData("fx.channelselect")]
+    public void The_unused_Beat_FX_controls_are_drawn_with_no_gesture(string controlId)
+    {
+        Assert.Empty(Flx4().Controls.Single(c => c.Id == controlId).Gestures);
+        Assert.Contains(controlId, LayoutIds());
+    }
+
     [Fact]
     public void All_four_pad_pages_are_layers_with_a_mode_button_each()
     {

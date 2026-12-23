@@ -1,4 +1,3 @@
-using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Mixer;
@@ -40,7 +39,7 @@ public class PadCommandHandlersTests
         _rig2 = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create(), stems: _spy2));
         var pair = new DeckPair(_rig1.Session, _rig2.Session);
         _handlers = new PadCommandHandlers(pair, new CueRouting(pair, new RecordingMasterCueOutput(), _rig1.Bus), _hotCues,
-            new BeatJumpSize(Microsoft.Extensions.Options.Options.Create(new BeatJumpOptions())), new BeatFxLengths(pair, _rig1.Bus, new Sholto.App.BeatFx.BeatArrowFocus()));
+            new BeatJumpSize(Microsoft.Extensions.Options.Options.Create(new BeatJumpOptions())), new PadEffectLengths(pair, _rig1.Bus));
     }
 
     [Fact]
@@ -210,7 +209,7 @@ public class PadCommandHandlersTests
         var bare = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()));
         var pair = new DeckPair(bare.Session, bare.Session);
         var handlers = new PadCommandHandlers(pair, new CueRouting(pair, new RecordingMasterCueOutput(), bare.Bus), _hotCues,
-            new BeatJumpSize(Microsoft.Extensions.Options.Options.Create(new BeatJumpOptions())), new BeatFxLengths(pair, bare.Bus, new Sholto.App.BeatFx.BeatArrowFocus()));
+            new BeatJumpSize(Microsoft.Extensions.Options.Options.Create(new BeatJumpOptions())), new PadEffectLengths(pair, bare.Bus));
 
         var ex = Record.Exception(() => handlers.Handle(new SoloStem(0, 0, PadOrigin)));
 

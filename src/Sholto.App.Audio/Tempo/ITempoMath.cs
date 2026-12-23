@@ -1,4 +1,3 @@
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Effects;
 
 namespace Sholto.App.Audio.Tempo;

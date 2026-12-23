@@ -1,4 +1,3 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Health;
@@ -22,7 +21,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     IEventHandler<DeckHotCuesChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
     IEventHandler<TrackAlreadyOnDeck>,
-    IEventHandler<CrossfaderChanged>, IEventHandler<BeatFxChanged>, IEventHandler<TransitionChanged>,
+    IEventHandler<CrossfaderChanged>, IEventHandler<TransitionChanged>,
     IEventHandler<LoadConfirmPending>, IEventHandler<MagnetLinkChanged>, IEventHandler<MixRecordingChanged>,
     IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>
 {
@@ -53,7 +52,6 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<TrackLoadFailed>(this));
         _subscriptions.Add(_subscriber.Subscribe<TrackAlreadyOnDeck>(this));
         _subscriptions.Add(_subscriber.Subscribe<CrossfaderChanged>(this));
-        _subscriptions.Add(_subscriber.Subscribe<BeatFxChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<LoadConfirmPending>(this));
         _subscriptions.Add(_subscriber.Subscribe<MagnetLinkChanged>(this));
@@ -150,7 +148,6 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
 
     void IEventHandler<CrossfaderChanged>.Handle(in CrossfaderChanged e) => Mix.Crossfader = e;
 
-    void IEventHandler<BeatFxChanged>.Handle(in BeatFxChanged e) => Mix.BeatFx = e;
 
     void IEventHandler<TransitionChanged>.Handle(in TransitionChanged e) => Mix.Transition = e;
 

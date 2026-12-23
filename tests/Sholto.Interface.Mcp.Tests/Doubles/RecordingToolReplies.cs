@@ -20,8 +20,6 @@ public sealed class RecordingToolReplies : IToolReplies
 
     public ToolResult Mixer() => Record("mixer");
 
-    public ToolResult Effects() => Record("effects");
-
     public ToolResult Transition() => Record("transition");
 
     public ToolResult Error(string message)

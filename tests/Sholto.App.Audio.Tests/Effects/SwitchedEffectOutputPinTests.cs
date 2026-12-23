@@ -1,4 +1,3 @@
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tests.Signals;
 using Sholto.Data.Effects;
@@ -31,7 +30,6 @@ public class SwitchedEffectOutputPinTests
     [InlineData(DeckEffectIds.Flanger, 0x3BE232947DEF3EF6UL)]
     [InlineData(DeckEffectIds.FilterSweep, 0xB1E428128C11A989UL)]
     [InlineData(DeckEffectIds.Trim, 0x6AA7A74419E20C6BUL)]
-    [InlineData(DeckEffectIds.BeatFxRack, 0x90BFD4AA8480C114UL)]
     public void Output_through_a_press_a_retime_a_release_and_a_reset_is_pinned(string id, ulong expected)
     {
         var effect = new DeckEffectFactoryBuilder().Build().DeckChain
@@ -45,25 +43,13 @@ public class SwitchedEffectOutputPinTests
             foreach (float sample in output) hash.Add(sample);
         }
 
-        // The rack plays every effect it holds in turn, so each phase also covers the crossfade between them.
-        void RunSelections(double seconds, int block)
-        {
-            Run(seconds, block);
-            if (effect is not BeatFxRack rack) return;
-            for (int i = 1; i <= rack.Members.Count; i++)
-            {
-                rack.SetParam(BeatFxParamIds.Select, i % rack.Members.Count);
-                Run(seconds, block);
-            }
-        }
-
         SetTempo(effect, FirstBpm);
         Switch(effect, on: true);
-        RunSelections(1.0, 480);
+        Run(1.0, 480);
 
         ChangeAmount(effect);
         SetTempo(effect, SecondBpm);
-        RunSelections(0.5, 1024);
+        Run(0.5, 1024);
 
         Switch(effect, on: false);
         Run(0.5, 1024);
@@ -105,10 +91,6 @@ public class SwitchedEffectOutputPinTests
             case DeckEffectIds.Flanger: effect.SetParam(1, 1); break;
             case DeckEffectIds.FilterSweep: effect.SetParam(1, 1); break;
             case DeckEffectIds.Trim: effect.SetParam(TrimEffect.PositionParamId, 0.2); break;
-            case DeckEffectIds.BeatFxRack:
-                double[] beats = [0.25, 2, 1, 1];
-                for (int i = 0; i < beats.Length; i++) effect.SetParam(BeatFxParamIds.BeatsBase + i, beats[i]);
-                break;
             default: Assert.Fail($"unknown effect {effect.EffectId}"); break;
         }
     }

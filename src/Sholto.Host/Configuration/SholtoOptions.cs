@@ -4,10 +4,8 @@ using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.Timing;
-using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Analysis.Pooling;
@@ -145,11 +143,8 @@ public sealed class SholtoOptions
     /// <summary>Whether the tour is offered at first start, and how long a done try step shows its check.</summary>
     public IOptions<TutorialOptions> Tutorial { get; }
 
-    /// <summary>The Beat FX unit at launch: effect, level, channel, and the level nudge step.</summary>
-    public IOptions<BeatFxOptions> BeatFx { get; }
-
-    /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
-    public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+    /// <summary>The sound of the reverb, flanger and filter sweep pad effects.</summary>
+    public IOptions<PadEffectOptions> PadEffect { get; }
     public IOptions<TrimOptions> Trim { get; }
     public IOptions<EffectDriveOptions> EffectDrive { get; }
     public IOptions<LogFileOptions> LogFile { get; }
@@ -224,8 +219,7 @@ public sealed class SholtoOptions
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());
         Guide = Options.Create(new GuideOptions());
         Tutorial = Options.Create(new TutorialOptions());
-        BeatFx = Options.Create(new BeatFxOptions());
-        BeatFxRack = Options.Create(new BeatFxRackOptions());
+        PadEffect = Options.Create(new PadEffectOptions());
         Trim = Options.Create(new TrimOptions());
         EffectDrive = Options.Create(new EffectDriveOptions());
         BufferPool = Options.Create(new BufferPoolOptions());

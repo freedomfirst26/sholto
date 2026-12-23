@@ -183,7 +183,7 @@ the constructor into a field, never per block or per sample.
 | 63 | `Dry = 1.0f` | keep | Maths: unity dry path, not a mix choice. |
 | 67 | `CapacitySeconds = 4.0` | move → `EffectOptions` | Capacity, duplicated in `BeatRepeatEffect.cs:50`. |
 
-### src/Sholto.App.Audio/BeatFx/BeatRepeatEffect.cs
+### src/Sholto.App.Audio/Effects/BeatRepeatEffect.cs
 
 | Line | Const | Verdict | Reason |
 |---|---|---|---|

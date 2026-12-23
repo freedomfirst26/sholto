@@ -1,7 +1,6 @@
 using Sholto.App.Analysis;
 using SoundFlow.Abstracts;
 using SoundFlow.Modifiers;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Mixing;

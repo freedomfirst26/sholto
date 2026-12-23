@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
@@ -30,7 +29,7 @@ public sealed class BenchRenderRig
             new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()),
-            new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(), new NullKeyAnalysisStore(), new BeatFxCatalog());
+            new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(), new NullKeyAnalysisStore());
         _renderer = new OfflineRenderer(new BenchDeck(factory), new EqualPowerCrossfade(), new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())));
     }
 

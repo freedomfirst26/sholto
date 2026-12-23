@@ -221,12 +221,12 @@ public class GestureRecognizerTests
     public void Without_shift_the_beat_arrows_shorten_and_lengthen_the_beat_effect()
     {
         var (_, go) = New();
-        Assert.Equal(GestureIds.BeatFxShorter, go(new ControllerEvent.NudgeGrid(-1, -1))!.Value.Id);
-        Assert.Equal(GestureIds.BeatFxLonger, go(new ControllerEvent.NudgeGrid(-1, +1))!.Value.Id);
+        Assert.Equal(GestureIds.PadEffectShorter, go(new ControllerEvent.NudgeGrid(-1, -1))!.Value.Id);
+        Assert.Equal(GestureIds.PadEffectLonger, go(new ControllerEvent.NudgeGrid(-1, +1))!.Value.Id);
 
         go(new ControllerEvent.DeckShift(0, Pressed: true));
         go(new ControllerEvent.DeckShift(0, Pressed: false));
-        Assert.Equal(GestureIds.BeatFxLonger, go(new ControllerEvent.NudgeGrid(-1, +1))!.Value.Id);
+        Assert.Equal(GestureIds.PadEffectLonger, go(new ControllerEvent.NudgeGrid(-1, +1))!.Value.Id);
     }
 
     [Fact]
@@ -488,11 +488,6 @@ public class GestureRecognizerTests
         Feed(new ControllerEvent.NudgeGrid(-1, -1));
         Feed(new ControllerEvent.NudgeGrid(-1, +1));
         Feed(new ControllerEvent.BrowseRotated(1));
-        Feed(new ControllerEvent.BeatFxSelect(+1));
-        Feed(new ControllerEvent.BeatFxSelect(-1));
-        Feed(new ControllerEvent.BeatFxOnOffPressed());
-        Feed(new ControllerEvent.BeatFxLevelMoved(0.5));
-        Feed(new ControllerEvent.BeatFxChannelSelected(Sholto.Data.BeatFx.BeatFxChannel.Deck1));
         Feed(new ControllerEvent.DeckShift(0, true));
         Feed(new ControllerEvent.NudgeGrid(-1, -1));   // with Shift: the grid nudge
         Feed(new ControllerEvent.NudgeGrid(-1, +1));
