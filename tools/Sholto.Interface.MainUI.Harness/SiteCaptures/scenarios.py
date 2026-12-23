@@ -100,3 +100,24 @@ write("waveform",decks(lib(),cues=False)+[shot("waveform-3band",2)])
 write("faceplate",[{"action":"controller","on":True}]+apply_theme(HERO)+[{"action":"click","target":"FaceplateButton"},{"action":"wait","seconds":1.0},
     {"action":"click","target":"WindowSize:1200x750"},{"action":"gesture","event":"JogTouch","deck":1,"on":True},{"action":"wait","seconds":0.6},
     {"action":"gesture","event":"JogTouch","deck":1,"on":False},{"action":"wait","seconds":1.0},shot("faceplate",2)])
+# assistant: what the app shows while the DJ talks to an assistant (site/ai-demo.js holds the chat, timed to this clip).
+# Deck 1 plays its drop and deck 2 is empty. Midnight Circuit lands on deck 2 at its own 126, then BEAT SYNC makes it 128; the
+# playhead goes to its drop with a named cue there; the DJ presses PLAY on deck 1's next phrase line (bar 42). 10 frames a
+# second. The harness runs no MCP: each step does what that tool's Command does in the app. Three scenarios that carry on
+# from one another, so they can run at once.
+FPS,LOAD,SYNC,CUE,PLAY,END=10,44,54,112,150,200   # frame numbers
+def assistant(part,first,end):
+    a=deck([{"action":"click","target":"WindowSize:860x900"}]+lib(),1,3,34*BAR+first/FPS)
+    if first>=LOAD: a+=[{"action":"click","target":"TrackList","index":0},{"action":"key","key":"D2"},
+        {"action":"analyse","deck":2,"seconds":372,"bpm":126,"camelot":"8A","vocals":False}]
+    a+=[{"action":"click","target":"TrackList","index":4}]
+    sync={"action":"gesture","event":"BeatSyncPressed","deck":2}
+    if first>SYNC: a+=[sync]
+    for n in range(first,end):
+        if n==SYNC: a+=[sync]
+        if n==CUE: a+=[{"action":"click","target":"AssistantCue"}]
+        if n==PLAY: a+=[{"action":"gesture","event":"PlayPressed","deck":2}]
+        a+=[shot(f"assistant-{n:03d}",1,0.03),{"action":"wait","seconds":1/FPS}]
+    if end==END: a+=[shot("assistant-2x",2)]
+    write(f"assistant-{part}",a)
+assistant("empty",0,LOAD); assistant("load",LOAD,CUE); assistant("cue",CUE,END)

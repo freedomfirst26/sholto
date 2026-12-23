@@ -15,7 +15,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | Feature | What it does |
 |---|---|
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
-| **Bring your own AI** | The AI assistant you already use can search your library and work the decks when you ask it to. Connect it with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
+| **Bring your own AI** | Ask the AI assistant you already use for songs of yours that fit, a track on deck 2 in sync, or a hot cue on the drop, and it does it in the open app. You choose and you play. Nothing connects until you connect it, with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
@@ -90,6 +90,12 @@ dotnet run -c Release --project src/Sholto.Host
 ```
 
 More options, what gets installed, and how to check it all works: [docs/install.md](docs/install.md).
+
+## Bring your own AI
+
+![A chat with an assistant beside Sholto's two decks. "What goes with this one?" is answered with three songs from the library; "Midnight Circuit. Load it on deck 2 and sync it" puts it on deck 2 at 128; "Put a hot cue on the drop and call it Drop" adds hot cue 1, named Drop](pictures/own-ai.webp)
+
+Ask in plain words, and the assistant you already use does it in the Sholto you have open. You choose the songs and you play them. It works the app, not your controller, and it can't hear the music. Nothing connects until you connect it, and a switch in Settings turns it off. [What to ask, and how to connect yours](docs/bring-your-own-ai.md).
 
 ## Make it yours
 

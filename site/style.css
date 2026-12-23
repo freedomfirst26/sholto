@@ -162,7 +162,8 @@ ul.ticks li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;tra
 .stems span{transform:skewX(-12deg);font:700 11px var(--body);padding:3px 10px;color:#000}
 .stems .d{background:var(--drums)} .stems .v{background:var(--vocals)} .stems .n{background:transparent;border:1.5px solid var(--inst);color:var(--inst)}
 
-/* bring your own AI: a chat beside the set list (drawn by set-demo.js). The chat and the mixer are not Sholto, so they are grey */
+/* bring your own AI: a chat beside the decks (a clip of the real app, ai-demo.js), then a smaller one beside the set list
+   (drawn by set-demo.js). The chat and the mixer are not Sholto, so they are grey */
 .soon{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:4px;background:var(--warn);color:var(--bgdeep);font:700 12px/1 var(--body);letter-spacing:.04em}
 .aihead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px 40px;align-items:end;margin-bottom:26px}
 .aihead p{max-width:60ch;margin-bottom:0;text-wrap:pretty}
@@ -174,6 +175,13 @@ ul.ticks li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;tra
 #ai .fine{max-width:none;margin:16px 0 0;font-size:14px;color:var(--muted)}
 .duo{display:grid;grid-template-columns:minmax(0,330px) 34px minmax(0,1fr);align-items:stretch}
 .duo canvas{display:block;width:100%;height:540px}
+.duo video{display:block;width:100%;height:auto;aspect-ratio:720/504}
+.duo.live .asst{height:auto}
+.duo.live .typing{height:66px}
+.duo .real{margin-left:auto}
+.next{margin-top:44px}
+.next .duo{grid-template-columns:minmax(0,290px) 30px minmax(0,1fr);max-width:940px;margin-top:20px}
+.next .duo canvas{height:500px} .next .asst{height:541px}
 .asst{position:relative;display:flex;flex-direction:column;height:581px;background:#1C1C1F;border:1px solid #3A3A40;border-radius:12px;overflow:hidden;color:#ECECEE;font-size:15px;line-height:1.42}
 .asst .ahead{display:flex;align-items:center;gap:8px;flex:none;height:40px;padding:0 14px;background:#26262A;font-weight:600;font-size:13px;color:#B9B9C0}
 .asst .ahead i{width:9px;height:9px;border-radius:50%;background:#4A4A52}
@@ -203,7 +211,7 @@ ul.ticks li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;tra
 .pick.got div:first-child{background:#3B3B42}
 .pick i{height:20px;border-radius:2px;background:var(--ok)}
 .pick b{font:700 11px var(--body);color:#fff;text-align:center;border-radius:3px;padding:2px 0}
-.pick .k9{background:#C46F1E} .pick .k10{background:#B9B91C}
+.pick .k8{background:#C92222} .pick .k8b{background:#E34848} .pick .k9{background:#C46F1E} .pick .k10{background:#B9B91C}
 .pick em{font:500 12.5px var(--mono);color:#A5A5AE}
 .hands{position:absolute;inset:auto 0 0;height:62%;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;padding:16px 40px 14px;
   background:linear-gradient(#35353A,#26262A);border-top:1px solid #55555E;box-shadow:0 -18px 40px rgba(0,0,0,.55);
@@ -215,7 +223,8 @@ ul.ticks li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;tra
 .knob::after{content:"";position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.22);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 @media (max-width:900px){
   .aihead{grid-template-columns:1fr;gap:18px} .aihead .side{align-items:flex-start} .aihead .facts{justify-content:flex-start}
-  .duo{grid-template-columns:1fr} .duo .panel{order:-2} .duo canvas{height:450px} .asst{height:430px}
+  .duo{grid-template-columns:1fr} .duo .panel{order:-2} .duo canvas{height:450px} .next .duo{grid-template-columns:1fr} .asst,.next .asst{height:430px} .duo.live .asst{height:532px} .duo .real{margin-left:0}
+  .next .duo canvas{height:450px} .duo.live .panel,.duo.live .wire{order:0}   /* the live demo keeps the chat on top: the request, then what it did */
   .wire{order:-1;height:22px} .wire::before{left:50%;right:auto;top:0;bottom:0;width:3px;height:auto;margin:0 -1.5px} .wire i{left:50%;top:0}
 }
 @media (prefers-reduced-motion:reduce){.msg.on{animation:none}.hands{transition:none}}

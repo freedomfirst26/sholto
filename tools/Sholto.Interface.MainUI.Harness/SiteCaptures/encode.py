@@ -119,6 +119,15 @@ if have("magnet"):
 if have("faceplate"):
   fp=load("faceplate").crop((0,0,2400,1500)); p=save_still(fp.resize((1000,625),Image.LANCZOS),"sholto-faceplate"); report.append(dict(name="sholto-faceplate",still=p))
 
+# assistant: 20 s of the decks at 10 fps, MP4 only (as a WebP it would be far over budget). Poster = the first frame; the
+# still for reduced motion and the README's picture (assistant-picture.js) = the end, taken at 2x.
+raw=[f"assistant-{i:03d}" for i in range(200)]
+if have(*raw,"assistant-2x"):
+    fr=[crop(load(r),(0,298,860,900),(720,504)) for r in raw]; fl,mx=proof("assistant",fr)
+    mp4=save_mp4(fr,[100]*200,"assistant",10); save_still(fr[0],"assistant-poster")
+    report.append(dict(name="assistant",frames=200,first_last=round(fl,2),max_change=round(mx,2),mp4=mp4,mp4_frames=nframes_mp4(mp4),
+        still=save_still(crop(load("assistant-2x"),(0,596,1720,1800),(1440,1008)),"assistant-still")))
+
 # the README's pictures of the same shots, and the site's copies of two docs pictures
 for asset,pic in (("theme-the-birthday-massacre","sholto-hero"),("magnet-snap","magnet-snap"),("waveform-3band","waveform-3band"),("stemeq","stem-eq")):
     shutil.copyfile(f"{OUT}/{asset}.webp",f"{PICS}/{pic}.webp")
