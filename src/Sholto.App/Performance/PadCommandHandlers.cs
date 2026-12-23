@@ -7,6 +7,7 @@ using Sholto.Data.Surface;
 using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Mixer;
+using Sholto.Data.Effects;
 
 namespace Sholto.App.Performance;
 
@@ -102,7 +103,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// the echo and leaves its tail to ring out (the deck's SetEcho(false)).</summary>
     public void Handle(in HoldEcho command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, "echo");
+        if (command.Pressed) _beatFx.Select(command.Deck, DeckEffectIds.Echo);
         _decks.DeckFor(command.Deck).EchoActive = command.Pressed;
     }
 
@@ -110,7 +111,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// the generic SetParam seam and publishes the change).</summary>
     public void Handle(in HoldRoll command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, "roll");
+        if (command.Pressed) _beatFx.Select(command.Deck, DeckEffectIds.Roll);
         _decks.DeckFor(command.Deck).RollActive = command.Pressed;
     }
 
@@ -121,7 +122,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// <summary>Trans is a hold like roll: press gates the deck on the beat, release opens it again.</summary>
     public void Handle(in HoldTrans command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, "trans");
+        if (command.Pressed) _beatFx.Select(command.Deck, DeckEffectIds.Trans);
         _decks.DeckFor(command.Deck).TransActive = command.Pressed;
     }
 

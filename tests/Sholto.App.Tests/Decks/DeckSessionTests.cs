@@ -7,6 +7,7 @@ using Sholto.Data.Loading;
 using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 using Sholto.App.Decks;
+using Sholto.Data.Effects;
 using Xunit;
 
 namespace Sholto.App.Tests.Decks;
@@ -119,13 +120,13 @@ public class DeckSessionTests
         using var sub = rig.Bus.Subscribe(changes);
         changes.Received.Clear();
 
-        rig.Session.SetPadEffectActive(PadEffectIds.Reverb, true);
-        Assert.True(rig.Session.IsPadEffectActive(PadEffectIds.Reverb));
-        Assert.False(rig.Session.IsPadEffectActive(PadEffectIds.Flanger));
-        rig.Session.SetPadEffectActive(PadEffectIds.Reverb, false);
+        rig.Session.SetPadEffectActive(DeckEffectIds.Reverb, true);
+        Assert.True(rig.Session.IsPadEffectActive(DeckEffectIds.Reverb));
+        Assert.False(rig.Session.IsPadEffectActive(DeckEffectIds.Flanger));
+        rig.Session.SetPadEffectActive(DeckEffectIds.Reverb, false);
         rig.Session.SetPadEffectActive("nonsense", true);
 
-        Assert.Equal([new PadEffectChanged(0, PadEffectIds.Reverb, true), new PadEffectChanged(0, PadEffectIds.Reverb, false)], changes.Received);
+        Assert.Equal([new PadEffectChanged(0, DeckEffectIds.Reverb, true), new PadEffectChanged(0, DeckEffectIds.Reverb, false)], changes.Received);
     }
 
     [Fact]

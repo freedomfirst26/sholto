@@ -3,6 +3,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
@@ -23,7 +24,7 @@ namespace Sholto.App.Audio.BeatFx;
 public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "reverb";
+    public override string EffectId => DeckEffectIds.Reverb;
 
     /// <summary>Id of the on/off parameter.</summary>
     public const int EnabledParamId = 0;

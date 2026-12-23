@@ -1,6 +1,7 @@
 using System.Threading;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -31,7 +32,7 @@ namespace Sholto.App.Audio.Mixing;
 public sealed class DjFilter : DeckEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "filter";
+    public override string EffectId => DeckEffectIds.ColorFilter;
 
     private readonly EffectParam[] _paramTable;
 
