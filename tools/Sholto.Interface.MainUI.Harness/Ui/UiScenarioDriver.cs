@@ -126,7 +126,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     public List<AppearanceCapture> Captures { get; } = [];
 
     /// <summary>Where the phrase transition stands now, with each deck's fractional bar.</summary>
-    public TransitionStateSnapshot Transition() => new(_transition.Latest, _transition.Stages, _core.Decks);
+    public TransitionStateSnapshot Transition() => new(_transition.Latest, _transition.Stages, _transition.Settings, _core.Decks);
 
     /// <summary>The transition as it stood after each step that changed its stage, so the decks' bars and the
     /// incoming error are read on the frame the stage changed (the line, for Done), not only at the end.</summary>

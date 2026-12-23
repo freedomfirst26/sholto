@@ -22,7 +22,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot-cue tab** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list of all eight: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. It opens by itself when a loaded track has hot cues, which also show as numbered, named lines on the waveform and overview. |
-| **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
+| **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Optional: blend or cut to the next track on the phrase, in time. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |

@@ -204,6 +204,23 @@ write("tour-help",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"SystemReport"},{"action":"wait","seconds":0.6},shot("system-report")]
 write("system-report",a)
+# Phrase transitions (capture.sh turns the optional feature on). 128 BPM: a bar is 1.875 s, and the demo grid's phrase lines
+# are bars 2, 10, 18... Deck 1 plays; deck 2 is played to bar 10, paused (it spins down first) and queued with SHIFT + T for deck 1's bar 18. From just before
+# the silent pre-roll the decks move in 50 ms steps, since a longer one is a jump of the playing deck and cancels the mix.
+# Blend: the countdown chip with its pencil, the editor on Blend and on Cut (then back on Blend), the mix half-way through, and
+# after it, when deck 1 is paused and deck 2 plays on. Cut: applied in the editor, the decks swap on the line. The run's JSON
+# (the .out file) has every stage, the decks' bars and which deck plays under "TransitionTimeline".
+def steps(seconds): return [{"action":"wait","seconds":0.05}]*round(seconds/0.05)
+def transition(name): return {"action":"click","target":f"Transition:{name}"}
+queued=base(x_sec=1, y_sec=18.7, theme=hero)+[{"action":"key","key":"P","shifted":True}]+steps(1.2)+[
+    {"action":"key","key":"T","shifted":True},{"action":"wait","seconds":0.5}]
+a=queued+[shot("transition-queued"),transition("Pencil"),shot("transition-blend"),transition("CutCard"),shot("transition-cut"),
+    transition("BlendCard"),transition("PrimaryButton"),{"action":"wait","seconds":9}]+steps(12.5)+[shot("transition-mixing")]
+a+=steps(8)+[shot("transition-done",1)]
+write("transition-blend",a)
+a=queued+[transition("Pencil"),transition("CutCard"),transition("PrimaryButton"),{"action":"wait","seconds":0.5},shot("transition-cut-queued"),
+    {"action":"wait","seconds":8.5}]+steps(4.5)+[shot("transition-cut-done",1)]
+write("transition-cut",a)
 # The first-run tour's proof shots, 2x unless noted, on base() so both decks are loaded. "Tutorial:…" click targets
 # drive the tour as its menu and cards do; "Tutorial:Step:<id>" plays the step's chapter and presses Next until it shows.
 # Esc on a read step pauses the tour (it takes keys first), so a second Esc then reaches the tuner or search under it.

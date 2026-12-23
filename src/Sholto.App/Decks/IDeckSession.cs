@@ -198,6 +198,9 @@ public interface IDeckSession : IDeckPorts
     // ---- Performance flags --------------------------------------------------------------------
     bool IsScrubbing { get; set; }
     bool IsScratching { get; set; }
+
+    /// <summary>A PLAY press is spinning the deck down to a stop, as a turntable does; <see cref="IsScratching"/> is true too.</summary>
+    bool IsBraking { get; set; }
     double MagneticGlowSec { get; set; }
 
     // ---- Mixer, cue, echo ---------------------------------------------------------------------

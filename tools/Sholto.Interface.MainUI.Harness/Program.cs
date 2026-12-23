@@ -47,7 +47,8 @@ internal static class Program
     {
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        var options = new SholtoOptions(logs, new FeatureOptions());
+        // SHOLTO_HARNESS_PHRASES=1 turns the optional phrase transitions on for this run, as Features.PhraseTransitions does in the app.
+        var options = new SholtoOptions(logs, new FeatureOptions { PhraseTransitions = Environment.GetEnvironmentVariable("SHOLTO_HARNESS_PHRASES") == "1" });
         var decoder = new NoOpAudioFileDecoder();
         var stemStep = new NoOpStemAnalysisStep();
         var analysisProvider = new AnalysisProvider(

@@ -312,6 +312,36 @@ public class BlendCutAutomationTests
     }
 
     [Fact]
+    public void A_deck_spinning_down_keeps_its_blend_level_until_it_has_stopped()
+    {
+        var sim = Queued();
+        sim.RunUntilA(18.5);
+
+        sim.A.IsScratching = sim.A.IsBraking = true;   // PLAY pressed on deck A: the turntable brake
+        sim.Step();
+        Assert.Equal(TransitionStage.Running, sim.Conductor.Stage);
+        Assert.Equal(Step(2).Out, sim.A.AutomationGain, 5);
+        sim.A.TogglePlay();
+        sim.A.IsScratching = sim.A.IsBraking = false;
+        sim.Step();
+
+        Assert.Equal(TransitionStage.Done, sim.Conductor.Stage);
+        Assert.True(sim.B.Loading.IsPlaying);
+    }
+
+    [Fact]
+    public void A_scratch_while_mixing_cancels_and_both_decks_play_on()
+    {
+        var sim = Queued();
+        sim.RunUntilA(18);
+
+        sim.B.IsScratching = true;
+        sim.Step();
+
+        AssertLetGo(sim);
+    }
+
+    [Fact]
     public void A_jog_nudge_while_mixing_keeps_the_blend()
     {
         var sim = Queued();
