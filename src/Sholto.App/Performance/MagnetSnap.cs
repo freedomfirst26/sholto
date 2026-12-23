@@ -27,7 +27,7 @@ public sealed class MagnetSnap : IMagnetSnap
     private bool _quantizeFired;
     private bool _centreFired;
     private DateTime? _centreSince;
-    // Set when Magnalock is switched on: no automatic snap until the DJ jogs after this instant (or a lock is made).
+    // Set when Magnalock is switched on or a tempo is set on purpose (Yield): no automatic snap until the DJ jogs after this instant (or a lock is made).
     private DateTime? _jogNeededSince;
     // When each deck last started playing (MaxValue while stopped): the deck playing longer leads an automatic snap.
     private DateTime _playingSince1 = DateTime.MaxValue, _playingSince2 = DateTime.MaxValue;
@@ -277,6 +277,21 @@ public sealed class MagnetSnap : IMagnetSnap
         // The deck is locked now: hide the green "about to snap" glow and don't let a later jog release re-fire.
         _quantizeFired = true;
         return true;
+    }
+
+    public void Yield(int deck)
+    {
+        if (deck != 0 && deck != 1) return;
+        var chosen = _decks.DeckFor(deck);
+        var other = _decks.DeckFor(1 - deck);
+        if (_lock.Joins(other, chosen)) return;   // it leads: the follower takes its new tempo on the next frame
+        _lock.Release("tempo set");
+        _quantizeFired = false;
+        _centreFired = false;
+        _centreSince = null;
+        // The decks may still be in time and nearly the same tempo: without this the centre zone would snap it straight back.
+        if (chosen.Loading.IsPlaying && other.Loading.IsPlaying) _jogNeededSince = _clock.Now;
+        PublishLink();
     }
 
     /// <summary>Tempo-match <paramref name="adjusted"/> to <paramref name="reference"/>, then seek it so its

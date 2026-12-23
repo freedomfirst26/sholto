@@ -256,4 +256,114 @@ public class DeckTempoControlTests
 
         Assert.Equal([0.10, 0.16, 1.00, 0.06], seen);
     }
+
+    // ---- A BPM chosen on purpose -----------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_chosen_bpm_is_played_and_holds_until_the_fader_crosses_it(bool matchedFirst)
+    {
+        var (control, ports, _, _) = Build(128);
+        control.SetTempoRange(0.16);
+        if (matchedFirst) control.MatchEffectiveBpm(130.0);
+
+        Assert.True(control.SetEffectiveBpm(126.0));
+
+        Assert.Equal(126.0, control.EffectiveBpm, 3);
+        Assert.False(control.WasMagnetAdjusted);
+        double chosen = ports.Tempo.TempoPosition;
+        control.SetTempoPosition(chosen + 0.3);
+        control.SetTempoPosition(chosen + 0.1);
+        Assert.Equal(chosen, ports.Tempo.TempoPosition);
+
+        control.SetTempoPosition(chosen - 0.1);
+
+        Assert.Equal(chosen - 0.1, ports.Tempo.TempoPosition, 6);
+    }
+
+    [Fact]
+    public void A_chosen_bpm_is_not_a_fader_reading()
+    {
+        var (control, _, _, _) = Build(128);
+        control.SetTempoRange(0.16);
+
+        Assert.True(control.SetEffectiveBpm(126.0));
+        Assert.True(double.IsNaN(control.PhysicalTempoPosition));
+
+        control.SetTempoPosition(0.9);
+        Assert.True(control.SetEffectiveBpm(127.0));
+        Assert.Equal(0.9, control.PhysicalTempoPosition);
+    }
+
+    [Theory]
+    [InlineData(0.5, 32.5)]
+    [InlineData(2.0, 520.0)]
+    public void A_chosen_bpm_is_the_one_the_deck_shows_with_a_half_or_double_override(double multiplier, double bpm)
+    {
+        var (control, _, _, _) = Build(128);
+        control.SetTempoRange(0.16);
+        control.RestoreMultiplier(multiplier);
+
+        Assert.True(control.SetEffectiveBpm(bpm));
+
+        Assert.Equal(bpm, control.EffectiveBpm, 3);
+        Assert.Equal(multiplier, control.BpmMultiplier);
+    }
+
+    [Theory]
+    [InlineData(200.0, 1.0)]
+    [InlineData(60.0, 0.0)]
+    public void A_chosen_bpm_out_of_reach_stops_at_the_end_of_the_range(double bpm, double position)
+    {
+        var (control, ports, _, _) = Build(128);
+        control.SetTempoRange(0.06);
+
+        Assert.True(control.SetEffectiveBpm(bpm));
+
+        Assert.Equal(position, ports.Tempo.TempoPosition);
+    }
+
+    [Theory]
+    [InlineData(null, 126.0)]
+    [InlineData(128.0, 0.0)]
+    public void A_chosen_bpm_needs_an_analysed_tempo_and_a_real_bpm(double? analysed, double bpm)
+    {
+        var (control, ports, _, changes) = Build(analysed);
+        double before = ports.Tempo.TempoPosition;
+        changes.Clear();
+
+        Assert.False(control.SetEffectiveBpm(bpm));
+
+        Assert.Equal(before, ports.Tempo.TempoPosition);
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void Choosing_the_bpm_the_deck_already_has_succeeds_and_leaves_the_fader_in_charge()
+    {
+        var (control, ports, _, _) = Build(128);
+        control.SetTempoRange(0.16);
+        control.SetTempoPosition(0.6);
+
+        Assert.True(control.SetEffectiveBpm(control.EffectiveBpm));
+
+        control.SetTempoPosition(0.8);
+        Assert.Equal(0.8, ports.Tempo.TempoPosition);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_chosen_bpm_leaves_key_lock_and_the_range_alone(bool keyLock)
+    {
+        var (control, ports, _, _) = Build(128);
+        control.SetTempoRange(0.16);
+        control.SetKeyLock(keyLock);
+
+        Assert.True(control.SetEffectiveBpm(126.0));
+
+        Assert.Equal(keyLock, control.KeyLock);
+        Assert.Equal(0.16, ports.Tempo.TempoRange);
+    }
 }

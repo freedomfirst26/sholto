@@ -28,4 +28,8 @@ public interface IMagnetSnap : ICommandHandler<SyncDeck>
     /// <summary>BEAT SYNC: match <paramref name="deck"/>'s tempo to the other deck and phase-align its grid to
     /// the other deck's. False when either deck has no analysis, one is scratching, or a tempo is unknown.</summary>
     bool SyncTo(int deck);
+
+    /// <summary>This deck's tempo was just set on purpose. The leader of a held lock keeps it: the follower follows. Any other
+    /// deck is let go, and while both decks play nothing snaps by itself until the DJ jogs or presses BEAT SYNC.</summary>
+    void Yield(int deck);
 }

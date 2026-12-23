@@ -147,6 +147,10 @@ public interface IDeckSession : IDeckPorts
     /// (clamped to the fader range). False when there is nothing to do.</summary>
     bool MatchEffectiveBpm(double targetBpm);
 
+    /// <summary>Play at <paramref name="bpm"/>, a tempo chosen on purpose, wherever the physical fader is (clamped to the
+    /// fader range); soft takeover then holds it until the fader crosses it. False with no analysed tempo or no range.</summary>
+    bool SetEffectiveBpm(double bpm);
+
     /// <summary>Where the physical tempo fader last was (0..1), even while soft takeover ignored it; NaN until it has moved.</summary>
     double PhysicalTempoPosition { get; }
 
