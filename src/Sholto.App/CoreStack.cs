@@ -9,6 +9,7 @@ using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.SetLists;
 
 namespace Sholto.App;
 
@@ -30,7 +31,8 @@ public sealed class CoreStack(
     IDeckGridFollower gridFollower,
     ICrateMembershipCache crateMembership,
     IRekordboxImport? rekordboxImport,
-    IDeckAutoGain autoGain)
+    IDeckAutoGain autoGain,
+    SetListStack? setLists)
 {
     public IDecks Decks { get; } = decks;
     public IPlaybackRequests Playback { get; } = playback;
@@ -60,4 +62,7 @@ public sealed class CoreStack(
 
     /// <summary>Levels each deck by its track's measured loudness, under TRIM (Settings ▸ Auto gain).</summary>
     public IDeckAutoGain AutoGain { get; } = autoGain;
+
+    /// <summary>Set lists: their store, queries, writes and song analysis; null while they are switched off.</summary>
+    public SetListStack? SetLists { get; } = setLists;
 }

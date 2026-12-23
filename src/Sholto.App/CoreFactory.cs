@@ -1,6 +1,8 @@
 using Sholto.App.Analysis.Pooling;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Keys;
+using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stems;
@@ -23,6 +25,7 @@ using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.SetLists;
 
 namespace Sholto.App;
 
@@ -47,10 +50,19 @@ public sealed class CoreFactory(
     IOptions<RekordboxImportOptions>? rekordboxImportOptions,
     IOptions<AutoGainOptions> autoGainOptions,
     IBufferPool<float> samplePool,
+    IOptions<SetListOptions>? setListOptions,
+    ISectionLayoutFactory sectionLayouts,
+    IBarFeatureExtractor barFeatures,
+    TimeProvider time,
     BatchScheduling? batchScheduling = null,
     IPlaybackActivityReporter? playbackReporter = null) : ICoreFactory
 {
     private readonly IBufferPool<float> _samplePool = samplePool;
+    // Null while set lists are switched off: no set list stack is built, so nothing handles their commands and queries.
+    private readonly IOptions<SetListOptions>? _setListOptions = setListOptions;
+    private readonly ISectionLayoutFactory _sectionLayouts = sectionLayouts;
+    private readonly IBarFeatureExtractor _barFeatures = barFeatures;
+    private readonly TimeProvider _time = time;
     private readonly IOptions<AutoGainOptions> _autoGainOptions = autoGainOptions;
     // Null while the rekordbox import is switched off: no import is built, so nothing handles its command.
     private readonly IOptions<RekordboxImportOptions>? _rekordboxImportOptions = rekordboxImportOptions;
@@ -102,9 +114,12 @@ public sealed class CoreFactory(
             new LoadGuard(_frameClock, _publisher, _loadOptions), new LoadUndo(_frameClock, _publisher, _loadOptions), _stemSeparator,
             _samplePool, _logs.Create("TrackLoader"), _logs.Create("Track"));
         var trackList = new TrackList(library, _appThread, _publisher, _logs.Create("TrackList"));
-        var trackListAnalysis = new TrackListAnalysisHandler(trackList, catalog, library,
-            new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling), _appThread, _publisher,
-            _logs.Create("TrackListAnalysis"));
+        var batchAnalyzers = new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling);
+        // One runner for the app's life, set lists on or off. Building it starts nothing.
+        var analysisRunner = new LibraryAnalysisRunner(batchAnalyzers, catalog, library, _appThread, _logs.Create("LibraryAnalysis"));
+        var trackListAnalysis = new TrackListAnalysisHandler(trackList, catalog, library, batchAnalyzers, _appThread, _publisher, _logs.Create("TrackListAnalysis"));
+        var setLists = _setListOptions is not { } setOptions ? null : new SetListStackFactory(library, catalog, analysisRunner, _sectionLayouts,
+            _barFeatures, new VocalRegionsFactory(), _appThread, _publisher, _time, setOptions, _logs).Create();
         var membership = new CrateMembershipCache(library);
         var rekordboxImport = _rekordboxImportOptions is not { } importOptions ? null : new RekordboxImport(library, decks, reload, membership, _appThread, _publisher,
             new RekordboxCollectionFactory(), new RekordboxTrackMatcher(importOptions),
@@ -115,6 +130,6 @@ public sealed class CoreFactory(
         var manualLoop = new ManualLoopControl(decks, snap, savedLoopBeats, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
         return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, trackList, trackListAnalysis,
-            manualLoop, gridFollower, membership, rekordboxImport, autoGain);
+            manualLoop, gridFollower, membership, rekordboxImport, autoGain, setLists);
     }
 }

@@ -46,6 +46,21 @@ public class SholtoOptionsTests
     }
 
     [Fact]
+    public void Set_lists_are_off_by_default_and_switched_on_from_settings_json()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
+        try
+        {
+            var reader = new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path);
+            Assert.False(reader.Read().SetLists);
+            File.WriteAllText(path, "{ \"Features\": { \"SetLists\": true } }");
+            Assert.True(reader.Read().SetLists);
+            Assert.False(reader.Read().PhraseTransitions);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Cuda_probe_timeout_defaults_to_sixty_seconds() =>
         Assert.Equal(TimeSpan.FromSeconds(60), new StemSeparationOptions().CudaProbeTimeout);
 

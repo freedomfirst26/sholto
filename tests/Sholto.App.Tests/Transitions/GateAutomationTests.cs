@@ -18,7 +18,7 @@ public class GateAutomationTests
 
         Assert.True(gate.Advance(plan, 0));
         Assert.Equal(1, sim.B.AutomationGain);
-        Assert.Equal(0, gate.LengthBars);
+        Assert.Equal(0, gate.LengthBars(plan));
     }
 
     [Fact]

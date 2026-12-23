@@ -68,7 +68,8 @@ internal sealed class LoopNudgeRig : IDisposable
             Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs,
             Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
             Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()),
-            new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(session1, session2);
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
+            setListOptions: null, new SectionLayoutFactory(sections, logs.Create("Deck")), new BarFeatureExtractor(new PhraseSectionOptions()), TimeProvider.System).Build(session1, session2);
 
         var scratchOptions = Options.Create(new ScratchOptions());
         Recency = new JogRecency(Clock, scratchOptions);

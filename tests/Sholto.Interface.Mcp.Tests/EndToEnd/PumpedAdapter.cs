@@ -30,7 +30,7 @@ public sealed class PumpedAdapter : IDisposable
         _appThread = new PumpedAppThread(clock);
         _adapter = new McpAdapterFactory(_bus, _bus, _bus, _appThread, clock,
             Options.Create(new McpOptions { SocketPath = SocketPath }), new RecordingLogFactory(), TimeProvider.System,
-            phraseTransitions: false).Create();
+            phraseTransitions: false, setLists: false).Create();
         _appThread.Run(_adapter.Start);
     }
 

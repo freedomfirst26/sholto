@@ -21,4 +21,7 @@ public readonly record struct RankTracks(string Query, int TargetDeck) : IQuery<
 
     /// <summary>Only songs in the Track List are ranked (AND with the crates and tags).</summary>
     public bool TrackListOnly { get; init; }
+
+    /// <summary>Rank against this library song instead of the other deck; empty for the deck.</summary>
+    public Guid ReferenceTrackId { get; init; }
 }
