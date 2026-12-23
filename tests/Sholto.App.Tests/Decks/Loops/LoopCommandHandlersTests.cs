@@ -75,7 +75,7 @@ public class LoopCommandHandlersTests
         var loop = Assert.NotNull(_looping1.ActiveLoop);
         Assert.Equal(loopIn, loop.StartSample);
         Assert.Equal(8 * SamplesPerBeat, loop.LengthSamples);
-        Assert.Equal(["double", "double", "double"], _looping1.Calls);
+        Assert.Equal(["resize to 8 beats"], _looping1.Calls);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public class LoopCommandHandlersTests
         var loop = Assert.NotNull(_looping1.ActiveLoop);
         Assert.Equal(loopIn, loop.StartSample);
         Assert.Equal(SamplesPerBeat / 4, loop.LengthSamples);
-        Assert.Equal(["halve", "halve", "halve", "halve"], _looping1.Calls);
+        Assert.Equal(["resize to 0.25 beats"], _looping1.Calls);
     }
 
     [Fact]

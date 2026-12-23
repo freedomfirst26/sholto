@@ -26,6 +26,21 @@ public interface IDeckLooping
     /// landed yet, or the deck isn't in stem-mix playback.</summary>
     void EnableBeatLoop(int bars);
 
+    /// <summary>Engage a loop of <paramref name="beats"/> beats, or exit the active loop, as
+    /// <see cref="EnableBeatLoop"/>. Whole bars (a multiple of four beats) are <see cref="EnableBeatLoop"/> itself. A
+    /// shorter power-of-two length (2, 1, 1/2, 1/4 … beats) is a one-bar loop halved down to that length, so its
+    /// loop-in is snapped exactly as a bar loop's is. Any other length is ignored. The loop is published once, at its
+    /// final length.</summary>
+    void EnableBeatLoopBeats(double beats);
+
+    /// <summary>A BEAT LOOP pad of <paramref name="beats"/> beats: with no loop running it engages one as
+    /// <see cref="EnableBeatLoopBeats"/>; with a loop of that length running it exits it; with a loop of another
+    /// length running it resizes that loop to <paramref name="beats"/> from the same loop-in, as repeated
+    /// <see cref="HalveLoop"/> or <see cref="DoubleLoop"/> would, published once. Every pad length is a power of two,
+    /// so the ratio is too; if the running length is unknown or the ratio is not a power of two, the loop exits and
+    /// the new length engages.</summary>
+    void ResizeOrToggleBeatLoopBeats(double beats);
+
     /// <summary>Halve the active loop's length (loop-in stays, loop-out moves).
     /// No-op if not looping.</summary>
     void HalveLoop();

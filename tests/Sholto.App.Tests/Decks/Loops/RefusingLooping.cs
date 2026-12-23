@@ -14,6 +14,8 @@ internal sealed class RefusingLooping : IDeckLooping
     public event Action<LoopRegion?>? LoopChanged { add { } remove { } }
 
     public void EnableBeatLoop(int bars) { }
+    public void EnableBeatLoopBeats(double beats) { }
+    public void ResizeOrToggleBeatLoopBeats(double beats) { }
     public void HalveLoop() { }
     public void DoubleLoop() { }
     public void ExitLoop() { }

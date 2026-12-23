@@ -4,9 +4,9 @@ using Sholto.App.Audio.Decoding;
 
 namespace Sholto.App.Tests.Decks;
 
-/// <summary>An <see cref="IDeckLooping"/> that keeps a loop of whole bars of <see cref="SamplesPerBar"/>
-/// samples from sample 0, halves and doubles it, and records every call, so the beat-length loop built on
-/// top of it can be measured. <see cref="EngageLoop"/> and <see cref="ResizeLoop"/> are recorded with their
+/// <summary>An <see cref="IDeckLooping"/> that keeps a loop of <see cref="SamplesPerBar"/> samples a bar
+/// from sample 0, halves, doubles and resizes it, and records every call, so what a command asked of the deck
+/// can be measured. <see cref="EngageLoop"/> and <see cref="ResizeLoop"/> are recorded with their
 /// arguments, and <see cref="ActiveLoop"/> and <see cref="ActiveLoopBeats"/> are settable so a test can script
 /// the loop it starts from.</summary>
 internal sealed class RecordingLooping : IDeckLooping
@@ -21,11 +21,29 @@ internal sealed class RecordingLooping : IDeckLooping
 
     public event Action<LoopRegion?>? LoopChanged;
 
-    public void EnableBeatLoop(int bars)
+    public void EnableBeatLoop(int bars) => EnableBeatLoopBeats(bars * 4.0);
+
+    /// <summary>Recorded in bars, whichever way it was asked for.</summary>
+    public void EnableBeatLoopBeats(double beats)
     {
-        Calls.Add($"enable {bars}");
-        ActiveLoop = ActiveLoop is null ? new LoopRegion(0, bars * SamplesPerBar) : null;
-        ActiveLoopBeats = ActiveLoop is null ? null : bars * 4.0;
+        Calls.Add($"enable {beats / 4}");
+        SetBeats(ActiveLoop is null ? beats : null);
+    }
+
+    public void ResizeOrToggleBeatLoopBeats(double beats)
+    {
+        if (ActiveLoop is null) { EnableBeatLoopBeats(beats); return; }
+        if (ActiveLoopBeats == beats) { ExitLoop(); return; }
+        Calls.Add($"resize to {beats} beats");
+        SetBeats(beats);
+    }
+
+    /// <summary>A loop of <paramref name="beats"/> beats from the running loop-in (sample 0 with none), or no loop.</summary>
+    private void SetBeats(double? beats)
+    {
+        var start = ActiveLoop?.StartSample ?? 0;
+        ActiveLoop = beats is { } b ? new LoopRegion(start, start + (long)(b * SamplesPerBar / 4)) : null;
+        ActiveLoopBeats = beats;
         LoopChanged?.Invoke(ActiveLoop);
     }
 
