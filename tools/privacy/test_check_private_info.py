@@ -45,7 +45,7 @@ class KindsTests(unittest.TestCase):
 
     def test_general_patterns_need_no_terms(self):
         checker = privacy.Checker("")
-        for text, kind in ((HOME, privacy.HOME), ("C:\\Users\\zed\\x", privacy.HOME), (KEY, privacy.KEY),
+        for text, kind in ((HOME, privacy.HOME), ("C:" + "\\Users" + "\\zed\\x", privacy.HOME), (KEY, privacy.KEY),
                            (TOKEN, privacy.TOKEN), (ADDRESS, privacy.EMAIL)):
             self.assertEqual([kind], checker.kinds(text), kind)
 
