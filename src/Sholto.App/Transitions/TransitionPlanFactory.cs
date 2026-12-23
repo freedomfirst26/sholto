@@ -8,7 +8,8 @@ namespace Sholto.App.Transitions;
 /// <see cref="TransitionOptions.MinLeadBeats"/> ahead) and which incoming bar lands there (the incoming deck's
 /// phrase line at or before its cue, snapping forward when the cue is within
 /// <see cref="TransitionOptions.EntrySnapBeats"/> of the next line). The rules run in a fixed order and the
-/// first that fails names the refusal.</summary>
+/// first that fails names the refusal. A planned join brings its own two bars and goes through the same rules in the
+/// same order.</summary>
 public sealed class TransitionPlanFactory : ITransitionPlanFactory
 {
     private readonly IDecks _decks;
@@ -17,6 +18,7 @@ public sealed class TransitionPlanFactory : ITransitionPlanFactory
     private readonly double _minLeadBeats;
     private readonly double _entrySnapBeats;
     private readonly double _tempoReachFraction;
+    private readonly double _barReadToleranceBars;
 
     public TransitionPlanFactory(IDecks decks, IDeckBars bars, IPhraseLines lines, IOptions<TransitionOptions> options)
     {
@@ -27,9 +29,14 @@ public sealed class TransitionPlanFactory : ITransitionPlanFactory
         _minLeadBeats = o.MinLeadBeats;
         _entrySnapBeats = o.EntrySnapBeats;
         _tempoReachFraction = o.TempoReachFraction;
+        _barReadToleranceBars = o.BarReadToleranceBars;
     }
 
-    public TransitionPlanOutcome Create(int toDeck)
+    public TransitionPlanOutcome Create(int toDeck) => Create(toDeck, null);
+
+    public TransitionPlanOutcome Create(int toDeck, PlannedJoin join) => Create(toDeck, (PlannedJoin?)join);
+
+    private TransitionPlanOutcome Create(int toDeck, PlannedJoin? join)
     {
         int fromDeck = 1 - toDeck;
         var from = _decks.DeckFor(fromDeck);
@@ -40,20 +47,26 @@ public sealed class TransitionPlanFactory : ITransitionPlanFactory
         if (!from.IsPlaying) return Refuse(TransitionRefusal.OtherNotPlaying);
         if (to.IsPlaying) return Refuse(TransitionRefusal.AlreadyPlaying);
 
-        int? fromBar = _lines.NextLine(fromDeck, _bars.Bar(fromDeck), _minLeadBeats / _bars.BeatsPerBar(fromDeck));
-        if (fromBar is null) return Refuse(TransitionRefusal.NoPhrases);
+        int? fromBar = join is { } leaving ? PlannedLine(fromDeck, leaving) : NextPhraseLine(fromDeck);
+        if (fromBar is null) return Refuse(join is null ? TransitionRefusal.NoPhrases : TransitionRefusal.LinePassed);
 
-        int toBar = _lines.LineAtOrBefore(toDeck, _bars.Bar(toDeck) + _entrySnapBeats / _bars.BeatsPerBar(toDeck))
-            ?? to.PhraseGrid.PhaseBar;
+        int toBar = join?.ToBar ?? EntryPhraseLine(toDeck);
 
         if (Math.Abs(to.EffectiveBpm / from.EffectiveBpm - 1) > _tempoReachFraction)
             return Refuse(TransitionRefusal.TempoOutOfReach);
 
-        return new TransitionPlanOutcome(new TransitionPlan(fromDeck, toDeck, fromBar.Value, toBar), TransitionRefusal.None);
+        return new TransitionPlanOutcome(new TransitionPlan(fromDeck, toDeck, fromBar.Value, toBar, join), TransitionRefusal.None);
     }
 
-    /// <summary>Not written yet: every planned join is refused.</summary>
-    public TransitionPlanOutcome Create(int toDeck, PlannedJoin join) => Refuse(TransitionRefusal.LinePassed);
+    private int? NextPhraseLine(int deck) => _lines.NextLine(deck, _bars.Bar(deck), _minLeadBeats / _bars.BeatsPerBar(deck));
+
+    private int EntryPhraseLine(int deck) =>
+        _lines.LineAtOrBefore(deck, _bars.Bar(deck) + _entrySnapBeats / _bars.BeatsPerBar(deck))
+            ?? _decks.DeckFor(deck).PhraseGrid.PhaseBar;
+
+    /// <summary>The join's leave bar, or null once the deck is on it or past it.</summary>
+    private int? PlannedLine(int deck, PlannedJoin join) =>
+        _bars.Bar(deck) < join.FromBar - _barReadToleranceBars ? join.FromBar : null;
 
     private bool HasGrid(IDeckSession deck) => deck.HasAnalysis && deck.SectionGrid.BarPeriodSec > 0;
 
