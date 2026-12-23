@@ -11,6 +11,7 @@
     ['See the whole song, phrase by phrase','#sections','DROP 16 waveform 3-band'],
     ['Scratch and backspin like vinyl','#platter','jog backspin'],
     ['Magnalock: beats that snap together, and stay','#snap','magnalock sync bpm phase magnet'],
+    ['Talk your set into shape','#ai','ai assistant mcp set list'],
     ['Your controller, drawn on screen','#controller','FLX4'],
     ['Make it yours','#themes','themes'],
     ['One command','#install','install linux'],
@@ -37,7 +38,7 @@
   input.addEventListener('keydown', function(e){
     if (e.key==='ArrowDown' && shown.length){ sel=(sel+1)%shown.length; mark(); e.preventDefault(); }
     else if (e.key==='ArrowUp' && shown.length){ sel=(sel-1+shown.length)%shown.length; mark(); e.preventDefault(); }
-    else if (e.key==='Enter'){ var t = shown[sel] || (input.value.trim()==='' ? targets[8] : null); if (t){ location.hash = t[1].slice(1); hits.hidden=true; input.blur(); } e.preventDefault(); }
+    else if (e.key==='Enter'){ var t = shown[sel] || (input.value.trim()==='' ? targets.find(function(t){ return t[1]==='#install'; }) : null); if (t){ location.hash = t[1].slice(1); hits.hidden=true; input.blur(); } e.preventDefault(); }
     else if (e.key==='Escape'){ input.value=''; hits.hidden=true; input.blur(); }
   });
   input.addEventListener('blur', function(){ setTimeout(function(){ hits.hidden = true; }, 150); });
