@@ -1,6 +1,5 @@
 using System.Threading;
 using SoundFlow.Structs;
-using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 
 namespace Sholto.App.Audio.BeatFx;
@@ -28,9 +27,8 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
 
     private const int ScratchFrames = 256;
 
-    private readonly DeckEffect[] _members;
+    private readonly BeatSyncedEffect[] _members;
     private readonly IEffectDsp[] _memberDsp;
-    private readonly ITempoSyncedEffect[] _tempoTargets;
     private readonly BeatFxEntry[] _entries;
     private readonly long _tailFrames;
     private readonly int _crossfadeFrames;
@@ -39,7 +37,6 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
 
     private int _enabled; // 0/1, Volatile-accessed
     private int _target;  // selected member, Volatile-accessed
-    private double _bpm = DeckMixer.DefaultBpm;
 
     // Audio-thread-only.
     private int _active;
@@ -48,7 +45,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     private long _offFrames;
     private bool _idle = true;
 
-    internal BeatFxRack(IEffectOutputStage stage, IReadOnlyList<DeckEffect> members, IBeatFxCatalog catalog, AudioFormat format, BeatFxRackOptions options)
+    internal BeatFxRack(IEffectOutputStage stage, IReadOnlyList<BeatSyncedEffect> members, IBeatFxCatalog catalog, AudioFormat format, BeatFxRackOptions options)
         : base(stage,
         [
             new(BeatFxParamIds.Enabled, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
@@ -63,9 +60,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
         _members = members.ToArray();
         _memberDsp = _members.Cast<IEffectDsp>().ToArray();
 
-        _tempoTargets = _members.OfType<ITempoSyncedEffect>().ToArray();
-
-        for (int i = 0; i < _members.Length; i++) _members[i].SetParam(1, _entries[i].DefaultBeats);
+        for (int i = 0; i < _members.Length; i++) _members[i].SetParam(BeatSyncedEffect.BeatsParamId, _entries[i].DefaultBeats);
 
         int channels = Math.Max(1, format.Channels);
         _oldScratch = new float[ScratchFrames * channels];
@@ -79,7 +74,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     public override string EffectId => BeatFxParamIds.EffectId;
 
     /// <summary>The members, in catalogue order. Control thread metadata.</summary>
-    public IReadOnlyList<DeckEffect> Members => _members;
+    public IReadOnlyList<BeatSyncedEffect> Members => _members;
 
     /// <summary>True while the unit is switched on.</summary>
     public bool IsEnabled => Volatile.Read(ref _enabled) != 0;
@@ -90,9 +85,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     /// <inheritdoc/>
     public void SetTempo(double bpm)
     {
-        _bpm = bpm > 0 ? bpm : DeckMixer.DefaultBpm;
-        var targets = _tempoTargets;
-        for (int i = 0; i < targets.Length; i++) targets[i].SetTempo(_bpm);
+        for (int i = 0; i < _members.Length; i++) _members[i].SetTempo(bpm);
     }
 
     /// <inheritdoc/>
@@ -114,7 +107,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
         {
             int i = paramId - BeatFxParamIds.BeatsBase;
             if ((uint)i >= (uint)_members.Length || double.IsNaN(value)) return;
-            _members[i].SetParam(1, Math.Clamp(value, _entries[i].MinBeats, _entries[i].MaxBeats));
+            _members[i].SetParam(BeatSyncedEffect.BeatsParamId, Math.Clamp(value, _entries[i].MinBeats, _entries[i].MaxBeats));
         }
     }
 
@@ -122,7 +115,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     {
         bool on = Volatile.Read(ref _enabled) != 0;
         int target = Volatile.Read(ref _target);
-        for (int i = 0; i < _members.Length; i++) _members[i].SetParam(0, on && i == target ? 1 : 0);
+        for (int i = 0; i < _members.Length; i++) _members[i].SetParam(BeatSyncedEffect.EnabledParamId, on && i == target ? 1 : 0);
     }
 
     /// <summary>Does nothing: a track load leaves Beat FX on (only the tails are cleared, by

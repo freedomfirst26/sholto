@@ -1,6 +1,5 @@
 using System.Threading;
 using SoundFlow.Structs;
-using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.Data.Effects;
 
@@ -20,16 +19,10 @@ namespace Sholto.App.Audio.BeatFx;
 /// coefficients are recomputed every <c>CoefficientFrames</c> frames on the audio thread, from fields set in the
 /// constructor; nothing allocates.
 /// </summary>
-public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
+public sealed class FilterSweepEffect : BeatSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.FilterSweep;
-
-    /// <summary>Id of the on/off parameter.</summary>
-    public const int EnabledParamId = 0;
-
-    /// <summary>Id of the sweep-period parameter, in beats.</summary>
-    public const int BeatsParamId = 1;
 
     private const double MinBeats = 1, MaxBeats = 32, DefaultBeats = 8;
 
@@ -51,9 +44,6 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
     private readonly double _logSpan;
     private readonly float _rampStep;
 
-    private int _enabled; // 0/1, Volatile-accessed
-    private double _beats = DefaultBeats;
-    private double _bpm = DeckMixer.DefaultBpm;
     private double _phaseStep; // LFO cycles per frame, Volatile-accessed
 
     // Audio-thread-only.
@@ -64,9 +54,7 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
     private float _a1, _a2, _a3;
 
     internal FilterSweepEffect(AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
-        : base(outputStage,
-            new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear))
+        : base(outputStage, MinBeats, MaxBeats, DefaultBeats)
     {
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
@@ -78,43 +66,14 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
         _logMin = Math.Log(bottom);
         _logSpan = Math.Log(top) - _logMin;
         _rampStep = 1f / Math.Max(1, (int)Math.Round(RampSeconds * _sampleRate));
-        RecomputePeriod();
-    }
-
-    /// <summary>Sweep period in beats, clamped to 1..32. Any thread.</summary>
-    public double Beats
-    {
-        get => _beats;
-        set { _beats = Math.Clamp(value, MinBeats, MaxBeats); RecomputePeriod(); }
+        OnTimingChanged();
     }
 
     /// <summary>The sweep period now, in seconds.</summary>
-    public double PeriodSeconds => _beats * 60.0 / _bpm;
-
-    /// <summary>Sweep (on) or pass the sound through (off). Any thread.</summary>
-    public void SetEnabled(bool on) => Volatile.Write(ref _enabled, on ? 1 : 0);
+    public double PeriodSeconds => LengthSeconds;
 
     /// <inheritdoc/>
-    public void SetTempo(double bpm)
-    {
-        _bpm = bpm > 0 ? bpm : DeckMixer.DefaultBpm;
-        RecomputePeriod();
-    }
-
-    private void RecomputePeriod() => Volatile.Write(ref _phaseStep, 1.0 / (PeriodSeconds * _sampleRate));
-
-    /// <inheritdoc/>
-    protected override void SetEffectParam(int paramId, double value)
-    {
-        switch (paramId)
-        {
-            case EnabledParamId: SetEnabled(value != 0); break;
-            case BeatsParamId: Beats = value; break;
-        }
-    }
-
-    /// <inheritdoc/>
-    protected override void ResetControlTargets() => SetEnabled(false);
+    protected override void OnTimingChanged() => Volatile.Write(ref _phaseStep, 1.0 / (PeriodSeconds * _sampleRate));
 
     /// <inheritdoc/>
     protected override void ResetState()
@@ -141,7 +100,7 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
     /// <inheritdoc/>
     protected override void ProcessBuffer(Span<float> buffer, int channels)
     {
-        bool on = Volatile.Read(ref _enabled) != 0;
+        bool on = IsOn;
         if (on && !_wasOn && _wet == 0f)
         {
             Array.Clear(_ic1);

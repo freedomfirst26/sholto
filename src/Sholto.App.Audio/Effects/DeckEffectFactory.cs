@@ -64,7 +64,7 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
     /// own output stage, so it never shares state with the pad FX.</summary>
     private BeatFxRack BuildBeatFxRack(AudioFormat format, ITempoMath tempoMath, IBeatFxCatalog catalog, BeatFxRackOptions options)
     {
-        var members = new List<DeckEffect>(catalog.Entries.Count);
+        var members = new List<BeatSyncedEffect>(catalog.Entries.Count);
         foreach (var entry in catalog.Entries)
         {
             members.Add(entry.Id switch
