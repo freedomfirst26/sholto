@@ -6,6 +6,7 @@ using Sholto.App.Library;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
+using Sholto.Data.Effects;
 using Sholto.Data.Loading;
 using Sholto.Data.Loops;
 using Sholto.Data.Mixer;
@@ -338,9 +339,9 @@ public class DeckViewModelTests
     }
 
     [Theory]
-    [InlineData(PadEffectIds.Reverb, 4.0, "Reverb 4 beats")]
-    [InlineData(PadEffectIds.Flanger, 16.0, "Flanger 16 beats")]
-    [InlineData(PadEffectIds.FilterSweep, 8.0, "Filter 8 beats")]
+    [InlineData(DeckEffectIds.Reverb, 4.0, "Reverb 4 beats")]
+    [InlineData(DeckEffectIds.Flanger, 16.0, "Flanger 16 beats")]
+    [InlineData(DeckEffectIds.FilterSweep, 8.0, "Filter 8 beats")]
     public void A_held_pad_effect_shows_its_name_and_length_for_as_long_as_it_is_held(string id, double beats, string label)
     {
         rig.Bus.Publish(new BeatFxLengthChanged(0, id, beats));

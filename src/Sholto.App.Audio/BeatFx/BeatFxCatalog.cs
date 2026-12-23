@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Effects;
+using Sholto.Data.Effects;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -10,10 +11,10 @@ public sealed class BeatFxCatalog : IBeatFxCatalog
     {
         Entries =
         [
-            new BeatFxEntry(BeatFxIds.Echo, "Echo", 0.125, 4, 0.5),
-            new BeatFxEntry(BeatFxIds.Reverb, "Reverb", 1, 16, 4),
-            new BeatFxEntry(BeatFxIds.Flanger, "Flanger", 1, 32, 16),
-            new BeatFxEntry(BeatFxIds.Filter, "Filter", 1, 32, 8),
+            new BeatFxEntry(DeckEffectIds.Echo, "Echo", 0.125, 4, 0.5),
+            new BeatFxEntry(DeckEffectIds.Reverb, "Reverb", 1, 16, 4),
+            new BeatFxEntry(DeckEffectIds.Flanger, "Flanger", 1, 32, 16),
+            new BeatFxEntry(DeckEffectIds.BeatFxFilter, "Filter", 1, 32, 8),
         ];
     }
 

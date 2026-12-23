@@ -1,4 +1,5 @@
 using Sholto.Data.BeatFx;
+using Sholto.Data.Effects;
 
 namespace Sholto.App.BeatFx;
 
@@ -8,7 +9,7 @@ namespace Sholto.App.BeatFx;
 public sealed class BeatFxOptions
 {
     /// <summary>The effect selected at launch (a catalogue id: "echo", "reverb", "flanger" or "filter").</summary>
-    public string DefaultEffectId { get; set; } = "echo";
+    public string DefaultEffectId { get; set; } = DeckEffectIds.Echo;
 
     /// <summary>The wet/dry level at launch, 0..1.</summary>
     public double DefaultLevel { get; set; } = 0.5;

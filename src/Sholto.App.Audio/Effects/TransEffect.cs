@@ -2,6 +2,7 @@ using System.Threading;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
+using Sholto.Data.Effects;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Effects;
@@ -30,7 +31,7 @@ namespace Sholto.App.Audio.Effects;
 public sealed class TransEffect : DeckEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "trans";
+    public override string EffectId => DeckEffectIds.Trans;
 
     /// <summary>Id of the enable parameter.</summary>
     public const int EnabledParamId = 0;

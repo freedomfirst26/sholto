@@ -1,5 +1,6 @@
 using Sholto.App.Decks;
 using Sholto.Data.BeatFx;
+using Sholto.Data.Effects;
 using Sholto.Data.Messaging;
 
 namespace Sholto.App.BeatFx;
@@ -12,7 +13,7 @@ public sealed class BeatFxLengths(IDecks decks, IEventPublisher publisher, IBeat
 {
     /// <summary>The Beats parameter id every beat effect shares (echo, roll, trans).</summary>
     private const int BeatsParamId = 1;
-    private const string DefaultEffect = "roll";
+    private const string DefaultEffect = DeckEffectIds.Roll;
 
     private readonly IDecks _decks = decks;
     private readonly IEventPublisher _publisher = publisher;

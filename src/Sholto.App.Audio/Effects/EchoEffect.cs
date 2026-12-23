@@ -3,6 +3,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -49,7 +50,7 @@ namespace Sholto.App.Audio.Effects;
 public sealed class EchoEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "echo";
+    public override string EffectId => DeckEffectIds.Echo;
 
     private readonly EffectParam[] _paramTable;
 

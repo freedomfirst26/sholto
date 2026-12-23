@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Effects;
+using Sholto.Data.Effects;
 using Sholto.Data.Messaging;
 using Sholto.Data.PadEffects;
 
@@ -6,15 +7,12 @@ namespace Sholto.App.Decks;
 
 public sealed class DeckHeldEffects(int index, IDeckEffects effects, IEventPublisher publisher) : IDeckHeldEffects
 {
-    private const string RollEffectId = "roll";
-    private const string CrushEffectId = "crush";
-    private const string TransEffectId = "trans";
     private const int EnableParamId = 0;
 
     private readonly int _index = index;
     private readonly IDeckEffects _effects = effects;
     private readonly IEventPublisher _publisher = publisher;
-    private readonly string[] _padEffectIds = [PadEffectIds.Reverb, PadEffectIds.Flanger, PadEffectIds.FilterSweep];
+    private readonly string[] _padEffectIds = [DeckEffectIds.Reverb, DeckEffectIds.Flanger, DeckEffectIds.FilterSweep];
     private readonly HashSet<string> _padEffects = [];
     private bool _rollActive;
     private bool _crushActive;
@@ -27,7 +25,7 @@ public sealed class DeckHeldEffects(int index, IDeckEffects effects, IEventPubli
         get => _rollActive;
         set
         {
-            Enable(RollEffectId, value);
+            Enable(DeckEffectIds.Roll, value);
             _rollActive = value;
             PublishRoll();
         }
@@ -38,7 +36,7 @@ public sealed class DeckHeldEffects(int index, IDeckEffects effects, IEventPubli
         get => _crushActive;
         set
         {
-            Enable(CrushEffectId, value);
+            Enable(DeckEffectIds.Crush, value);
             _crushActive = value;
             PublishCrush();
         }
@@ -49,7 +47,7 @@ public sealed class DeckHeldEffects(int index, IDeckEffects effects, IEventPubli
         get => _transActive;
         set
         {
-            Enable(TransEffectId, value);
+            Enable(DeckEffectIds.Trans, value);
             _transActive = value;
             PublishTrans();
         }

@@ -5,6 +5,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
+using Sholto.Data.Effects;
 using Sholto.Data.Loading;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
@@ -583,7 +584,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _echoActive = e.On;
         Notify(nameof(EchoActive));
-        FxToggled("echo", e.On);
+        FxToggled(DeckEffectIds.Echo, e.On);
     }
 
     void IEventHandler<RollChanged>.Handle(in RollChanged e)
@@ -591,7 +592,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _rollActive = e.On;
         Notify(nameof(RollActive));
-        FxToggled("roll", e.On);
+        FxToggled(DeckEffectIds.Roll, e.On);
     }
 
     void IEventHandler<CrushChanged>.Handle(in CrushChanged e)
@@ -599,7 +600,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _crushActive = e.On;
         Notify(nameof(CrushActive));
-        FxToggled("crush", e.On);
+        FxToggled(DeckEffectIds.Crush, e.On);
     }
 
     void IEventHandler<TransChanged>.Handle(in TransChanged e)
@@ -607,7 +608,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _transActive = e.On;
         Notify(nameof(TransActive));
-        FxToggled("trans", e.On);
+        FxToggled(DeckEffectIds.Trans, e.On);
     }
 
     void IEventHandler<PadEffectChanged>.Handle(in PadEffectChanged e)
@@ -646,17 +647,17 @@ public sealed class DeckViewModel :
         RefreshBeatFxLabel();
     }
 
-    private readonly string[] FxIds = ["echo", "roll", "crush", "trans", PadEffectIds.Reverb, PadEffectIds.Flanger, PadEffectIds.FilterSweep];
+    private readonly string[] FxIds = [DeckEffectIds.Echo, DeckEffectIds.Roll, DeckEffectIds.Crush, DeckEffectIds.Trans, DeckEffectIds.Reverb, DeckEffectIds.Flanger, DeckEffectIds.FilterSweep];
 
     // The held PAD FX1 effects with no icon of their own (Reverb, Flanger, Filter sweep) that are on now.
     private readonly HashSet<string> _padEffectsOn = [];
 
     private bool IsFxActive(string effectId) => effectId switch
     {
-        "echo" => _echoActive,
-        "roll" => _rollActive,
-        "crush" => _crushActive,
-        "trans" => _transActive,
+        DeckEffectIds.Echo => _echoActive,
+        DeckEffectIds.Roll => _rollActive,
+        DeckEffectIds.Crush => _crushActive,
+        DeckEffectIds.Trans => _transActive,
         _ => _padEffectsOn.Contains(effectId),
     };
 
@@ -671,13 +672,13 @@ public sealed class DeckViewModel :
 
     private string EffectName(string effectId) => effectId switch
     {
-        "echo" => "Echo",
-        "roll" => "Roll",
-        "trans" => "Trans",
-        "crush" => "Crush",
-        PadEffectIds.Reverb => "Reverb",
-        PadEffectIds.Flanger => "Flanger",
-        PadEffectIds.FilterSweep => "Filter",
+        DeckEffectIds.Echo => "Echo",
+        DeckEffectIds.Roll => "Roll",
+        DeckEffectIds.Trans => "Trans",
+        DeckEffectIds.Crush => "Crush",
+        DeckEffectIds.Reverb => "Reverb",
+        DeckEffectIds.Flanger => "Flanger",
+        DeckEffectIds.FilterSweep => "Filter",
         _ => effectId,
     };
 
