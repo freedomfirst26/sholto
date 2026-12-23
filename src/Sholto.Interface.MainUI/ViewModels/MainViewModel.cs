@@ -698,7 +698,7 @@ public sealed class MainViewModel :
         Notify(nameof(HarmonyReferenceKey));
     }
 
-    /// <summary>The phase meter strip between the decks: beat counters and the offset gauge.</summary>
+    /// <summary>The phase meter strip between the decks: the offset gauge.</summary>
     public PhaseMeterViewModel PhaseMeter { get; }
 
     /// <summary>The vocal-clash badge in the sync strip, right of the offset text.</summary>

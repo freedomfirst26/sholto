@@ -137,9 +137,6 @@ public sealed class SholtoOptions
     /// <summary>How the top-bar dropout indicator and the waveform ticks behave.</summary>
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; }
 
-    /// <summary>When the phase meter's beat counters appear (bars out of line) and how long that must hold.</summary>
-    public IOptions<PhaseMeterDisplayOptions> PhaseMeterDisplay { get; }
-
     /// <summary>How the tour's amber ring pulses and fades.</summary>
     public IOptions<GuideOptions> Guide { get; }
 
@@ -220,7 +217,6 @@ public sealed class SholtoOptions
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());
-        PhaseMeterDisplay = Options.Create(new PhaseMeterDisplayOptions());
         Guide = Options.Create(new GuideOptions());
         Tutorial = Options.Create(new TutorialOptions());
         PadEffect = Options.Create(new PadEffectOptions());

@@ -167,7 +167,7 @@ public sealed class LiveEntities(
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
-            new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
+            new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(),
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
             l.CuePane, l.Features).Create();
     }

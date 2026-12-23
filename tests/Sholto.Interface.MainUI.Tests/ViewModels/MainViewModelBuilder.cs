@@ -77,7 +77,6 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
             searchColumns: null,
             Tutorial,
             new FaceplateStepDriverFactory(),
-            Options.Create(new PhaseMeterDisplayOptions()),
             new ToastDelay(Options.Create(new ToastOptions())),
             FolderOpener,
             autoGainChip: null,
