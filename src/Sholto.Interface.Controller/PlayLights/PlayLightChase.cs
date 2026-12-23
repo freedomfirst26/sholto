@@ -31,8 +31,9 @@ public sealed class PlayLightChase(IControlSurface surface, IPlayLightPattern pa
         Paint(deck, forceSync: false, forceLoop: true);
     }
 
-    public void SetPlaying(int deck, bool playing)
+    public void SetPlaying(int deck, bool playing, bool ending)
     {
+        _decks[deck].Ending = ending;
         _handover.SetPlaying(deck, playing);
         PaintAll();
     }
@@ -81,7 +82,8 @@ public sealed class PlayLightChase(IControlSurface surface, IPlayLightPattern pa
         {
             var beat = (state.Seconds - state.FirstDownbeatSec) / (state.BarPeriodSec / state.BeatsPerBar);
             var chase = _pattern.At(beat, state.BeatsPerBar, NextBoundaryBar(state, beat / state.BeatsPerBar));
-            sync = !chase.Countdown && _syncStaysLit && state.BaseSync ? !chase.Sync : chase.Sync;
+            // The end-of-track flash wins over the chase and the countdown.
+            if (!state.Ending) sync = !chase.Countdown && _syncStaysLit && state.BaseSync ? !chase.Sync : chase.Sync;
             if (!state.LoopActive && !state.LoopEditing)
             {
                 inLit = chase.In;

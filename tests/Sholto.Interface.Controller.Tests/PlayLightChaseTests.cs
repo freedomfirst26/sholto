@@ -36,11 +36,11 @@ public class PlayLightChaseTests
         using var _ = Make();
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
         At(0.1);
-        Assert.Equal((true, false, true), Lights);
-        At(1.1);   // beat 3: BEAT SYNC blinks off
-        Assert.Equal((false, false, false), Lights);
+        Assert.Equal((true, false, false), Lights);
+        At(1.1);   // beat 3
+        Assert.Equal((false, false, true), Lights);
         At(0.6);   // seek back to beat 2
-        Assert.Equal((false, true, true), Lights);
+        Assert.Equal((false, true, false), Lights);
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Stopped, false));
         Assert.Equal((false, false, false), Lights);
         At(0.1);
@@ -54,12 +54,24 @@ public class PlayLightChaseTests
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
         _bus.Publish(new DeckLoopChanged(0, true, 0, 2));
         At(1.6);   // beat 4
-        Assert.Equal((true, true, true), Lights);
+        Assert.Equal((true, true, false), Lights);
         _bus.Publish(new DeckLoopChanged(0, false, 0, 0));
-        Assert.Equal((false, false, true), Lights);
+        Assert.Equal((false, false, false), Lights);
         _bus.Publish(new DeckLoopEditChanged(0, 1.0, LoopEdge.None));
         At(0.6);   // beat 2: OUT stays dark, IN blinks as pending
+        Assert.Equal((true, false, false), Lights);
+    }
+
+    [Fact]
+    public void The_end_of_track_flash_wins_on_beat_sync()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Ending, true));
+        At(0.1);   // beat 1
         Assert.Equal((true, false, true), Lights);
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Ending, false));
+        At(1.1);   // beat 3
+        Assert.Equal((false, false, false), Lights);
     }
 
     [Fact]

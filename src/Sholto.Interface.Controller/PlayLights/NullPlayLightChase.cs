@@ -11,7 +11,7 @@ public sealed class NullPlayLightChase(IControlSurface surface) : IPlayLightChas
 
     public void SetLoopLights(int deck, bool inOn, bool outOn) => _surface.SetLoopLights(deck, inOn, outOn);
 
-    public void SetPlaying(int deck, bool playing) { }
+    public void SetPlaying(int deck, bool playing, bool ending) { }
 
     public void SetLoopActive(int deck, bool active) { }
 

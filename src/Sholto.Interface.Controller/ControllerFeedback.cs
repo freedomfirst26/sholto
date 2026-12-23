@@ -151,7 +151,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         };
         _surface.SetPlayLight(e.Deck, PlayLight(e.Deck));
         _chase.SetBeatSyncLight(e.Deck, _play[e.Deck]);
-        _chase.SetPlaying(e.Deck, e.Phase is PlayPhase.Playing or PlayPhase.Ending);
+        _chase.SetPlaying(e.Deck, e.Phase is PlayPhase.Playing or PlayPhase.Ending, e.Phase == PlayPhase.Ending);
     }
 
     public void Handle(in DeckFrame e) => _chase.SetPosition(e.Deck, e.PlaybackSeconds);

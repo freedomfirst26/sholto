@@ -6,6 +6,7 @@ namespace Sholto.Interface.Controller.PlayLights;
 /// would show without the chase, and what they show now.</summary>
 public sealed class DeckChaseState
 {
+    public bool Ending { get; set; }
     public bool LoopActive { get; set; }
     public bool LoopEditing { get; set; }
     public double Seconds { get; set; }

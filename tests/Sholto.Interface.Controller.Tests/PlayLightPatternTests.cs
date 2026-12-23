@@ -85,7 +85,7 @@ public class PlayLightPatternTests
         var options = new PlayLightChaseOptions();
         Assert.True(options.Enabled);
         Assert.Equal(4, options.CountdownBars);
-        Assert.True(options.SyncStaysLit);
+        Assert.False(options.SyncStaysLit);
         Assert.Equal(0.05, options.AudibleGain);
     }
 }

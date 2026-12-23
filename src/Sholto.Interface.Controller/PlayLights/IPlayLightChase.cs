@@ -10,7 +10,9 @@ public interface IPlayLightChase : ILoopLightSink
     /// <summary>What BEAT SYNC shows when no chase runs.</summary>
     void SetBeatSyncLight(int deck, bool on);
 
-    void SetPlaying(int deck, bool playing);
+    /// <summary><paramref name="ending"/>: the track is near its end, and BEAT SYNC keeps its end-of-track
+    /// flash.</summary>
+    void SetPlaying(int deck, bool playing, bool ending);
 
     /// <summary>A running loop owns IN and OUT.</summary>
     void SetLoopActive(int deck, bool active);
