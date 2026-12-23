@@ -49,6 +49,7 @@ public sealed class SongProfileFactory(ISectionLayoutFactory layouts, IBarFeatur
             State = SongProfileState.Ready,
             DurationSec = grid.DurationSec,
             Bpm = adjusted.Bpm,
+            BpmMultiplier = song.BpmMultiplier,
             LoudnessLufs = adjusted.LoudnessLufs,
             FirstDownbeatSec = grid.FirstDownbeatSec,
             BarPeriodSec = grid.BarPeriodSec,

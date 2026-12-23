@@ -14,6 +14,9 @@ public sealed record SongProfile(Guid TrackId, SongProfileState State)
 
     /// <summary>The grid's tempo.</summary>
     public double Bpm { get; init; }
+
+    /// <summary>The DJ's half/double choice: a deck plays the song at <see cref="Bpm"/> times this.</summary>
+    public double BpmMultiplier { get; init; } = 1.0;
     public KeyRef? Key { get; init; }
     public double? LoudnessLufs { get; init; }
     public double FirstDownbeatSec { get; init; }
