@@ -48,10 +48,8 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
         var bus = new DataBus(new ThrowingFailureSink());
         var appThread = new ImmediateAppThread();
         var clock = new SettableFrameClock();
-        var barFeatures = new BarFeatureExtractor(new PhraseSectionOptions());
-        var sections = new PhraseSectionAnalyzer(barFeatures, new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions());
         var sessions = new DeckSessionFactory(
-            new TestDeckFactory(), sections, clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());
+            new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
         var core = new CoreFactory(
@@ -62,8 +60,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()), new RecordingLogFactory(),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()),
-            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
-            setListOptions: null, new SectionLayoutFactory(sections, new RecordingLogFactory().Create("Deck")), barFeatures, TimeProvider.System).Build(deck1, deck2);
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(deck1, deck2);
         var rows = new LibraryRowsViewModel(bus, new TrackRowFactory(themes.Context));
         var deckViewModels = new DeckViewModelFactory(
             bus, bus, themes.Context, Options.Create(new FeatureOptions()), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()),

@@ -27,9 +27,4 @@ public sealed class FeatureOptions
     /// bridge) drives the running app and reads its state. Off by default, and off means nothing listens; switch it on
     /// with <c>{ "Features": { "Mcp": true } }</c> in <c>settings.json</c>, then restart.</summary>
     public bool Mcp { get; set; }
-
-    /// <summary>Set lists: named running orders with a planned join between each two songs. Off by default until they are
-    /// finished; switch it on with <c>{ "Features": { "SetLists": true } }</c> in <c>settings.json</c>, then restart.
-    /// Playing a set also needs <see cref="PhraseTransitions"/> on; building one does not.</summary>
-    public bool SetLists { get; set; }
 }

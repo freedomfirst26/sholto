@@ -65,24 +65,6 @@ public class AppLifecycleTests
         Assert.Equal(["add 0"], rig.MemoryPoints.Calls);
         Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);   // saved positions follow grid adjustments
         Assert.Same(rig.Stack!.LibraryImports, rig.RekordboxImport.Attached);   // a rekordbox import can write
-        var stores = rig.SetListStores.Current!;   // set lists can read and write
-        Assert.Same(rig.Stack!.SetLists, stores.Sets);
-        Assert.Same(rig.Stack!.VocalDetections, stores.Vocals);
-        Assert.Same(rig.Stack!.VocalRegionEdits, stores.VocalEdits);
-        Assert.Same(rig.Stack!.GridAdjustments, stores.Grids);
-        Assert.Same(rig.Stack!.BasicAnalyses, stores.Analyses);
-    }
-
-    [Fact]
-    public async Task With_set_lists_off_the_database_still_attaches_the_rest()
-    {
-        var rig = new AppLifecycleRig(musicDirOverride: NewMusicDir(), setLists: false);
-
-        rig.Lifecycle.Start();
-        await rig.Database.Opened;
-
-        Assert.Same(rig.Stack!.MarkerGrid, rig.GridFollower.Attached);
-        Assert.Null(rig.SetListStores.Current);
     }
 
     [Fact]
@@ -119,7 +101,6 @@ public class AppLifecycleTests
         Assert.Empty(rig.MemoryPoints.Calls);
         Assert.Null(rig.GridFollower.Attached);
         Assert.Null(rig.RekordboxImport.Attached);
-        Assert.Null(rig.SetListStores.Current);
     }
 
     [Fact]

@@ -1,6 +1,5 @@
 using Sholto.App.Tests.Decks;
 using Sholto.App.Tests.Performance;
-using Sholto.App.Tests.SetLists;
 using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Decks;
 using Sholto.Data.Folders;
@@ -17,9 +16,9 @@ namespace Sholto.App.Tests;
 
 public class CommandHandlersFactoryTests
 {
-    private static (RecordingCommandRegistry Registry, DataBus Bus) RegisterAll(bool rekordboxImport = true, bool setLists = true)
+    private static (RecordingCommandRegistry Registry, DataBus Bus) RegisterAll(bool rekordboxImport = true)
     {
-        var rig = new PerformanceRig(rekordboxImport: rekordboxImport, setLists: setLists);
+        var rig = new PerformanceRig(rekordboxImport: rekordboxImport);
         var bus = new DataBus(new ThrowingFailureSink());
         var cue = new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus);
         var registry = new RecordingCommandRegistry();
@@ -27,8 +26,7 @@ public class CommandHandlersFactoryTests
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new Sholto.App.Lifecycle.NullHintCounter(), Microsoft.Extensions.Options.Options.Create(new GlanceOptions()), new RecordingLogFactory(),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.BeatJumpOptions()),
             new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
-            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null,
-            setPlayer: setLists ? new IdleSetPlayer() : null);
+            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new F9FakeMagnetSnap());
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
@@ -59,7 +57,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(118, commands.Count);
+        Assert.Equal(111, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

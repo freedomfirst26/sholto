@@ -4,7 +4,6 @@ using Sholto.App.Library.Tags;
 using Sholto.App.Storage.Analysis;
 using Sholto.App.Storage.Library;
 using Sholto.App.Storage.Markers;
-using Sholto.App.Storage.SetLists;
 using Sholto.Data.Logging;
 
 namespace Sholto.App.Storage.Database;
@@ -37,8 +36,6 @@ public sealed class DatabaseStackFactory(IKeyFactory keyFactory, ILogFactory log
             vocalRegionEdits: new SqliteVocalRegionEditStore(contexts),
             memoryPoints: new SqliteMemoryPointStore(contexts),
             markerGrid: new SqliteMarkerGridStore(contexts),
-            libraryImports: new SqliteLibraryImportStore(contexts),
-            setLists: new SqliteSetListStore(contexts),
-            vocalDetections: new SqliteVocalDetectionStore(contexts));
+            libraryImports: new SqliteLibraryImportStore(contexts));
     }
 }

@@ -5,7 +5,4 @@ namespace Sholto.App.Transitions;
 public interface ITransitionPlanFactory
 {
     TransitionPlanOutcome Create(int toDeck);
-
-    /// <summary>Plans the join's own bars instead of the next phrase line.</summary>
-    TransitionPlanOutcome Create(int toDeck, PlannedJoin join);
 }

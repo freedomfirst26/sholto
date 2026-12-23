@@ -102,7 +102,7 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 |---|---|---|
 | `connection_status` | none | Says whether Sholto can be reached, on which socket, and what to do if not. Works with Sholto closed. |
 | `get_state` | `deck?` | Reads both decks, the mixer, Beat FX and the transition, or one deck and the mixer. |
-| `search_library` | `query?`, `for_deck?` or `after_track_id?`, `limit?` | Searches the library, best match for that deck first, or for playing after that song, which need not be in a deck: 10 rows unless asked, at most 50. |
+| `search_library` | `query?`, `for_deck?`, `limit?` | Searches the library, best match for that deck first: 10 rows unless asked, at most 50. |
 | `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. |
 | `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
 | `play`, `pause` | `deck` | Starts or stops the deck. Does nothing if it is already playing or paused. |

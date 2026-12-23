@@ -54,9 +54,8 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
 
         var capturingFactory = new CapturingDeckFactory(_deckFactory);
         var sectionOptions = new PhraseSectionOptions();
-        var barFeatures = new BarFeatureExtractor(sectionOptions);
         var sectionAnalyzer = new PhraseSectionAnalyzer(
-            barFeatures, new PhraseSectionLabeler(sectionOptions), sectionOptions);
+            new BarFeatureExtractor(sectionOptions), new PhraseSectionLabeler(sectionOptions), sectionOptions);
         var sessions = new DeckSessionFactory(capturingFactory, sectionAnalyzer, _clock, _appThread, _publisher, _logs, new NullAudioCallbackStamp());
         var deck1 = sessions.Create(0);
         var deck2 = sessions.Create(1);
@@ -71,8 +70,7 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             _logs,
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
             rekordboxImportOptions: null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()),
-            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
-            setListOptions: null, new SectionLayoutFactory(sectionAnalyzer, _logs.Create("Deck")), barFeatures, TimeProvider.System).Build(deck1, deck2);
+            new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(deck1, deck2);
 
         var decks = capturingFactory.Created.ToArray();
         decks[0].AttachEngine(engine, _deckFactory.DeckFormat);
