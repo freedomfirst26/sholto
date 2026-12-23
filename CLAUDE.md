@@ -9,7 +9,7 @@ parked on branch `park/windows`. Separate-speaker master routing (`PipeWireRoute
 
 Never write the owner's or any contributor's personal name anywhere in this repository or on GitHub: code, comments, tests, docs, plans, CHANGELOG, commit messages, branch names, PR titles and bodies. Say 'the maintainer' (decisions, approvals, hardware) or 'the DJ' (how the app is used).
 
-This is no longer enforced on GitHub (the `no-private-names` workflow was removed 2026-12-20); the check is kept local only, so follow the rule yourself.
+GitHub checks this on every pull request: the `privacy` workflow (`.github/workflows/privacy.yml`, since #282) fails when added lines, new file names, commit messages, or the PR title or body contain personal details. It is a safety net: names are only caught when the `SHOLTO_PRIVATE_TERMS` secret is set, and it is not a required check, so follow the rule yourself. See "Personal details check" in `docs/developers.md`.
 
 ## Repository layout
 
