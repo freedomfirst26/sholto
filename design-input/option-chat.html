@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat</title><link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@800&family=JetBrains+Mono:wght@500;700&family=Saira+Semi+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="byo.css">
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,330px) 34px minmax(0,1fr);align-items:stretch}
+.asst{display:flex;flex-direction:column;background:#1C1C1F;border:1px solid #3A3A40;border-radius:12px;overflow:hidden;color:#ECECEE;font-size:15px;line-height:1.42}
+.asst header{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#26262A;font-weight:600;font-size:13px;color:#B9B9C0}
+.asst header i{width:9px;height:9px;border-radius:50%;background:#4A4A52}
+.asst header span{margin-left:6px}
+.asst{position:relative}.talk{flex:1;min-height:0;position:relative;overflow:hidden}
+.log{position:absolute;left:0;right:0;bottom:0;padding:16px 14px 4px;display:flex;flex-direction:column;gap:12px;min-height:100%}
+.m{display:none}.m.on{display:block;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.u{align-self:flex-end;max-width:90%;background:#3B3B42;border-radius:12px 12px 3px 12px;padding:8px 12px}
+.box{margin:10px 12px 12px;height:88px;border:1px solid #45454D;border-radius:10px;padding:9px 12px;color:#ECECEE;background:#151517}
+.box::after{content:"";display:inline-block;width:2px;height:1.05em;background:#ECECEE;vertical-align:-2px;margin-left:1px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.dots{display:inline-flex;gap:4px;height:14px;align-items:center;opacity:0;margin-left:16px}
+.dots.on{opacity:1}.dots i{width:6px;height:6px;border-radius:50%;background:#8A8A94;animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{40%{transform:translateY(-3px);background:#ECECEE}}
+.wire{position:relative}
+.wire::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--border)}
+.wire i{position:absolute;top:50%;left:0;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--primary);opacity:0}
+.duo canvas{height:540px}.duo .asst{height:581px}
+@media (max-width:900px){.duo{grid-template-columns:1fr}.duo .panel{order:-2}.wire{order:-1;height:22px}
+ .wire::before{left:50%;right:auto;top:0;bottom:0;height:auto;width:3px;margin:0 -1.5px}.wire i{left:50%;top:0}
+ .duo canvas{height:450px}.duo .asst{height:430px}}
+@media (prefers-reduced-motion:reduce){.box::after,.dots i,.m.on{animation:none}}
+
+.pick{display:grid;gap:2px;margin-top:7px}
+.pick div{display:grid;grid-template-columns:4px 32px 1fr auto;gap:9px;align-items:center;font-size:14px;padding:3px 8px 3px 0;border-radius:4px;transition:background .2s}
+.pick.got div:first-child{background:#3B3B42}
+.pick i{height:20px;border-radius:2px;background:var(--ok)}
+.pick b{font:700 11px var(--body);color:#fff;text-align:center;border-radius:3px;padding:2px 0}
+.pick em{font:500 12.5px var(--mono);color:#A5A5AE}
+/* the DJ's own mixer: hardware, so no Sholto colours */
+.hands{position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(#35353A,#26262A);border-top:1px solid #55555E;box-shadow:0 -18px 40px rgba(0,0,0,.55);transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.8,.2,1);display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;padding:16px 40px 14px}
+.hands.on{transform:none}
+.ch{display:grid;justify-items:center;gap:10px;height:100%;grid-template-rows:1fr auto;font:700 15px var(--mono);color:#C9C9D0}
+.ch .t{position:relative;width:70px;height:100%;background:linear-gradient(90deg,transparent 32px,#0D0D0F 32px 38px,transparent 38px),repeating-linear-gradient(#5A5A62 0 1px,transparent 1px 10%)}
+.ch .k{position:absolute;left:11px;width:48px;height:28px;margin-top:-14px;border-radius:4px;background:linear-gradient(#E4E4E8,#A9A9B1 45%,#111 46% 54%,#A9A9B1 55%,#77777F);box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.ch .k::after{content:"";position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.22);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.only .before,.only .duo,.only .fine,.only .cut,.only .bar{display:none}
+</style></head><body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Sholto home"><span class="s" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span><span class="name">Sholto</span></a>
+    <div class="q" role="search">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#F4EBF1" stroke-width="2"/><path d="M10 10l4 4" stroke="#F4EBF1" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="jump" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to… try  stems, bpm, or initials like sfym" aria-label="Jump to a section" aria-controls="hits">
+      <span class="kc" title="Press Space to search">Space</span>
+      <nav class="chips" aria-label="Sections">
+        <a class="chip" href="#stems">Stems</a>
+        <a class="chip" href="#search">Search</a>
+        <a class="chip" href="#controller">Controller</a>
+        <a class="chip tag" href="#themes">#themes</a>
+      </nav>
+      <ul class="hits" id="hits" role="listbox" hidden></ul>
+    </div>
+    <a class="lk sm" href="#install"><span>⤓ <span class="label">Install</span></span><span class="kc">⏎</span></a>
+  </div>
+</header>
+<main>
+<div class="wrap before"><article class="feat flip" id="record">
+      <div class="fcopy">
+        <div class="eyebrow"><span class="kc">●</span> Record</div>
+        <h3 class="split">Record your mix</h3>
+        <p>Click the round record button at the top right and Sholto records everything you play to a WAV file. The dot turns red and the time counts up beside it; click again to stop, and a message shows where the mix was saved.</p>
+        <p>Mixes go to your Music folder, or to any folder you pick with Folders… in the Settings menu.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="assets/record-mix.webp" width="500" height="64" alt="The top bar while recording: the red record dot and 1:02:03 recorded">
+        <figcaption class="cap">Recording: the dot is red and the time counts up.</figcaption>
+      </figure>
+    </article></div>
+<section id="ai"><div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow"><span class="kc">MCP</span> <span id="eb">Your assistant</span></div>
+      <h2 class="split" id="hl">Bring your own AI</h2>
+      <p>Pick your songs and say how the set should run. The AI assistant you already use lays it out and plans the joins. You change what you don’t like, and you play it.</p>
+    </div>
+    <div class="side">
+      <a class="lk ghost" href="#"><span>Connect yours</span></a>
+      <div class="facts"><span class="kc">Made with MCP</span><span class="kc">Nothing connects until you connect it</span></div>
+    </div>
+  </div>
+  <div class="duo">
+    <div class="asst" role="img" aria-label="You tell your assistant how your own five songs should run. You move one by hand, ask what would fit in a gap and pick one, then play the set with your hands on the faders.">
+      <header><i></i><i></i><i></i><span>Your assistant</span></header>
+      <div class="talk"><div class="log">
+        <div class="m u">Put my #friday songs in a set called Harbour Friday.</div>
+        <div class="m a">All five are in. How should it run?</div>
+        <div class="m u">Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart.</div>
+        <div class="m a">Night Ferry is fourth, with two songs between the vocals. The joins are 16-bar blends.</div>
+        <div class="m u">I moved Low Tide to open. Redo the joins around it.</div>
+        <div class="m a">Low Tide opens. Both joins are redone.</div>
+        <div class="m u">What would fit between Night Ferry and Paper Satellites?</div>
+        <div class="m a">Three of yours would. Which one?
+          <div class="pick"><div><i></i><b style="background:#B9B91C">10A</b>Copper Wire<em>127.0</em></div><div><i></i><b style="background:#C46F1E">9A</b>Slow Lantern<em>126.0</em></div><div><i></i><b style="background:#B9B91C">10A</b>Tin Weather<em>125.5</em></div></div></div>
+        <div class="m u">Copper Wire.</div>
+        <div class="m a">It’s fifth, joined on both sides.</div>
+      </div></div>
+      <span class="dots"><i></i><i></i><i></i></span>
+      <div class="box"></div>
+      <div class="hands" aria-hidden="true"><div class="ch"><div class="t"><div class="k"></div></div>1</div><div class="ch"><div class="t"><div class="k"></div></div>2</div></div>
+    </div>
+    <div class="wire" aria-hidden="true"><i></i></div>
+    <figure class="panel" style="margin:0"><canvas role="img" aria-label="Your five songs in Sholto's set list. They move into the order you asked for, joins appear between them, and then the decks play the set."></canvas><div class="foot"><span id="cap">Drag a song. Click a join. It’s your set.</span></div></figure>
+  </div>
+  <p class="fine">You choose the assistant; there is none inside Sholto. Once connected, it can read your songs, sets and decks, and what it reads goes to the service behind it. You can switch it off in Settings.</p>
+</div></section>
+<section class="cut"><div class="wrap"><div class="eyebrow"><span class="kc">DDJ-FLX4</span> Controller</div><h2 class="split">Your controller, drawn on screen</h2><p>Plug in a Pioneer DDJ-FLX4 and it just works. The pads, the level meters, the PLAY, CUE and loop lights and the TRIM knobs all do their jobs.</p></div></section>
+</main>
+<script src="decks.js"></script>
+<script>new ResizeObserver(()=>parent.postMessage({h:document.querySelector('main').getBoundingClientRect().bottom,f:location.pathname.split('/').pop(),w:innerWidth},'*')).observe(document.body)</script>
+<script>
+const Q=new URLSearchParams(location.search);
+if(Q.has('alt')){hl.textContent='Talk your set into shape';eb.textContent='Bring your own AI'}
+if(Q.has('only'))document.body.classList.add('only');
+const el=q=>document.querySelector(q),M=[...document.querySelectorAll('.m')],texts=M.map(m=>m.textContent);
+// when each message shows; the DJ's lines are typed first [from, to]
+const AT=[-1,-1,1.8,5.3,12,13.6,17.3,19,22.3,24.4],TYPE={2:[-9,-8],4:[10.2,11.7],6:[15,17],8:[21.4,22]};
+const SORT=3.4,PLAN=4.4,GRAB=8.1,DROP=9.2,REDO=13,ADD=23.2,PLAN2=24,START=27,DECKS=27.3,GO=28.4,NEAR=30,LINE=32,MIX=6.4,LEN=41;
+const [PS,LT,GH,NF,PA]=S,CW=COPPER;
+const E=[[SORT-99,[NF,LT,PA,GH,PS]],[SORT,[PS,LT,GH,NF,PA]],[DROP-.45,[LT,PS,GH,NF,PA]],[ADD,[LT,PS,GH,NF,CW,PA]]];
+// when join i of each order was planned (null: not yet)
+const J=[[],[0,1,2,3].map(i=>PLAN+i*.15),[REDO,REDO+.15,PLAN,PLAN],[REDO,REDO,PLAN,PLAN2,PLAN2+.15]];
+let logH=0;
+function tick(t){
+  const bye=t>LEN-.5;M.forEach((m,i)=>m.classList.toggle('on',i<2||(t>=AT[i]&&!bye)));
+  const k=Object.keys(TYPE).find(i=>t>=TYPE[i][0]&&t<AT[i])??(bye?2:null);
+  el('.box').textContent=k==null?'':bye?texts[2]:texts[k].slice(0,Math.ceil(texts[k].length*clamp((t-TYPE[k][0])/(TYPE[k][1]-TYPE[k][0]),0,1)));
+  el('.dots').classList.toggle('on',[2,4,6,8].some(i=>t>=AT[i]+.2&&t<AT[i+1]));
+  el('.pick').classList.toggle('got',t>=AT[8]);
+  const go=[[2,1],[2.8,-1],[12.2,1],[12.7,-1],[17.5,1],[18.3,-1],[22.5,1],[23.9,-1]].find(([s])=>t>=s&&t<s+.5),v=innerWidth<=900,pk=el('.wire i');
+  pk.style.opacity=go?1:0;if(go){let p=(t-go[0])/.5;if((go[1]<0)!==v)p=1-p;pk.style[v?'top':'left']=p*100+'%'}
+  el('.hands').classList.toggle('on',t>=GO-.3&&!bye);
+  const cp=t>=GO-.3&&!bye?'The fades are yours.':'Drag a song. Click a join. It’s your set.';if(cap.textContent!==cp)cap.textContent=cp;
+  const x=clamp((t-LINE)/MIX,0,1),kn=document.querySelectorAll('.k'),up=y=>(92-84*y)+'%';kn[0].style.top=up(1-ease((x-.5)/.5*.7)/ease(.7));kn[1].style.top=up(ease(x/.5*.7)/ease(.7));
+}
+stage(el('canvas'),{len:LEN,still:6.5,tick,draw(g,w,h,dpr,t){
+  const small=w<560,head=small?38:44,bye=ease((t-LEN+.5)/.4);if(t>LEN-.5)t=0;
+  let e=0;while(e<3&&t>=E[e+1][0])e++;const [T,ord]=E[e],prev=e?E[e-1][1]:ord,m=ease((t-T)/(e===2?.35:.7)),n=5+(e===3?m:0);
+  const k=ease((t-DECKS)/.8),low=small?27:32,rh=((h-head)/n)*(1-k)+low*k;
+  const J_=J[e]||[],joins=ord.slice(1).map((_,i)=>{const at=J_[i],same=e&&i<prev.length-1&&prev[i]===ord[i]&&prev[i+1]===ord[i+1];return{slot:i,a:same?1:e?ease((t-T-.45)/.3):1,plan:at==null?0:ease((t-at)/.35),age:at==null?9:t-at}});
+  const drag=t>=GRAB&&t<DROP,dy=ease((t-GRAB-.1)/.9);
+  const rows=ord.map((tr,i)=>{const o=prev.indexOf(tr);let slot=o<0?i:o+(i-o)*m,lift=0;if(tr===LT&&t>=GRAB-.1&&t<DROP+.25){slot=1-dy;lift=t<DROP?ease((t-GRAB+.1)/.15):1-ease((t-DROP)/.25)}
+    return{tr,slot,lift,a:o<0?m:1,inA:i?joins[i-1].plan*joins[i-1].a:0,outA:i<ord.length-1?joins[i].plan*joins[i].a:0}});
+  // time-lapse: wind to 4 bars before the join, then two bars a second, then the blend
+  const pos=t<GO?0:t<NEAR?148*ease((t-GO)/(NEAR-GO)):t<LINE?148+4*(t-NEAR)/(LINE-NEAR):152+16*(t-LINE)/MIX,left=Math.ceil(152-pos-.001),i=pos>=168?1:0;
+  const cnt=t>=NEAR&&left>0?String(left):null,ds=head+low*6+4;
+  g.fillStyle='#150827';g.fillRect(0,0,w,h);
+  if(k>0)decks(g,ds+(1-k)*40,w,h-ds,dpr,{d1:{track:LT,pos:Math.min(pos,LT.bars)},d2:{track:PS,bpm:124.5,pos:Math.max(0,pos-152)},line:152,line2:0,count:cnt});
+  const at=setBoard(g,w,head,rh,dpr,{rows,joins,n,count:ord.length,play:t>=START+.15?{i,pos:i?pos-152:pos,count:cnt,mix:pos>=152}:null});
+  // the DJ's own pointer: moves a song, presses START
+  const c=(from,to,p)=>[from[0]+(to[0]-from[0])*p,from[1]+(to[1]-from[1])*p],off=[w*.42,h*.7];
+  let xy=null,al=0;if(t>=7.1&&t<DROP+.9){const q=at.grip(1);xy=t<GRAB?c(off,q,ease((t-7.1)/.9)):at.grip(1-dy);al=Math.min(ease((t-7.1)/.3),1-ease((t-DROP-.4)/.4))}
+  else if(t>=26&&t<START+.8){xy=c(off,at.start,ease((t-26)/.85));al=Math.min(ease((t-26)/.3),1-ease((t-START-.3)/.4))}
+  if(xy){g.globalAlpha=al;const dn=drag||(t>=START-.05&&t<START+.25);if(dn){g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.arc(xy[0]+2,xy[1]+2,15,0,7);g.fill()}arrow(g,xy[0],xy[1],dn?1.05:1.2);g.globalAlpha=1}
+}});
+</script>
+</body></html>

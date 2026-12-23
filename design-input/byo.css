@@ -1,0 +1,11 @@
+/* the new section only; everything else is the site's own style.css (copied as site.css) */
+.bar{position:relative;top:0}
+#ai .head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px 40px;align-items:end;margin-bottom:26px}
+#ai .head p{max-width:60ch;margin-bottom:0;text-wrap:pretty}
+#ai .side{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+#ai .facts{margin:0;justify-content:flex-end}
+#ai .fine{max-width:none;margin:16px 0 0;font-size:14px;color:var(--muted)}
+canvas{display:block;width:100%}
+@media (max-width:900px){#ai .head{grid-template-columns:1fr;gap:18px}#ai .side{align-items:flex-start}#ai .facts{justify-content:flex-start}}
+.cut{overflow:hidden;max-height:200px;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+@media (max-width:900px){.before{display:none}}
