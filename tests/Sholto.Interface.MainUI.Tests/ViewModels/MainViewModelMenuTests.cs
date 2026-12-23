@@ -69,7 +69,8 @@ public class MainViewModelMenuTests
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()), new AlwaysHintPolicy())),
             new PhaseMeterViewModel(_bus),
             new VocalClashViewModel(_bus),
-            new TransitionChipViewModel(_bus));
+            new TransitionChipViewModel(_bus),
+            new TransitionEditorViewModel(_bus, _bus, new KnobScaleFactory()));
     }
 
     [Fact]

@@ -14,7 +14,7 @@ using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide and transition-chip collaborators and hands them in through the
+/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide, transition-chip and transition-editor collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     ThemeViewModel themes, IOverlayViewModelFactory overlays, LibraryRowsViewModel rows, ICommandSender sender,
@@ -23,7 +23,7 @@ public sealed class MainViewModelFactory(
     WaveformStyleViewModel waveformStyle, LayoutWizardViewModel layoutWizard, SettingsViewModel settings,
     FoldersViewModel folders,
     SystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, TrackListViewModel trackList,
-    ITransitionChipViewModelFactory transitionChip,
+    ITransitionChipViewModelFactory transitionChip, ITransitionEditorViewModelFactory transitionEditor,
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
     ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers,
     IToastDelay toastDelay, IFolderOpener folderOpener,
@@ -54,6 +54,7 @@ public sealed class MainViewModelFactory(
     private readonly ICollapseToIconSequence _faceplateDock = faceplateDock;
     private readonly TrackListViewModel _trackList = trackList;
     private readonly ITransitionChipViewModelFactory _transitionChip = transitionChip;
+    private readonly ITransitionEditorViewModelFactory _transitionEditor = transitionEditor;
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
     private readonly IFaceplateStepDriverFactory _stepDrivers = stepDrivers;
@@ -80,7 +81,8 @@ public sealed class MainViewModelFactory(
             faceplate,
             new PhaseMeterViewModel(_subscriber),
             new VocalClashViewModel(_subscriber),
-            _transitionChip.Create())
+            _transitionChip.Create(),
+            _transitionEditor.Create())
         {
             SearchColumns = _searchColumns,
             AutoGainChipStore = _autoGainChip,

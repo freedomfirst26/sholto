@@ -359,14 +359,14 @@ public sealed class MainViewModel :
     public bool ShowRekordboxImport { get; init; }
 
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
-    /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
+    /// picker, system report, layout wizard, settings, folders, rekordbox import, transition editor, track actions, and last the tour menu when there is a
     /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
     /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(10) { OutputPicker };
+            var modals = new List<IModal>(11) { OutputPicker };
             if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
@@ -374,6 +374,7 @@ public sealed class MainViewModel :
             modals.Add(Settings);
             modals.Add(Folders);
             modals.Add(RekordboxImport);
+            modals.Add(TransitionEditor);
             modals.Add(TrackActions);
             if (Tutorial is not null) modals.Add(Tutorial.Menu);
             return modals;
@@ -468,9 +469,12 @@ public sealed class MainViewModel :
                          IFaceplateGuideCoordinator faceplate,
                          PhaseMeterViewModel phaseMeter,
                          VocalClashViewModel vocalClash,
-                         TransitionChipViewModel transitionChip)
+                         TransitionChipViewModel transitionChip,
+                         TransitionEditorViewModel transitionEditor)
     {
         TransitionChip = transitionChip;
+        TransitionEditor = transitionEditor;
+        TransitionChip.EditRequested += TransitionEditor.Open;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -706,6 +710,9 @@ public sealed class MainViewModel :
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
     public TransitionChipViewModel TransitionChip { get; }
+
+    /// <summary>How the queued phrase transition sounds; the chip's pencil opens it.</summary>
+    public TransitionEditorViewModel TransitionEditor { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>
