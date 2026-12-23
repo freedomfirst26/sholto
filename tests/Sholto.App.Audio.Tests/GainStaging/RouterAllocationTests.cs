@@ -14,6 +14,7 @@ namespace Sholto.App.Audio.Tests.GainStaging;
 
 /// <summary>The router's callback allocates nothing: no boxed enumerator over the decks, no scratch growth, the limiters
 /// pre-allocated. Measured on the audio-rate path with two tone sources, after a warm-up, at the app's staging.</summary>
+[Collection(SharedArrayPoolCollection.Name)]
 public sealed class RouterAllocationTests(ITestOutputHelper output)
 {
     private const int Frames = 960; // one 20 ms period
