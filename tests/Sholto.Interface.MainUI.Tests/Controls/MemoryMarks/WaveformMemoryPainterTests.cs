@@ -2,6 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Tests.WaveformStyles;
+using Sholto.TestSupport.Allocation;
 using SkiaSharp;
 using Sholto.Interface.MainUI.Controls.MemoryMarks;
 
@@ -205,10 +206,10 @@ public class WaveformMemoryPainterTests
         ]);
         for (var i = 0; i < 5; i++) _painter.Layout(layer, Width, Centre + i, PxPerSec);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++) _painter.Layout(layer, Width, Centre + i * 0.01, PxPerSec);
+        var frame = 0;
+        var result = new AllocationWindows(100).Measure(() => _painter.Layout(layer, Width, Centre + frame++ * 0.01, PxPerSec));
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, result.AllocatingWindows);
     }
 
     [Fact]

@@ -10,6 +10,9 @@ public sealed class AppClientTests : IDisposable
     // Short: a Unix socket path may hold about 100 bytes.
     private readonly string _folder = Directory.CreateTempSubdirectory("smb").FullName;
 
+    private const string ClosedByTheApp =
+        "Sholto closed the connection without a reply: it was closed, or its AI assistant switch was turned off";
+
     private string SocketPath => Path.Combine(_folder, "s");
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
@@ -98,6 +101,34 @@ public sealed class AppClientTests : IDisposable
         var reply = await Client(replyTimeout: 0.2).ListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(new AppReply(true, null, false, null, "Sholto did not answer in time"), reply);
+    }
+
+    [Fact]
+    public async Task A_connection_closed_without_a_reply_says_why()
+    {
+        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(new UnixDomainSocketEndPoint(SocketPath));
+        listener.Listen();
+
+        var asked = Client().ListAsync(TestContext.Current.CancellationToken);
+        using (var accepted = await listener.AcceptAsync(TestContext.Current.CancellationToken))
+            await accepted.ReceiveAsync(new byte[256], SocketFlags.None, TestContext.Current.CancellationToken);
+
+        Assert.Equal(new AppReply(true, null, false, null, ClosedByTheApp), await asked);
+    }
+
+    [Fact]
+    public async Task A_connection_dropped_with_the_request_unread_says_why()
+    {
+        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(new UnixDomainSocketEndPoint(SocketPath));
+        listener.Listen();
+
+        var asked = Client().ListAsync(TestContext.Current.CancellationToken);
+        using (var accepted = await listener.AcceptAsync(TestContext.Current.CancellationToken))
+            while (accepted.Available == 0) await Task.Delay(1, TestContext.Current.CancellationToken);
+
+        Assert.Equal(new AppReply(true, null, false, null, ClosedByTheApp), await asked);
     }
 
     private AppClient Client(double replyTimeout = 10) =>

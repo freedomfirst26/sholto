@@ -4,7 +4,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Recording;
 using Sholto.App.SystemResources;
-using Sholto.Interface.Mcp;
+using Sholto.Host.AssistantAccess;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Data.Logging;
@@ -26,7 +26,7 @@ public sealed class AppStack(
     IThemeStackFactory themeStackFactory, IControllerStackFactory controllerStackFactory,
     IInputStackFactory inputStackFactory, IMasterCueOutput masterCueOutput, IMixRecording mixRecording,
     IResourceMonitor resourceMonitor, IPipeWireXrunMonitor xrunMonitor, IFrameClock frameClock, IAppThread appThread, ICommandSender sender, ITrayFactory trayFactory,
-    IMcpAdapterFactory mcpAdapterFactory, ILogFactory logs)
+    IAssistantAccessSwitch assistantAccess, ILogFactory logs)
 {
     public ISholtoEntities Entities { get; } = entities;
     public ILiveEntitySeeds Seeds { get; } = seeds;
@@ -50,8 +50,8 @@ public sealed class AppStack(
     /// <summary>The bus's command side, for the root's own reports (the controller's connection state).</summary>
     public ICommandSender Sender { get; } = sender;
     public ITrayFactory TrayFactory { get; } = trayFactory;
-    /// <summary>Builds the MCP adapter; the root calls it only when Features.Mcp is on.</summary>
-    public IMcpAdapterFactory McpAdapterFactory { get; } = mcpAdapterFactory;
+    /// <summary>The AI assistant switch, which owns the MCP adapter. Nothing listens until the root starts it.</summary>
+    public IAssistantAccessSwitch AssistantAccess { get; } = assistantAccess;
     /// <summary>The app's one console log factory, for the root's own lines.</summary>
     public ILogFactory Logs { get; } = logs;
 }

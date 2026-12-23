@@ -757,7 +757,7 @@ public sealed class DeckViewModel :
     public string StemsStatusText => _display.StemsStatus switch
     {
         { State: StemsState.Queued } => "queued",
-        { State: StemsState.Separating, Percent: var p } => $"separating {p}%",
+        { State: StemsState.Separating, Percent: var p } => $"Processing stems {p}%",
         { State: StemsState.Loading } => "loading",
         { State: StemsState.Failed } => "failed",
         { State: StemsState.NotInstalled } => "not installed",
@@ -766,8 +766,8 @@ public sealed class DeckViewModel :
     public string StemsStatusTip => _display.StemsStatus switch
     {
         { State: StemsState.Queued } => "Stems: waiting to start",
-        { State: StemsState.Separating, Percent: var p } => $"Stems: separating the track, {p}%",
-        { State: StemsState.Loading } => "Stems: separated, loading the stem files",
+        { State: StemsState.Separating, Percent: var p } => $"Processing stems {p}%",
+        { State: StemsState.Loading } => "Stems: loading the stem files",
         { State: StemsState.Failed, Detail: { Length: > 0 } d } => $"Stems failed: {d}",
         { State: StemsState.Failed } => "Stems failed",
         { State: StemsState.NotInstalled } => "Stems: the stem worker is not installed",

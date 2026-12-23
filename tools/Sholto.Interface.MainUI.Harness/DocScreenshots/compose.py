@@ -80,8 +80,10 @@ save(crop(load("glance-chips-hero-both"),(50,152,1150,552),2),"glance-chips")
 save(crop(load("glance-track-list"),(50,152,470,492),2),"glance-track-list")
 save(crop(load("glance-initials"),(50,152,1150,452),2),"glance-initials")
 save(crop(load("glance-tokens"),(50,152,1150,452),2),"glance-tokens")
-# Settings ▸ Platter feel: the whole panel (the Backspin time and Backspin distance knobs), 2x. Window coordinates measured from the harness shot: the panel runs x 301-899, y 236-659.
-save(crop(load("settings-platter"),(290,226,910,670),2),"settings-platter-feel")
+# Settings ▸ Settings…: the whole panel (the two Backspin knobs and the AI assistant switch), 2x, then the switch's card
+# alone. Window coordinates measured from the harness shot: the panel runs x 300-900, y 187-713, the card x 323-877, y 533-608.
+save(crop(load("settings-platter"),(290,177,910,723),2),"settings-platter-feel")
+save(crop(load("settings-platter"),(313,523,887,618),2),"ai-assistant-switch")
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. The toast
 # runs x 337-863, y 805-859.
 save(crop(load("mix-saved"),(325,795,875,869),2),"mix-saved-toast")
@@ -130,6 +132,8 @@ save(load("faceplate"),"sholto-faceplate")
 a=crop(load("stem-bands-up"),(12,388,168,560),2); b=crop(load("stem-bands-down"),(12,388,168,560),2)
 c=Image.new("RGB",(a.width*2+12,a.height),BG); c.paste(a,(0,0)); c.paste(b,(a.width+12,0))
 save(c,"stem-band-down")
+# Stems being made: deck 1's disc, title and status chip, 2x. Window coordinates as for the stem bands above, wide enough for the title.
+save(crop(load("stems-making"),(12,388,400,560),2),"stems-processing")
 # Vocal clash: both decks' waveform rows and the badge between them, a clash 2 bars ahead hatched red on both, 2x.
 # Window coordinates measured from the harness shot: deck 1's waveform row from y 365 to deck 2's bottom at 900.
 soon=max((load(f"clash-soon-{i}") for i in range(4)),key=lambda im:sum(crop(im,(856,587,1084,613),2).resize((1,1),Image.BOX).getpixel((0,0))))

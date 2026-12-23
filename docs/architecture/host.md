@@ -13,7 +13,7 @@ The only place that knows every layer. It builds and wires every layer once, at 
 ## Project references
 
 - `Sholto.Host` references 19 of the 22 other src projects (StemWorker and Setup only outside publish). `App.GpuPack` arrives through BeatTracking, and `App.Setup` through Setup.
-- It does not reference `Sholto.McpBridge` (the exe `sholto-mcp`), and must not. Claude Code keeps a bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. The bridge is published to its own folder instead.
+- It does not reference `Sholto.McpBridge` (the exe `sholto-mcp`), and must not. Claude Code keeps a bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. The release publishes it as a separate step.
 
 ## Threads and processes
 
@@ -26,7 +26,7 @@ The main process, at startup.
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
 - It builds every object the flows pass through. It takes part in no flow at run time.
-- **The MCP adapter** is optional. `AppStackFactory` puts an `IMcpAdapterFactory` in `AppStack.McpAdapterFactory`; `SholtoStartup.InitializeServices` calls it and starts the adapter only when `"Features": { "Mcp": true }` is in `settings.json`. With the flag off no adapter is created: no socket and no subscriptions. `McpOptionsFactory` works out the socket path.
+- **The MCP adapter** can be switched on and off while Sholto runs. `AppStackFactory` builds `AppStack.AssistantAccess` (`IAssistantAccessSwitch`, in `AssistantAccess/`), which handles `SetAssistantAccess`, creates the adapter from `IMcpAdapterFactory` when on, disposes it when off, saves the choice and publishes `AssistantAccessChanged`. It opens nothing until `SholtoStartup.InitializeServices` calls its `Start`, before the database opens. It starts with the saved choice, else `Features.Mcp` in `settings.json`, else on. While off there is no adapter: no socket and no subscriptions. `McpOptionsFactory` works out the socket path.
 
 ## Known layering exceptions
 

@@ -16,6 +16,7 @@ public sealed class SocketEndpointTests : IDisposable
 {
     private const string ListLine = """{"v":1,"op":"list"}""" + "\n";
     private const string PlayLine = """{"v":1,"op":"call","name":"play","arguments":{"deck":2}}""" + "\n";
+    private const string CouldNotOpen = "The connection could not be opened. Sholto's log says why.";
     private const string ListReply =
         """{"v":1,"ok":true,"tools":[{"name":"play","description":"","inputSchema":{},"readOnly":false,"destructive":false}]}""";
 
@@ -120,7 +121,8 @@ public sealed class SocketEndpointTests : IDisposable
     public async Task A_live_socket_is_not_stolen()
     {
         Started();
-        var second = Started();
+        var second = Endpoint();
+        Assert.Equal("Another open Sholto has the connection. Close it, then turn this off and on again.", second.Start());
 
         Assert.Contains(_logs.Lines, line => line.Level == LogLevel.Warn && line.Message.Contains("already listening"));
         Assert.Equal(ListReply, await AskAsync(ListLine));
@@ -199,7 +201,7 @@ public sealed class SocketEndpointTests : IDisposable
     {
         _options.SocketPath = "";
 
-        Started();
+        Assert.NotNull(Endpoint().Start());
 
         var line = Assert.Single(_logs.Lines);
         Assert.Equal(new LoggedLine("Mcp", LogLevel.Warn, "MCP socket path is empty; not listening"), line);
@@ -210,9 +212,70 @@ public sealed class SocketEndpointTests : IDisposable
     {
         _options.SocketPath = Path.Combine(_folder, new string('x', 200));
 
-        Started();
+        Assert.Equal(CouldNotOpen, Endpoint().Start());
 
         Assert.Equal(LogLevel.Error, Assert.Single(_logs.Lines).Level);
+    }
+
+    [Fact]
+    public void A_folder_that_cannot_be_made_is_logged_and_not_thrown()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "f"), "");
+        _options.SocketPath = Path.Combine(_folder, "f", "m.sock");
+
+        Assert.Equal(CouldNotOpen, Endpoint().Start());
+
+        Assert.Equal(LogLevel.Error, Assert.Single(_logs.Lines).Level);
+    }
+
+    /// <summary>As when XDG_RUNTIME_DIR names another user's folder. Nothing stops root, so root cannot run it.</summary>
+    [Fact]
+    public void A_folder_that_may_not_be_written_is_logged_and_not_thrown()
+    {
+        if (Environment.IsPrivilegedProcess) Assert.Skip("root may write anywhere");
+        Directory.CreateDirectory(_folder);
+        File.SetUnixFileMode(_folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        _options.SocketPath = Path.Combine(_folder, "sholto", "m.sock");
+
+        Assert.Equal(CouldNotOpen, Endpoint().Start());
+
+        File.SetUnixFileMode(_folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Assert.Equal(LogLevel.Error, Assert.Single(_logs.Lines).Level);
+    }
+
+    [Fact]
+    public void A_file_that_is_not_a_socket_survives()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(_options.SocketPath, "my notes");
+
+        var endpoint = Endpoint();
+        var problem = endpoint.Start();
+        endpoint.Dispose();
+
+        Assert.Equal($"There is already a file at {_options.SocketPath}, and it is not Sholto's.", problem);
+        Assert.Equal("my notes", File.ReadAllText(_options.SocketPath));
+        Assert.Equal(LogLevel.Error, Assert.Single(_logs.Lines).Level);
+    }
+
+    [Fact]
+    public void Listening_is_no_problem() => Assert.Null(Endpoint().Start());
+
+    [Fact]
+    public async Task The_socket_a_crashed_sholto_left_is_replaced()
+    {
+        Directory.CreateDirectory(_folder);
+        using (var crashed = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified))
+        {
+            // Bound through a second name, so that closing it leaves this one behind.
+            crashed.Bind(new UnixDomainSocketEndPoint(_options.SocketPath + "2"));
+            File.Move(_options.SocketPath + "2", _options.SocketPath);
+        }
+
+        Assert.True(File.Exists(_options.SocketPath));
+        Assert.Null(Endpoint().Start());
+        Assert.Equal(ListReply, await AskAsync(ListLine));
     }
 
     private SocketEndpoint Endpoint()

@@ -82,6 +82,15 @@ a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gestu
 a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gesture","event":"EqMoved","deck":1,"band":"Low","value":0.5},
     {"action":"gesture","event":"DeckShift","deck":1,"on":False},{"action":"wait","seconds":0.6},shot("stem-bands-back")]
 write("stem-bands",a)
+# Stems being made: deck 1's status chip under the disc at its widest (100%) and at 40%, then the window at 1060 and 800 wide to
+# check that nothing is cut or pushed aside. 2x; compose.py crops the 40% shot.
+def stems_making(percent): return {"action":"analyse","deck":1,"seconds":360,"camelot":"8A","stemsPercent":percent}
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"TrackList","index":3},{"action":"key","key":"D1"},stems_making(100),{"action":"play","deck":1},
+    {"action":"wait","seconds":140},shot("stems-making-100"),stems_making(40),{"action":"wait","seconds":0.6},shot("stems-making")]
+a+=[{"action":"click","target":"WindowSize:1060x900"},{"action":"wait","seconds":0.6},shot("stems-making-1060")]
+a+=[{"action":"click","target":"WindowSize:800x600"},{"action":"wait","seconds":0.6},shot("stems-making-800")]
+write("stems-making",a)
 # Vocal clash: both decks analysed with a made-up vocal map ("vocals": 24 s sung from 20 s, every 40 s), both playing.
 # Deck 1 plays 120 s, then deck 2 starts: deck 2's next vocal (60 s) is 15 s = 8 bars away at 128 BPM, exactly when deck 1's
 # (180 s) starts, so the badge counts down from 8 bars. 13 s later the clash is 1 bar away and its red hatching is on both
@@ -179,10 +188,17 @@ for ar,t,d,b,k in rows:
 a+=[{"action":"click","target":"Star:0:4"},{"action":"click","target":"Star:1:3"},{"action":"click","target":"Star:2:5"},
     {"action":"click","target":"Star:3:2"},{"action":"click","target":"Star:1:5"},shot("rating-confirm")]
 write("rating-confirm",a)
-# Settings ▸ Platter feel: the Backspin time and Backspin distance knobs, 2x. Cropped by compose.py.
+# Settings ▸ Settings…: the Backspin knobs and the AI assistant switch, 2x. "Assistant:…" says what the App would: the harness
+# runs no MCP. The off and problem shots, and the ones on the lightest theme, are for looking at. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
-a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]
+a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},{"action":"click","target":"Assistant:on"},shot("settings-platter"),
+    {"action":"click","target":"Assistant:off"},shot("settings-assistant-off"),
+    {"action":"click","target":"Assistant:problem"},shot("settings-assistant-problem")]
 write("settings",a)
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme("Front Line Assembly")
+a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6}]
+for state in ["on","off","problem"]: a+=[{"action":"click","target":f"Assistant:{state}"},shot(f"settings-light-{state}")]
+write("settings-light",a)
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. Cropped by
 # compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)

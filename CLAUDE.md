@@ -345,7 +345,7 @@ one or two lines, no class or file names. Internal-only refactors don't get a li
 5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
 
 `.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file
-linux-x64 build (`Sholto`, `sholto-stems`, the installer `sholto-setup`, `models/`, README + LICENSE +
+linux-x64 build (`Sholto`, `sholto-stems`, the installer `sholto-setup`, the MCP bridge `sholto-mcp`, `models/`, README + LICENSE +
 THIRD-PARTY-NOTICES + docs/license.md into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a version-less alias
 (`sholto-linux-x64.tar.gz`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
 body, and creates the GitHub Release with the archive and the standalone installer
