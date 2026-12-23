@@ -107,6 +107,14 @@ public sealed class BiquadEq3Band : DeckEffect
         }
     }
 
+    /// <summary>The linear gain a band is heading for.</summary>
+    internal float TargetGain(int band) => band switch
+    {
+        0 => Volatile.Read(ref _targetGain0),
+        1 => Volatile.Read(ref _targetGain1),
+        _ => Volatile.Read(ref _targetGain2),
+    };
+
     // One-pole gain smoothing coefficient. With α≈0.00045 at 44.1 kHz the gain
     // reaches 63% of a step change in ~5 ms — fast enough to feel instant on a
     // knob twist but slow enough that a bass-energy band doesn't pop.
