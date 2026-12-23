@@ -73,4 +73,42 @@ public class AllocationWindowsTests
 
         Assert.True(result.AllocatingWindows <= 1, result.ToString());
     }
+
+    [Fact]
+    public void A_background_collection_is_not_counted_as_an_allocation()
+    {
+        using var collections = new BackgroundCollections();
+        var value = 1.0;
+        var phantoms = new List<string>();
+        for (var run = 0; run < 60; run++)
+        {
+            // Part of an allocation block is left unused on this thread, as any test leaves it.
+            _sink = new byte[8 * (run + 1)];
+            var result = new AllocationWindows(200).Measure(() =>
+            {
+                for (var i = 0; i < 6_000; i++) value = Math.Sqrt(value + i);
+            });
+            if (result.AllocatingWindows > 0) phantoms.Add($"run {run}: {result.Bytes.Max()} B");
+        }
+
+        Assert.True(collections.Count > 0, "no background collection ran, so this proved nothing");
+        Assert.Empty(phantoms);
+    }
+
+    [Fact]
+    public void One_small_allocation_is_still_counted_while_background_collections_run()
+    {
+        using var collections = new BackgroundCollections();
+        for (var run = 0; run < 20; run++)
+        {
+            var calls = 0;
+            var result = new AllocationWindows(200).Measure(() =>
+            {
+                if (calls++ == 150) _sink = new object();
+            });
+
+            Assert.Equal(1, result.AllocatingWindows);
+            Assert.Equal(24, result.Bytes[150]);
+        }
+    }
 }

@@ -1,3 +1,4 @@
+using Sholto.TestSupport.Allocation;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Sholto.Data.Logging;
@@ -316,9 +317,8 @@ public sealed class ToolRunnerTests
         Assert.Single(_thens);
         var now = _clock.Now;
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var tick = 0; tick < 1000; tick++) runner.OnFrame(now);
+        var result = new AllocationWindows(1000).Measure(() => runner.OnFrame(now));
 
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+        Assert.Equal(0, result.AllocatingWindows);
     }
 }

@@ -7,6 +7,7 @@ using Sholto.Data.Mixer;
 using Sholto.Data.Stems;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tests.Doubles;
+using Sholto.TestSupport.Allocation;
 
 namespace Sholto.Interface.Mcp.Tests.Snapshot;
 
@@ -159,11 +160,9 @@ public sealed class AppSnapshotTests : IDisposable
         var frame = new DeckFrame(0, 0.5, 60, 1, false, false, -1);
         handler.Handle(in frame);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1000; i++) handler.Handle(in frame);
-        var after = GC.GetAllocatedBytesForCurrentThread();
+        var result = new AllocationWindows(1000).Measure(() => handler.Handle(in frame));
 
-        Assert.Equal(before, after);
+        Assert.Equal(0, result.AllocatingWindows);
         Assert.Equal(60, _snapshot.Deck(0).Frame.PlaybackSeconds);
     }
 }

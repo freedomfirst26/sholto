@@ -2,7 +2,8 @@ namespace Sholto.App.Audio.Timing;
 
 /// <summary>Times the audio callback against its deadline, the buffer period (the frames it fills at the device's sample rate), and
 /// times the gaps between one callback's start and the next. A callback that takes longer than its period is a miss; a gap of more
-/// than the allowed number of periods is a late wake-up. Also tracks what the audio thread has allocated, which should stay flat.</summary>
+/// than the allowed number of periods is a late wake-up. Also tracks what the audio thread has allocated (see <see cref="AudioTimingSummary"/> for what
+/// it includes).</summary>
 internal sealed class CallbackTimingRecorder : ICallbackTimingRecorder
 {
     private readonly CallbackTimingHistogram _duration;
