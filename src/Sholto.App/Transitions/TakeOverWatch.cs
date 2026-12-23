@@ -39,11 +39,18 @@ public sealed class TakeOverWatch(IDecks decks, IJogRecencyReader recency, IFram
         if (!from.IsLoaded || !from.Loading.IsPlaying) return true;
         if (!HoldsQueuedTrack(to)) return true;
         if (to.Loading.IsPlaying != started) return true;
-        if (_recency.LastJogAt1 > _queuedAt || _recency.LastJogAt2 > _queuedAt) return true;
-        if (from.IsScratching || to.IsScratching) return true;
-        if (NewLoop(from.Looping.ActiveLoop, _fromLoop) || NewLoop(to.Looping.ActiveLoop, _toLoop)) return true;
-        return false;
+        return Jogged || TookOverMix(plan);
     }
+
+    public bool TookOverMix(TransitionPlan plan)
+    {
+        var from = _decks.DeckFor(plan.FromDeck);
+        var to = _decks.DeckFor(plan.ToDeck);
+        return from.IsScratching || to.IsScratching
+            || NewLoop(from.Looping.ActiveLoop, _fromLoop) || NewLoop(to.Looping.ActiveLoop, _toLoop);
+    }
+
+    public bool Jogged => _recency.LastJogAt1 > _queuedAt || _recency.LastJogAt2 > _queuedAt;
 
     public bool HoldsQueuedTrack(IDeckSession incoming) =>
         incoming.IsLoaded && ReferenceEquals(incoming.LoadedTrack, _toTrack);

@@ -10,8 +10,8 @@ public interface ITransitionAutomation
     /// <summary>Pre-roll starts (or the incoming deck starts late, on the line): the incoming deck goes silent.</summary>
     void Begin(TransitionPlan plan);
 
-    /// <summary>Each frame from the line, <paramref name="barsIn"/> bars past it; true when the transition is
-    /// finished.</summary>
+    /// <summary>Each frame from the pre-roll on, <paramref name="barsIn"/> bars past the line (negative before it); true
+    /// when the transition is finished.</summary>
     bool Advance(TransitionPlan plan, double barsIn);
 
     /// <summary>The transition finished: leave the decks as the transition ends them.</summary>

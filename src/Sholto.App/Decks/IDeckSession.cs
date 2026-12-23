@@ -209,6 +209,9 @@ public interface IDeckSession : IDeckPorts
     /// <summary>Channel x crossfade gain, 0 when unmeasured.</summary>
     double EffectiveGain { get; }
 
+    /// <summary>Channel x crossfade gain with an unmeasured fader at unity: what the DJ's mix really lets through.</summary>
+    double MixGain { get; }
+
     /// <summary>Measured and effectively silent.</summary>
     bool IsMuted { get; }
 
