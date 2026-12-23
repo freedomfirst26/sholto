@@ -182,11 +182,14 @@ public class SetListDetailFactoryTests
     }
 
     [Fact]
-    public void A_song_the_DJ_halved_is_judged_and_timed_at_half_tempo()
+    public void A_song_the_DJ_halved_or_doubled_is_judged_and_timed_at_the_tempo_it_plays()
     {
-        var halved = A with { Bpm = 62 };   // the bars keep their place in the file; they only play slower
+        var halved = A with { BpmMultiplier = 0.5 };
+        var doubled = A with { Bpm = 62, BpmMultiplier = 2 };
+        JoinState StateFrom(SongProfile from) => _set.Read(_set.Set([from, B], _set.Join(0, from, B, 152, 16)), from, B).Songs[0].ToNext!.State;
 
-        Assert.Equal(JoinState.TempoTooFar, _set.Read(_set.Set([halved, B], _set.Join(0, halved, B, 152, 16)), halved, B).Songs[0].ToNext!.State);
+        Assert.Equal(JoinState.TempoTooFar, StateFrom(halved));
+        Assert.Equal(JoinState.Ready, StateFrom(doubled));
         Assert.Equal(184 * 240 / 62.0, _set.Read(_set.Set([halved]), halved).PlayedSeconds, 0.001);
     }
 

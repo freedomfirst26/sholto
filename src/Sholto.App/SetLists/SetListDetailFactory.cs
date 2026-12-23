@@ -7,8 +7,7 @@ namespace Sholto.App.SetLists;
 
 /// <inheritdoc cref="ISetListDetailFactory"/>
 /// <remarks>Only joins between neighbours are shown; the rest are counted as separated. Each join is judged with both
-/// songs at their own tempo, because a song settles back to it after every join. That tempo is the profile's BPM, which
-/// must already include the DJ's half/double choice: nothing else here tells of it.</remarks>
+/// songs at their own tempo, because a song settles back to it after every join.</remarks>
 public sealed class SetListDetailFactory(IJoinCheck joins, IOptions<SetListOptions> options) : ISetListDetailFactory
 {
     private const double SecondsPerBarAtOneBpm = 240;   // 4 beats x 60 s
@@ -73,7 +72,7 @@ public sealed class SetListDetailFactory(IJoinCheck joins, IOptions<SetListOptio
         };
         if (from.BlocksJoinTo(to) is not null) return join;
 
-        double tempoChange = (from.Bpm / to.Bpm - 1) * 100;
+        double tempoChange = (from.PlayedBpm() / to.PlayedBpm() - 1) * 100;
         return join with
         {
             State = reading.State == JoinState.Ready ? StateInSet(reading.FromBar, into, tempoChange) : reading.State,
@@ -112,6 +111,6 @@ public sealed class SetListDetailFactory(IJoinCheck joins, IOptions<SetListOptio
     {
         if (song.BlocksJoins() is not null) return song.DurationSec;
         int bars = (outOf?.FromBar ?? song.TotalBars) - (into?.ToBar ?? 0);
-        return Math.Max(0, bars) * SecondsPerBarAtOneBpm / song.Bpm;
+        return Math.Max(0, bars) * SecondsPerBarAtOneBpm / song.PlayedBpm();
     }
 }

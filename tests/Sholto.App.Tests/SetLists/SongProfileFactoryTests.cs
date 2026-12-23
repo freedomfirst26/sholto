@@ -72,6 +72,16 @@ public sealed class SongProfileFactoryTests
     }
 
     [Fact]
+    public void The_tempo_is_the_grids_with_the_half_or_double_choice_beside_it()
+    {
+        var none = new BarFeatures([], [], [], [], [], []);
+        var profile = new SongProfileFactory(new FixedSectionLayouts([]), new FixedBarFeatureExtractor(none), new VocalRegionsFactory())
+            .Create(_song with { BpmMultiplier = 0.5 }, Analysis(), null, []);
+
+        Assert.Equal((120.0, 0.5), (profile.Bpm, profile.BpmMultiplier));
+    }
+
+    [Fact]
     public void Vocals_not_scanned_and_no_vocals_differ()
     {
         Assert.Null(Create([], null).VocalBars);

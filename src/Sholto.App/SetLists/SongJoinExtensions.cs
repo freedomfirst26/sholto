@@ -22,6 +22,9 @@ internal static class SongJoinExtensions
             var (a, b) => a ?? b,
         };
 
+    /// <summary>The tempo a deck plays the song at with its fader centred: the grid's times the half/double choice.</summary>
+    public static double PlayedBpm(this SongProfile song) => song.BpmMultiplier > 0 ? song.Bpm * song.BpmMultiplier : song.Bpm;
+
     /// <summary>True when <paramref name="lengthBars"/> bars from <paramref name="bar"/> run past the song's last bar.</summary>
     public static bool RunsOut(this SongProfile song, int bar, int lengthBars) => (long)bar + lengthBars > song.TotalBars;
 }
