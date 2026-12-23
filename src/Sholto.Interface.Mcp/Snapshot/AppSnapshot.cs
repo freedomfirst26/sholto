@@ -18,7 +18,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     IEventHandler<DeckContentChanged>, IEventHandler<DeckFrame>, IEventHandler<DeckPlayStateChanged>,
     IEventHandler<DeckTempoChanged>, IEventHandler<DeckMixChanged>, IEventHandler<DeckKeyLockChanged>,
     IEventHandler<DeckLoopChanged>, IEventHandler<DeckCuePointChanged>, IEventHandler<DeckSectionsChanged>,
-    IEventHandler<DeckHotCuesChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
+    IEventHandler<DeckHotCuesChanged>, IEventHandler<DeckMemoryChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
     IEventHandler<TrackAlreadyOnDeck>,
     IEventHandler<CrossfaderChanged>, IEventHandler<TransitionChanged>,
@@ -45,6 +45,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<DeckCuePointChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckSectionsChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckHotCuesChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckMemoryChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StemMuteChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StemLevelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<HeadphoneCueChanged>(this));
@@ -114,6 +115,11 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     void IEventHandler<DeckHotCuesChanged>.Handle(in DeckHotCuesChanged e)
     {
         if (Find(e.Deck) is { } deck) deck.HotCues = e.Cues;
+    }
+
+    void IEventHandler<DeckMemoryChanged>.Handle(in DeckMemoryChanged e)
+    {
+        if (Find(e.Deck) is { } deck) deck.MemoryPoints = e.Points;
     }
 
     void IEventHandler<StemMuteChanged>.Handle(in StemMuteChanged e)

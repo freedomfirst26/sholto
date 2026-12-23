@@ -43,7 +43,7 @@ public class DeckViewMemoryXamlTests
             Peaks = new WaveformPeaks([.. peaks.Select(p => -p)], peaks, peaks, peaks, peaks, SamplesPerPeak: 1024, SampleRate: 48000), Bpm = 120,
         }, rig.SomeTrack));
         rig.Bus.Publish(new DeckMemoryChanged(0, [new MemoryPoint(5, 0, null, CueColour.Red, "In", false)]));
-        var pane = new CuePaneViewModel(new CueDeckCardViewModel(0, rig.Bus, rig.Bus), rig.Deck.Memory,
+        var pane = new CuePaneViewModel(new CueDeckCardViewModel(0, rig.Bus, rig.Bus, new BarBeatFormatter()), rig.Deck.Memory,
             Options.Create(new CuePaneOptions()), new FixedMotionPreference(true));
         var view = new DeckView { DataContext = rig.Deck, CuePane = pane };
         var window = new TourTestWindow(1200, 300, view);

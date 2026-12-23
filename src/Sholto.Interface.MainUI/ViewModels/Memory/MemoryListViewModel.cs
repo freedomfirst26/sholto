@@ -1,21 +1,20 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Globalization;
 using Sholto.Data.Cues;
 using Sholto.Data.Loops;
+using Sholto.Interface.MainUI.ViewModels.CuePane;
 
 namespace Sholto.Interface.MainUI.ViewModels.Memory;
 
 /// <summary>One deck's memory cues and saved loops: one row each, sorted by start, shown on the memory side of the
 /// deck's slide-out, and the actions the waveform and minimap forward (call, move, resize the running loop). The
 /// points are the App's, set by the deck view model from <see cref="DeckMemoryChanged"/>.</summary>
-public sealed class MemoryListViewModel(IMemoryCommands commands) : INotifyPropertyChanged
+public sealed class MemoryListViewModel(IMemoryCommands commands, IBarBeatFormatter positions) : INotifyPropertyChanged
 {
     private const int BeatsPerBar = 4;
-    // A position this close below a beat line counts as on it (float noise in seconds → beats).
-    private const double BeatEpsilon = 1e-6;
 
     private readonly IMemoryCommands _commands = commands;
+    private readonly IBarBeatFormatter _positions = positions;
     private readonly Dictionary<int, MemoryRowViewModel> _rowsById = [];
 
     private MemoryPoint[] _points = [];
@@ -88,21 +87,6 @@ public sealed class MemoryListViewModel(IMemoryCommands commands) : INotifyPrope
     /// <summary>A running-loop handle dragged: move that edge.</summary>
     public void MoveLoopEdge(LoopEdge edge, double sec) => _commands.MoveLoopEdge(edge, sec, "drag");
 
-    /// <summary>"bar.beat" of a time, 1-based from the first downbeat (4 beats a bar); "m:ss" with no grid.</summary>
-    public string PositionOf(double sec)
-    {
-        if (_barPeriodSec <= 0)
-        {
-            var t = TimeSpan.FromSeconds(Math.Max(0, sec));
-            return string.Create(CultureInfo.InvariantCulture, $"{(int)t.TotalMinutes}:{t.Seconds:00}");
-        }
-        double beatSec = _barPeriodSec / BeatsPerBar;
-        long beats = (long)Math.Floor((sec - _firstDownbeatSec) / beatSec + BeatEpsilon);
-        long bar = (long)Math.Floor((double)beats / BeatsPerBar);
-        long beat = beats - bar * BeatsPerBar;
-        return string.Create(CultureInfo.InvariantCulture, $"{bar + 1}.{beat + 1}");
-    }
-
     private double? LengthBeatsOf(MemoryPoint p) =>
         p.EndSec is double end && _barPeriodSec > 0 ? (end - p.StartSec) / (_barPeriodSec / BeatsPerBar) : null;
 
@@ -115,7 +99,7 @@ public sealed class MemoryListViewModel(IMemoryCommands commands) : INotifyPrope
             live.Add(p.Id);
             if (!_rowsById.TryGetValue(p.Id, out var row))
                 _rowsById[p.Id] = row = new MemoryRowViewModel(_commands);
-            row.Update(p, PositionOf(p.StartSec), LengthBeatsOf(p), p.IsLoop && p.Id == _runningId);
+            row.Update(p, _positions.Format(p.StartSec, _firstDownbeatSec, _barPeriodSec), LengthBeatsOf(p), p.IsLoop && p.Id == _runningId);
             ordered.Add(row);
         }
         foreach (var id in _rowsById.Keys.Where(id => !live.Contains(id)).ToList())

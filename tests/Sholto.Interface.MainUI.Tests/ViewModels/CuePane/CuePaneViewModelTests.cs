@@ -4,6 +4,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
+using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
@@ -29,8 +30,8 @@ public class CuePaneViewModelTests
     private static CuePaneViewModel Pane(RecordingSender? sender = null)
     {
         sender ??= new();
-        var card = new CueDeckCardViewModel(0, new NoEvents(), sender);
-        return new CuePaneViewModel(card, new MemoryListViewModel(new MemoryCommands(0, sender)), Options.Create(new CuePaneOptions()), new FixedMotionPreference(false));
+        var card = new CueDeckCardViewModel(0, new NoEvents(), sender, new BarBeatFormatter());
+        return new CuePaneViewModel(card, new MemoryListViewModel(new MemoryCommands(0, sender), new BarBeatFormatter()), Options.Create(new CuePaneOptions()), new FixedMotionPreference(false));
     }
 
     [Fact]
@@ -198,7 +199,7 @@ public class CuePaneViewModelTests
         var changed = new DeckHotCuesChanged(0, [new HotCue(2, 65.4, CueColour.Pink, "Drop")]);
         cues.Handle(changed);
         Assert.True(pad.IsSet);
-        Assert.Equal("1:05", pad.TimeText);
+        Assert.Equal("1:05", pad.Position);   // no grid yet
         Assert.Equal("Drop", pad.Name);
 
         pad.Click();
@@ -209,6 +210,81 @@ public class CuePaneViewModelTests
         Assert.Equal((0, 2, CueColour.Blue, "Hook"), (update.Deck, update.Pad, update.Colour, update.Name));
         pad.Save();
         Assert.False(pad.IsEditing);
+    }
+
+    private static void Grid(CuePaneViewModel pane, int deck, double firstDownbeatSec, double barPeriodSec) =>
+        ((IEventHandler<DeckSectionsChanged>)pane.Card).Handle(
+            new DeckSectionsChanged(deck, [], new DeckPhraseGrid(0, 8), firstDownbeatSec, barPeriodSec, 100));
+
+    [Fact]
+    public void A_hot_cues_position_follows_its_own_decks_grid()
+    {
+        var pane = Pane();
+        var pad = pane.Card.Pads[2];
+        Cues(pane, new HotCue(2, 65.5, CueColour.Pink));
+        var told = new List<string?>();
+        pad.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+
+        Grid(pane, 0, 0, 2.0);
+        Assert.Equal("33.4", pad.Position);
+        Assert.Contains(nameof(pad.Position), told);
+
+        Grid(pane, 1, 1, 4.0);   // the other deck's
+        Assert.Equal("33.4", pad.Position);
+
+        Grid(pane, 0, 0.5, 2.0);   // nudged
+        Assert.Equal("33.3", pad.Position);
+        Grid(pane, 0, 0.5, 1.0);   // another BPM
+        Assert.Equal("66.1", pad.Position);
+        Assert.Equal("", pane.Card.Pads[0].Position);
+
+        Grid(pane, 0, 0, 0);
+        Assert.Equal("1:05", pad.Position);
+    }
+
+    [Theory]
+    [InlineData(0, 2.0)]
+    [InlineData(0.37, 1.9)]
+    [InlineData(12, 2.0)]
+    [InlineData(0, 0)]
+    public void Both_sides_write_the_same_position_the_same_way(double firstDownbeatSec, double barPeriodSec)
+    {
+        var pane = Pane();
+        Grid(pane, 0, firstDownbeatSec, barPeriodSec);
+        pane.Memory.SetGrid(firstDownbeatSec, barPeriodSec);
+        foreach (var sec in new[] { 0, 3.9999999999, 10.5, 64.25, 301.7 })
+        {
+            Cues(pane, new HotCue(0, sec, CueColour.Pink));
+            Memory(pane, new MemoryPoint(1, sec, null, CueColour.Red, null, false));
+            Assert.NotEqual("", pane.Card.Pads[0].Position);
+            Assert.Equal(pane.Memory.Rows[0].Position, pane.Card.Pads[0].Position);
+        }
+    }
+
+    [Fact]
+    public void Jump_sends_one_seek_to_the_cue_and_an_empty_pad_sends_nothing()
+    {
+        var sender = new RecordingSender();
+        var pane = Pane(sender);
+        Cues(pane, new HotCue(2, 65.4, CueColour.Pink));
+
+        pane.Card.Pads[2].Jump();
+        pane.Card.Pads[1].Jump();
+
+        var seek = Assert.IsType<SeekDeck>(Assert.Single(sender.Sent));
+        Assert.Equal(0, seek.Deck);
+        Assert.Equal(65.4, seek.Seconds);
+        Assert.Equal(InterfaceIds.MainUI, seek.Origin.InterfaceId);
+        Assert.False(pane.Card.Pads[2].IsEditing);
+    }
+
+    [Fact]
+    public void Names_may_be_64_long_on_both_sides()
+    {
+        var pane = Pane();
+        Memory(pane, Flag);
+        Assert.Equal(64, pane.Card.Pads[0].MaxNameLength);
+        Assert.Equal(64, pane.Memory.Rows[0].MaxNameLength);
     }
 
     [Fact]

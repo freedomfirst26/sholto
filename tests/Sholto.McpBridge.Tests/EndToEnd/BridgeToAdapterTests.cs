@@ -48,7 +48,7 @@ public sealed class BridgeToAdapterTests : IAsyncLifetime
     public async Task Claude_side_list_and_call_reach_the_bus()
     {
         var tools = await _client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(26, tools.Count);
+        Assert.Equal(32, tools.Count);
         Assert.Contains("connection_status", tools.Select(tool => tool.Name));
 
         var result = await PlayAsync();
