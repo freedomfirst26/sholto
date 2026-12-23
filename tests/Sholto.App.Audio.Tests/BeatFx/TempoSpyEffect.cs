@@ -25,6 +25,4 @@ internal sealed class TempoSpyEffect : DeckEffect, ITempoSyncedEffect
     protected override void ResetState() { }
 
     protected override void ProcessBuffer(Span<float> buffer, int channels) { }
-
-    public override float ProcessSample(float sample, int channel) => sample;
 }

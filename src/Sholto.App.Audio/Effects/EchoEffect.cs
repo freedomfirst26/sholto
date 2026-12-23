@@ -78,15 +78,12 @@ public sealed class EchoEffect : DeckEffect, ITempoSyncedEffect
 
     private readonly int _sampleRate;
     private readonly int _capacityFrames;
-    // One ring buffer per channel — keeps left/right delay fully independent,
-    // so ProcessSample (called per-channel, no frame grouping) stays correct
-    // without needing to know about the other channel.
+    // One ring buffer per channel — keeps left/right delay fully independent.
     private readonly float[][] _delayLine;
 
     // Shared write cursor (index into every channel's ring buffer at once) —
     // valid as long as Process() advances it exactly once per frame, after
-    // every channel in that frame has read+written. See ProcessSample's doc
-    // for the (looser) guarantee it makes when called directly.
+    // every channel in that frame has read+written.
     private int _writePos;
 
     // Target delay length in samples — recomputed by SetTempo, read lock-free.
@@ -217,34 +214,5 @@ public sealed class EchoEffect : DeckEffect, ITempoSyncedEffect
 
         _writePos = writePos;
         _inputGain = gain;
-    }
-
-    public override float ProcessSample(float sample, int channel)
-    {
-        // Single-sample path: not the hot path (Process handles real
-        // playback), so gain ramping and the write-cursor advance happen
-        // per call here rather than once per frame. Correct for a single
-        // channel; if called for multiple channels of the same frame the
-        // cursor advances once per call instead of once per frame, which
-        // slightly desyncs L/R phase — acceptable since nothing in this
-        // codebase drives modifiers through ProcessSample today.
-        if ((uint)channel >= (uint)_delayLine.Length) return sample;
-
-        bool on = Volatile.Read(ref _enabled) != 0;
-        int delaySamples = Volatile.Read(ref _delaySamples);
-        float targetGain = on ? 1f : 0f;
-        _inputGain = _inputGain.SmoothToward(targetGain, _gainAlpha);
-
-        var line = _delayLine[channel];
-        int readPos = _writePos - delaySamples;
-        if (readPos < 0) readPos += _capacityFrames;
-        float delayed = line[readPos];
-
-        line[_writePos] = (sample * _inputGain + delayed * Feedback).FlushDenormal();
-        float output = sample * Dry + delayed * Wet;
-
-        _writePos++;
-        if (_writePos >= _capacityFrames) _writePos = 0;
-        return output;
     }
 }

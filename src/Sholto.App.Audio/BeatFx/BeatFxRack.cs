@@ -209,7 +209,4 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
         }
         if (start < frames) _members[_active].Process(buffer[(start * channels)..], channels);
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel) => sample; // not on any playback path
 }

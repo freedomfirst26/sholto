@@ -201,14 +201,6 @@ public sealed class BiquadEq3Band : DeckEffect
     private bool AtUnity(float t0, float t1, float t2, float g0, float g1, float g2) =>
         t0 == 1f && t1 == 1f && t2 == 1f && g0 == 1f && g1 == 1f && g2 == 1f;
 
-    public override float ProcessSample(float sample, int channel)
-    {
-        float lo  = _lpB.Step(_lpA.Step(sample, channel), channel);
-        float mid = _midLpB.Step(_midLpA.Step(_midHpB.Step(_midHpA.Step(sample, channel), channel), channel), channel);
-        float hi  = _hpB.Step(_hpA.Step(sample, channel), channel);
-        return lo * _gain0 + mid * _gain1 + hi * _gain2;
-    }
-
     /// <summary>One biquad section with per-channel state. RBJ Audio EQ Cookbook
     /// coefficients, Direct Form II Transposed.</summary>
     private sealed class Biquad

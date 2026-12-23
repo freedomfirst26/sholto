@@ -198,7 +198,4 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
         _wet = wet;
         _phase = phase;
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel) => sample; // not on any playback path
 }

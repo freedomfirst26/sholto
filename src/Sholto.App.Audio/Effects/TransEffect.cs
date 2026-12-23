@@ -179,8 +179,4 @@ public sealed class TransEffect : DeckEffect
 
         _gain = gain;
     }
-
-    /// <summary>Single-sample path: not used for real playback (see <see cref="EchoEffect.ProcessSample"/>);
-    /// passes the sample through untouched.</summary>
-    public override float ProcessSample(float sample, int channel) => sample;
 }

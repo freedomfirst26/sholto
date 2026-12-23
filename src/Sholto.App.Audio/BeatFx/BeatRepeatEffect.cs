@@ -24,8 +24,7 @@ namespace Sholto.App.Audio.BeatFx;
 /// / <see cref="SetTempo"/>; the audio thread reads it once per buffer via
 /// <c>Volatile.Read</c>. The capture buffer is a fixed-capacity array per
 /// channel, allocated once at construction, sized for the slowest tempo /
-/// longest roll this effect supports — no allocation in <see cref="Process"/>
-/// or <see cref="ProcessSample"/>.
+/// longest roll this effect supports — no allocation in <see cref="ProcessBuffer"/>.
 ///
 /// Mix 0 is dry out while capture and hold keep running.
 /// The press/release ramp snaps onto 0 or 1 (<see cref="SmoothingExtensions.SmoothToward"/>), so released it
@@ -58,9 +57,7 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 
     private readonly int _sampleRate;
     private readonly int _capacityFrames;
-    // One capture buffer per channel — keeps left/right fully independent, so
-    // ProcessSample (called per-channel, no frame grouping) stays correct
-    // without needing to know about the other channel.
+    // One capture buffer per channel — keeps left/right fully independent.
     private readonly float[][] _captureLine;
 
     // Target on/off — read lock-free; ramped into _repeatGain over ~5ms so a
@@ -75,7 +72,7 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
     // mid-hold (a BEAT arrow press), which restarts the capture at the new length.
     private int _periodSamples;
 
-    // Audio-thread-owned state (Process/ProcessSample only).
+    // Audio-thread-owned state (ProcessBuffer only).
     private bool _wasEnabled;
     private int _activePeriod = 1;
     private int _phase;
@@ -226,56 +223,5 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
         _phase = phase;
         _capturing = capturing;
         _wasEnabled = wasEnabled;
-    }
-
-    public override float ProcessSample(float sample, int channel)
-    {
-        // Single-sample path: not the hot path (Process handles real
-        // playback) — same caveat as EchoEffect.ProcessSample about
-        // multi-channel calls desyncing L/R phase; acceptable for the same
-        // reason (nothing in this codebase drives modifiers through
-        // ProcessSample today).
-        if ((uint)channel >= (uint)_captureLine.Length) return sample;
-
-        bool onTarget = Volatile.Read(ref _enabled) != 0;
-        if (onTarget && !_wasEnabled)
-        {
-            _activePeriod = Math.Clamp(Volatile.Read(ref _periodSamples), 1, _capacityFrames - 1);
-            _phase = 0;
-            _capturing = true;
-        }
-        else if (onTarget)
-        {
-            int target = Math.Clamp(Volatile.Read(ref _periodSamples), 1, _capacityFrames - 1);
-            if (target != _activePeriod)
-            {
-                _activePeriod = target;
-                _phase = 0;
-                _capturing = true;
-            }
-        }
-        _wasEnabled = onTarget;
-
-        float targetGain = onTarget ? 1f : 0f;
-        _repeatGain = _repeatGain.SmoothToward(targetGain, _gainAlpha);
-
-        var line = _captureLine[channel];
-        float repeated;
-        if (_capturing)
-        {
-            line[_phase] = sample;
-            repeated = sample;
-        }
-        else
-        {
-            repeated = line[_phase];
-        }
-
-        float output = sample * (1f - _repeatGain) + repeated * _repeatGain;
-
-        _phase++;
-        if (_phase >= _activePeriod) { _phase = 0; _capturing = false; }
-
-        return output;
     }
 }

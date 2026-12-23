@@ -182,7 +182,4 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
         _phase = phase;
         _writePos = writePos;
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel) => sample; // not on any playback path
 }

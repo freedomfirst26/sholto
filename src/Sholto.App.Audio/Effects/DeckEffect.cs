@@ -25,10 +25,10 @@ namespace Sholto.App.Audio.Effects;
 /// the injected <see cref="IEffectOutputStage"/> (<see cref="EffectOutputStage"/>);
 /// the sealed <see cref="Process"/> delegates to it, and it calls back into the
 /// effect's DSP through <see cref="IEffectDsp"/>. <see cref="RequestReset"/> may be
-/// called from any thread. <c>ProcessSample</c> ignores both Mix and reset.
+/// called from any thread.
 ///
 /// <see cref="EffectId"/> and <see cref="Params"/> are control-thread-only
-/// metadata: nothing on the per-buffer <c>Process</c>/<c>ProcessSample</c>
+/// metadata: nothing on the per-buffer <c>Process</c>
 /// path may read them — that path stays exactly as fast and
 /// allocation-free as it was before this change.
 /// </summary>
@@ -108,4 +108,7 @@ public abstract class DeckEffect : SoundModifier, IDeckEffectInfo, IEffectDsp
     /// <inheritdoc/>
     public sealed override void Process(Span<float> buffer, int channels)
         => _outputStage.Process(buffer, channels, this);
+
+    /// <summary>Not on any playback path: <see cref="Process"/> handles whole buffers. Passes the sample through.</summary>
+    public sealed override float ProcessSample(float sample, int channel) => sample;
 }

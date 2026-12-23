@@ -215,7 +215,4 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
         }
         _inputGain = gain;
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel) => sample; // not on any playback path
 }

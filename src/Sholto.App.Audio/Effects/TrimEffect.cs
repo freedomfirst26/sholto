@@ -127,14 +127,4 @@ public sealed class TrimEffect : DeckEffect
         }
         _gain = gain;
     }
-
-    /// <inheritdoc/>
-    public override float ProcessSample(float sample, int channel)
-    {
-        // Single-sample path: not the hot path (Process handles real playback).
-        float target = Volatile.Read(ref _targetGain);
-        _gain += (target - _gain) * _alpha;
-        if (MathF.Abs(target - _gain) < SnapEpsilon) _gain = target;
-        return sample * _gain;
-    }
 }

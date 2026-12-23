@@ -66,7 +66,6 @@ public sealed class CrushEffect : DeckEffect
     private float _amount = DefaultAmount;
     private float _phase = 1f;          // >= 1 forces a capture on the next frame
     private readonly float[] _held;     // the sampled-and-quantised value, per channel
-    private readonly float[] _samplePhase;
 
     /// <summary>Knob position a fresh effect starts at: about 5.5 bits and an 8x hold.</summary>
     public const float DefaultAmount = 0.5f;
@@ -86,10 +85,8 @@ public sealed class CrushEffect : DeckEffect
         ];
         int channels = Math.Max(1, format.Channels);
         _held = new float[channels];
-        _samplePhase = new float[channels];
         _gainAlpha = 1f - MathF.Exp(-1f / (0.005f * format.SampleRate));
         _amountAlpha = 1f - MathF.Exp(-1f / (AmountSmoothSeconds * format.SampleRate));
-        _samplePhase.AsSpan().Fill(1f);
     }
 
     /// <summary>Engage (true) or release (false). Safe to call from any thread.</summary>
@@ -111,7 +108,6 @@ public sealed class CrushEffect : DeckEffect
         _gain = 0f;
         _phase = 1f;
         Array.Clear(_held);
-        _samplePhase.AsSpan().Fill(1f);
     }
 
     /// <summary>Bit depth for a knob position.</summary>
@@ -166,32 +162,5 @@ public sealed class CrushEffect : DeckEffect
         _gain = gain;
         _amount = amount;
         _phase = phase;
-    }
-
-    public override float ProcessSample(float sample, int channel)
-    {
-        // Single-sample path: not the hot path (Process handles real playback). Each channel keeps its
-        // own hold phase here, since the calls are not grouped into frames.
-        if ((uint)channel >= (uint)_held.Length) return sample;
-
-        bool on = Volatile.Read(ref _enabled) != 0;
-        float targetGain = on ? 1f : 0f;
-        _gain += (targetGain - _gain) * _gainAlpha;
-        if (MathF.Abs(targetGain - _gain) < SnapEpsilon) _gain = targetGain;
-        float amountTarget = Volatile.Read(ref _amountTarget);
-        _amount += (amountTarget - _amount) * _amountAlpha;
-        if (MathF.Abs(amountTarget - _amount) < AmountSnapEpsilon) _amount = amountTarget;
-
-        float phase = _samplePhase[channel] + 1f / HoldFor(_amount);
-        if (phase >= 1f)
-        {
-            phase -= 1f;
-            if (phase >= 1f) phase = 0f;
-            float half = MathF.Pow(2f, BitsFor(_amount) - 1f) * _reference;
-            _held[channel] = MathF.Floor(sample * half + 0.5f) / half;
-        }
-        _samplePhase[channel] = phase;
-
-        return sample + (_held[channel] - sample) * _gain;
     }
 }
