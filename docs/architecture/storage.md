@@ -2,13 +2,13 @@
 
 Part of the [architecture overview](README.md).
 
-The SQLite library behind EF Core: analysis cache, settings, crates, markers and tags.
+The SQLite library behind EF Core: analysis cache, settings, crates, markers, tags, set lists and detected vocals.
 
 ## Projects
 
 | Project | Owns |
 |---|---|
-| [`Sholto.App.Storage`](../../src/Sholto.App.Storage/README.md) | EF Core and SQLite persistence: `SholtoDbContext`, migrations, analysis stores, settings store, crates, markers, tags, backup. |
+| [`Sholto.App.Storage`](../../src/Sholto.App.Storage/README.md) | EF Core and SQLite persistence: `SholtoDbContext`, migrations, analysis stores, settings store, crates, markers, tags, set lists, detected vocals, backup. |
 
 ## Project references
 

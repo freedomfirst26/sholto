@@ -17,6 +17,9 @@ public class LibraryUpgradeTests
     /// <summary>The last migration v1.4.2 shipped with.</summary>
     private const string ReleasedMigration = "20261217232203_AddTrackRating";
 
+    /// <summary>The last migration before set lists.</summary>
+    private const string BeforeSetLists = "20261220190000_AddHotCueMode";
+
     private const string TrackA = "0b5c4d1e-3f2a-4b6c-8d7e-9f0a1b2c3d4e";
     private const string TrackB = "1c6d5e2f-4a3b-4c7d-9e8f-0a1b2c3d4e5f";
 
@@ -92,6 +95,38 @@ public class LibraryUpgradeTests
         Assert.Equal(
             [new MemoryPoint(1, 12.5, null, CueColour.Red, null, false)],
             await new SqliteMemoryPointStore(factory).ListAsync(Guid.Parse(TrackA)));
+    }
+
+    [Fact]
+    public async Task Adding_set_lists_keeps_every_row_and_starts_with_none()
+    {
+        using var temp = new TempSqliteDatabase();
+        await CreateReleasedLibraryAsync(temp.Path);
+        await using (var db = new SholtoDbContext(((ISholtoDbContextOptionsFactory)new SholtoDbContextOptionsFactory()).Create(temp.Path)))
+            await db.GetService<IMigrator>().MigrateAsync(BeforeSetLists, TestContext.Current.CancellationToken);
+        using (var connection = Open(temp.Path))
+        using (var fill = connection.CreateCommand())
+        {
+            fill.CommandText = $"""
+                INSERT INTO ImportedGrids (TrackId, Bpm, DownbeatSec, ImportedAt) VALUES ('{TrackB}', 127.5, 0.31, '2026-12-01 20:00:00');
+                INSERT INTO VocalRegionEdits (Id, TrackId, StartSec, EndSec, Kind) VALUES (4, '{TrackA}', 10.5, 20.25, 1);
+                """;
+            fill.ExecuteNonQuery();
+        }
+        var columns = Columns(temp.Path);
+        var before = Rows(temp.Path, columns);
+        Assert.All(before, table => Assert.NotEmpty(table.Value));
+
+        await new ContextCapturingStorage().OpenAsync(temp.Path);
+
+        var after = Columns(temp.Path);
+        string[] added = ["SetListEntries", "SetListJoins", "SetLists", "VocalDetections"];
+        Assert.Equal(added, after.Keys.Except(columns.Keys).Order(StringComparer.Ordinal));
+        foreach (var (table, names) in columns) Assert.Equal(names, after[table]);
+        var rows = Rows(temp.Path, after);
+        foreach (var (table, old) in before) Assert.Equal(old, rows[table]);
+        Assert.All(added, table => Assert.Empty(rows[table]));
+        Assert.Equal(["ok"], Query(temp.Path, "PRAGMA integrity_check;"));
     }
 
     /// <summary>Builds the library at v1.4.2's schema, fills it, and returns the migrations added since.</summary>

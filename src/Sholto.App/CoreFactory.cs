@@ -117,7 +117,7 @@ public sealed class CoreFactory(
         var batchAnalyzers = new LibraryBatchAnalyzerFactory(_decoder, _keyStore, _keyAnalyzer, decks, library, _batchOptions, _logs, _batchScheduling);
         // One runner for the app's life, set lists on or off. Building it starts nothing.
         var analysisRunner = new LibraryAnalysisRunner(batchAnalyzers, catalog, library, _appThread, _logs.Create("LibraryAnalysis"));
-        var trackListAnalysis = new TrackListAnalysisHandler(trackList, catalog, library, batchAnalyzers, _appThread, _publisher, _logs.Create("TrackListAnalysis"));
+        var trackListAnalysis = new TrackListAnalysisHandler(trackList, analysisRunner, _publisher, _logs.Create("TrackListAnalysis"));
         var setLists = _setListOptions is not { } setOptions ? null : new SetListStackFactory(library, catalog, analysisRunner, _sectionLayouts,
             _barFeatures, new VocalRegionsFactory(), _appThread, _publisher, _time, setOptions, _logs).Create();
         var membership = new CrateMembershipCache(library);
