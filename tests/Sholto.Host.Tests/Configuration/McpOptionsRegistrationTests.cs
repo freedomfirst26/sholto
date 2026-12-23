@@ -3,20 +3,24 @@ using Sholto.Interface.MainUI.Configuration;
 
 namespace Sholto.Host.Tests.Configuration;
 
-/// <summary>The MCP adapter is off unless settings.json says so, and its options are registered at their defaults.</summary>
+/// <summary>The MCP adapter is on unless settings.json says otherwise, and its options are registered at their defaults.</summary>
 public sealed class McpOptionsRegistrationTests
 {
     [Fact]
-    public void Mcp_is_off_by_default() => Assert.False(new FeatureOptions().Mcp);
+    public void Mcp_is_on_by_default() => Assert.True(new FeatureOptions().Mcp);
 
-    [Fact]
-    public void The_mcp_flag_is_read_from_settings_json()
+    [Theory]
+    [InlineData("""{ "Features": { "Mcp": true } }""", true)]
+    [InlineData("""{ "Features": { "Mcp": false } }""", false)]
+    [InlineData("""{ "Features": { "PhraseTransitions": true } }""", true)]
+    [InlineData("{}", true)]
+    public void The_mcp_flag_is_read_from_settings_json(string json, bool on)
     {
         var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
         try
         {
-            File.WriteAllText(path, """{ "Features": { "Mcp": true } }""");
-            Assert.True(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().Mcp);
+            File.WriteAllText(path, json);
+            Assert.Equal(on, new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().Mcp);
         }
         finally { File.Delete(path); }
     }

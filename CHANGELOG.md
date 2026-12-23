@@ -24,7 +24,7 @@ changed at the decks, not which class moved.
 - **Memory cues live in the hot-cue slide-out.** A small switch at the top of the list flips it between your hot cues and the track's memory cues and saved loops. Click a memory cue's bar number to jump there, click its row to rename or recolour it, star the active loop, or delete it. A track with only memory cues or saved loops opens the list on that side by itself. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 - **Auto gain.** Every track now plays at the same loudness: Sholto measures how loud each track really is while it analyses it and turns loud masters down and quiet ones up, so you no longer ride TRIM on each new track (TRIM still works on top). A chip beside the key shows how much each deck is turned up or down. It is on from the start; switch it off with Settings ▸ Auto gain.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
-- **Drive Sholto from Claude Code (optional, off by default).** Turn on Mcp under Features in settings.json and register the sholto-mcp bridge: Claude can then search the library, load, cue, play and mix on the open app, and read back what it did.
+- **Bring your own AI assistant.** Connect Claude Code with [one command](https://github.com/freedomfirst26/sholto/blob/main/docs/install.md#connect-an-ai-assistant-optional), then ask it to search your library, load, cue, play and mix on the open app, and it reads back what it did. It is on by default and nothing outside this computer can reach it; the AI assistant switch in Settings ▸ Settings… turns it off.
 
 ### Improved
 

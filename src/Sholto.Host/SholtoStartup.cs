@@ -14,10 +14,10 @@ using Sholto.App.Settings;
 using Sholto.App.SystemResources;
 using Sholto.App.Audio.Dropouts;
 using Sholto.Interface.Controller.Midi;
-using Sholto.Interface.Mcp;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Host.AssistantAccess;
 using Sholto.Host.Configuration;
 using Sholto.Host.Platform;
 using Sholto.Host.Stacks;
@@ -73,10 +73,9 @@ public sealed class SholtoStartup : IApplicationStartup
     private readonly IAppThread _appThread;
     private readonly ICommandSender _sender;
     private readonly ITrayFactory _trayFactory;
-    private readonly IMcpAdapterFactory _mcpAdapterFactory;
+    private readonly IAssistantAccessSwitch _assistantAccess;
     private readonly ILog _log;
     private IDisposable? _tray;
-    private IMcpAdapter? _mcp;
 
     public SholtoStartup(AppStack appStack)
     {
@@ -98,7 +97,7 @@ public sealed class SholtoStartup : IApplicationStartup
         _appThread = appStack.AppThread;
         _sender = appStack.Sender;
         _trayFactory = appStack.TrayFactory;
-        _mcpAdapterFactory = appStack.McpAdapterFactory;
+        _assistantAccess = appStack.AssistantAccess;
         _log = appStack.Logs.Create("");
     }
 
@@ -165,6 +164,11 @@ public sealed class SholtoStartup : IApplicationStartup
 
     private void InitializeServices(MainViewModel vm, CoreStack core, IClassicDesktopStyleApplicationLifetime desktop)
     {
+        // The AI assistant switch (on by default): a per-user socket the sholto-mcp bridge talks to. Before the lifecycle opens
+        // the database, so that a saved "off" is read first. What an assistant asks for runs on this thread, so not before
+        // this method has finished.
+        _assistantAccess.Start();
+
         var controllerStack = _controllerStackFactory.Build(_options.Controllers.Value);
         _mappingRegistry = controllerStack.MappingRegistry;
 
@@ -193,12 +197,6 @@ public sealed class SholtoStartup : IApplicationStartup
         var inputStack = _inputStackFactory.Build(_controller, core, keyboard,
             _options, _frameClock, _appThread, _masterCueOutput, lifecycle);
         _inputStack = inputStack;
-        // The MCP adapter (Features.Mcp, off by default): a per-user socket the sholto-mcp bridge talks to.
-        if (_options.Feature.Value.Mcp)
-        {
-            _mcp = _mcpAdapterFactory.Create();
-            _mcp.Start();
-        }
         // The magnet's link state reaches the view model as an event the App publishes
         // (MagnetLinkChanged), so nothing is wired here.
 
@@ -236,7 +234,7 @@ public sealed class SholtoStartup : IApplicationStartup
 
         desktop.Exit += (_, _) =>
         {
-            _mcp?.Dispose();
+            _assistantAccess.Dispose();
             _resourceMonitor.Dispose();
             _xrunMonitor.Dispose();
             _inputStack?.Dispose();

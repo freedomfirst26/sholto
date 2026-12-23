@@ -86,7 +86,7 @@ command and never runs sudo. `./sholto-setup verify` reports it too, and
 Sholto's system report (the status dot) has a **Real-time audio** line with the exact command.
 
 The archive holds the `Sholto` program, `sholto-setup` (the installer), `sholto-stems` (the stem
-separator), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`,
+separator), `sholto-mcp` (what an AI assistant starts to reach Sholto), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`,
 `THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon).
 
 ### Option 3 — build from source
@@ -111,6 +111,19 @@ Open **Sholto** from your app menu (added by the one-command install), or run th
 ```
 
 If you installed elsewhere, use that folder instead (`$SHOLTO_DIR/Sholto`).
+
+## Connect an AI assistant (optional)
+
+Sholto can take requests from an AI assistant on the same computer. For Claude Code, run this once, then start a new session:
+
+```bash
+claude mcp add --transport stdio --scope user sholto -- "$HOME/sholto/sholto-mcp"
+```
+
+- Installed Sholto somewhere else? Put that folder in place of `$HOME/sholto`.
+- Registered a build from source before? Run `claude mcp remove --scope user sholto` first.
+
+What to ask it, and how to switch it off: [Bring your own AI](bring-your-own-ai.md).
 
 ## First run
 

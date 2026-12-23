@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Sholto.Interface.MainUI.Views;
 
-/// <summary>The Settings modal's body (Settings ▸ Settings…): two cards, the backspin time and distance knobs.
+/// <summary>The Settings modal's body (Settings ▸ Settings…): the backspin time and distance knobs and the AI assistant switch.
 /// <see cref="Controls.Modal.ModalShell"/> supplies the scrim, panel,
 /// title, Close button and keys.</summary>
 public partial class SettingsOverlay : UserControl

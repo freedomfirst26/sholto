@@ -287,7 +287,7 @@ public sealed class ToolRunnerTests
         var result = await Answer(call);
 
         Assert.True(result.IsError);
-        Assert.Equal(["error:Sholto is shutting down"], _replies.Calls);
+        Assert.Equal(["error:Sholto is closing, or its AI assistant switch was turned off"], _replies.Calls);
     }
 
     [Fact]
@@ -302,7 +302,7 @@ public sealed class ToolRunnerTests
         var result = await Answer(call);
 
         Assert.True(result.IsError);
-        Assert.Equal(["error:Sholto is shutting down"], _replies.Calls);
+        Assert.Equal(["error:Sholto is closing, or its AI assistant switch was turned off"], _replies.Calls);
         Assert.Equal(0, tool.Invocations);
     }
 

@@ -2,7 +2,7 @@
 
 You pick the songs and you play them. An AI assistant you already use can help with the work around that, when you ask it to, in your own words. A suggestion is only ever an answer to your question.
 
-You bring the assistant. Sholto has none inside, and nothing can connect until you turn this on.
+You bring the assistant. Sholto has none inside, and nothing connects until you connect it.
 
 It is made with **MCP**, an open standard that lets an AI assistant use other programs.
 
@@ -13,12 +13,11 @@ It is made with **MCP**, an open standard that lets an AI assistant use other pr
 - Get songs ready: named hot cues, tags and star ratings.
 - Load, start, sync and loop the decks, to practise a mix or test Sholto.
 
-It is an early version: off by default, turned on in a settings file, and part of it has to be [built from source](#connecting-your-assistant).
+It comes with Sholto. [Connecting your assistant](#connecting-your-assistant) takes one command, and a switch in Settings turns it off.
 
 **Coming soon**
 
 - [Talking a set list into shape](#coming-soon-talk-your-set-into-shape): your songs, in the order you describe, with the joins planned.
-- The connecting program included in the download, and a switch in Settings.
 
 ## What to ask for today
 
@@ -50,36 +49,21 @@ Handy for repeating a bug or checking a build. All the tools are listed in [For 
 
 ## Connecting your assistant
 
-<!-- BYO-AI launch: replace steps 1 and 2 with the bridge from the download ("$HOME/sholto/sholto-mcp"), and the switch-off text with the Settings switch -->
 Your assistant has to speak MCP and run on the same computer as Sholto. The steps below are for [Claude Code](https://claude.com/claude-code). Other assistants have their own way to add an MCP program; we haven't tried them with Sholto yet.
 
-For now this needs a terminal and the .NET 10 SDK, which `install.sh` sets up when you [build from source](install.md#option-3--build-from-source).
-
-1. **Turn it on in Sholto.** Put this in `~/.config/sholto/settings.json` (create the file if it isn't there; if it is, keep what it already holds), then restart Sholto.
-
-   ```json
-   { "Features": { "Mcp": true } }
-   ```
-
-2. **Build `sholto-mcp`,** the small program that passes messages between the two. It is not in the download yet.
+1. **Tell Claude Code about Sholto,** once, in a terminal. If you installed Sholto somewhere else, use that folder.
 
    ```bash
-   git clone https://github.com/freedomfirst26/sholto.git
-   cd sholto
-   dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -o "$HOME/.local/share/sholto/mcp"
+   claude mcp add --transport stdio --scope user sholto -- "$HOME/sholto/sholto-mcp"
    ```
 
-3. **Tell Claude Code about it,** once.
+2. **Try it.** With Sholto open, start a new Claude Code session and ask: *"What's on my decks in Sholto?"*
 
-   ```bash
-   claude mcp add --transport stdio --scope user sholto -- "$HOME/.local/share/sholto/mcp/sholto-mcp"
-   ```
+**It says it can't reach Sholto?** Check that Sholto is open, that only one is running, and that **AI assistant** is on in **Settings ▸ Settings…**. If something is wrong, the switch says what. More: [When it does not answer](developers.md#when-it-does-not-answer).
 
-4. **Try it.** With Sholto open, start a new Claude Code session and ask: *"What's on my decks in Sholto?"*
+**To switch it off,** turn off **AI assistant** in **Settings ▸ Settings…**. A connected assistant is cut off at once, and nothing listens until you turn it on again. Sholto remembers your choice.
 
-**It says it can't reach Sholto?** Check that Sholto is open, that only one is running, and that you restarted it after step 1. More: [When it does not answer](developers.md#when-it-does-not-answer).
-
-**To switch it off,** change `true` to `false` in the settings file and restart Sholto. Nothing listens until you turn it on again.
+![Settings, with the AI assistant switch under the two Backspin knobs](../pictures/settings-platter-feel.webp)
 
 ## What stays with you
 
@@ -97,9 +81,9 @@ Sholto refuses to replace a song that is playing, jump around in it, or delete a
 
 ## Privacy
 
-<!-- BYO-AI launch: if MCP is on by default, the first point becomes "Nothing connects until you connect it", and add set lists to what the assistant reads -->
-- **Off until you turn it on.** Until then nothing listens and no assistant can connect. Sholto never looks for one or contacts one.
-- **Only this computer.** Other computers, other users and web pages can't reach it. Once it is on, programs you run under your own login can.
+<!-- BYO-AI launch: add set lists to what the assistant reads -->
+- **Nothing connects until you connect it.** Sholto listens for an assistant on this computer, but never looks for one or contacts one. With the switch off, nothing listens.
+- **Only this computer.** Other computers, other users and web pages can't reach it. While it is on, programs you run under your own login can.
 - **Sholto sends nothing over the internet for this. Your assistant may.** Most assistants run on their maker's servers, so what yours reads from Sholto goes there: song titles, artists, genres, tags and ratings, what is on your decks, and where the files are on your computer, which can include your user name. The music itself is not sent. That company's privacy policy covers the rest.
 
 ## Coming soon: talk your set into shape
@@ -114,5 +98,3 @@ You pick the songs, then say how the set should run. Your assistant puts them in
 3. **Change your mind.** Drag a song or click a join to change it by hand, or say it: *"I moved Low Tide to open. Redo the joins around it."*
 4. **Ask what would fit.** *"What would fit between Night Ferry and Paper Satellites?"* You get a few songs from your own library. Pick one and it goes in. If you like none of them, nothing changes.
 5. **Play it.** Press START, then PLAY. Sholto loads each next song and starts it on the bar you planned. **You do the fades**, and you can take over at any moment.
-
-Two more things come with it: `sholto-mcp` in the download, so there is nothing to build, and a switch in Settings to turn the connection off.

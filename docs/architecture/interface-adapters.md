@@ -14,7 +14,7 @@ What the DJ touches: the window, the DDJ-FLX4 and the keyboard, plus an optional
 | [`Sholto.Interface.Controller.Mappings`](../../src/Sholto.Interface.Controller.Mappings/README.md) | Per-device MIDI mappings, bytes to `ControllerEvent` and lights back to bytes: `ControllerMappingCatalog` and the `DdjFlx4/` mapping. |
 | [`Sholto.Interface.Faceplate`](../../src/Sholto.Interface.Faceplate/README.md) | The on-screen controller guide: overlay, view models, device-agnostic parts. Joined to the Controller by gesture name only. |
 | [`Sholto.Interface.Faceplate.Devices`](../../src/Sholto.Interface.Faceplate.Devices/README.md) | Per-device faceplate layouts (`DdjFlx4/`): the drawing and the guide JSON. |
-| [`Sholto.Interface.Mcp`](../../src/Sholto.Interface.Mcp/README.md) | The MCP adapter: a per-user Unix socket whose requests become Commands and Queries; behind `Features.Mcp`, off by default. |
+| [`Sholto.Interface.Mcp`](../../src/Sholto.Interface.Mcp/README.md) | The MCP adapter: a per-user Unix socket whose requests become Commands and Queries; on by default, with a switch in Settings. |
 
 ## Project references
 
@@ -28,7 +28,7 @@ What the DJ touches: the window, the DDJ-FLX4 and the keyboard, plus an optional
 
 ## Threads and processes
 
-The main process. A raw-MIDI reader task, and the UI thread. With `Features.Mcp` on, also the thread pool, for the MCP socket.
+The main process. A raw-MIDI reader task, and the UI thread. With the AI assistant switch on, also the thread pool, for the MCP socket.
 
 - `Sholto.Interface.MainUI`: The UI thread. Heavy visuals compute off-thread and post back to it.
 - `Sholto.Interface.Keyboard`: The UI thread (Avalonia key events).
@@ -46,7 +46,7 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 
 - **A. Controller to deck to audio.** Jog, pad or fader moves; MIDI bytes arrive at `AlsaRawMidi` and `MidiManager` turns them into a `ControllerEvent` with the FLX4 mapping (both on the reader task); `ControllerInput` posts its drain to the UI thread; there `GestureRecognizer` and `GestureCommandTranslator` make a Command; `DataBus.Send` hands it on. Back out: deck Events on the bus reach view models and `ControllerFeedback` (LEDs over MIDI).
 - **B (UI side).** Library rows and analysis progress arrive as Events and update the track list.
-- **An MCP tool call** (only with `Features.Mcp` on):
+- **An MCP tool call** (only with the AI assistant switch on):
   1. `sholto-mcp` connects and writes one JSON line. `SocketEndpoint` reads it on the thread pool and `WireCodec` decodes it.
   2. `ToolRunner` posts the call to the UI thread through `IAppThread` and waits for the answer off it, for at most 45 seconds.
   3. On the UI thread the tool checks its arguments and `AppSnapshot` (the last value of each state Event), then sends ordinary Commands on the bus.

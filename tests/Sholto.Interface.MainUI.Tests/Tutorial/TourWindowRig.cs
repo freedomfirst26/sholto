@@ -41,6 +41,7 @@ internal sealed class TourWindowRig
             Options.Create(new TutorialOptions()), Options.Create(new GuideOptions()), new TourMenuViewModelFactory());
         var app = new TestMainViewModelFactory(tours).Create(new AudioFileDecoder([]));
         Vm = app.Vm;
+        Bus = app.Bus;
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), app.Bus, app.Bus).Create(new DdjFlx4Faceplate());
         Window = new MainWindow(overlay, themes.Catalog, Router, new AppIconFactory(), new ThemeBrushesFactory(),
@@ -50,6 +51,9 @@ internal sealed class TourWindowRig
     }
 
     public DataBus TourBus { get; } = new(new ThrowingFailureSink());
+
+    /// <summary>The bus the main view model is on.</summary>
+    public DataBus Bus { get; }
 
     public RecordingModalKeyRouter Router { get; } = new();
 

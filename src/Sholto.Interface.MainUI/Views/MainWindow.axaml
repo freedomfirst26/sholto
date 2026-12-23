@@ -803,7 +803,7 @@
         <modal:ModalShell.HeaderAccessory><v:LayoutWizardStepper/></modal:ModalShell.HeaderAccessory>
         <modal:ModalShell.Body><v:LayoutWizardOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
-    <!-- Settings ▸ Settings…: the backspin time and distance knobs, applied live and saved by the App. -->
+    <!-- Settings ▸ Settings…: the backspin knobs and the AI assistant switch, applied live and saved by the App. -->
     <modal:ModalShell Modal="{Binding Settings}">
         <modal:ModalShell.Body><v:SettingsOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
