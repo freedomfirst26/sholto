@@ -35,9 +35,6 @@ public class CommandHandlersFactoryTests
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
-        // MCP adapter plan: these two commands (Task 0) exist before their handlers (Task 1, which deletes these lines and the doubles).
-        registry.Register<SeekDeck>(new PendingSeekDeckHandler());
-        registry.Register<Sholto.Data.Loading.LoadTrackIntoDeck>(new PendingLoadTrackIntoDeckHandler());
         return (registry, bus);
     }
 
