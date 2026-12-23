@@ -82,6 +82,7 @@ internal static class Program
         {
             bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(setLists);
             bus.Register<GetSetList, Task<SetListDetail?>>(setLists);
+            bus.Register<GetSongOverview, Task<SongOverview?>>(setLists);
             bus.Register<SaveSetList>(setLists);
         }
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
