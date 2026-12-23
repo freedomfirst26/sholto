@@ -115,12 +115,12 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 ### The tools
 
-`connection_status` is answered by the bridge; the other 25 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+`connection_status` is answered by the bridge; the other 31 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
 
 | Tool | Inputs | What it does |
 |---|---|---|
 | `connection_status` | none | Says whether Sholto can be reached, on which socket, and what to do if not. Works with Sholto closed. |
-| `get_state` | `deck?` | Reads both decks, the mixer and the transition, or one deck and the mixer. |
+| `get_state` | `deck?` | Reads both decks (with their hot cues, memory cues and saved loops), the mixer and the transition, or one deck and the mixer. |
 | `search_library` | `query?`, `for_deck?`, `limit?` | Searches the library, best match for that deck first: 10 rows unless asked, at most 50. |
 | `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. A deck that already holds the track is left as it is, playing or not. |
 | `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
@@ -131,7 +131,13 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `cue` | `deck` | Taps CUE: playing, it stops at the cue point; paused elsewhere, it sets the cue point there. |
 | `set_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Saves a hot cue at the playhead on an empty pad. |
 | `jump_to_hot_cue` | `deck`, `pad`, `while_playing?` | Moves the playhead to a saved hot cue. It never starts a stopped deck. |
+| `edit_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Renames or recolours a saved hot cue. What is left out stays; an empty name clears it. |
 | `delete_hot_cue` | `deck`, `pad`, `confirm` | Deletes a saved hot cue for good. |
+| `set_memory_cue` | `deck`, `name?`, `colour?` | Saves a memory cue at the playhead and answers with its id. Refused while a loop runs. |
+| `set_saved_loop` | `deck`, `name?`, `colour?` | Saves the running loop with the track and answers with its id. |
+| `jump_to_memory_cue` | `deck`, `id`, `while_playing?` | Moves the playhead to a memory cue, or to a saved loop's start and loops it. It never starts a stopped deck. |
+| `edit_memory_cue` | `deck`, `id`, `name?`, `colour?` | Renames or recolours a memory cue or a saved loop. |
+| `delete_memory_cue` | `deck`, `id`, `confirm` | Deletes a memory cue or a saved loop for good. |
 | `set_loop` | `deck`, `beats` | Loops 0.25, 0.5, 1, 2, 4, 8, 16 or 32 beats, or resizes the running loop. |
 | `exit_loop` | `deck` | Stops the loop. |
 | `set_crossfader` | `position` | 0 is deck 1, 1 is deck 2. |
@@ -149,8 +155,8 @@ Ratings and tags go into Sholto's library database; no tool writes to an audio f
 
 ### What it refuses
 
-- **Deleting** (`delete_hot_cue`, `remove_track_tag`) needs `confirm: true`.
-- **Cutting what the audience hears** needs saying so: `load_track` onto a playing deck needs `replace_playing: true`; `seek` and `jump_to_hot_cue` on a playing deck need `while_playing: true`.
+- **Deleting** (`delete_hot_cue`, `delete_memory_cue`, `remove_track_tag`) needs `confirm: true`.
+- **Cutting what the audience hears** needs saying so: `load_track` onto a playing deck needs `replace_playing: true`; `seek`, `jump_to_hot_cue` and `jump_to_memory_cue` on a playing deck need `while_playing: true`.
 - **Repeating a call is safe** for the on/off controls. `play` on a playing deck, muting a muted stem or queueing a transition that is already queued changes nothing.
 
 ### When it does not answer
@@ -171,7 +177,7 @@ The socket is `$XDG_RUNTIME_DIR/sholto/mcp.sock`, or `~/.config/sholto/run/mcp.s
 
 ### Not in this version
 
-Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, memory cues, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
+Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, starring or moving a memory cue or saved loop, a hot cue's Play or Hold mode, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
 
 ## Beat model file
 

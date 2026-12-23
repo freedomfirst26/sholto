@@ -215,6 +215,12 @@ public partial class CuePane : UserControl
         if (pad.IsEditing) Edit(button, pad);
     }
 
+    private void OnPadGoToClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        PadOf(sender)?.Jump();
+    }
+
     private void OnPadModeClick(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;

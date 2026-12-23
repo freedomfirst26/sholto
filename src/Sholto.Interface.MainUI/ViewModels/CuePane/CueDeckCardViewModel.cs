@@ -9,11 +9,11 @@ using Sholto.Interface.MainUI.Controls.MemoryMarks;
 
 namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 
-/// <summary>One deck's card in the cue pane: its eight hot-cue pads and its memory-cue / saved-loop list, kept in
-/// step with the App's <see cref="DeckHotCuesChanged"/>. The pane is for managing hot cues: jumping stays on the
-/// controller pads and the waveform, and memory cues and loops live in the memory overlay.</summary>
+/// <summary>The hot-cue side of a deck's slide-out: its eight pads, kept in step with the App's
+/// <see cref="DeckHotCuesChanged"/> and, for their bar numbers, the deck's grid. The memory cues and saved loops on the
+/// other side are the deck's <see cref="Memory.MemoryListViewModel"/>.</summary>
 public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler<DeckHotCuesChanged>,
-    IEventHandler<DeckContentChanged>
+    IEventHandler<DeckContentChanged>, IEventHandler<DeckSectionsChanged>
 {
     private const int PadCount = MemoryMarkMetrics.HotCuePadCount;
 
@@ -23,13 +23,14 @@ public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler
     private int _setCount;
     private bool _awaitingFirstCues;
 
-    public CueDeckCardViewModel(int deck, IEventSubscriber subscriber, ICommandSender sender)
+    public CueDeckCardViewModel(int deck, IEventSubscriber subscriber, ICommandSender sender, IBarBeatFormatter positions)
     {
         _deck = deck;
         _sender = sender;
-        for (var i = 0; i < PadCount; i++) Pads.Add(new CuePadViewModel(deck, i, sender));
+        for (var i = 0; i < PadCount; i++) Pads.Add(new CuePadViewModel(deck, i, sender, positions));
         subscriber.Subscribe<DeckContentChanged>(this);
         subscriber.Subscribe<DeckHotCuesChanged>(this);
+        subscriber.Subscribe<DeckSectionsChanged>(this);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -78,6 +79,12 @@ public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler
         if (count == _setCount) return;
         _setCount = count;
         Notify(nameof(SetCount));
+    }
+
+    void IEventHandler<DeckSectionsChanged>.Handle(in DeckSectionsChanged e)
+    {
+        if (e.Deck != _deck) return;
+        foreach (var pad in Pads) pad.SetGrid(e.FirstDownbeatSec, e.BarPeriodSec);
     }
 
     private void Notify([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

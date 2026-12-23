@@ -21,6 +21,8 @@ internal sealed class DeckReplyWriter
         WriteMix(json, deck);
         json.WriteRounded("cue_seconds", deck.CuePoint.PositionSec);
         WriteHotCues(json, deck);
+        WriteMemoryCues(json, deck);
+        WriteSavedLoops(json, deck);
         WriteLoop(json, deck);
         WriteStems(json, deck);
         WriteSections(json, deck);
@@ -85,6 +87,40 @@ internal sealed class DeckReplyWriter
             json.WriteString("name", cue.Name);
             json.WriteLower("colour", cue.Colour);
             json.WriteLower("mode", cue.Mode);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    }
+
+    private void WriteMemoryCues(Utf8JsonWriter json, DeckSnapshot deck)
+    {
+        json.WriteStartArray("memory_cues");
+        foreach (var point in deck.MemoryPoints)
+        {
+            if (point.IsLoop) continue;
+            json.WriteStartObject();
+            json.WriteNumber("id", point.Id);
+            json.WriteRounded("seconds", point.StartSec);
+            json.WriteString("name", point.Name);
+            json.WriteLower("colour", point.Colour);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    }
+
+    private void WriteSavedLoops(Utf8JsonWriter json, DeckSnapshot deck)
+    {
+        json.WriteStartArray("saved_loops");
+        foreach (var point in deck.MemoryPoints)
+        {
+            if (!point.IsLoop) continue;
+            json.WriteStartObject();
+            json.WriteNumber("id", point.Id);
+            json.WriteRounded("start_seconds", point.StartSec);
+            json.WriteRounded("end_seconds", point.EndSec);
+            json.WriteString("name", point.Name);
+            json.WriteLower("colour", point.Colour);
+            json.WriteBoolean("active", point.IsActiveLoop);
             json.WriteEndObject();
         }
         json.WriteEndArray();

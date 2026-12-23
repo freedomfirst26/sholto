@@ -33,6 +33,7 @@ public sealed class McpOptionsRegistrationTests
         Assert.Equal(2, options.SettleFrames);
         Assert.Equal(3, options.PlayWaitSeconds);
         Assert.Equal(1, options.SeekWaitSeconds);
+        Assert.Equal(2, options.CueSaveWaitSeconds);
         Assert.Equal(30, options.LoadWaitSeconds);
         Assert.Equal(10, options.SearchWaitSeconds);
         Assert.Equal(45, options.CallCeilingSeconds);
