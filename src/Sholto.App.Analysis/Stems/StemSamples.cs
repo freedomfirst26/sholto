@@ -36,6 +36,10 @@ public sealed class StemSamples
     /// <summary>Samples (not frames) of stem audio in each buffer: the shortest stem.</summary>
     public int Length { get; }
 
+    /// <summary>The stems are at the level the model produced and in time with the track, so the track minus three of them is the
+    /// fourth. False for a set separated before Sholto kept a manifest: its files may be too quiet, or late.</summary>
+    public bool MatchTrack { get; init; } = true;
+
     /// <summary>Gives the buffers back. Idempotent: only the first call releases.</summary>
     public void Release()
     {

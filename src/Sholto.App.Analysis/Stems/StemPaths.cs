@@ -5,6 +5,12 @@ public sealed record StemPaths(string Vocals, string Drums, string Bass, string 
 {
     public IEnumerable<string> All { get { yield return Vocals; yield return Drums; yield return Bass; yield return Other; } }
 
+    /// <summary>The set's manifest, beside the stems: see <see cref="StemSetManifest"/>. Older sets have none.</summary>
+    public string Manifest => Path.Combine(Path.GetDirectoryName(Vocals) ?? "", ManifestFileName);
+
+    /// <summary>Half of the same contract as <see cref="ModelDir"/>: the name the worker gives the manifest.</summary>
+    public const string ManifestFileName = "stems.json";
+
     /// <summary>The stem worker output subfolder stem worker itself creates under <c>--out</c>
     /// (named after the separation model, <c>htdemucs</c> by default — pinned, not a
     /// machine fact). This is a real contract: <see cref="StemFilePresence"/>

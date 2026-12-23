@@ -69,6 +69,8 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         _wav.Write(paths.Vocals, vocals, SourceRate);
         _wav.Write(paths.Bass, bass, SourceRate);
         _wav.Write(paths.Other, other, SourceRate);
+        // The stems are what a separation of today writes, manifest included.
+        new StemSetManifestFile().Write(paths);
         return paths;
     }
 
@@ -118,7 +120,7 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         var ffOnly = Residual(Play(providers.CreateStems(ffStems, 48000), original.Length), original);
 
         var balancedStems = await new StemDecoderBuilder().Build(lineup).DecodeAsync(paths);
-        var after = Residual(Play(providers.CreateStems(new StemMixtureBalancer().Balance(balancedStems, original), 48000), original.Length), original);
+        var after = Residual(Play(providers.CreateStems(new StemMixtureBalancerBuilder().Build().Balance(balancedStems, original), 48000), original.Length), original);
 
         _output.WriteLine($"stem sum vs original, all faders up (rms / peak dBFS):");
         _output.WriteLine($"  before (NAudio stems, model stems):  {before.Rms:F1} / {before.Peak:F1}");

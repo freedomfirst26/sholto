@@ -66,7 +66,7 @@ internal sealed class TestDeckFactory : IDeckFactory
             new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
             _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
-            new RecordingLogFactory());
+            new StemMixtureBalancerBuilder().Build(), new RecordingLogFactory());
         return decks.Create();
     }
 }

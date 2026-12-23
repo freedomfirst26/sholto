@@ -43,7 +43,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
         // A filesystem query against a directory that never exists always answers
         // "not present".
-        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"));
+        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemSetManifestReader());
         var tagRecency = new TagRecency();
         var bus = new DataBus(new ThrowingFailureSink());
         var appThread = new ImmediateAppThread();

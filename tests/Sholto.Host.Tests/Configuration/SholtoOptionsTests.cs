@@ -46,6 +46,11 @@ public class SholtoOptionsTests
     }
 
     [Fact]
+    public void The_stem_check_limits_are_registered_with_their_defaults() =>
+        Assert.Equivalent(new Sholto.App.Audio.Stems.StemBalanceOptions(),
+            new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).StemBalance.Value);
+
+    [Fact]
     public void Cuda_probe_timeout_defaults_to_sixty_seconds() =>
         Assert.Equal(TimeSpan.FromSeconds(60), new StemSeparationOptions().CudaProbeTimeout);
 

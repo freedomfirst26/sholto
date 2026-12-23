@@ -13,6 +13,7 @@
     <InternalsVisibleTo Include="Sholto.App.Tests" />
     <InternalsVisibleTo Include="Sholto.App.Audio.Tests" />
     <InternalsVisibleTo Include="Sholto.Interface.MainUI.Tests" />
+    <InternalsVisibleTo Include="Sholto.StemWorker.Tests" />
   </ItemGroup>
 
   <ItemGroup>

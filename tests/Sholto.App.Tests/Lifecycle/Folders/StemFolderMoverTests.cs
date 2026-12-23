@@ -177,6 +177,23 @@ public class StemFolderMoverTests : IDisposable
     }
 
     [Fact]
+    public async Task Stems_separated_again_replace_an_older_copy_at_the_new_place()
+    {
+        var from = NewDir();
+        var to = NewDir();
+        var separatedAgain = _stems.Add(from, "aaaa", bytes: 200);
+        File.WriteAllText(Path.Combine(separatedAgain, "htdemucs", "stems.json"), "{}");
+        _stems.Add(to, "aaaa", bytes: 100);
+
+        var outcome = await MoveAsync(MoverOver(new RefusingDirectoryRename()), from, to);
+
+        Assert.True(outcome.Succeeded);
+        var moved = Path.Combine(to, "stems", "aaaa", "htdemucs");
+        Assert.Equal(200, new FileInfo(Path.Combine(moved, "drums.wav")).Length);
+        Assert.True(File.Exists(Path.Combine(moved, "stems.json")));
+    }
+
+    [Fact]
     public void Directory_Move_between_two_filesystems_throws_IOException()
     {
         // The claim the mover rests on: on Linux Directory.Move is rename(2), so EXDEV is an IOException

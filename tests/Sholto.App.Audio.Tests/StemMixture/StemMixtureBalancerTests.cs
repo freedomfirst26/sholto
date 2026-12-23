@@ -32,10 +32,11 @@ public class StemMixtureBalancerTests
     {
         var rng = new Random(7);
         const int n = 2 * 48000;
-        var mixture = Noise(rng, n, 0.9f);
-        // Stems that do not sum to the mixture: the model's error.
         var stems = new StemSamples(Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f));
-        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
+        // Stems that do not sum to the mixture: the model's error, -20 dB against the track.
+        var mixture = Noise(rng, n, 0.06f);
+        for (int i = 0; i < n; i++) mixture[i] += stems.Drums.Span[i] + stems.Vocals.Span[i] + stems.Bass.Span[i] + stems.Other.Span[i];
+        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancerBuilder().Build().Balance(stems, mixture), 48000);
 
         float[] played = Play(provider, n - 4);
         double peak = 0;
@@ -51,7 +52,7 @@ public class StemMixtureBalancerTests
         var mixture = Noise(rng, n, 0.9f);
         var drums = Noise(rng, n, 0.3f);
         var stems = new StemSamples(drums, Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f));
-        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
+        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancerBuilder().Build().Balance(stems, mixture), 48000);
         provider.SetGain(StemMixDataProvider.Drums, 0f);
 
         float[] played = Play(provider, n - 4);
@@ -64,7 +65,7 @@ public class StemMixtureBalancerTests
     {
         var other = new float[] { 0.1f, 0.2f, 0.3f, 0.4f };
         var stems = new StemSamples(new float[4], new float[4], new float[4], other);
-        new StemMixtureBalancer().Balance(stems, null);
+        new StemMixtureBalancerBuilder().Build().Balance(stems, null);
         Assert.Equal(new[] { 0.1f, 0.2f, 0.3f, 0.4f }, other);
     }
 
@@ -75,7 +76,7 @@ public class StemMixtureBalancerTests
             Enumerable.Repeat(0.1f, 40).ToArray(), Enumerable.Repeat(0.2f, 40).ToArray(),
             Enumerable.Repeat(0.3f, 40).ToArray(), Enumerable.Repeat(0.4f, 40).ToArray());
         var mixture = Enumerable.Repeat(0.5f, 20).ToArray();
-        new StemMixtureBalancer().Balance(stems, mixture);
+        new StemMixtureBalancerBuilder().Build().Balance(stems, mixture);
 
         for (int i = 0; i < 40; i++)
         {

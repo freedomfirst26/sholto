@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Analysis.Analyzers.Waveform;
@@ -110,12 +111,14 @@ internal static class Program
 
         // The load-stall scenario: deck 1 plays in real time while deck 2 loads a long track and its stems, as the app does.
         var loadStallOptions = new LoadStallOptions();
+        var stemBalance = Options.Create(new StemBalanceOptions());
         var samplePool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
         var loadStall = new LoadStallCommand(
             new LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
                     logs, new PreparedKeyAnalysisStore(), beatFxCatalog)),
-                decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool), new StemMixtureBalancer(),
+                decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool, new StemSetManifestReader()),
+                new StemMixtureBalancer(new StemAgreementMeter(stemBalance), stemBalance, logs.Create("Stems")),
                 routers,
                 new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(),
                 new GcMeter(), samplePool, Options.Create(loadStallOptions)),

@@ -50,7 +50,7 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
     {
         var engine = _benchDeck.CreateEngine();
         // A filesystem query against a directory that never exists always answers "not present".
-        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-bench-no-stems"));
+        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-bench-no-stems"), new StemSetManifestReader());
 
         var capturingFactory = new CapturingDeckFactory(_deckFactory);
         var sectionOptions = new PhraseSectionOptions();

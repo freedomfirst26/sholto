@@ -16,11 +16,12 @@ namespace Sholto.App.ExternalTools.StemWorker;
 /// <summary>Takes the expected output paths by value (computed once by the caller)
 /// rather than a back-reference to the analyser that owns them — Verify only ever
 /// needed the paths for this one call, not the whole collaborator.</summary>
-internal sealed class StemWorkerTool(StemPaths expectedPaths, StemDevice device, IToolOutcomeFactory outcomes) : IToolDefinition<StemPaths>
+internal sealed class StemWorkerTool(StemPaths expectedPaths, StemDevice device, string? ffmpegPath, IToolOutcomeFactory outcomes) : IToolDefinition<StemPaths>
 {
     private readonly IToolOutcomeFactory _outcomes = outcomes;
     private readonly StemPaths _expectedPaths = expectedPaths;
     private readonly StemDevice _device = device;
+    private readonly string? _ffmpegPath = ffmpegPath;
 
     public string Name => AnalysisSteps.Stems;
     public string BinaryName => ExternalToolNames.StemWorker;
@@ -35,12 +36,13 @@ internal sealed class StemWorkerTool(StemPaths expectedPaths, StemDevice device,
     // command line, so every stem cache written by stem worker before stays valid.
     // -d is always explicit: the worker picking its own device would let the scheduling assumption (CPU-bound)
     // and the reality (CUDA) drift apart. The probe (--probe-device) decided it once, at start-up.
+    // --ffmpeg names the decoder the decks use, so the stems are cut from the same samples the deck plays.
     public IReadOnlyList<string> BuildArgs(ToolInput toolInput) =>
-        new[]
-        {
-            "-d", _device == StemDevice.Cuda ? "cuda" : "cpu",
-            "--out", toolInput.WorkDir, "--filename", "{stem}.{ext}", toolInput.Input,
-        };
+    [
+        "-d", _device == StemDevice.Cuda ? "cuda" : "cpu",
+        .. _ffmpegPath is null ? (string[])[] : ["--ffmpeg", _ffmpegPath],
+        "--out", toolInput.WorkDir, "--filename", "{stem}.{ext}", toolInput.Input,
+    ];
 
     public bool TryParseProgress(string line, out double progress)
     {
@@ -66,6 +68,9 @@ internal sealed class StemWorkerTool(StemPaths expectedPaths, StemDevice device,
         if (!paths.All.All(p => File.Exists(p) && new FileInfo(p).Length > 0))
             return _outcomes.Failure<StemPaths>(
                 "sholto-stems exited 0 but expected stem files are missing or empty");
+        // Older stem files may have been there before the run: only the manifest says these are this run's.
+        if (!File.Exists(paths.Manifest))
+            return _outcomes.Failure<StemPaths>("sholto-stems exited 0 but wrote no stem manifest");
 
         return _outcomes.Success(paths);
     }

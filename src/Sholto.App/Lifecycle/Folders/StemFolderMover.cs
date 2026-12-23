@@ -47,7 +47,7 @@ public sealed class StemFolderMover(IDirectoryRename rename, IOptions<AnalysisFo
                 {
                     var dir = trackDirs[i];
                     var place = Path.Combine(target, Path.GetFileName(dir));
-                    if (IsComplete(place))
+                    if (IsComplete(place) && !IsNewerThan(dir, place))
                     {
                         copied.Add(dir);   // already there in full: nothing to move, the source is surplus
                     }
@@ -96,6 +96,11 @@ public sealed class StemFolderMover(IDirectoryRename rename, IOptions<AnalysisFo
 
     private bool IsComplete(string trackDir) =>
         Directory.Exists(trackDir) && new StemPaths(trackDir).All.All(File.Exists);
+
+    /// <summary>The copy already at the new place predates stem manifests and this one does not: keeping the old copy would throw
+    /// away the stems the track was separated again for.</summary>
+    private bool IsNewerThan(string source, string place) =>
+        File.Exists(new StemPaths(source).Manifest) && !File.Exists(new StemPaths(place).Manifest);
 
     private void EnsureFreeSpace(IEnumerable<string> dirs, string newRoot)
     {

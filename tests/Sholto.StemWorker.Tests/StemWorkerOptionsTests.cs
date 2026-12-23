@@ -1,3 +1,5 @@
+using Sholto.App.Analysis.Stems;
+
 namespace Sholto.StemWorker.Tests;
 
 public sealed class StemWorkerOptionsTests
@@ -8,6 +10,10 @@ public sealed class StemWorkerOptionsTests
         var o = new StemWorkerOptions();
 
         Assert.Equal("htdemucs", o.ModelDir);
+        Assert.Equal("stems.json", o.StemSetManifestFileName);
+        // The app looks for the set and its manifest under these two names.
+        Assert.Equal(StemPaths.ModelDir, o.ModelDir);
+        Assert.Equal(StemPaths.ManifestFileName, o.StemSetManifestFileName);
         Assert.Equal("htdemucs_core.onnx", o.GraphFileName);
         Assert.Equal("htdemucs_manifest.json", o.ManifestFileName);
         Assert.Equal("htdemucs_core.weights", o.WeightsFileName);

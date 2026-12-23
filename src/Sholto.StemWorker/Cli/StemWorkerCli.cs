@@ -10,8 +10,8 @@ using Sholto.StemWorker.Weights;
 namespace Sholto.StemWorker.Cli;
 
 /// <summary>The command line of sholto-stems: demucs's contract (same arguments, <c>&lt;out&gt;/htdemucs/&lt;stem&gt;.wav</c>, tqdm-shaped
-/// progress lines) plus <c>--probe-device</c>, <c>--probe-weights</c>, <c>--self-test</c>, <c>--shift-offset</c>, <c>--threads</c>
-/// and <c>--timings</c>. Exit codes: 0 ok, 2 model unavailable, 1 anything else.</summary>
+/// progress lines) plus <c>--probe-device</c>, <c>--probe-weights</c>, <c>--self-test</c>, <c>--shift-offset</c>, <c>--threads</c>,
+/// <c>--ffmpeg</c> and <c>--timings</c>. Exit codes: 0 ok, 2 model unavailable, 1 anything else.</summary>
 public sealed class StemWorkerCli(
     StemWorkerOptions options, ICliArgumentsFactory arguments, IStemModelPreparer model, IStemSessionFactory sessions,
     IAudioInputReader reader, IStemSeparator separator, IStemWavWriter writer, ISeparationProgress progress,
@@ -37,6 +37,9 @@ public sealed class StemWorkerCli(
             if (parsed.Threads is { } threads) _options.CpuThreads = Math.Max(1, threads);
             else if (int.TryParse(Environment.GetEnvironmentVariable("OMP_NUM_THREADS"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var omp) && omp > 0)
                 _options.CpuThreads = omp;
+
+            // Set before anything decodes: the reader reads it per run.
+            if (parsed.FfmpegPath is { } ffmpeg) _options.FfmpegPath = ffmpeg;
 
             if (parsed.ProbeDevice)
             {
@@ -81,7 +84,7 @@ public sealed class StemWorkerCli(
         decode.Stop();
         var stems = Run(graph, parsed.Device, audio, parsed.ShiftOffset ?? _options.ShiftOffset, timings, ct, out var device);
         var write = Stopwatch.StartNew();
-        var paths = _writer.Write(stems, Path.Combine(parsed.OutDirectory!, _options.ModelDir), parsed.FileNameTemplate);
+        var paths = _writer.Write(stems, Path.Combine(parsed.OutDirectory!, _options.ModelDir), parsed.FileNameTemplate, _reader.Description);
         write.Stop();
         if (paths.Any(p => new FileInfo(p).Length == 0)) return StemWorkerExitCodes.Failed;
         if (parsed.Timings)
@@ -100,7 +103,7 @@ public sealed class StemWorkerCli(
         {
             var audio = _signals.Create(_options.SelfTestLength);
             var stems = Run(graph, parsed.Device, audio, parsed.ShiftOffset ?? _options.ShiftOffset, new SeparationTimings(), ct, out var device);
-            var paths = _writer.Write(stems, Path.Combine(directory, _options.ModelDir), "{stem}.{ext}");
+            var paths = _writer.Write(stems, Path.Combine(directory, _options.ModelDir), "{stem}.{ext}", "self-test signal");
             if (paths.Count != 4 || paths.Any(p => !File.Exists(p) || new FileInfo(p).Length <= 44))
             {
                 Console.Error.WriteLine("Self-test failed: a stem file is missing or empty.");

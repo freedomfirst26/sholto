@@ -126,6 +126,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.BeatFxRack,
             options.Trim,
             options.EffectDrive,
+            options.StemBalance,
             backgroundWork,
             batchContext,
             backgroundCommands,

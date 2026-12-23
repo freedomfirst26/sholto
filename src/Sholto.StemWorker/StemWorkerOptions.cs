@@ -7,6 +7,10 @@ public sealed class StemWorkerOptions
     /// (<c>StemPaths.ModelDir</c>), shared with every stem separated by demucs before.</summary>
     public string ModelDir { get; set; } = "htdemucs";
 
+    /// <summary>The file written beside the four stems with what they were divided by. Pinned like <see cref="ModelDir"/>: the app
+    /// reads it (<c>StemPaths.ManifestFileName</c>).</summary>
+    public string StemSetManifestFileName { get; set; } = "stems.json";
+
     /// <summary>The weightless graph shipped under <c>models/</c> beside the executable.</summary>
     public string GraphFileName { get; set; } = "htdemucs_core.onnx";
 
@@ -34,7 +38,8 @@ public sealed class StemWorkerOptions
     /// <summary>Segments in flight between the pipeline stages (prepare, network, inverse transform).</summary>
     public int PipelineDepth { get; set; } = 3;
 
-    /// <summary>The ffmpeg that decodes the input to 44.1 kHz stereo floats. Found on PATH.</summary>
+    /// <summary>The ffmpeg that decodes the input to 44.1 kHz stereo floats. Found on PATH unless <c>--ffmpeg</c> names one: the app
+    /// passes the one its decks decode with, so both skip the same decoder delay.</summary>
     public string FfmpegPath { get; set; } = "ffmpeg";
 
     /// <summary>How long the one-off checkpoint download may take.</summary>

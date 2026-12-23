@@ -67,6 +67,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
     // starts with Key lock at its default (on), as SholtoOptions registers it.
     private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()), Options.Create(new VarispeedOptions()),
         new KeyLockStretcherFactory(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()));
+    private readonly IOptions<StemBalanceOptions> _stemBalance = Options.Create(new StemBalanceOptions());
     private readonly IOptions<KeyLockOptions> _keyLock = Options.Create(new KeyLockOptions());
 
     // The Beat FX rack's sound at its defaults, as SholtoOptions registers them.
@@ -98,7 +99,8 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         // which always throws (see class doc above).
         new StemAnalysisStage(
             stemStep,
-            new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions()))),
+            new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions())),
+                new StemSetManifestReader()),
             new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands)),
             new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck")),
             new AnalysisReporter(Array.Empty<string>()),
@@ -120,5 +122,6 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         keyLockOptions: _keyLock,
         scratches: new DeckScratchFactory(),
         stemsStatus: new StemsStatusFactory(),
+        stemMixture: new StemMixtureBalancer(new StemAgreementMeter(_stemBalance), _stemBalance, _logs.Create("Stems")),
         log: _logs.Create("Deck"));
 }

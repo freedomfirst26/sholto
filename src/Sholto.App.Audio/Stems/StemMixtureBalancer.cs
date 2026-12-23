@@ -1,5 +1,8 @@
+using System.Globalization;
 using System.Numerics;
+using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
+using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.Stems;
 
@@ -19,11 +22,22 @@ namespace Sholto.App.Audio.Stems;
 /// <see cref="StemMixDataProvider"/>'s unity sum, <c>((drums + vocals) + bass) + other</c>,
 /// so the round trip error is one rounding of each add. Frames past the end of the
 /// mixture count as silence; frames past the shortest stem are not touched (the
-/// provider never plays them). The "other" buffer is rewritten in place: it is a fresh
+/// provider never plays them).</para>
+///
+/// <para>The subtraction is only right when the stems are at the track's level and in time with it: anything else puts what is
+/// missing from a stem into "other", where muting the stem cannot reach it, or an echo of the whole song. So a set whose level is
+/// unknown (<see cref="StemSamples.MatchTrack"/> false) is never balanced, and any other set is measured first
+/// (<see cref="IStemAgreementMeter"/>); past a limit the model's own "other" stays and a warning says by how much.</para>
+///
+/// <para>The "other" buffer is rewritten in place: it is a fresh
 /// decode owned by this load, and no extra track-length buffer is allocated.</para>
 /// </summary>
-public sealed class StemMixtureBalancer : IStemMixtureBalancer
+public sealed class StemMixtureBalancer(IStemAgreementMeter meter, IOptions<StemBalanceOptions> options, ILog log) : IStemMixtureBalancer
 {
+    private readonly IStemAgreementMeter _meter = meter;
+    private readonly StemBalanceOptions _options = options.Value;
+    private readonly ILog _log = log;
+
     /// <summary>Rewrites <paramref name="stems"/>' Other buffer in place and returns the same
     /// <see cref="StemSamples"/>. A null or empty mixture leaves the stems untouched (a load path
     /// that never held the whole track in memory).</summary>
@@ -34,7 +48,7 @@ public sealed class StemMixtureBalancer : IStemMixtureBalancer
     /// can be longer than its track). Reads the stems up to <see cref="StemSamples.Length"/>.</summary>
     public StemSamples Balance(StemSamples stems, ReadOnlySpan<float> mixture)
     {
-        if (mixture.IsEmpty) return stems;
+        if (mixture.IsEmpty || !stems.MatchTrack || !Agrees(stems, mixture)) return stems;
 
         var d = stems.Drums.Span;
         var v = stems.Vocals.Span;
@@ -58,5 +72,18 @@ public sealed class StemMixtureBalancer : IStemMixtureBalancer
             o[i] = 0f - (d[i] + v[i] + b[i]);
 
         return stems;
+    }
+
+    private bool Agrees(StemSamples stems, ReadOnlySpan<float> mixture)
+    {
+        if (_meter.Measure(stems, mixture) is not { } a) return true;
+        bool level = a.LevelErrorDb <= _options.LevelErrorLimitDb;
+        bool timing = a.TimingGainDb <= _options.TimingGainLimitDb;
+        if (level && timing) return true;
+
+        _log.Warn(string.Create(CultureInfo.InvariantCulture,
+            $"stems do not match the track, playing them as separated: level error {a.LevelErrorDb:F1} dB (limit {_options.LevelErrorLimitDb:F1}), "
+            + $"stems {a.LagFrames} samples late gaining {a.TimingGainDb:F1} dB (limit {_options.TimingGainLimitDb:F1}), leftover {a.LeftoverDb:F1} dB"));
+        return false;
     }
 }

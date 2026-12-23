@@ -22,11 +22,14 @@ namespace Sholto.App.ExternalTools.StemWorker;
 /// A run is slow (~30–180 s on CPU). The worker (<c>sholto-stems</c>) sits beside the Sholto executable
 /// and is shipped with it.
 /// </summary>
-public sealed class ToolStemAnalysisStep(IExternalTool tool, Func<string, string> workspaceFor, IStemDevice device, IToolOutcomeFactory outcomes)
+public sealed class ToolStemAnalysisStep(IExternalTool tool, Func<string, string> workspaceFor, IStemDevice device, IToolOutcomeFactory outcomes,
+    string? ffmpegPath = null)
     : IStemAnalysisStep
 {
     private readonly IExternalTool _tool = tool;
     private readonly IStemDevice _device = device;
+    // The ffmpeg the decks decode with; null lets the worker find its own.
+    private readonly string? _ffmpegPath = ffmpegPath;
     private readonly IToolOutcomeFactory _outcomes = outcomes;
 
     public string StepName => AnalysisSteps.Stems;
@@ -57,7 +60,7 @@ public sealed class ToolStemAnalysisStep(IExternalTool tool, Func<string, string
         // exists before running — filesystem policy for THAT lives there, not here.
         var device = await _device.ResolveAsync(ct);
         var outcome = await _tool.RunAsync(
-            new StemWorkerTool(paths, device, _outcomes), new ToolInput(filePath, workDir), reporter, ct);
+            new StemWorkerTool(paths, device, _ffmpegPath, _outcomes), new ToolInput(filePath, workDir), reporter, ct);
         if (!outcome.IsSuccess)
             throw new InvalidOperationException(outcome.Reason);
 

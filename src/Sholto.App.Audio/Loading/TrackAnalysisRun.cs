@@ -142,7 +142,7 @@ internal sealed class TrackAnalysisRun(
     /// <summary>Starts the stem run now if stems may overlap basic analysis; null means they follow basic.</summary>
     private async Task<Task<StemAnalysis>?> StartStemsIfOverlapAsync(string filePath, CancellationToken ct)
     {
-        if (!await CanOverlapAsync(ct)) return null;
+        if (!await CanOverlapAsync(filePath, ct)) return null;
         return _stems.RunAsync(filePath, AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels, ct);
     }
 
@@ -224,7 +224,7 @@ internal sealed class TrackAnalysisRun(
                 // every core for 30-180 s and would starve madmom while the user waits for a
                 // beatgrid, so it stays serial. On CUDA (confirmed once by the stage, 8 s for a
                 // 60 s clip, ~10 s of CPU) there is nothing to protect, so it starts now.
-                if (await CanOverlapAsync(ct))
+                if (await CanOverlapAsync(track.FilePath, ct))
                 {
                     await Task.WhenAll(basicTask, RunAdvancedPhaseAsync(track, mixture, generation, ct));
                     return;
@@ -242,9 +242,9 @@ internal sealed class TrackAnalysisRun(
     }
 
     /// <summary>Whether stems may start alongside basic analysis. Any failure to find out means no.</summary>
-    private async Task<bool> CanOverlapAsync(CancellationToken ct)
+    private async Task<bool> CanOverlapAsync(string filePath, CancellationToken ct)
     {
-        try { return _stems.IsAvailable && await _stems.CanOverlapBasicAnalysisAsync(ct); }
+        try { return _stems.CanSupply(filePath) && await _stems.CanOverlapBasicAnalysisAsync(ct); }
         catch (Exception ex)
         {
             if (!ct.IsCancellationRequested) _log.Error($"stem device probe failed: {ex.Message}");
@@ -275,7 +275,7 @@ internal sealed class TrackAnalysisRun(
         StopFollowingStems();
         _stemsPath = filePath;
         _stemsGeneration = _generation;
-        if (!_stems.IsAvailable)
+        if (!_stems.CanSupply(filePath))
         {
             PublishStems(new StemsStatus(StemsState.NotInstalled));
             return;
@@ -439,7 +439,7 @@ internal sealed class TrackAnalysisRun(
         // Stems run independently of the BPM pipeline — slower (stem worker takes 30-180s
         // on CPU for one track) and isolated from playback. Cached on disk so we only
         // pay the cost the first time a track is loaded ever.
-        if (!_stems.IsAvailable)
+        if (!_stems.CanSupply(track.FilePath))
         {
             _log.Warn("stems skipped: stem worker not available");
             return;
@@ -498,7 +498,7 @@ internal sealed class TrackAnalysisRun(
             : null;
 
     /// <summary>Awaits a started stem run, makes the stems sum back to <paramref name="mixture"/> (off the app
-    /// thread: one pass over every stem, tens of ms for a long track), and applies them on the app thread if
+    /// thread: a check of a few stretches and one pass over every stem, about 0.1 s for a long track), and applies them on the app thread if
     /// its load is still current.</summary>
     private async Task ApplyStemsAsync(Task<StemAnalysis> run, string filePath, ReadOnlyMemory<float>? mixture, int generation, CancellationToken ct)
     {

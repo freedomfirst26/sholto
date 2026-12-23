@@ -55,6 +55,7 @@ public sealed class DeckFactory(
     IAppThread appThread,
     IOptions<LoopOptions> loopOptions,
     IOptions<KeyLockOptions> keyLockOptions,
+    IStemMixtureBalancer stemMixture,
     ILogFactory logs) : IDeckFactory
 {
     private readonly IAudioFileDecoder _decoder = decoder;
@@ -75,10 +76,11 @@ public sealed class DeckFactory(
     private readonly IAppThread _appThread = appThread;
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
+    private readonly IStemMixtureBalancer _stemMixture = stemMixture;
     private readonly ILogFactory _logs = logs;
 
     private readonly IDeckScratchFactory _scratches = new DeckScratchFactory();
     private readonly IStemsStatusFactory _stemsStatus = new StemsStatusFactory();
 
-    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _vocalEdits, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _logs.Create("Deck")));
+    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _vocalEdits, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _stemMixture, _logs.Create("Deck")));
 }

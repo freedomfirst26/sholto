@@ -5,15 +5,20 @@ using Sholto.StemWorker.Dsp;
 namespace Sholto.StemWorker.Input;
 
 /// <summary>Decodes with ffmpeg, streamed from its stdout as interleaved little-endian floats, the way demucs's own
-/// ffmpeg fallback reads (<c>-ac 2 -ar 44100</c>). Mono is duplicated to both channels by ffmpeg.</summary>
+/// ffmpeg fallback reads (<c>-ac 2 -ar 44100</c>). Mono is duplicated to both channels by ffmpeg.
+/// <para>The decks decode the same file with the same arguments at 48 kHz (<c>FfmpegDecodeStrategy</c>). Keep the two alike: a decoder
+/// that trims the start of the file differently shifts every stem against the track. <c>DecodeAlignmentTests</c> checks it.</para></summary>
 public sealed class FfmpegAudioInputReader(StemWorkerOptions options) : IAudioInputReader
 {
-    private readonly string _ffmpeg = options.FfmpegPath;
+    private readonly StemWorkerOptions _options = options;
+    private readonly string[] _format = ["-vn", "-f", "f32le", "-ac", "2", "-ar", HtdemucsShape.SampleRate.ToString()];
+
+    public string Description => "ffmpeg " + string.Join(' ', _format);
 
     public StereoAudio Read(string path, CancellationToken ct)
     {
-        var psi = new ProcessStartInfo(_ffmpeg) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-        foreach (var a in new[] { "-v", "error", "-nostdin", "-i", path, "-f", "f32le", "-ac", "2", "-ar", HtdemucsShape.SampleRate.ToString(), "-" })
+        var psi = new ProcessStartInfo(_options.FfmpegPath) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var a in (string[])["-v", "error", "-nostdin", "-i", path, .. _format, "-"])
             psi.ArgumentList.Add(a);
         using var process = Process.Start(psi) ?? throw new IOException("Could not start ffmpeg.");
         var errors = process.StandardError.ReadToEndAsync();

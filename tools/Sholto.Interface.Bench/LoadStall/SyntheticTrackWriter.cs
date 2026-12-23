@@ -3,7 +3,7 @@ using Sholto.App.Audio.Decoding;
 
 namespace Sholto.Interface.Bench.LoadStall;
 
-/// <summary>Two detuned tones plus quiet noise from a fixed-seed generator, at -12 dBFS or so: not music, but full-band and
+/// <summary>Two detuned tones plus quiet noise from a fixed-seed generator, at -14 dBFS or so (four of them sum to under full scale): not music, but full-band and
 /// the same every run.</summary>
 public sealed class SyntheticTrackWriter : ISyntheticTrackWriter
 {
@@ -22,14 +22,17 @@ public sealed class SyntheticTrackWriter : ISyntheticTrackWriter
     private const int ToneStepHz = 37;
     private const int ToneRangeHz = 400;
     private const double SecondToneRatio = 1.505;
-    private const double FirstToneLevel = 0.15;
-    private const double SecondToneLevel = 0.1;
+    private const double FirstToneLevel = 0.12;
+    private const double SecondToneLevel = 0.08;
     private const double NoiseLevel = 0.03;
     private const double NoiseCentre = 0.5;
     private const double RightLevel = 0.9;
 
     /// <inheritdoc/>
-    public void Write(string path, double seconds, int seed)
+    public void Write(string path, double seconds, int seed) => WriteSum(path, seconds, [seed]);
+
+    /// <inheritdoc/>
+    public void WriteSum(string path, double seconds, IReadOnlyList<int> seeds)
     {
         int rate = AudioFileDecoder.TargetSampleRate;
         long frames = (long)(seconds * rate);
@@ -43,23 +46,36 @@ public sealed class SyntheticTrackWriter : ISyntheticTrackWriter
             bw.Write("data"u8); bw.Write((int)dataBytes);
         }
 
-        var random = new Random(seed);
-        double f1 = BaseToneHz + seed * ToneStepHz % ToneRangeHz, f2 = f1 * SecondToneRatio;
+        var parts = seeds.Select(seed => (Seed: seed, Random: new Random(seed))).ToArray();
+        var left = new int[ChunkFrames];
+        var right = new int[ChunkFrames];
         var chunk = new byte[ChunkFrames * BytesPerFrame];
         for (long start = 0; start < frames; start += ChunkFrames)
         {
             int n = (int)Math.Min(ChunkFrames, frames - start);
+            Array.Clear(left);
+            Array.Clear(right);
+            foreach (var part in parts) Add(part.Seed, part.Random, start, n, rate, left, right);
             for (int i = 0; i < n; i++)
             {
-                double t = (double)(start + i) / rate;
-                double s = FirstToneLevel * Math.Sin(2 * Math.PI * f1 * t) + SecondToneLevel * Math.Sin(2 * Math.PI * f2 * t)
-                    + NoiseLevel * (random.NextDouble() - NoiseCentre);
-                short left = (short)Math.Round(s * (double)short.MaxValue);
-                short right = (short)Math.Round(-s * (double)short.MaxValue * RightLevel);
-                BinaryPrimitives.WriteInt16LittleEndian(chunk.AsSpan(i * BytesPerFrame), left);
-                BinaryPrimitives.WriteInt16LittleEndian(chunk.AsSpan(i * BytesPerFrame + BytesPerSample), right);
+                BinaryPrimitives.WriteInt16LittleEndian(chunk.AsSpan(i * BytesPerFrame), (short)left[i]);
+                BinaryPrimitives.WriteInt16LittleEndian(chunk.AsSpan(i * BytesPerFrame + BytesPerSample), (short)right[i]);
             }
             fs.Write(chunk, 0, n * BytesPerFrame);
+        }
+    }
+
+    // Rounded per part, so a sum of parts is exactly the sum of their files.
+    private void Add(int seed, Random random, long start, int n, int rate, int[] left, int[] right)
+    {
+        double f1 = BaseToneHz + seed * ToneStepHz % ToneRangeHz, f2 = f1 * SecondToneRatio;
+        for (int i = 0; i < n; i++)
+        {
+            double t = (double)(start + i) / rate;
+            double s = FirstToneLevel * Math.Sin(2 * Math.PI * f1 * t) + SecondToneLevel * Math.Sin(2 * Math.PI * f2 * t)
+                + NoiseLevel * (random.NextDouble() - NoiseCentre);
+            left[i] += (int)Math.Round(s * short.MaxValue);
+            right[i] += (int)Math.Round(-s * short.MaxValue * RightLevel);
         }
     }
 }

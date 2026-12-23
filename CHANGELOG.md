@@ -70,6 +70,8 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Muting the drums now really removes them.** On loud tracks about half of the drums kept playing with the drums muted, and on some tracks the whole song echoed. A muted part is now gone, and with every stem up you still hear the original track exactly.
+- **Tracks split before this version are split again the first time you load them.** The deck plays the original until the new stems are ready, like a track you have never loaded; only the tracks you load are done, one at a time.
 - **Click the chain between the decks to turn Magnalock off.** Off, the platter moves the deck freely and it stays where you put it: no snap, no hold on the wheel, no green glow. BEAT SYNC still locks when you press it. Click the chain again to turn it back on; Sholto remembers your choice.
 - **Halving a loop now stops at 1/32 of a beat.** Keep pressing CUE/LOOP CALL ◀ and the loop holds at its shortest musical length instead of shrinking to a buzz; it never lets go of the track.
 - **Headphones MIX turned fully to CUE now plays only the deck you cued, even with MASTER CUE on.** Before, MASTER CUE kept the master in your headphones at the CUE end; now you hear only the cue there and only the master at the MASTER end, as on Rekordbox. Until you first turn the knob after starting Sholto, MASTER CUE still adds the master.

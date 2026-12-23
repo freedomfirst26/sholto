@@ -21,6 +21,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sholto.StemWorker\Sholto.StemWorker.csproj" />
+    <!-- The stem files' two ends: the worker writes them, the app reads them. The round trip is tested here. -->
+    <ProjectReference Include="..\..\src\Sholto.App.Audio\Sholto.App.Audio.csproj" />
+    <ProjectReference Include="..\Sholto.TestSupport\Sholto.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,36 +1,60 @@
 using System.Buffers.Binary;
+using System.Text.Json;
 using Sholto.StemWorker.Dsp;
 using Sholto.StemWorker.Separation;
 
 namespace Sholto.StemWorker.Output;
 
-/// <summary>demucs's <c>save_audio</c> defaults: clip mode "rescale" (<c>y / max(1.01 * max|y|, 1)</c>), clamp to [-1, 1], then
-/// 16-bit with the float scaled by 32767 and truncated toward zero. 44.1 kHz, interleaved.</summary>
-public sealed class StemWavWriter : IStemWavWriter
+/// <summary>Writes each stem as a 44.1 kHz 16-bit stereo WAV. A stem that passes full scale (drums of a loud master often do) is
+/// divided by <c>1.01 * its peak</c>, demucs's "rescale" clip mode; unlike demucs the divisor is kept, in the
+/// <see cref="StemSetManifest"/>, so the reader gets the model's own level back.</summary>
+public sealed class StemWavWriter(StemWorkerOptions options) : IStemWavWriter
 {
-    private readonly string[] _names = HtdemucsShape.SourceOrder.Split(',');
+    private const string PartSuffix = ".part";
+    private const float Headroom = 1.01f;
+    // A 16-bit file's full scale: ffmpeg, and every other reader, divides by it. The headroom keeps the largest sample below it.
+    private const float FullScale = 32768f;
 
-    public IReadOnlyList<string> Write(SeparatedStems stems, string directory, string fileNameTemplate)
+    private readonly StemWorkerOptions _options = options;
+    private readonly string[] _names = HtdemucsShape.SourceOrder.Split(',');
+    private readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    public IReadOnlyList<string> Write(SeparatedStems stems, string directory, string fileNameTemplate, string decoder)
     {
         Directory.CreateDirectory(directory);
-        var paths = new List<string>();
-        for (int s = 0; s < HtdemucsShape.Sources; s++)
+        var paths = _names.Select(name => Path.Combine(directory, fileNameTemplate.Replace("{stem}", name).Replace("{ext}", "wav"))).ToList();
+        var manifestPath = Path.Combine(directory, _options.StemSetManifestFileName);
+        try
         {
-            var path = Path.Combine(directory, fileNameTemplate.Replace("{stem}", _names[s]).Replace("{ext}", "wav"));
-            WriteStem(path, stems.Channels[s * 2], stems.Channels[s * 2 + 1], stems.Length);
-            paths.Add(path);
+            var divisors = new Dictionary<string, float>();
+            for (int s = 0; s < HtdemucsShape.Sources; s++)
+                divisors[_names[s]] = WriteStem(paths[s] + PartSuffix, stems.Channels[s * 2], stems.Channels[s * 2 + 1], stems.Length);
+            var manifest = new StemSetManifest(
+                StemSetManifest.CurrentVersion, _options.ModelDir, HtdemucsShape.SampleRate, stems.Length, decoder, divisors);
+            File.WriteAllText(manifestPath + PartSuffix, JsonSerializer.Serialize(manifest, _json));
+
+            // Everything is on disk: swap it in. The manifest goes first and comes back last, so a run killed in between leaves a
+            // set without one, which the app separates again rather than trusts.
+            File.Delete(manifestPath);
+            foreach (var path in paths) File.Move(path + PartSuffix, path, overwrite: true);
+            File.Move(manifestPath + PartSuffix, manifestPath);
+        }
+        catch
+        {
+            foreach (var part in paths.Append(manifestPath).Select(path => path + PartSuffix).Where(File.Exists)) File.Delete(part);
+            throw;
         }
         return paths;
     }
 
-    private void WriteStem(string path, float[] left, float[] right, int length)
+    /// <summary>Writes one stem and returns what it was divided by.</summary>
+    private float WriteStem(string path, float[] left, float[] right, int length)
     {
         float peak = 0;
         for (int i = 0; i < length; i++) peak = Math.Max(peak, Math.Max(Math.Abs(left[i]), Math.Abs(right[i])));
-        float divisor = Math.Max(1.01f * peak, 1f);
+        float divisor = Math.Max(Headroom * peak, 1f);
         long dataBytes = (long)length * 4;
-        var temp = path + ".part";
-        using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+        using (var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
         {
             var header = new byte[44];
             "RIFF"u8.CopyTo(header);
@@ -59,8 +83,8 @@ public sealed class StemWavWriter : IStemWavWriter
                 file.Write(block, 0, n * 4);
             }
         }
-        File.Move(temp, path, overwrite: true);
+        return divisor;
     }
 
-    private short Quantise(float value, float divisor) => (short)(Math.Clamp(value / divisor, -1f, 1f) * 32767f);
+    private short Quantise(float value, float divisor) => (short)Math.Clamp(MathF.Round(value / divisor * FullScale), short.MinValue, short.MaxValue);
 }

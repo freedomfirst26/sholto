@@ -24,7 +24,7 @@ internal sealed class HeadlessCore
     {
         var bus = new DataBus(new ThrowingFailureSink());
         var appThread = new ImmediateAppThread();
-        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"));
+        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemSetManifestReader());
         var clock = new SettableFrameClock();
         var sessions = new DeckSessionFactory(
             new TestDeckFactory(), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), clock, appThread, bus, new RecordingLogFactory(), new NullAudioCallbackStamp());

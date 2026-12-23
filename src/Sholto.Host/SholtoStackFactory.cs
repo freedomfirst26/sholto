@@ -50,6 +50,7 @@ public sealed class SholtoStackFactory(
     IOptions<BeatFxRackOptions> beatFxRackOptions,
     IOptions<TrimOptions> trimOptions,
     IOptions<EffectDriveOptions> effectDriveOptions,
+    IOptions<StemBalanceOptions> stemBalanceOptions,
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
@@ -73,6 +74,7 @@ public sealed class SholtoStackFactory(
     private readonly IOptions<BeatFxRackOptions> _beatFxRackOptions = beatFxRackOptions;
     private readonly IOptions<TrimOptions> _trimOptions = trimOptions;
     private readonly IOptions<EffectDriveOptions> _effectDriveOptions = effectDriveOptions;
+    private readonly IOptions<StemBalanceOptions> _stemBalanceOptions = stemBalanceOptions;
     private readonly ILogFactory _logs = logs;
     private readonly ILog _log = logs.Create("Tools");
 
@@ -133,7 +135,7 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemSetManifestReader()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
             toolStack.StemDevice, stemGate);
 
         var deckFactory = new DeckFactory(
@@ -153,6 +155,7 @@ public sealed class SholtoStackFactory(
             _appThread,
             _loopOptions,
             _keyLockOptions,
+            new StemMixtureBalancer(new StemAgreementMeter(_stemBalanceOptions), _stemBalanceOptions, _logs.Create("Stems")),
             _logs);
 
         // Pass 1 chunk 7: the rest of the world-touching statics, composed once

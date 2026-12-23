@@ -8,4 +8,6 @@ internal sealed class FakeStemPresence(params string[] cached) : IStemPresence
     private readonly HashSet<string> _cached = [.. cached];
 
     public StemPaths? TryGet(string filePath) => _cached.Contains(filePath) ? new StemPaths("/cache" + filePath) : null;
+
+    public StemPaths? TryGetOld(string filePath) => null;
 }

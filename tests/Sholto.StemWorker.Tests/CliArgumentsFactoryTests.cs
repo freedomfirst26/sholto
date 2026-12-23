@@ -20,6 +20,13 @@ public sealed class CliArgumentsFactoryTests
     }
 
     [Fact]
+    public void The_ffmpeg_to_decode_with_is_optional()
+    {
+        Assert.Equal("/opt/ffmpeg", _factory.Create(["--ffmpeg", "/opt/ffmpeg", "--out", "/w", "x.mp3"]).FfmpegPath);
+        Assert.Null(_factory.Create(["--out", "/w", "x.mp3"]).FfmpegPath);
+    }
+
+    [Fact]
     public void The_probe_needs_no_input_and_the_bench_switches_are_read()
     {
         Assert.True(_factory.Create(["--probe-device"]).ProbeDevice);

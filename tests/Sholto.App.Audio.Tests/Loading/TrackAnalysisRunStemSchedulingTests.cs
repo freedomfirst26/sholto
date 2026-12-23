@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Stems;
+using Sholto.Data.Stems;
 
 namespace Sholto.App.Audio.Tests.Loading;
 
@@ -71,6 +72,24 @@ public class TrackAnalysisRunStemSchedulingTests
         Assert.Empty(rig.DetectedBasic);
         rig.Pipeline.CompleteBasic(TrackA, bpm: 120);
         await rig.Settle();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Without_the_stem_worker_a_deck_still_plays_stems_that_are_on_disk(bool onDisk)
+    {
+        var rig = new TrackAnalysisRunRig();
+        rig.Pipeline.IsAvailable = false;
+        rig.Pipeline.HasStemsOnDisk = onDisk;
+
+        rig.Load(TrackA);
+        rig.Pipeline.CompleteAll(TrackA, bpm: 120);
+        await rig.SettleUntil(() => rig.DetectedBasic.Count == 1 && rig.StemsReady.Count == (onDisk ? 1 : 0));
+        await rig.Settle();
+
+        Assert.Equal(onDisk ? StemsState.Ready : StemsState.NotInstalled, rig.Run.Analysis.Get<StemsStatus>()!.State);
+        Assert.Equal(onDisk ? 1 : 0, rig.StemsReady.Count);
     }
 
     [Fact]

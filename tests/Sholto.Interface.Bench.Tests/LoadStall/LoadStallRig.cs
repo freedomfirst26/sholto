@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Pooling;
@@ -30,7 +31,9 @@ public sealed class LoadStallRig : IDisposable
             new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
             Options.Create(new WaveformBandOptions()), new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(),
             new PreparedKeyAnalysisStore(), new BeatFxCatalog());
-        Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool), new StemMixtureBalancer(),
+        var balance = Options.Create(new StemBalanceOptions());
+        Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool, new StemSetManifestReader()),
+            new StemMixtureBalancer(new StemAgreementMeter(balance), balance, StemLog),
             new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
             new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(), new GcMeter(), pool, Options.Create(Settings));
         Fixture = new LoadStallFixtureFactory().Create(_dir, Settings);
@@ -39,6 +42,7 @@ public sealed class LoadStallRig : IDisposable
 
     public LoadStallOptions Settings { get; } = new();
     public LoadStallProbe Probe { get; }
+    public RecordingLog StemLog { get; } = new("Stems");
     public LoadStallFixture Fixture { get; }
 
     public void Dispose()

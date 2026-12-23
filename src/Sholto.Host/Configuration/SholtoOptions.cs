@@ -1,6 +1,7 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
@@ -95,6 +96,7 @@ public sealed class SholtoOptions
     public IOptions<DeckViewOptions> DeckView { get; }
     public IOptions<WaveformStyleOptions> WaveformStyle { get; }
     public IOptions<StemSeparationOptions> StemSeparation { get; }
+    public IOptions<StemBalanceOptions> StemBalance { get; }
 
     /// <summary>The built-in beat tracker: model file, threads, concurrent runs.</summary>
     public IOptions<BeatTrackerOptions> BeatTracker { get; }
@@ -200,6 +202,7 @@ public sealed class SholtoOptions
         DeckView = Options.Create(new DeckViewOptions());
         WaveformStyle = Options.Create(new WaveformStyleOptions());
         StemSeparation = Options.Create(new StemSeparationOptions());
+        StemBalance = Options.Create(new StemBalanceOptions());
         BeatTracker = Options.Create(new BeatTrackerOptions());
         // The one place the SHOLTO_LOOP_* environment overrides are read.
         var loop = new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create();
