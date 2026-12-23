@@ -26,6 +26,7 @@ changed at the decks, not which class moved.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
 - **Beat FX.** The FLX4's BEAT FX section now works: pick Echo, Reverb, Flanger or Filter with FX SELECT, set it with LEVEL/DEPTH and the BEAT buttons, choose deck 1, 2 or both with CH SELECT, and switch it with FX ON/OFF (the button lights while it is on); echoes and reverbs ring out when you switch off. BEAT ◀ ▶ change the Beat FX when you last touched the BEAT FX section, and the pad effect when you last held one. On the keyboard: F, E/R, , and ., - and =, V.
 - **Drive Sholto from Claude Code (optional, off by default).** Turn on Mcp under Features in settings.json and register the sholto-mcp bridge: Claude can then search the library, load, cue, play and mix on the open app, and read back what it did.
+- **Set lists, built by talking to Claude (optional, off by default).** Ask Claude for a set and it picks songs that fit, plans the bar each one leaves and enters on, and saves the running order; Sholto can then load and start each next song on its bar while you do the fades. There is no screen for it yet. Turn on Mcp and SetLists under Features in settings.json (and PhraseTransitions to play a set).
 
 ### Improved
 
