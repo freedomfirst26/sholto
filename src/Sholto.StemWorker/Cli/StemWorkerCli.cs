@@ -10,8 +10,8 @@ using Sholto.StemWorker.Weights;
 namespace Sholto.StemWorker.Cli;
 
 /// <summary>The command line of sholto-stems: demucs's contract (same arguments, <c>&lt;out&gt;/htdemucs/&lt;stem&gt;.wav</c>, tqdm-shaped
-/// progress lines) plus <c>--probe-device</c>, <c>--probe-weights</c>, <c>--self-test</c>, <c>--shift-offset</c>, <c>--threads</c>
-/// and <c>--timings</c>. Exit codes: 0 ok, 2 model unavailable, 1 anything else.</summary>
+/// progress lines) with a <c>stems.json</c> beside the stems, plus <c>--probe-device</c>, <c>--probe-weights</c>, <c>--self-test</c>, <c>--shift-offset</c>, <c>--threads</c>,
+/// <c>--ffmpeg</c> and <c>--timings</c>. Exit codes: 0 ok, 2 model unavailable, 1 anything else.</summary>
 public sealed class StemWorkerCli(
     StemWorkerOptions options, ICliArgumentsFactory arguments, IStemModelPreparer model, IStemSessionFactory sessions,
     IAudioInputReader reader, IStemSeparator separator, IStemWavWriter writer, ISeparationProgress progress,
@@ -37,6 +37,8 @@ public sealed class StemWorkerCli(
             if (parsed.Threads is { } threads) _options.CpuThreads = Math.Max(1, threads);
             else if (int.TryParse(Environment.GetEnvironmentVariable("OMP_NUM_THREADS"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var omp) && omp > 0)
                 _options.CpuThreads = omp;
+
+            if (parsed.Ffmpeg is { } ffmpeg) _options.FfmpegPath = ffmpeg;
 
             if (parsed.ProbeDevice)
             {

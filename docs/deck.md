@@ -29,6 +29,16 @@ cached under `~/.local/share/sholto/stems/` and are uncompressed — budget arou
 250 MB a track. Beat loops need them too, so a very fresh track won't loop for
 the first few seconds.
 
+With all the stems up you hear the original track, exactly. Mute the drums and they are gone: before it
+uses the stems, Sholto checks that they match the track in level and timing. If they don't, the deck
+plays the separated parts on their own, which can sound a touch duller with everything up but still
+mutes cleanly, and the log says why.
+
+Tracks split by an older version are split again the first time you load them, because their drums
+could be too quiet to remove. Until that is done the deck plays the original and the stems show as not
+ready. The old files are only replaced once the new ones are complete, and they still play if the
+track can't be split again (no stem worker, or it failed).
+
 ## Vocal clash
 
 ![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and the red "VOCAL CLASH IN 2 BARS" badge in the strip between the decks](../pictures/vocal-clash.webp)

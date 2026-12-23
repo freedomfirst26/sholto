@@ -95,7 +95,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         // which always throws (see class doc above).
         new StemAnalysisStage(
             stemStep,
-            new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions()))),
+            new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions())), new StemManifestFile()),
             new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), waveformBands)),
             new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), _logs.Create("Deck")),
             new AnalysisReporter(Array.Empty<string>()),
@@ -117,5 +117,6 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         keyLockOptions: _keyLock,
         scratches: new DeckScratchFactory(),
         stemsStatus: new StemsStatusFactory(),
+        stemMixture: new StemMixtureBalancer(),
         log: _logs.Create("Deck"));
 }
