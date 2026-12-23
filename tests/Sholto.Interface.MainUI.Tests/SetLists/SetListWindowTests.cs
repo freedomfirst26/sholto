@@ -129,6 +129,39 @@ public class SetListWindowTests
     }
 
     [Fact]
+    public async Task Dragging_a_join_handle_saves_once_when_it_is_let_go_and_escape_closes_the_join()
+    {
+        var (rig, sets) = await OpenAsync(new JoinSet().Ready());
+        try
+        {
+            Click(rig.Window, Nodes(rig.Window)[0]);
+            var canvas = Assert.Single(rig.Window.GetVisualDescendants().OfType<JoinCanvas>(), c => c.IsEffectivelyVisible);
+            // 48 bars wide, the window from 16 to 32.
+            Point At(double bar) => canvas.TranslatePoint(new Point(canvas.Bounds.Width * bar / 48, canvas.Bounds.Height / 2), rig.Window)!.Value;
+
+            rig.Window.MouseMove(At(32));
+            rig.Window.MouseDown(At(32), MouseButton.Left);
+            rig.Window.MouseMove(At(23.7));
+            Assert.Empty(sets.Joins);
+            rig.Window.MouseUp(At(23.7), MouseButton.Left);
+            rig.Window.Settle();
+
+            var draft = Assert.Single(Assert.Single(sets.Joins).Joins);
+            Assert.Equal((152, 16, 8), (draft.FromBar, draft.ToBar, draft.LengthBars));
+
+            rig.Window.MouseDown(At(16), MouseButton.Left);
+            rig.Window.MouseMove(At(19.1), RawInputModifiers.Alt);
+            Assert.Equal(155, rig.Vm.SetLists!.Rows[0].Join!.Panel!.Window.FromBar);
+            rig.Window.MouseUp(At(19.1), MouseButton.Left);
+
+            rig.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            rig.Window.Settle();
+            Assert.DoesNotContain(rig.Window.GetVisualDescendants().OfType<JoinCanvas>(), c => c.IsEffectivelyVisible);
+        }
+        finally { rig.Window.Close(); }
+    }
+
+    [Fact]
     public async Task With_no_sets_only_the_large_picture_shows()
     {
         var rig = await TrackListDragRig.CreateAsync(features: new FeatureOptions { SetLists = true });
@@ -239,14 +272,16 @@ public class SetListWindowTests
         finally { rig.Window.Close(); }
     }
 
-    private Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(params JoinState[] joins) =>
-        OpenAsync(new FeatureOptions { SetLists = true }, joins);
+    private Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(params JoinState[] joins) => OpenAsync(_demo.With("Harbour Friday", joins));
 
-    private async Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(FeatureOptions features, params JoinState[] joins)
+    private Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(FeatureOptions features, params JoinState[] joins) =>
+        OpenAsync(_demo.With("Harbour Friday", joins), features);
+
+    private async Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(SetListDetail set, FeatureOptions? features = null)
     {
-        var rig = await TrackListDragRig.CreateAsync(features: features);
+        var rig = await TrackListDragRig.CreateAsync(features: features ?? new FeatureOptions { SetLists = true });
         var sets = new MemorySetLists(rig.Library.Bus) { AnswersAtOnce = true };
-        sets.Put(_demo.With("Harbour Friday", joins));
+        sets.Put(set);
         rig.Vm.SetLists!.IsShown = true;
         rig.Window.Show();
         rig.Window.Settle();

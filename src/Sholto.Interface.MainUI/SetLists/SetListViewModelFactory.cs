@@ -26,6 +26,7 @@ public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker a
         var geometry = new MinimapGeometry();
         var minimap = new MinimapRenderer(new MinimapPeakDownsampler(), geometry, new MinimapPhraseLines(), new MinimapSectionLabels());
         var overviews = new SongOverviewCache(_asker, new SetSongStripPainter(minimap, geometry), log);
-        return new SetListViewModel(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), overviews, log, _play);
+        return new SetListViewModel(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), overviews,
+            new JoinPanelViewModelFactory(_asker, _appThread, _theme, _logs), log, _play);
     }
 }

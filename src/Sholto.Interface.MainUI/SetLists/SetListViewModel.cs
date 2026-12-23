@@ -26,6 +26,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     private readonly IAppThread _appThread;
     private readonly IThemeContext _theme;
     private readonly TrackListViewModel _trackList;
+    private readonly IJoinPanelViewModelFactory _joinPanels;
     private readonly ISongOverviewCache _overviews;
     private readonly ILog _log;
 
@@ -39,19 +40,21 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     private bool _reading;
     private bool _readAgain;
     private Guid _writing;
+    private (SetJoinViewModel Join, SetJoinDraft Draft)? _next;   // the last join edit made while an answer was on its way
     private int _selectedIndex = -1;
     private Guid _dragged;
     private int _dropGap;
 
     public SetListViewModel(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
-        IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker, ISongOverviewCache overviews, ILog log,
-        SetPlayViewModel? play = null)
+        IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker, ISongOverviewCache overviews,
+        IJoinPanelViewModelFactory joinPanels, ILog log, SetPlayViewModel? play = null)
     {
         _sender = sender;
         _asker = asker;
         _appThread = appThread;
         _theme = theme;
         _trackList = trackList;
+        _joinPanels = joinPanels;
         _overviews = overviews;
         _log = log;
         Picker = picker;
@@ -145,11 +148,17 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     {
         if (e.RequestId != _writing) return;
         _writing = Guid.Empty;
+        var next = _next;
+        _next = null;
         if (e.Detail is { } saved)
         {
+            // A join the DJ went on changing keeps what is on screen: the rest of the edit goes out now.
+            if (next is null) OpenJoin?.Panel!.Settle();
             if (saved.Id == _openId) Show(saved);
+            if (next is { } edit && Rows.Any(row => row.Join == edit.Join)) SaveJoin(edit.Join, edit.Draft);
             return;
         }
+        OpenJoin?.Panel!.Settle();
         if (e.Result == SetListWriteResult.Stale) Notice?.Invoke("The set had changed. This is the newer one");
         else if (e.Result != SetListWriteResult.Saved) Notice?.Invoke($"Couldn't change the set: {e.Problem}");
         ReadOpenSet();
@@ -262,6 +271,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
             else if (at != i) Rows.Move(at, i);
             Rows[i].Apply(places[i], i + 1, i > 0 ? places[i - 1] : null);
         }
+        if (OpenJoin is { } open) ShowPanel(open);
 
         MarkPlay();
 
@@ -299,9 +309,19 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     /// <summary>Open <paramref name="join"/> in place, or close it; any other closes.</summary>
     public void ToggleJoin(SetJoinViewModel join)
     {
-        foreach (var row in Rows)
-            if (row.Join is { } other && other != join) other.IsOpen = false;
-        join.IsOpen = !join.IsOpen;
+        var opens = !join.IsOpen;
+        if (OpenJoin is { } open) open.Panel = null;
+        if (!opens) return;
+        join.Panel = _joinPanels.Create(draft => SaveJoin(join, draft));
+        ShowPanel(join);
+    }
+
+    private SetJoinViewModel? OpenJoin => Rows.FirstOrDefault(row => row.Join is { IsOpen: true })?.Join;
+
+    private void ShowPanel(SetJoinViewModel join)
+    {
+        var from = IndexOf(join.Join.FromEntryId);
+        if (from >= 0 && from + 1 < Rows.Count) join.Panel!.Show(Rows[from].Song, Rows[from + 1].Song, join.Join);
     }
 
     /// <summary>The keys that act on the set while it is shown. True: the key is spent, so it never reaches the hidden
@@ -334,8 +354,8 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
             Picker.IsOpen = false;
             return true;
         }
-        if (Rows.FirstOrDefault(row => row.Join is { IsOpen: true }) is not { } open) return false;
-        open.Join!.IsOpen = false;
+        if (OpenJoin is not { } open) return false;
+        open.Panel = null;
         return true;
     }
 
@@ -378,6 +398,21 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     public void RefreshThemeBindings()
     {
         foreach (var row in Rows) row.RefreshThemeBindings();
+        OpenJoin?.Panel!.RefreshThemeBindings();
+    }
+
+    /// <summary>One join, as the DJ left it. While another edit's answer is on its way it waits, and only the last one
+    /// is kept.</summary>
+    private void SaveJoin(SetJoinViewModel join, SetJoinDraft draft)
+    {
+        if (_set is not { } set) return;
+        if (_writing != Guid.Empty)
+        {
+            _next = (join, draft);
+            return;
+        }
+        _writing = Guid.NewGuid();
+        _sender.Send(new SetJoins(_writing, set.Id, set.Revision, [draft], new Origin(InterfaceIds.MainUI, "set-list", "join")));
     }
 
     private void Save(IEnumerable<SetSongRowViewModel> order, string gesture)
