@@ -188,6 +188,7 @@ public sealed class DeckViewModel :
             if (e.PropertyName == nameof(MemoryPanelViewModel.IsOpen)) Notify(nameof(IsMemoryPanelOpen));
         };
         _transitionWindows = transitionWindows;
+        _transitionWindows.Changed += UpdateTransitionWindow;
         _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
         MinifyAboveColumnsPerDevicePixel = minifyAboveColumnsPerDevicePixel;

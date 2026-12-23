@@ -25,6 +25,13 @@
         <Style Selector="Border.song"><Setter Property="Background" Value="Transparent"/></Style>
         <Style Selector="ListBox#SetSongs ListBoxItem:pointerover Border.song"><Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/></Style>
         <Style Selector="ListBox#SetSongs ListBoxItem:selected Border.song"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem Border.song.current"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+        <!-- While the set plays: the current and the next song carry their deck's colour, the played ones dim. -->
+        <Style Selector="Border.ondeck"><Setter Property="Background" Value="{DynamicResource SholtoLoadDeck1}"/></Style>
+        <Style Selector="Border.ondeck.deck2"><Setter Property="Background" Value="{DynamicResource SholtoLoadDeck2}"/></Style>
+        <Style Selector="Grid.songcells.played"><Setter Property="Opacity" Value="0.45"/></Style>
+        <Style Selector="TextBlock.number"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="TextBlock.number.current"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
         <!-- The grip shows on the highlighted and hovered row only. -->
         <Style Selector="Border.grip"><Setter Property="Opacity" Value="0"/></Style>
         <Style Selector="ListBoxItem:pointerover Border.grip, ListBoxItem:selected Border.grip"><Setter Property="Opacity" Value="1"/></Style>
@@ -53,7 +60,9 @@
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="sl:SetSongRowViewModel">
                     <Grid RowDefinitions="42,Auto">
-                        <Border Classes="song"/>
+                        <Border Classes="song" Classes.current="{Binding IsCurrent}"/>
+                        <Border Name="DeckEdge" Classes="ondeck" Classes.deck2="{Binding IsOnDeck2}" Width="4" HorizontalAlignment="Left"
+                                IsVisible="{Binding IsOnDeck}" IsHitTestVisible="False"/>
                         <s:JoinPanel Name="JoinPanel" Grid.Row="1" DataContext="{Binding Join}" IsVisible="{Binding IsOpen, FallbackValue=False}"
                                      Background="{DynamicResource SholtoSurfaceRaised}"/>
                         <Border Grid.RowSpan="2" VerticalAlignment="Bottom" Height="1" Opacity="0.6" IsHitTestVisible="False"
@@ -65,7 +74,7 @@
                         <Border Grid.RowSpan="2" Width="2" Margin="59,21,0,0" HorizontalAlignment="Left" Background="{DynamicResource SholtoBorder}"
                                 IsVisible="{Binding HasJoin}" IsHitTestVisible="False"/>
 
-                        <Grid ColumnDefinitions="52,50,28,12,38,66,42,20,162*,150*,742*,78">
+                        <Grid Name="SongCells" Classes="songcells" Classes.played="{Binding IsPlayed}" ColumnDefinitions="52,50,28,12,38,66,42,20,162*,150*,742*,78">
                             <Grid.Styles>
                                 <Style Selector="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
                             </Grid.Styles>
@@ -73,7 +82,7 @@
                                     PointerPressed="OnGripPressed" PointerMoved="OnGripMoved" PointerReleased="OnGripReleased" PointerCaptureLost="OnGripCaptureLost">
                                 <TextBlock Text="⠿" FontSize="14" IsHitTestVisible="False" HorizontalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
                             </Border>
-                            <TextBlock Text="{Binding Number}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
+                            <TextBlock Classes="number" Classes.current="{Binding IsCurrent}" Text="{Binding Number}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center"/>
                             <s:SetPlayBadge Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <Border Grid.Column="4" Height="22" CornerRadius="4" VerticalAlignment="Center" Background="{Binding KeyBrush}"
                                     IsVisible="{Binding KeyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -85,18 +94,33 @@
                             <TextBlock Grid.Column="8" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontSize="15" FontWeight="Bold" Margin="0,0,10,0" Foreground="{DynamicResource SholtoTextBright}"/>
                             <TextBlock Grid.Column="9" Text="{Binding Artist}" ToolTip.Tip="{Binding Artist}" FontSize="13.5" Margin="0,0,10,0" Foreground="{DynamicResource SholtoTextMuted}"/>
                             <s:SetSongStrip Grid.Column="10" Margin="0,4,0,5"/>
+                            <s:SetPlayhead Name="SetPlayhead" Grid.Column="10" Margin="0,2,0,3" IsHitTestVisible="False" Position="{Binding PlayPosition}"
+                                           Palette="{DynamicResource SholtoMinimapPalette}" Shade="{DynamicResource SholtoBgDeep}"/>
                             <TextBlock Grid.Column="11" Text="{Binding TimeText}" FontSize="13" Margin="0,0,16,0" HorizontalAlignment="Right" Foreground="{DynamicResource SholtoTextMuted}"/>
                         </Grid>
 
                         <!-- The join sits on the line between this row and the next; open, in the middle of its panel. -->
                         <StackPanel Grid.RowSpan="2" DataContext="{Binding Join}" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="48,0,0,-12" Spacing="8"
-                                    IsVisible="{Binding !IsOpen, FallbackValue=False}">
+                                    IsVisible="{Binding ShowNode, FallbackValue=False}">
                             <Button Name="JoinButton" Classes="join" Click="OnJoinClick" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
                                 <s:JoinNode Icon="{Binding Icon}"/>
                             </Button>
                             <TextBlock Text="{Binding LengthText}" IsVisible="{Binding ShowLength}" FontSize="11" FontWeight="Bold"
                                        Foreground="{DynamicResource SholtoTextMuted}" IsHitTestVisible="False"/>
                         </StackPanel>
+                        <!-- Counting down, the join is a pill with the bars to go; it opens the join just the same. -->
+                        <Button Name="JoinCountdownButton" Grid.RowSpan="2" Classes="join" DataContext="{Binding Join}" Margin="40,0,0,-14" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                Click="OnJoinClick" IsVisible="{Binding ShowCountdown, FallbackValue=False}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                            <Border Width="66" Height="28" CornerRadius="14" BorderThickness="2" Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoTransition}">
+                                <Grid ColumnDefinitions="Auto,*" Margin="7,0,5,0">
+                                    <s:JoinNode Icon="{Binding Icon}" IsBare="True" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CountdownText}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource SholtoTextBright}"/>
+                                </Grid>
+                            </Border>
+                        </Button>
+                        <TextBlock Grid.Row="1" DataContext="{Binding Join}" Text="{Binding CountdownText}" Width="60" Margin="30,54,0,0" HorizontalAlignment="Left" TextAlignment="Center"
+                                   FontSize="16" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}" IsVisible="{Binding IsOpen, FallbackValue=False}" IsHitTestVisible="False"/>
                         <Button Grid.Row="1" Name="OpenJoinButton" Classes="join" Margin="45,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OnJoinClick"
                                 DataContext="{Binding Join}" IsVisible="{Binding IsOpen, FallbackValue=False}"
                                 ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">

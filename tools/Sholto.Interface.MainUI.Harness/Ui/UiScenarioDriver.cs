@@ -7,11 +7,13 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Sholto.App;
 using Sholto.App.Audio.Decks;
+using Sholto.App.Decks;
 using Sholto.Data.Analysis;
 using Sholto.Data.Folders;
 using Sholto.Data.Health;
 using Sholto.Data.Library;
 using Sholto.Data.Messaging;
+using Sholto.Data.SetLists;
 using Sholto.Data.Output;
 using Sholto.Data.Recording;
 using Sholto.Data.RekordboxImport;
@@ -93,6 +95,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
 
     /// <summary>A real pointer click on a button of the tour's card ("TourCard:BackButton", "TourCard:NextButton").</summary>
     private const string TourCardPrefix = "TourCard:";
+
+    /// <summary>The made-up set stands at this stage of playing ("SetPlay:Armed").</summary>
+    private const string SetPlayTargetPrefix = "SetPlay:";
 
     private const string StarTargetPrefix = "Star:";
 
@@ -610,6 +615,18 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _settler.Settle();
             return;
         }
+        if (target.StartsWith(SetPlayTargetPrefix, StringComparison.Ordinal))
+        {
+            // "SetPlay:Armed", or with a reason "SetPlay:ByHand/TookOver".
+            var parts = target[SetPlayTargetPrefix.Length..].Split('/');
+            var bars = (_setLists ?? throw new InvalidOperationException("Set lists are off: run with SHOLTO_HARNESS_SETLISTS=1."))
+                .Play(Enum.Parse<SetPlayStage>(parts[0]), parts.Length > 1 ? Enum.Parse<SetPlayReason>(parts[1]) : SetPlayReason.None,
+                    _core.Decks.Deck1.LoadedTrack?.FilePath, _core.Decks.Deck2.LoadedTrack?.FilePath);
+            SeekToBar(_core.Decks.Deck1, bars.Deck1);
+            SeekToBar(_core.Decks.Deck2, bars.Deck2);
+            _settler.Settle();
+            return;
+        }
         if (target.StartsWith(NamedTargetPrefix, StringComparison.Ordinal))
         {
             ClickNamed(target[NamedTargetPrefix.Length..], index);
@@ -637,7 +654,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"SetLists\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"SetLists\", \"SetPlay:…\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
@@ -651,6 +668,13 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         _window.MouseDown(pointInWindow, MouseButton.Left);
         _window.MouseUp(pointInWindow, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Moves a loaded, analysed deck to this bar; any other is left alone.</summary>
+    private void SeekToBar(IDeckSession deck, int bar)
+    {
+        if (deck.SectionGrid is { BarPeriodSec: > 0 } grid)
+            deck.Transport.SeekRelative(grid.FirstDownbeatSec + bar * grid.BarPeriodSec - deck.PlaybackSeconds);
     }
 
     private void ClickNamed(string name, int index)

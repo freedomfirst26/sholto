@@ -52,7 +52,7 @@ internal sealed class WaveformTransitionPainter : IWaveformTransitionPainter
             canvas.DrawRect(xLine - LineW / 2f, 0, LineW, height, fill);
         }
 
-        if (w.Stage is TransitionStage.Armed or TransitionStage.PreRoll)
+        if (w.ShowCountdown && w.Stage is (TransitionStage.Armed or TransitionStage.PreRoll))
             DrawCountdown(canvas, layer, w, xLine, width, height);
     }
 

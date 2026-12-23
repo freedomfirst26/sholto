@@ -10,7 +10,7 @@ namespace Sholto.Interface.MainUI.SetLists;
 
 /// <inheritdoc cref="ISetListViewModelFactory"/>
 public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber,
-    IAppThread appThread, IThemeContext theme, ILogFactory logs) : ISetListViewModelFactory
+    IAppThread appThread, IThemeContext theme, ILogFactory logs, SetPlayViewModel? play = null) : ISetListViewModelFactory
 {
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -18,6 +18,7 @@ public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker a
     private readonly IAppThread _appThread = appThread;
     private readonly IThemeContext _theme = theme;
     private readonly ILogFactory _logs = logs;
+    private readonly SetPlayViewModel? _play = play;
 
     public SetListViewModel Create(TrackListViewModel trackList)
     {
@@ -26,6 +27,6 @@ public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker a
         var minimap = new MinimapRenderer(new MinimapPeakDownsampler(), geometry, new MinimapPhraseLines(), new MinimapSectionLabels());
         var overviews = new SongOverviewCache(_asker, new SetSongStripPainter(minimap, geometry), log);
         return new SetListViewModel(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), overviews,
-            new JoinPanelViewModelFactory(_asker, _appThread, _theme, _logs), log);
+            new JoinPanelViewModelFactory(_asker, _appThread, _theme, _logs), log, _play);
     }
 }

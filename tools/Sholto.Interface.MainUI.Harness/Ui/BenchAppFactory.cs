@@ -57,9 +57,12 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
 
         var tagRecency = new Sholto.Interface.MainUI.Models.TagRecency();
         var rows = new LibraryRowsViewModel(subscriber, new TrackRowFactory(themeContext));
+        var setPlay = options.Feature.Value is { SetLists: true, PhraseTransitions: true }
+            ? new SetPlayViewModel(sender, asker, subscriber, appThread, _logs.Create("SetPlayView"))
+            : null;
         var deckViewModels = new DeckViewModelFactory(
             subscriber, sender, themeContext, options.Feature, options.DeckView, options.WaveformStyle,
-            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
+            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(setPlay), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         // Glance re-ranks and counts down on this clock; the scenario driver ticks it while a step settles.
@@ -106,7 +109,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
             options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(), options.PhaseMeterDisplay,
             new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature,
-            options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs) : null).Create();
+            options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs, setPlay) : null).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), sender, subscriber).Create(device);

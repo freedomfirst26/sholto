@@ -37,6 +37,31 @@
         </Style>
         <Style Selector="Button.set.current"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
         <Style Selector="Button.set:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+        <!-- START is an outline, STOP is filled: while a set plays the button is lit. -->
+        <Style Selector="Button.play">
+            <Setter Property="Width" Value="76"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoTransition}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.play:pointerover /template/ ContentPresenter, Button.play:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="Button.play.playing"><Setter Property="Background" Value="{DynamicResource SholtoTransition}"/></Style>
+        <Style Selector="Button.play.playing:pointerover /template/ ContentPresenter, Button.play.playing:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="Button.play Path"><Setter Property="Fill" Value="{DynamicResource SholtoTransition}"/></Style>
+        <Style Selector="Button.play.playing Path"><Setter Property="Fill" Value="{DynamicResource SholtoBgDeep}"/></Style>
     </UserControl.Styles>
     <DockPanel IsVisible="{Binding HasSet}" Margin="2,0,12,0">
         <ToggleButton Name="SetNameButton" DockPanel.Dock="Left" Classes="name" IsChecked="{Binding Picker.IsOpen, Mode=TwoWay}"
@@ -82,6 +107,17 @@
                 </ScrollViewer>
             </Border>
         </Popup>
+        <Button Name="SetPlayButton" DockPanel.Dock="Right" Classes="play" Classes.playing="{Binding Play.IsPlaying, FallbackValue=False}" Click="OnPlayClick"
+                IsVisible="{Binding Play, Converter={x:Static ObjectConverters.IsNotNull}}" Focusable="False"
+                ToolTip.Tip="{Binding Play.ToggleTip}" AutomationProperties.Name="{Binding Play.ToggleTip}">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <Panel>
+                    <Viewbox Name="StartGlyph" Width="14" Height="14" IsVisible="{Binding !Play.IsPlaying, FallbackValue=True}"><Panel Width="24" Height="24"><Path Data="{StaticResource SetPlayIcon}"/></Panel></Viewbox>
+                    <Viewbox Name="StopGlyph" Width="14" Height="14" IsVisible="{Binding Play.IsPlaying, FallbackValue=False}"><Panel Width="24" Height="24"><Path Data="{StaticResource SetStopIcon}"/></Panel></Viewbox>
+                </Panel>
+                <Viewbox Width="17" Height="17"><Panel Width="24" Height="24"><Path Data="{StaticResource SyncLinkLockedGlyph}"/></Panel></Viewbox>
+            </StackPanel>
+        </Button>
         <StackPanel Name="Chips" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center" DataContext="{Binding Chips}">
             <Border Name="SongsChip" Classes="chip" ToolTip.Tip="Songs">
                 <StackPanel Orientation="Horizontal" Spacing="6">

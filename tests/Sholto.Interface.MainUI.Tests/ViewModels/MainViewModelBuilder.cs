@@ -84,6 +84,7 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
             autoGainChip: null,
             Options.Create(new CuePaneOptions()),
             Options.Create(Features),
-            Features.SetLists ? new SetListViewModelFactory(_bus, _bus, _bus, _appThread, _themes.Context, logs) : null).Create();
+            Features.SetLists ? new SetListViewModelFactory(_bus, _bus, _bus, _appThread, _themes.Context, logs,
+                Features.PhraseTransitions ? new SetPlayViewModel(_bus, _bus, _bus, _appThread, logs.Create("SetPlayView")) : null) : null).Create();
     }
 }
