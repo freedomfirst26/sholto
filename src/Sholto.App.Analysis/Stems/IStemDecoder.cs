@@ -6,5 +6,7 @@ namespace Sholto.App.Analysis.Stems;
 /// </summary>
 public interface IStemDecoder
 {
+    /// <summary>The stems as the model produced them: each file's samples times its divisor in the set's manifest. A set without a
+    /// manifest is returned as it is in the files, with <see cref="StemSamples.AtTrueLevel"/> false.</summary>
     Task<StemSamples> DecodeAsync(StemPaths paths, CancellationToken ct = default);
 }

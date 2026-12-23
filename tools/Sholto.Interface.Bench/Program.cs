@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
+using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
@@ -113,12 +114,13 @@ internal static class Program
             new LoadStallProbe(
                 new BenchDeck(new BenchDeckFactory(decoder, stemStep, analysisProvider, Options.Create(new WaveformBandOptions()), appThread,
                     logs, new PreparedKeyAnalysisStore())),
-                decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool), new StemMixtureBalancer(),
+                decoder, new StemDecoder(decoder, new PoolBackgroundWork(), samplePool, new StemManifestFile()),
+                new CheckedStemMixtureBalancer(new StemMixtureBalancer(), new StemMixtureCheck(Options.Create(new StemMixtureOptions())), logs.Create("Deck")),
                 routers,
                 new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(),
                 new GcMeter(), samplePool, Options.Create(loadStallOptions)),
             new LoadStallFixtureFactory(),
-            new LoadStallFixtureWriter(new SyntheticTrackWriter()),
+            new LoadStallFixtureWriter(new SyntheticTrackWriter(), new StemManifestFile()),
             loadStallOptions, Console.Out);
 
         return new BenchCli(

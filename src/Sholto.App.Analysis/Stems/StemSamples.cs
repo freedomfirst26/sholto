@@ -33,6 +33,10 @@ public sealed class StemSamples
     public PooledBuffer<float> Bass { get; }
     public PooledBuffer<float> Other { get; }
 
+    /// <summary>Whether the samples are at the level the model produced them at, and so can be compared with the track. False for a
+    /// set from before the stem files kept their divisors.</summary>
+    public bool AtTrueLevel { get; init; } = true;
+
     /// <summary>Samples (not frames) of stem audio in each buffer: the shortest stem.</summary>
     public int Length { get; }
 

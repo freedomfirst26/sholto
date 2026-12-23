@@ -60,7 +60,7 @@ internal sealed class LibrarySessionRig
         Library = new LibrarySession(
             new FakeTrackScanner(Tracks),
             new NullKeyAnalysisStore(),
-            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
+            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemManifestFile()),
             Decks,
             catalog,
             wiring,

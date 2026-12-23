@@ -4,6 +4,7 @@ using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
+using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.Timing;
 using Sholto.App.Audio.Scheduling;
@@ -129,6 +130,9 @@ public sealed class SholtoOptions
 
     /// <summary>Key lock: the stretcher's grain and search, the speeds it stretches between, on by default.</summary>
     public IOptions<KeyLockOptions> KeyLock { get; }
+
+    /// <summary>When a track's stems match it well enough to be subtracted from it.</summary>
+    public IOptions<StemMixtureOptions> StemMixture { get; }
     public IOptions<ResourceOptions> Resources { get; }
 
     /// <summary>How audio dropouts are detected and merged.</summary>
@@ -214,6 +218,7 @@ public sealed class SholtoOptions
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());
         KeyLock = Options.Create(new KeyLockOptions());
+        StemMixture = Options.Create(new StemMixtureOptions());
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());

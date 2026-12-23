@@ -45,6 +45,7 @@ public sealed class SholtoStackFactory(
     IOptions<LoopOptions> loopOptions,
     IOptions<VarispeedOptions> varispeedOptions,
     IOptions<KeyLockOptions> keyLockOptions,
+    IOptions<StemMixtureOptions> stemMixtureOptions,
     IOptions<PadEffectOptions> padEffectOptions,
     IOptions<TrimOptions> trimOptions,
     IOptions<EffectDriveOptions> effectDriveOptions,
@@ -67,6 +68,7 @@ public sealed class SholtoStackFactory(
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
     private readonly IOptions<VarispeedOptions> _varispeedOptions = varispeedOptions;
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
+    private readonly IOptions<StemMixtureOptions> _stemMixtureOptions = stemMixtureOptions;
     private readonly IOptions<PadEffectOptions> _padEffectOptions = padEffectOptions;
     private readonly IOptions<TrimOptions> _trimOptions = trimOptions;
     private readonly IOptions<EffectDriveOptions> _effectDriveOptions = effectDriveOptions;
@@ -130,7 +132,7 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
             toolStack.StemDevice, stemGate);
 
         var deckFactory = new DeckFactory(
@@ -150,6 +152,7 @@ public sealed class SholtoStackFactory(
             _appThread,
             _loopOptions,
             _keyLockOptions,
+            _stemMixtureOptions,
             _logs);
 
         // Pass 1 chunk 7: the rest of the world-touching statics, composed once

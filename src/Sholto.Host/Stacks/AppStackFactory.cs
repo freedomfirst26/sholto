@@ -119,6 +119,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.Loop,
             options.Varispeed,
             options.KeyLock,
+            options.StemMixture,
             options.PadEffect,
             options.Trim,
             options.EffectDrive,

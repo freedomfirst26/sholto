@@ -29,6 +29,16 @@ cached under `~/.local/share/sholto/stems/` and are uncompressed — budget arou
 250 MB a track. Beat loops need them too, so a very fresh track won't loop for
 the first few seconds.
 
+With all the stems up you hear the original track, exactly. Mute the drums and they are gone: before it
+uses the stems, Sholto checks that they match the track in level and timing. If they don't, the deck
+plays the separated parts on their own, which can sound a touch duller with everything up but still
+mutes cleanly, and the log says why.
+
+Tracks split by an older version are split again the first time you load them, because their drums
+could be too quiet to remove. Until that is done the deck plays the original and the stems show as not
+ready. The old files are only replaced once the new ones are complete, and they still play if the
+track can't be split again (no stem worker, or it failed).
+
 ## Vocal clash
 
 ![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and the red "VOCAL CLASH IN 2 BARS" badge in the strip between the decks](../pictures/vocal-clash.webp)
@@ -279,17 +289,18 @@ name.
   the track plays forward into it with no loop running (not while an optional
   phrase-queued start, off by default, is under way).
 
-**The memory panel.** The memory chip under the waveform shows a pin with the
-number of memory cues and a loop with the number of saved loops; click it and the
-list slides over the disc, like the tempo tuner. Each row has a colour dot, a cue or
-loop icon, the bar and beat, the name, the loop's length in beats, a star for the
-active loop and a × to delete. Click a row to jump there; double-click the name to
-rename it; click the dot for the eight colours. Esc, a click outside or its × closes
-it.
+**In the slide-out.** The list at the right of the waveform has a switch at the top:
+hot cues on one half, memory cues and saved loops on the other, each with its count.
+Each memory row has a flag or a loop icon in its colour, the bar and beat, the name,
+the loop's length in beats, a star for the active loop and, when you point at it, a ×
+to delete. Click the bar number to jump there; click the row to rename it or pick one
+of the eight colours. The running loop's row is outlined. Esc or a click outside closes
+the editor first, then the list. The list opens by itself on this side when the track
+you load has memory cues or saved loops but no hot cues.
 
 **On the waveform and the overview** you can click a flag or a saved loop's bar to
 jump there, drag it to move it (snapped to the beat), drag a running loop's handles
-to resize it, and right-click a flag for **Rename**, **Colour**, **Active loop** and
+to resize it, and right-click a flag for **Rename** (opens the slide-out at that row), **Colour**, **Active loop** and
 **Delete**.
 
 **Fixing the grid moves them too.** Nudging the beatgrid or changing its BPM moves
@@ -300,7 +311,7 @@ track never moves them.
 
 Markers dropped with **M** in older versions show as red memory cues.
 
-![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the memory panel open over the disc and the hot-cue list open on the right](../pictures/memory-cues.webp)
+![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the slide-out on the right showing its memory side: five rows, each with its bar number, name and loop length](../pictures/memory-cues.webp)
 
 ## Magnalock
 

@@ -376,6 +376,8 @@ public sealed class DeckSession : IDeckSession
 
     public bool MatchEffectiveBpm(double targetBpm) => _tempoControl.MatchEffectiveBpm(targetBpm);
 
+    public bool SetEffectiveBpm(double bpm) => _tempoControl.SetEffectiveBpm(bpm);
+
     public double PhysicalTempoPosition => _tempoControl.PhysicalTempoPosition;
 
     public void SetTempoPosition(double pos) => _tempoControl.SetTempoPosition(pos);

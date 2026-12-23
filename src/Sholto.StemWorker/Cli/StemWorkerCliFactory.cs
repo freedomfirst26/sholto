@@ -29,6 +29,6 @@ public sealed class StemWorkerCliFactory : IStemWorkerCliFactory
             new Stft(fft, options), new InverseStft(fft, options), options);
         return new StemWorkerCli(
             options, new CliArgumentsFactory(), model, sessions, new FfmpegAudioInputReader(options), separator,
-            new StemWavWriter(), new ConsoleSeparationProgress(), new SelfTestSignalFactory());
+            new StemWavWriter(options), new ConsoleSeparationProgress(), new SelfTestSignalFactory());
     }
 }

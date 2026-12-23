@@ -275,7 +275,7 @@ internal sealed class TrackAnalysisRun(
         StopFollowingStems();
         _stemsPath = filePath;
         _stemsGeneration = _generation;
-        if (!_stems.IsAvailable)
+        if (!_stems.IsAvailableFor(filePath))
         {
             PublishStems(new StemsStatus(StemsState.NotInstalled));
             return;
@@ -439,7 +439,7 @@ internal sealed class TrackAnalysisRun(
         // Stems run independently of the BPM pipeline — slower (stem worker takes 30-180s
         // on CPU for one track) and isolated from playback. Cached on disk so we only
         // pay the cost the first time a track is loaded ever.
-        if (!_stems.IsAvailable)
+        if (!_stems.IsAvailableFor(track.FilePath))
         {
             _log.Warn("stems skipped: stem worker not available");
             return;
@@ -509,7 +509,7 @@ internal sealed class TrackAnalysisRun(
             var r = await run;
             samples = r.Samples;
             ct.ThrowIfCancellationRequested();
-            // All stems up then plays the original, not the separation model's estimate of it.
+            // All stems up then plays the original, not the separation model's estimate of it (when they match it).
             _stemMixture.Balance(samples, mixture is { } m ? m.Span : ReadOnlySpan<float>.Empty);
             // The stem-mix provider (its stretcher and resampler) is built here too, off the app thread, so the switch on
             // the app thread is only a reference handover to the audio thread.

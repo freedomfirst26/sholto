@@ -8,6 +8,8 @@ public sealed class StemWorkerOptionsTests
         var o = new StemWorkerOptions();
 
         Assert.Equal("htdemucs", o.ModelDir);
+        Assert.Equal("stems.json", o.StemSetManifestFileName);
+        Assert.Equal("ffmpeg", o.DecoderName);
         Assert.Equal("htdemucs_core.onnx", o.GraphFileName);
         Assert.Equal("htdemucs_manifest.json", o.ManifestFileName);
         Assert.Equal("htdemucs_core.weights", o.WeightsFileName);

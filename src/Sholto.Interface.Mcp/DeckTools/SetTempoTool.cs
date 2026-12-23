@@ -3,13 +3,15 @@ using Microsoft.Extensions.Options;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tooling;
 
 namespace Sholto.Interface.Mcp.DeckTools;
 
-/// <summary>Sets a deck's BPM by moving its tempo fader. The app may ignore the move after a sync (soft takeover), so the
-/// answer checks the BPM the deck ended up at.</summary>
+/// <summary><c>set_tempo</c>: play a deck at a BPM inside its tempo range, wherever the physical fader is. Refused on the deck a
+/// transition is bringing in, because the transition keeps that deck at the other one's tempo. The answer checks the BPM the
+/// deck ended up at.</summary>
 public sealed class SetTempoTool(ICommandSender sender, IAppSnapshot snapshot, IToolReplies replies,
     IOptions<McpOptions> options) : IMcpTool
 {
@@ -35,7 +37,7 @@ public sealed class SetTempoTool(ICommandSender sender, IAppSnapshot snapshot, I
     private readonly McpOptions _options = options.Value;
 
     public ToolDescriptor Descriptor { get; } = new("set_tempo",
-        "Set a deck's tempo in BPM by moving its tempo fader. Refused outside the deck's tempo range. After a sync the app can ignore the move; the answer says so.",
+        "Set a deck's tempo in BPM, also after a sync. Refused outside the deck's tempo range and on a deck a transition is bringing in. A deck locked to the other one lets go of the lock; if the other deck follows this one, it changes too.",
         Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)
@@ -48,6 +50,8 @@ public sealed class SetTempoTool(ICommandSender sender, IAppSnapshot snapshot, I
         if (tempo.SourceBpm <= 0 || tempo.TempoRange <= 0)
             return new ToolOutcome(_replies.Error($"deck {deck + 1} has no analysed tempo yet"));
 
+        if (IncomingRefusal(deck) is { } refusal) return new ToolOutcome(_replies.Error(refusal));
+
         var neutral = NeutralBpm(tempo);
         var lowest = neutral * (1 - tempo.TempoRange);
         var highest = neutral * (1 + tempo.TempoRange);
@@ -56,12 +60,27 @@ public sealed class SetTempoTool(ICommandSender sender, IAppSnapshot snapshot, I
             return new ToolOutcome(_replies.Error(string.Create(CultureInfo.InvariantCulture,
                 $"{bpm:F2} BPM is outside deck {deck + 1}'s tempo range ({lowest:F2} to {highest:F2} BPM)")));
 
-        var position = Math.Clamp(0.5 + (bpm / neutral - 1) / (2 * tempo.TempoRange), 0, 1);
-        _sender.Send(new SetTempo(deck, position, new Origin(InterfaceIds.Mcp, Descriptor.Name, "call", deck)));
+        _sender.Send(new SetTempoBpm(deck, bpm, new Origin(InterfaceIds.Mcp, Descriptor.Name, "call", deck)));
         return new ToolOutcome(() => Math.Abs(state.Tempo.EffectiveBpm - bpm) <= _options.TempoToleranceBpm
             ? _replies.Deck(deck, "tempo set")
             : _replies.Error(string.Create(CultureInfo.InvariantCulture,
-                $"deck {deck + 1} stayed at {state.Tempo.EffectiveBpm:F2} BPM: after a sync the tempo fader is in soft takeover and ignores a move that does not cross the synced position")));
+                $"deck {deck + 1} stayed at {state.Tempo.EffectiveBpm:F2} BPM")));
+    }
+
+    /// <summary>Why a deck a transition is bringing in cannot have its own tempo, or null when it can.</summary>
+    private string? IncomingRefusal(int deck)
+    {
+        var transition = _snapshot.Mix.Transition;
+        if (transition.ToDeck != deck) return null;
+        return transition.Stage switch
+        {
+            TransitionStage.Armed or TransitionStage.PreRoll =>
+                $"deck {deck + 1} is queued to come in on deck {2 - deck} and will take its tempo: cancel the transition first, or set deck {2 - deck}'s tempo",
+            // Past the line it can no longer be cancelled.
+            TransitionStage.Running =>
+                $"deck {deck + 1} is coming in on deck {2 - deck} and takes its tempo: wait for the transition to finish, or set deck {2 - deck}'s tempo",
+            _ => null,
+        };
     }
 
     /// <summary>The deck's BPM with the fader in the middle. Taken from the BPM the app reports now, with the fader's

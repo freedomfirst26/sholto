@@ -107,7 +107,7 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
 | `play`, `pause` | `deck` | Starts or stops the deck. Does nothing if it is already playing or paused. |
 | `seek` | `deck`, `seconds` or `bar`, `while_playing?` | Moves the playhead to a time, or to a bar counted from the first downbeat. |
-| `set_tempo` | `deck`, `bpm` | Moves the tempo fader to a BPM inside the deck's tempo range. After a sync the app can ignore the move; the answer says so. |
+| `set_tempo` | `deck`, `bpm` | Sets the BPM inside the deck's tempo range, also after a sync. A deck that follows the other one lets go of the lock; if it leads, the other deck changes with it. Refused on a deck queued to come in. The controller's fader takes over again once it crosses the new tempo. |
 | `sync` | `deck` | Matches this deck to the other one. Both need an analysed track. |
 | `cue` | `deck` | Taps CUE: playing, it stops at the cue point; paused elsewhere, it sets the cue point there. |
 | `set_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Saves a hot cue at the playhead on an empty pad. |
@@ -183,8 +183,8 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
-Some published pictures show real tracks, so the script can't retake them: `sholto-hero`, `themes-montage`,
-`magnet-snap` (it writes demo-track versions of these three; don't commit those) and `waveform-3band`. `stem-eq`, an
+Some published pictures show real tracks, so the script can't retake them: `sholto-hero`,
+`magnet-snap` (it writes demo-track versions of these two; don't commit those) and `waveform-3band`. `stem-eq`, an
 animation of a real track, has no scenario either.
 The beat squares that used to sit beside the phase meter were painted out of these and of the site's pictures, so a retake is not urgent.
 

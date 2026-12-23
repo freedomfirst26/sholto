@@ -21,7 +21,7 @@ changed at the decks, not which class moved.
 - **Manual loops with LOOP IN and LOOP OUT.** Press IN where the loop should start and OUT where it should end (both snap to the beat). While it loops, IN and OUT move that end to where you are; SHIFT + IN or SHIFT + OUT lets the jog wheel slide that end by hand. SHIFT + 4 BEAT/EXIT (or L) brings back your last loop. Keys I and O do the same on the keyboard.
 - **Memory cues.** Save as many cue points on a track as you like with SHIFT + CUE/LOOP CALL ▶ (or M), each in one of eight colours and with an optional name. CUE/LOOP CALL ◀ ▶ (or [ and ]) jump to the previous and next one; SHIFT + CUE/LOOP CALL ◀ (or Backspace) deletes the one you are on. Your old markers show up as red memory cues.
 - **Saved loops.** Press MEMORY while a loop is running and it is saved with the track, ready to call back later. Star one saved loop per track as the active loop and it switches on by itself when the track plays into it.
-- **The memory panel.** Click the memory chip under the waveform to list a track's memory cues and saved loops over the disc: jump to one, rename it, recolour it, star the active loop or delete it. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
+- **Memory cues live in the hot-cue slide-out.** A small switch at the top of the list flips it between your hot cues and the track's memory cues and saved loops. Click a memory cue's bar number to jump there, click its row to rename or recolour it, star the active loop, or delete it. A track with only memory cues or saved loops opens the list on that side by itself. On the waveform you can click a flag to jump there, drag it to move it, and drag the ends of a running loop to resize it; right-click a flag for more.
 - **Auto gain.** Every track now plays at the same loudness: Sholto measures how loud each track really is while it analyses it and turns loud masters down and quiet ones up, so you no longer ride TRIM on each new track (TRIM still works on top). A chip beside the key shows how much each deck is turned up or down. It is on from the start; switch it off with Settings ▸ Auto gain.
 - **A "?" at the top right opens the tour.** Click it any time for the tour's menu, the same as F1 or Settings ▸ Tour….
 - **Drive Sholto from Claude Code (optional, off by default).** Turn on Mcp under Features in settings.json and register the sholto-mcp bridge: Claude can then search the library, load, cue, play and mix on the open app, and read back what it did.
@@ -70,6 +70,9 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Claude can set the tempo of a synced deck.** After a BEAT SYNC or a phrase transition it was told the deck stayed where it was; now the deck lets go of the lock and plays at the BPM asked for until you nudge it or press BEAT SYNC. Your tempo fader never makes it jump: it takes over again once you move it past the new tempo, also after you load the next track.
+- **Muting the drums now really removes them.** On loud tracks about half of the drums kept playing with the drums muted, and on some tracks the whole song echoed. Each part now plays at its true level, and Sholto checks that the parts match the track before it uses them together.
+- **Tracks split into stems before this version are split again the first time you load them.** It happens in the background, one track at a time as you load them; until it is done the deck plays the original track and the stems show as not ready.
 - **Click the chain between the decks to turn Magnalock off.** Off, the platter moves the deck freely and it stays where you put it: no snap, no hold on the wheel, no green glow. BEAT SYNC still locks when you press it. Click the chain again to turn it back on; Sholto remembers your choice.
 - **Halving a loop now stops at 1/32 of a beat.** Keep pressing CUE/LOOP CALL ◀ and the loop holds at its shortest musical length instead of shrinking to a buzz; it never lets go of the track.
 - **The Echo pad on PAD FX1 no longer looks dead.** Pad 1 is now always lit on that page, like the other pad effects (pads 2 to 7), instead of only while you hold it.
@@ -82,11 +85,11 @@ changed at the decks, not which class moved.
 - **The optional phrase-queued start (off by default) no longer lands a phrase late or early when a deck sits exactly on a phrase line.** A track cued on the line now comes in on that line.
 - **One very long recording no longer uses up memory for the rest of the session.** Loading a mix of an hour or more used to keep several GB in use until you restarted Sholto, and could stop M4A songs loading afterwards; now that memory is given back.
 - **No more small click when the stems arrive on a playing deck** with Key lock on and the tempo moved.
-- The hot-cue tab is back on the deck's right edge (the cue chip beside the memory chip is gone).
+- The hot-cue tab is back on the deck's right edge (the cue chip under the waveform is gone).
 - **First-run Folders panel: Continue no longer stays dead without a word.** After you pick a music folder the analysis folder now always gets a default, and if either folder has a problem the panel says why in red under it.
 - A cue you add, rename or delete while the same track is on both decks now shows on both decks straight away.
 - **SHIFT on either deck now counts.** SHIFT plus a hot cue pad on the other deck deletes instead of previewing out loud. If you have turned on the optional phrase-queued start, holding one deck's SHIFT and pressing the other deck's PLAY queues that deck instead of starting it at once.
-- **Memory cues are called in track order.** Save a cue and then an earlier one, and CALL ▶ and the memory panel now follow the track straight away instead of only after a reload.
+- **Memory cues are called in track order.** Save a cue and then an earlier one, and CALL ▶ and the memory list now follow the track straight away instead of only after a reload.
 - **Marking a green bar Not vocals just before loading the next track is no longer lost.** The change is saved for the song you made it on.
 - **Magnalock no longer lets go, or jumps a deck the wrong way, when the decks are held about half a bar apart.**
 - Moving LOOP OUT behind the playhead of a playing deck can no longer throw it back out of the loop.

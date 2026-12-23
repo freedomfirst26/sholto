@@ -12,13 +12,14 @@ using Sholto.Data.Mixer;
 using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.MemoryMarks;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 
 namespace Sholto.Interface.MainUI.Views;
 
-/// <summary>A deck's hot-cue pane: the card of eight rows, parked at the deck's right edge so that its first few pixels
-/// (and the nub with the count) are the closed tab. Hovering the tab slides it out far enough to read the numbered
-/// flags, a click slides out the whole card, and the nub, Esc or a click away puts it back. The pad popover edits a
-/// filled pad.</summary>
+/// <summary>A deck's slide-out: a card listing the hot cues or, on its other side, the memory cues and saved loops. It is
+/// parked at the deck's right edge so that its first few pixels (and the nub with the hot-cue count) are the closed tab.
+/// Hovering the tab slides it out far enough to read the numbered flags, a click slides out the whole card, and the nub,
+/// Esc or a click away puts it back. One popover edits the name and colour of any row.</summary>
 public partial class CuePane : UserControl
 {
     // How much of the card shows at the deck's edge: its border and the flag slivers, or the border and the full flags.
@@ -36,17 +37,27 @@ public partial class CuePane : UserControl
     private readonly List<CueFlag> _flags = new(MemoryMarkMetrics.HotCuePadCount);
     private CuePaneViewModel? _vm;
     private Pose? _pose;
+    private readonly Flyout _editor;
+    private CueEditViewModel? _editing;
+    private MemoryRowViewModel? _editWhenOpen;   // a row to edit once the card has arrived
 
     public CuePane()
     {
         InitializeComponent();
         Slider.RenderTransform = _slide;
+        _editor = (Flyout)Resources["Editor"]!;
+        _editor.Closed += (_, _) => _editing?.Close();
         DataContextChanged += (_, _) =>
         {
-            if (_vm is not null) _vm.PropertyChanged -= OnVmChanged;
+            if (_vm is not null)
+            {
+                _vm.PropertyChanged -= OnVmChanged;
+                _vm.MemoryEditRequested -= OnMemoryEditRequested;
+            }
             _vm = DataContext as CuePaneViewModel;
             if (_vm is null) return;
             _vm.PropertyChanged += OnVmChanged;
+            _vm.MemoryEditRequested += OnMemoryEditRequested;
             _pose = null;
             Place();
         };
@@ -63,14 +74,35 @@ public partial class CuePane : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == SlideOffsetProperty) _slide.X = SlideOffset;
+        if (change.Property == SlideOffsetProperty) OnSlid();
         else if (change.Property == FlagGrowthProperty)
             for (var i = 0; i < _flags.Count; i++) _flags[i].Growth = FlagGrowth;
     }
 
     private void OnVmChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(CuePaneViewModel.IsOpen)) Place();
+        if (e.PropertyName is nameof(CuePaneViewModel.IsOpen))
+        {
+            _editor.Hide();
+            if (_vm is { IsOpen: false }) _editWhenOpen = null;
+            Place();
+        }
+        else if (e.PropertyName is nameof(CuePaneViewModel.IsMemorySide)) _editor.Hide();
+    }
+
+    /// <summary>The card moved. Once no more than the closed tab or its hover shows, there is no room for the switch, and the
+    /// card is back on its hot cues with the memory list at its top; once it is fully out, a row waiting to be edited is.</summary>
+    private void OnSlid()
+    {
+        _slide.X = SlideOffset;
+        var tucked = SlideOffset >= Card.Width - HoverPeek;
+        Switch.IsVisible = !tucked;
+        if (tucked && _pose is Pose.Closed or Pose.Hover && _vm is { IsMemorySide: true })
+        {
+            MemoryScroll.Offset = default;
+            _vm.ShowHotCues();
+        }
+        if (SlideOffset == 0) EditWaiting();
     }
 
     private void OnFlagAttached(object? sender, VisualTreeAttachmentEventArgs e)
@@ -130,42 +162,136 @@ public partial class CuePane : UserControl
 
     private void OnBackdropPressed(object? sender, PointerPressedEventArgs e) => _vm?.Close();
 
+    private void OnHotSideClick(object? sender, RoutedEventArgs e) => _vm?.ShowHotCues();
+
+    private void OnMemorySideClick(object? sender, RoutedEventArgs e) => _vm?.ShowMemory();
+
+    // ---- The edit popover, shared by both sides ------------------------------------------------
+    /// <summary>Shows the popover at a row whose editing has begun, with the name ready to type over.</summary>
+    private void Edit(Control at, CueEditViewModel row)
+    {
+        _editing = row;
+        row.EditingChanged += OnEditing;
+        _editor.ShowAt(at);
+        Dispatcher.UIThread.Post(() => (_editor.Content as Visual)
+            ?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault()?.Focus());
+    }
+
+    private void OnEditing(bool open)
+    {
+        if (open || _editing is not { } row) return;
+        row.EditingChanged -= OnEditing;
+        _editing = null;
+        _editor.Hide();
+    }
+
+    private CueEditViewModel? EditOf(object? sender) => (sender as Control)?.DataContext as CueEditViewModel;
+
+    private void OnNameKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (EditOf(sender) is not { } row) return;
+        if (e.Key == Key.Enter) { row.Save(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { row.Close(); e.Handled = true; }
+    }
+
+    private void OnSwatchClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { Tag: string tag } c && Enum.TryParse<CueColour>(tag, out var colour)) EditOf(c)?.PickColour(colour);
+    }
+
+    private void OnClearNameClick(object? sender, RoutedEventArgs e) => EditOf(sender)?.ClearName();
+
+    // A row is a button with buttons in it, and a click bubbles: the inner ones mark theirs handled, or the row would
+    // take it too and open its popover.
+
+    // ---- Hot-cue rows --------------------------------------------------------------------------
     private CuePadViewModel? PadOf(object? sender) => (sender as Control)?.DataContext as CuePadViewModel;
 
     private void OnPadClick(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button button || PadOf(sender) is not { } pad) return;
-        pad.EditingChanged -= OnEditing;
+        _editor.Hide();
         pad.Click();
-        if (!pad.IsEditing) return;
-        void OnEditing(bool open)
+        if (pad.IsEditing) Edit(button, pad);
+    }
+
+    private void OnPadModeClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        PadOf(sender)?.ToggleMode();
+    }
+
+    private void OnPadDeleteClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        PadOf(sender)?.Delete();
+    }
+
+    // ---- Memory rows ---------------------------------------------------------------------------
+    private MemoryRowViewModel? MemoryOf(object? sender) => (sender as Control)?.DataContext as MemoryRowViewModel;
+
+    private void OnMemoryRowClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || MemoryOf(sender) is not { } row) return;
+        _editor.Hide();
+        row.BeginEdit();
+        Edit(button, row);
+    }
+
+    private void OnMemoryGoToClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        MemoryOf(sender)?.Call();
+    }
+
+    private void OnMemoryStarClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        MemoryOf(sender)?.ToggleActive();
+    }
+
+    private void OnMemoryDeleteClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        MemoryOf(sender)?.Delete();
+    }
+
+    /// <summary>Rename on the waveform: edit the row at once, or as soon as the card has slid out.</summary>
+    private void OnMemoryEditRequested(MemoryRowViewModel row)
+    {
+        _editWhenOpen = row;
+        if (SlideOffset == 0) EditWaiting();
+    }
+
+    private void EditWaiting()
+    {
+        if (_editWhenOpen is null) return;
+        // After the rows are laid out: the memory side may have only just been shown.
+        Dispatcher.UIThread.Post(() =>
         {
-            if (open) return;
-            pad.EditingChanged -= OnEditing;
-            FlyoutBase.GetAttachedFlyout(button)?.Hide();
+            var row = _editWhenOpen;
+            _editWhenOpen = null;
+            if (row is null || _vm is not { IsOpen: true, IsMemorySide: true }) return;
+            UpdateLayout();
+            if (MemoryList.ContainerFromItem(row) is not { } container) return;
+            container.BringIntoView();
+            UpdateLayout();   // so that the scroll is over before the popover opens, as scrolling closes it
+            if (container.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("row")) is not { } button) return;
+            row.BeginEdit();
+            Edit(button, row);
+        }, DispatcherPriority.Background);
+    }
+
+    /// <summary>The list scrolled or changed length: the thumb follows, and a scroll closes the popover (its row moved).</summary>
+    private void OnMemoryScrolled(object? sender, ScrollChangedEventArgs e)
+    {
+        var (view, extent) = (MemoryScroll.Viewport.Height, MemoryScroll.Extent.Height);
+        ScrollThumb.IsVisible = extent > view && view > 0;
+        if (ScrollThumb.IsVisible)
+        {
+            ScrollThumb.Height = view * view / extent;
+            ScrollThumb.Margin = new Thickness(0, view * MemoryScroll.Offset.Y / extent, ScrollThumb.Margin.Right, 0);
         }
-        pad.EditingChanged += OnEditing;
-        FlyoutBase.ShowAttachedFlyout(button);
-        Dispatcher.UIThread.Post(() => ((FlyoutBase.GetAttachedFlyout(button) as Flyout)?.Content as Visual)
-            ?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault()?.Focus());
+        if (e.OffsetDelta.Y != 0) _editor.Hide();
     }
-
-    private void OnPadNameKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (PadOf(sender) is not { } pad) return;
-        if (e.Key == Key.Enter) { pad.Save(); e.Handled = true; }
-        else if (e.Key == Key.Escape) { pad.Close(); e.Handled = true; }
-    }
-
-    private void OnPadSwatchClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control { Tag: string tag } c && Enum.TryParse<CueColour>(tag, out var colour) && PadOf(c) is { } pad)
-            pad.PickColour(colour);
-    }
-
-    private void OnPadClearNameClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.ClearName();
-
-    private void OnPadModeClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.ToggleMode();
-
-    private void OnPadDeleteClick(object? sender, RoutedEventArgs e) => PadOf(sender)?.Delete();
 }
