@@ -158,7 +158,11 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
             float tri = phase < 0.5 ? (float)(2.0 * phase) : (float)(2.0 - 2.0 * phase);
             float delay = _minDelay + _delaySpan * tri;
             float readPos = writePos - delay;
-            if (readPos < 0) readPos += capacity;
+            if (readPos < 0)
+            {
+                readPos += capacity;
+                if (readPos >= capacity) readPos = 0f; // a hair below 0 rounds up to capacity in float
+            }
             int i0 = (int)readPos;
             float frac = readPos - i0;
             int i1 = i0 + 1 == capacity ? 0 : i0 + 1;
