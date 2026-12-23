@@ -25,6 +25,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Shell;
 
 namespace Sholto.Host.Stacks;
@@ -169,7 +170,8 @@ public sealed class LiveEntities(
             new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(), l.PhaseMeterDisplay,
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
-            l.CuePane, l.Features).Create();
+            l.CuePane, l.Features,
+            l.Features.Value.SetLists ? new SetListViewModelFactory(_sender, _asker, _subscriber, _appThread, l.Theme, _logs) : null).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

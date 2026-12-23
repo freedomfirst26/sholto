@@ -4,6 +4,7 @@ using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Shell;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
@@ -27,7 +28,8 @@ public sealed class MainViewModelFactory(
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
     ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers, IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
     IToastDelay toastDelay, IFolderOpener folderOpener,
-    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features)
+    IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features,
+    ISetListViewModelFactory? setLists = null)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
@@ -60,6 +62,7 @@ public sealed class MainViewModelFactory(
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
     private readonly IOptions<CuePaneOptions> _cuePane = cuePane;
     private readonly IOptions<FeatureOptions> _features = features;
+    private readonly ISetListViewModelFactory? _setLists = setLists;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -85,6 +88,7 @@ public sealed class MainViewModelFactory(
             AutoGainChipStore = _autoGainChip,
             CuePanes = CreateCuePanes(),
             ShowRekordboxImport = _features.Value.RekordboxImport,
+            SetLists = _setLists?.Create(_trackList),
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, _stepDrivers)),
         };
     }
