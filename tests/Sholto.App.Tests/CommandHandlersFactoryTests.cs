@@ -29,6 +29,8 @@ public class CommandHandlersFactoryTests
             registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new F9FakeMagnetSnap());
+        // So is the chosen BPM, for the same reason (InputStackRegistrationTests in Sholto.Host.Tests covers the real one).
+        registry.Register<SetTempoBpm>(new Sholto.App.Performance.SetTempoBpmHandler(rig.Core.Decks, new F9FakeMagnetSnap()));
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         // The recording folder is chosen through the App's recording folder, which the host registers on the bus, not the factory above.
@@ -57,7 +59,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(106, commands.Count);
+        Assert.Equal(107, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

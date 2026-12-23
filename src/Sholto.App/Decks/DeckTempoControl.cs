@@ -146,6 +146,8 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         return true;
     }
 
+    public bool SetEffectiveBpm(double bpm) => false;
+
     /// <summary>Forward the FLX-4 tempo fader to the player. Position 0..1, 0.5 = unity. User-driven: also
     /// clears the magnet-adjusted flag, since reaching the matched position means "I'm taking control back."
     /// After a magnet match the physical fader is somewhere else than the matched tempo, so the move is

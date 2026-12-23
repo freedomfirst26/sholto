@@ -279,6 +279,8 @@ public sealed class MagnetSnap : IMagnetSnap
         return true;
     }
 
+    public void Yield(int deck) { }
+
     /// <summary>Tempo-match <paramref name="adjusted"/> to <paramref name="reference"/>, then seek it so its
     /// grid phase equals the reference's.</summary>
     private bool SnapTo(IDeckSession adjusted, IDeckSession reference)
