@@ -220,13 +220,42 @@ public class ControllerFeedbackTests
     }
 
     [Fact]
-    public void Echo_event_drives_pad_one_of_the_pad_fx1_page()
+    public void Pad_fx1_pads_one_to_seven_are_lit_after_connecting_a_page_switch_and_a_replug()
+    {
+        using var feedback = Make();
+        AssertPadFx1Lit();
+
+        for (var deck = 0; deck < 2; deck++)
+        {
+            _bus.Publish(new PadPageChanged(deck, PadPage.PadFx1));
+            _bus.Publish(new PadPageChanged(deck, PadPage.HotCue));
+            _bus.Publish(new PadPageChanged(deck, PadPage.PadFx1));
+        }
+        AssertPadFx1Lit();
+
+        Array.Clear(_surface.Pads); // the replugged device came up dark
+        feedback.Resubscribe();
+        AssertPadFx1Lit();
+    }
+
+    [Fact]
+    public void Holding_and_releasing_the_echo_leaves_its_pad_lit()
     {
         using var _ = Make();
         _bus.Publish(new EchoChanged(0, true));
         Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 0));
         _bus.Publish(new EchoChanged(0, false));
-        Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, 0));
+        Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 0));
+    }
+
+    private void AssertPadFx1Lit()
+    {
+        for (var deck = 0; deck < 2; deck++)
+        {
+            for (var pad = 0; pad < 7; pad++)
+                Assert.Equal(PadLight.On, Pad(deck, PadPage.PadFx1, pad));
+            Assert.Equal(PadLight.Off, Pad(deck, PadPage.PadFx1, 7));
+        }
     }
 
     [Fact]
@@ -240,10 +269,6 @@ public class ControllerFeedbackTests
             for (var pad = 0; pad < 8; pad++)
                 Assert.Equal(PadLight.On, Pad(deck, PadPage.BeatJump, pad));
         }
-        // Crush, Roll, Trans, Reverb, Flanger and Filter are always lit; the Echo pad follows its effect, and pad 8 is dark.
-        for (var pad = 1; pad < 7; pad++)
-            Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, pad));
-        Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, 7));
     }
 
     [Fact]
@@ -382,7 +407,7 @@ public class ControllerFeedbackTests
     {
         using var _ = Make();
         var before = _surface.Writes;
-        _bus.Publish(new EchoChanged(5, true));
+        _bus.Publish(new DeckKeyLockChanged(5, true));
         _bus.Publish(new StemMuteChanged(0, 7, false));
         _bus.Publish(new HeadphoneCueChanged(3, true));
         _bus.Publish(new PadPageChanged(-1, PadPage.PadFx1));
@@ -395,22 +420,22 @@ public class ControllerFeedbackTests
     {
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
         _bus.Publish(new StemMuteChanged(1, 0, Muted: false));
-        _bus.Publish(new EchoChanged(1, true));
+        _bus.Publish(new DeckKeyLockChanged(1, true));
         using var _ = Make();
         Assert.True(_surface.Play[0]);
         Assert.Equal(PadLight.On, Pad(1, PadPage.Sampler, 2));   // drums are pad 3
-        Assert.Equal(PadLight.On, Pad(1, PadPage.PadFx1, 0));
+        Assert.Equal(PadLight.On, Pad(1, PadPage.KeyShift, 0));
     }
 
     [Fact]
     public void Resubscribe_replays_state_a_dark_controller_lost()
     {
         using var feedback = Make();
-        _bus.Publish(new EchoChanged(0, true));
+        _bus.Publish(new DeckKeyLockChanged(0, true));
         _bus.Publish(new DeckHotCuesChanged(0, [new HotCue(2, 8.0, CueColour.Blue)]));
         Array.Clear(_surface.Pads); // the replugged device came up dark
         feedback.Resubscribe();
-        Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 0));
+        Assert.Equal(PadLight.On, Pad(0, PadPage.KeyShift, 0));
         Assert.Equal(PadLight.On, Pad(0, PadPage.PadFx1, 1));
         Assert.Equal(PadLight.On, Pad(0, PadPage.BeatJump, 7));
     }
@@ -421,7 +446,7 @@ public class ControllerFeedbackTests
         using var feedback = Make();
         feedback.Resubscribe();
         var before = _surface.Writes;
-        _bus.Publish(new EchoChanged(0, true));
+        _bus.Publish(new DeckKeyLockChanged(0, true));
         Assert.Equal(before + 1, _surface.Writes);
     }
 
@@ -431,7 +456,6 @@ public class ControllerFeedbackTests
         using var feedback = Make();
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
         _bus.Publish(new StemMuteChanged(0, 1, Muted: false));
-        _bus.Publish(new EchoChanged(1, true));
         _bus.Publish(new DeckHotCuesChanged(0, [new HotCue(6, 2.0, CueColour.Purple)]));
         Array.Clear(_surface.Play); Array.Clear(_surface.Pads);
         feedback.Reapply();
@@ -449,8 +473,8 @@ public class ControllerFeedbackTests
     {
         var feedback = Make();
         feedback.Dispose();
-        _bus.Publish(new EchoChanged(0, true));
-        Assert.Equal(PadLight.Off, Pad(0, PadPage.PadFx1, 0));
+        _bus.Publish(new DeckKeyLockChanged(0, true));
+        Assert.Equal(PadLight.Off, Pad(0, PadPage.KeyShift, 0));
     }
 
     [Fact]
@@ -471,7 +495,7 @@ public class ControllerFeedbackTests
     {
         _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Ending, on));
         _bus.Publish(new StemMuteChanged(1, 1, !on));
-        _bus.Publish(new EchoChanged(1, on));
+        _bus.Publish(new DeckKeyLockChanged(1, on));
         _bus.Publish(new HeadphoneCueChanged(0, on));
         _bus.Publish(new MasterCueChanged(on));
         _bus.Publish(new PadPageChanged(1, on ? PadPage.PadFx1 : PadPage.HotCue));

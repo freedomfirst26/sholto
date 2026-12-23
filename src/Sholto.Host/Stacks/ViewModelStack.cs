@@ -33,7 +33,6 @@ public sealed class ViewModelStack(
     ILibrarySearch librarySearch,
     ICoreFactory coreFactory,
     ISearchColumnStore searchColumns,
-    IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
     IOptions<ToastOptions> toast,
     IAutoGainChipStore autoGainChip,
     IOptions<CuePaneOptions> cuePane)
@@ -44,8 +43,6 @@ public sealed class ViewModelStack(
     public IOptions<DeckViewOptions> DeckView { get; } = deckView;
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; } = dropoutDisplay;
     public IOptions<GlanceViewOptions> GlanceView { get; } = glanceView;
-    /// <summary>When the phase meter's beat counters appear.</summary>
-    public IOptions<PhaseMeterDisplayOptions> PhaseMeterDisplay { get; } = phaseMeterDisplay;
     public IOptions<WaveformStyleOptions> WaveformStyle { get; } = waveformStyle;
     public IOptions<FoldersPanelOptions> FoldersPanel { get; } = foldersPanel;
     public IOptions<RatingClickOptions> RatingClick { get; } = ratingClick;

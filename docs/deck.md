@@ -373,14 +373,6 @@ the centre tick means in time, a yellow triangle pointing at the deck that is ah
 means a little off, and a red triangle with a bar means well off. The offset in
 milliseconds sits to the right. It needs a beat grid on both decks.
 
-When both decks are playing but on different beats of the bar (deck 1 on beat 3 while
-deck 2 is on beat 2, say: the beats are in time but the bars are not), a beat counter
-of four blocks appears either side of the gauge, in the warning colour: the wide block
-is beat 1 and the lit block is the beat each deck is on. Hover over one to read "Bars
-not lined up: deck 1 on beat N, deck 2 on beat M". The counters wait a full beat before
-they appear or go, so a moment at a beat edge does not make them blink, and they stay
-hidden while the bars line up or either deck is stopped.
-
 ## Section map
 
 The strip above each waveform is the whole song at a glance. A row of section
