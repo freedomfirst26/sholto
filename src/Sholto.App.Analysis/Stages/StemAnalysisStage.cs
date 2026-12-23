@@ -32,6 +32,8 @@ public sealed class StemAnalysisStage(
 
     public bool IsAvailable => _step.IsAvailable;
 
+    public bool IsAvailableFor(string filePath) => _step.CanAnalyze(filePath);
+
     public async Task<bool> CanOverlapBasicAnalysisAsync(CancellationToken ct = default) =>
         await _device.ResolveAsync(ct) == StemDevice.Cuda;
 

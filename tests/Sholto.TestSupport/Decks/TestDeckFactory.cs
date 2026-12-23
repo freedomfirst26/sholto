@@ -12,6 +12,7 @@ using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.Data.Timing;
 using Sholto.TestSupport.Tools;
@@ -56,7 +57,7 @@ internal sealed class TestDeckFactory : IDeckFactory
         var peaks = new WaveformPeakAnalyzer(
             new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions())));
         var stemStage = new StemAnalysisStage(
-            new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory()),
+            new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory(), "ffmpeg"),
             new StemDecoderBuilder().Build(decoder), peaks, new VocalRegionAnalyzer(Options.Create(new VocalRegionOptions()), new VocalRegionMeter(Options.Create(new VocalRegionOptions())), new RecordingLogFactory().Create("Deck")), reporter,
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         var decks = new DeckFactory(
@@ -66,6 +67,7 @@ internal sealed class TestDeckFactory : IDeckFactory
             new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
             _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
+            Options.Create(new StemMixtureOptions()),
             new RecordingLogFactory());
         return decks.Create();
     }

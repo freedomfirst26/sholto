@@ -29,7 +29,7 @@ public sealed class SyntheticTrackWriter : ISyntheticTrackWriter
     private const double RightLevel = 0.9;
 
     /// <inheritdoc/>
-    public void Write(string path, double seconds, int seed)
+    public void Write(string path, double seconds, params int[] seeds)
     {
         int rate = AudioFileDecoder.TargetSampleRate;
         long frames = (long)(seconds * rate);
@@ -43,8 +43,8 @@ public sealed class SyntheticTrackWriter : ISyntheticTrackWriter
             bw.Write("data"u8); bw.Write((int)dataBytes);
         }
 
-        var random = new Random(seed);
-        double f1 = BaseToneHz + seed * ToneStepHz % ToneRangeHz, f2 = f1 * SecondToneRatio;
+        var randoms = seeds.Select(seed => new Random(seed)).ToArray();
+        var tones = seeds.Select(seed => (double)(BaseToneHz + seed * ToneStepHz % ToneRangeHz)).ToArray();
         var chunk = new byte[ChunkFrames * BytesPerFrame];
         for (long start = 0; start < frames; start += ChunkFrames)
         {
@@ -52,8 +52,11 @@ public sealed class SyntheticTrackWriter : ISyntheticTrackWriter
             for (int i = 0; i < n; i++)
             {
                 double t = (double)(start + i) / rate;
-                double s = FirstToneLevel * Math.Sin(2 * Math.PI * f1 * t) + SecondToneLevel * Math.Sin(2 * Math.PI * f2 * t)
-                    + NoiseLevel * (random.NextDouble() - NoiseCentre);
+                double s = 0;
+                for (int k = 0; k < tones.Length; k++)
+                    s += FirstToneLevel * Math.Sin(2 * Math.PI * tones[k] * t) + SecondToneLevel * Math.Sin(2 * Math.PI * tones[k] * SecondToneRatio * t)
+                        + NoiseLevel * (randoms[k].NextDouble() - NoiseCentre);
+                s = Math.Clamp(s, -1, 1);
                 short left = (short)Math.Round(s * (double)short.MaxValue);
                 short right = (short)Math.Round(-s * (double)short.MaxValue * RightLevel);
                 BinaryPrimitives.WriteInt16LittleEndian(chunk.AsSpan(i * BytesPerFrame), left);

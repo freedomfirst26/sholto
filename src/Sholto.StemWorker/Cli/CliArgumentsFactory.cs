@@ -8,7 +8,7 @@ public sealed class CliArgumentsFactory : ICliArgumentsFactory
     public CliArguments Create(string[] args)
     {
         var device = StemDevicePreference.Auto;
-        string? outDir = null, input = null;
+        string? outDir = null, input = null, ffmpeg = null;
         var fileName = "{stem}.{ext}";
         bool probeDevice = false, probeWeights = false, selfTest = false, timings = false;
         int? shift = null, threads = null;
@@ -36,6 +36,7 @@ public sealed class CliArgumentsFactory : ICliArgumentsFactory
                 case "--timings": timings = true; break;
                 case "--shift-offset": shift = Number(Next(), a); break;
                 case "--threads": threads = Number(Next(), a); break;
+                case "--ffmpeg": ffmpeg = Next(); break;
                 default:
                     if (a.StartsWith('-') && a.Length > 1) throw new CliUsageException($"Unknown option {a}.");
                     if (input is not null) throw new CliUsageException("Only one input file is separated per run.");
@@ -50,7 +51,7 @@ public sealed class CliArgumentsFactory : ICliArgumentsFactory
             if (input is null) throw new CliUsageException("Usage: sholto-stems [-d cuda|cpu|auto] --out DIR --filename {stem}.{ext} INPUT");
             if (outDir is null) throw new CliUsageException("--out is required.");
         }
-        return new CliArguments(device, outDir, fileName, input, probeDevice, probeWeights, selfTest, timings, shift, threads);
+        return new CliArguments(device, outDir, fileName, input, probeDevice, probeWeights, selfTest, timings, shift, threads, ffmpeg);
     }
 
     private int Number(string text, string option) =>

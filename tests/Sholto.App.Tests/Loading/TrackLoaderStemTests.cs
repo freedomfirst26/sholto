@@ -30,7 +30,7 @@ public class TrackLoaderStemTests
         // The separator reports on the reporter the library listens to, as the app wires it.
         return new TrackLoaderRig(
             new FakeAudioFileDecoder(), new FakeAnalysisProvider(bpm: 126.5), new Key(PitchClass: 7, IsMajor: true),
-            reporter => new GatedStemSeparator(new CachingStemAnalysisStep(step, presence), gate, reporter));
+            reporter => new GatedStemSeparator(new CachingStemAnalysisStep(step, presence, new RecordingLogFactory().Create("Stems")), gate, reporter));
     }
 
     [Fact]

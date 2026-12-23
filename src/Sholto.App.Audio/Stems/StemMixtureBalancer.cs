@@ -13,7 +13,8 @@ namespace Sholto.App.Audio.Stems;
 /// moves into "other". Muting drums, vocals or bass still removes exactly that stem's
 /// estimate; only "other" carries the residual. Without this, stem mode played the
 /// model's resynthesis of the whole track the moment stems landed, audibly duller
-/// than the original even with every stem up.</para>
+/// than the original even with every stem up. That holds only for stems at the mixture's level and
+/// in time with it: <see cref="CheckedStemMixtureBalancer"/> makes sure of that first.</para>
 ///
 /// <para>The subtraction uses the same float order as
 /// <see cref="StemMixDataProvider"/>'s unity sum, <c>((drums + vocals) + bass) + other</c>,

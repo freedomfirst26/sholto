@@ -62,7 +62,7 @@ internal sealed class LoopNudgeRig : IDisposable
         var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(1);
         Core = new CoreFactory(
             new TrackScanner(new FileRatingScale()), new NullKeyAnalysisStore(),
-            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
+            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemManifestFile()),
             new AnalysisReporter(new[] { AnalysisSteps.Beats }), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
             new AudioFileDecoder([]), new EqualPowerCrossfade(), appThread, bus, Clock, new UnavailableStemSeparator(),
             Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs,

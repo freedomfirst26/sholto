@@ -16,7 +16,7 @@ public class StemWorkerDeviceTests
     public async Task The_worker_is_always_told_its_device_explicitly(StemDevice device, string expected)
     {
         var tool = new ArgsRecordingTool();
-        var step = new ToolStemAnalysisStep(tool, _ => "/work", new FixedStemDevice(device), new ToolOutcomeFactory());
+        var step = new ToolStemAnalysisStep(tool, _ => "/work", new FixedStemDevice(device), new ToolOutcomeFactory(), "ffmpeg");
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => step.AnalyzeAsync("/music/a.mp3", new NullAnalysisReporter()));
 

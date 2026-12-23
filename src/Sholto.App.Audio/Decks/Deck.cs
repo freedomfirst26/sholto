@@ -81,6 +81,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IOptions<KeyLockOptions> keyLockOptions,
         IDeckScratchFactory scratches,
         IStemsStatusFactory stemsStatus,
+        IStemMixtureBalancer stemMixture,
         ILog log)
     {
         _pitch = new DeckTempo { KeyLock = keyLockOptions.Value.OnByDefault };
@@ -170,7 +171,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             setSampleCount: count => Loading.SetSampleCount(count),
             buildStemProvider: samples => Loading.BuildStemProvider(samples),
             onStemsReady: (provider, samples) => Loading.SwitchToStemMode(provider, samples),
-            stemMixture: new StemMixtureBalancer(),
+            stemMixture: stemMixture,
             log: log);
 
         // See TrackLoading's class doc for why this component OWNS _player/

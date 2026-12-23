@@ -48,7 +48,7 @@ public class RealToolIntegrationTests
 
         var cacheRoot = Path.Combine(Path.GetTempPath(), $"sholto_test_stems_{Guid.NewGuid():N}");
         var workerSession = new ConfiguredTool(_runner, workerPath);
-        var step = new ToolStemAnalysisStep(workerSession, _ => cacheRoot, new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory());
+        var step = new ToolStemAnalysisStep(workerSession, _ => cacheRoot, new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory(), "ffmpeg");
         var fixture = CreateSineWavFixture(3.0);
         try
         {

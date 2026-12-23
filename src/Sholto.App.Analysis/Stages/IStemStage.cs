@@ -5,6 +5,9 @@ namespace Sholto.App.Analysis.Stages;
 /// <summary>The stem stage, plus the one fact the orchestrator needs to schedule it.</summary>
 public interface IStemStage : IAnalysisStage<StemAnalysis>
 {
+    /// <summary>Whether this track can get stems: <see cref="IAnalysisStage{TResult}.IsAvailable"/>, or stems already on disk.</summary>
+    bool IsAvailableFor(string filePath) => IsAvailable;
+
     /// <summary>Whether separation may run alongside basic analysis. True only once stem worker is
     /// confirmed to run on CUDA; on CPU it would starve the beatgrid analysis, so stems wait.</summary>
     Task<bool> CanOverlapBasicAnalysisAsync(CancellationToken ct = default);

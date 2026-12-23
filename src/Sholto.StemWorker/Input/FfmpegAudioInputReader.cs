@@ -8,12 +8,13 @@ namespace Sholto.StemWorker.Input;
 /// ffmpeg fallback reads (<c>-ac 2 -ar 44100</c>). Mono is duplicated to both channels by ffmpeg.</summary>
 public sealed class FfmpegAudioInputReader(StemWorkerOptions options) : IAudioInputReader
 {
-    private readonly string _ffmpeg = options.FfmpegPath;
+    // Read per decode, not here: the command line can name another ffmpeg after this is built.
+    private readonly StemWorkerOptions _options = options;
 
     public StereoAudio Read(string path, CancellationToken ct)
     {
-        var psi = new ProcessStartInfo(_ffmpeg) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-        foreach (var a in new[] { "-v", "error", "-nostdin", "-i", path, "-f", "f32le", "-ac", "2", "-ar", HtdemucsShape.SampleRate.ToString(), "-" })
+        var psi = new ProcessStartInfo(_options.FfmpegPath) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var a in new[] { "-v", "error", "-nostdin", "-i", path, "-vn", "-f", "f32le", "-ac", "2", "-ar", HtdemucsShape.SampleRate.ToString(), "-" })
             psi.ArgumentList.Add(a);
         using var process = Process.Start(psi) ?? throw new IOException("Could not start ffmpeg.");
         var errors = process.StandardError.ReadToEndAsync();
