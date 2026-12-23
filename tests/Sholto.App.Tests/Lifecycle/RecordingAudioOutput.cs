@@ -7,7 +7,11 @@ namespace Sholto.App.Tests.Lifecycle;
 /// the device asked for (on the controller when none), unless <see cref="NextRoute"/> says otherwise.</summary>
 internal sealed class RecordingAudioOutput : IAudioOutput
 {
-    public bool Started { get; private set; }
+    private bool _started;
+
+    /// <summary>True once the start is fully recorded: tests poll this from another thread and then read
+    /// <see cref="StartedOn"/>, so it is published last.</summary>
+    public bool Started => Volatile.Read(ref _started);
     public string? StartedOn { get; private set; }
     public string? SwitchedTo { get; private set; }
     public bool Stopped { get; private set; }
@@ -20,8 +24,8 @@ internal sealed class RecordingAudioOutput : IAudioOutput
 
     public Task<MasterRoute> StartAsync(string? deviceName)
     {
-        Started = true;
         StartedOn = deviceName;
+        Volatile.Write(ref _started, true);
         if (StartFails is { } failure) return Task.FromException<MasterRoute>(failure);
         return Task.FromResult(Route(deviceName));
     }

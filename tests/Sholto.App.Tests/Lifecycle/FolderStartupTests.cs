@@ -118,6 +118,7 @@ public class FolderStartupTests
         rig.Lifecycle.Start();
 
         await Eventually(() => rig.FoldersAsked.Received.Count == 1);
+        await rig.OnAppThreadAsync(() => { });  // the count rises before the item is stored: let the handler finish
         var asked = rig.FoldersAsked.Received[0];
         Assert.Equal(FoldersReason.DriveNotFound, asked.Reason);
         Assert.Equal(Gone, asked.Music.Path);
@@ -138,6 +139,7 @@ public class FolderStartupTests
         rig.Lifecycle.Start();
 
         await Eventually(() => rig.FoldersAsked.Received.Count == 1);
+        await rig.OnAppThreadAsync(() => { });  // the count rises before the item is stored: let the handler finish
         var asked = rig.FoldersAsked.Received[0];
         Assert.Equal(FoldersReason.DriveNotFound, asked.Reason);
         Assert.Equal(FolderRowState.Missing, asked.Analysis.State);
