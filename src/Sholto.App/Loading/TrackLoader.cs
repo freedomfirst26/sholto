@@ -73,9 +73,28 @@ public sealed class TrackLoader(
     {
         var track = ResolveTrack(usePick: command.Origin.InterfaceId != InterfaceIds.Controller);
         if (track is null) return;
-        var deckIndex = command.Deck;
-        var deck = _decks.DeckFor(deckIndex);
+        var deck = _decks.DeckFor(command.Deck);
         if (!_guard.Permit(deck, track)) return;
+        AcceptLoad(deck, command.Deck, track);
+    }
+
+    /// <summary>Load the library track with this file path into a deck, whatever is highlighted or picked. A path the
+    /// library does not hold fails and loads nothing. The guard is skipped when the command says to replace a playing track.</summary>
+    public void Handle(in LoadTrackIntoDeck command)
+    {
+        if (_library.SummaryFor(command.FilePath)?.ToTrack() is not { } track)
+        {
+            _publisher.Publish(new TrackLoadFailed(command.Deck, command.FilePath, Path.GetFileName(command.FilePath)));
+            return;
+        }
+        var deck = _decks.DeckFor(command.Deck);
+        if (!command.ReplacePlaying && !_guard.Permit(deck, track)) return;
+        AcceptLoad(deck, command.Deck, track);
+    }
+
+    /// <summary>A load the guard let through: start it, make it the one undo reverts, and announce it.</summary>
+    private void AcceptLoad(IDeckSession deck, int deckIndex, Track track)
+    {
         var record = _undo.Capture(deck, track);
         StartLoad(deck, deckIndex, track, null);
         _undo.Commit(record);
