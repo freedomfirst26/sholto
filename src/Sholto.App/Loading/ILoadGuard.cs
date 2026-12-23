@@ -10,4 +10,7 @@ public interface ILoadGuard
 {
     /// <summary>True when the load may go ahead. False when it must wait for a second request. App thread.</summary>
     bool Permit(IDeckSession deck, Track incoming);
+
+    /// <summary>Drop a confirmation waiting to replace this deck's track, if there is one. App thread.</summary>
+    void Dismiss(IDeckSession deck);
 }

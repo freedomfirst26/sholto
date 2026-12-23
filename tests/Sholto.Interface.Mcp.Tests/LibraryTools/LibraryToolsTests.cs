@@ -167,12 +167,45 @@ public sealed class LibraryToolsTests
     {
         _snapshot.Deck(1).LastLoadAccepted = new LoadAccepted(1, Path, "A", "X");
         _snapshot.Deck(1).LastLoadFailure = new TrackLoadFailed(1, Path, "A");
+        _snapshot.Deck(1).LastAlreadyOnDeck = new TrackAlreadyOnDeck(1, Path);
 
         Load();
 
         Assert.Equal(new LoadTrackIntoDeck(1, Path, false, From("load_track", 1)), Assert.Single(_sender.Sent));
         Assert.Null(_snapshot.Deck(1).LastLoadAccepted);
         Assert.Null(_snapshot.Deck(1).LastLoadFailure);
+        Assert.Null(_snapshot.Deck(1).LastAlreadyOnDeck);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_track_already_on_the_deck_reports_already_loaded_at_once(bool playing)
+    {
+        if (playing) Playing("A");
+        Content(DeckLoadState.Loaded);
+
+        var outcome = Load();
+        _snapshot.Deck(1).LastAlreadyOnDeck = new TrackAlreadyOnDeck(1, Path);
+
+        Assert.True(outcome.Ready!());
+        _harness.Finish(outcome);
+        Assert.Equal(["deck:1:already loaded"], _replies.Calls);
+    }
+
+    [Fact]
+    public void A_track_the_deck_is_still_loading_is_waited_for()
+    {
+        Content(DeckLoadState.Loading);
+
+        var outcome = Load();
+        _snapshot.Deck(1).LastAlreadyOnDeck = new TrackAlreadyOnDeck(1, Path);
+        Assert.False(outcome.Ready!());
+
+        Content(DeckLoadState.Loaded);
+        Assert.True(outcome.Ready!());
+        _harness.Finish(outcome);
+        Assert.Equal(["deck:1:already loaded"], _replies.Calls);
     }
 
     [Fact]
@@ -353,12 +386,12 @@ public sealed class LibraryToolsTests
 
     private void Accept() => _snapshot.Deck(1).LastLoadAccepted = new LoadAccepted(1, Path, "A", "X");
 
-    private void Content(DeckLoadState state, string title = "A") => _snapshot.Deck(1).Content =
-        new DeckContentChanged(1, new DeckTrack(Path, title, "X", TimeSpan.FromMinutes(5)), state, true, null);
+    private void Content(DeckLoadState state, string title = "A", string path = Path) => _snapshot.Deck(1).Content =
+        new DeckContentChanged(1, new DeckTrack(path, title, "X", TimeSpan.FromMinutes(5)), state, true, null);
 
     private void Playing(string title)
     {
-        Content(DeckLoadState.Loaded, title);
+        Content(DeckLoadState.Loaded, title, "/m/playing.flac");
         _snapshot.Deck(1).Play = new DeckPlayStateChanged(1, PlayPhase.Playing, false);
     }
 }

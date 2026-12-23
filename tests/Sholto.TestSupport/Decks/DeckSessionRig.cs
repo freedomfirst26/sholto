@@ -12,11 +12,11 @@ namespace Sholto.TestSupport.Decks;
 /// bus, built through the production <see cref="DeckSessionFactory"/>.</summary>
 internal sealed class DeckSessionRig
 {
-    public DeckSessionRig(IDeckPorts ports)
+    public DeckSessionRig(IDeckPorts ports, int index = 0)
     {
         Ports = ports;
         Session = new DeckSessionFactory(
-            new FixedDeckFactory(ports), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), Clock, new ImmediateAppThread(), Bus, new RecordingLogFactory(), new NullAudioCallbackStamp()).Create(0);
+            new FixedDeckFactory(ports), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), Clock, new ImmediateAppThread(), Bus, new RecordingLogFactory(), new NullAudioCallbackStamp()).Create(index);
     }
 
     public IDeckPorts Ports { get; }

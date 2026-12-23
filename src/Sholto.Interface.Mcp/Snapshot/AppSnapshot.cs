@@ -21,6 +21,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     IEventHandler<DeckLoopChanged>, IEventHandler<DeckCuePointChanged>, IEventHandler<DeckSectionsChanged>,
     IEventHandler<DeckHotCuesChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
+    IEventHandler<TrackAlreadyOnDeck>,
     IEventHandler<CrossfaderChanged>, IEventHandler<BeatFxChanged>, IEventHandler<TransitionChanged>,
     IEventHandler<LoadConfirmPending>, IEventHandler<MagnetLinkChanged>, IEventHandler<MixRecordingChanged>,
     IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>
@@ -50,6 +51,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<HeadphoneCueChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<LoadAccepted>(this));
         _subscriptions.Add(_subscriber.Subscribe<TrackLoadFailed>(this));
+        _subscriptions.Add(_subscriber.Subscribe<TrackAlreadyOnDeck>(this));
         _subscriptions.Add(_subscriber.Subscribe<CrossfaderChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<BeatFxChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
@@ -139,6 +141,11 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     void IEventHandler<TrackLoadFailed>.Handle(in TrackLoadFailed e)
     {
         if (Find(e.Deck) is { } deck) deck.LastLoadFailure = e;
+    }
+
+    void IEventHandler<TrackAlreadyOnDeck>.Handle(in TrackAlreadyOnDeck e)
+    {
+        if (Find(e.Deck) is { } deck) deck.LastAlreadyOnDeck = e;
     }
 
     void IEventHandler<CrossfaderChanged>.Handle(in CrossfaderChanged e) => Mix.Crossfader = e;
