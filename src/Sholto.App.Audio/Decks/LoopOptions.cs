@@ -13,4 +13,13 @@ public sealed class LoopOptions
     /// (about 5.3 ms at 48 kHz): short enough that transients aren't smeared, long enough to
     /// hide spectral mismatch across the seam. Clamped to 0.5–100 ms where it is used.</summary>
     public double FadeMs { get; set; } = 256 / 48.0;
+
+    /// <summary>The shortest loop halving may leave, in beats. A halve that would go below it is ignored: the loop
+    /// keeps running at its current length. LOOP IN / OUT and moved edges have their own minimum
+    /// (<c>ManualLoopOptions.MinLengthSec</c>).</summary>
+    public double MinBeats { get; set; } = 1 / 32.0;
+
+    /// <summary>The shortest loop halving may leave when neither the loop's length in beats nor the track's tempo is
+    /// known, in seconds. The app sets it from <c>ManualLoopOptions.MinLengthSec</c>.</summary>
+    public double MinLengthSec { get; set; } = 0.010;
 }

@@ -70,6 +70,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Halving a loop now stops at 1/32 of a beat.** Keep pressing CUE/LOOP CALL ◀ and the loop holds at its shortest musical length instead of shrinking to a buzz; it never lets go of the track.
 - **Auto gain no longer jumps on a track that is already playing.** Start a brand new track before Sholto has finished analysing it and its level now eases up or down over a few seconds instead of stepping.
 - **SHIFT no longer sticks if the controller's USB cable drops while you hold it.** Before, pads could delete hot cues after it reconnected, until you pressed SHIFT again.
 - **Tuning the BPM and then pressing Reset puts every cue and loop back where it was.** Cues late in a track used to come back a beat or more early, and a BPM change could turn a saved 4-beat loop into 3 or 5 beats; saved loops now always keep their length in beats.

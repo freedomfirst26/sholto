@@ -290,7 +290,7 @@ name.
   otherwise save a memory cue at the playhead, snapped to the beat (not when one is
   already there). A short confirmation appears at the bottom of the window.
 - **CUE/LOOP CALL ◀ / ▶** (keys **[** / **]**): with a loop running, halve or double
-  it; otherwise jump to the previous or next memory cue or saved loop (it does not
+  it (halving stops at 1/32 of a beat, and the loop keeps running); otherwise jump to the previous or next memory cue or saved loop (it does not
   wrap round). A memory cue only moves the playhead: playing stays playing, paused
   stays paused, so CUE then sets the cue point there. A saved loop jumps to its start
   and switches on.
