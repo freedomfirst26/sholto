@@ -189,7 +189,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new GatedStemSeparator(stack.ToolStack.Stems, stack.StemGate, stack.AnalysisStack.Reporter), options.Load, options.HotCue, logs,
             options.ManualLoop, options.MemoryCue,
             // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
-            options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, samplePool,
+            options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, options.Magnetism, samplePool,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,

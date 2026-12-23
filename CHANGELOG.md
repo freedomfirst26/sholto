@@ -70,6 +70,9 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Click the chain between the decks to turn Magnalock off.** Off, the platter moves the deck freely and it stays where you put it: no snap, no hold on the wheel, no green glow. BEAT SYNC still locks when you press it. Click the chain again to turn it back on; Sholto remembers your choice.
+- **Halving a loop now stops at 1/32 of a beat.** Keep pressing CUE/LOOP CALL ◀ and the loop holds at its shortest musical length instead of shrinking to a buzz; it never lets go of the track.
+- **Headphones MIX turned fully to CUE now plays only the deck you cued, even with MASTER CUE on.** Before, MASTER CUE kept the master in your headphones at the CUE end; now you hear only the cue there and only the master at the MASTER end, as on Rekordbox. Until you first turn the knob after starting Sholto, MASTER CUE still adds the master.
 - **Loading the track that is already on a deck leaves the deck alone.** Press LOAD again for the same song and nothing restarts: it keeps playing, with no "Press again to confirm load", and your loops, cues, stems and tempo stay as they are. After you re-analyse a track, loading it again on a stopped deck still picks up the new beats.
 - **Auto gain no longer jumps on a track that is already playing.** Start a brand new track before Sholto has finished analysing it and its level now eases up or down over a few seconds instead of stepping.
 - **SHIFT no longer sticks if the controller's USB cable drops while you hold it.** Before, pads could delete hot cues after it reconnected, until you pressed SHIFT again.

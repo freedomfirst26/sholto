@@ -20,14 +20,14 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
     public PerformanceStack Build(IDecks decks, IPlaybackRequests playback,
         IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions,
         IOptions<TransitionOptions> transitionOptions, IFrameClock clock,
-        IManualLoopControl manualLoop, IDeckMemory memory)
+        IManualLoopControl manualLoop, IDeckMemory memory, IMagnalockSwitch magnalock)
     {
         var recency = new JogRecency(clock, scratchOptions);
         var seek = new JogSeek(decks, recency);
         var scratch = new ScratchEngine(decks, playback, recency, clock, scratchOptions, _logs.Create("scratch"));
         var positions = new BeatPositionReader();
         var barPhase = new BarPhaseError();
-        var magnet = new MagnetSnapFactory().Create(decks, recency, positions, clock, magnetismOptions, _logs.Create("Magnet"), barPhase);
+        var magnet = new MagnetSnapFactory().Create(decks, recency, positions, clock, magnetismOptions, _logs.Create("Magnet"), barPhase, magnalock);
         var platter = new Platter(decks, scratch, seek, recency, scratchOptions, manualLoop);
         var tick = new PerformanceTick(clock, decks, magnet, seek, scratch);
         var phaseMeter = new PhaseMeter(clock, decks, positions, recency, _publisher, barPhase, magnet);

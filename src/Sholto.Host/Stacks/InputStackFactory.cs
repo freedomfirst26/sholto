@@ -50,7 +50,7 @@ public sealed class InputStackFactory(
         var cueRouting = new CueRouting(core.Decks, masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash,
             options.Transition, clock,
-            core.ManualLoop, core.Memory);
+            core.ManualLoop, core.Memory, core.Magnalock);
 
         // Inspect mode is App state. Every command handler is registered through the gate, so while
         // Inspect is on the controller's and keyboard's commands are echoed (CommandReceived), not run;

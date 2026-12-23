@@ -46,7 +46,7 @@ public sealed class AudioEngine : IAudioOutput
     // MASTER CUE state, kept here so it survives a device switch (which builds a
     // fresh router) — passed into the new router's constructor in Start.
     private bool _masterCueActive;
-    // Headphones MIX knob gains, kept for the same reason. Until the knob is first turned the phones carry the cue side only.
+    // Headphones MIX knob gains, kept for the same reason. Until the knob is first turned the phones carry the cue side, plus the master when MASTER CUE is on.
     private HeadphoneMixGains? _headphoneMix;
     // Set while the controller is open AND its master bus has been PipeWire-routed
     // to a separate speaker sink (see Start/ApplyPipeWireMasterRoute). Used by
@@ -219,7 +219,8 @@ public sealed class AudioEngine : IAudioOutput
     }
 
     /// <summary>MASTER CUE toggle — fold the master mix into the headphone cue
-    /// (ch3-4) so you can monitor the speakers' output in your phones. Remembered
+    /// (ch3-4) so you can monitor the speakers' output in your phones, until the headphones MIX knob is
+    /// first turned (then the knob alone decides). Remembered
     /// here so it survives a device switch (passed to the fresh router's
     /// constructor in Start); also forwarded to the live router directly so a
     /// toggle takes effect immediately without waiting for a rebuild.</summary>

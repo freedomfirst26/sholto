@@ -20,17 +20,20 @@ public sealed class MagnetSnap : IMagnetSnap
     private readonly IBarPhaseError _barPhase;
     private readonly ITempoTouches _tempoTouches;
     private readonly IMagnetLock _lock;
+    private readonly IMagnalockSwitch _magnalock;
     private const double MinSeekSec = 0.002;
     private const double SecondsPerMinute = 60.0;
     private MagnetLink _lastLink;
     private bool _quantizeFired;
     private bool _centreFired;
     private DateTime? _centreSince;
+    // Set when Magnalock is switched on: no automatic snap until the DJ jogs after this instant (or a lock is made).
+    private DateTime? _jogNeededSince;
     // When each deck last started playing (MaxValue while stopped): the deck playing longer leads an automatic snap.
     private DateTime _playingSince1 = DateTime.MaxValue, _playingSince2 = DateTime.MaxValue;
 
     public MagnetSnap(IDecks decks, IJogRecencyReader recency, IBeatPairReader pairs, IFrameClock clock, IOptions<MagnetismOptions> options, ILog log, IBarPhaseError barPhase,
-        ITempoTouches tempoTouches, IMagnetLock magnetLock)
+        ITempoTouches tempoTouches, IMagnetLock magnetLock, IMagnalockSwitch magnalock)
     {
         _decks = decks;
         _recency = recency;
@@ -41,6 +44,8 @@ public sealed class MagnetSnap : IMagnetSnap
         _barPhase = barPhase;
         _tempoTouches = tempoTouches;
         _lock = magnetLock;
+        _magnalock = magnalock;
+        _magnalock.Changed += OnSwitched;
     }
 
     public event Action<MagnetLink>? LinkChanged;
@@ -49,13 +54,15 @@ public sealed class MagnetSnap : IMagnetSnap
     public bool IsLocked => _lock.IsLocked;
 
     /// <summary>
-    /// Magnet-lock eligibility. True iff both decks have completed basic analysis (BPM + beat grid), both
+    /// Magnet-lock eligibility, the one gate every automatic act passes (link state, snaps, wheel resistance, glow).
+    /// True iff Magnalock is switched on, both decks have completed basic analysis (BPM + beat grid), both
     /// are actually playing, neither is scratching, their <em>playback</em> BPMs (source x multiplier x tempo
     /// fader) are within <see cref="MagnetismOptions.BpmEligibilityTolerance"/>, and the user isn't rotating
     /// <em>both</em> jog wheels at once (a dual-jog gesture is deliberate; the magnet holds off).
     /// </summary>
     private bool IsBpmEligible()
     {
+        if (!_magnalock.On) return false;
         var deck1 = _decks.Deck1;
         var deck2 = _decks.Deck2;
         if (!deck1.HasAnalysis || !deck2.HasAnalysis) return false;
@@ -108,12 +115,8 @@ public sealed class MagnetSnap : IMagnetSnap
             _quantizeFired = false;
             _centreFired = false;
         }
-        var link = _lock.IsLocked ? MagnetLink.Locked : IsBpmEligible() ? MagnetLink.Eligible : MagnetLink.Off;
-        if (link != _lastLink)
-        {
-            _lastLink = link;
-            LinkChanged?.Invoke(link);
-        }
+        PublishLink();
+        if (_recency.LastJogAt > _jogNeededSince) _jogNeededSince = null;
 
         double f = Factor();
 
@@ -135,6 +138,7 @@ public sealed class MagnetSnap : IMagnetSnap
         // Never while locked: the lock is already holding, and a re-snap would undo the offset it holds.
         if (!_lock.IsLocked
             && !_quantizeFired
+            && _jogNeededSince is null
             && f >= _options.EngageThreshold
             && userRecentlyReleasedJog)
         {
@@ -146,7 +150,35 @@ public sealed class MagnetSnap : IMagnetSnap
 
         // Show greens whenever engaged AND we haven't snapped yet. Once snapped, the
         // visuals collapse — that's the "locked, hands off" signal.
-        bool active = f >= _options.EngageThreshold && !_quantizeFired;
+        ShowGlow(f >= _options.EngageThreshold && !_quantizeFired);
+    }
+
+    /// <summary>Magnalock was switched. Off: let go of a held lock and clear the glow now, leaving both decks where they
+    /// are and at the tempo they have. On: start afresh, and wait for a new jog.</summary>
+    private void OnSwitched(bool on)
+    {
+        _quantizeFired = false;
+        _centreFired = false;
+        _centreSince = null;
+        _jogNeededSince = on ? _clock.Now : null;
+        if (!on)
+        {
+            _lock.Release("Magnalock switched off");
+            ShowGlow(false);
+        }
+        PublishLink();
+    }
+
+    private void PublishLink()
+    {
+        var link = _lock.IsLocked ? MagnetLink.Locked : IsBpmEligible() ? MagnetLink.Eligible : MagnetLink.Off;
+        if (link == _lastLink) return;
+        _lastLink = link;
+        LinkChanged?.Invoke(link);
+    }
+
+    private void ShowGlow(bool active)
+    {
         _decks.Deck1.MagneticGlowSec = active ? _decks.Deck1.NearestDownbeatSec() : -1;
         _decks.Deck2.MagneticGlowSec = active ? _decks.Deck2.NearestDownbeatSec() : -1;
     }
@@ -168,7 +200,7 @@ public sealed class MagnetSnap : IMagnetSnap
         bool touched = _recency.LastJogAt > _lock.LockedAt || _tempoTouches.LastAt > _lock.LockedAt;
         if (errMs > 2 * _options.CentreSnapMs || (touched && errMs > _options.CentreSnapMs)) _centreFired = false;
 
-        bool inZone = errMs <= _options.CentreSnapMs && !jogMoving && _tempoTouches.LastAt != now && !_lock.IsLocked && !_centreFired;
+        bool inZone = errMs <= _options.CentreSnapMs && !jogMoving && _tempoTouches.LastAt != now && !_lock.IsLocked && !_centreFired && _jogNeededSince is null;
         if (!inZone)
         {
             _centreSince = null;
@@ -279,6 +311,7 @@ public sealed class MagnetSnap : IMagnetSnap
         if (seek) adjusted.Transport.SeekRelative(delta);
         _lock.Engage(adjusted, reference);
         _centreFired = true;
+        _jogNeededSince = null;
         _tempoTouches.AcceptCurrent();   // our own tempo match is not a user tempo touch
         // One line per lock; "snap" only when it really moved the deck.
         _log.Info(seek

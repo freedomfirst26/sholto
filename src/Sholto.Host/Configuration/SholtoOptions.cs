@@ -199,7 +199,10 @@ public sealed class SholtoOptions
         StemSeparation = Options.Create(new StemSeparationOptions());
         BeatTracker = Options.Create(new BeatTrackerOptions());
         // The one place the SHOLTO_LOOP_* environment overrides are read.
-        Loop = Options.Create(new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create());
+        var loop = new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create();
+        // One shortest loop in seconds: halving a loop with no tempo stops where a moved loop edge does.
+        loop.MinLengthSec = ManualLoop.Value.MinLengthSec;
+        Loop = Options.Create(loop);
         AudioTiming = Options.Create(environment.AudioTiming());
         // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY and SHOLTO_AUDIO_PERIOD_MS are read.
         BackgroundWork = Options.Create(environment.BackgroundWork());

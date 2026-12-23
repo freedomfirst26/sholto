@@ -56,9 +56,15 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
     public bool Hold()
     {
         if (LockBreak() is not { } why) return true;
+        Release(why);
+        return false;
+    }
+
+    public void Release(string why)
+    {
+        if (!IsLocked) return;
         IsLocked = false;
         _log.Info($"unlock: {why}");
-        return false;
     }
 
     /// <summary>Holds the lock for one tick: returns why it broke (the user took the follower back, either deck stopped
