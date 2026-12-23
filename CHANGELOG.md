@@ -28,6 +28,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The deck now says "Processing stems 40%" while a song's stems are being made**, instead of "separating 40%".
 - **Jump to a hot cue from the list.** Each hot cue in the slide-out now shows its bar number: click it to jump there, like a memory cue. The list stays open.
 - **Claude can use all your cues.** With Sholto driven from Claude Code, it can now list, save, jump to, rename, recolour and delete memory cues and saved loops, and rename and recolour hot cues.
 - **The hot-cue tab shows which cues are set, in their colours.** The closed tab is now the edge of the list itself: eight colour slots and the count on a small nub. Point at it to see the numbered flags, click to slide the whole list out, click the nub to put it back. Row 8 is no longer cut off at the bottom.

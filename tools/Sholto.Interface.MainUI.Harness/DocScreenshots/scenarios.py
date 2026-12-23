@@ -85,6 +85,15 @@ a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gestu
 a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gesture","event":"EqMoved","deck":1,"band":"Low","value":0.5},
     {"action":"gesture","event":"DeckShift","deck":1,"on":False},{"action":"wait","seconds":0.6},shot("stem-bands-back")]
 write("stem-bands",a)
+# Stems being made: deck 1's status chip under the disc at its widest (100%) and at 40%, then the window at 1060 and 800 wide to
+# check that nothing is cut or pushed aside. 2x; compose.py crops the 40% shot.
+def stems_making(percent): return {"action":"analyse","deck":1,"seconds":360,"camelot":"8A","stemsPercent":percent}
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"TrackList","index":3},{"action":"key","key":"D1"},stems_making(100),{"action":"play","deck":1},
+    {"action":"wait","seconds":140},shot("stems-making-100"),stems_making(40),{"action":"wait","seconds":0.6},shot("stems-making")]
+a+=[{"action":"click","target":"WindowSize:1060x900"},{"action":"wait","seconds":0.6},shot("stems-making-1060")]
+a+=[{"action":"click","target":"WindowSize:800x600"},{"action":"wait","seconds":0.6},shot("stems-making-800")]
+write("stems-making",a)
 # Vocal clash: both decks analysed with a made-up vocal map ("vocals": 24 s sung from 20 s, every 40 s), both playing.
 # Deck 1 plays 120 s, then deck 2 starts: deck 2's next vocal (60 s) is 15 s = 8 bars away at 128 BPM, exactly when deck 1's
 # (180 s) starts, so the badge counts down from 8 bars. 13 s later the clash is 1 bar away and its red hatching is on both
