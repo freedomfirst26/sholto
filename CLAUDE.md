@@ -336,12 +336,13 @@ one or two lines, no class or file names. Internal-only refactors don't get a li
 
 1. **Cut the changelog on `develop`** (CI switched on first): rename `## Unreleased` to `## vX.Y.Z — YYYY-MM-DD`
    with a fresh empty `## Unreleased` above, landed by PR. Tag `vX.Y.Z-rc.1` on it; `release.yml` builds it as a
-   prerelease (pages skips it) and reuses the `## vX.Y.Z` notes.
+   prerelease (the website is not published) and reuses the `## vX.Y.Z` notes.
 2. **Test the RC on the maintainer's decks.** Fixes land on `develop` by PR; each gets a new tag (`-rc.2`, ...).
 3. **Promote:** PR `develop` -> `main`, `build-and-test` and `privacy` both green, merged with a **merge commit**
    (never squash, never deleting `develop`). Tag `vX.Y.Z` on the merge commit and push it; `git diff vX.Y.Z-rc.N vX.Y.Z`
    must be empty. `release.yml` rejects a final tag not on `origin/main`.
-4. **After:** start the website by hand from `main` (`gh workflow run pages.yml --ref main`) and merge `main` back into `develop`.
+4. **After:** the last job of `release.yml` starts `pages.yml` on `main`, so the website publishes itself; check that run went green
+   (by hand if it did not start: `gh workflow run pages.yml --ref main`). Merge `main` back into `develop`.
 5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge `main` into `develop`.
 
 `.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file

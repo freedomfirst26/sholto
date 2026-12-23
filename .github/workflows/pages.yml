@@ -1,34 +1,24 @@
 name: Pages
 
-# Publish the static site in site/ to GitHub Pages. Runs only when a full
-# (non-prerelease) GitHub Release is published, or when started by hand from
-# the Actions tab. Never on push or pull request: the site follows releases.
+# Publish the static site in site/ to GitHub Pages, only ever from main. Two ways in, both a workflow_dispatch:
+#   - release.yml starts it as its last job, after a final release (never a release candidate);
+#   - by hand, from the Actions tab or with: gh workflow run pages.yml --ref main
+# Never on push or pull request: the site follows releases.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write           # deploy to GitHub Pages
-  id-token: write        # OIDC token that deploy-pages uses to prove the run
+# Each job asks for what it needs and nothing more.
+permissions: {}
 
 jobs:
-  deploy:
-    # Release events for prereleases are skipped; manual runs deploy only from main.
-    if: >-
-      (github.event_name == 'release' && github.event.release.prerelease == false) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+  # Upload and deploy are two jobs, as the docs of upload-pages-artifact and deploy-pages lay them out. deploy-pages
+  # looks for the artifact once and does not retry; in one job it looked about a second after the upload and found nothing.
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # One deployment at a time; a newer run waits rather than cancelling a
-    # deployment already in progress.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+    permissions:
+      contents: read     # check out the repository
+      pages: read        # configure-pages reads the Pages settings
     steps:
       - uses: actions/checkout@v7
 
@@ -40,6 +30,22 @@ jobs:
         with:
           path: site
 
+  # Skipped when build is skipped or fails.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write       # deploy to GitHub Pages
+      id-token: write    # OIDC token that deploy-pages uses to prove the run
+    # One deployment at a time; a newer run waits rather than cancelling a
+    # deployment already in progress.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
