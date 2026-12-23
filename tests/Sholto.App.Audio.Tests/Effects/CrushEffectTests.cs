@@ -1,3 +1,4 @@
+using Sholto.TestSupport.Allocation;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Effects;
@@ -117,8 +118,7 @@ public sealed class CrushEffectTests
         effect.SetParam(0, 1);
         var buf = new float[2048];
         effect.Process(buf, 2);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++) effect.Process(buf, 2);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        var result = new AllocationWindows(100).Measure(() => effect.Process(buf, 2));
+        Assert.Equal(0, result.AllocatingWindows);
     }
 }

@@ -13,4 +13,6 @@
     <StreamGeometry x:Key="SystemStemsCpuGlyph">M1,6H2.6V10H1Z M4.2,3.5H5.8V12.5H4.2Z M7.4,1.5H9V14.5H7.4Z M10.6,4.5H12.2V11.5H10.6Z M13.8,6.5H15.4V9.5H13.8Z</StreamGeometry>
     <!-- Stems on the GPU: three waveform bars and a lightning bolt. -->
     <StreamGeometry x:Key="SystemStemsGpuGlyph">M0.8,6H2.4V10H0.8Z M3.6,3.5H5.2V12.5H3.6Z M6.4,5H8V11H6.4Z M12.6,1L8.8,8.8H11.2L10.2,15L15,6.8H12.4L13.6,1Z</StreamGeometry>
+    <!-- A warning triangle: the system report and the Settings panel's problem line. -->
+    <StreamGeometry x:Key="ReportWarnGlyph">M8,1.5L15,14.5H1Z M7.25,6H8.75V10H7.25Z M7.25,11.25H8.75V12.75H7.25Z</StreamGeometry>
 </ResourceDictionary>

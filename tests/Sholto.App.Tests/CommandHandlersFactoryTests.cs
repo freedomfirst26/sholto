@@ -35,6 +35,8 @@ public class CommandHandlersFactoryTests
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         // The recording folder is chosen through the App's recording folder, which the host registers on the bus, not the factory above.
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
+        // The AI assistant switch is the host's own, registered beside it (AssistantAccessRegistrationTests in Sholto.Host.Tests).
+        registry.Register<Sholto.Data.Assistant.SetAssistantAccess>(new IgnoredAssistantAccess());
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
         return (registry, bus);
@@ -59,7 +61,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(107, commands.Count);
+        Assert.Equal(108, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

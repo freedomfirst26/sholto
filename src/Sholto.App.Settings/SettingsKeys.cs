@@ -45,4 +45,6 @@ public sealed class SettingsKeys
     public const string ShowAutoGainChip = "show_auto_gain_chip";
     // The folder mix recordings are written to, as a full path; absent or empty = the default (the OS Music folder).
     public const string MixRecordingFolder = "mix_recording_folder";
+    // Whether an AI assistant may connect (the switch in Settings): "1" on or "0" off; absent = settings.json's Features.Mcp (on).
+    public const string AssistantAccess = "assistant_access";
 }

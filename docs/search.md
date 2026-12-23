@@ -94,7 +94,7 @@ result by typing a real word.
 - Tracks with no key yet are left out.
 - One key at a time. If you type two, the last one counts.
 
-![The search box with bpm:124-128 key:8a typed, a BPM 124–128 label and a KEY 8A label beside it, and the one matching track listed](../pictures/glance-tokens.webp)
+![The search box with bpm:124-128 key:8a typed, a BPM 124–128 label and a KEY 8A label beside it, and the matching tracks listed, one of them already on the other deck](../pictures/glance-tokens.webp)
 
 ## Tags
 

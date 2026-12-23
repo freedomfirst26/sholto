@@ -119,7 +119,7 @@ public sealed class AppFolderInstallerTests : IDisposable
         var layout = LinuxLayout();
         Write(layout.AppExecutable, "old");
         _downloader.Archive = TarGz(UnixFileMode.UserRead | UnixFileMode.UserWrite,
-            ("Sholto", "new"), ("sholto-stems", "new"), ("sholto-setup", "new"), ("README.md", "new"));
+            ("Sholto", "new"), ("sholto-stems", "new"), ("sholto-setup", "new"), ("sholto-mcp", "new"), ("README.md", "new"));
 
         // A running program holds its file open: a rename leaves it its bytes, a copy over would not.
         using (var running = new FileStream(layout.AppExecutable, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
@@ -130,7 +130,7 @@ public sealed class AppFolderInstallerTests : IDisposable
         }
 
         Assert.Equal("new", File.ReadAllText(layout.AppExecutable));
-        foreach (var name in new[] { "Sholto", "sholto-stems", "sholto-setup" })
+        foreach (var name in new[] { "Sholto", "sholto-stems", "sholto-setup", "sholto-mcp" })
             Assert.True(File.GetUnixFileMode(Path.Combine(layout.Root, name)).HasFlag(UnixFileMode.UserExecute), name);
         Assert.False(File.GetUnixFileMode(Path.Combine(layout.Root, "README.md")).HasFlag(UnixFileMode.UserExecute));
     }

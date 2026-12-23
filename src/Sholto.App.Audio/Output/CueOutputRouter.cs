@@ -126,8 +126,8 @@ internal sealed class CueOutputRouter : SoundComponent
 
     /// <summary>The router's whole callback: pulls every deck, mixes both buses, applies the headroom and the limiters, feeds the
     /// tap. Allocates nothing (an array loop, not a boxed enumerator; scratch sized up front). SoundFlow's own
-    /// <c>Process</c> around it still allocates one float[channels] per call on a 4-channel device (its multichannel pan law),
-    /// outside Sholto's code.</summary>
+    /// <c>Process</c> around it still allocates one float[channels] per call on a 4-channel device (its multichannel pan law), and so
+    /// does the device's master mixer above it: 80 bytes a callback, outside Sholto's code.</summary>
     internal void Render(Span<float> buffer, int channels)
     {
         if (!_announced)

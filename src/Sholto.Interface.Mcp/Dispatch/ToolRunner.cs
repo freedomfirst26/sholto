@@ -15,7 +15,7 @@ public sealed class ToolRunner(IToolCatalog catalog, IAppThread appThread, IFram
     /// <summary>After the app core (0 to 99) has acted on the tick, and after the first interfaces (100).</summary>
     private const int FrameOrder = 150;
 
-    private const string ShuttingDown = "Sholto is shutting down";
+    private const string ShuttingDown = "Sholto is closing, or its AI assistant switch was turned off";
     private const string Cancelled = "cancelled";
 
     private readonly IToolCatalog _catalog = catalog;

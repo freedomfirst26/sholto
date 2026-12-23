@@ -15,7 +15,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | Feature | What it does |
 |---|---|
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
-| **Bring your own AI** <kbd>Coming soon</kbd> | Pick your songs and tell the AI assistant you already use how the set should run. It lays out the order and plans the joins; you change what you like and play it. Made with MCP. [How it will work](docs/bring-your-own-ai.md) <!-- BYO-AI launch: remove the Coming soon chip; the link reads "Connect yours" --> |
+| **Bring your own AI** | The AI assistant you already use can search your library and work the decks when you ask it to. Connect it with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
@@ -100,13 +100,13 @@ Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizar
 
 ## The 3-BAND waveform
 
-![A real track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
+![A track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
 
 Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block with a hard front. [More](docs/waveforms.md).
 
 ## Magnalock: beats that snap together
 
-![Two real tracks on the same downbeat: green marks on the beat and a chain-link icon between the decks](pictures/magnet-snap.webp)
+![Two tracks on the same downbeat: the phase meter centred and the chain closed on a green disc between the decks](pictures/magnet-snap.webp)
 
 Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm, and one click on the chain between the decks turns it off. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
 

@@ -156,7 +156,7 @@ public sealed class SholtoOptions
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
     public IOptions<BufferPoolOptions> BufferPool { get; }
 
-    /// <summary>The MCP adapter: its socket, waits and limits (used only with Features.Mcp on).</summary>
+    /// <summary>The MCP adapter: its socket, waits and limits (used only while the AI assistant switch is on).</summary>
     public IOptions<McpOptions> Mcp { get; }
 
     /// <summary>The app's configured options, at their defaults. Each composition
