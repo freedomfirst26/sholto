@@ -142,3 +142,18 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-rc') }}
           body_path: ${{ steps.notes.outputs.found == 'true' && 'release-notes.md' || '' }}
           generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
+
+  # Publish the website after a final release, never after a release candidate. The release event cannot do it: GitHub
+  # starts no workflow from an event made with the workflow token, except workflow_dispatch. It is started on main
+  # rather than called with "uses:", because a called workflow runs on this tag, and the site is only deployed from main.
+  website:
+    needs: build
+    if: ${{ !contains(github.ref_name, '-rc') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write       # start pages.yml
+    steps:
+      - name: Start the Pages workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

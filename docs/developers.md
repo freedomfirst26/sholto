@@ -227,7 +227,8 @@ scenarios at once; set `JOBS` to change that. Name scenarios after the work fold
 ## The website
 
 `site/` is the static site that `pages.yml` publishes to https://freedomfirst26.github.io/sholto/
-on each full release: the home page plus four search landing pages (`rekordbox-linux.html`,
+on each full release (`release.yml` starts it on `main` as its last job; by hand: `gh workflow run pages.yml --ref main`):
+the home page plus four search landing pages (`rekordbox-linux.html`,
 `ddj-flx4-linux.html`, `linux-dj-stems.html`, `sholto-vs-mixxx.html`), `sitemap.xml` and
 `robots.txt`. Every page carries Open Graph and Twitter card tags pointing at
 `assets/social-card.jpg`, the 1200×630 link-preview card. To make the card again (after a
