@@ -30,7 +30,8 @@ public sealed class CoreStack(
     IDeckGridFollower gridFollower,
     ICrateMembershipCache crateMembership,
     IRekordboxImport? rekordboxImport,
-    IDeckAutoGain autoGain)
+    IDeckAutoGain autoGain,
+    IMagnalockSwitch magnalock)
 {
     public IDecks Decks { get; } = decks;
     public IPlaybackRequests Playback { get; } = playback;
@@ -60,4 +61,7 @@ public sealed class CoreStack(
 
     /// <summary>Levels each deck by its track's measured loudness, under TRIM (Settings ▸ Auto gain).</summary>
     public IDeckAutoGain AutoGain { get; } = autoGain;
+
+    /// <summary>Whether Magnalock may snap and hold by itself (the chain between the decks).</summary>
+    public IMagnalockSwitch Magnalock { get; } = magnalock;
 }

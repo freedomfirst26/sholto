@@ -67,7 +67,7 @@ internal sealed class LoopNudgeRig : IDisposable
             new AudioFileDecoder([]), new EqualPowerCrossfade(), appThread, bus, Clock, new UnavailableStemSeparator(),
             Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs,
             Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
-            Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()),
+            Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()), Options.Create(new Sholto.App.Decks.MagnetismOptions()),
             new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions()))).Build(session1, session2);
 
         var scratchOptions = Options.Create(new ScratchOptions());
@@ -76,7 +76,7 @@ internal sealed class LoopNudgeRig : IDisposable
         Scratch = new ScratchEngine(Core.Decks, Core.Playback, Recency, Clock, scratchOptions, logs.Create("scratch"));
         Magnet = withMagnet
             ? new MagnetSnapFactory().Create(Core.Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
-                logs.Create("Magnet"), new BarPhaseError())
+                logs.Create("Magnet"), new BarPhaseError(), Core.Magnalock)
             : new NoMagnet();
         Platter = new Platter(Core.Decks, Scratch, seek, Recency, scratchOptions, Core.ManualLoop);
         new PerformanceTick(Clock, Core.Decks, Magnet, seek, Scratch).Start();

@@ -598,73 +598,13 @@
         <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}" CuePane="{Binding $parent[Window].DataContext.CuePane1}"/>
         <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}" CuePane="{Binding $parent[Window].DataContext.CuePane2}"/>
 
-        <!-- The sync strip between the decks: the chain (off, open when the tempos match, closed on a green disc when
-             locked), the phase meter (the offset gauge, plus a beat counter per deck shown only while the bars are out of line) and the offset in ms. The columns
+        <!-- The sync strip between the decks: the chain (Magnalock's switch: slashed when off, open when on, closed on a
+             green disc when locked), the phase meter (the offset gauge, plus a beat counter per deck shown only while the bars are out of line) and the offset in ms. The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
         <Border x:Name="SyncStrip" guide:GuideTarget.Id="sync.strip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
                 BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
             <Panel>
             <Grid ColumnDefinitions="*,360,*" IsVisible="{Binding PhaseMeter.ShowMeter}">
-                <Border Grid.Column="0" Width="22" Height="22"
-                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
-                        RenderTransformOrigin="50%,50%"
-                        Classes="magnet"
-                        guide:GuideTarget.Id="sync.magnet"
-                        Classes.shown="{Binding IsMagnetShown}"
-                        Classes.locked="{Binding IsMagnetLocked}">
-                    <Border.Styles>
-                        <Style Selector="Border.magnet">
-                            <Setter Property="Opacity" Value="0"/>
-                            <Setter Property="RenderTransform" Value="scale(0.4)"/>
-                        </Style>
-                        <Style Selector="Border.magnet.shown">
-                            <Setter Property="Opacity" Value="1"/>
-                            <Setter Property="RenderTransform" Value="scale(1)"/>
-                        </Style>
-                        <!-- The pop on locking: the disc and the closed chain shrink from 1.25x to size (RenderTransform
-                             has no animator, so Width and Height are animated). -->
-                        <Style Selector="Border.magnet.locked Ellipse">
-                            <Style.Animations>
-                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
-                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="27.5"/><Setter Property="Height" Value="27.5"/></KeyFrame>
-                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/></KeyFrame>
-                                </Animation>
-                            </Style.Animations>
-                        </Style>
-                        <Style Selector="Border.magnet.locked Viewbox.lockedGlyph">
-                            <Style.Animations>
-                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
-                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/></KeyFrame>
-                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/></KeyFrame>
-                                </Animation>
-                            </Style.Animations>
-                        </Style>
-                    </Border.Styles>
-                    <Border.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/>
-                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="BackEaseOut"/>
-                        </Transitions>
-                    </Border.Transitions>
-                    <Panel>
-                        <!-- Eligible: the open chain, no bar between the links. -->
-                        <Viewbox Stretch="Uniform" Opacity="0.85" IsVisible="{Binding IsMagnetEligible}"
-                                 ToolTip.Tip="Magnalock ready: tempos match, jog onto the beat or press BEAT SYNC">
-                            <Canvas Width="24" Height="24">
-                                <Path Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource SyncLinkOpenGlyph}"/>
-                            </Canvas>
-                        </Viewbox>
-                        <!-- Locked: the closed chain on a green disc. -->
-                        <Panel IsVisible="{Binding IsMagnetLocked}" ToolTip.Tip="Magnalock: tempo and beats matched">
-                            <Ellipse Width="22" Height="22" Fill="{DynamicResource SholtoStatusOk}"/>
-                            <Viewbox Classes="lockedGlyph" Stretch="Uniform" Width="16" Height="16">
-                                <Canvas Width="24" Height="24">
-                                    <Path Fill="{DynamicResource SholtoBgDeep}" Data="{StaticResource SyncLinkLockedGlyph}"/>
-                                </Canvas>
-                            </Viewbox>
-                        </Panel>
-                    </Panel>
-                </Border>
                 <pm:PhaseMeterControl Grid.Column="1" guide:GuideTarget.Id="sync.phase" Width="360" Height="28" VerticalAlignment="Center"
                                       DataContext="{Binding PhaseMeter}"
                                       Deck1BeatInBar="{Binding Deck1BeatInBar}" Deck1BeatsPerBar="{Binding Deck1BeatsPerBar}"
@@ -752,6 +692,75 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
+            </Grid>
+            <!-- The chain: Magnalock's switch, so it is always there to click, in its own grid with the same columns because the
+                 meter hides unless both decks play. A 28 px hit area around the 22 px icon (square: rounded corners would not take a click). On: the open chain (faint while the
+                 decks can't link) or the closed chain on a green disc. Off: the slashed chain, whatever the link. Not focusable:
+                 Space and Enter are the app's keys. -->
+            <Grid ColumnDefinitions="*,360,*">
+                <Button x:Name="MagnalockButton" Grid.Column="0" Width="28" Height="28" Padding="0"
+                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Background="Transparent" BorderThickness="0" CornerRadius="0" Cursor="Hand" Focusable="False"
+                        Click="OnMagnalockClick"
+                        ToolTip.Tip="{Binding MagnalockTip}"
+                        guide:GuideTarget.Id="sync.magnet"
+                        Classes="magnet"
+                        Classes.faint="{Binding IsMagnetChainFaint}"
+                        Classes.locked="{Binding IsMagnetChainClosed}">
+                    <Button.Styles>
+                        <Style Selector="Button.magnet /template/ ContentPresenter, Button.magnet:pointerover /template/ ContentPresenter, Button.magnet:pressed /template/ ContentPresenter">
+                            <Setter Property="Background" Value="Transparent"/>
+                        </Style>
+                        <Style Selector="Button.magnet Viewbox.open"><Setter Property="Opacity" Value="0.85"/></Style>
+                        <Style Selector="Button.magnet.faint Viewbox.open"><Setter Property="Opacity" Value="0.3"/></Style>
+                        <Style Selector="Button.magnet.faint:pointerover Viewbox.open"><Setter Property="Opacity" Value="0.6"/></Style>
+                        <!-- The pop on locking: the disc and the closed chain shrink from 1.25x to size (RenderTransform
+                             has no animator, so Width and Height are animated). -->
+                        <Style Selector="Button.magnet.locked Ellipse">
+                            <Style.Animations>
+                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
+                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="27.5"/><Setter Property="Height" Value="27.5"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                        <Style Selector="Button.magnet.locked Viewbox.lockedGlyph">
+                            <Style.Animations>
+                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
+                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                    </Button.Styles>
+                    <Panel>
+                        <!-- On, not locked: the open chain, no bar between the links. -->
+                        <Viewbox x:Name="MagnalockOpen" Classes="open" Stretch="Uniform" Width="22" Height="22" IsVisible="{Binding IsMagnetChainOpen}">
+                            <Viewbox.Transitions>
+                                <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/></Transitions>
+                            </Viewbox.Transitions>
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource SyncLinkOpenGlyph}"/>
+                            </Canvas>
+                        </Viewbox>
+                        <!-- Locked: the closed chain on a green disc. -->
+                        <Panel x:Name="MagnalockClosed" IsVisible="{Binding IsMagnetChainClosed}">
+                            <Ellipse Width="22" Height="22" Fill="{DynamicResource SholtoStatusOk}"/>
+                            <Viewbox Classes="lockedGlyph" Stretch="Uniform" Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Fill="{DynamicResource SholtoBgDeep}" Data="{StaticResource SyncLinkLockedGlyph}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Panel>
+                        <!-- Off: the open chain slashed, greyed. -->
+                        <Viewbox x:Name="MagnalockOff" Stretch="Uniform" Width="22" Height="22" IsVisible="{Binding !IsMagnalockOn}">
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource SyncLinkOffGlyph}"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Panel>
+                </Button>
             </Grid>
             <!-- The phrase-transition countdown chip, right-aligned in column 2. Its own grid with the same columns, so it
                  shows while a deck is queued even when the phase meter is hidden (only one deck plays then); the chip

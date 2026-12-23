@@ -1,3 +1,4 @@
+using Sholto.Data.Messaging;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.Data.Appearance;
@@ -43,7 +44,7 @@ public class MagnetSnapSyncTests
         ((ScriptedPorts)reference.Ports).Spy.Play();
         ((ScriptedPorts)synced.Ports).Spy.Play();
         var magnet = new MagnetSnapFactory().Create(new TwoDecks(reference.Session, synced.Session), null!, new BeatPositionReader(), new ManualFrameClock(),
-            Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
+            Options.Create(new MagnetismOptions()), new RecordingLogFactory().Create("Magnet"), new BarPhaseError(), new MagnalockSwitch(new DataBus(new ThrowingFailureSink()), Options.Create(new MagnetismOptions())));
 
         Assert.True(magnet.SyncTo(1));
 

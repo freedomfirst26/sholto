@@ -64,6 +64,9 @@ write("tryon",a)
 # magnet: deck1 = x+y, deck2 = y; x = whole bars + 40 ms
 a=base(x_sec=1.875*40+0.04, y_sec=70, theme=hero)+[shot("magnet",3)]
 write("magnet",a)
+# Magnalock's switch: the same pair with the chain between the decks ready (open), then clicked off (slashed). 2x, cropped by compose.py to the strip between the decks.
+a=base(x_sec=1.875*40+0.15, y_sec=70, theme=hero)+[shot("magnalock-on"),{"action":"click","target":"Magnalock"},{"action":"wait","seconds":0.6},shot("magnalock-off")]
+write("magnalock",a)
 # Key lock: both decks loaded with a key; K turns deck 1's Key lock off (it starts on), deck 2 keeps it on. 2x,
 # cropped by compose.py to the two key chips and their locks.
 a=base(theme=hero)+[{"action":"key","key":"K"},{"action":"wait","seconds":0.6},shot("key-lock")]

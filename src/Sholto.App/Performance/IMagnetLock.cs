@@ -13,4 +13,7 @@ public interface IMagnetLock
     void Engage(IDeckSession follower, IDeckSession leader);
 
     bool Hold();
+
+    /// <summary>Drops the lock, if held, without touching either deck.</summary>
+    void Release(string why);
 }

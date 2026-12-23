@@ -19,6 +19,9 @@ public class MagnetismOptionsDefaultsTests
     }
 
     [Fact]
+    public void Magnalock_is_on_by_default() => Assert.True(new MagnetismOptions().OnByDefault);
+
+    [Fact]
     public void Centre_zone_defaults_are_pinned()
     {
         var options = new MagnetismOptions();

@@ -207,6 +207,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetBackspinDistance>(core.BackspinFeel);
         // Auto gain on or off (Settings ▸ Auto gain); the lifecycle saves it.
         registry.Register<SetAutoGain>(core.AutoGain);
+        // Magnalock on or off (the chain between the decks); the lifecycle saves it.
+        registry.Register<ToggleMagnalock>(core.Magnalock);
         registry.Register<ReanalyzeSelected>(core.Loader);
         // Track List ▸ Analyse, and its stop.
         registry.Register<AnalyzeTrackList>(core.TrackListAnalysis);

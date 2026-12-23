@@ -326,16 +326,33 @@ Markers dropped with **M** in older versions show as red memory cues.
 
 ## Magnalock
 
-When both decks are playing, both analysed, and their tempos are within 4%, a green chain-link icon appears between the two discs: the
-Magnalock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
+The chain in the strip between the decks is Magnalock's switch. It is on to start with; [click the chain to turn it off](#turning-magnalock-off).
+
+When both decks are playing, both analysed, and their tempos are within 4%, the chain brightens: the
+Magnalock is available (the chain is drawn open). Until then the open chain is faint. Nudge a deck with the jog wheel and, as the beats come
 close, both waveforms glow green on the beat and the wheel gently holds. Let go
-and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — it
+and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — while Magnalock is on it
 just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause or beat-jump one deck. It does not snap while either deck is looping. A lock made before a loop stays on through it: the looping deck keeps the other's tempo, and a nudge with the jog wheel inside the loop stays where you put it. When the loop ends, the lock keeps the decks that far apart instead of pulling them back. While you're turning the wheel the glow becomes a full-height
 green line on both decks, so you can see the two line up.
 
 Once it has snapped (or you press **BEAT SYNC**), the chain closes on a green disc: the
 decks are locked. Touching the jog wheel or the tempo fader, or the beats drifting
 more than a few milliseconds apart, opens it again.
+
+### Turning Magnalock off
+
+Click the chain to turn Magnalock off, and click it again to turn it on. Off, the chain is grey with a slash through it, and nothing
+happens by itself: no snap when you let go of the jog wheel or when the beats drift together, no hold on the wheel, no green glow.
+The platter moves the deck freely and it stays where you put it. If the decks are locked when you click, they are let go at once, and
+neither deck moves or changes tempo.
+
+**BEAT SYNC** still works: a press matches tempo and beats and holds them until you touch the jog wheel or the tempo fader. After that
+nothing locks again until you press it again. The chain stays slashed during that hold; the phase meter's green circle shows it.
+
+Turning Magnalock back on never snaps the decks there and then: it waits for you to move a jog wheel. Sholto remembers the switch the
+next time you start it.
+
+![The strip between the decks, twice: Magnalock on with the open chain, and off with the chain grey and slashed](../pictures/magnalock-switch.webp)
 
 **Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
 

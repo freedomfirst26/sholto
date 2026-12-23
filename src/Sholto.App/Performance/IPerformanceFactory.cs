@@ -14,5 +14,5 @@ public interface IPerformanceFactory
     PerformanceStack Build(IDecks decks, IPlaybackRequests playback,
         IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions,
         IOptions<TransitionOptions> transitionOptions, IFrameClock clock,
-        IManualLoopControl manualLoop, IDeckMemory memory);
+        IManualLoopControl manualLoop, IDeckMemory memory, IMagnalockSwitch magnalock);
 }

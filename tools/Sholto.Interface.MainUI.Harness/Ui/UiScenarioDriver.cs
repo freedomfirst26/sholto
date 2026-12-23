@@ -461,6 +461,14 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _settler.Settle();
             return;
         }
+        if (target == "Magnalock")
+        {
+            // The chain between the decks: a real click on it, handled by the App's own switch.
+            var chain = _window.FindControl<Button>("MagnalockButton") ?? throw new InvalidOperationException("MagnalockButton not found.");
+            chain.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            _settler.Settle();
+            return;
+        }
         if (target == "RecordMix")
         {
             // The App's state an hour into a recording (the harness's toggle handler is a no-op): the record dot
@@ -621,7 +629,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"Magnalock\", \"RekordboxImportDemo\", \"MemoryDemo\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
