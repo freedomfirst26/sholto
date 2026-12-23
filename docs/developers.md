@@ -60,6 +60,25 @@ or decides which objects get built and plugged into each other, it belongs in
 
 Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
 
+## Personal details check
+
+`tools/privacy/check_private_info.py` (Python, standard library only) stops personal details reaching this public repository. It looks for:
+
+- private terms from the `SHOLTO_PRIVATE_TERMS` variable, one per line: any case, whole words, phone numbers compared on their digits;
+- home folder paths such as `/home/<user>/` (placeholders like `/home/user` and `/home/runner` are fine), private keys, common access tokens, and email addresses other than noreply and example ones.
+
+It reports the place and the kind of thing found and **never prints a match**. It runs in two places:
+
+- **Claude Code**: a `PreToolUse` hook in `.claude/settings.json` blocks a command, file write, agent message or GitHub post that contains one. Commands that only read a home path are not blocked.
+- **GitHub**: the `privacy` workflow checks each pull request's added lines, new file names, commit messages, title and body, using the repository secret of the same name.
+
+Without the variable only the general patterns apply, and the workflow says so in a warning. It is a safety net, not a guarantee: it cannot see inside images or binary files.
+
+```bash
+python3 tools/privacy/check_private_info.py scan        # every tracked file
+python3 -m unittest discover -s tools/privacy           # its tests
+```
+
 ## Feature flags
 
 `{ "Features": { "RekordboxImport": true } }` in `~/.config/sholto/settings.json`, then a restart, turns on Settings ▸ Import rekordbox library… (off by default: not yet tried on a real library).
