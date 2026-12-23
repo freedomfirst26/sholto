@@ -64,6 +64,8 @@ public sealed class InputStackFactory(
             options.Feature.Value.PhraseTransitions ? performance.Transition : null);
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
         gatedRegistry.Register<SyncDeck>(performance.Magnet);
+        // A BPM chosen on purpose: the deck takes it and the magnet lets it.
+        gatedRegistry.Register<SetTempoBpm>(new SetTempoBpmHandler(core.Decks, performance.Magnet));
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.

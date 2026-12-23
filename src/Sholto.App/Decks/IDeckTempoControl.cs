@@ -44,6 +44,11 @@ public interface IDeckTempoControl
 
     bool MatchEffectiveBpm(double targetBpm);
 
+    /// <summary>Play at <paramref name="bpm"/>, a tempo chosen on purpose, wherever the physical fader is. Clamped to the tempo
+    /// range; arms soft takeover at the new position and clears <see cref="WasMagnetAdjusted"/>. True when the deck was already
+    /// at that BPM (soft takeover is then left as it was); false with no analysed tempo or no range.</summary>
+    bool SetEffectiveBpm(double bpm);
+
     /// <summary>Where the physical tempo fader last was (0..1), even while soft takeover ignored it; NaN until it has moved.</summary>
     double PhysicalTempoPosition { get; }
     void SetTempoPosition(double pos);

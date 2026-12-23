@@ -17,5 +17,7 @@ internal sealed class NoMagnet : IMagnetSnap
 
     public bool SyncTo(int deck) => false;
 
+    public void Yield(int deck) { }
+
     public void Handle(in SyncDeck command) => SyncTo(command.Deck);
 }

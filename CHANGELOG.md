@@ -70,6 +70,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Claude can set the tempo of a synced deck.** After a BEAT SYNC or a phrase transition it was told the deck stayed where it was; now the deck lets go of the lock and plays at the BPM asked for until you nudge it or press BEAT SYNC. Your tempo fader never makes it jump: it takes over again once you move it past the new tempo, also after you load the next track.
 - **Muting the drums now really removes them.** On loud tracks about half of the drums kept playing with the drums muted, and on some tracks the whole song echoed. Each part now plays at its true level, and Sholto checks that the parts match the track before it uses them together.
 - **Tracks split into stems before this version are split again the first time you load them.** It happens in the background, one track at a time as you load them; until it is done the deck plays the original track and the stems show as not ready.
 - **Click the chain between the decks to turn Magnalock off.** Off, the platter moves the deck freely and it stays where you put it: no snap, no hold on the wheel, no green glow. BEAT SYNC still locks when you press it. Click the chain again to turn it back on; Sholto remembers your choice.
