@@ -11,7 +11,7 @@ public sealed class FilterSweepEffectTests(ITestOutputHelper output)
     private readonly TestSignals _s = new();
 
     private FilterSweepEffect NewFilter() =>
-        new(null!, _s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions());
+        new(_s.Format, new EffectOutputStage(_s.Format), new BeatFxRackOptions());
 
     [Fact]
     public void A_5_khz_tone_is_cut_hardest_half_way_through_the_cycle()

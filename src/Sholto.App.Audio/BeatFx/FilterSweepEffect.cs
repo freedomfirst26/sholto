@@ -3,7 +3,6 @@ using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.Data.Effects;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -43,7 +42,6 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
     // Keeps the cutoff under Nyquist, where tan() blows up.
     private const double MaxCutoffFraction = 0.45;
 
-    private readonly EffectParam[] _paramTable;
     private readonly int _sampleRate;
     private readonly int _channels;
     private readonly float[] _ic1;
@@ -65,16 +63,11 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
     private int _coefCountdown;
     private float _a1, _a2, _a3;
 
-    internal FilterSweepEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
-        : base(outputStage)
-    {
-        _ = engine; // kept for parity with the other chain effects
-        _paramTable =
-        [
+    internal FilterSweepEffect(AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
+        : base(outputStage,
             new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear))
+    {
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _ic1 = new float[_channels];
@@ -87,9 +80,6 @@ public sealed class FilterSweepEffect : DeckEffect, ITempoSyncedEffect
         _rampStep = 1f / Math.Max(1, (int)Math.Round(RampSeconds * _sampleRate));
         RecomputePeriod();
     }
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <summary>Sweep period in beats, clamped to 1..32. Any thread.</summary>
     public double Beats

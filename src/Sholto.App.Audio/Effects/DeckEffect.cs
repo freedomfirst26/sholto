@@ -19,8 +19,8 @@ namespace Sholto.App.Audio.Effects;
 /// and an audio-thread-owned reset. No <c>IsEngaged</c> — that needs its own
 /// audio-behaviour proof and is a separate task.
 ///
-/// Mix and Reset: every effect lists one <see cref="MixParam"/> row (id
-/// <see cref="MixParamId"/>, 0..1, default 1) and it is set only through
+/// Mix and Reset: every effect ends its <see cref="Params"/> with one Mix row (id
+/// <see cref="MixParamId"/>, 0..1, default 1), added here, and it is set only through
 /// <see cref="SetParam"/>. The Mix blend and the cross-thread reset fade live in
 /// the injected <see cref="IEffectOutputStage"/> (<see cref="EffectOutputStage"/>);
 /// the sealed <see cref="Process"/> delegates to it, and it calls back into the
@@ -40,21 +40,22 @@ public abstract class DeckEffect : SoundModifier, IDeckEffectInfo, IEffectDsp
 
     private readonly IEffectOutputStage _outputStage;
 
-    private protected DeckEffect(IEffectOutputStage outputStage)
+    private readonly EffectParam[] _params;
+
+    /// <param name="outputStage">This effect's own Mix blend and reset fade.</param>
+    /// <param name="ownParams">The effect's own parameter rows, in display order; the Mix row is added after them.</param>
+    private protected DeckEffect(IEffectOutputStage outputStage, params EffectParam[] ownParams)
     {
         _outputStage = outputStage;
+        _params = [.. ownParams, new(MixParamId, "Mix", 0.0, 1.0, 1.0, EffectParamCurve.Linear)];
     }
 
     /// <inheritdoc/>
     public abstract string EffectId { get; }
 
-    /// <summary>This effect's parameter metadata. Implementations return a
-    /// span over a per-instance table built in the constructor — never a
-    /// per-call allocation.</summary>
-    public abstract ReadOnlySpan<EffectParam> Params { get; }
-
-    /// <summary>The Mix row every effect appends to its <see cref="Params"/>.</summary>
-    protected EffectParam MixParam => new(MixParamId, "Mix", 0.0, 1.0, 1.0, EffectParamCurve.Linear);
+    /// <summary>This effect's parameter metadata: its own rows, then Mix. A span over
+    /// a table built once in the constructor — never a per-call allocation.</summary>
+    public ReadOnlySpan<EffectParam> Params => _params;
 
     /// <summary>Apply a value to one parameter, addressed by the <c>Id</c>
     /// from its <see cref="EffectParam"/> entry in <see cref="Params"/>.

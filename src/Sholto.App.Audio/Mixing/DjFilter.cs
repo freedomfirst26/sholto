@@ -2,9 +2,7 @@ using System.Threading;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
-using SoundFlow.Abstracts;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Mixing;
 
@@ -33,11 +31,6 @@ public sealed class DjFilter : DeckEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.ColorFilter;
-
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <inheritdoc/>
     protected override bool SkipDspAtMixZero => true;
@@ -108,18 +101,13 @@ public sealed class DjFilter : DeckEffect
 
     /// <param name="inputReference">Linear level the drive is referenced to (<see cref="EffectDriveOptions.InputReference"/>);
     /// 1 runs <see cref="Drive"/> unscaled.</param>
-    internal DjFilter(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
-        : base(outputStage)
+    internal DjFilter(AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
+        : base(outputStage,
+            new EffectParam(0, "Position", 0.0, 1.0, 0.5, EffectParamCurve.Linear))
     {
-        _ = engine;
         _drive = Drive * inputReference;
         _bypass = new(0f, 0f, 0f, 0f, 0f, FilterMode.Bypass);
         _coeffs = _bypass;
-        _paramTable =
-        [
-            new(0, "Position", 0.0, 1.0, 0.5, EffectParamCurve.Linear),
-            MixParam,
-        ];
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _ic1eq = new float[_channels];

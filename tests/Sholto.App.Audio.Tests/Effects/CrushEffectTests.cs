@@ -9,7 +9,7 @@ public sealed class CrushEffectTests
     private const int Rate = 48000;
     private static readonly AudioFormat Format = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
-    private static CrushEffect New() => new(null!, Format, new EffectOutputStage(Format));
+    private static CrushEffect New() => new(Format, new EffectOutputStage(Format));
 
     private static float Tone(int frame) => 0.5f * MathF.Sin(2f * MathF.PI * 440f * frame / Rate);
 

@@ -4,9 +4,7 @@ using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
-using SoundFlow.Abstracts;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -34,11 +32,6 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.Roll;
-
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <inheritdoc/>
     protected override void SetEffectParam(int paramId, double value)
@@ -93,16 +86,11 @@ public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 
     private readonly ITempoMath _tempoMath;
 
-    internal BeatRepeatEffect(SfEngine engine, AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage)
-        : base(outputStage)
-    {
-        _ = engine; // base is parameterless; param kept for API parity with the other modifiers
-        _paramTable =
-        [
+    internal BeatRepeatEffect(AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage)
+        : base(outputStage,
             new(0, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(1, "Beats",   0.0625, 4.0, 0.25, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(1, "Beats",   0.0625, 4.0, 0.25, EffectParamCurve.Linear))
+    {
         _tempoMath = tempoMath;
         _sampleRate = format.SampleRate;
         int channels = Math.Max(1, format.Channels);

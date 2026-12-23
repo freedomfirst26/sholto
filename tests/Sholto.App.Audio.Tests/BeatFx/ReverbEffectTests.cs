@@ -12,7 +12,7 @@ public sealed class ReverbEffectTests(ITestOutputHelper output)
     private readonly TestSignals _s = new();
 
     private ReverbEffect NewReverb(BeatFxRackOptions? options = null) =>
-        new(null!, _s.Format, new TempoMath(), new EffectOutputStage(_s.Format), options ?? new BeatFxRackOptions());
+        new(_s.Format, new TempoMath(), new EffectOutputStage(_s.Format), options ?? new BeatFxRackOptions());
 
     [Fact]
     public void An_impulse_decays_60_db_in_the_beat_synced_rt60()

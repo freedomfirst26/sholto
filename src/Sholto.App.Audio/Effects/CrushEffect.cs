@@ -1,7 +1,6 @@
 using System.Threading;
 using SoundFlow.Structs;
 using Sholto.Data.Effects;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Effects;
 
@@ -23,11 +22,6 @@ public sealed class CrushEffect : DeckEffect
 {
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.Crush;
-
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <inheritdoc/>
     protected override void SetEffectParam(int paramId, double value)
@@ -72,17 +66,12 @@ public sealed class CrushEffect : DeckEffect
 
     /// <param name="inputReference">Linear level the bit grid is referenced to (<see cref="EffectDriveOptions.InputReference"/>);
     /// 1 quantises the signal as it arrives.</param>
-    internal CrushEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
-        : base(outputStage)
-    {
-        _ = engine;  // base is parameterless; param kept for API parity with the other modifiers
-        _reference = inputReference;
-        _paramTable =
-        [
+    internal CrushEffect(AudioFormat format, IEffectOutputStage outputStage, float inputReference = 1f)
+        : base(outputStage,
             new(0, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(1, "Amount",  0.0, 1.0, DefaultAmount, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(1, "Amount",  0.0, 1.0, DefaultAmount, EffectParamCurve.Linear))
+    {
+        _reference = inputReference;
         int channels = Math.Max(1, format.Channels);
         _held = new float[channels];
         _gainAlpha = 1f - MathF.Exp(-1f / (0.005f * format.SampleRate));

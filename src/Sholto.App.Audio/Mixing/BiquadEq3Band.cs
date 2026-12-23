@@ -3,9 +3,7 @@ using Sholto.App.Analysis;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
-using SoundFlow.Abstracts;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Mixing;
 
@@ -39,13 +37,6 @@ public sealed class BiquadEq3Band : DeckEffect
     /// <inheritdoc/>
     public override string EffectId => DeckEffectIds.Eq;
 
-    // 3 bands, all linear gain (0=mute, 1=unity, 2=+6dB) — matches SetBandGain's
-    // own contract exactly, not the knob-position curve SetEq applies on top.
-    private readonly EffectParam[] _paramTable;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
-
     /// <inheritdoc/>
     protected override bool SkipDspAtMixZero => true;
 
@@ -75,17 +66,14 @@ public sealed class BiquadEq3Band : DeckEffect
     private readonly Biquad _midLpA, _midLpB;       // 4th-order LP @ 4000 Hz ↗
     private readonly Biquad _hpA, _hpB;             // 4th-order HP @ 4000 Hz → High band
 
-    internal BiquadEq3Band(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage)
-        : base(outputStage)
-    {
-        _ = engine;  // base is parameterless; param kept for API parity with built-in modifiers
-        _paramTable =
-        [
+    // The parameters are the 3 bands, all linear gain (0=mute, 1=unity, 2=+6dB): SetBandGain's own contract, not the
+    // knob-position curve SetEq applies on top.
+    internal BiquadEq3Band(AudioFormat format, IEffectOutputStage outputStage)
+        : base(outputStage,
             new(0, "Low",  0.0, 2.0, 1.0, EffectParamCurve.Linear),
             new(1, "Mid",  0.0, 2.0, 1.0, EffectParamCurve.Linear),
-            new(2, "High", 0.0, 2.0, 1.0, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(2, "High", 0.0, 2.0, 1.0, EffectParamCurve.Linear))
+    {
         int sr = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
 

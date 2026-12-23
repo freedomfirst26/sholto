@@ -5,7 +5,6 @@ using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
 using Sholto.Data.Effects;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -41,7 +40,6 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
     private const int StereoSpread = 23;
     private const float AllpassGain = 0.5f;
 
-    private readonly EffectParam[] _paramTable;
     private readonly int _sampleRate;
     private readonly int _channels;
     private readonly int _combs;
@@ -66,16 +64,11 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
     // Audio-thread-only.
     private float _inputGain;
 
-    internal ReverbEffect(SfEngine engine, AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage, BeatFxRackOptions options)
-        : base(outputStage)
-    {
-        _ = engine; // kept for parity with the other chain effects
-        _paramTable =
-        [
+    internal ReverbEffect(AudioFormat format, ITempoMath tempoMath, IEffectOutputStage outputStage, BeatFxRackOptions options)
+        : base(outputStage,
             new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear))
+    {
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _combs = _combTuning.Length;
@@ -105,9 +98,6 @@ public sealed class ReverbEffect : DeckEffect, ITempoSyncedEffect
         _gainAlpha = tempoMath.FiveMsGainAlpha(_sampleRate);
         RecomputeFeedback();
     }
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <summary>Decay length in beats, clamped to 1..16. Any thread.</summary>
     public double Beats

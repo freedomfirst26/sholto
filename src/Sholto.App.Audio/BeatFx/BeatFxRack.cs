@@ -32,7 +32,6 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     private readonly IEffectDsp[] _memberDsp;
     private readonly ITempoSyncedEffect[] _tempoTargets;
     private readonly BeatFxEntry[] _entries;
-    private readonly EffectParam[] _paramTable;
     private readonly long _tailFrames;
     private readonly int _crossfadeFrames;
     private readonly float[] _oldScratch;
@@ -50,7 +49,13 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
     private bool _idle = true;
 
     internal BeatFxRack(IEffectOutputStage stage, IReadOnlyList<DeckEffect> members, IBeatFxCatalog catalog, AudioFormat format, BeatFxRackOptions options)
-        : base(stage)
+        : base(stage,
+        [
+            new(BeatFxParamIds.Enabled, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
+            new(BeatFxParamIds.Select, "Select", 0.0, catalog.Entries.Count - 1, 0.0, EffectParamCurve.Linear),
+            .. catalog.Entries.Select((e, i) =>
+                new EffectParam(BeatFxParamIds.BeatsBase + i, e.Id, e.MinBeats, e.MaxBeats, e.DefaultBeats, EffectParamCurve.Linear)),
+        ])
     {
         _entries = catalog.Entries.ToArray();
         if (members.Count != _entries.Length)
@@ -60,19 +65,7 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
 
         _tempoTargets = _members.OfType<ITempoSyncedEffect>().ToArray();
 
-        var rows = new List<EffectParam>
-        {
-            new(BeatFxParamIds.Enabled, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatFxParamIds.Select, "Select", 0.0, _entries.Length - 1, 0.0, EffectParamCurve.Linear),
-        };
-        for (int i = 0; i < _entries.Length; i++)
-        {
-            var e = _entries[i];
-            rows.Add(new(BeatFxParamIds.BeatsBase + i, e.Id, e.MinBeats, e.MaxBeats, e.DefaultBeats, EffectParamCurve.Linear));
-            _members[i].SetParam(1, e.DefaultBeats);
-        }
-        rows.Add(MixParam);
-        _paramTable = rows.ToArray();
+        for (int i = 0; i < _members.Length; i++) _members[i].SetParam(1, _entries[i].DefaultBeats);
 
         int channels = Math.Max(1, format.Channels);
         _oldScratch = new float[ScratchFrames * channels];
@@ -84,9 +77,6 @@ public sealed class BeatFxRack : DeckEffect, ITempoSyncedEffect
 
     /// <inheritdoc/>
     public override string EffectId => BeatFxParamIds.EffectId;
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <summary>The members, in catalogue order. Control thread metadata.</summary>
     public IReadOnlyList<DeckEffect> Members => _members;

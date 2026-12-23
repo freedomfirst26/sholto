@@ -24,10 +24,10 @@ public sealed class DspHygieneTests(ITestOutputHelper output)
 
     private static readonly AudioFormat Format = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
-    private static BiquadEq3Band NewEq() => new(null!, Format, new EffectOutputStage(Format));
-    private static DjFilter NewFilter() => new(null!, Format, new EffectOutputStage(Format));
-    private static EchoEffect NewEcho() => new(null!, Format, new TempoMath(), new EffectOutputStage(Format));
-    private static BeatRepeatEffect NewRoll() => new(null!, Format, new TempoMath(), new EffectOutputStage(Format));
+    private static BiquadEq3Band NewEq() => new(Format, new EffectOutputStage(Format));
+    private static DjFilter NewFilter() => new(Format, new EffectOutputStage(Format));
+    private static EchoEffect NewEcho() => new(Format, new TempoMath(), new EffectOutputStage(Format));
+    private static BeatRepeatEffect NewRoll() => new(Format, new TempoMath(), new EffectOutputStage(Format));
 
     private static float Tone(long frame) => 0.5f * MathF.Sin(2f * MathF.PI * 440f * frame / Rate)
                                            + 0.3f * MathF.Sin(2f * MathF.PI * 60f * frame / Rate)

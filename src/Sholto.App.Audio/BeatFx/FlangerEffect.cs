@@ -3,7 +3,6 @@ using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.Data.Effects;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.BeatFx;
 
@@ -38,7 +37,6 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
     // Room past the longest delay for the interpolated read.
     private const int GuardFrames = 4;
 
-    private readonly EffectParam[] _paramTable;
     private readonly int _sampleRate;
     private readonly int _channels;
     private readonly float[][] _line;
@@ -59,16 +57,11 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
     private float _wet;
     private bool _wasOn;
 
-    internal FlangerEffect(SfEngine engine, AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
-        : base(outputStage)
-    {
-        _ = engine; // kept for parity with the other chain effects
-        _paramTable =
-        [
+    internal FlangerEffect(AudioFormat format, IEffectOutputStage outputStage, BeatFxRackOptions options)
+        : base(outputStage,
             new(EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear),
-            MixParam,
-        ];
+            new(BeatsParamId, "Beats", MinBeats, MaxBeats, DefaultBeats, EffectParamCurve.Linear))
+    {
         _sampleRate = format.SampleRate;
         _channels = Math.Max(1, format.Channels);
         _minDelay = (float)(options.FlangerMinDelayMs * 0.001 * _sampleRate);
@@ -81,9 +74,6 @@ public sealed class FlangerEffect : DeckEffect, ITempoSyncedEffect
         _rampStep = 1f / Math.Max(1, (int)Math.Round(RampSeconds * _sampleRate));
         RecomputePeriod();
     }
-
-    /// <inheritdoc/>
-    public override ReadOnlySpan<EffectParam> Params => _paramTable;
 
     /// <summary>LFO period in beats, clamped to 1..32. Any thread.</summary>
     public double Beats
