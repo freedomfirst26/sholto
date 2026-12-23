@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Sholto.App;
 using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Loading;
 using Sholto.Data.Analysis;
 using Sholto.Data.Folders;
 using Sholto.Data.Health;
@@ -83,6 +84,12 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>How long an "analyse" step waits for its deck's track to finish loading.</summary>
     private const int LoadTimeoutMs = 15000;
 
+    /// <summary>The most real time a "wait" step takes, however far it moves the decks.</summary>
+    private const int MaxWaitSettleMs = 3000;
+
+    /// <summary>How long an "analyse" step waits for the deck's own key finder to answer.</summary>
+    private const int KeyFinderTimeoutMs = 60000;
+
     /// <summary>The click targets that drive the first-run tour start with this.</summary>
     private const string TourTargetPrefix = "Tutorial:";
 
@@ -156,7 +163,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 break;
             case "wait":
                 // The runner has already advanced the decks; this lets posted work land and ticks the clock.
-                _settler.Settle((int)(a.Seconds!.Value * 1000));
+                // Nothing else needs a long wait's real time, so only its first MaxWaitSettleMs are spent.
+                _settler.Settle(Math.Min((int)(a.Seconds!.Value * 1000), MaxWaitSettleMs));
                 break;
             case "click":
                 int index = a.Index ?? 0;
@@ -169,7 +177,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 FrameTime(a.Index ?? 60);
                 break;
             case "analyse":
-                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Lufs)));
+                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals, a.Lufs)));
                 break;
             case "controller":
                 Outcomes.Add(Track("controller", $"controller {(a.On!.Value ? "plugged in" : "unplugged")}", () =>
@@ -295,7 +303,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// BPM, stems, and the key if one is given), as if the analysers had finished: the harness has none, so
     /// without this a loaded deck shows no waveform. Goes through the deck's real
     /// <c>TrackAnalysis</c>, so every consumer reacts exactly as it does to real results.</summary>
-    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false, double? lufs = null)
+    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool? vocals = null, double? lufs = null)
     {
         // A key-press load decodes off the UI thread; the deck swaps in a fresh TrackAnalysis when the
         // samples land, so wait for that before filling it.
@@ -308,6 +316,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (!Decks[deck - 1].IsLoaded)
             throw new InvalidOperationException($"analyse: nothing loaded on deck {deck} after {LoadTimeoutMs} ms");
         var analysis = Decks[deck - 1].Analysis;
+        var keyFound = analysis.Has<KeyAnalysis>();
         if (db is not null && realTrack is not null)
         {
             var stored = RunPumpingResult(_demoLibrary.RealAnalysisAsync(db, realTrack))
@@ -319,8 +328,23 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         // Stems "landed" so the stem chips show; nothing reads the files unless a stem is played, and the
         // harness plays no audio.
         analysis.Set(new StemPaths(Path.Combine(Path.GetTempPath(), "sholto-harness-showcase-stems")));
-        if (vocals) analysis.Set<IReadOnlyList<VocalRegion>>(MadeUpVocals(seconds));
+        if (vocals is { } sung) analysis.Set<IReadOnlyList<VocalRegion>>(sung ? MadeUpVocals(seconds) : []);
         _settler.Settle();
+        if (_keys.TryFromCamelot(camelot, out var madeUp)) KeepKey(deck, analysis, new KeyAnalysis(madeUp), keyFound);
+    }
+
+    /// <summary>The deck's own key finder runs on the silent demo file and answers after the made-up key, so this waits
+    /// for that answer and puts <paramref name="key"/> back, on the deck and on its library row.</summary>
+    private void KeepKey(int deck, TrackAnalysis analysis, KeyAnalysis key, bool found)
+    {
+        var before = analysis.Get<KeyAnalysis>();
+        var until = DateTime.UtcNow.AddMilliseconds(KeyFinderTimeoutMs);
+        while (!found && ReferenceEquals(analysis.Get<KeyAnalysis>(), before) && DateTime.UtcNow < until) _settler.Settle();
+        analysis.Set(key);
+        _settler.Settle();
+        if (_core.Decks.DeckFor(deck - 1).LoadedTrack is { } track && Decks[deck - 1].Analysis.Basic is { } basic)
+            _core.Library.ApplyReanalysis(track.FilePath, basic.Bpm, key.Key);
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>24 s of vocal from 20 s, repeating every 40 s, up to <paramref name="seconds"/>.</summary>

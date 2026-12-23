@@ -100,13 +100,13 @@ Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizar
 
 ## The 3-BAND waveform
 
-![A real track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
+![A track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
 
 Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block with a hard front. [More](docs/waveforms.md).
 
 ## Magnalock: beats that snap together
 
-![Two real tracks on the same downbeat: green marks on the beat and a chain-link icon between the decks](pictures/magnet-snap.webp)
+![Two tracks on the same downbeat: the phase meter centred and the chain closed on a green disc between the decks](pictures/magnet-snap.webp)
 
 Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm, and one click on the chain between the decks turns it off. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
 
