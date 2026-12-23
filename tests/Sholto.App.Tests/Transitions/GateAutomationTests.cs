@@ -1,4 +1,5 @@
 using Sholto.App.Transitions;
+using Sholto.Data.SetLists;
 
 namespace Sholto.App.Tests.Transitions;
 
@@ -19,6 +20,23 @@ public class GateAutomationTests
         Assert.True(gate.Advance(plan, 0));
         Assert.Equal(1, sim.B.AutomationGain);
         Assert.Equal(0, gate.LengthBars(plan));
+    }
+
+    [Fact]
+    public void A_planned_join_keeps_the_window_open_for_its_length()
+    {
+        var sim = new TransitionSim();
+        var gate = new GateAutomation(sim.Decks);
+        var plan = new TransitionPlan(0, 1, 16, 32, new PlannedJoin(16, 32, 8, JoinStyle.Blend));
+
+        gate.Begin(plan);
+
+        Assert.Equal(8, gate.LengthBars(plan));
+        Assert.False(gate.Advance(plan, 0));
+        Assert.Equal(1, sim.B.AutomationGain);
+        Assert.False(gate.Advance(plan, 7.99));
+        Assert.True(gate.Advance(plan, 8));
+        Assert.Equal(1, sim.A.AutomationGain);
     }
 
     [Fact]
