@@ -29,6 +29,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     private readonly IJoinPanelViewModelFactory _joinPanels;
     private readonly ISongOverviewCache _overviews;
     private readonly ILog _log;
+    private readonly SetJoinOnDecks? _onDecks;
 
     private IReadOnlyList<SetListSummary> _sets = [];
     private bool _setsKnown;
@@ -47,7 +48,8 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
 
     public SetListViewModel(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
         IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker, ISongOverviewCache overviews,
-        IJoinPanelViewModelFactory joinPanels, ILog log, SetPlayViewModel? play = null)
+        IJoinPanelViewModelFactory joinPanels, ILog log, SetPlayViewModel? play = null,
+        SetJoinOnDecks? onDecks = null)
     {
         _sender = sender;
         _asker = asker;
@@ -57,6 +59,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         _joinPanels = joinPanels;
         _overviews = overviews;
         _log = log;
+        _onDecks = onDecks;
         Picker = picker;
         Picker.Chosen += Open;
         Play = play;
@@ -94,6 +97,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
             _isShown = value;
             Picker.IsOpen = false;
             CancelDrag();
+            ShowOnDecks();
             Notify();
             // Songs may have been analysed, moved or re-gridded while the set was out of sight.
             if (value) ReadOpenSet();
@@ -274,6 +278,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         if (OpenJoin is { } open) ShowPanel(open);
 
         MarkPlay();
+        ShowOnDecks();
 
         // The highlighted song stays highlighted; when it was removed, the one that took its place is.
         var index = selected is { } id ? IndexOf(id) : -1;
@@ -288,6 +293,9 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     {
         if (_set is { } set) Play?.Mark(set.Id, Rows);
     }
+
+    /// <summary>The decks show the open set's joins only while it is on screen.</summary>
+    private void ShowOnDecks() => _onDecks?.Show(_isShown ? _set : null);
 
     // ---- What the DJ does ----------------------------------------------------------------------
 

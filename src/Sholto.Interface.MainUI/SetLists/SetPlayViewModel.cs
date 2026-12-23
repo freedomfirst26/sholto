@@ -30,6 +30,7 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
     private SetListDetail? _set;
     private int _asked;
     private SetJoinAhead? _ahead;
+    private JoinStyle? _nextStyle;
     private SetSongRowViewModel? _currentRow;
 
     public SetPlayViewModel(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread, ILog log)
@@ -49,7 +50,7 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
     /// <summary>The player moved on: the rows need <see cref="Mark"/> again.</summary>
     public event Action? Changed;
 
-    /// <summary><see cref="JoinAhead"/> is another one, or gone.</summary>
+    /// <summary><see cref="JoinAhead"/> or <see cref="NextStyle"/> is another one, or gone, or the set started or stopped.</summary>
     public event Action? JoinAheadChanged;
 
     /// <summary>The set did not start, or stopped by itself, and why.</summary>
@@ -63,6 +64,9 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
 
     /// <summary>The next join, from the moment it is planned until it arms; from then on the phrase transition shows it.</summary>
     public SetJoinAhead? JoinAhead => _ahead;
+
+    /// <summary>Blend or cut, for the join the player is counting down to or running; null without one.</summary>
+    public JoinStyle? NextStyle => _nextStyle;
 
     /// <summary>START this set, or STOP the one that plays.</summary>
     public void Toggle(Guid setId)
@@ -105,8 +109,9 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
             _set = null;
         }
         else if (e.SetListId != before.SetListId || before.Stage == SetPlayStage.Off) ReadSet();
-        UpdateAhead();
-        if (IsPlaying != (before.Stage != SetPlayStage.Off))
+        var toggled = IsPlaying != (before.Stage != SetPlayStage.Off);
+        UpdateAhead(toggled);
+        if (toggled)
         {
             Notify(nameof(IsPlaying));
             Notify(nameof(ToggleTip));
@@ -153,21 +158,24 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
         }
     }
 
-    private void UpdateAhead()
+    private void UpdateAhead(bool always = false)
     {
-        var ahead = FindAhead();
-        if (ahead == _ahead) return;
+        var next = FindNext();
+        SetJoinAhead? ahead = next is not null && _state.Stage == SetPlayStage.Planned
+            ? new SetJoinAhead(_state.CurrentDeck, _state.NextDeck, next.FromBar, next.ToBar, next.LengthBars)
+            : null;
+        if (!always && ahead == _ahead && next?.Style == _nextStyle) return;
         _ahead = ahead;
+        _nextStyle = next?.Style;
         JoinAheadChanged?.Invoke();
     }
 
-    private SetJoinAhead? FindAhead()
+    /// <summary>The join being counted down to or run, once the set is read.</summary>
+    private SetJoin? FindNext()
     {
-        if (_state.Stage != SetPlayStage.Planned || _set?.Id != _state.SetListId) return null;
+        if (_state.Stage is not (SetPlayStage.Planned or SetPlayStage.Armed or SetPlayStage.Running) || _set?.Id != _state.SetListId) return null;
         var join = _set.Songs.FirstOrDefault(place => place.EntryId == _state.CurrentEntryId)?.ToNext;
-        return join is not null && join.ToEntryId == _state.NextEntryId
-            ? new SetJoinAhead(_state.CurrentDeck, _state.NextDeck, join.FromBar, join.ToBar, join.LengthBars)
-            : null;
+        return join is not null && join.ToEntryId == _state.NextEntryId ? join : null;
     }
 
     // ---- Pictures and words --------------------------------------------------------------------

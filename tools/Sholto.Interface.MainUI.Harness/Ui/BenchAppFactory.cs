@@ -60,9 +60,10 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
         var setPlay = options.Feature.Value is { SetLists: true, PhraseTransitions: true }
             ? new SetPlayViewModel(sender, asker, subscriber, appThread, _logs.Create("SetPlayView"))
             : null;
+        var setOnDecks = options.Feature.Value.SetLists ? new SetJoinOnDecks(subscriber) : null;
         var deckViewModels = new DeckViewModelFactory(
             subscriber, sender, themeContext, options.Feature, options.DeckView, options.WaveformStyle,
-            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(setPlay), new RideAlongProjector());
+            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(setPlay, setOnDecks), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         // Glance re-ranks and counts down on this clock; the scenario driver ticks it while a step settles.
@@ -106,10 +107,10 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
+            new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber, setPlay: setPlay),
             options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(), options.PhaseMeterDisplay,
             new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature,
-            options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs, setPlay) : null).Create();
+            options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs, setPlay, setOnDecks) : null).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), sender, subscriber).Create(device);

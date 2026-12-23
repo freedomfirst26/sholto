@@ -17,9 +17,10 @@ internal sealed class SetListRig
     {
         AvaloniaTestApp.EnsureStarted();
         Sets = new MemorySetLists(Bus);
+        OnDecks = new SetJoinOnDecks(Bus);
         var ratings = new RatingClickConfirm(Bus, new FakeFrameClock(), Options.Create(new RatingClickOptions()));
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
-        Vm = new SetListViewModelFactory(Bus, Bus, Bus, new ImmediateAppThread(), themes.Context, new RecordingLogFactory())
+        Vm = new SetListViewModelFactory(Bus, Bus, Bus, new ImmediateAppThread(), themes.Context, new RecordingLogFactory(), onDecks: OnDecks)
             .Create(new TrackListViewModel(Bus, Bus, ratings));
         Vm.Notice += Notices.Add;
     }
@@ -27,6 +28,7 @@ internal sealed class SetListRig
     public DataBus Bus { get; } = new(new ThrowingFailureSink());
     public MemorySetLists Sets { get; }
     public SetListViewModel Vm { get; }
+    public SetJoinOnDecks OnDecks { get; }
     public List<string> Notices { get; } = [];
     public DemoSet Demo { get; } = new();
 

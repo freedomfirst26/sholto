@@ -26,8 +26,9 @@ public class SetListWindowTests
         {
             rig.Window.Settle();
 
-            Assert.All(new[] { "SetListBar", "SetListSwitch", "SetListStrip", "SetListArea" },
+            Assert.All(new[] { "SetListBar", "SetListSwitch", "SetListStrip", "SetListArea", "SetListDivider" },
                 name => Assert.False(rig.Window.FindControl<Control>(name)!.IsVisible, name));
+            Assert.True(rig.Window.FindControl<Control>("ListShadow")!.IsVisible);
             var strip = rig.Window.FindControl<Control>("TrackListStrip")!;
             Assert.True(strip.IsVisible);
             // The strip still starts at the window's left edge and spans it.
@@ -49,12 +50,17 @@ public class SetListWindowTests
             var deckAt = deck.TranslatePoint(default, rig.Window);
             Assert.True(area.IsVisible);
             Assert.False(list.IsVisible);
+            // The list ends on a plain divider under a set, on the shadow under the Track List.
+            var shadow = rig.Window.FindControl<Control>("ListShadow")!;
+            var divider = rig.Window.FindControl<Control>("SetListDivider")!;
+            Assert.True(divider.IsVisible && !shadow.IsVisible);
             Assert.Equal(["Blend", "Tempo"], Nodes(rig.Window).Select(node => node.Icon.ToString()));
 
             Click(rig.Window, rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ShowTrackListButton"));
 
             Assert.False(area.IsVisible);
             Assert.True(list.IsVisible);
+            Assert.True(shadow.IsVisible && !divider.IsVisible);
             Assert.Equal(deckAt, deck.TranslatePoint(default, rig.Window));
         }
         finally { rig.Window.Close(); }

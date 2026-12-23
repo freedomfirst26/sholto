@@ -66,7 +66,7 @@ Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on 
 
 `{ "Features": { "Mcp": true } }` in the same file, then a restart, lets Claude Code drive the open app (off by default); see the next section.
 
-`{ "Features": { "SetLists": true } }` turns on set lists (off by default). There is no screen for them yet, so it needs `Mcp` on as well to be of use, and `PhraseTransitions` to play one; see [Set lists](#set-lists).
+`{ "Features": { "SetLists": true } }` turns on set lists (off by default). Sets are built through Claude, so it needs `Mcp` on as well to be of use, and `PhraseTransitions` to play one; see [Set lists](#set-lists).
 
 ## Driving Sholto from Claude Code (MCP)
 
@@ -133,7 +133,7 @@ Ratings and tags go into Sholto's library database; no tool writes to an audio f
 
 ### Set lists
 
-A **set list** is a saved running order: a named list of songs, with a **join** between each two neighbours. A join says which bar the outgoing song leaves on, which bar the incoming one enters on, how many bars they overlap, the style (`blend` or `cut`) and an optional note. It is not a crate (a box of songs in no order) and not the Track List (tonight's one working list). For now you talk and Claude builds; Sholto has no screen for set lists yet.
+A **set list** is a saved running order: a named list of songs, with a **join** between each two neighbours. A join says which bar the outgoing song leaves on, which bar the incoming one enters on, how many bars they overlap, the style (`blend` or `cut`) and an optional note. It is not a crate (a box of songs in no order) and not the Track List (tonight's one working list). You talk and Claude builds; the set list screen shows the result, and there the DJ can move or remove songs, change joins and play the set ([Playing and mixing](features.md#playing-and-mixing)).
 
 Turn on both flags, then restart Sholto. Add `"PhraseTransitions": true` to play a set as well as build one.
 
