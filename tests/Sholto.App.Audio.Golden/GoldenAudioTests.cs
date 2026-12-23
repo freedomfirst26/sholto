@@ -20,7 +20,7 @@ namespace Sholto.App.Audio.Golden;
 /// be unsound, which is why that proof comes first and is asserted
 /// separately rather than assumed.
 ///
-/// COVERAGE — what these 5 references exercise, and what they deliberately
+/// COVERAGE — what these 6 references exercise, and what they deliberately
 /// do NOT:
 ///   - gain / crossfade   : Deck.Volume, including the equal-power crossfade
 ///                          curve Sholto.Interface.Bench.Scenario.ScenarioRunner uses.
@@ -29,6 +29,8 @@ namespace Sholto.App.Audio.Golden;
 ///                          the bypass dead-zone crossing both directions.
 ///   - echo on/off        : Deck.SetEcho, including the tail-ring-out (NOT a
 ///                          bypass) behaviour when turned off.
+///   - pad FX             : roll, TRANS, reverb and flanger, then the Beat FX
+///                          rack on reverb, through Deck.SetParam.
 ///   - scratch            : Deck.ScratchRate/EndScratch — reverse and
 ///                          double-speed, reachable because Deck.Load (not
 ///                          LoadStreaming) sets up a scratchable provider.
@@ -97,6 +99,18 @@ public sealed class GoldenAudioTests
         {
             _scenarios.RenderEchoOnOff(outPath);
             GoldenReference.AssertMatches(GoldenReference.FixturesDir(), "echo.wav", outPath);
+        }
+        finally { File.Delete(outPath); }
+    }
+
+    [Fact]
+    public void PadFx_MatchReference()
+    {
+        string outPath = TempWav();
+        try
+        {
+            _scenarios.RenderPadFx(outPath);
+            GoldenReference.AssertMatches(GoldenReference.FixturesDir(), "pad_fx.wav", outPath);
         }
         finally { File.Delete(outPath); }
     }

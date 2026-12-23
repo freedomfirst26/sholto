@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Tests.Signals;
 using Sholto.TestSupport.Decks;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
@@ -238,11 +239,6 @@ public class DeckEffectOutputPinTests
             $"expected {ExpectedFilterSamples[worst]:G9}: |deviation| {dev:G9} > {LibmFilterTolerance:G9}");
     }
 
-    private interface IOutputSink
-    {
-        void Add(float sample);
-    }
-
     private sealed class EveryNth(int stride) : IOutputSink
     {
         private readonly int _stride = stride;
@@ -253,21 +249,6 @@ public class DeckEffectOutputPinTests
         public void Add(float sample)
         {
             if (_index++ % _stride == 0) Samples.Add(sample);
-        }
-    }
-
-    private sealed class Fnv : IOutputSink
-    {
-        public ulong Value { get; private set; } = 14695981039346656037UL;
-
-        public void Add(float sample)
-        {
-            int v = BitConverter.SingleToInt32Bits(sample);
-            for (int b = 0; b < 4; b++)
-            {
-                Value ^= (byte)(v >> (8 * b));
-                Value *= 1099511628211UL;
-            }
         }
     }
 }
