@@ -20,6 +20,10 @@ public sealed class DeckSnapshot(int deck)
     public DeckSectionsChanged Sections { get; set; } = new(deck, [], default!, 0, 0, 0);
     public HotCue[] HotCues { get; set; } = [];
 
+    /// <summary>The track's memory cues and saved loops, by start. A new array each time the app changes them. An id below
+    /// zero is provisional: the library has not confirmed that point yet.</summary>
+    public MemoryPoint[] MemoryPoints { get; set; } = [];
+
     /// <summary>0 drums, 1 vocals, 2 instrumental.</summary>
     public bool[] StemMuted { get; } = new bool[3];
 

@@ -23,11 +23,11 @@ public sealed class CueDeckCardViewModel : INotifyPropertyChanged, IEventHandler
     private int _setCount;
     private bool _awaitingFirstCues;
 
-    public CueDeckCardViewModel(int deck, IEventSubscriber subscriber, ICommandSender sender)
+    public CueDeckCardViewModel(int deck, IEventSubscriber subscriber, ICommandSender sender, IBarBeatFormatter positions)
     {
         _deck = deck;
         _sender = sender;
-        for (var i = 0; i < PadCount; i++) Pads.Add(new CuePadViewModel(deck, i, sender));
+        for (var i = 0; i < PadCount; i++) Pads.Add(new CuePadViewModel(deck, i, sender, positions));
         subscriber.Subscribe<DeckContentChanged>(this);
         subscriber.Subscribe<DeckHotCuesChanged>(this);
     }

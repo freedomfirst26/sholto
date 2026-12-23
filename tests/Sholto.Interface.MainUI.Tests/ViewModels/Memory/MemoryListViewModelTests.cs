@@ -4,6 +4,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Sholto.Interface.MainUI.ViewModels.Memory;
 
 namespace Sholto.Interface.MainUI.Tests.ViewModels.Memory;
@@ -19,7 +20,7 @@ public class MemoryListViewModelTests
 
     public MemoryListViewModelTests()
     {
-        _list = new MemoryListViewModel(new MemoryCommands(Deck, _bus));
+        _list = new MemoryListViewModel(new MemoryCommands(Deck, _bus), new BarBeatFormatter());
         _list.SetGrid(0, 2.0); // 120 BPM: a bar is 2 s, a beat 0.5 s
     }
 

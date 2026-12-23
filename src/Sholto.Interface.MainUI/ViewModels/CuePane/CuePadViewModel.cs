@@ -9,10 +9,11 @@ namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 /// <summary>One of a deck's eight hot-cue pads in the cue pane: what the App saved on it, and its edit popover.
 /// Clicking an empty pad sets a cue at the playhead; clicking a filled one opens the popover (name, colour; edits apply as they happen); the pad's own X deletes it.
 /// Every change is a command; the pad changes when the App answers with a new list.</summary>
-public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) : CueEditViewModel
+public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, IBarBeatFormatter positions) : CueEditViewModel
 {
     private readonly int _deck = deck;
     private readonly ICommandSender _sender = sender;
+    private readonly IBarBeatFormatter _positions = positions;
 
     private HotCue? _cue;
     private bool _canSet;
@@ -23,6 +24,10 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) 
 
     /// <summary>1-8, as printed on the controller.</summary>
     public int Number => index + 1;
+
+    public string Position => "";
+
+    public void Jump() { }
 
     public bool IsSet => _cue is not null;
     public bool IsEmpty => _cue is null;
