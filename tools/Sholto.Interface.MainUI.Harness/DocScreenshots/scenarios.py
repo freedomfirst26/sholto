@@ -38,10 +38,9 @@ def write(name, actions):
     json.dump({"actions":actions},open(f"{S}/sc/{name}.json","w"),indent=1)
 os.makedirs(f"{S}/sc",exist_ok=True)
 hero=sys.argv[2] if len(sys.argv)>2 else "The Birthday Massacre"
-# hero + montage + style closeups
+# hero + style closeups
 a=base()
-for t in ["The Birthday Massacre","Classic","Aphex Twin","Type O Negative",hero]:
-    a+=apply_theme(t)+[shot(f"main-{t.replace(' ','_')}")]
+for t in ["The Birthday Massacre",hero]: a+=apply_theme(t)+[shot(f"main-{t.replace(' ','_')}")]  # compose.py's hero is always the first
 a+=apply_theme(hero, rgb=True)+[shot("main-rgb",3)]
 a+=apply_theme(hero, rgb=False)+[shot("main-3band",3)]
 write("main",a)
@@ -56,10 +55,16 @@ a=base()+[{"action":"click","target":"LayoutWizard"}]+pick_theme(hero)+[shot("wi
 a+=apply_theme(hero)+[{"action":"click","target":"LayoutWizard"}]
 a+=[{"action":"key","key":"Enter"},{"action":"wait","seconds":3},shot("wiz-wave")]
 write("wizard",a)
-# try-on animation frames
-a=base()+[{"action":"click","target":"LayoutWizard"},{"action":"key","key":"Home"}]
-for i in range(11):
-    a+=[shot(f"tryon-{i:02d}",1),{"action":"key","key":"Right"}]
+# Theme montage: the same moment in every theme, so only the colours differ. Deck 1 is paused (P) and its key has settled
+# before the first shot. The window is 1060 wide, so the GENRE gap closes up and one crop holds title, BPM and key. All
+# eleven are taken, so the choice in compose.py can be made (and changed) by looking at them.
+a=base(x_sec=20, y_sec=5)+[{"action":"key","key":"P"},{"action":"click","target":"WindowSize:1060x900"},{"action":"wait","seconds":5}]
+for t in THEMES: a+=apply_theme(t)+[shot(f"theme-{t.replace(' ','_')}")]
+write("themes",a)
+# try-on animation frames, 2x, cropped by compose.py
+a=base(x_sec=20, y_sec=5)+[{"action":"click","target":"LayoutWizard"},{"action":"key","key":"Home"}]
+for i in range(len(THEMES)):
+    a+=[shot(f"tryon-{i:02d}"),{"action":"key","key":"Right"}]
 write("tryon",a)
 # magnet: deck1 = x+y, deck2 = y; x = whole bars + 40 ms
 a=base(x_sec=1.875*40+0.04, y_sec=70, theme=hero)+[shot("magnet",3)]

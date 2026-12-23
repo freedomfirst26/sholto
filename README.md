@@ -89,11 +89,11 @@ More options, what gets installed, and how to check it all works: [docs/install.
 
 ## Make it yours
 
-![The same two decks in four themes: The Birthday Massacre, Classic, Aphex Twin and Type O Negative](pictures/themes-montage.webp)
+![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](pictures/themes-montage.webp)
 
-Eleven themes recolour the library, key chips, section names and decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
+Six of the eleven themes. Each recolours the track list, the selected row, the key chips and the decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
 
-![The Layout Wizard trying themes on, one after another, while the app behind it changes colour](pictures/theme-tryon.webp)
+![The Layout Wizard trying on all eleven themes, one after another: the panel and the track list behind it change colour each time](pictures/theme-tryon.webp)
 
 Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizard…**
 
