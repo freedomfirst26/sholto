@@ -35,11 +35,17 @@ internal sealed class DeckLooping(
     /// wrap-crossfade tail has nowhere to fit.</summary>
     private const long MinLoopLengthSamples = 64;
 
+    /// <summary>Slack on <see cref="LoopOptions.MinBeats"/>: a length worked out from whole samples lands a hair under
+    /// the beats it stands for, and must still count as them.</summary>
+    private const double MinBeatsSlack = 0.99;
+
     private readonly Func<StemMixDataProvider?> _stemProvider = stemProvider;
     private readonly Func<TrackAnalysis> _analysis = analysis;
     private readonly Func<long> _positionFrames = positionFrames;
     private readonly Func<long> _sampleCount = sampleCount;
     private readonly string _mode = options.Value.Mode;
+    private readonly double _minBeats = options.Value.MinBeats;
+    private readonly double _minLengthSec = options.Value.MinLengthSec;
     private readonly ILog _log = log;
 
     private LoopRegion? _activeLoop;
@@ -194,14 +200,15 @@ internal sealed class DeckLooping(
     }
 
     /// <summary>Halve the active loop's length (loop-in stays, loop-out moves).
-    /// Floor at 64 samples. No-op if not looping.</summary>
+    /// A halve that would go below <see cref="LoopOptions.MinBeats"/> is ignored: the loop runs on unchanged.
+    /// No-op if not looping.</summary>
     public void HalveLoop()
     {
         var stemProvider = _stemProvider();
         if (_activeLoop is null || stemProvider is null) return;
         var r = _activeLoop.Value;
         long newLen = r.LengthSamples / 2;
-        if (newLen < MinLoopLengthSamples) { _log.Info("loop: at minimum length"); return; }
+        if (newLen < MinLoopLengthSamples || IsBelowHalvingFloor(newLen)) { _log.Info("loop: at minimum length"); return; }
         // Keep loop-out frame-aligned (stereo, so even).
         newLen &= ~1L;
         var next = new LoopRegion(r.StartSample, r.StartSample + newLen);
@@ -211,6 +218,16 @@ internal sealed class DeckLooping(
         stemProvider.SetLoop(next);
         _log.Info($"loop ½×: now {next.LengthSamples} samples");
         LoopChanged?.Invoke(next);
+    }
+
+    /// <summary>Whether the running loop halved to <paramref name="newLen"/> samples is too short: in beats when its
+    /// length in beats is known or the track's tempo gives it, else in seconds.</summary>
+    private bool IsBelowHalvingFloor(long newLen)
+    {
+        double newSec = newLen / 2.0 / AudioFileDecoder.TargetSampleRate;
+        double bpm = _analysis().Basic?.Bpm ?? 0;
+        double? newBeats = _activeLoopBeats / 2 ?? (bpm > 0 ? newSec * bpm / 60.0 : null);
+        return newBeats is { } beats ? beats < _minBeats * MinBeatsSlack : newSec < _minLengthSec;
     }
 
     /// <summary>Double the active loop's length, clamped to track end. No-op if
