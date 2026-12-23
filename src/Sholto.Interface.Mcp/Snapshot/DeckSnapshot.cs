@@ -30,6 +30,9 @@ public sealed class DeckSnapshot(int deck)
     /// <summary>The last load the app took; a tool clears it before it loads.</summary>
     public LoadAccepted? LastLoadAccepted { get; set; }
 
+    /// <summary>The last load the app left alone because the deck already held the track; a tool clears it before it loads.</summary>
+    public TrackAlreadyOnDeck? LastAlreadyOnDeck { get; set; }
+
     /// <summary>The last load that failed; a tool clears it before it loads.</summary>
     public TrackLoadFailed? LastLoadFailure { get; set; }
 

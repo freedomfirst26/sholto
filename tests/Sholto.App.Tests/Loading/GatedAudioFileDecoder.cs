@@ -9,9 +9,17 @@ namespace Sholto.App.Tests.Loading;
 internal sealed class GatedAudioFileDecoder : IAudioFileDecoder
 {
     private readonly Dictionary<string, ManualResetEventSlim> _gates = [];
+    private readonly List<string> _decodes = [];
+
+    /// <summary>How many decodes of <paramref name="filePath"/> have begun.</summary>
+    public int DecodesOf(string filePath)
+    {
+        lock (_decodes) return _decodes.Count(path => path == filePath);
+    }
 
     public float[] Decode(string filePath)
     {
+        lock (_decodes) _decodes.Add(filePath);
         GateFor(filePath).Wait(TimeSpan.FromSeconds(10));
         return [0f, 0f, 0f, 0f];
     }

@@ -32,7 +32,7 @@ public sealed class LoadTrackTool(ICommandSender sender, IAppSnapshot snapshot, 
 
     public ToolDescriptor Descriptor { get; } = new("load_track",
         "Load a library track into a deck and wait until it is ready to play. Only tracks in Sholto's library can be loaded. "
-        + "A playing deck is refused unless replace_playing is true.",
+        + "A playing deck is refused unless replace_playing is true. A deck that already holds the track is left as it is.",
         Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)
@@ -42,17 +42,18 @@ public sealed class LoadTrackTool(ICommandSender sender, IAppSnapshot snapshot, 
         var replacePlaying = arguments.Flag("replace_playing");
 
         var state = _snapshot.Deck(deck);
-        if (state.IsPlaying && !replacePlaying)
+        if (state.IsPlaying && !replacePlaying && !HasLanded(state, path))
             return new ToolOutcome(_replies.Error(
                 $"deck {deck + 1} is playing \"{state.Content.Track?.Title}\"; pass replace_playing: true to replace it"));
 
-        // Both are facts, not state: cleared here so what is read below belongs to this load.
+        // These are facts, not state: cleared here so what is read below belongs to this load.
         state.LastLoadAccepted = null;
         state.LastLoadFailure = null;
+        state.LastAlreadyOnDeck = null;
         _sender.Send(new LoadTrackIntoDeck(deck, path, replacePlaying, new Origin(InterfaceIds.Mcp, Descriptor.Name, "call", deck)));
 
         return new ToolOutcome(
-            () => HasFailed(state, path) || !IsAccepted(state, path) || HasLanded(state, path),
+            () => HasFailed(state, path) || !IsTaken(state, path) || HasLanded(state, path),
             TimeSpan.FromSeconds(_options.LoadWaitSeconds),
             _ => Finish(state, path));
     }
@@ -61,15 +62,19 @@ public sealed class LoadTrackTool(ICommandSender sender, IAppSnapshot snapshot, 
     {
         if (HasFailed(state, path))
             return _replies.Error($"Sholto could not load {path}: it is not in the library or could not be decoded");
-        if (!IsAccepted(state, path)) return _replies.Error($"Sholto did not accept the load of {path}");
-        if (HasLanded(state, path)) return _replies.Deck(state.Index, "loaded");
+        if (!IsTaken(state, path)) return _replies.Error($"Sholto did not accept the load of {path}");
+        if (HasLanded(state, path)) return _replies.Deck(state.Index, WasAlreadyOn(state, path) ? "already loaded" : "loaded");
         return _replies.Error(string.Create(CultureInfo.InvariantCulture,
             $"the load into deck {state.Index + 1} did not finish within {_options.LoadWaitSeconds} s"));
     }
 
     private bool HasFailed(DeckSnapshot state, string path) => state.LastLoadFailure?.FilePath == path;
 
-    private bool IsAccepted(DeckSnapshot state, string path) => state.LastLoadAccepted?.FilePath == path;
+    /// <summary>The app started the load, or had no need to.</summary>
+    private bool IsTaken(DeckSnapshot state, string path) =>
+        state.LastLoadAccepted?.FilePath == path || WasAlreadyOn(state, path);
+
+    private bool WasAlreadyOn(DeckSnapshot state, string path) => state.LastAlreadyOnDeck?.FilePath == path;
 
     private bool HasLanded(DeckSnapshot state, string path) =>
         state.Content.LoadState == DeckLoadState.Loaded && state.FilePath == path;

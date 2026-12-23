@@ -60,6 +60,9 @@ public sealed class TrackLoader(
     // Per library file, the cancel source of its latest re-analysis; a newer one cancels the older stem run. App thread.
     private readonly Dictionary<string, CancellationTokenSource> _reanalyses = [];
 
+    // Decks whose track was re-analysed since it was loaded: they still show the old beats until it is loaded again. App thread.
+    private readonly HashSet<int> _outdated = [];
+
     public event Action<int, Track>? Accepted;
 
     /// <summary>The track LOAD and re-analyse mean: the search pick while search is active (null picks nothing),
@@ -74,7 +77,7 @@ public sealed class TrackLoader(
         var track = ResolveTrack(usePick: command.Origin.InterfaceId != InterfaceIds.Controller);
         if (track is null) return;
         var deck = _decks.DeckFor(command.Deck);
-        if (!_guard.Permit(deck, track)) return;
+        if (LeftAlone(deck, command.Deck, track) || !_guard.Permit(deck, track)) return;
         AcceptLoad(deck, command.Deck, track);
     }
 
@@ -88,9 +91,27 @@ public sealed class TrackLoader(
             return;
         }
         var deck = _decks.DeckFor(command.Deck);
-        if (!command.ReplacePlaying && !_guard.Permit(deck, track)) return;
+        if (LeftAlone(deck, command.Deck, track) || (!command.ReplacePlaying && !_guard.Permit(deck, track))) return;
         AcceptLoad(deck, command.Deck, track);
     }
+
+    /// <summary>True, once announced, when the deck already holds this track or is loading it, so the load must do nothing.
+    /// Asking for the track that is on means keep it, so a warning waiting to replace it goes.</summary>
+    private bool LeftAlone(IDeckSession deck, int deckIndex, Track track)
+    {
+        if (deck.LoadedTrack?.FilePath != track.FilePath
+            || deck.LoadState is not (DeckLoadState.Loading or DeckLoadState.Loaded)
+            || NeedsRefresh(deck, deckIndex, track)) return false;
+        _guard.Dismiss(deck);
+        _publisher.Publish(new TrackAlreadyOnDeck(deckIndex, track.FilePath));
+        return true;
+    }
+
+    /// <summary>Loading the track again is how a stopped deck picks up a re-analysis, or retries a beat analysis that failed.</summary>
+    private bool NeedsRefresh(IDeckSession deck, int deckIndex, Track track) =>
+        deck.LoadState == DeckLoadState.Loaded && !deck.IsPlaying
+        && (_outdated.Contains(deckIndex)
+            || (!deck.HasAnalysis && _reporter.ReportFor(track.FilePath).HasRequiredFailure));
 
     /// <summary>A load the guard let through: start it, make it the one undo reverts, and announce it.</summary>
     private void AcceptLoad(IDeckSession deck, int deckIndex, Track track)
@@ -128,6 +149,7 @@ public sealed class TrackLoader(
         var mult = _library.GetBpmMultiplierFor(track.FilePath);
         var generation = _generations.GetValueOrDefault(deckIndex) + 1;
         _generations[deckIndex] = generation;
+        _outdated.Remove(deckIndex);
         deck.BeginLoad(track, mult);
         _ = DecodeAndLoadAsync(deck, deckIndex, track, mult, generation, seekTo);
         return generation;
@@ -221,7 +243,12 @@ public sealed class TrackLoader(
             try { await _keyStore.PutAsync(track.FilePath, key).ConfigureAwait(false); }
             catch (Exception ex) { _log.Error($"re-analyze key cache write failed: {ex.Message}"); }
 
-            _appThread.Post(() => _library.ApplyReanalysis(track.FilePath, analysis.Bpm, key.Key));
+            _appThread.Post(() =>
+            {
+                for (var i = 0; i < IDecks.Count; i++)
+                    if (_decks.DeckFor(i).LoadedTrack?.FilePath == track.FilePath) _outdated.Add(i);
+                _library.ApplyReanalysis(track.FilePath, analysis.Bpm, key.Key);
+            });
             _log.Info($"re-analyzed {track.FilePath}: {analysis.Bpm:F1} BPM, key {key.Key?.ToCamelot()}");
             await SeparateStemsAsync(track.FilePath, cancel.Token).ConfigureAwait(false);
         }

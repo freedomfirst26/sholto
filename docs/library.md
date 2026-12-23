@@ -148,6 +148,9 @@ stored, then separates the stems too, so the row ends up ticked. Stems
 already on disk are reused, not recomputed, and a separation waits its turn
 behind any other one running (such as a deck load).
 
+If the track is already on a deck, stop the deck and load the track onto it
+again to pick up the new beats.
+
 ## BPM and key
 
 The **BPM** column shows the detected tempo with your ½ / ×2 correction applied
