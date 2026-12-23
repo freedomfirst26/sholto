@@ -16,6 +16,10 @@ play with: **vocals**, **instrumental** (bass and everything else), and
 coloured text means it's muted. The chips appear only once the stems are ready,
 and they show state — they aren't buttons.
 
+While the stems are being made, a small chip stands there instead and counts up: **Processing stems 40%**.
+
+![Deck 1 while its stems are being made: under the disc, a small chip reads "Processing stems 40%"](../pictures/stems-processing.webp)
+
 Mute stems with pads 1–3 on the SAMPLER page, or solo one with pads 5–7 (press the soloed pad again to bring all three back); ride their levels by holding a deck's **SHIFT** and turning **HI / MID / LOW** (vocals / instrumental / drums). Knob centre is full level; turning left fades the stem to silence. The controller guide in the top bar shows both.
 
 The glow in the middle of the disc is the track's three bands (bass, mid, high) at the playhead. A stem that's down — muted, or turned all the way down — greys the band its knob rides: SHIFT + LOW (drums) the bass glow, SHIFT + MID (instrumental) the mid, SHIFT + HI (vocals) the high. It's back in colour as soon as the stem comes back up. Hover the disc to read which stem is down.

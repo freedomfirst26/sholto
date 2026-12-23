@@ -52,6 +52,10 @@ public sealed class ScenarioAction
     /// and its chip shows. Absent = no loudness (the chip stays hidden).</summary>
     public double? Lufs { get; init; }
 
+    /// <summary>analyse (ui host): leave the stems in the making at this percentage, so the deck shows its stems status
+    /// chip instead of the stem chips. Absent = the stems have landed.</summary>
+    public int? StemsPercent { get; init; }
+
     /// <summary>key: a UI key name (UI harness only), e.g. "D1", "Space", "M". Held with Shift if <see cref="Shifted"/> and Ctrl if <see cref="Ctrl"/>.
     /// ui-only.</summary>
     public string? Key { get; init; }
