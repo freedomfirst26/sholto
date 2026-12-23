@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data.Analysis;
 using Sholto.Data.Appearance;
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Folders;
@@ -23,8 +22,6 @@ using Sholto.Data.Tutorial;
 using Sholto.Data.VocalClash;
 using Sholto.App.Commands;
 using Sholto.App.Mixer;
-using Sholto.App.Audio.BeatFx;
-using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Decks.MemoryCues;
@@ -39,13 +36,10 @@ namespace Sholto.App;
 
 /// <summary>Builds every command and query handler and registers them on the bus.</summary>
 public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher publisher, IHintCounter hintCounter, IOptions<GlanceOptions> glanceOptions,
-    ILogFactory logs, IOptions<BeatJumpOptions> beatJumpOptions, ICommandHandler<ToggleMixRecording> mixRecording,
-    IBeatFxCatalog beatFxCatalog, IOptions<BeatFxOptions> beatFxOptions) : ICommandHandlersFactory
+    ILogFactory logs, IOptions<BeatJumpOptions> beatJumpOptions, ICommandHandler<ToggleMixRecording> mixRecording) : ICommandHandlersFactory
 {
     private readonly IOptions<BeatJumpOptions> _beatJumpOptions = beatJumpOptions;
     private readonly ICommandHandler<ToggleMixRecording> _mixRecording = mixRecording;
-    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
-    private readonly IOptions<BeatFxOptions> _beatFxOptions = beatFxOptions;
     private readonly IHintCounter _hintCounter = hintCounter;
     private readonly IOptions<GlanceOptions> _glanceOptions = glanceOptions;
     private readonly IAppThread _appThread = appThread;
@@ -77,28 +71,15 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<SetFilter>(mixer);
         registry.Register<SetTempo>(mixer);
 
-        // The BEAT arrows steer whatever was touched last: the pad beat effects or the Beat FX unit.
-        var beatArrowFocus = new BeatArrowFocus();
-        var beatFx = new BeatFxLengths(core.Decks, _publisher, beatArrowFocus);
-        var beatFxUnit = new BeatFxUnit(core.Decks, _publisher, _beatFxCatalog, _beatFxOptions, beatArrowFocus);
-        var beatFxHandlers = new BeatFxCommandHandlers(beatFx, beatFxUnit, beatArrowFocus);
-        registry.Register<ChangeBeatFxLength>(beatFxHandlers);
-        registry.Register<ToggleBeatFx>(beatFxHandlers);
-        registry.Register<StepBeatFxSelect>(beatFxHandlers);
-        registry.Register<SetBeatFxLevel>(beatFxHandlers);
-        registry.Register<NudgeBeatFxLevel>(beatFxHandlers);
-        registry.Register<SetBeatFxChannel>(beatFxHandlers);
-        registry.Register<CycleBeatFxChannel>(beatFxHandlers);
-        // The strip and the FX ON/OFF LED start from the defaults before anything is touched.
-        beatFxUnit.Announce();
-
-        var pads = new PadCommandHandlers(core.Decks, cueRouting, core.HotCues, new BeatJumpSize(_beatJumpOptions), beatFx);
+        var pads = new PadCommandHandlers(core.Decks, cueRouting, core.HotCues, new BeatJumpSize(_beatJumpOptions),
+            new PadEffectLengths(core.Decks, _publisher));
         registry.Register<ToggleStem>(pads);
         registry.Register<HoldEcho>(pads);
         registry.Register<HoldRoll>(pads);
         registry.Register<HoldCrush>(pads);
         registry.Register<HoldTrans>(pads);
         registry.Register<HoldPadEffect>(pads);
+        registry.Register<ChangePadEffectLength>(pads);
         registry.Register<SelectPadPage>(pads);
         registry.Register<PressHotCue>(pads);
         registry.Register<DeleteHotCue>(pads);

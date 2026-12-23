@@ -21,7 +21,7 @@ public sealed class AdapterEndToEndTests : IDisposable
         Assert.Equal(
             [
                 "add_track_tag", "cancel_transition", "cue", "delete_hot_cue", "exit_loop", "get_state", "jump_to_hot_cue",
-                "load_track", "pause", "play", "queue_transition", "remove_track_tag", "search_library", "seek", "set_beat_fx",
+                "load_track", "pause", "play", "queue_transition", "remove_track_tag", "search_library", "seek",
                 "set_crossfader", "set_eq", "set_filter", "set_hot_cue", "set_loop", "set_stem", "set_tempo", "set_track_rating",
                 "set_volume", "sync", "undo_load",
             ],

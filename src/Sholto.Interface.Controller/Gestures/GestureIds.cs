@@ -1,4 +1,3 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Surface;
 
 namespace Sholto.Interface.Controller.Gestures;
@@ -74,15 +73,8 @@ internal static class GestureIds
     public const string MemorySave           = "cueloopcall.next.shift";
     public const string GridNudgeBack        = "gridnudge.back";
     public const string GridNudgeForward     = "gridnudge.forward";
-    public const string BeatFxShorter        = SharedGestureIds.BeatFxShorter;
-    public const string BeatFxLonger         = SharedGestureIds.BeatFxLonger;
-
-    // BEAT FX section (global: Deck -1)
-    public const string BeatFxSelectNext     = SharedGestureIds.BeatFxSelectNext;
-    public const string BeatFxSelectPrev     = SharedGestureIds.BeatFxSelectPrevious;
-    public const string BeatFxToggle         = SharedGestureIds.BeatFxToggle;
-    public const string BeatFxLevel          = "beatfx.level";
-    public const string BeatFxChannel        = SharedGestureIds.BeatFxChannel;
+    public const string PadEffectShorter        = SharedGestureIds.PadEffectShorter;
+    public const string PadEffectLonger         = SharedGestureIds.PadEffectLonger;
 
     // Browse
     public const string BrowseTurn           = "browse.turn";

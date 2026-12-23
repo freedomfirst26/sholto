@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Effects;
@@ -47,7 +46,7 @@ internal sealed class Scenarios
         _deckFactory = new BenchDeckFactory(new AudioFileDecoder([]), new NoStemAnalysisStep(), analysisProvider,
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Analyzers.Waveform.WaveformBandOptions()),
             new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(),
-            new Sholto.App.Analysis.Stores.NullKeyAnalysisStore(), new Sholto.App.Audio.BeatFx.BeatFxCatalog());
+            new Sholto.App.Analysis.Stores.NullKeyAnalysisStore());
         _benchDeck = new BenchDeck(_deckFactory);
         _renderer = new OfflineRenderer(_benchDeck, new EqualPowerCrossfade(), _routers);
     }
@@ -143,8 +142,7 @@ internal sealed class Scenarios
         session.Advance(TimeSpan.FromSeconds(0.4)); // tail ringing out, no new input
     }
 
-    /// <summary>The switched pad FX one after another (roll, TRANS, reverb, flanger), then the Beat FX rack on its
-    /// reverb, 0.25 s each, through <see cref="Deck.SetParam"/> like the pads. The reverb's tail rings on under the
+    /// <summary>The switched pad FX one after another (roll, TRANS, reverb, flanger), 0.25 s each, through <see cref="Deck.SetParam"/> like the pads. The reverb's tail rings on under the
     /// flanger. Crush and filter sweep are left out: they call the platform maths library per sample or per block, so
     /// SwitchedEffectOutputPinTests pins them instead.</summary>
     public void RenderPadFx(string outWavPath)
@@ -163,12 +161,6 @@ internal sealed class Scenarios
             session.Advance(step);
             deck.SetParam(id, 0, 0);
         }
-
-        var entries = new BeatFxCatalog().Entries;
-        int reverb = Enumerable.Range(0, entries.Count).Single(i => entries[i].Id == DeckEffectIds.Reverb);
-        deck.SetParam(DeckEffectIds.BeatFxRack, BeatFxParamIds.Select, reverb);
-        deck.SetParam(DeckEffectIds.BeatFxRack, BeatFxParamIds.Enabled, 1);
-        session.Advance(step);
     }
 
     /// <summary>Forward → reverse → double-speed forward → released, via

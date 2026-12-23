@@ -34,8 +34,8 @@ public class GlanceViewOptionsTests
         Assert.Equal(0.05, new DeckViewOptions().StemBandDownLevel);
 
     [Fact]
-    public void Beat_fx_label_linger_defaults_to_two_seconds() =>
-        Assert.Equal(2.0, new DeckViewOptions().BeatFxLabelLingerSeconds);
+    public void Pad_effect_label_linger_defaults_to_two_seconds() =>
+        Assert.Equal(2.0, new DeckViewOptions().PadEffectLabelLingerSeconds);
 
     [Fact]
     public void Waveform_style_defaults_equal_the_former_constants()

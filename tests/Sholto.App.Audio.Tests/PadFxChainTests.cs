@@ -5,8 +5,7 @@ using SoundFlow.Structs;
 
 namespace Sholto.App.Audio.Tests;
 
-/// <summary>PAD FX1 pads 5-7 are the deck chain's own Reverb, Flanger and Filter sweep, apart from the Beat FX rack's, with
-/// the beat ranges the pad effects promise.</summary>
+/// <summary>PAD FX1 pads 5-7 are the deck chain's own Reverb, Flanger and Filter sweep, with the beat ranges the pad effects promise.</summary>
 public class PadFxChainTests
 {
     private static readonly AudioFormat Format = new() { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 };
@@ -26,10 +25,10 @@ public class PadFxChainTests
     }
 
     [Fact]
-    public void The_pad_effects_sit_before_the_beat_fx_rack_and_the_color_filter()
+    public void The_pad_effects_sit_before_the_color_filter()
     {
         var ids = Chain().Select(e => e.EffectId).ToList();
         foreach (var fx in new[] { "reverb", "flanger", "filtersweep" })
-            Assert.True(ids.IndexOf(fx) is >= 0 and var i && i < ids.IndexOf("beatfx"), fx);
+            Assert.True(ids.IndexOf(fx) is >= 0 and var i && i < ids.IndexOf("filter"), fx);
     }
 }

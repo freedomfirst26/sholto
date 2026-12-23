@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Dsp;
 using Sholto.Data.Timing;
@@ -20,13 +19,12 @@ public sealed class HeadlessTestHostFactory
         var naudio = new NAudioDecoding();
         var decoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudio), new WavDecodeStrategy(naudio)]);
         var appThread = new ImmediateAppThread();
-        var beatFxCatalog = new BeatFxCatalog();
         var deckFactory = new BenchDeckFactory(
             decoder,
             new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()),
-            appThread, new RecordingLogFactory(), new NullKeyAnalysisStore(), beatFxCatalog);
-        return new HeadlessHostFactory(new BenchDeck(deckFactory), deckFactory, decoder, new DeckAdvance(deckFactory), appThread, new EqualPowerCrossfade(), new RecordingLogFactory(), beatFxCatalog);
+            appThread, new RecordingLogFactory(), new NullKeyAnalysisStore());
+        return new HeadlessHostFactory(new BenchDeck(deckFactory), deckFactory, decoder, new DeckAdvance(deckFactory), appThread, new EqualPowerCrossfade(), new RecordingLogFactory());
     }
 }

@@ -118,7 +118,7 @@ public sealed class ToolRepliesTests
     {
         var state = Json(_replies.State());
 
-        Assert.Equal(["ready", "decks", "mixer", "beat_fx", "transition", "load_confirm", "library", "recording"],
+        Assert.Equal(["ready", "decks", "mixer", "transition", "load_confirm", "library", "recording"],
             state.EnumerateObject().Select(member => member.Name));
         Assert.Equal(2, state.GetProperty("decks").GetArrayLength());
     }
@@ -129,7 +129,6 @@ public sealed class ToolRepliesTests
         _snapshot.Mix.Crossfader = new CrossfaderChanged(0.25);
 
         Assert.Equal("""{"mixer":{"crossfader":0.25,"magnet":"off"}}""", _replies.Mixer().Json);
-        Assert.Equal("beat_fx", Assert.Single(Json(_replies.Effects()).EnumerateObject()).Name);
         Assert.Equal("transition", Assert.Single(Json(_replies.Transition()).EnumerateObject()).Name);
     }
 

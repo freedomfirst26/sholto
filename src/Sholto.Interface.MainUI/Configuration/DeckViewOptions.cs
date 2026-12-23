@@ -14,7 +14,7 @@ public sealed class DeckViewOptions
 
     /// <summary>Seconds the beat-effect length chip ("Echo 1/2") stays after the length last changed with no
     /// effect held, so the BEAT arrows still give feedback.</summary>
-    public double BeatFxLabelLingerSeconds { get; set; } = 2.0;
+    public double PadEffectLabelLingerSeconds { get; set; } = 2.0;
 
     /// <summary>Debug: mark, on the deck waveform, every bar whose beats sit off the grid. Off by default; the
     /// startup reads it from the <c>debug_show_grid_fit</c> setting (see <c>SettingsKeys.DebugShowGridFit</c>).</summary>

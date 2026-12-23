@@ -96,12 +96,12 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 ### The tools
 
-`connection_status` is answered by the bridge; the other 26 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+`connection_status` is answered by the bridge; the other 25 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
 
 | Tool | Inputs | What it does |
 |---|---|---|
 | `connection_status` | none | Says whether Sholto can be reached, on which socket, and what to do if not. Works with Sholto closed. |
-| `get_state` | `deck?` | Reads both decks, the mixer, Beat FX and the transition, or one deck and the mixer. |
+| `get_state` | `deck?` | Reads both decks, the mixer and the transition, or one deck and the mixer. |
 | `search_library` | `query?`, `for_deck?`, `limit?` | Searches the library, best match for that deck first: 10 rows unless asked, at most 50. |
 | `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. A deck that already holds the track is left as it is, playing or not. |
 | `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
@@ -120,7 +120,6 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. |
 | `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. |
 | `set_stem` | `deck`, `stem`, `muted?`, `level?` | `drums`, `vocals` or `instrumental`. The deck's stems must be ready. |
-| `set_beat_fx` | `effect?`, `on?`, `level?`, `channel?` | `echo`, `reverb`, `flanger` or `filter`, on `deck1`, `deck2` or `both`. |
 | `queue_transition` | `to_deck` | Brings the paused deck in on the playing deck's next phrase. Needs `Features.PhraseTransitions` on as well. |
 | `cancel_transition` | none | Cancels a queued transition. |
 | `set_track_rating` | `file_path`, `rating` | 1 to 5 stars, or 0 to clear. |

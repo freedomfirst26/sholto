@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Sholto.Data.Analysis;
 using Sholto.Data.Appearance;
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
@@ -53,7 +52,7 @@ public sealed class DeckViewModel :
     IEventHandler<CrushChanged>,
     IEventHandler<TransChanged>,
     IEventHandler<PadEffectChanged>,
-    IEventHandler<BeatFxLengthChanged>,
+    IEventHandler<PadEffectLengthChanged>,
     IEventHandler<HeadphoneCueChanged>,
     IEventHandler<VocalClashSpansChanged>,
     IEventHandler<VocalClashWarning>,
@@ -166,9 +165,9 @@ public sealed class DeckViewModel :
     private string _fxCurrent = "";
     private readonly Dictionary<string, double> _fxBeats = [];
     private readonly IFrameClock _clock;
-    private readonly TimeSpan _beatFxLabelLinger;
-    private DateTime _beatFxLabelAt = DateTime.MinValue;
-    private bool _beatFxLabelShown;
+    private readonly TimeSpan _padEffectLabelLinger;
+    private DateTime _padEffectLabelAt = DateTime.MinValue;
+    private bool _padEffectLabelShown;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -176,7 +175,7 @@ public sealed class DeckViewModel :
         int deck, IEventSubscriber subscriber, IDiscBloomFactory bloomFactory,
         IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckStemBands stemBands, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
-        IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
+        IDeckGridFitDisplay gridFit, IFrameClock clock, double padEffectLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
         ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
         IMonotonicClock? monotonic = null, IPlayheadExtrapolator? discPlayhead = null)
     {
@@ -192,7 +191,7 @@ public sealed class DeckViewModel :
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
         MinifyAboveColumnsPerDevicePixel = minifyAboveColumnsPerDevicePixel;
         _clock = clock;
-        _beatFxLabelLinger = TimeSpan.FromSeconds(beatFxLabelLingerSeconds);
+        _padEffectLabelLinger = TimeSpan.FromSeconds(padEffectLabelLingerSeconds);
         _deck = deck;
         _bloom = bloomFactory.Create();
         _editor = editor;
@@ -225,7 +224,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<CrushChanged>(this);
         subscriber.Subscribe<TransChanged>(this);
         subscriber.Subscribe<PadEffectChanged>(this);
-        subscriber.Subscribe<BeatFxLengthChanged>(this);
+        subscriber.Subscribe<PadEffectLengthChanged>(this);
         subscriber.Subscribe<HeadphoneCueChanged>(this);
         subscriber.Subscribe<DeckFrame>(this);
         subscriber.Subscribe<VocalClashSpansChanged>(this);
@@ -285,7 +284,7 @@ public sealed class DeckViewModel :
             return;
         }
 
-        RefreshBeatFxLabel();
+        RefreshPadEffectLabel();
         if (e.PlaybackSpeed != _playbackSpeed)
         {
             _playbackSpeed = e.PlaybackSpeed;
@@ -618,14 +617,14 @@ public sealed class DeckViewModel :
         FxToggled(e.EffectId, e.On);
     }
 
-    void IEventHandler<BeatFxLengthChanged>.Handle(in BeatFxLengthChanged e)
+    void IEventHandler<PadEffectLengthChanged>.Handle(in PadEffectLengthChanged e)
     {
         if (e.Deck != _deck) return;
         _fxBeats[e.EffectId] = e.Beats;
         _fxCurrent = e.EffectId;
-        _beatFxLabelAt = _clock.Now;
-        Notify(nameof(BeatFxLabel));
-        RefreshBeatFxLabel();
+        _padEffectLabelAt = _clock.Now;
+        Notify(nameof(PadEffectLabel));
+        RefreshPadEffectLabel();
     }
 
     /// <summary>A press makes that effect the current one; a release only starts the linger, and only for the current
@@ -635,16 +634,16 @@ public sealed class DeckViewModel :
         if (on)
         {
             _fxCurrent = effectId;
-            _beatFxLabelAt = _clock.Now;
+            _padEffectLabelAt = _clock.Now;
         }
         else if (_fxCurrent == effectId)
         {
             foreach (var other in FxIds)
                 if (other != effectId && IsFxActive(other)) { _fxCurrent = other; break; }
-            _beatFxLabelAt = _clock.Now;
+            _padEffectLabelAt = _clock.Now;
         }
-        Notify(nameof(BeatFxLabel));
-        RefreshBeatFxLabel();
+        Notify(nameof(PadEffectLabel));
+        RefreshPadEffectLabel();
     }
 
     private readonly string[] FxIds = [DeckEffectIds.Echo, DeckEffectIds.Roll, DeckEffectIds.Crush, DeckEffectIds.Trans, DeckEffectIds.Reverb, DeckEffectIds.Flanger, DeckEffectIds.FilterSweep];
@@ -661,13 +660,13 @@ public sealed class DeckViewModel :
         _ => _padEffectsOn.Contains(effectId),
     };
 
-    /// <summary>Tells the bindings when <see cref="HasBeatFxLabel"/> flipped (it also changes with time).</summary>
-    private void RefreshBeatFxLabel()
+    /// <summary>Tells the bindings when <see cref="HasPadEffectLabel"/> flipped (it also changes with time).</summary>
+    private void RefreshPadEffectLabel()
     {
-        var shown = HasBeatFxLabel;
-        if (shown == _beatFxLabelShown) return;
-        _beatFxLabelShown = shown;
-        Notify(nameof(HasBeatFxLabel));
+        var shown = HasPadEffectLabel;
+        if (shown == _padEffectLabelShown) return;
+        _padEffectLabelShown = shown;
+        Notify(nameof(HasPadEffectLabel));
     }
 
     private string EffectName(string effectId) => effectId switch
@@ -1001,14 +1000,14 @@ public sealed class DeckViewModel :
     /// <summary>True while the deck's trans (beat gate) is engaged (the pad is held).</summary>
     public bool TransActive => _transActive;
 
-    /// <summary>The selected beat effect and its length, e.g. "Echo 1/2"; empty until a beat effect has been used.</summary>
-    public string BeatFxLabel => _fxCurrent.Length == 0 ? ""
+    /// <summary>The pad effect held now or held last and its length, e.g. "Echo 1/2"; empty until one has been used.</summary>
+    public string PadEffectLabel => _fxCurrent.Length == 0 ? ""
         : _fxBeats.TryGetValue(_fxCurrent, out var beats) ? $"{EffectName(_fxCurrent)} {beats.ToBeatPhrase()}" : EffectName(_fxCurrent);
 
-    /// <summary>True while echo, roll or trans is on, or for a short linger after the length last changed
+    /// <summary>True while that pad effect is on, or for a short linger after the length last changed
     /// (so BEAT arrows give feedback with no pad held). Crush shows just its name (it has no length).</summary>
-    public bool HasBeatFxLabel =>
-        _fxCurrent.Length > 0 && (IsFxActive(_fxCurrent) || _clock.Now - _beatFxLabelAt < _beatFxLabelLinger);
+    public bool HasPadEffectLabel =>
+        _fxCurrent.Length > 0 && (IsFxActive(_fxCurrent) || _clock.Now - _padEffectLabelAt < _padEffectLabelLinger);
 
     /// <summary>True when the deck is measured AND effectively silent. Drives the red mute tint.</summary>
     public bool IsMuted => _mix.IsMuted;

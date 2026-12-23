@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio.BeatFx;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
@@ -30,10 +29,9 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
         ITempoMath tempoMath,
         IOptions<TrimOptions> trimOptions,
         IOptions<EffectDriveOptions> driveOptions,
-        IBeatFxCatalog beatFxCatalog,
-        IOptions<BeatFxRackOptions> beatFxOptions)
+        IOptions<PadEffectOptions> padEffectOptions)
     {
-        var rackOptions = beatFxOptions.Value;
+        var padEffects = padEffectOptions.Value;
         var trim = trimOptions.Value;
         float driveReference = (float)driveOptions.Value.InputReference;
         Chain =
@@ -44,39 +42,19 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
             (_, format) => new BeatRepeatEffect(format, tempoMath, new EffectOutputStage(format)),
             (_, format) => new CrushEffect(format, new EffectOutputStage(format), driveReference),
             (_, format) => new TransEffect(format, new EffectOutputStage(format)),
-            // PAD FX1 pads 5-7: their own instances of the Beat FX Reverb, Flanger and Filter sweep (never shared with the rack).
-            (_, format) => new ReverbEffect(format, tempoMath, new EffectOutputStage(format), rackOptions),
-            (_, format) => new FlangerEffect(format, new EffectOutputStage(format), rackOptions),
-            (_, format) => new FilterSweepEffect(format, new EffectOutputStage(format), rackOptions),
+            // PAD FX1 pads 5-7.
+            (_, format) => new ReverbEffect(format, tempoMath, new EffectOutputStage(format), padEffects),
+            (_, format) => new FlangerEffect(format, new EffectOutputStage(format), padEffects),
+            (_, format) => new FilterSweepEffect(format, new EffectOutputStage(format), padEffects),
         ];
         DeckChain =
         [
             (_, format) => new TrimEffect(format, new EffectOutputStage(format), trim),
-            // Chain[1] is the COLOR filter: it goes last so it colours the pad FX and the Beat FX rack as well as the dry
-            // deck (a roll/echo/crush/trans or Beat FX engaged while the knob is turned still follows the knob).
+            // Chain[1] is the COLOR filter: it goes last so it colours the pad FX as well as the dry deck (a pad
+            // effect engaged while the knob is turned still follows the knob).
             Chain[0], .. Chain.Skip(2),
-            (_, format) => BuildBeatFxRack(format, tempoMath, beatFxCatalog, rackOptions),
             Chain[1],
         ];
-    }
-
-    /// <summary>The Beat FX rack with its own instance of every catalogue effect, in catalogue order. Each member has its
-    /// own output stage, so it never shares state with the pad FX.</summary>
-    private BeatFxRack BuildBeatFxRack(AudioFormat format, ITempoMath tempoMath, IBeatFxCatalog catalog, BeatFxRackOptions options)
-    {
-        var members = new List<BeatSyncedEffect>(catalog.Entries.Count);
-        foreach (var entry in catalog.Entries)
-        {
-            members.Add(entry.Id switch
-            {
-                DeckEffectIds.Echo => new EchoEffect(format, tempoMath, new EffectOutputStage(format)),
-                DeckEffectIds.Reverb => new ReverbEffect(format, tempoMath, new EffectOutputStage(format), options),
-                DeckEffectIds.Flanger => new FlangerEffect(format, new EffectOutputStage(format), options),
-                DeckEffectIds.BeatFxFilter => new FilterSweepEffect(format, new EffectOutputStage(format), options),
-                _ => throw new ArgumentException($"No Beat FX effect for catalogue id '{entry.Id}'.", nameof(catalog)),
-            });
-        }
-        return new BeatFxRack(new EffectOutputStage(format), members, catalog, format, options);
     }
 
     /// <summary>The effects at their fixed positions: EQ, COLOR filter, then the pad FX (echo, beat-repeat, crush, trans,
@@ -85,7 +63,7 @@ public sealed class DeckEffectFactory : IDeckEffectFactory
     public IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> Chain { get; }
 
     /// <summary>What a deck is built with: the TRIM gain first (ahead of the EQ), then the EQ, the pad FX (echo, roll,
-    /// crush, trans, reverb, flanger, filter sweep), the Beat FX rack (<see cref="BeatFxRack"/>) and the COLOR filter LAST, so the filter stacks with both. Kept apart from <see cref="Chain"/>
-    /// so the effects keep their positions there.</summary>
+    /// crush, trans, reverb, flanger, filter sweep) and the COLOR filter LAST, so the filter stacks with them. Kept apart from
+    /// <see cref="Chain"/> so the effects keep their positions there.</summary>
     public IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> DeckChain { get; }
 }

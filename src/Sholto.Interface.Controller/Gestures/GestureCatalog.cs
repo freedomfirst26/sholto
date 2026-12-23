@@ -23,9 +23,7 @@ internal sealed class GestureCatalog : IGestureCatalog
         GestureIds.BeatLoopToggle, GestureIds.Reloop, GestureIds.LoopIn, GestureIds.LoopOut,
         GestureIds.LoopInAdjust, GestureIds.LoopOutAdjust, GestureIds.CueLoopCallPrev, GestureIds.CueLoopCallNext,
         GestureIds.MemoryDelete, GestureIds.MemorySave,
-        GestureIds.GridNudgeBack, GestureIds.GridNudgeForward, GestureIds.BeatFxShorter, GestureIds.BeatFxLonger,
-        GestureIds.BeatFxSelectNext, GestureIds.BeatFxSelectPrev, GestureIds.BeatFxToggle, GestureIds.BeatFxLevel,
-        GestureIds.BeatFxChannel,
+        GestureIds.GridNudgeBack, GestureIds.GridNudgeForward, GestureIds.PadEffectShorter, GestureIds.PadEffectLonger,
         GestureIds.BrowseTurn,
         GestureIds.BrowsePressShort, GestureIds.BrowsePressHold, GestureIds.ShiftHold,
     ];

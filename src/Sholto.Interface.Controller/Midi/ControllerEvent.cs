@@ -1,4 +1,3 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 using Sholto.Data.Surface;
@@ -178,18 +177,4 @@ public abstract record ControllerEvent
     /// <summary>KEY SHIFT page pad press (<paramref name="Pad"/> 0-7). Pad 0 (pad 1) toggles the deck's Key lock;
     /// the others mean nothing. Press edge only, so <paramref name="Pressed"/> is true from the FLX4.</summary>
     public record KeyShiftPad(int Deck, int Pad, bool Pressed) : ControllerEvent;
-
-    /// <summary>BEAT FX section FX SELECT (press edge only): <paramref name="Steps"/> +1 = next effect (▲), -1 =
-    /// previous (▼, the Shift chord, its own note on the wire).</summary>
-    public record BeatFxSelect(int Steps) : ControllerEvent;
-
-    /// <summary>BEAT FX section FX ON/OFF (press edge only): the App toggles the Beat FX unit.</summary>
-    public record BeatFxOnOffPressed : ControllerEvent;
-
-    /// <summary>BEAT FX section CH SELECT moved to <paramref name="Channel"/> (1, 2 or 1&amp;2). The switch sends
-    /// only when moved.</summary>
-    public record BeatFxChannelSelected(BeatFxChannel Channel) : ControllerEvent;
-
-    /// <summary>BEAT FX section LEVEL/DEPTH knob, 0..1 (the wet/dry mix).</summary>
-    public record BeatFxLevelMoved(double Value) : ControllerEvent;
 }

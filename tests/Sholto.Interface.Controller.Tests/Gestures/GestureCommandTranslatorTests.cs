@@ -1,5 +1,4 @@
 using Sholto.Data.Appearance;
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
@@ -108,13 +107,8 @@ public class GestureCommandTranslatorTests
             [GestureIds.MemorySave] = new ControllerEvent.MemorySave(0),
             [GestureIds.GridNudgeBack] = new ControllerEvent.NudgeGrid(-1, -1),
             [GestureIds.GridNudgeForward] = new ControllerEvent.NudgeGrid(-1, 1),
-            [GestureIds.BeatFxShorter] = new ControllerEvent.NudgeGrid(-1, -1),
-            [GestureIds.BeatFxLonger] = new ControllerEvent.NudgeGrid(-1, 1),
-            [GestureIds.BeatFxSelectNext] = new ControllerEvent.BeatFxSelect(1),
-            [GestureIds.BeatFxSelectPrev] = new ControllerEvent.BeatFxSelect(-1),
-            [GestureIds.BeatFxToggle] = new ControllerEvent.BeatFxOnOffPressed(),
-            [GestureIds.BeatFxLevel] = new ControllerEvent.BeatFxLevelMoved(0.5),
-            [GestureIds.BeatFxChannel] = new ControllerEvent.BeatFxChannelSelected(Sholto.Data.BeatFx.BeatFxChannel.Both),
+            [GestureIds.PadEffectShorter] = new ControllerEvent.NudgeGrid(-1, -1),
+            [GestureIds.PadEffectLonger] = new ControllerEvent.NudgeGrid(-1, 1),
             [GestureIds.BrowseTurn] = new ControllerEvent.BrowseRotated(1),
             [GestureIds.ShiftHold] = new ControllerEvent.DeckShift(0, true),
         };
@@ -175,11 +169,11 @@ public class GestureCommandTranslatorTests
     }
 
     [Fact]
-    public void The_plain_beat_arrows_halve_and_double_the_beat_effect_on_whichever_deck_used_one_last()
+    public void The_plain_beat_arrows_halve_and_double_the_pad_effect_on_whichever_deck_used_one_last()
     {
-        var shorter = Assert.IsType<ChangeBeatFxLength>(Run(new ControllerEvent.NudgeGrid(-1, -1)));
+        var shorter = Assert.IsType<ChangePadEffectLength>(Run(new ControllerEvent.NudgeGrid(-1, -1)));
         Assert.Equal((-1, -1, "beat.nudge.back"), (shorter.Deck, shorter.Steps, shorter.Origin.ControlId));
-        var longer = Assert.IsType<ChangeBeatFxLength>(Run(new ControllerEvent.NudgeGrid(-1, 1)));
+        var longer = Assert.IsType<ChangePadEffectLength>(Run(new ControllerEvent.NudgeGrid(-1, 1)));
         Assert.Equal((-1, 1, "beat.nudge.forward"), (longer.Deck, longer.Steps, longer.Origin.ControlId));
     }
 

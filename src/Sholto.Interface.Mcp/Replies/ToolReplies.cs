@@ -27,7 +27,6 @@ public sealed class ToolReplies(IAppSnapshot snapshot) : IToolReplies
         _deck.Write(json, _snapshot.Deck(1));
         json.WriteEndArray();
         _mix.WriteMixer(json, mix);
-        _mix.WriteBeatFx(json, mix);
         _mix.WriteTransition(json, mix);
         _mix.WriteLoadConfirm(json, mix);
         _mix.WriteLibrary(json, mix);
@@ -43,8 +42,6 @@ public sealed class ToolReplies(IAppSnapshot snapshot) : IToolReplies
     });
 
     public ToolResult Mixer() => Body(json => _mix.WriteMixer(json, _snapshot.Mix));
-
-    public ToolResult Effects() => Body(json => _mix.WriteBeatFx(json, _snapshot.Mix));
 
     public ToolResult Transition() => Body(json => _mix.WriteTransition(json, _snapshot.Mix));
 

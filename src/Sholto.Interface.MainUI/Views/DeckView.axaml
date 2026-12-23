@@ -568,9 +568,9 @@
                 <Path Data="{StaticResource EffectTransGlyph}" Width="30" Height="30" Stretch="Uniform"
                       Fill="{DynamicResource SholtoMint}"/>
             </Border>
-            <Border Classes="held-effect" Padding="10,6" IsVisible="{Binding HasBeatFxLabel}"
-                    VerticalAlignment="Center" ToolTip.Tip="Beat effect length (BEAT arrows)">
-                <TextBlock Text="{Binding BeatFxLabel}" VerticalAlignment="Center" FontSize="20"
+            <Border Classes="held-effect" Padding="10,6" IsVisible="{Binding HasPadEffectLabel}"
+                    VerticalAlignment="Center" ToolTip.Tip="Pad effect length (BEAT arrows)">
+                <TextBlock Text="{Binding PadEffectLabel}" VerticalAlignment="Center" FontSize="20"
                            Foreground="{DynamicResource SholtoMint}"/>
             </Border>
         </StackPanel>

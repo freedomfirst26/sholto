@@ -1,6 +1,5 @@
 using Sholto.Data.Analysis;
 using Sholto.Data.Appearance;
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
@@ -229,29 +228,10 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                     By(g.Id == GestureIds.GridNudgeBack ? "beat.nudge.back" : "beat.nudge.forward", g.Id, Origin.NoDeck)));
                 break;
 
-            case GestureIds.BeatFxShorter:
-            case GestureIds.BeatFxLonger:
-                _sender.Send(new ChangeBeatFxLength(Origin.NoDeck, g.Id == GestureIds.BeatFxShorter ? -1 : +1,
-                    By(g.Id == GestureIds.BeatFxShorter ? "beat.nudge.back" : "beat.nudge.forward", g.Id, Origin.NoDeck)));
-                break;
-
-            // The BEAT FX section steers the one Beat FX unit; the BEAT arrows above stay shared (the App routes them).
-            case GestureIds.BeatFxSelectNext:
-                _sender.Send(new StepBeatFxSelect(+1, By("fx.select.up", g.Id, Origin.NoDeck)));
-                break;
-            case GestureIds.BeatFxSelectPrev:
-                _sender.Send(new StepBeatFxSelect(-1, By("fx.select.down", g.Id, Origin.NoDeck)));
-                break;
-            case GestureIds.BeatFxToggle:
-                _sender.Send(new ToggleBeatFx(By("fx.onoff", g.Id, Origin.NoDeck)));
-                break;
-            case GestureIds.BeatFxLevel:
-                _sender.Send(new SetBeatFxLevel(((ControllerEvent.BeatFxLevelMoved)g.Source).Value,
-                    By("fx.leveldepth", g.Id, Origin.NoDeck)));
-                break;
-            case GestureIds.BeatFxChannel:
-                _sender.Send(new SetBeatFxChannel(((ControllerEvent.BeatFxChannelSelected)g.Source).Channel,
-                    By("fx.channelselect", g.Id, Origin.NoDeck)));
+            case GestureIds.PadEffectShorter:
+            case GestureIds.PadEffectLonger:
+                _sender.Send(new ChangePadEffectLength(Origin.NoDeck, g.Id == GestureIds.PadEffectShorter ? -1 : +1,
+                    By(g.Id == GestureIds.PadEffectShorter ? "beat.nudge.back" : "beat.nudge.forward", g.Id, Origin.NoDeck)));
                 break;
 
             case GestureIds.BrowseTurn:

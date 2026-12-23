@@ -17,7 +17,6 @@ using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Recording;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.ExternalTools.Processes;
 using Sholto.App.Storage;
@@ -99,8 +98,6 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
         var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, gpuPack)
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
-        // One Beat FX catalogue: the decks' racks and the App's Beat FX unit index the same list.
-        var beatFxCatalog = new BeatFxCatalog();
         // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
         // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
         var samplePool = new BufferPool<float>(options.BufferPool);
@@ -122,8 +119,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.Loop,
             options.Varispeed,
             options.KeyLock,
-            beatFxCatalog,
-            options.BeatFxRack,
+            options.PadEffect,
             options.Trim,
             options.EffectDrive,
             backgroundWork,
@@ -211,8 +207,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
-            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording,
-                beatFxCatalog, options.BeatFx), new PerformanceFactory(logs, bus),
+            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording),
+                new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
             new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions), logs);
