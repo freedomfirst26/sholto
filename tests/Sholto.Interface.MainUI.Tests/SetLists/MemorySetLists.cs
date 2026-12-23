@@ -6,7 +6,8 @@ namespace Sholto.Interface.MainUI.Tests.SetLists;
 /// <summary>The App's side of set lists over the bus, in memory: it answers the queries and keeps every save. A save is
 /// answered only when the test calls <see cref="Answer"/> or has set <see cref="AnswersAtOnce"/>.</summary>
 internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnlyList<SetListSummary>>>,
-    IQueryHandler<GetSetList, Task<SetListDetail?>>, ICommandHandler<SaveSetList>, ICommandHandler<SetJoins>
+    IQueryHandler<GetSetList, Task<SetListDetail?>>, IQueryHandler<GetSongOverview, Task<SongOverview?>>,
+    ICommandHandler<SaveSetList>, ICommandHandler<SetJoins>
 {
     private readonly DataBus _bus;
     private readonly List<SetListDetail> _sets = [];
@@ -16,6 +17,7 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
         _bus = bus;
         bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(this);
         bus.Register<GetSetList, Task<SetListDetail?>>(this);
+        bus.Register<GetSongOverview, Task<SongOverview?>>(this);
         bus.Register<SaveSetList>(this);
         bus.Register<SetJoins>(this);
     }
@@ -23,6 +25,8 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
     public List<SaveSetList> Saves { get; } = [];
 
     public List<SetJoins> Joins { get; } = [];
+
+    public List<Guid> OverviewsAsked { get; } = [];
 
     public bool AnswersAtOnce { get; set; }
 
@@ -58,6 +62,12 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
     {
         var id = query.SetListId;
         return Task.FromResult(_sets.Find(set => set.Id == id));
+    }
+
+    public Task<SongOverview?> Handle(in GetSongOverview query)
+    {
+        OverviewsAsked.Add(query.TrackId);
+        return Task.FromResult<SongOverview?>(null);
     }
 
     public void Handle(in SaveSetList command)

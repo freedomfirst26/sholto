@@ -178,6 +178,60 @@ public class SetListWindowTests
         finally { rig.Window.Close(); }
     }
 
+    [Fact]
+    public async Task A_song_with_no_analysis_shows_the_analyse_line_and_no_picture()
+    {
+        var (rig, sets) = await OpenAsync(JoinState.NeedsAnalysis);
+        try
+        {
+            var set = _demo.With("Late", JoinState.NeedsAnalysis);
+            sets.Put(set with { Songs = [set.Songs[0], set.Songs[1] with { Song = set.Songs[1].Song with { State = SongProfileState.NeedsAnalysis } }] });
+            rig.Vm.SetLists!.Open(set.Id);
+            rig.Window.Settle();
+
+            var strips = rig.Window.GetVisualDescendants().OfType<SetSongStrip>().OrderBy(strip => strip.TranslatePoint(default, rig.Window)!.Value.Y).ToArray();
+            Assert.Equal([false, true], strips.Select(strip => strip.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "AnalyseLine").IsVisible));
+            Assert.Null(strips[1].CurrentPicture());
+            Assert.DoesNotContain(set.Songs[1].Song.TrackId, sets.OverviewsAsked);
+        }
+        finally { rig.Window.Close(); }
+    }
+
+    [Fact]
+    public async Task Scrolling_the_songs_out_and_back_reads_and_draws_nothing_again()
+    {
+        var (rig, sets) = await OpenAsync([.. Enumerable.Repeat(JoinState.Ready, 39)]);
+        try
+        {
+            var songs = Songs(rig.Window);
+            var trackId = rig.Vm.SetLists!.Rows[0].Song.TrackId;
+            var picture = FirstPicture(rig.Window);
+
+            songs.ScrollIntoView(39);
+            rig.Window.Settle();
+            Assert.Null(songs.ContainerFromIndex(0));
+            songs.ScrollIntoView(0);
+            rig.Window.Settle();
+
+            Assert.Same(picture, FirstPicture(rig.Window));
+            Assert.Single(sets.OverviewsAsked, id => id == trackId);
+        }
+        finally { rig.Window.Close(); }
+    }
+
+    /// <summary>The first row's picture, once it has been drawn off the UI thread.</summary>
+    private object FirstPicture(Window window)
+    {
+        var strip = Songs(window).ContainerFromIndex(0)!.GetVisualDescendants().OfType<SetSongStrip>().Single();
+        for (var i = 0; i < 1000; i++)
+        {
+            window.Settle();
+            if (strip.CurrentPicture() is { } picture) return picture;
+            Thread.Sleep(10);
+        }
+        throw new TimeoutException("no picture was drawn");
+    }
+
     private async Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(params JoinState[] joins) => await OpenAsync(_demo.With("Harbour Friday", joins));
 
     private async Task<(TrackListDragRig Rig, MemorySetLists Sets)> OpenAsync(SetListDetail set)

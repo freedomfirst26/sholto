@@ -77,15 +77,14 @@ internal static class Program
         var tutorialProgress = new MemoryTutorialProgressStore();
         bus.Register<SaveTutorialProgress>(tutorialProgress);
         bus.Register<GetTutorialProgress, Task<TutorialProgress>>(tutorialProgress);
-        var demoWaves = new DemoSongOverviews();
-        var setLists = features.SetLists ? new DemoSetLists(bus, appThread, demoWaves) : null;
+        var setLists = features.SetLists ? new DemoSetLists(bus, appThread) : null;
         if (setLists is not null)
         {
             bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(setLists);
             bus.Register<GetSetList, Task<SetListDetail?>>(setLists);
+            bus.Register<GetSongOverview, Task<SongOverview?>>(setLists);
             bus.Register<SaveSetList>(setLists);
             bus.Register<SetJoins>(setLists);
-            bus.Register<GetSongOverview, Task<SongOverview?>>(demoWaves);
         }
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
         // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays

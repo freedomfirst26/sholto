@@ -8,6 +8,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
+using Sholto.Interface.MainUI.Controls.SetLists;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 
@@ -26,6 +27,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     private readonly IThemeContext _theme;
     private readonly TrackListViewModel _trackList;
     private readonly IJoinPanelViewModelFactory _joinPanels;
+    private readonly ISongOverviewCache _overviews;
     private readonly ILog _log;
 
     private IReadOnlyList<SetListSummary> _sets = [];
@@ -44,7 +46,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     private int _dropGap;
 
     public SetListViewModel(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread,
-        IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker,
+        IThemeContext theme, TrackListViewModel trackList, SetPickerViewModel picker, ISongOverviewCache overviews,
         IJoinPanelViewModelFactory joinPanels, ILog log)
     {
         _sender = sender;
@@ -53,6 +55,7 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         _theme = theme;
         _trackList = trackList;
         _joinPanels = joinPanels;
+        _overviews = overviews;
         _log = log;
         Picker = picker;
         Picker.Chosen += Open;
@@ -248,15 +251,16 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         _chips = set is null ? null : new SetListChips(set);
 
         var places = set?.Songs ?? [];
+        _overviews.KeepOnly(places.Select(place => place.Song.TrackId));
         var kept = places.Select(place => place.EntryId).ToHashSet();
         for (var i = Rows.Count - 1; i >= 0; i--)
             if (!kept.Contains(Rows[i].EntryId)) Rows.RemoveAt(i);
         for (var i = 0; i < places.Count; i++)
         {
             var at = IndexOf(places[i].EntryId);
-            if (at < 0) Rows.Insert(i, new SetSongRowViewModel(places[i].EntryId, _theme));
+            if (at < 0) Rows.Insert(i, new SetSongRowViewModel(places[i].EntryId, _theme, _overviews));
             else if (at != i) Rows.Move(at, i);
-            Rows[i].Apply(places[i], i + 1, i > 0 ? places[i - 1].Song : null);
+            Rows[i].Apply(places[i], i + 1, i > 0 ? places[i - 1] : null);
         }
         if (OpenJoin is { } open) ShowPanel(open);
 

@@ -1,6 +1,8 @@
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
+using Sholto.Interface.MainUI.Controls.Minimap;
+using Sholto.Interface.MainUI.Controls.SetLists;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
 
@@ -17,7 +19,13 @@ public sealed class SetListViewModelFactory(ICommandSender sender, IQueryAsker a
     private readonly IThemeContext _theme = theme;
     private readonly ILogFactory _logs = logs;
 
-    public SetListViewModel Create(TrackListViewModel trackList) =>
-        new(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(),
-            new JoinPanelViewModelFactory(_asker, _appThread, _theme, _logs), _logs.Create("SetListView"));
+    public SetListViewModel Create(TrackListViewModel trackList)
+    {
+        var log = _logs.Create("SetListView");
+        var geometry = new MinimapGeometry();
+        var minimap = new MinimapRenderer(new MinimapPeakDownsampler(), geometry, new MinimapPhraseLines(), new MinimapSectionLabels());
+        var overviews = new SongOverviewCache(_asker, new SetSongStripPainter(minimap, geometry), log);
+        return new SetListViewModel(_sender, _asker, _subscriber, _appThread, _theme, trackList, new SetPickerViewModel(), overviews,
+            new JoinPanelViewModelFactory(_asker, _appThread, _theme, _logs), log);
+    }
 }
