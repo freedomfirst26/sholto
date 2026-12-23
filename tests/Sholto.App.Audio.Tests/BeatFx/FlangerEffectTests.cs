@@ -60,4 +60,21 @@ public sealed class FlangerEffectTests(ITestOutputHelper output)
         _output.WriteLine($"notch period {measured:F4} s (expected {period} s)");
         Assert.InRange(measured, period * 0.95, period * 1.05);
     }
+
+    /// <summary>
+    /// At 130 BPM and 16 beats the read position reaches about -0.0000038 at frame 1,093,921 (22.8 s after switching on).
+    /// In float, adding the line length to that gives the length itself, one past the end.
+    /// </summary>
+    [Fact]
+    public void A_read_position_a_hair_below_zero_wraps_to_the_start_of_the_line()
+    {
+        var flanger = NewFlanger();
+        flanger.SetTempo(130);
+        flanger.SetParam(FlangerEffect.BeatsParamId, 16);
+        flanger.SetParam(FlangerEffect.EnabledParamId, 1);
+
+        var wet = _s.Run([flanger], _s.Noise(25, seed: 7), block: 512);
+
+        Assert.All(wet, v => Assert.True(float.IsFinite(v)));
+    }
 }

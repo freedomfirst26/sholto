@@ -17,10 +17,22 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Sholto.TestSupport.Logging" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Sholto.TestSupport.Logging\Sholto.TestSupport.Logging.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.Interface.Mcp\Sholto.Interface.Mcp.csproj" />
     <ProjectReference Include="..\..\src\Sholto.McpBridge\Sholto.McpBridge.csproj" />
+  </ItemGroup>
+
+  <!-- The running adapter these end-to-end tests talk to is the one the adapter's own tests use. -->
+  <ItemGroup>
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\Doubles\RecordingFailureSink.cs" Link="EndToEnd\Adapter\RecordingFailureSink.cs" />
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\PumpedAdapter.cs" Link="EndToEnd\Adapter\PumpedAdapter.cs" />
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\PumpedAppThread.cs" Link="EndToEnd\Adapter\PumpedAppThread.cs" />
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\TogglePlayDouble.cs" Link="EndToEnd\Adapter\TogglePlayDouble.cs" />
   </ItemGroup>
 
 </Project>
