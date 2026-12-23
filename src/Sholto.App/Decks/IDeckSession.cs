@@ -6,6 +6,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Library;
 using Sholto.Data.Decks;
+using Sholto.Data.Effects;
 using Sholto.Data.Loading;
 using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
@@ -234,7 +235,7 @@ public interface IDeckSession : IDeckPorts
     /// <see cref="TransChanged"/>.</summary>
     bool TransActive { get; set; }
 
-    /// <summary>True while the held PAD FX1 effect <paramref name="effectId"/> (a <see cref="PadEffectIds"/> id: Reverb, Flanger or
+    /// <summary>True while the held PAD FX1 effect <paramref name="effectId"/> (a <see cref="DeckEffectIds"/> id: Reverb, Flanger or
     /// Filter sweep) is engaged on this deck.</summary>
     bool IsPadEffectActive(string effectId);
 

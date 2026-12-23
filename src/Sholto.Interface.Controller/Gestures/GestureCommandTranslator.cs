@@ -3,6 +3,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
+using Sholto.Data.Effects;
 using Sholto.Data.Loading;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
@@ -171,13 +172,13 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                 _sender.Send(new HoldTrans(deck, ((ControllerEvent.TransHold)g.Source).Pressed, By("deck.pad.4", g.Id, deck)));
                 break;
             case GestureIds.PadReverb:
-                _sender.Send(new HoldPadEffect(deck, PadEffectIds.Reverb, ((ControllerEvent.ReverbHold)g.Source).Pressed, By("deck.pad.5", g.Id, deck)));
+                _sender.Send(new HoldPadEffect(deck, DeckEffectIds.Reverb, ((ControllerEvent.ReverbHold)g.Source).Pressed, By("deck.pad.5", g.Id, deck)));
                 break;
             case GestureIds.PadFlanger:
-                _sender.Send(new HoldPadEffect(deck, PadEffectIds.Flanger, ((ControllerEvent.FlangerHold)g.Source).Pressed, By("deck.pad.6", g.Id, deck)));
+                _sender.Send(new HoldPadEffect(deck, DeckEffectIds.Flanger, ((ControllerEvent.FlangerHold)g.Source).Pressed, By("deck.pad.6", g.Id, deck)));
                 break;
             case GestureIds.PadFilter:
-                _sender.Send(new HoldPadEffect(deck, PadEffectIds.FilterSweep, ((ControllerEvent.FilterHold)g.Source).Pressed, By("deck.pad.7", g.Id, deck)));
+                _sender.Send(new HoldPadEffect(deck, DeckEffectIds.FilterSweep, ((ControllerEvent.FilterHold)g.Source).Pressed, By("deck.pad.7", g.Id, deck)));
                 break;
             case GestureIds.PadModeHotCue:
             case GestureIds.PadModePadFx1:

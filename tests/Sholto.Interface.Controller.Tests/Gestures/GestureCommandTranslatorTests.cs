@@ -2,6 +2,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
+using Sholto.Data.Effects;
 using Sholto.Data.Logging;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
@@ -194,15 +195,15 @@ public class GestureCommandTranslatorTests
     public void Reverb_flanger_and_filter_pads_send_a_pad_effect_hold_on_both_edges()
     {
         var reverb = Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.ReverbHold(1, true)));
-        Assert.Equal((1, PadEffectIds.Reverb, true, "pad.padfx1.reverb", "deck.pad.5"),
+        Assert.Equal((1, DeckEffectIds.Reverb, true, "pad.padfx1.reverb", "deck.pad.5"),
             (reverb.Deck, reverb.EffectId, reverb.Pressed, reverb.Origin.GestureName, reverb.Origin.ControlId));
         Assert.False(Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.ReverbHold(1, false))).Pressed);
 
         var flanger = Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.FlangerHold(0, true)));
-        Assert.Equal((PadEffectIds.Flanger, "deck.pad.6"), (flanger.EffectId, flanger.Origin.ControlId));
+        Assert.Equal((DeckEffectIds.Flanger, "deck.pad.6"), (flanger.EffectId, flanger.Origin.ControlId));
 
         var filter = Assert.IsType<HoldPadEffect>(Run(new ControllerEvent.FilterHold(0, true)));
-        Assert.Equal((PadEffectIds.FilterSweep, "deck.pad.7"), (filter.EffectId, filter.Origin.ControlId));
+        Assert.Equal((DeckEffectIds.FilterSweep, "deck.pad.7"), (filter.EffectId, filter.Origin.ControlId));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Threading;
 using SoundFlow.Structs;
+using Sholto.Data.Effects;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Effects;
@@ -21,7 +22,7 @@ namespace Sholto.App.Audio.Effects;
 public sealed class CrushEffect : DeckEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "crush";
+    public override string EffectId => DeckEffectIds.Crush;
 
     private readonly EffectParam[] _paramTable;
 

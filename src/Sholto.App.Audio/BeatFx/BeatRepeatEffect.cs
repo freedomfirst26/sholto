@@ -3,6 +3,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -33,7 +34,7 @@ namespace Sholto.App.Audio.BeatFx;
 public sealed class BeatRepeatEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "roll";
+    public override string EffectId => DeckEffectIds.Roll;
 
     private readonly EffectParam[] _paramTable;
 

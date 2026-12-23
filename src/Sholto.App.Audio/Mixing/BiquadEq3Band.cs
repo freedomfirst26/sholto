@@ -2,6 +2,7 @@ using System.Threading;
 using Sholto.App.Analysis;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Dsp;
+using Sholto.Data.Effects;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using SfEngine = SoundFlow.Abstracts.AudioEngine;
@@ -36,7 +37,7 @@ namespace Sholto.App.Audio.Mixing;
 public sealed class BiquadEq3Band : DeckEffect
 {
     /// <inheritdoc/>
-    public override string EffectId => "eq3";
+    public override string EffectId => DeckEffectIds.Eq;
 
     // 3 bands, all linear gain (0=mute, 1=unity, 2=+6dB) — matches SetBandGain's
     // own contract exactly, not the knob-position curve SetEq applies on top.
