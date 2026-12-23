@@ -10,6 +10,7 @@ using Sholto.Interface.Mcp.Endpoint;
 using Sholto.Interface.Mcp.LibraryTools;
 using Sholto.Interface.Mcp.MixerTools;
 using Sholto.Interface.Mcp.Replies;
+using Sholto.Interface.Mcp.ScreenTools;
 using Sholto.Interface.Mcp.SetListTools;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.SongTools;
@@ -43,6 +44,7 @@ public sealed class McpAdapterFactory(
         var replies = new ToolReplies(snapshot);
         var catalog = new ToolCatalog([
             .. new StateToolsFactory(snapshot, replies).Create(),
+            .. new ScreenToolsFactory(_asker, replies, _options, _time).Create(),
             .. new LibraryToolsFactory(_sender, _asker, snapshot, replies, _options).Create(),
             .. new DeckToolsFactory(_sender, snapshot, replies, _options).Create(),
             .. new CueToolsFactory(_sender, snapshot, replies, _options).Create(),

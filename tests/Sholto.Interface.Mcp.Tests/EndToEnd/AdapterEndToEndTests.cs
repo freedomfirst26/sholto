@@ -14,14 +14,14 @@ public sealed class AdapterEndToEndTests : IDisposable
     public void Dispose() => _app.Dispose();
 
     [Fact]
-    public async Task The_list_names_exactly_the_26_tools()
+    public async Task The_list_names_exactly_the_27_tools()
     {
         var tools = await ListAsync();
 
         Assert.Equal(
             [
                 "add_track_tag", "cancel_transition", "cue", "delete_hot_cue", "exit_loop", "get_state", "jump_to_hot_cue",
-                "load_track", "pause", "play", "queue_transition", "remove_track_tag", "search_library", "seek", "set_beat_fx",
+                "load_track", "pause", "play", "queue_transition", "remove_track_tag", "screenshot", "search_library", "seek", "set_beat_fx",
                 "set_crossfader", "set_eq", "set_filter", "set_hot_cue", "set_loop", "set_stem", "set_tempo", "set_track_rating",
                 "set_volume", "sync", "undo_load",
             ],
@@ -34,7 +34,7 @@ public sealed class AdapterEndToEndTests : IDisposable
         var tools = await ListAsync();
 
         Assert.Equal(["delete_hot_cue", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
-        Assert.Equal(["get_state", "search_library"], Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
+        Assert.Equal(["get_state", "screenshot", "search_library"], Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
     }
 
     [Fact]
@@ -79,6 +79,14 @@ public sealed class AdapterEndToEndTests : IDisposable
 
         Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(2));
         Assert.StartsWith("Sholto did not accept the load", Error(reply));
+    }
+
+    [Fact]
+    public async Task A_screenshot_with_no_window_fails_fast_and_says_why()
+    {
+        var reply = await AskAsync("""{"v":1,"op":"call","name":"screenshot"}""");
+
+        Assert.Equal("Sholto has no window to take a picture of", Error(reply));
     }
 
     [Fact]

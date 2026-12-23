@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Timing;
@@ -13,6 +15,7 @@ using Sholto.App.Analysis.ToolBoundary;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Recording;
+using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.App.Audio.Dropouts;
@@ -36,6 +39,7 @@ using Sholto.App.Settings;
 using Sholto.App.Storage.Database;
 using Sholto.App.SystemResources;
 using Sholto.Interface.Mcp;
+using Sholto.Interface.MainUI.Capture;
 using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
@@ -211,6 +215,10 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
+        // The MCP screenshot tool's picture of the window. Behind Features.Mcp: off, nothing can ask for one.
+        if (options.Feature.Value.Mcp)
+            bus.Register<CaptureMainWindow, Task<WindowPicture?>>(new MainWindowCapture(
+                () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow));
         var iconFactory = new AppIconFactory();
         var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
         return new AppStack(entities, entities, stack, options,

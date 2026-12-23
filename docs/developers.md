@@ -96,12 +96,13 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 ### The tools
 
-`connection_status` is answered by the bridge; the other 26 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+`connection_status` is answered by the bridge; the other 27 come from the app. Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
 
 | Tool | Inputs | What it does |
 |---|---|---|
 | `connection_status` | none | Says whether Sholto can be reached, on which socket, and what to do if not. Works with Sholto closed. |
 | `get_state` | `deck?` | Reads both decks, the mixer, Beat FX and the transition, or one deck and the mixer. |
+| `screenshot` | none | Saves a picture of Sholto's own window as a PNG and answers its path and size, so Claude can look at what you see. |
 | `search_library` | `query?`, `for_deck?` or `after_track_id?`, `limit?` | Searches the library, best match for that deck first, or for playing after that song, which need not be in a deck: 10 rows unless asked, at most 50. |
 | `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. |
 | `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
@@ -129,6 +130,8 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exceptions are EQ and filter, which the app does not report back: `get_state` shows the last value sent through MCP, not where the knob is, and the ratings and tags, whose answer repeats what was sent.
 
+A screenshot shows only Sholto's window, even when other windows cover it. Menus, drop-down lists, tooltips and the pad editor's pop-up are windows of their own, so they are not in it; Sholto's own panels are. The files go in a `screenshots` folder beside the socket, open to your user only, and the newest 10 are kept.
+
 ### What it refuses
 
 - **Deleting** (`delete_hot_cue`, `remove_track_tag`) needs `confirm: true`.
@@ -153,7 +156,7 @@ The socket is `$XDG_RUNTIME_DIR/sholto/mcp.sock`, or `~/.config/sholto/run/mcp.s
 
 ### Not in this version
 
-Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, memory cues, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-mcp` is not in the release archives and `sholto-setup` does not register it.
+Fades over time (use `queue_transition`), key lock, tempo range, beat jump, memory cues, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-mcp` is not in the release archives and `sholto-setup` does not register it.
 
 ## Beat model file
 
