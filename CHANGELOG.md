@@ -7,9 +7,12 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.5.1 — 2026-12-24
+
 ### Fixed
 
-- **Scratching, spinning back or flinging a deck is safer mid-set.** Flinging a deck off the end of its track could close Sholto; now the deck just stops. The code that was running in a crash we saw once during a scratch no longer reads memory directly. We have not found that crash's cause, so if Sholto ever closes by itself, please send the log.
+- **Pausing a sped-up deck no longer closes Sholto on some computers.** If a deck played faster than its original speed, pausing, scratching or flinging it could close the app at once. It hit processors with AVX-512, such as many 10th and 11th generation Intel laptops and the AMD Ryzen 7000 series and newer.
+- **Flinging a deck off the end of its track no longer closes Sholto.** The deck just stops.
 
 ## v1.5.0 — 2026-12-23
 
