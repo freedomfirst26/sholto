@@ -170,7 +170,11 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             setDetectedBasic: _grid.SetDetectedBasic,
             setSampleCount: count => Loading.SetSampleCount(count),
             buildStemProvider: samples => Loading.BuildStemProvider(samples),
-            onStemsReady: (provider, samples) => Loading.SwitchToStemMode(provider, samples),
+            onStemsReady: (provider, samples) =>
+            {
+                _stems!.ApplyTo(provider);
+                Loading.SwitchToStemMode(provider, samples);
+            },
             stemMixture: stemMixture,
             log: log);
 
@@ -395,6 +399,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <see cref="StemControl.SetStemGroupLevel"/>.</summary>
     public void SetStemGroupLevel(int group, double level) => _stems.SetStemGroupLevel(group, level);
 
+    /// <summary>Automation's cap on one stem group. See <see cref="StemControl.SetStemGroupCap"/>.</summary>
+    public void SetStemGroupCap(int group, double cap) => _stems.SetStemGroupCap(group, cap);
+
     /// <inheritdoc/>
     public void EraseVocalRegion(double startSec, double endSec) => _analysisRun.EraseVocalRegion(startSec, endSec);
 
@@ -529,6 +536,12 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// See <see cref="DeckMixer.SetEq"/>.
     /// </summary>
     public void SetEq(int band, double value) => _mixer.SetEq(band, value);
+
+    /// <inheritdoc/>
+    public void SetEqCap(int band, double cap) => _mixer.SetEqCap(band, cap);
+
+    /// <inheritdoc/>
+    public double EqPosition(int band) => _mixer.EqPosition(band);
 
     /// <summary>Set the COLOR / FILTER knob position. 0 = full LP, 0.5 =
     /// bypass, 1 = full HP. Safe to call from any thread.</summary>

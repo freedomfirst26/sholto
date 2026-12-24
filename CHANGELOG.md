@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### New
+
+- **Blend or cut to the next track on the phrase (optional, off by default).** With phrase transitions turned on, SHIFT + PLAY (or T) now mixes the tracks for you: from the phrase line the two decks swap over 8 bars, one step per bar, with the new track's bass held back until the end, then the old deck stops. The pencil on the countdown between the decks lets you pick Cut (a straight swap on the line) instead, or choose which stems and how much low, mid and high each deck keeps during the blend. Your own faders and knobs always win. To turn it on, put `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and restart Sholto.
+
 ## v1.5.0 — 2026-12-23
 
 ### New

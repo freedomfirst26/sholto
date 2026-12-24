@@ -53,6 +53,7 @@ public sealed class ScratchEngine : IScratchEngine
             // speed and keep playing (press-pause-press = "changed my mind").
             session.Scratch.EndScratch();
             session.IsScratching = false;
+            session.IsBraking = false;
             st.Active = false;
             st.PauseAtEnd = false;
             st.LastFlushAt = DateTime.MinValue;
@@ -79,6 +80,7 @@ public sealed class ScratchEngine : IScratchEngine
         st.TailTau = _options.CoastTailTauSec;
         st.LastTickAt = DateTime.MinValue;  // no "recent ticks" → straight to the coast branch
         session.IsScratching = true;         // suppress magnetism during the brake
+        session.IsBraking = true;
     }
 
     /// <summary>Inspect mode ended: repair any platter grab it stranded. Turning Inspect on needs nothing here.</summary>
@@ -259,6 +261,7 @@ public sealed class ScratchEngine : IScratchEngine
             st.PauseAtEnd = false;
         }
         session.IsScratching = false;
+        session.IsBraking = false;
         st.Active = false;
         st.Coasting = false;
         st.Following = false;

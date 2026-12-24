@@ -39,6 +39,13 @@ public interface IDeckEffects
     /// thread.</summary>
     void SetEq(int band, double value);
 
+    /// <summary>Cap one EQ band for automation: 0..1, 1 = no cap. The band's gain is the DJ's knob gain times the cap,
+    /// so automation only takes sound away. The knob value is kept, and nothing is published. Control thread.</summary>
+    void SetEqCap(int band, double cap);
+
+    /// <summary>The DJ's last knob value for one band (0..1, 0.5 flat), never the capped one.</summary>
+    double EqPosition(int band);
+
     /// <summary>Set the COLOR / FILTER knob position. 0 = full LP, 0.5 =
     /// bypass, 1 = full HP. Safe to call from any thread.</summary>
     void SetFilter(double position);

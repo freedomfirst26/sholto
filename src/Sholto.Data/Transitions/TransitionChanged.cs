@@ -6,7 +6,7 @@ namespace Sholto.Data.Transitions;
 /// <para><paramref name="FromDeck"/> is the outgoing (playing) deck and <paramref name="ToDeck"/> the incoming one;
 /// both are <c>-1</c> while <see cref="TransitionStage.Idle"/>. <paramref name="FromBar"/> is the outgoing deck's
 /// phrase line and <paramref name="ToBar"/> the incoming deck's bar that lands on it. <paramref name="LengthBars"/>
-/// is the transition window's length in bars.</para>
+/// is the transition window's length in bars: 0 for a cut, and once the transition is over.</para>
 /// <para><paramref name="BarsToGo"/> is <c>ceil(FromBar - outgoing bar)</c> while Armed or PreRoll, and the bars
 /// left in the window while Running. <paramref name="BeatsToGo"/> is the beats left when
 /// <paramref name="BarsToGo"/> is 1, else 0. <paramref name="FlashOn"/> is the blink phase for the PLAY lamp and

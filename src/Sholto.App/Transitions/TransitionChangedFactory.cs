@@ -25,11 +25,12 @@ public sealed class TransitionChangedFactory(IDeckBars bars, ITransitionAutomati
 
     public TransitionChanged Create(TransitionStage stage, TransitionPlan plan)
     {
-        int length = _automation.LengthBars;
+        int length = 0;
         int barsToGo = 0, beatsToGo = 0;
         bool flash = false;
         if (stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running)
         {
+            length = _automation.LengthBars;
             double barA = _bars.Bar(plan.FromDeck);
             int beatsPerBar = Math.Max(1, _bars.BeatsPerBar(plan.FromDeck));
             double left = stage == TransitionStage.Running ? length - (barA - plan.FromBar) : plan.FromBar - barA;

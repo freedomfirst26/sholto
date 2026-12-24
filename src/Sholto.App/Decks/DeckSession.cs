@@ -459,6 +459,8 @@ public sealed class DeckSession : IDeckSession
         }
     }
 
+    public bool IsBraking { get; set; }
+
     /// <summary>True while a platter scratch is in flight on this deck (including the ~100 ms release decay
     /// back to rest); set by the scratch engine (<see cref="IsScrubbing"/> is the jog seek's). Gates
     /// magnetism/quantize so a beat-snap seek can't fire mid-scratch.</summary>
@@ -495,6 +497,8 @@ public sealed class DeckSession : IDeckSession
     public bool GainKnown => _gain.GainKnown;
 
     public double EffectiveGain => _gain.EffectiveGain;
+
+    public double MixGain => _gain.MixGain;
 
     public bool IsMuted => _gain.IsMuted;
 
