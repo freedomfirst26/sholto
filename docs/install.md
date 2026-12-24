@@ -144,9 +144,16 @@ crossfader, EQ, filter, stem levels or pad effects yet.
 Mixxx's mapping, not yet confirmed on a real unit. See
 [ddj-400.md](ddj-400.md) before you plug one in. Any other controller doesn't work: [Supported devices](devices.md).
 
-**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
-beside any `crash-<date>.log`; the last 14 days are kept. Attach
-them when you report a problem.
+**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`
+(the last 14 days are kept), beside a `crash-<date>.log` for any day it crashed. If Sholto closes by itself
+without a word, start it again: it then writes down what it found out about the crash. A small
+`errors-….log` beside them belongs to the Sholto that is running now.
+
+**Reporting a problem** — choose **Settings ▸ Save a problem report…**. Sholto puts the recent logs, the crash
+logs and a short description of your computer in one zip in your Downloads folder (your home folder if there is none).
+Your user name and home folder are replaced, and your library, cues and music files stay out, but **the names of
+tracks and folders you used are in the logs**. Nothing is sent: open an issue at
+<https://github.com/freedomfirst26/sholto/issues> and drag the zip into it. Issues are public.
 
 ## What it needs
 
