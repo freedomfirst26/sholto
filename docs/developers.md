@@ -237,6 +237,10 @@ theme change, say): `node tools/site-card/render.js`. Before publishing, run
 `python3 site/check.py`: it checks every page's links, weight budgets, social tags and the
 sitemap. Add a new page to `sitemap.xml`, or the checker fails.
 
+**Adding a controller?** [devices.md](devices.md) is the one list of devices and their status. Add a row there, copy it to the table
+under `id="devices"` in `site/index.html`, and search for "DDJ-400" to find the short lines that name each device. The chips are
+`pictures/chip-supported.svg` and `chip-experimental.svg` in Markdown, `<span class="st ok">` and `<span class="st exp">` on the site.
+
 ## Checking the phrase markers against your own labels
 
 The song-section markers on the minimap come from `PhraseSectionAnalyzer`. To measure how often they land where a DJ would put them, label some tracks by hand and let the Bench tool score the analyser against your labels. It reads the library file read-only, so the app can stay open.
