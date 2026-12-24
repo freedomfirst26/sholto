@@ -15,8 +15,8 @@ public sealed class MixerToolsFactory(ICommandSender sender, IAppSnapshot snapsh
     [
         new SetCrossfaderTool(_sender, _replies),
         new SetVolumeTool(_sender, _replies),
-        new SetEqTool(_sender, _snapshot, _replies),
-        new SetFilterTool(_sender, _snapshot, _replies),
+        new SetEqTool(_sender, _replies),
+        new SetFilterTool(_sender, _replies),
         new SetStemTool(_sender, _snapshot, _replies),
     ];
 }

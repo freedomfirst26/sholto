@@ -6,7 +6,6 @@ namespace Sholto.Interface.Mcp.Replies;
 /// <summary>Writes one deck's state as a JSON object.</summary>
 internal sealed class DeckReplyWriter
 {
-    private readonly string[] _eqNames = ["low", "mid", "high"];
     private readonly string[] _stemNames = ["drums", "vocals", "instrumental"];
 
     public void Write(Utf8JsonWriter json, DeckSnapshot deck)
@@ -71,9 +70,11 @@ internal sealed class DeckReplyWriter
         json.WriteRounded("volume", deck.Volume.ChannelGain);
         json.WriteRounded("audible_gain", deck.Volume.EffectiveGain);
         json.WriteStartObject("eq");
-        for (var band = 0; band < _eqNames.Length; band++) json.WriteRounded(_eqNames[band], deck.EqSent[band]);
+        json.WriteRounded("low", deck.Channel?.Low);
+        json.WriteRounded("mid", deck.Channel?.Mid);
+        json.WriteRounded("high", deck.Channel?.High);
         json.WriteEndObject();
-        json.WriteRounded("filter", deck.FilterSent);
+        json.WriteRounded("filter", deck.Channel?.Filter);
     }
 
     private void WriteHotCues(Utf8JsonWriter json, DeckSnapshot deck)

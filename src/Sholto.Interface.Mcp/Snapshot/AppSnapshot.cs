@@ -16,7 +16,7 @@ namespace Sholto.Interface.Mcp.Snapshot;
 /// as <see cref="Start"/> returns. An event for a deck or stem that does not exist is ignored.</summary>
 public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransitions) : IAppSnapshot, IAppSnapshotFeed,
     IEventHandler<DeckContentChanged>, IEventHandler<DeckFrame>, IEventHandler<DeckPlayStateChanged>,
-    IEventHandler<DeckTempoChanged>, IEventHandler<DeckMixChanged>, IEventHandler<DeckKeyLockChanged>,
+    IEventHandler<DeckTempoChanged>, IEventHandler<DeckMixChanged>, IEventHandler<DeckChannelChanged>, IEventHandler<DeckKeyLockChanged>,
     IEventHandler<DeckLoopChanged>, IEventHandler<DeckCuePointChanged>, IEventHandler<DeckSectionsChanged>,
     IEventHandler<DeckHotCuesChanged>, IEventHandler<DeckMemoryChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
@@ -40,6 +40,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<DeckPlayStateChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckTempoChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckMixChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckChannelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckKeyLockChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckLoopChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckCuePointChanged>(this));
@@ -90,6 +91,11 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     void IEventHandler<DeckMixChanged>.Handle(in DeckMixChanged e)
     {
         if (Find(e.Deck) is { } deck) deck.Volume = e;
+    }
+
+    void IEventHandler<DeckChannelChanged>.Handle(in DeckChannelChanged e)
+    {
+        if (Find(e.Deck) is { } deck) deck.Channel = e;
     }
 
     void IEventHandler<DeckKeyLockChanged>.Handle(in DeckKeyLockChanged e)

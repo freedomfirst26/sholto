@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Fixed
+
+- **Your AI assistant sees your EQ and filter knobs.** Ask it what is on a deck and it tells you the EQ and filter the deck is really playing with, also after you turned a knob or loaded a track. Before, it knew only the last value it had set itself.
+
 ## v1.5.0 — 2026-12-23
 
 ### New
