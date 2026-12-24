@@ -37,7 +37,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
-The Pioneer DDJ-FLX4 is the only controller supported today, and mixing needs it: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without one, the mouse and keyboard search, load, play, set cues and loop.
+The Pioneer DDJ-FLX4 is the only controller supported today, and it is optional; everything works from the mouse and keyboard.
 
 ### Linux
 
