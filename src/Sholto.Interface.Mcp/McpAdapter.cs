@@ -12,11 +12,11 @@ public sealed class McpAdapter(IAppSnapshotFeed feed, IToolRunner runner, IMcpEn
     private readonly IToolRunner _runner = runner;
     private readonly IMcpEndpoint _endpoint = endpoint;
 
-    public void Start()
+    public string? Start()
     {
         _feed.Start();
         _runner.Start();
-        _endpoint.Start();
+        return _endpoint.Start();
     }
 
     public void Dispose()

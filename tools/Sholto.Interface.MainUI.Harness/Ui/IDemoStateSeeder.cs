@@ -6,5 +6,7 @@ public interface IDemoStateSeeder
 
     void SeedCuePanels();
 
+    void SeedAssistantCue();
+
     void SeedRekordboxImport();
 }

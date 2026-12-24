@@ -57,6 +57,15 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         // Faint primary wash behind the Layout Wizard's active step.
         if (theme.Primary is SolidColorBrush primary)
             resources["SholtoPrimaryTint"] = Solid(WithAlpha(primary.Color, 0x10));
+        // The sliding switch, under the keys its Fluent template looks up: accent when on; when off, a bordered track.
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            resources["ToggleSwitchFillOn" + state] = resources["ToggleSwitchStrokeOn" + state] = theme.Accent;
+            resources["ToggleSwitchKnobFillOn" + state] = resources["SholtoOnAccent"];
+            resources["ToggleSwitchFillOff" + state] = theme.Surface;
+            resources["ToggleSwitchStrokeOff" + state] = theme.Border;
+            resources["ToggleSwitchKnobFillOff" + state] = resources["ToggleSwitchContentForeground" + state] = theme.TextBright;
+        }
         resources["SholtoMint"]          = theme.Mint;
         resources["SholtoTextBright"]    = theme.TextBright;
         resources["SholtoTextMuted"]     = theme.TextMuted;

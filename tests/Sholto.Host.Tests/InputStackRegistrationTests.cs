@@ -14,6 +14,7 @@ using Sholto.TestSupport.Timing;
 namespace Sholto.Host.Tests;
 
 /// <summary>Commands sent on the composed app's own bus, handled by what its input stack registers.</summary>
+[Collection(ComposedAppCollection.Name)]
 public class InputStackRegistrationTests
 {
     // An unhandled command is only logged, so a Command nobody registered would look like a tool that does nothing.

@@ -40,8 +40,8 @@ def ask(request):
             client.connect(path)
         except OSError as error:
             raise StepFailed(
-                f'Sholto is not reachable on {path} ({error}). Start it with "Features": {{ "Mcp": true }} '
-                "in ~/.config/sholto/settings.json.") from error
+                f"Sholto is not reachable on {path} ({error}). Start it and check that AI assistant is on "
+                "in Settings ▸ Settings….") from error
         try:
             client.sendall(json.dumps({"v": 1, **request}).encode() + b"\n")
             with client.makefile("rb") as replies:

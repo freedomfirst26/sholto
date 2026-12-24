@@ -129,7 +129,7 @@
         <Style Selector="Button.side PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
         <Style Selector="Button.side:pointerover PathIcon, Button.side.on PathIcon"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
 
-        <!-- A memory row's bar number: a 44 x 20 plate you click over the row's full height. -->
+        <!-- A row's bar number, on both sides: a 44 x 20 plate you click over the row's full height. -->
         <Style Selector="Button.goto">
             <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
             <Setter Property="Template">
@@ -201,7 +201,8 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Button Classes="row" Click="OnPadClick" IsEnabled="{Binding $parent[ItemsControl].DataContext.HasTrack}">
-                            <Grid ColumnDefinitions="20,8,*,Auto,Auto">
+                            <!-- The memory row's columns, so that both sides line up -->
+                            <Grid Height="24" ColumnDefinitions="20,8,44,8,*,Auto,22,18">
                                 <!-- Flag: the slot number; filled with the cue colour when set, an outline when empty -->
                                 <controls:CueFlag Grid.Column="0" Width="20" Height="20"
                                                   AttachedToVisualTree="OnFlagAttached" DetachedFromVisualTree="OnFlagDetached">
@@ -213,18 +214,22 @@
                                     <TextBlock IsVisible="{Binding IsSet}" Text="{Binding Number}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Foreground="{Binding #PadFill.OnBrush}"/>
                                 </controls:CueFlag>
-                                <!-- Name: the full row width; empty slots show a + -->
-                                <TextBlock Grid.Column="2" IsVisible="{Binding IsEmpty}" Text="+" FontSize="13" FontWeight="Normal" VerticalAlignment="Center"
+                                <Button Grid.Column="2" Classes="goto" IsVisible="{Binding IsSet}" Click="OnPadGoToClick" ToolTip.Tip="Jump here" Cursor="Hand"
+                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                    <TextBlock Text="{Binding Position}" FontSize="12" FontWeight="SemiBold" FontFeatures="+tnum"/>
+                                </Button>
+                                <!-- Name; empty slots show a + -->
+                                <TextBlock Grid.Column="4" IsVisible="{Binding IsEmpty}" Text="+" FontSize="13" FontWeight="Normal" VerticalAlignment="Center"
                                            Foreground="{DynamicResource SholtoTextMuted}"/>
-                                <TextBlock Grid.Column="2" IsVisible="{Binding IsSet}" Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                <TextBlock Grid.Column="4" IsVisible="{Binding IsSet}" Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"
                                            Foreground="{DynamicResource SholtoTextBright}"/>
-                                <Panel Grid.Column="3" IsVisible="{Binding IsSet}">
-                                    <Button Classes="padx" Click="OnPadDeleteClick" ToolTip.Tip="Delete cue" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                                <Panel Grid.Column="6" IsVisible="{Binding IsSet}">
+                                    <Button Classes="padx" Click="OnPadDeleteClick" ToolTip.Tip="Delete" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                                         <PathIcon Data="{StaticResource MemoryDeleteIcon}" Width="9" Height="9"/>
                                     </Button>
                                 </Panel>
-                                <Button Grid.Column="4" Classes="plate" IsVisible="{Binding IsSet}" Click="OnPadModeClick" ToolTip.Tip="{Binding ModeTip}" VerticalAlignment="Center">
+                                <Button Grid.Column="7" Classes="plate" IsVisible="{Binding IsSet}" Click="OnPadModeClick" ToolTip.Tip="{Binding ModeTip}" VerticalAlignment="Center">
                                     <Panel>
                                         <PathIcon Data="{StaticResource CuePlayTriggerIcon}" Width="10" Height="10" IsVisible="{Binding IsPlayMode}"/>
                                         <PathIcon Data="{StaticResource CuePlayHoldIcon}" Width="10" Height="10" IsVisible="{Binding IsHoldMode}"/>

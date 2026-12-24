@@ -10,14 +10,14 @@ BG=(18,12,26)
 def load(n): return Image.open(f"{R}/{n}.png").convert("RGB")
 def crop(im, box, s):  # box in window (1x) coordinates
     return im.crop(tuple(int(v*s) for v in box))
-def save(im, name, q=90):
-    path=f"{P}/{name}.webp"; im.save(path,"WEBP",quality=q,method=6); print(name, im.size, os.path.getsize(path)//1024,"KB")
+def save(im, name, q=90, to=P):
+    path=f"{to}/{name}.webp"; im.save(path,"WEBP",quality=q,method=6); print(name, im.size, os.path.getsize(path)//1024,"KB")
 def label(im, text, xy, size):
     d=ImageDraw.Draw(im); f=ImageFont.truetype(F,size)
     x,y=xy; l,t,r,b=d.textbbox((x,y),text,font=f); pad=int(size*.45)
     d.rounded_rectangle((l-pad,t-pad,r+pad,b+pad),radius=pad,fill=(0,0,0)); d.text((x,y),text,font=f,fill=(255,255,255))
 
-hero=load("main-The_Birthday_Massacre"); save(hero,"sholto-hero")
+hero=load("main-The_Birthday_Massacre")
 # Theme montage, 3x2, 2x: per theme its name on its own accent colour, then the track list's title, BPM and key columns down
 # to the selected row, then deck 1's disc and title with only the faded start of the waveform (its colours are the same in
 # every theme, so more of it makes the tiles look alike). Six of the eleven, picked by eye as the ones furthest apart.
@@ -47,9 +47,7 @@ DECK1_WAVE=(402,618)
 a=crop(load("main-3band"),(380,DECK1_WAVE[0],1200,DECK1_WAVE[1]),3); b=crop(load("main-rgb"),(380,DECK1_WAVE[0],1200,DECK1_WAVE[1]),3)
 c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
 label(c,"3-BAND",(36,a.height-90),44); label(c,"RGB",(36,2*a.height+12-90),44)
-save(c.resize((c.width*2//3,c.height*2//3),Image.LANCZOS),"waveform-styles")
-# magnet: discs, chain-link icon and the green downbeat glow, 3x
-mg=crop(load("magnet"),(0,412,860,900),3); save(mg.resize((mg.width*2//3,mg.height*2//3),Image.LANCZOS),"magnet-snap")
+save(c.resize((c.width*2//3,c.height*2//3),Image.LANCZOS),"waveform-styles",to=R)  # not published
 # annotated guide from the hero
 an=hero.copy(); d=ImageDraw.Draw(an); s=2; f=ImageFont.truetype(F,44); Y=(255,214,0)
 # Boxes in window (1x) coordinates, numbered as docs/README.md "What's on screen". Deck 1 is the upper pair.
@@ -60,7 +58,7 @@ boxes=[(1,(2,2,1198,31),(300,2)),(2,(2,66,1198,92),(600,64)),(3,(2,95,1198,327),
 for n,b,(tx,ty) in boxes:
     d.rectangle(tuple(v*s for v in b),outline=Y,width=6)
     l,t,r,bb=d.textbbox((tx*s,ty*s),str(n),font=f); d.rectangle((l-10,t-8,r+10,bb+8),fill=(0,0,0)); d.text((tx*s,ty*s),str(n),font=f,fill=Y)
-save(an,"sholto-guide-annotated")
+save(an,"sholto-guide-annotated",to=R)  # not published
 # live theme try-on animation: the wizard with the track list blurred behind it. Cropped to stop at the panel's foot, so the
 # decks' waveforms, which keep their colours, stay out of it.
 frames=[crop(load(f"tryon-{i:02d}"),(100,20,1100,740),2).resize((1000,720),Image.LANCZOS) for i in range(11)]
@@ -82,8 +80,10 @@ save(crop(load("glance-chips-hero-both"),(50,152,1150,552),2),"glance-chips")
 save(crop(load("glance-track-list"),(50,152,470,492),2),"glance-track-list")
 save(crop(load("glance-initials"),(50,152,1150,452),2),"glance-initials")
 save(crop(load("glance-tokens"),(50,152,1150,452),2),"glance-tokens")
-# Settings ▸ Platter feel: the whole panel (the Backspin time and Backspin distance knobs), 2x. Window coordinates measured from the harness shot: the panel runs x 301-899, y 236-659.
-save(crop(load("settings-platter"),(290,226,910,670),2),"settings-platter-feel")
+# Settings ▸ Settings…: the whole panel (the two Backspin knobs and the AI assistant switch), 2x, then the switch's card
+# alone. Window coordinates measured from the harness shot: the panel runs x 300-900, y 187-713, the card x 323-877, y 533-608.
+save(crop(load("settings-platter"),(290,177,910,723),2),"settings-platter-feel")
+save(crop(load("settings-platter"),(313,523,887,618),2),"ai-assistant-switch")
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. The toast
 # runs x 337-863, y 805-859.
 save(crop(load("mix-saved"),(325,795,875,869),2),"mix-saved-toast")
@@ -132,9 +132,12 @@ save(load("faceplate"),"sholto-faceplate")
 a=crop(load("stem-bands-up"),(12,388,168,560),2); b=crop(load("stem-bands-down"),(12,388,168,560),2)
 c=Image.new("RGB",(a.width*2+12,a.height),BG); c.paste(a,(0,0)); c.paste(b,(a.width+12,0))
 save(c,"stem-band-down")
+# Stems being made: deck 1's disc, title and status chip, 2x. Window coordinates as for the stem bands above, wide enough for the title.
+save(crop(load("stems-making"),(12,388,400,560),2),"stems-processing")
 # Vocal clash: both decks' waveform rows and the badge between them, a clash 2 bars ahead hatched red on both, 2x.
 # Window coordinates measured from the harness shot: deck 1's waveform row from y 365 to deck 2's bottom at 900.
-save(crop(load("clash-soon"),(0,365,1200,900),2),"vocal-clash")
+soon=max((load(f"clash-soon-{i}") for i in range(4)),key=lambda im:sum(crop(im,(856,587,1084,613),2).resize((1,1),Image.BOX).getpixel((0,0))))
+save(crop(soon,(0,365,1200,900),2),"vocal-clash")
 # The badge's three faces, stacked: counting down (8 bars), clashing now, no vocal map. Window coordinates: the badge
 # sits at x 856-1084, y 587-613 in the strip between the decks. Re-measure when the layout changes.
 bs=[crop(load(n),(850,583,1090,617),2) for n in ("clash-ahead","clash-now","clash-unknown")]

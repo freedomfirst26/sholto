@@ -66,9 +66,6 @@ a=base(x_sec=20, y_sec=5)+[{"action":"click","target":"LayoutWizard"},{"action":
 for i in range(len(THEMES)):
     a+=[shot(f"tryon-{i:02d}"),{"action":"key","key":"Right"}]
 write("tryon",a)
-# magnet: deck1 = x+y, deck2 = y; x = whole bars + 40 ms
-a=base(x_sec=1.875*40+0.04, y_sec=70, theme=hero)+[shot("magnet",3)]
-write("magnet",a)
 # Magnalock's switch: the same pair with the chain between the decks ready (open), then clicked off (slashed). 2x, cropped by compose.py to the strip between the decks.
 a=base(x_sec=1.875*40+0.15, y_sec=70, theme=hero)+[shot("magnalock-on"),{"action":"click","target":"Magnalock"},{"action":"wait","seconds":0.6},shot("magnalock-off")]
 write("magnalock",a)
@@ -85,11 +82,20 @@ a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gestu
 a+=[{"action":"gesture","event":"DeckShift","deck":1,"on":True},{"action":"gesture","event":"EqMoved","deck":1,"band":"Low","value":0.5},
     {"action":"gesture","event":"DeckShift","deck":1,"on":False},{"action":"wait","seconds":0.6},shot("stem-bands-back")]
 write("stem-bands",a)
+# Stems being made: deck 1's status chip under the disc at its widest (100%) and at 40%, then the window at 1060 and 800 wide to
+# check that nothing is cut or pushed aside. 2x; compose.py crops the 40% shot.
+def stems_making(percent): return {"action":"analyse","deck":1,"seconds":360,"camelot":"8A","stemsPercent":percent}
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
+a+=[{"action":"click","target":"TrackList","index":3},{"action":"key","key":"D1"},stems_making(100),{"action":"play","deck":1},
+    {"action":"wait","seconds":140},shot("stems-making-100"),stems_making(40),{"action":"wait","seconds":0.6},shot("stems-making")]
+a+=[{"action":"click","target":"WindowSize:1060x900"},{"action":"wait","seconds":0.6},shot("stems-making-1060")]
+a+=[{"action":"click","target":"WindowSize:800x600"},{"action":"wait","seconds":0.6},shot("stems-making-800")]
+write("stems-making",a)
 # Vocal clash: both decks analysed with a made-up vocal map ("vocals": 24 s sung from 20 s, every 40 s), both playing.
 # Deck 1 plays 120 s, then deck 2 starts: deck 2's next vocal (60 s) is 15 s = 8 bars away at 128 BPM, exactly when deck 1's
 # (180 s) starts, so the badge counts down from 8 bars. 13 s later the clash is 1 bar away and its red hatching is on both
 # waveforms; 3 s after that they sing over each other and the frame pulses. Last, deck 2 reloaded with no vocal map: the
-# grey "NO VOCAL MAP" chip. 2x, cropped by compose.py.
+# grey "NO VOCAL MAP" chip. The badge pulses, so the clash ahead is shot four times and compose.py keeps the brightest. 2x, cropped by compose.py.
 def clash_decks(vocals2=True):
     a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
     for ar,t,d,b,k in rows:
@@ -98,10 +104,10 @@ def clash_decks(vocals2=True):
         {"action":"analyse","deck":1,"seconds":360,"camelot":"8A","vocals":True},{"action":"play","deck":1},
         {"action":"wait","seconds":120},
         {"action":"click","target":"TrackList","index":5},{"action":"key","key":"D2"},
-        {"action":"analyse","deck":2,"seconds":360,"camelot":"9A","vocals":vocals2},{"action":"play","deck":2},
+        dict({"action":"analyse","deck":2,"seconds":360,"camelot":"9A"},**({"vocals":True} if vocals2 else {})),{"action":"play","deck":2},
         {"action":"wait","seconds":45}]
     return a
-a=clash_decks()+[shot("clash-ahead"),{"action":"wait","seconds":13},shot("clash-soon"),{"action":"wait","seconds":3},shot("clash-now")]
+a=clash_decks()+[shot("clash-ahead"),{"action":"wait","seconds":13},*[dict(shot(f"clash-soon-{i}"),seconds=0.4+0.15*i) for i in range(4)],{"action":"wait","seconds":3},shot("clash-now")]
 write("vocal-clash",a)
 write("vocal-clash-unknown",clash_decks(vocals2=False)+[shot("clash-unknown")])
 # Memory cues and saved loops: deck 1 paused (P), then the "MemoryDemo" click target publishes its made-up memory
@@ -118,12 +124,10 @@ a=base(x_sec=40, y_sec=5, theme=hero)[:-1]+[{"action":"click","target":"CuePanel
     {"action":"key","key":"Escape"},{"action":"wait","seconds":0.6},shot("cue-tab"),
     {"action":"click","target":"CueTabHover"},{"action":"wait","seconds":0.6},shot("cue-hover")]
 write("cue-pane",a)
-# The controller guide with deck 1's jog wheel picked by a touch, in a 1920x1080 window, 1x; then at 1200x750, 2x, for
-# site/assets/sholto-faceplate.webp (resized to 1000x625). The guide is opened before the window grows: that click parks the pointer mid-window, which at full size would hover FX SELECT.
+# The controller guide with deck 1's jog wheel picked by a touch, in a 1920x1080 window, 1x. The guide is opened before the window grows: that click parks the pointer mid-window, which at full size would hover FX SELECT.
 a=[{"action":"controller","on":True}]+apply_theme(hero)+[{"action":"click","target":"FaceplateButton"},{"action":"wait","seconds":1.0},
     {"action":"click","target":"WindowSize:1920x1080"},{"action":"gesture","event":"JogTouch","deck":1,"on":True},{"action":"wait","seconds":0.6},
-    {"action":"gesture","event":"JogTouch","deck":1,"on":False},{"action":"wait","seconds":1.0},shot("faceplate",1),
-    {"action":"click","target":"WindowSize:1200x750"},{"action":"wait","seconds":0.6},shot("faceplate-site")]
+    {"action":"gesture","event":"JogTouch","deck":1,"on":False},{"action":"wait","seconds":1.0},shot("faceplate",1)]
 write("faceplate",a)
 # Glance LOAD TO slots: one deck playing with the other empty (the target), then the playing deck as the
 # target (caution), 2x. Cropped by compose.py.
@@ -184,10 +188,17 @@ for ar,t,d,b,k in rows:
 a+=[{"action":"click","target":"Star:0:4"},{"action":"click","target":"Star:1:3"},{"action":"click","target":"Star:2:5"},
     {"action":"click","target":"Star:3:2"},{"action":"click","target":"Star:1:5"},shot("rating-confirm")]
 write("rating-confirm",a)
-# Settings ▸ Platter feel: the Backspin time and Backspin distance knobs, 2x. Cropped by compose.py.
+# Settings ▸ Settings…: the Backspin knobs and the AI assistant switch, 2x. "Assistant:…" says what the App would: the harness
+# runs no MCP. The off and problem shots, and the ones on the lightest theme, are for looking at. Cropped by compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
-a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},shot("settings-platter")]
+a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6},{"action":"click","target":"Assistant:on"},shot("settings-platter"),
+    {"action":"click","target":"Assistant:off"},shot("settings-assistant-off"),
+    {"action":"click","target":"Assistant:problem"},shot("settings-assistant-problem")]
 write("settings",a)
+a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme("Front Line Assembly")
+a+=[{"action":"click","target":"Settings"},{"action":"wait","seconds":0.6}]
+for state in ["on","off","problem"]: a+=[{"action":"click","target":f"Assistant:{state}"},shot(f"settings-light-{state}")]
+write("settings-light",a)
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. Cropped by
 # compose.py.
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)

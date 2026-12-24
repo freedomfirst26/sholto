@@ -37,6 +37,9 @@ internal static class AvaloniaTestApp
         AppBuilder.Configure<Sholto.Interface.MainUI.App>()
             .UseSkia()
             .UseHarfBuzz()
+            // The app's bundled font, as Program.BuildAvaloniaApp registers it. Without it Fluent's "fonts:Inter#Inter"
+            // falls back to whatever the machine has, and text measures differently from the real app.
+            .WithInterFont()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         // Avalonia's asset loader fills its assembly cache on first use without a lock, so concurrent first

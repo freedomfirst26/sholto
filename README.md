@@ -14,20 +14,23 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 | Feature | What it does |
 |---|---|
+| **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
+| **Bring your own AI** | Ask the AI assistant you already use for songs of yours that fit, a track on deck 2 in sync, or a hot cue on the drop, and it does it in the open app. You choose and you play. Nothing connects until you connect it, with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
-| **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
-| **Hot-cue tab** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list of all eight: set, name, recolour and delete them with the mouse, and choose per cue whether it plays on click or only while held. A switch at its top shows the track's memory cues and saved loops the same way. It opens by itself when a loaded track has cues. Hot cues also show as numbered, named lines on the waveform and overview. |
-| **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Optional: blend or cut to the next track on the phrase, in time. |
+| **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
+| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Optional: blend or cut to the next track on the phrase, in time. |
+| **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
+| **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
-| **Bring your own AI** <kbd>Coming soon</kbd> | Pick your songs and tell the AI assistant you already use how the set should run. It lays out the order and plans the joins; you change what you like and play it. Made with MCP. [How it will work](docs/bring-your-own-ai.md) <!-- BYO-AI launch: remove the Coming soon chip; the link reads "Connect yours" --> |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
+| **Guided tour** | Shows you each part of the screen and lets you try the moves. Replay it any time with F1 or the "?" at the top right. |
 
 **[Everything Sholto does →](docs/features.md)**
 
@@ -88,6 +91,12 @@ dotnet run -c Release --project src/Sholto.Host
 
 More options, what gets installed, and how to check it all works: [docs/install.md](docs/install.md).
 
+## Bring your own AI
+
+![A chat with an assistant beside Sholto's two decks. "What goes with this one?" is answered with three songs from the library; "Midnight Circuit. Load it on deck 2 and sync it" puts it on deck 2 at 128; "Put a hot cue on the drop and call it Drop" adds hot cue 1, named Drop](pictures/own-ai.webp)
+
+Ask in plain words, and the assistant you already use does it in the Sholto you have open. You choose the songs and you play them. It works the app, not your controller, and it can't hear the music. Nothing connects until you connect it, and a switch in Settings turns it off. [What to ask, and how to connect yours](docs/bring-your-own-ai.md).
+
 ## Make it yours
 
 ![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](pictures/themes-montage.webp)
@@ -100,13 +109,13 @@ Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizar
 
 ## The 3-BAND waveform
 
-![A real track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
+![A track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
 
 Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block with a hard front. [More](docs/waveforms.md).
 
 ## Magnalock: beats that snap together
 
-![Two real tracks on the same downbeat: green marks on the beat and a chain-link icon between the decks](pictures/magnet-snap.webp)
+![Two tracks on the same downbeat: the phase meter centred and the chain closed on a green disc between the decks](pictures/magnet-snap.webp)
 
 Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm, and one click on the chain between the decks turns it off. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
 

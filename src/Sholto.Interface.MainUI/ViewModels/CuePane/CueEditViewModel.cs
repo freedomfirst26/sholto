@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Sholto.Data.Cues;
 using Sholto.Data.Mixer;
 
 namespace Sholto.Interface.MainUI.ViewModels.CuePane;
@@ -18,8 +19,8 @@ public abstract class CueEditViewModel : INotifyPropertyChanged
     /// <summary>The popover opened or closed (the view shows or hides it).</summary>
     public event Action<bool>? EditingChanged;
 
-    /// <summary>The longest name the box takes.</summary>
-    public abstract int MaxNameLength { get; }
+    /// <summary>The longest name the box takes, the same for every kind of cue.</summary>
+    public int MaxNameLength => MemoryPoint.MaxNameLength;
 
     public bool IsEditing => _isEditing;
 

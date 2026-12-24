@@ -94,7 +94,7 @@ public sealed class AppFolderInstaller(IVerifiedDownloader downloader, ITarGzExt
         if (OperatingSystem.IsLinux())
         {
             foreach (var name in new[] { Path.GetFileName(layout.AppExecutable), ExternalToolNames.StemWorker,
-                         Path.GetFileName(layout.SetupExecutable) })
+                         Path.GetFileName(layout.SetupExecutable), ExternalToolNames.McpBridge })
             {
                 var path = Path.Combine(layout.AppDir, name);
                 if (File.Exists(path)) File.SetUnixFileMode(path, File.GetUnixFileMode(path) | Executable);

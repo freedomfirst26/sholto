@@ -25,6 +25,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|SendMessage|mcp__.*[Gg]it[Hh]ub.*__.*(create|update|add|push|merge|write|edit|comment|review|reply|submit|fork).*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/privacy/check_private_info.py\"; [ ! -f \"$f\" ] || python3 \"$f\" hook",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

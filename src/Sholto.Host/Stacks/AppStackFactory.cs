@@ -39,6 +39,7 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Views;
 
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Host.AssistantAccess;
 using Sholto.Host.Configuration;
 using Sholto.Host.Crash;
 using Sholto.Host.Logging;
@@ -154,6 +155,14 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             mixRecordingPaths, bus, appThread, logs);
         bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
         mixRecordingFolder.Start();
+        // The AI assistant switch: it answers SetAssistantAccess and owns the MCP adapter. It listens to nobody until
+        // SholtoStartup starts it.
+        var assistantAccess = new AssistantAccessSwitch(
+            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions),
+            stack.LibraryDatabase,
+            new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.AssistantAccess), appThread, logs.Create("AssistantAccess"))),
+            options.Feature.Value.Mcp, bus, logs.Create("AssistantAccess"));
+        bus.Register(assistantAccess);
         var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
             mixRecordingPaths, mixRecordingFolder, new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
@@ -213,6 +222,6 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
                 new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions), crossfade),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
-            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions), logs);
+            assistantAccess, logs);
     }
 }

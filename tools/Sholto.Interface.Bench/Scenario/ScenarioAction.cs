@@ -42,7 +42,7 @@ public sealed class ScenarioAction
     public double? Beats { get; init; }
 
     /// <summary>wait: the tempo Beats is counted against. See Beats. row: the BPM the library row
-    /// shows.</summary>
+    /// shows. analyse (ui host): the made-up song's tempo; absent = 128.</summary>
     public double? Bpm { get; init; }
 
     /// <summary>analyse (ui host): also give the deck a made-up vocal map (24 s of vocal from 20 s, repeating every 40 s), so the vocal lane and the vocal-clash warning show.</summary>
@@ -51,6 +51,10 @@ public sealed class ScenarioAction
     /// <summary>analyse (ui host): the made-up analysis's integrated loudness, in LUFS, so auto gain levels the deck
     /// and its chip shows. Absent = no loudness (the chip stays hidden).</summary>
     public double? Lufs { get; init; }
+
+    /// <summary>analyse (ui host): leave the stems in the making at this percentage, so the deck shows its stems status
+    /// chip instead of the stem chips. Absent = the stems have landed.</summary>
+    public int? StemsPercent { get; init; }
 
     /// <summary>key: a UI key name (UI harness only), e.g. "D1", "Space", "M". Held with Shift if <see cref="Shifted"/> and Ctrl if <see cref="Ctrl"/>.
     /// ui-only.</summary>

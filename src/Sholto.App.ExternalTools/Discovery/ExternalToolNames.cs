@@ -30,5 +30,8 @@ public static class ExternalToolNames
     /// published as its own release asset. The app points at it for installing tools and the GPU pack.</summary>
     public const string Setup = "sholto-setup";
 
+    /// <summary>The MCP bridge, <c>sholto-mcp</c>: an AI assistant starts it, not Sholto. It sits beside the Sholto executable.</summary>
+    public const string McpBridge = "sholto-mcp";
+
     public const string App = "Sholto";
 }

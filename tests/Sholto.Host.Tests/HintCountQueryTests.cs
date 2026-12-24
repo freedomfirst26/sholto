@@ -5,6 +5,7 @@ using Sholto.Host.Stacks;
 
 namespace Sholto.Host.Tests;
 
+[Collection(ComposedAppCollection.Name)]
 public class HintCountQueryTests
 {
     // The faceplate's hint policy asks while the window is built, before InitializeServices builds the input

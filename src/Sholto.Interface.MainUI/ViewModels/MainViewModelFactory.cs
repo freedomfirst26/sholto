@@ -94,8 +94,9 @@ public sealed class MainViewModelFactory(
 
     private (CuePaneViewModel Deck1, CuePaneViewModel Deck2) CreateCuePanes()
     {
-        var left = new CueDeckCardViewModel(0, _subscriber, _sender);
-        var right = new CueDeckCardViewModel(1, _subscriber, _sender);
+        var positions = new BarBeatFormatter();
+        var left = new CueDeckCardViewModel(0, _subscriber, _sender, positions);
+        var right = new CueDeckCardViewModel(1, _subscriber, _sender, positions);
         return (new CuePaneViewModel(left, _deck1.Memory, _cuePane, _motion),
             new CuePaneViewModel(right, _deck2.Memory, _cuePane, _motion));
     }

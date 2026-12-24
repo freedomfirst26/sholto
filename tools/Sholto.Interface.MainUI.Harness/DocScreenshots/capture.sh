@@ -8,20 +8,12 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 WORK="${1:-$(mktemp -d)}"
 HERO="${2:-The Birthday Massacre}"
-mkdir -p "$WORK/library"
-while IFS=$'\t' read -r artist title seconds _bpm _key; do
-  f="$WORK/library/$artist - $title.mp3"
-  [ -f "$f" ] || ffmpeg -nostdin -loglevel error -f lavfi -i anullsrc=r=22050:cl=mono -t "$seconds" \
-    -c:a libmp3lame -b:a 8k -metadata artist="$artist" -metadata title="$title" "$f"
-done < "$HERE/tracks.tsv"
+. "$HERE/harness-runs.sh"
+make_library "$WORK/library"
 python3 "$HERE/scenarios.py" "$WORK" "$HERO"
-dotnet build "$ROOT/tools/Sholto.Interface.MainUI.Harness" -nologo -v q -m:2 -nodeReuse:false -p:UseSharedCompilation=false
+build_harness
 # The phrase transition shots need the optional feature on; it changes nothing in the others.
 export SHOLTO_HARNESS_PHRASES=1
-for s in "$WORK"/sc/*.json; do
-  dotnet run --no-build --project "$ROOT/tools/Sholto.Interface.MainUI.Harness" -- ui --scenario "$s" > "${s%.json}.out" 2>&1
-  # A scenario that breaks off half-way still exits 0, leaving its last screenshots untaken.
-  if grep "^error:" "${s%.json}.out"; then echo "scenario failed: $s" >&2; exit 1; fi
-done
+run_scenarios "$WORK"/sc/*.json
 python3 "$HERE/compose.py" "$WORK" "$ROOT/pictures"
 echo "raw captures in $WORK/raw"
