@@ -1,13 +1,12 @@
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
-using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tooling;
 
 namespace Sholto.Interface.Mcp.MixerTools;
 
-/// <summary>Turns a deck's filter knob. The app publishes no filter state, so the snapshot keeps the value sent.</summary>
-public sealed class SetFilterTool(ICommandSender sender, IAppSnapshot snapshot, IToolReplies replies) : IMcpTool
+/// <summary>Sets a deck's filter.</summary>
+public sealed class SetFilterTool(ICommandSender sender, IToolReplies replies) : IMcpTool
 {
     private const string Name = "set_filter";
 
@@ -24,11 +23,10 @@ public sealed class SetFilterTool(ICommandSender sender, IAppSnapshot snapshot, 
         """;
 
     private readonly ICommandSender _sender = sender;
-    private readonly IAppSnapshot _snapshot = snapshot;
     private readonly IToolReplies _replies = replies;
 
     public ToolDescriptor Descriptor { get; } = new(Name,
-        "Set a deck's filter knob. Sholto does not report the filter back: the state shows the last value sent here.",
+        "Set a deck's filter. The state shows what the deck plays with, whoever set it last, you or the DJ. Loading a track switches the filter off.",
         Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)
@@ -37,7 +35,6 @@ public sealed class SetFilterTool(ICommandSender sender, IAppSnapshot snapshot, 
         var position = arguments.Number("position", 0, 1);
 
         _sender.Send(new SetFilter(deck, position, new Origin(InterfaceIds.Mcp, Name, "call", deck)));
-        _snapshot.Deck(deck).FilterSent = position;
-        return new ToolOutcome(_replies.Deck(deck, "filter sent; Sholto does not report the filter back"));
+        return new ToolOutcome(() => _replies.Deck(deck));
     }
 }

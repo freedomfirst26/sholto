@@ -13,6 +13,7 @@ changed at the decks, not which class moved.
 
 ### Fixed
 
+- **Your AI assistant sees your EQ and filter knobs.** Ask it what is on a deck and it tells you the EQ and filter the deck is really playing with, also after you turned a knob or loaded a track. Before, it knew only the last value it had set itself.
 - **½ on the BPM corrects the number and no longer slows the music.** A 128 track set to ½ showed 32 and played at half speed. Now it shows 64 and plays as it should, and ×2 works the same way. BEAT SYNC, Magnalock, the phase meter and the time left in the warning over a playing track now go by the right tempo. Songs you corrected before keep their correction and now play at normal speed.
 
 ## v1.5.0 — 2026-12-23

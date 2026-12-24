@@ -142,8 +142,8 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `exit_loop` | `deck` | Stops the loop. |
 | `set_crossfader` | `position` | 0 is deck 1, 1 is deck 2. |
 | `set_volume` | `deck`, `value` | The channel fader, 0 to 1. |
-| `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. |
-| `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. |
+| `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. Loading a track sets all three back to flat. |
+| `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. Loading a track switches it off. |
 | `set_stem` | `deck`, `stem`, `muted?`, `level?` | `drums`, `vocals` or `instrumental`. The deck's stems must be ready. |
 | `queue_transition` | `to_deck` | Brings the paused deck in on the playing deck's next phrase. Needs `Features.PhraseTransitions` on as well. |
 | `cancel_transition` | none | Cancels a queued transition. |
@@ -151,7 +151,7 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `add_track_tag` | `track_id`, `tag` | Adds a tag. |
 | `remove_track_tag` | `track_id`, `tag`, `confirm` | Removes a tag. |
 
-Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exceptions are EQ and filter, which the app does not report back: `get_state` shows the last value sent through MCP, not where the knob is, and the ratings and tags, whose answer repeats what was sent.
+Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exception is the ratings and tags, whose answer repeats what was sent. EQ and filter are what the deck plays with, whoever set them last: a turn of the controller's knob shows too. They start at 0.5 and every track load puts them back there. After either, the knob itself may point elsewhere: the controller tells Sholto where a knob is only when it moves.
 
 ### What it refuses
 

@@ -101,17 +101,17 @@ public sealed class ToolRepliesTests
     }
 
     [Fact]
-    public void Eq_and_filter_are_null_until_sent()
+    public void Eq_and_filter_are_null_until_the_app_announces_them()
     {
         var before = Json(_replies.Deck(0)).GetProperty("deck");
         Assert.Equal(JsonValueKind.Null, before.GetProperty("eq").GetProperty("mid").ValueKind);
         Assert.Equal(JsonValueKind.Null, before.GetProperty("filter").ValueKind);
 
-        _snapshot.Deck(0).EqSent[1] = 0.7;
+        _snapshot.Deck(0).Channel = new DeckChannelChanged(0, 0.1, 0.7, 0.9, 0.3, 0.6);
 
-        var eq = Json(_replies.Deck(0)).GetProperty("deck").GetProperty("eq");
-        Assert.Equal(0.7, eq.GetProperty("mid").GetDouble());
-        Assert.Equal(JsonValueKind.Null, eq.GetProperty("low").ValueKind);
+        var deck = Json(_replies.Deck(0)).GetProperty("deck");
+        Assert.Equal("""{"low":0.1,"mid":0.7,"high":0.9}""", deck.GetProperty("eq").GetRawText());
+        Assert.Equal(0.3, deck.GetProperty("filter").GetDouble());
     }
 
     [Fact]

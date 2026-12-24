@@ -1,4 +1,3 @@
-using Sholto.App.Audio.Effects;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
@@ -7,7 +6,7 @@ using Sholto.App.Decks;
 
 namespace Sholto.App.Mixer;
 
-/// <summary>Executes the mixer commands: EQ, per-stem levels, filter, channel volume, tempo,
+/// <summary>Executes the mixer commands: EQ, trim, per-stem levels, filter, channel volume, tempo,
 /// crossfader. Depends only on <see cref="IDecks"/> and <see cref="IMixer"/>, so it is testable with a fake deck.</summary>
 public sealed class MixerCommandHandlers(IDecks decks, IMixer mixer) :
     ICommandHandler<SetCrossfader>,
@@ -25,10 +24,9 @@ public sealed class MixerCommandHandlers(IDecks decks, IMixer mixer) :
 
     public void Handle(in SetChannelVolume command) => _decks.DeckFor(command.Deck).ChannelGain = command.Value;
 
-    public void Handle(in SetTrim command) =>
-        _decks.DeckFor(command.Deck).Effects.SetParam(TrimEffect.EffectKey, TrimEffect.PositionParamId, command.Position);
+    public void Handle(in SetTrim command) => _decks.DeckFor(command.Deck).SetTrim(command.Position);
 
-    public void Handle(in SetEq command) => _decks.DeckFor(command.Deck).Effects.SetEq(command.Band, command.Value);
+    public void Handle(in SetEq command) => _decks.DeckFor(command.Deck).SetEq(command.Band, command.Value);
 
     public void Handle(in SetStemLevel command)
     {
@@ -41,7 +39,7 @@ public sealed class MixerCommandHandlers(IDecks decks, IMixer mixer) :
         }
     }
 
-    public void Handle(in SetFilter command) => _decks.DeckFor(command.Deck).Effects.SetFilter(command.Position);
+    public void Handle(in SetFilter command) => _decks.DeckFor(command.Deck).SetFilter(command.Position);
 
     public void Handle(in SetTempo command) => _decks.DeckFor(command.Deck).SetTempoPosition(command.Position);
 }
