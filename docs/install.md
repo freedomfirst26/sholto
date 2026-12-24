@@ -3,7 +3,7 @@
 Sholto runs on **64-bit Linux**. The
 installers support **Ubuntu, Mint, Pop!_OS and Debian**.
 
-Made for the Pioneer DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The DDJ-400 and [nine more Pioneer units](ddj-400.md) <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part.
+Made for the Pioneer DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. [Seventeen more from Pioneer, Hercules and Numark](ddj-400.md) <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part.
 [Supported devices](devices.md) says what to expect from each.
 
 - [Linux](#linux) — three ways to get it. Pick one.
@@ -140,7 +140,8 @@ the USB), and it reconnects on its own if it drops. Mixing needs a controller: w
 mouse and keyboard search, load, play, set cues and loop, but there are no on-screen faders,
 crossfader, EQ, filter, stem levels or pad effects yet.
 
-**Pioneer DDJ-400 and nine more units** <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> — built from the maker's published MIDI lists, not yet confirmed on a real unit. See
+**Seventeen more controllers** from Pioneer, Hercules and Numark <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> — built from the maker's published MIDI list or from the numbers in
+Mixxx's mapping, not yet confirmed on a real unit. See
 [ddj-400.md](ddj-400.md) before you plug one in. Any other controller doesn't work: [Supported devices](devices.md).
 
 **Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
