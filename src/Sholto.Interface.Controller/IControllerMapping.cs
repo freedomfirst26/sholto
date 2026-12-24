@@ -21,7 +21,8 @@ namespace Sholto.Interface.Controller;
 /// </summary>
 public interface IControllerMapping
 {
-    /// <summary>Substring that identifies this controller in /proc/asound/cards.</summary>
+    /// <summary>The model name that identifies this controller in /proc/asound/cards. Only a whole name matches: see
+    /// <see cref="ModelNameMatcher"/>.</summary>
     string DeviceNameMatch { get; }
 
     /// <summary>Substrings that identify this controller's built-in sound card in

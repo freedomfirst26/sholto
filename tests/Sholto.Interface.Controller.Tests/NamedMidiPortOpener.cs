@@ -6,6 +6,8 @@ namespace Sholto.Interface.Controller.Tests;
 /// It records each device opened.</summary>
 public sealed class NamedMidiPortOpener : IMidiPortOpener
 {
+    private readonly ModelNameMatcher _names = new();
+
     public Dictionary<string, FakeRawMidiPort> PluggedIn { get; } = [];
 
     public List<string> Opened { get; } = [];
@@ -13,7 +15,7 @@ public sealed class NamedMidiPortOpener : IMidiPortOpener
     public IRawMidiPort? Open(string deviceName)
     {
         foreach (var (name, port) in PluggedIn)
-            if (name.Contains(deviceName, StringComparison.OrdinalIgnoreCase))
+            if (_names.Matches(name, deviceName))
             {
                 Opened.Add(name);
                 return port;
