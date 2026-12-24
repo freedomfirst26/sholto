@@ -96,7 +96,7 @@ Claude Code can work the Sholto window that is open on your desktop: search the 
 
 With an installed Sholto it is one command: see [Connect an AI assistant](install.md#connect-an-ai-assistant-optional). To work on the bridge itself, build your own:
 
-1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` also needs `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and a restart.
+1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` is refused if `~/.config/sholto/settings.json` has `{ "Features": { "PhraseTransitions": false } }`.
 
 2. Build the bridge, from the repo root. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
 
