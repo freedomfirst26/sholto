@@ -30,17 +30,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sholto.TestSupport\Sholto.TestSupport.csproj" />
     <ProjectReference Include="..\Sholto.TestSupport.Logging\Sholto.TestSupport.Logging.csproj" />
     <ProjectReference Include="..\Sholto.TestSupport\Sholto.TestSupport.csproj" />
     <ProjectReference Include="..\Sholto.TestSupport.Platform\Sholto.TestSupport.Platform.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Host\Sholto.Host.csproj" />
     <!-- The real bridge, for the test that goes through it; Sholto.Host itself never references it. -->
     <ProjectReference Include="..\..\src\Sholto.McpBridge\Sholto.McpBridge.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\PumpedAppThread.cs" Link="AssistantAccess\PumpedAppThread.cs" />
   </ItemGroup>
 
 </Project>
