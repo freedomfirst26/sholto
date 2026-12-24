@@ -1,5 +1,7 @@
 using Sholto.Interface.Controller.Mappings.Ddj400;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
+using Sholto.Interface.Controller.Mappings.HerculesDj;
+using Sholto.Interface.Controller.Mappings.NumarkDj;
 using Sholto.Interface.Controller.Mappings.PioneerDdj;
 
 namespace Sholto.Interface.Controller.Mappings;
@@ -8,9 +10,9 @@ namespace Sholto.Interface.Controller.Mappings;
 /// The one place supported devices are listed. To add a controller, create a
 /// folder beside <c>DdjFlx4</c>, add its options property to
 /// <see cref="ControllerMappingsOptions"/>, and add one entry to
-/// <see cref="Mappings"/>. A Pioneer DJ unit usually needs only an options class:
-/// see <see cref="PioneerDdjOptions"/>. The composition root hands the result to
-/// <see cref="MappingRegistry"/>.
+/// <see cref="Mappings"/>. A Pioneer DJ, Hercules or Numark unit usually needs only an
+/// options class: see <see cref="PioneerDdjOptions"/>, <see cref="HerculesDjOptions"/> and
+/// <see cref="NumarkDjOptions"/>. The composition root hands the result to <see cref="MappingRegistry"/>.
 /// </summary>
 public sealed class ControllerMappingCatalog(ControllerMappingsOptions options)
 {
@@ -31,5 +33,12 @@ public sealed class ControllerMappingCatalog(ControllerMappingsOptions options)
         new PioneerDdjMapping(_options.Ddj800),
         new PioneerDdjMapping(_options.Ddj1000Srt),
         new PioneerDdjMapping(_options.Ddj200),
+        new HerculesDjMapping(_options.DjControlInpulse300),
+        new HerculesDjMapping(_options.DjControlInpulse200),
+        new HerculesDjMapping(_options.DjControlInpulse500),
+        new HerculesDjMapping(_options.DjControlStarlight),
+        new NumarkDjMapping(_options.MixtrackProFx),
+        new NumarkDjMapping(_options.MixtrackPlatinumFx),
+        new NumarkDjMapping(_options.PartyMix),
     ];
 }

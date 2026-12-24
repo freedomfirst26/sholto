@@ -62,6 +62,7 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
             // so the Faceplate can light SHIFT while it is held.
             case ControllerEvent.DeckShift ds:
                 if (ds.Deck is 0 or 1) _shiftHeld[ds.Deck] = ds.Pressed;
+                else if (ds.Deck == Origin.NoDeck) _shiftHeld[0] = _shiftHeld[1] = ds.Pressed;
                 return new Gesture(GestureIds.ShiftHold, ds.Deck, evt);
 
             case ControllerEvent.JogTouch jt:

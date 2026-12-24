@@ -14,7 +14,9 @@ public class DeviceNameTests
     public void The_supported_devices_in_order_of_preference()
     {
         Assert.Equal(
-            ["DDJ-FLX4", "DDJ-400", "DDJ-SB3", "DDJ-SR2", "DDJ-SX3", "DDJ-FLX10", "DDJ-1000", "DDJ-FLX6", "DDJ-800", "DDJ-1000SRT", "DDJ-200"],
+            ["DDJ-FLX4", "DDJ-400", "DDJ-SB3", "DDJ-SR2", "DDJ-SX3", "DDJ-FLX10", "DDJ-1000", "DDJ-FLX6", "DDJ-800", "DDJ-1000SRT", "DDJ-200",
+             "DJControl Inpulse 300", "DJControl Inpulse 200", "DJControl Inpulse 500", "DJControl Starlight",
+             "Mixtrack Pro FX", "Mixtrack Platinum FX", "Party Mix"],
             _registry.Mappings.Select(m => m.DeviceNameMatch));
         Assert.IsType<DdjFlx4Mapping>(_registry.Mappings[0]);
         Assert.IsType<Ddj400Mapping>(_registry.Mappings[1]);

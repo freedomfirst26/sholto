@@ -99,7 +99,8 @@ public abstract record ControllerEvent
     /// itself remaps OTHER button presses while Shift is held (e.g. Left
     /// becomes ch=5 0x4A), but those combined events don't say which
     /// deck's Shift was used. We track this state in the App layer to
-    /// route combined events (like NudgeGrid) to the correct deck.</summary>
+    /// route combined events (like NudgeGrid) to the correct deck. Deck = -1 is
+    /// the one SHIFT button of a controller that has no more: it counts for both decks.</summary>
     public record DeckShift(int Deck, bool Pressed) : ControllerEvent;
 
     /// <summary>FLX-4 BEAT SYNC button (ch=1/2 0x58), plain press. Beat sync
