@@ -218,6 +218,7 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         {
             registry.Register<StartSetList>(setPlayer);
             registry.Register<StopSetList>(setPlayer);
+            registry.Register<LoadNextSetSong>(setPlayer);
         }
 
         // The folders question's answer, the menu's change request and the check of a pick are the folders'.

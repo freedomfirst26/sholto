@@ -62,12 +62,12 @@ public class MainViewModelTrackActionsTests
     public void Modals_skip_the_tag_editor_and_crate_picker_until_the_library_is_attached_and_list_them_after_the_output_picker()
     {
         Assert.Equal<IModal>([rig.Vm.OutputPicker, rig.Vm.SystemReportModal, rig.Vm.LayoutWizard, rig.Vm.Settings,
-            rig.Vm.Folders, rig.Vm.RekordboxImport, rig.Vm.TrackActions], rig.Vm.Modals);
+            rig.Vm.Folders, rig.Vm.RekordboxImport, rig.Vm.ProblemReport, rig.Vm.TransitionEditor, rig.Vm.TrackActions], rig.Vm.Modals);
 
         rig.Bus.Publish(new LibraryDatabaseAttached(true));
 
         Assert.Equal<IModal>([rig.Vm.OutputPicker, rig.Vm.TagEditor!, rig.Vm.CratePicker!, rig.Vm.SystemReportModal,
-            rig.Vm.LayoutWizard, rig.Vm.Settings, rig.Vm.Folders, rig.Vm.RekordboxImport, rig.Vm.TrackActions], rig.Vm.Modals);
+            rig.Vm.LayoutWizard, rig.Vm.Settings, rig.Vm.Folders, rig.Vm.RekordboxImport, rig.Vm.ProblemReport, rig.Vm.TransitionEditor, rig.Vm.TrackActions], rig.Vm.Modals);
     }
 
     [Fact]

@@ -17,7 +17,7 @@ public sealed class SetListAdapterTests
         var failures = new RecordingFailureSink();
         var bus = new DataBus(failures);
         var adapter = new McpAdapterFactory(bus, bus, bus, new ImmediateAppThread(), new ManualFrameClock(), Options.Create(new McpOptions()),
-            new RecordingLogFactory(), TimeProvider.System, phraseTransitions: true, setLists: true).Create();
+            new RecordingLogFactory(), TimeProvider.System, phraseTransitions: true, setLists: true, screenshots: true).Create();
 
         adapter.Start();
         adapter.Dispose();

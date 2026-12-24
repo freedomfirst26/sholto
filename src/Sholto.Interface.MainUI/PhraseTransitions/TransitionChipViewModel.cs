@@ -2,17 +2,17 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using Sholto.Data.Messaging;
-using Sholto.Data.SetLists;
 using Sholto.Data.Transitions;
-using Sholto.Interface.MainUI.SetLists;
 
 namespace Sholto.Interface.MainUI.PhraseTransitions;
 
-/// <summary>The transition chip between the decks: the countdown to the phrase line, the last bar's beat cells, the
-/// running mix, or why a transition was refused. Fed by <see cref="TransitionChanged"/> (a state event, so the
+/// <summary>The transition chip between the decks: the countdown to the IN marker, then to the OUT marker, the last
+/// bar's beat cells, or why a transition was refused. While it can still be changed the chip also shows a pencil that opens
+/// the editor. Fed by <see cref="TransitionChanged"/> (a state event, so the
 /// last one replays on subscribe); every property is re-notified on each change, which the conductor publishes only
-/// when the stage, the count or the blink changes. Counting down to a playing set's join it also shows blend or cut.</summary>
-public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, INotifyPropertyChanged
+/// when the stage, the count or the blink changes.</summary>
+public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, IEventHandler<TransitionSettingsChanged>,
+    INotifyPropertyChanged
 {
     private const int CellsPerBar = 4;
 
@@ -20,25 +20,28 @@ public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, 
     [
         nameof(IsVisible), nameof(Glyph), nameof(BarsToGo), nameof(BeatsToGo), nameof(FlashOn), nameof(IsDimmed), nameof(ToolTip),
         nameof(Digit), nameof(IsClock), nameof(IsBeatCells), nameof(IsMix), nameof(IsRefused), nameof(BeatCells),
-        nameof(IsBlend), nameof(IsCut),
+        nameof(CanEdit), nameof(Marker),
     ];
 
-    private readonly SetPlayViewModel? _setPlay;
     private TransitionChanged _state = new(TransitionStage.Idle, -1, -1, 0, 0, 0, 0, 0, false, TransitionRefusal.None);
+    private bool _editable;
     private bool[] _cells = new bool[CellsPerBar];
 
-    public TransitionChipViewModel(IEventSubscriber subscriber, SetPlayViewModel? setPlay = null)
+    public TransitionChipViewModel(IEventSubscriber subscriber)
     {
-        _setPlay = setPlay;
-        if (setPlay is not null) setPlay.JoinAheadChanged += NotifyStyle;
+        subscriber.Subscribe<TransitionSettingsChanged>(this);
         subscriber.Subscribe<TransitionChanged>(this);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>The pencil was pressed: open the editor.</summary>
+    public event Action? EditRequested;
+
     public TransitionChipGlyph Glyph => _state.Stage switch
     {
         TransitionStage.Armed or TransitionStage.PreRoll when _state.BarsToGo <= 1 => TransitionChipGlyph.BeatCells,
+        TransitionStage.Running when _state.BarsToGo == 1 => TransitionChipGlyph.BeatCells,
         TransitionStage.Armed or TransitionStage.PreRoll => TransitionChipGlyph.Clock,
         TransitionStage.Running => TransitionChipGlyph.Mix,
         TransitionStage.Refused => TransitionChipGlyph.Refused,
@@ -49,31 +52,47 @@ public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, 
     public int BarsToGo => _state.BarsToGo;
     public int BeatsToGo => _state.BeatsToGo;
     public bool FlashOn => _state.FlashOn;
-    public bool IsDimmed => !_state.FlashOn && Glyph is TransitionChipGlyph.Clock or TransitionChipGlyph.BeatCells;
+    public bool IsDimmed => IsQueued && !_state.FlashOn;
     public bool IsClock => Glyph == TransitionChipGlyph.Clock;
     public bool IsBeatCells => Glyph == TransitionChipGlyph.BeatCells;
     public bool IsMix => Glyph == TransitionChipGlyph.Mix;
     public bool IsRefused => Glyph == TransitionChipGlyph.Refused;
     public IReadOnlyList<bool> BeatCells => _cells;
 
-    /// <summary>The set's join coming up is a blend; false for a transition queued by hand.</summary>
-    public bool IsBlend => IsCountdown && _setPlay?.NextStyle == JoinStyle.Blend;
+    /// <summary>The pencil shows: queued, and the App still takes changes.</summary>
+    public bool CanEdit => _editable && IsQueued;
 
-    public bool IsCut => IsCountdown && _setPlay?.NextStyle == JoinStyle.Cut;
+    /// <summary>What the count goes to: IN, where the incoming deck starts, then OUT, by when the mix should be done.</summary>
+    public string Marker => _state.Stage switch
+    {
+        TransitionStage.Armed or TransitionStage.PreRoll => "IN",
+        TransitionStage.Running => "OUT",
+        _ => string.Empty,
+    };
 
-    private bool IsCountdown => Glyph is TransitionChipGlyph.Clock or TransitionChipGlyph.BeatCells;
+    private bool IsQueued => _state.Stage is TransitionStage.Armed or TransitionStage.PreRoll;
 
-    public string Digit => Glyph is TransitionChipGlyph.Clock or TransitionChipGlyph.BeatCells
+    /// <summary>The pencil.</summary>
+    public void Edit()
+    {
+        if (CanEdit) EditRequested?.Invoke();
+    }
+
+    public string Digit => Marker.Length > 0
         ? _state.BarsToGo.ToString(CultureInfo.InvariantCulture)
         : string.Empty;
 
     public string ToolTip => Glyph switch
     {
-        TransitionChipGlyph.Clock => "Deck " + Deck(_state.ToDeck) + " comes in on deck " + Deck(_state.FromDeck)
-            + "'s next phrase in " + Count(_state.BarsToGo, "bar") + ". Press again to cancel.",
-        TransitionChipGlyph.BeatCells => "Deck " + Deck(_state.ToDeck) + " comes in on the line in "
+        TransitionChipGlyph.Clock => "Deck " + Deck(_state.ToDeck) + " starts on deck " + Deck(_state.FromDeck)
+            + "'s next phrase in " + Count(_state.BarsToGo, "bar") + ". You then have " + Count(_state.LengthBars, "bar")
+            + " to mix it in. Press again to cancel.",
+        TransitionChipGlyph.BeatCells when IsQueued => "Deck " + Deck(_state.ToDeck) + " starts on the IN marker in "
             + Count(_state.BeatsToGo, "beat") + ".",
-        TransitionChipGlyph.Mix => "Mixing deck " + Deck(_state.ToDeck) + " in.",
+        TransitionChipGlyph.BeatCells => "Be done with deck " + Deck(_state.FromDeck) + " by the OUT marker, in "
+            + Count(_state.BeatsToGo, "beat") + ".",
+        TransitionChipGlyph.Mix => "Mix deck " + Deck(_state.ToDeck) + " in: " + Count(_state.BarsToGo, "bar")
+            + " to the OUT marker. The faders and EQ are yours.",
         TransitionChipGlyph.Refused => Refusal(_state.Why),
         _ => string.Empty,
     };
@@ -85,13 +104,18 @@ public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, 
         _cells = new bool[CellsPerBar];
         if (Glyph == TransitionChipGlyph.BeatCells)
             for (var i = 0; i < CellsPerBar && i < e.BeatsToGo; i++) _cells[i] = true;
-        foreach (var name in _names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        NotifyAll();
     }
 
-    private void NotifyStyle()
+    void IEventHandler<TransitionSettingsChanged>.Handle(in TransitionSettingsChanged e)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBlend)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCut)));
+        _editable = e.Editable;
+        NotifyAll();
+    }
+
+    private void NotifyAll()
+    {
+        foreach (var name in _names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     private string Refusal(TransitionRefusal why) => why switch

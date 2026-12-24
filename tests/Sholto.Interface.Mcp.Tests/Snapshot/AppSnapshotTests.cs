@@ -58,6 +58,21 @@ public sealed class AppSnapshotTests : IDisposable
     }
 
     [Fact]
+    public void Eq_filter_and_trim_land_on_their_deck_and_an_earlier_event_is_replayed()
+    {
+        var before = new DeckChannelChanged(1, 0, 0.5, 0.5, 0.8, 0.4);
+        _bus.Publish(before);
+
+        _snapshot.Start();
+
+        Assert.Equal(before, _snapshot.Deck(1).Channel);
+        Assert.Null(_snapshot.Deck(0).Channel);
+
+        _bus.Publish(before with { Low = 0.3 });
+        Assert.Equal(0.3, _snapshot.Deck(1).Channel?.Low);
+    }
+
+    [Fact]
     public void Events_for_a_deck_or_stem_that_does_not_exist_are_ignored()
     {
         _snapshot.Start();

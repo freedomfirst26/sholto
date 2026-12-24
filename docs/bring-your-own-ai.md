@@ -81,7 +81,7 @@ Your assistant has to speak MCP and run on the same computer as Sholto. The step
 
 - **The sound.** Your assistant can't hear. It works from tempo, key, sections, tags and where each deck is.
 - **The fades.** It can put a fader or knob in a position, but it can't ride one smoothly.
-- **Your controller.** It works the Sholto app. No fader or knob on your DDJ-FLX4 moves, so one it has set on screen may not match the one under your hand.
+- **Your controller.** It works the Sholto app. No fader or knob on your DDJ-FLX4 moves, so one it has set on screen may not match the one under your hand. It does see it when you turn an EQ or filter knob.
 - **The moment.** An answer can take several seconds. Ask for what comes next, not for something that has to land on a beat.
 - **Recording, crates, pad effects, headphone cue, key lock and trim.** It can't use those.
 
@@ -100,13 +100,13 @@ Sholto refuses to replace a song that is playing, jump around in it, or delete a
 
 ## Coming soon: talk your set into shape
 
-<!-- BYO-AI launch: this whole section moves up into "What to ask for" and loses its "not in Sholto yet" line; the two set-list pictures go in here -->
+<!-- BYO-AI launch: this whole section moves up into "What to ask for" and loses its "not in Sholto yet" line; the set-list pictures, once retaken, go in here -->
 This is switched off in Sholto while we finish it, and it may change before it arrives. To try it early, see [Set lists](developers.md#set-lists).
 
-You pick the songs, then say how the set should run. Your assistant puts them in that order and plans the **joins**. A join is where two songs meet: the bar one leaves on, the bar the next comes in on, how long they overlap, and whether it is a blend (a gradual fade) or a cut (a switch on the bar).
+You pick the songs, then say how the set should run. Your assistant puts them in that order and plans the **joins**. A join is where two songs meet: the bar one leaves on, the bar the next comes in on, how many bars you have for the mix, and which stems drop out or come in.
 
 1. **Put your songs in a set.** *"Put my #friday songs in a set called Harbour Friday."* They appear in Sholto as a set list. Nothing is added that you didn't ask for.
 2. **Say how it should run.** *"Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart."* You say which song is the peak: Sholto knows a song's tempo, key and sections, but not how it feels in a room. You do.
 3. **Change your mind.** Drag a song or click a join to change it by hand, or say it: *"I moved Low Tide to open. Redo the joins around it."*
 4. **Ask what would fit.** *"What would fit between Night Ferry and Paper Satellites?"* You get a few songs from your own library. Pick one and it goes in. If you like none of them, nothing changes.
-5. **Play it.** Press START, then PLAY. Sholto loads each next song and starts it on the bar you planned. **You do the fades**, and you can take over at any moment.
+5. **Play it.** Press START, then PLAY. Load each next song with LOAD NEXT and queue it with SHIFT + PLAY: Sholto starts it on the bar you planned. **You do the mix.** Nothing plays or fades by itself.

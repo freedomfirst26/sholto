@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.Controls.SetLists;
 using Sholto.Interface.MainUI.SetLists;
 
@@ -23,13 +24,20 @@ public class SetJoinIconsTests
     [InlineData(JoinState.NeedsCheck, SetJoinIcon.Check)]
     [InlineData(JoinState.PastEnd, SetJoinIcon.Check)]
     [InlineData(JoinState.Overlaps, SetJoinIcon.Check)]
-    [InlineData(JoinState.Ready, SetJoinIcon.Blend)]
+    [InlineData(JoinState.Ready, SetJoinIcon.Ready)]
     public void Each_state_has_its_picture(JoinState state, SetJoinIcon icon) =>
         Assert.Equal(icon, new SetJoinViewModel(Join(state)).Icon);
 
     [Fact]
-    public void A_ready_cut_wears_the_cut() =>
-        Assert.Equal(SetJoinIcon.Cut, new SetJoinViewModel(Join(JoinState.Ready) with { Style = JoinStyle.Cut }).Icon);
+    public void A_ready_join_says_its_bars_who_picked_them_and_whether_stems_move()
+    {
+        var every = new TransitionDeckSettings(true, true, true);
+        string Tip(TransitionSettings settings) => new SetJoinViewModel(Join(JoinState.Ready) with { Settings = settings }).Tip;
+
+        Assert.Equal("Planned: 16 bars from IN to OUT", Tip(new(TransitionLength.Sixteen, TransitionStemMove.Switch, every, every)));
+        Assert.Equal("Planned: 16 bars from IN to OUT, picked by Sholto, with stems",
+            Tip(new(TransitionLength.Auto, TransitionStemMove.Ride, every with { Vocals = false }, every)));
+    }
 
     [Fact]
     public void Every_state_has_words_of_its_own() =>

@@ -170,7 +170,11 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             setDetectedBasic: _grid.SetDetectedBasic,
             setSampleCount: count => Loading.SetSampleCount(count),
             buildStemProvider: samples => Loading.BuildStemProvider(samples),
-            onStemsReady: (provider, samples) => Loading.SwitchToStemMode(provider, samples),
+            onStemsReady: (provider, samples) =>
+            {
+                _stems!.ApplyTo(provider);
+                Loading.SwitchToStemMode(provider, samples);
+            },
             stemMixture: stemMixture,
             log: log);
 
@@ -261,17 +265,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         set => _pitch.TempoPosition = value;
     }
 
-    /// <summary>Half / double / unity playback multiplier driven by the BPM-click
-    /// override on the deck. Compounds with the live tempo fader so the user can
-    /// nudge ±6 % around the corrected speed.</summary>
-    public double BpmMultiplier
-    {
-        get => _pitch.BpmMultiplier;
-        set => _pitch.BpmMultiplier = value;
-    }
-
-    /// <summary>Live playback-speed multiplier (1.0 = unity), already factoring in
-    /// both the fader's ±range shift and the BPM-click override.</summary>
+    /// <summary>Live playback-speed multiplier (1.0 = unity): the fader's ±range shift.</summary>
     public float PlaybackSpeed => _pitch.PlaybackSpeed;
 
     /// <summary>Key lock: change the tempo without changing the key. Starts at
@@ -394,6 +388,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// effect. Unmuting then brings the stem back at the stored level. See
     /// <see cref="StemControl.SetStemGroupLevel"/>.</summary>
     public void SetStemGroupLevel(int group, double level) => _stems.SetStemGroupLevel(group, level);
+
+    /// <summary>A phrase transition's cap on one stem group. See <see cref="StemControl.SetStemGroupCap"/>.</summary>
+    public void SetStemGroupCap(int group, double cap) => _stems.SetStemGroupCap(group, cap);
 
     /// <inheritdoc/>
     public void EraseVocalRegion(double startSec, double endSec) => _analysisRun.EraseVocalRegion(startSec, endSec);

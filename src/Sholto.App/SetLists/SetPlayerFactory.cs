@@ -11,7 +11,7 @@ namespace Sholto.App.SetLists;
 /// <inheritdoc cref="ISetPlayerFactory"/>
 public sealed class SetPlayerFactory : ISetPlayerFactory
 {
-    public ISetPlayer Create(IDecks decks, IPlannedTransitions transitions, ICommandHandler<LoadTrackIntoDeck> loader, ISetListReader reader,
+    public ISetPlayer Create(IDecks decks, IPlannedJoins joins, ICommandHandler<LoadTrackIntoDeck> loader, ISetListReader reader,
         IFrameClock clock, IEventPublisher publisher, IOptions<SetListOptions> options, ILogFactory logs) =>
-        new SetPlayer(decks, transitions, loader, reader, new TempoSettle(decks, options), clock, publisher, options, logs.Create("SetPlayer"));
+        new SetPlayer(decks, joins, loader, reader, new TempoSettle(decks, options), clock, publisher, logs.Create("SetPlayer"));
 }

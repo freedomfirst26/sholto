@@ -23,4 +23,9 @@ public interface IStemControl
     /// while pad-muted updates the stored level silently; mute stays in
     /// effect. Unmuting then brings the stem back at the stored level.</summary>
     void SetStemGroupLevel(int group, double level);
+
+    /// <summary>Cap one group while a phrase transition rides it: 0..1, 1 = no cap. Gain = (active ? curved level : 0) × cap, so a cap
+    /// only takes sound away; the group's mute and level are kept. Remembered while the stems are still being made, and
+    /// applied when they arrive.</summary>
+    void SetStemGroupCap(int group, double cap);
 }

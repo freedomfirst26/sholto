@@ -1,5 +1,7 @@
 using Sholto.App.SetLists;
+using Sholto.Data.Decks;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 using Xunit;
 
 namespace Sholto.App.Tests.SetLists;
@@ -14,7 +16,7 @@ public class JoinCheckTests
 
     private string? Problem(int fromBar = 152, int toBar = 16, int length = 16, string note = "", bool clear = false,
         SongProfile? from = null, SongProfile? to = null) =>
-        _set.Check().Problem(new SetJoinDraft(_set.Entry(0), clear, fromBar, toBar, length, JoinStyle.Blend, note),
+        _set.Check().Problem(new SetJoinDraft(_set.Entry(0), clear, fromBar, toBar, _set.Settings((TransitionLength)length), note),
             from ?? _set.PressureSystems, to ?? _set.LowTide);
 
     [Theory]
@@ -25,7 +27,7 @@ public class JoinCheckTests
     {
         var outgoing = _set.PressureSystems;
 
-        Assert.Equal(new JoinReading(152, 16, JoinState.Ready), ReadWith(outgoing with { FirstDownbeatSec = outgoing.FirstDownbeatSec + nudgeSec }));
+        Assert.Equal(new JoinReading(152, 16, 16, JoinState.Ready), ReadWith(outgoing with { FirstDownbeatSec = outgoing.FirstDownbeatSec + nudgeSec }));
     }
 
     [Theory]
@@ -35,7 +37,7 @@ public class JoinCheckTests
     {
         var outgoing = _set.PressureSystems;
 
-        Assert.Equal(new JoinReading(expected, 16, JoinState.Ready), ReadWith(outgoing with { FirstDownbeatSec = outgoing.FirstDownbeatSec + bars * _bar }));
+        Assert.Equal(new JoinReading(expected, 16, 16, JoinState.Ready), ReadWith(outgoing with { FirstDownbeatSec = outgoing.FirstDownbeatSec + bars * _bar }));
     }
 
     [Theory]
@@ -46,7 +48,7 @@ public class JoinCheckTests
     {
         var outgoing = _set.PressureSystems;
 
-        Assert.Equal(new JoinReading(152, 16, expected), ReadWith(outgoing with { FirstDownbeatSec = outgoing.FirstDownbeatSec + bars * _bar }));
+        Assert.Equal(new JoinReading(152, 16, 16, expected), ReadWith(outgoing with { FirstDownbeatSec = outgoing.FirstDownbeatSec + bars * _bar }));
     }
 
     [Fact]
@@ -57,7 +59,7 @@ public class JoinCheckTests
 
         var reading = _set.Check().Read(_set.Join(0, _set.PressureSystems, _set.LowTide, 152, 16), from, to);
 
-        Assert.Equal(new JoinReading(152, 16, JoinState.NeedsCheck), reading);
+        Assert.Equal(new JoinReading(152, 16, 16, JoinState.NeedsCheck), reading);
     }
 
     [Fact]
@@ -76,7 +78,7 @@ public class JoinCheckTests
         var join = _set.Join(0, _set.PressureSystems, _set.LowTide, 152, 0);
         var to = _set.LowTide with { FirstDownbeatSec = _set.LowTide.FirstDownbeatSec + _set.LowTide.BarPeriodSec };
 
-        Assert.Equal(new JoinReading(152, 0, JoinState.NeedsCheck), _set.Check().Read(join, _set.PressureSystems, to));
+        Assert.Equal(new JoinReading(152, 0, 16, JoinState.NeedsCheck), _set.Check().Read(join, _set.PressureSystems, to));
     }
 
     [Theory]
@@ -87,7 +89,7 @@ public class JoinCheckTests
     {
         var reading = _set.Check().Read(_set.Join(0, _set.PressureSystems, _set.LowTide, fromBar, toBar), _set.PressureSystems, _set.LowTide);
 
-        Assert.Equal(new JoinReading(fromBar, toBar, expected), reading);
+        Assert.Equal(new JoinReading(fromBar, toBar, 16, expected), reading);
     }
 
     [Theory]
@@ -98,7 +100,7 @@ public class JoinCheckTests
     [InlineData(SongProfileState.Failed, JoinState.NeedsAnalysis)]
     public void A_song_without_a_grid_keeps_the_saved_bars(SongProfileState song, JoinState expected)
     {
-        Assert.Equal(new JoinReading(152, 16, expected), ReadWith(new SongProfile(_set.PressureSystems.TrackId, song)));
+        Assert.Equal(new JoinReading(152, 16, 16, expected), ReadWith(new SongProfile(_set.PressureSystems.TrackId, song)));
     }
 
     [Fact]
@@ -117,16 +119,30 @@ public class JoinCheckTests
     }
 
     [Theory]
-    [InlineData(1, true)]
-    [InlineData(64, true)]
-    [InlineData(0, false)]
-    [InlineData(65, false)]
-    public void The_length_has_limits(int length, bool allowed)
+    [InlineData(0, true)]    // auto
+    [InlineData(4, true)]
+    [InlineData(32, true)]
+    [InlineData(1, false)]
+    [InlineData(64, false)]
+    public void The_length_is_one_a_transition_can_have(int length, bool allowed)
     {
         var problem = Problem(fromBar: 96, length: length);
 
         if (allowed) Assert.Null(problem);
-        else Assert.Equal($"Pressure Systems to Low Tide: a join is 1 to 64 bars long, not {length}", problem);
+        else Assert.Equal($"Pressure Systems to Low Tide: a join is 4, 8, 16 or 32 bars long, or auto; not {length}", problem);
+    }
+
+    [Theory]
+    [InlineData(168, 16)]   // the outro and the intro both have 16 bars left
+    [InlineData(152, 8)]    // the drop has 8 left, the intro 16
+    public void Auto_reads_as_the_length_that_fits(int fromBar, int length)
+    {
+        var from = _set.PressureSystems with { Sections = [new(DeckSectionKind.Drop, 0, 160, 10), new(DeckSectionKind.Outro, 160, 24, 5)] };
+        var to = _set.LowTide with { Sections = [new(DeckSectionKind.Intro, 0, 32, 5), new(DeckSectionKind.Drop, 32, 160, 10)] };
+
+        var reading = _set.Check().Read(_set.Join(0, from, to, fromBar, 16, length: 0), from, to);
+
+        Assert.Equal(new JoinReading(fromBar, 16, length, JoinState.Ready), reading);
     }
 
     [Fact]

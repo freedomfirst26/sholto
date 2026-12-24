@@ -54,6 +54,17 @@ public class FactPublishingTests
     }
 
     [Fact]
+    public void A_device_connection_names_the_controller_and_says_whether_it_is_experimental()
+    {
+        var connection = new RecordingHandler<DeviceConnectionChanged>();
+        _bus.Subscribe(connection);
+
+        new DeviceConnectionHandler(_bus).Handle(new ReportDeviceConnection(true, _from, "DDJ-400", IsExperimental: true));
+
+        Assert.Equal([new DeviceConnectionChanged(true, "DDJ-400", IsExperimental: true)], connection.Received);
+    }
+
+    [Fact]
     public void A_late_subscriber_is_replayed_the_last_device_connection()
     {
         new DeviceConnectionHandler(_bus).Handle(new ReportDeviceConnection(true, _from));

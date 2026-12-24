@@ -158,9 +158,11 @@ public sealed class SholtoStartup : IApplicationStartup
                 DispatcherPriority.Background);
     }
 
+    /// <summary>The mapping stays set after the controller drops, so a lost one is still named.</summary>
     private void ReportConnection(bool connected) =>
         _sender.Send(new ReportDeviceConnection(connected,
-            new Origin(InterfaceIds.MainUI, "controller-status", "connection")));
+            new Origin(InterfaceIds.MainUI, "controller-status", "connection"),
+            _midiManager?.Mapping?.DeviceNameMatch, _midiManager?.Mapping?.IsExperimental ?? false));
 
     private void InitializeServices(MainViewModel vm, CoreStack core, IClassicDesktopStyleApplicationLifetime desktop)
     {
@@ -216,7 +218,7 @@ public sealed class SholtoStartup : IApplicationStartup
         inputStack.Performance.Tick.Start();
         inputStack.Performance.PhaseMeter.Start();
         inputStack.Performance.VocalClash.Start();
-        // Phrase transitions are behind Features.PhraseTransitions (off by default): off, the conductor never starts.
+        // Phrase transitions are behind Features.PhraseTransitions (on by default): off, the conductor never starts.
         if (_options.Feature.Value.PhraseTransitions)
             inputStack.Performance.Transition.Start();
         // The set player follows the conductor. Null unless Features.SetLists and PhraseTransitions are both on.

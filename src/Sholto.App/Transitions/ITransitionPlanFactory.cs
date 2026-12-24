@@ -4,8 +4,7 @@ namespace Sholto.App.Transitions;
 /// or says why it cannot.</summary>
 public interface ITransitionPlanFactory
 {
-    TransitionPlanOutcome Create(int toDeck);
-
-    /// <summary>Plans the join's own bars instead of the next phrase line.</summary>
-    TransitionPlanOutcome Create(int toDeck, PlannedJoin join);
+    /// <summary>With a <paramref name="join"/>, its own bars: the outgoing deck leaves on the planned bar while that is ahead of it, else
+    /// on its next phrase line, and the incoming deck enters on the planned bar either way.</summary>
+    TransitionPlanOutcome Create(int toDeck, PlannedJoin? join = null);
 }

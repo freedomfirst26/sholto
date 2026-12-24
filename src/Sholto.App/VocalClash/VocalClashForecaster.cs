@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data.VocalClash;
+using Sholto.Music;
 
 namespace Sholto.App.VocalClash;
 
@@ -9,8 +10,6 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
     private const int IntervalCapacity = 2048;
     private const double MinSpeed = 0.01;
     private const double Eps = 1e-9;
-    private const double SecondsPerMinute = 60.0;
-    private const int BeatsPerBar = 4;
     private const double NowTolSec = 0.02;
 
     private readonly VocalClashOptions _options = options.Value;
@@ -36,7 +35,7 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
         }
 
         var horizon = _options.MaxHorizonSec;
-        if (bpm > 0) horizon = Math.Min(horizon, _options.HorizonBars * BeatsPerBar * SecondsPerMinute / bpm);
+        if (bpm > 0) horizon = Math.Min(horizon, new BeatRate(bpm).SecondsFor(_options.HorizonBars * CommonTime.BeatsPerBar));
 
         Project(deck1, horizon, _a);
         Project(deck2, horizon, _b);
@@ -52,7 +51,7 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
         var first1 = _clash.End(0);
         var start = Math.Max(first0, 0);
         var length = first1 - start;
-        var barSec = bpm > 0 ? BeatsPerBar * SecondsPerMinute / bpm : 0;
+        var barSec = bpm > 0 ? new BeatRate(bpm).SecondsFor(CommonTime.BeatsPerBar) : 0;
 
         VocalClashState state;
         if (start <= NowTolSec) state = VocalClashState.Now;
@@ -65,7 +64,7 @@ public sealed class VocalClashForecaster(IOptions<VocalClashOptions> options) : 
         _result.LengthSec = length;
         if (barSec > 0)
         {
-            var beatSec = barSec / BeatsPerBar;
+            var beatSec = barSec / CommonTime.BeatsPerBar;
             _result.ClashBars = Math.Max(1, CeilBars(length, barSec));
             if (state != VocalClashState.Now)
             {

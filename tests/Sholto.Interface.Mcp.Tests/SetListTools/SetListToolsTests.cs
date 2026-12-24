@@ -5,6 +5,7 @@ using Sholto.Data.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Surface;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Mcp.Replies;
 using Sholto.Interface.Mcp.SetListTools;
 using Sholto.Interface.Mcp.Tests.Doubles;
@@ -22,6 +23,9 @@ public sealed class SetListToolsTests
     private readonly Guid _entry1 = Guid.Parse("e0000000-0000-0000-0000-000000000001");
     private readonly Guid _entry2 = Guid.Parse("e0000000-0000-0000-0000-000000000002");
     private readonly Guid _entry3 = Guid.Parse("e0000000-0000-0000-0000-000000000003");
+
+    private readonly TransitionSettings _vocalsOut = new(TransitionLength.Auto, TransitionStemMove.Ride,
+        Out: new TransitionDeckSettings(Drums: true, Vocals: false, Instrumental: true), In: new TransitionDeckSettings(Drums: false, Vocals: true, Instrumental: false));
 
     private readonly RecordingCommandSender _sender = new();
     private readonly ScriptedQueryAsker _asker = new();
@@ -78,13 +82,13 @@ public sealed class SetListToolsTests
     }
 
     [Fact]
-    public void Set_joins_says_how_bars_count_and_who_fades()
+    public void Set_joins_says_how_bars_count_and_who_mixes()
     {
         var text = Find("set_joins").Descriptor.Description;
 
         Assert.Contains("Bars count from 0 at the first downbeat, so a DJ's 'bar 97' is 96 here.", text);
-        Assert.Contains("In this version Sholto starts the incoming song on its bar, in time and in tempo; the DJ does the fade. "
-            + "length_bars and style are the plan the DJ sees.", text);
+        Assert.Contains("Nothing happens by itself", text);
+        Assert.Contains("Volume, crossfader, EQ and filter are always the DJ's.", text);
     }
 
     [Theory]
@@ -128,7 +132,8 @@ public sealed class SetListToolsTests
                   "entry_id": "{{_entry1}}", "title": "Pressure Systems", "artist": "Artist 1", "track_id": "{{_song1}}",
                   "state": "ready", "bpm": 124, "key": "8A", "bars": 184,
                   "join_to_next": {
-                    "state": "ready", "leave_bar": 152, "enter_bar": 16, "length_bars": 16, "style": "blend",
+                    "state": "ready", "leave_bar": 152, "enter_bar": 16, "length_bars": 16, "length": "auto", "stem_move": "ride",
+                    "out_stems": ["vocals"], "in_stems": ["drums", "instrumental"],
                     "tempo_change_percent": -0.4, "vocals_overlap": null,
                     "leave_on_phrase_line": true, "enter_on_phrase_line": true, "note": "outro over the second half of the intro"
                   }
@@ -240,7 +245,8 @@ public sealed class SetListToolsTests
     [InlineData("set_joins", """{"set_id":"50000000-0000-0000-0000-000000000001","revision":0}""", "revision must be a whole number from 1 to 2147483647")]
     [InlineData("set_joins", """{"set_id":"50000000-0000-0000-0000-000000000001","revision":1,"joins":[{"from_entry_id":"x"}]}""", "joins[0].from_entry_id must be an id")]
     [InlineData("set_joins", """{"set_id":"50000000-0000-0000-0000-000000000001","revision":1,"joins":[{"from_entry_id":"e0000000-0000-0000-0000-000000000001"}]}""", "joins[0].leave_bar is required")]
-    [InlineData("set_joins", """{"set_id":"50000000-0000-0000-0000-000000000001","revision":1,"joins":[{"from_entry_id":"e0000000-0000-0000-0000-000000000001","leave_bar":1,"enter_bar":0,"length_bars":8,"style":"fade"}]}""", "joins[0].style must be one of: blend, cut")]
+    [InlineData("set_joins", """{"set_id":"50000000-0000-0000-0000-000000000001","revision":1,"joins":[{"from_entry_id":"e0000000-0000-0000-0000-000000000001","leave_bar":1,"enter_bar":0,"length":"12"}]}""", "joins[0].length must be one of: auto, 4, 8, 16, 32")]
+    [InlineData("set_joins", """{"set_id":"50000000-0000-0000-0000-000000000001","revision":1,"joins":[{"from_entry_id":"e0000000-0000-0000-0000-000000000001","leave_bar":1,"enter_bar":0,"out_stems":["bass"]}]}""", "joins[0].out_stems[0] must be one of: drums, vocals, instrumental")]
     [InlineData("delete_set_list", """{"set_id":"50000000-0000-0000-0000-000000000001","confirm":true}""", "revision is required")]
     [InlineData("start_set_list", "{}", "set_id is required")]
     public void A_bad_argument_is_named_and_nothing_is_sent(string tool, string arguments, string error)
@@ -254,8 +260,8 @@ public sealed class SetListToolsTests
     {
         Invoke("set_joins", $$"""
             {"set_id":"{{_set}}","revision":3,"joins":[
-              {"from_entry_id":"{{_entry1}}","leave_bar":152,"enter_bar":0,"length_bars":8,"style":"cut","note":"hard"},
-              {"from_entry_id":"{{_entry2}}","leave_bar":160,"enter_bar":16,"length_bars":16,"style":"blend"},
+              {"from_entry_id":"{{_entry1}}","leave_bar":152,"enter_bar":0,"length":"8","stem_move":"ride","out_stems":["vocals"],"in_stems":["drums","instrumental"],"note":"hard"},
+              {"from_entry_id":"{{_entry2}}","leave_bar":160,"enter_bar":16},
               {"from_entry_id":"{{_entry3}}","clear":true}]}
             """);
 
@@ -263,9 +269,9 @@ public sealed class SetListToolsTests
         Assert.Equal((_set, 3), (sent.SetListId, sent.Revision));
         Assert.Equal(
             [
-                new SetJoinDraft(_entry1, false, 152, 0, 8, JoinStyle.Cut, "hard"),
-                new SetJoinDraft(_entry2, false, 160, 16, 16, JoinStyle.Blend, ""),
-                new SetJoinDraft(_entry3, true, 0, 0, 0, JoinStyle.Blend, ""),
+                new SetJoinDraft(_entry1, false, 152, 0, _vocalsOut with { Length = TransitionLength.Eight }, "hard"),
+                new SetJoinDraft(_entry2, false, 160, 16, new(TransitionLength.Auto, TransitionStemMove.Switch, new(true, true, true), new(true, true, true)), ""),
+                new SetJoinDraft(_entry3, true, 0, 0, default, ""),
             ], sent.Joins);
         Assert.Equal(From("set_joins"), sent.Origin);
     }
@@ -331,10 +337,10 @@ public sealed class SetListToolsTests
 
         Assert.Equal(new StartSetList(_set, _entry2, From("start_set_list")), Assert.Single(_sender.Sent));
         Assert.False(outcome.Ready!());
-        Play(SetPlayStage.Loading);
+        Play(SetPlayStage.LoadNext);
 
         AssertJson($$"""
-            {"set_id":"{{_set}}","stage":"loading","reason":"none","current_entry_id":"{{_entry1}}","current_deck":1,
+            {"set_id":"{{_set}}","stage":"load_next","reason":"none","current_entry_id":"{{_entry1}}","current_deck":1,
              "next_entry_id":"{{_entry2}}","next_deck":2,"bars_to_go":0,"note":"press PLAY on deck 1"}
             """, Finish(outcome));
     }
@@ -401,7 +407,7 @@ public sealed class SetListToolsTests
     {
         Play(SetPlayStage.Running);
 
-        AssertError("a set list is already playing; call stop_set_list first (it touches no deck)", Finish(Invoke("start_set_list", arguments)));
+        AssertError("Sholto already follows a set list; call stop_set_list first (it touches no deck)", Finish(Invoke("start_set_list", arguments)));
         Assert.Empty(_sender.Sent);
     }
 
@@ -461,7 +467,7 @@ public sealed class SetListToolsTests
         [
             new SetSong(_entry1, Song(_song1, "Pressure Systems", "Artist 1", 124, 184), new SetJoin(_entry1, _entry2, JoinState.Ready)
             {
-                FromBar = 152, ToBar = 16, LengthBars = 16, Style = JoinStyle.Blend, Note = "outro over the second half of the intro",
+                FromBar = 152, ToBar = 16, LengthBars = 16, Settings = _vocalsOut, Note = "outro over the second half of the intro",
                 TempoChangePercent = (124.0 / 124.5 - 1) * 100, LeavesOnPhraseLine = true, EntersOnPhraseLine = true,
             }),
             new SetSong(_entry2, Song(_song2, "Low Tide", "Artist 2", 124.5, 192), new SetJoin(_entry2, _entry3, JoinState.Unplanned)),

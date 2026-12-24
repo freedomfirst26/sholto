@@ -89,12 +89,12 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
         {
             ["set_id"] = setId,
             ["revision"] = 1,
-            ["joins"] = new JsonArray(Join(e1, 152, 16, 16, "blend", "outro over the second half of the intro"), Join(e2, 160, 0, 16, "blend")),
+            ["joins"] = new JsonArray(Join(e1, 152, 16, "16", "ride", "outro over the second half of the intro"), Join(e2, 160, 0, "16", "ride")),
         });
         Assert.Equal(setId, Text(set, "set_id"));
         AssertSet(set, revision: 2, ready: 2, separated: 0, "Pressure Systems", "Low Tide", "Glass Harbour");
-        AssertJoin(JoinOf(set, 0), 152, 16, 16, "blend", -0.4, "outro over the second half of the intro");
-        AssertJoin(JoinOf(set, 1), 160, 0, 16, "blend", -0.4, "");
+        AssertJoin(JoinOf(set, 0), 152, 16, 16, "ride", -0.4, "outro over the second half of the intro");
+        AssertJoin(JoinOf(set, 1), 160, 0, 16, "ride", -0.4, "");
         Assert.Equal(925.1, Number(set, "played_seconds"));
 
         // 7. "Swap the last two": the joins no longer fit and go to sleep.
@@ -109,24 +109,24 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
 
         // 8. A late write with the old revision is refused, nothing changes.
         Assert.Equal("the set list changed since revision 2; read it again with get_set_list (now revision 3)",
-            await claude.RefusalAsync("set_joins", new() { ["set_id"] = setId, ["revision"] = 2, ["joins"] = new JsonArray(Join(e1, 152, 0, 8, "cut")) }));
+            await claude.RefusalAsync("set_joins", new() { ["set_id"] = setId, ["revision"] = 2, ["joins"] = new JsonArray(Join(e1, 152, 0, "8", "switch")) }));
         AssertSame(set, await ReadAsync(claude, setId));
 
-        // 9. Right revision ("make the join out of the opener a short cut"), and read back.
+        // 9. Right revision ("make the join out of the opener short, and leave its vocals in"), and read back.
         set = await claude.CallAsync("set_joins", new()
         {
             ["set_id"] = setId,
             ["revision"] = 3,
-            ["joins"] = new JsonArray(Join(e1, 152, 0, 8, "cut"), Join(e3, 152, 16, 16, "blend")),
+            ["joins"] = new JsonArray(Join(e1, 152, 0, "8", "switch"), Join(e3, 152, 16, "16", "ride")),
         });
         AssertSet(set, revision: 4, ready: 2, separated: 2, "Pressure Systems", "Glass Harbour", "Low Tide");
-        AssertJoin(JoinOf(set, 0), 152, 0, 8, "cut", -0.8, "");
-        AssertJoin(JoinOf(set, 1), 152, 16, 16, "blend", 0.4, "");
+        AssertJoin(JoinOf(set, 0), 152, 0, 8, "switch", -0.8, "");
+        AssertJoin(JoinOf(set, 1), 152, 16, 16, "ride", 0.4, "");
         AssertSame(set, await ReadAsync(claude, setId));
 
         // 10. Bad bars are refused whole.
         Assert.Equal("join 1: Pressure Systems has 184 bars; leaving at 180 over 16 bars runs past its end",
-            await claude.RefusalAsync("set_joins", new() { ["set_id"] = setId, ["revision"] = 4, ["joins"] = new JsonArray(Join(e1, 180, 0, 16, "blend")) }));
+            await claude.RefusalAsync("set_joins", new() { ["set_id"] = setId, ["revision"] = 4, ["joins"] = new JsonArray(Join(e1, 180, 0, "16", "ride")) }));
         AssertSame(set, await ReadAsync(claude, setId));
 
         // The analysis started in step 4 lands, and get_song_details says so.
@@ -145,7 +145,7 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task With_set_lists_on_the_list_names_exactly_the_41_tools()
+    public async Task With_set_lists_on_the_list_names_exactly_the_40_tools()
     {
         using var library = new SetListLibraryFixture([_pressureSystems], fixedSections: true);
         await library.SeedAsync();
@@ -157,13 +157,13 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
                 "add_track_tag", "analyze_songs", "cancel_transition", "cue", "delete_hot_cue", "delete_memory_cue", "delete_set_list",
                 "edit_hot_cue", "edit_memory_cue", "exit_loop",
                 "get_set_list", "get_song_details", "get_state", "jump_to_hot_cue", "jump_to_memory_cue", "list_set_lists", "load_track", "pause", "play",
-                "queue_transition", "remove_track_tag", "save_set_list", "screenshot", "search_library", "seek", "set_crossfader",
+                "queue_transition", "remove_track_tag", "save_set_list", "search_library", "seek", "set_crossfader",
                 "set_eq", "set_filter", "set_hot_cue", "set_joins", "set_loop", "set_memory_cue", "set_saved_loop", "set_stem", "set_tempo", "set_track_rating",
                 "set_volume", "start_set_list", "stop_set_list", "sync", "undo_load",
             ],
             Names(tools, _ => true));
         Assert.Equal(["delete_hot_cue", "delete_memory_cue", "delete_set_list", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
-        Assert.Equal(["get_set_list", "get_song_details", "get_state", "list_set_lists", "screenshot", "search_library"],
+        Assert.Equal(["get_set_list", "get_song_details", "get_state", "list_set_lists", "search_library"],
             Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
     }
 
@@ -179,7 +179,7 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
         var set = await claude.CallAsync("save_set_list",
             new() { ["name"] = "Long night", ["songs"] = new JsonArray([.. songs.Select(song => Song(song))]) });
         var setId = Text(set, "set_id");
-        var joins = Enumerable.Range(0, Count - 1).Select(i => Join(EntryOf(set, i), 152, 0, 16, "blend"));
+        var joins = Enumerable.Range(0, Count - 1).Select(i => Join(EntryOf(set, i), 152, 0, "16", "ride"));
         await claude.CallAsync("set_joins", new() { ["set_id"] = setId, ["revision"] = 1, ["joins"] = new JsonArray([.. joins]) });
 
         // A new app on the same file: nothing about the songs is remembered.
@@ -222,13 +222,15 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
         Assert.Equal(separated, Number(set, "separated_joins"));
     }
 
-    private void AssertJoin(JsonElement join, int leave, int enter, int length, string style, double tempoChange, string note)
+    private void AssertJoin(JsonElement join, int leave, int enter, int length, string stemMove, double tempoChange, string note)
     {
         Assert.Equal("ready", Text(join, "state"));
         Assert.Equal(leave, Number(join, "leave_bar"));
         Assert.Equal(enter, Number(join, "enter_bar"));
         Assert.Equal(length, Number(join, "length_bars"));
-        Assert.Equal(style, Text(join, "style"));
+        Assert.Equal(length.ToString(System.Globalization.CultureInfo.InvariantCulture), Text(join, "length"));
+        Assert.Equal(stemMove, Text(join, "stem_move"));
+        AssertJson(stemMove == "ride" ? """["vocals"]""" : "[]", join.GetProperty("out_stems"));
         Assert.Equal(tempoChange, Number(join, "tempo_change_percent"));
         Assert.Equal(JsonValueKind.Null, join.GetProperty("vocals_overlap").ValueKind);
         Assert.True(join.GetProperty("leave_on_phrase_line").GetBoolean());
@@ -267,12 +269,13 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
         return place;
     }
 
-    private JsonObject Join(string? from, int leave, int enter, int length, string style, string? note = null)
+    private JsonObject Join(string? from, int leave, int enter, string length, string stemMove, string? note = null)
     {
         var join = new JsonObject
         {
-            ["from_entry_id"] = from, ["leave_bar"] = leave, ["enter_bar"] = enter, ["length_bars"] = length, ["style"] = style,
+            ["from_entry_id"] = from, ["leave_bar"] = leave, ["enter_bar"] = enter, ["length"] = length, ["stem_move"] = stemMove,
         };
+        if (stemMove == "ride") join["out_stems"] = new JsonArray("vocals");
         if (note is not null) join["note"] = note;
         return join;
     }

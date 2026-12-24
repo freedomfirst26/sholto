@@ -66,35 +66,37 @@ public sealed class SetListDetailFactory(IJoinCheck joins, IOptions<SetListOptio
         {
             FromBar = reading.FromBar,
             ToBar = reading.ToBar,
-            LengthBars = saved.LengthBars,
-            Style = saved.Style,
+            LengthBars = reading.LengthBars,
+            Settings = saved.Settings,
             Note = saved.Note,
         };
         if (from.BlocksJoinTo(to) is not null) return join;
 
-        double tempoChange = (from.PlayedBpm() / to.PlayedBpm() - 1) * 100;
+        double tempoChange = (from.Bpm / to.Bpm - 1) * 100;
+        // The phrase transition matches the numbers the decks show, so it refuses a pair whose half/double corrections differ.
+        bool matches = from.Correction() == to.Correction() && Math.Abs(tempoChange) <= _options.MaxTempoChangePercent;
         return join with
         {
-            State = reading.State == JoinState.Ready ? StateInSet(reading.FromBar, into, tempoChange) : reading.State,
+            State = reading.State == JoinState.Ready ? StateInSet(reading.FromBar, into, matches) : reading.State,
             TempoChangePercent = tempoChange,
-            VocalsOverlap = VocalsOverlap(from, to, reading, saved.LengthBars),
+            VocalsOverlap = VocalsOverlap(from, to, reading),
             LeavesOnPhraseLine = IsPhraseLine(from, reading.FromBar),
             EntersOnPhraseLine = IsPhraseLine(to, reading.ToBar),
         };
     }
 
     /// <summary>What the rest of the set says about a join that is fine by itself.</summary>
-    private JoinState StateInSet(int leaveBar, SetJoin? into, double tempoChangePercent)
+    private JoinState StateInSet(int leaveBar, SetJoin? into, bool temposMatch)
     {
         if (into is not null && leaveBar < into.ToBar + into.LengthBars) return JoinState.Overlaps;
-        return Math.Abs(tempoChangePercent) > _options.MaxTempoChangePercent ? JoinState.TempoTooFar : JoinState.Ready;
+        return temposMatch ? JoinState.Ready : JoinState.TempoTooFar;
     }
 
     /// <summary>True when both songs sing on the same bar of the window; null when either song's vocals are not known.</summary>
-    private bool? VocalsOverlap(SongProfile from, SongProfile to, JoinReading reading, int lengthBars)
+    private bool? VocalsOverlap(SongProfile from, SongProfile to, JoinReading reading)
     {
         if (from.VocalBars is not { } leaving || to.VocalBars is not { } entering) return null;
-        for (int bar = 0; bar < lengthBars; bar++)
+        for (int bar = 0; bar < reading.LengthBars; bar++)
             if (Sings(leaving, reading.FromBar + bar) && Sings(entering, reading.ToBar + bar)) return true;
         return false;
     }
@@ -106,11 +108,11 @@ public sealed class SetListDetailFactory(IJoinCheck joins, IOptions<SetListOptio
         song.PhraseGrid.PhraseBars > 0 && new PhraseGrid(song.PhraseGrid.PhaseBar, song.PhraseGrid.PhraseBars).IsPhraseLine(bar);
 
     /// <summary>From the bar the song enters on to the bar it leaves on; a side without a plan is the song's start or end.
-    /// A song without a grid counts with its whole length.</summary>
+    /// A song without a grid counts with its whole length. The half/double choice corrects the number, not the speed.</summary>
     private double PlayedSeconds(SongProfile song, SetJoin? into, SetJoin? outOf)
     {
         if (song.BlocksJoins() is not null) return song.DurationSec;
         int bars = (outOf?.FromBar ?? song.TotalBars) - (into?.ToBar ?? 0);
-        return Math.Max(0, bars) * SecondsPerBarAtOneBpm / song.PlayedBpm();
+        return Math.Max(0, bars) * SecondsPerBarAtOneBpm / song.Bpm;
     }
 }

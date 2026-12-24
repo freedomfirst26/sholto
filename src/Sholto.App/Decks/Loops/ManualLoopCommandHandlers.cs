@@ -18,7 +18,11 @@ public sealed class ManualLoopCommandHandlers(IManualLoopControl control) :
 
     public void Handle(in PressLoopOut command) => _control.PressOut(command.Deck);
 
-    public void Handle(in Reloop command) => _control.Reloop(command.Deck);
+    public void Handle(in Reloop command)
+    {
+        if (command.ExitsRunningLoop) _control.ReloopOrExit(command.Deck);
+        else _control.Reloop(command.Deck);
+    }
 
     public void Handle(in ToggleLoopAdjust command) => _control.ToggleAdjust(command.Deck, command.Edge);
 

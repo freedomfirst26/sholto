@@ -14,6 +14,7 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
+using Sholto.Data.ProblemReports;
 using Sholto.Data.Recording;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
@@ -32,6 +33,7 @@ using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.ProblemReports;
 using Sholto.App.Recording;
 using Sholto.App.SetLists;
 using Sholto.App.Settings;
@@ -53,13 +55,15 @@ using Sholto.Host.Logging;
 namespace Sholto.Host.Stacks;
 
 /// <summary>Builds the app. <paramref name="logsFolder"/> is the data folder's logs directory, where the daily log
-/// file is written beside the crash logs.</summary>
-public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFactory
+/// file is written beside the crash logs. <paramref name="start"/> is what <c>Main</c> found out before; null in tests
+/// that compose the app without it.</summary>
+public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? start = null) : IAppStackFactory
 {
     private const string SettingsFolderName = "sholto";
     private const string SettingsFileName = "settings.json";
 
     private readonly ICrashLogLocator _logsFolder = logsFolder;
+    private readonly StartFacts _start = start ?? new StartFacts("unknown", "unknown", new LastRun(false, []));
 
     public AppStack Create()
     {
@@ -69,7 +73,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // The app's one log factory: every logging assembly's entry type below gets it. Each line goes to the console
         // and, UTC-stamped, to today's sholto-<date>.log in the logs folder (written off-thread; flushed at exit).
         var logNames = new DailyLogNames();
-        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System, logNames);
+        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System, logNames, Environment.ProcessId);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => logFile.Dispose();
         var logs = new TeeLogFactory(new ConsoleLogFactory(Console.Out), logFile);
         var options = new SholtoOptions(logs, new FeatureOptionsReader(logs, new FeatureOptionsFactory(), Path.Combine(
@@ -77,6 +81,16 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Old daily log files go in the background, so start-up never waits on the disk.
         var logRetention = new LogFileRetention(_logsFolder, TimeProvider.System, logNames, options.LogFile);
         _ = Task.Run(logRetention.Prune);
+        // What Sholto runs on, and what became of the last run: first in the log, read off the start-up path.
+        var systemSummary = new LinuxSystemSummary(_start.Version, _start.Renderers, "/", Environment.GetEnvironmentVariable);
+        var systemLog = logs.Create("System");
+        foreach (var note in _start.LastRun.Notes)
+            systemLog.Warn(note);
+        _ = Task.Run(() =>
+        {
+            foreach (var line in systemSummary.Lines())
+                systemLog.Info(line);
+        });
         // The app thread (the UI thread), shared by the decks, the entities and the input stack.
         var appThread = new AvaloniaAppThread();
         var toolOutcomes = new ToolOutcomeFactory();
@@ -139,6 +153,22 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
+        // Settings ▸ Save a problem report…: a zip of the logs, made only when the DJ asks and never sent.
+        if (_start.LastRun.Crashed)
+            bus.Publish(new LastRunCrashed());
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        bus.Register(new ProblemReportHandler(
+            new ProblemReportWriter(
+                new ProblemReportFiles(_logsFolder.LogsFolder,
+                [
+                    new LogFileKind(logNames.SearchPattern, options.ProblemReport.Value.DailyLogs),
+                    new LogFileKind(CrashLogNotice.SearchPattern, options.ProblemReport.Value.CrashLogs),
+                    new LogFileKind(new RunErrorFileNames().SearchPattern, options.ProblemReport.Value.ErrorOutputs),
+                ]),
+                systemSummary, new PersonalDetailsFilter(home, Environment.UserName),
+                new ReportFolders(home, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)),
+                TimeProvider.System, options.ProblemReport),
+            bus, appThread, logs));
         // The hint count is asked while the window is being built (the faceplate dock's hint policy), before the
         // input stack registers the other handlers, so it is answered from here.
         var hintCounter = new HintCounter(stack.LibraryDatabase, logs);
@@ -150,7 +180,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Its frame clock, shared by the entities and the input stack.
         var frameClock = new DispatcherFrameClock();
         // MASTER CUE reaches the audio engine through this once the engine exists.
-        var masterCueOutput = new MasterCueOutput(new EqualPowerCrossfade());
+        var crossfade = new EqualPowerCrossfade();
+        var masterCueOutput = new MasterCueOutput(crossfade);
         // The mix recording's master tap: one for the app's life, so every router the engine builds (one per
         // output-device switch) feeds the same recording.
         var mixRecorder = new MixRecorder();
@@ -161,11 +192,13 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             mixRecordingPaths, bus, appThread, logs);
         bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
         mixRecordingFolder.Start();
+        // SHOLTO_ASSISTANT_SCREENSHOTS=1 → the assistant has a screenshot tool, for working on Sholto itself.
+        bool assistantScreenshots = Environment.GetEnvironmentVariable("SHOLTO_ASSISTANT_SCREENSHOTS") == "1";
         // The AI assistant switch: it answers SetAssistantAccess and owns the MCP adapter. It listens to nobody until
         // SholtoStartup starts it.
         var assistantAccess = new AssistantAccessSwitch(
             new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions,
-                options.Feature.Value.SetLists),
+                options.Feature.Value.SetLists, assistantScreenshots),
             stack.LibraryDatabase,
             new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.AssistantAccess), appThread, logs.Create("AssistantAccess"))),
             options.Feature.Value.Mcp, bus, logs.Create("AssistantAccess"));
@@ -205,7 +238,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
             options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, options.Magnetism, samplePool,
             // Behind Features.SetLists: off, the core builds no set list stack, so nothing handles its commands.
-            options.Feature.Value.SetLists ? options.SetList : null,
+            options.Feature.Value.SetLists ? options.SetList : null, options.Transition,
             new SectionLayoutFactory(stack.AnalysisStack.SongSegments, logs.Create("SongProfiles")), stack.AnalysisStack.BarFeatures, TimeProvider.System,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
@@ -223,9 +256,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
-        // The MCP screenshot tool's picture of the window. Behind Features.SetLists, like the tool. Not behind Features.Mcp: the
-        // AI assistant switch can let an assistant in later.
-        if (options.Feature.Value.SetLists)
+        // The MCP screenshot tool's picture of the window. Not behind Features.Mcp: the AI assistant switch can let an assistant in later.
+        if (assistantScreenshots)
             bus.Register<CaptureMainWindow, Task<WindowPicture?>>(new MainWindowCapture(
                 () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow));
         var iconFactory = new AppIconFactory();

@@ -64,7 +64,7 @@ public sealed class SetSongRowViewModel(Guid entryId, IThemeContext theme, ISong
 
     public string Title => _song.Title;
     public string Artist => _song.Artist;
-    public string BpmText => PlayedBpm(_song) is > 0 and var bpm ? bpm.ToString("F1", CultureInfo.InvariantCulture) : "";
+    public string BpmText => ShownBpm(_song) is > 0 and var bpm ? bpm.ToString("F1", CultureInfo.InvariantCulture) : "";
     public string? KeyText => _song.Key?.ToCamelot();
     public IBrush KeyBrush => _song.Key is { } key ? _theme.Current.CamelotPalette.KeyBrush(key) : Brushes.Transparent;
 
@@ -123,7 +123,7 @@ public sealed class SetSongRowViewModel(Guid entryId, IThemeContext theme, ISong
         _song = place.Song;
         _number = number;
         _arriving = before?.ToNext;
-        _bpmStep = before is not null && PlayedBpm(before.Song) > 0 && PlayedBpm(_song) > 0 ? PlayedBpm(_song) - PlayedBpm(before.Song) : 0;
+        _bpmStep = before is not null && ShownBpm(before.Song) > 0 && ShownBpm(_song) > 0 ? ShownBpm(_song) - ShownBpm(before.Song) : 0;
 
         // The same two songs keep their join, open or not; other neighbours are another join.
         if (_join is not null && place.ToNext is { } next && _join.Join.ToEntryId == next.ToEntryId) _join.Join = next;
@@ -134,7 +134,7 @@ public sealed class SetSongRowViewModel(Guid entryId, IThemeContext theme, ISong
     public void RefreshThemeBindings() => Notify(nameof(KeyBrush));
 
     /// <summary>The tempo a deck plays the song at: the grid's times the DJ's half/double choice.</summary>
-    private double PlayedBpm(SongProfile song) => song.Bpm * (song.BpmMultiplier > 0 ? song.BpmMultiplier : 1);
+    private double ShownBpm(SongProfile song) => song.Bpm * (song.BpmMultiplier > 0 ? song.BpmMultiplier : 1);
 
     /// <summary>An empty name means every property.</summary>
     private void Notify([CallerMemberName] string? name = null) =>

@@ -1,5 +1,7 @@
 using Sholto.App.Library.SetLists;
 using Sholto.App.SetLists;
+using Sholto.App.Transitions;
+using Sholto.Data.Transitions;
 using Sholto.Data.Cues;
 using Sholto.Data.SetLists;
 
@@ -21,7 +23,7 @@ internal sealed class HarbourFriday
 
     public SetListOptions Options { get; } = new();
 
-    public JoinCheck Check() => new(Microsoft.Extensions.Options.Options.Create(Options));
+    public JoinCheck Check() => new(new JoinLengths(new AutoLength(Microsoft.Extensions.Options.Options.Create(new TransitionOptions()))), Microsoft.Extensions.Options.Options.Create(Options));
 
     public SetListDetailFactory Details() => new(Check(), Microsoft.Extensions.Options.Options.Create(Options));
 
@@ -32,10 +34,14 @@ internal sealed class HarbourFriday
 
     /// <summary>A join from entry <paramref name="from"/> to the one after it, saved on the grids the songs have here.</summary>
     public StoredSetJoin Join(int from, SongProfile a, SongProfile b, int fromBar, int toBar, int length = 16) =>
-        new(Entry(from), Entry(from + 1), fromBar, toBar, length, JoinStyle.Blend, SecondsAt(a, fromBar), SecondsAt(b, toBar), a.Bpm, b.Bpm, "note");
+        new(Entry(from), Entry(from + 1), fromBar, toBar, Settings((TransitionLength)length), SecondsAt(a, fromBar), SecondsAt(b, toBar), a.Bpm, b.Bpm, "note");
 
     public SetListDetail Read(StoredSetList set, params SongProfile[] songs) =>
         Details().Create(set, songs.DistinctBy(song => song.TrackId).ToDictionary(song => song.TrackId));
+
+    /// <summary>This length, every stem stays.</summary>
+    public TransitionSettings Settings(TransitionLength length) =>
+        new(length, TransitionStemMove.Switch, new TransitionDeckSettings(true, true, true), new TransitionDeckSettings(true, true, true));
 
     public Guid Entry(int index) => new(index + 1, 0, 0, new byte[8]);
 

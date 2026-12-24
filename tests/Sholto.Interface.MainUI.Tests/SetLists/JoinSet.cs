@@ -2,6 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Library;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.Tests.SetLists;
 
@@ -19,7 +20,11 @@ internal sealed class JoinSet
 
     public SongProfile To { get; }
 
-    public SetListDetail Ready() => With(new SetJoin(Guid.Empty, Guid.Empty, JoinState.Ready) { FromBar = 152, ToBar = 16, LengthBars = 16, Note = "keep" });
+    /// <summary>16 bars, every stem stays.</summary>
+    public TransitionSettings Sixteen { get; } = new(TransitionLength.Sixteen, TransitionStemMove.Switch,
+        new TransitionDeckSettings(true, true, true), new TransitionDeckSettings(true, true, true));
+
+    public SetListDetail Ready() => With(new SetJoin(Guid.Empty, Guid.Empty, JoinState.Ready) { FromBar = 152, ToBar = 16, LengthBars = 16, Settings = Sixteen, Note = "keep" });
 
     public SetListDetail Unplanned() => With(new SetJoin(Guid.Empty, Guid.Empty, JoinState.Unplanned));
 

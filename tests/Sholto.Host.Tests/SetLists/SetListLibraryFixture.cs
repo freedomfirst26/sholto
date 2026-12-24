@@ -156,7 +156,7 @@ internal sealed class SetListLibraryFixture : IDisposable
             new EqualPowerCrossfade(), appThread, bus, clock, new UnavailableStemSeparator(), Options.Create(new LoadOptions()),
             Options.Create(new HotCueOptions()), _logs, Options.Create(new ManualLoopOptions()), Options.Create(new MemoryCueOptions()),
             rekordboxImportOptions: null, Options.Create(new AutoGainOptions()), Options.Create(new MagnetismOptions()), new BufferPool<float>(Options.Create(new BufferPoolOptions())),
-            Options.Create(new SetListOptions()), new SectionLayoutFactory(_sections, _logs.Create("SongProfiles")), _bars, TimeProvider.System)
+            Options.Create(new SetListOptions()), Options.Create(new TransitionOptions()), new SectionLayoutFactory(_sections, _logs.Create("SongProfiles")), _bars, TimeProvider.System)
             .Build(CreateDeck(0), CreateDeck(1));
 
         // What the lifecycle hands over once the database is open. The scan, which comes later here, files the songs into the

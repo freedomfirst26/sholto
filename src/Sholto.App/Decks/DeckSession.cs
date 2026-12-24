@@ -32,6 +32,7 @@ public sealed class DeckSession : IDeckSession
     private readonly IDeckPorts _ports;
     private readonly IDeckGain _gain;
     private readonly IDeckStemMix _stemMix;
+    private readonly IDeckChannel _channel;
     private readonly IDeckTuneEditor _tuneEditor;
     private readonly IDeckTempoControl _tempoControl;
     private readonly IDeckPlayPhase _playPhase;
@@ -49,7 +50,7 @@ public sealed class DeckSession : IDeckSession
     private bool _isScratching;
     private double _magneticGlowSec = -1;
 
-    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents, IDeckHeldEffects heldEffects,
+    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckChannel channel, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents, IDeckHeldEffects heldEffects,
         IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp callbackStamp)
     {
         _callbackStamp = callbackStamp;
@@ -59,6 +60,7 @@ public sealed class DeckSession : IDeckSession
         _gain.Changed += Raise;
         _stemMix = stemMix;
         _stemMix.Changed += Raise;
+        _channel = channel;
         _tuneEditor = tuneEditor;
         _tuneEditor.Changed += Raise;
         _tempoControl = tempoControl;
@@ -83,6 +85,7 @@ public sealed class DeckSession : IDeckSession
         // Publish the full starting picture so a subscriber that joins later is replayed it.
         _playPhase.PublishCurrent();
         _stemMix.PublishCurrent();
+        _channel.PublishCurrent();
         _heldEffects.PublishCurrent();
     }
 
@@ -183,6 +186,7 @@ public sealed class DeckSession : IDeckSession
         // in parallel so the published state matches.
         Reset.ResetControls();
         _stemMix.ResetForNewTrack();
+        _channel.ResetForNewTrack();
         // ResetControls also switches every held effect off on the audio side; say so.
         _heldEffects.ResetForNewTrack();
         Loading.BeginLoad(track.FilePath);
@@ -204,6 +208,7 @@ public sealed class DeckSession : IDeckSession
     public void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0)
     {
         Loading.LoadStreaming(filePath);
+        _channel.Reapply();
         _analysisEvents.Rebind();
         LoadedTrack = track;
         LoadState = DeckLoadState.Loaded;
@@ -221,6 +226,7 @@ public sealed class DeckSession : IDeckSession
     public void LoadTrack(Track track, string filePath, AudioSamples audio, double bpmMultiplier = 1.0)
     {
         Loading.Load(filePath, audio);
+        _channel.Reapply();
         // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
         // per-type events from the new instance reach the session.
         _analysisEvents.Rebind();
@@ -367,6 +373,8 @@ public sealed class DeckSession : IDeckSession
         _tempoControl.ResetBpmMultiplier();          // half/double back to unity
     }
 
+    public double GridBpm => _tempoControl.GridBpm;
+
     public double EffectiveBpm => _tempoControl.EffectiveBpm;
 
     // ---- Tempo fader and range -----------------------------------------------------------------
@@ -407,6 +415,13 @@ public sealed class DeckSession : IDeckSession
     public void ToggleEdit() => _tuneEditor.ToggleEdit();
     public void OpenEdit() => _tuneEditor.OpenEdit();
     public void CloseEdit() => _tuneEditor.CloseEdit();
+
+    // ---- EQ, filter, trim ----------------------------------------------------------------------
+    public void SetEq(int band, double value) => _channel.SetEq(band, value);
+
+    public void SetFilter(double position) => _channel.SetFilter(position);
+
+    public void SetTrim(double position) => _channel.SetTrim(position);
 
     // ---- Stems ---------------------------------------------------------------------------------
     public bool VocalsActive
@@ -459,6 +474,8 @@ public sealed class DeckSession : IDeckSession
         }
     }
 
+    public bool IsBraking { get; set; }
+
     /// <summary>True while a platter scratch is in flight on this deck (including the ~100 ms release decay
     /// back to rest); set by the scratch engine (<see cref="IsScrubbing"/> is the jog seek's). Gates
     /// magnetism/quantize so a beat-snap seek can't fire mid-scratch.</summary>
@@ -500,10 +517,10 @@ public sealed class DeckSession : IDeckSession
 
     public void SetCrossfadeGain(float gain) => _gain.SetCrossfadeGain(gain);
 
-    public double AutomationGain
+    public bool HeldForStart
     {
-        get => _gain.AutomationGain;
-        set => _gain.AutomationGain = value;
+        get => _gain.HeldForStart;
+        set => _gain.HeldForStart = value;
     }
 
     /// <summary>Headphone cue (PFL) membership: the deck is summed into the ch3-4 headphone mix at full

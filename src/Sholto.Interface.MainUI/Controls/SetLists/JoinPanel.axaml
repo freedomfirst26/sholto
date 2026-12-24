@@ -48,20 +48,8 @@
     <Panel DataContext="{Binding Panel}">
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="92,28,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
                     Classes.off="{Binding !CanEdit, FallbackValue=False}" IsEnabled="{Binding CanEdit, FallbackValue=False}">
-            <Button Name="BlendButton" Classes="tool" Classes.lit="{Binding IsBlend, FallbackValue=False}" Width="40" Click="OnBlendClick"
-                    ToolTip.Tip="Blend: one song fades out while the other fades in" AutomationProperties.Name="Blend">
-                <Viewbox Width="20" Height="20"><Panel Width="24" Height="24">
-                    <Path Data="{StaticResource TransitionBlendIcon}" Fill="{Binding $parent[Button].Foreground}"/>
-                </Panel></Viewbox>
-            </Button>
-            <Button Name="CutButton" Classes="tool" Classes.lit="{Binding IsCut, FallbackValue=False}" Width="40" Click="OnCutClick"
-                    ToolTip.Tip="Cut: straight from one song to the other" AutomationProperties.Name="Cut">
-                <Viewbox Width="20" Height="20"><Panel Width="24" Height="24">
-                    <Path Data="{StaticResource TransitionCutIcon}" Fill="{Binding $parent[Button].Foreground}"/>
-                </Panel></Viewbox>
-            </Button>
-            <Border Width="96" Height="32" Margin="6,0,0,0" CornerRadius="6" BorderThickness="1" Background="{DynamicResource SholtoSurface}"
-                    BorderBrush="{DynamicResource SholtoBorder}" ToolTip.Tip="How many bars both songs play">
+            <Border Width="148" Height="32" CornerRadius="6" BorderThickness="1" Background="{DynamicResource SholtoSurface}"
+                    BorderBrush="{DynamicResource SholtoBorder}" ToolTip.Tip="The bars from IN to OUT. Auto lets Sholto pick, so both songs' phrases finish together">
                 <Panel>
                     <Button Name="ShorterButton" Classes="tool step" Content="−" HorizontalAlignment="Left" Click="OnShorterClick"
                             IsEnabled="{Binding CanShorten, FallbackValue=False}" AutomationProperties.Name="Shorter"/>
@@ -71,6 +59,12 @@
                             IsEnabled="{Binding CanLengthen, FallbackValue=False}" AutomationProperties.Name="Longer"/>
                 </Panel>
             </Border>
+            <Button Name="EditJoinButton" Classes="tool" Classes.lit="{Binding HasStemMoves, FallbackValue=False}" Width="40" Click="OnEditClick"
+                    ToolTip.Tip="Length and stems of this transition" AutomationProperties.Name="Edit this transition">
+                <Viewbox Width="17" Height="17"><Panel Width="24" Height="24">
+                    <Path Data="{StaticResource TransitionPencilIcon}" Fill="{Binding $parent[Button].Foreground}"/>
+                </Panel></Viewbox>
+            </Button>
         </StackPanel>
 
         <!-- How the incoming song fits: its key, whether it mixes, and what its tempo is shifted by. -->
@@ -98,8 +92,7 @@
 
         <s:JoinCanvas Name="SongPair" Margin="308,10,78,10" Picture="{Binding Picture}"
                       Palette="{DynamicResource SholtoMinimapPalette}" WaveformPalette="{DynamicResource SholtoWaveformPalette}"
-                      StyleStrategy="{DynamicResource SholtoWaveformStyle}"
-                      OutgoingBrush="{DynamicResource SholtoTextBright}" IncomingBrush="{DynamicResource SholtoMint}"/>
+                      StyleStrategy="{DynamicResource SholtoWaveformStyle}" Ink="{DynamicResource SholtoBgDeep}"/>
         <!-- A song that cannot be drawn: its half shows why. -->
         <Grid RowDefinitions="*,*" Margin="308,14,78,14" IsHitTestVisible="False">
             <s:JoinNode Icon="{Binding FromIcon, FallbackValue=Analyse}" IsVisible="{Binding ShowFromIcon, FallbackValue=False}" HorizontalAlignment="Center" VerticalAlignment="Center"/>

@@ -8,9 +8,9 @@ using Sholto.Data.Timing;
 
 namespace Sholto.App.SetLists;
 
-/// <summary>Builds the <see cref="ISetPlayer"/> over the decks and the phrase transition.</summary>
+/// <summary>Builds the <see cref="ISetPlayer"/> over the decks and the planned joins the phrase transition reads.</summary>
 public interface ISetPlayerFactory
 {
-    ISetPlayer Create(IDecks decks, IPlannedTransitions transitions, ICommandHandler<LoadTrackIntoDeck> loader, ISetListReader reader,
+    ISetPlayer Create(IDecks decks, IPlannedJoins joins, ICommandHandler<LoadTrackIntoDeck> loader, ISetListReader reader,
         IFrameClock clock, IEventPublisher publisher, IOptions<SetListOptions> options, ILogFactory logs);
 }

@@ -1,4 +1,5 @@
 using Sholto.Data.Library;
+using Sholto.Music;
 
 namespace Sholto.App.Analysis.Harmony;
 
@@ -28,16 +29,10 @@ public readonly record struct Key(int PitchClass, bool IsMajor)
     public HarmonicMatchResult Compatibility(Key other)
     {
         // Compare on Camelot numbers, which is what "adjacent on the wheel" means.
-        int na = CamelotNumber;
-        int nb = other.CamelotNumber;
+        int steps = new CamelotPosition(CamelotNumber).StepsTo(new CamelotPosition(other.CamelotNumber));
 
-        if (na == nb) return HarmonicMatchResult.Perfect; // identical, or relative maj/min
-
-        int diff = Math.Abs(na - nb);
-        // Distance is around a 12-position ring, so 11 apart actually = 1 step.
-        if (diff > 6) diff = 12 - diff;
-
-        if (diff == 1) return IsMajor == other.IsMajor ? HarmonicMatchResult.Close : HarmonicMatchResult.EnergyBoost;
+        if (steps == 0) return HarmonicMatchResult.Perfect; // identical, or relative maj/min
+        if (steps == 1) return IsMajor == other.IsMajor ? HarmonicMatchResult.Close : HarmonicMatchResult.EnergyBoost;
         return HarmonicMatchResult.Far;
     }
 

@@ -855,10 +855,10 @@ public sealed class DeckViewModel :
     /// <summary>This deck's phrase-transition window on the waveform; null with none queued or running.</summary>
     public WaveformTransitionWindow? TransitionWindow => _transitionWindow;
 
-    /// <summary>The phrase line in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    /// <summary>The IN marker in this deck's track seconds, for the minimap bracket; null with no window.</summary>
     public double? TransitionLineSec => _transitionWindow?.LineSec;
 
-    /// <summary>The window's end in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    /// <summary>The OUT marker in this deck's track seconds, for the minimap bracket; null with no window.</summary>
     public double? TransitionEndSec => _transitionWindow?.EndSec;
 
     // ---- Song sections (see IDeckSectionMap) --------------------------------------------------
@@ -893,7 +893,7 @@ public sealed class DeckViewModel :
     public bool GridTuneActive => _editOpen;
 
     /// <summary>Live playback speed multiplier (1.0 = unity). Bound to the waveform so its visual width
-    /// compresses/stretches with the tempo fader and the half/double button.</summary>
+    /// compresses/stretches with the tempo fader.</summary>
     public double PlaybackSpeed => _playbackSpeed;
 
     /// <summary>Device pixels one waveform detail column is drawn across (from the waveform style options; fixed for the run).</summary>

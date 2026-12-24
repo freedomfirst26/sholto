@@ -72,7 +72,7 @@ public sealed class HeadlessCoreFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
             rekordboxImportOptions: null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MagnetismOptions()),
             new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
-            setListOptions: null, new SectionLayoutFactory(sectionAnalyzer, _logs.Create("Deck")), barFeatures, TimeProvider.System).Build(deck1, deck2);
+            setListOptions: null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Transitions.TransitionOptions()), new SectionLayoutFactory(sectionAnalyzer, _logs.Create("Deck")), barFeatures, TimeProvider.System).Build(deck1, deck2);
 
         var decks = capturingFactory.Created.ToArray();
         decks[0].AttachEngine(engine, _deckFactory.DeckFormat);

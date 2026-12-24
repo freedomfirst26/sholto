@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using Sholto.App.Library;
 using Sholto.App.SetLists;
 using Sholto.App.Tests.Transitions;
@@ -6,10 +5,12 @@ using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Surface;
+using Sholto.Data.Transitions;
+using Sholto.App.Transitions;
 
 namespace Sholto.App.Tests.SetLists;
 
-/// <summary>A set player over the two simulated decks of <see cref="TransitionSim"/>, with a recording transition port, a
+/// <summary>A set player over the two simulated decks of <see cref="TransitionSim"/>, with the conductor's word given by the test, a
 /// loader that lands a song at once (unless told not to) and a set the test writes. Songs are named by a letter. Both decks
 /// start out stopped, holding songs of the DJ's own.</summary>
 internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
@@ -25,14 +26,12 @@ internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
     {
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Subscribe(_events);
-        Player = new SetPlayer(Decks.Decks, Transitions, this, Reader, Settle, Decks.Clock, bus, Options.Create(new SetListOptions()),
+        Player = new SetPlayer(Decks.Decks, Decks.PlannedJoins, this, Reader, Settle, Decks.Clock, bus,
             new RecordingLogFactory().Create("SetPlayer"));
         Player.Start();
     }
 
     public TransitionSim Decks { get; } = new();
-
-    public RecordingPlannedTransitions Transitions { get; } = new();
 
     public RecordingTempoSettle Settle { get; } = new();
 
@@ -46,6 +45,9 @@ internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
     /// <summary>Loads stay "loading" until <see cref="Land"/>.</summary>
     public bool HoldLoads { get; set; }
 
+    /// <summary>What a queue of <paramref name="deck"/> would find now.</summary>
+    public PlannedJoin? OfferedInto(int deck) => Decks.PlannedJoins.Into(deck);
+
     public IReadOnlyList<SetPlayChanged> Events => _events.Received;
 
     public SetPlayChanged Last => _events.Received[^1];
@@ -55,8 +57,12 @@ internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
     {
         var entry = Guid.NewGuid();
         return new SetSong(entry, new SongProfile(Guid.NewGuid(), profile) { FilePath = PathOf(letter), Title = letter },
-            new SetJoin(entry, Guid.Empty, state) { FromBar = fromBar, ToBar = 8, LengthBars = 16, Style = JoinStyle.Blend });
+            new SetJoin(entry, Guid.Empty, state) { FromBar = fromBar, ToBar = 8, LengthBars = 16, Settings = Settings });
     }
+
+    /// <summary>What every planned join here asks for: 16 bars, the outgoing vocals leave.</summary>
+    public TransitionSettings Settings { get; } = new(TransitionLength.Sixteen, TransitionStemMove.Switch,
+        Out: new TransitionDeckSettings(Drums: true, Vocals: false, Instrumental: true), In: new TransitionDeckSettings(true, true, true));
 
     public string PathOf(string letter) => $"/music/{letter}.mp3";
 
@@ -79,6 +85,13 @@ internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
     public void Delete() => Player.Handle(new SetListsChanged(_setId, _revision, Deleted: true));
 
     public void Press(Guid from = default) => Player.Handle(new StartSetList(_setId, from, _origin));
+
+    /// <summary>LOAD NEXT.</summary>
+    public void LoadNext() => Player.Handle(new LoadNextSetSong(_origin));
+
+    /// <summary>The conductor says where the transition into <paramref name="toDeck"/> stands; the DJ queued it.</summary>
+    public void Transition(TransitionStage stage, int toDeck = 1, int barsToGo = 0) =>
+        Player.Handle(new TransitionChanged(stage, 1 - toDeck, toDeck, 40, 8, 16, barsToGo, 0, false, TransitionRefusal.None));
 
     public void Stop() => Player.Handle(new StopSetList(_origin));
 

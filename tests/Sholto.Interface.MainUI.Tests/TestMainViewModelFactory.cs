@@ -63,7 +63,7 @@ internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutori
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MagnetismOptions()),
             new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
-            setListOptions: null, new SectionLayoutFactory(sections, new RecordingLogFactory().Create("Deck")), barFeatures, TimeProvider.System).Build(deck1, deck2);
+            setListOptions: null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Transitions.TransitionOptions()), new SectionLayoutFactory(sections, new RecordingLogFactory().Create("Deck")), barFeatures, TimeProvider.System).Build(deck1, deck2);
         var rows = new LibraryRowsViewModel(bus, new TrackRowFactory(themes.Context));
         var deckViewModels = new DeckViewModelFactory(
             bus, bus, themes.Context, Options.Create(new FeatureOptions()), Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()),

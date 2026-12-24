@@ -3,6 +3,7 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Browsing;
 using Sholto.App.Decks;
+using Sholto.App.Transitions;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
@@ -11,7 +12,7 @@ namespace Sholto.App.SetLists;
 
 /// <inheritdoc cref="ISetListStackFactory"/>
 public sealed class SetListStackFactory(ILibrarySession library, ILibraryCatalog catalog, ILibraryAnalysisRunner runner,
-    ISectionLayoutFactory layouts, IBarFeatureExtractor bars, IVocalRegionsFactory vocals, IAppThread appThread, IEventPublisher publisher,
+    ISectionLayoutFactory layouts, IBarFeatureExtractor bars, IVocalRegionsFactory vocals, IAutoLength autoLength, IAppThread appThread, IEventPublisher publisher,
     TimeProvider time, IOptions<SetListOptions> options, ILogFactory logs) : ISetListStackFactory
 {
     private readonly ILibrarySession _library = library;
@@ -20,6 +21,7 @@ public sealed class SetListStackFactory(ILibrarySession library, ILibraryCatalog
     private readonly ISectionLayoutFactory _layouts = layouts;
     private readonly IBarFeatureExtractor _bars = bars;
     private readonly IVocalRegionsFactory _vocals = vocals;
+    private readonly IAutoLength _autoLength = autoLength;
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;
     private readonly TimeProvider _time = time;
@@ -33,7 +35,7 @@ public sealed class SetListStackFactory(ILibrarySession library, ILibraryCatalog
         var stores = new SetListStoreHolder();
         var songs = new SongProfileReader(_library, stores, new AdjustedAnalysisReader(stores),
             new SongProfileFactory(_layouts, _bars, _vocals), _options, songLog);
-        var joins = new JoinCheck(_options);
+        var joins = new JoinCheck(new JoinLengths(_autoLength), _options);
         var reader = new SetListReader(stores, songs, new SetListDetailFactory(joins, _options), _appThread);
         return new SetListStack(
             stores,

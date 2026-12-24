@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.SetLists;
 using Sholto.Interface.MainUI.Tests.HeadlessWindows;
@@ -54,7 +55,7 @@ public class SetListWindowTests
             var shadow = rig.Window.FindControl<Control>("ListShadow")!;
             var divider = rig.Window.FindControl<Control>("SetListDivider")!;
             Assert.True(divider.IsVisible && !shadow.IsVisible);
-            Assert.Equal(["Blend", "Tempo"], Nodes(rig.Window).Select(node => node.Icon.ToString()));
+            Assert.Equal(["Ready", "Tempo"], Nodes(rig.Window).Select(node => node.Icon.ToString()));
 
             Click(rig.Window, rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ShowTrackListButton"));
 
@@ -153,7 +154,7 @@ public class SetListWindowTests
             rig.Window.Settle();
 
             var draft = Assert.Single(Assert.Single(sets.Joins).Joins);
-            Assert.Equal((152, 16, 8), (draft.FromBar, draft.ToBar, draft.LengthBars));
+            Assert.Equal((152, 16, TransitionLength.Eight), (draft.FromBar, draft.ToBar, draft.Settings.Length));
 
             rig.Window.MouseDown(At(16), MouseButton.Left);
             rig.Window.MouseMove(At(19.1), RawInputModifiers.Alt);
@@ -163,6 +164,31 @@ public class SetListWindowTests
             rig.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
             rig.Window.Settle();
             Assert.DoesNotContain(rig.Window.GetVisualDescendants().OfType<JoinCanvas>(), c => c.IsEffectivelyVisible);
+        }
+        finally { rig.Window.Close(); }
+    }
+
+    /// <summary>One editor for a transition's length and stems: the same one the chip's pencil opens.</summary>
+    [Fact]
+    public async Task The_pencil_of_a_join_opens_the_transition_editor_and_apply_saves_the_join()
+    {
+        var (rig, sets) = await OpenAsync(new JoinSet().Ready());
+        try
+        {
+            Click(rig.Window, Nodes(rig.Window)[0]);
+            Click(rig.Window, rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "EditJoinButton" && b.IsEffectivelyVisible));
+
+            var editor = rig.Vm.TransitionEditor;
+            Assert.True(editor.IsOpen);
+            Assert.Equal(("PLANNED JOIN", "Glass Harbour → Night Ferry"), (editor.Eyebrow, editor.Title));
+            Assert.True(editor.IsSixteen);
+            editor.Out.Vocals = false;
+            editor.Confirm();
+
+            var draft = Assert.Single(Assert.Single(sets.Joins).Joins);
+            Assert.False(draft.Settings.Out.Vocals);
+            Assert.False(editor.IsOpen);
+            Assert.Empty(rig.Sender.Sent.OfType<ChangeTransitionSettings>());   // no transition is under way, and none is touched
         }
         finally { rig.Window.Close(); }
     }
@@ -241,10 +267,11 @@ public class SetListWindowTests
     [Fact]
     public async Task Start_is_not_there_while_phrase_transitions_are_off()
     {
-        var (rig, _) = await OpenAsync(JoinState.Ready);
+        var (rig, _) = await OpenAsync(new FeatureOptions { SetLists = true, PhraseTransitions = false }, JoinState.Ready);
         try
         {
             Assert.False(rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SetPlayButton").IsEffectivelyVisible);
+            Assert.False(rig.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "LoadNextButton").IsEffectivelyVisible);
         }
         finally { rig.Window.Close(); }
     }

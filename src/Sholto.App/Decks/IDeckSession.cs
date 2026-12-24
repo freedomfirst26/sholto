@@ -8,6 +8,7 @@ using Sholto.App.Library;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
 using Sholto.Data.Loading;
+using Sholto.Data.Mixer;
 using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 
@@ -16,8 +17,8 @@ namespace Sholto.App.Decks;
 /// <summary>One deck's app state and logic, headless: no Avalonia types. It is the deck's
 /// <see cref="IDeckPorts"/> plus everything the app decides about it (load state, the CanPlay gate, play
 /// phase and end-of-track flash, BPM multiplier, tempo range, fader pickup, stems, cue, echo, markers,
-/// segments, grid edit). It publishes <see cref="DeckPlayStateChanged"/>, <see cref="StemMuteChanged"/>
-/// and <see cref="EchoChanged"/> on the bus; it raises <see cref="Changed"/> for everything else, which
+/// segments, grid edit). It publishes <see cref="DeckPlayStateChanged"/>, <see cref="StemMuteChanged"/>,
+/// <see cref="DeckChannelChanged"/> and <see cref="EchoChanged"/> on the bus; it raises <see cref="Changed"/> for everything else, which
 /// <see cref="DeckEventPublisher"/> republishes as bus events (what the deck view model follows). All
 /// members run on the app thread.</summary>
 public interface IDeckSession : IDeckPorts
@@ -129,6 +130,10 @@ public interface IDeckSession : IDeckPorts
     // ---- BPM, tempo ---------------------------------------------------------------------------
     double BpmMultiplier { get; }
 
+    /// <inheritdoc cref="IDeckTempoControl.GridBpm"/>
+    double GridBpm { get; }
+
+    /// <inheritdoc cref="IDeckTempoControl.EffectiveBpm"/>
     double EffectiveBpm { get; }
 
     void ToggleBpmOverride();
@@ -191,6 +196,17 @@ public interface IDeckSession : IDeckPorts
     void OpenEdit();
     void CloseEdit();
 
+    // ---- EQ, filter, trim ---------------------------------------------------------------------
+    /// <summary>The DJ sets one EQ band (0 low, 1 mid, 2 high), 0 to 1, 0.5 flat. Publishes
+    /// <see cref="DeckChannelChanged"/> when it changes; <see cref="IDeckPorts.Effects"/> alone would not.</summary>
+    void SetEq(int band, double value);
+
+    /// <summary>The DJ sets the filter, 0 to 1, 0.5 off. Publishes as <see cref="SetEq"/> does.</summary>
+    void SetFilter(double position);
+
+    /// <summary>The DJ sets the trim, 0 to 1, 0.5 unity. Publishes as <see cref="SetEq"/> does; a track load keeps it.</summary>
+    void SetTrim(double position);
+
     // ---- Stems --------------------------------------------------------------------------------
     bool DrumsActive { get; set; }
     bool VocalsActive { get; set; }
@@ -202,6 +218,9 @@ public interface IDeckSession : IDeckPorts
     // ---- Performance flags --------------------------------------------------------------------
     bool IsScrubbing { get; set; }
     bool IsScratching { get; set; }
+
+    /// <summary>A PLAY press is spinning the deck down to a stop, as a turntable does; <see cref="IsScratching"/> is true too.</summary>
+    bool IsBraking { get; set; }
     double MagneticGlowSec { get; set; }
 
     // ---- Mixer, cue, echo ---------------------------------------------------------------------
@@ -218,10 +237,10 @@ public interface IDeckSession : IDeckPorts
 
     void SetCrossfadeGain(float gain);
 
-    /// <summary>Automation gain 0..1 (default 1), multiplied into the mixer volume on top of the DJ's
-    /// channel x crossfade gain. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or
-    /// <see cref="IsMuted"/>, and raises no change.</summary>
-    double AutomationGain { get; set; }
+    /// <summary>True while a queued deck runs up to its entry (a phrase transition's pre-roll): it plays, but the speakers do
+    /// not get it yet. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or <see cref="IsMuted"/>, and
+    /// raises no change.</summary>
+    bool HeldForStart { get; set; }
 
     bool CueActive { get; set; }
 

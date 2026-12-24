@@ -10,7 +10,7 @@ namespace Sholto.Interface.MainUI.Tests.SetLists;
 
 /// <summary>A set of four songs in memory, its rows, and the playing-set view model over a real bus. The test speaks for the
 /// App's set player.</summary>
-internal sealed class SetPlayRig : ICommandHandler<StartSetList>, ICommandHandler<StopSetList>
+internal sealed class SetPlayRig : ICommandHandler<StartSetList>, ICommandHandler<StopSetList>, ICommandHandler<LoadNextSetSong>
 {
     public SetPlayRig()
     {
@@ -18,6 +18,7 @@ internal sealed class SetPlayRig : ICommandHandler<StartSetList>, ICommandHandle
         var logs = new RecordingLogFactory();
         Bus.Register<StartSetList>(this);
         Bus.Register<StopSetList>(this);
+        Bus.Register<LoadNextSetSong>(this);
         Sets = new MemorySetLists(Bus);
         Set = Planned(new DemoSet().With("Harbour Friday", JoinState.Ready, JoinState.Ready, JoinState.Ready), 152, 16);
         Sets.PutSilently(Set);
@@ -63,6 +64,8 @@ internal sealed class SetPlayRig : ICommandHandler<StartSetList>, ICommandHandle
     public void Handle(in StartSetList command) => Sent.Add(command);
 
     public void Handle(in StopSetList command) => Sent.Add(command);
+
+    public void Handle(in LoadNextSetSong command) => Sent.Add(command);
 
     private Guid Id(int song) => song < Set.Songs.Count ? Set.Songs[song].EntryId : Guid.Empty;
 }

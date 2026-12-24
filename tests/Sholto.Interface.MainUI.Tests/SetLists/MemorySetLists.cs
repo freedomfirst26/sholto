@@ -1,5 +1,6 @@
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.Tests.SetLists;
 
@@ -9,6 +10,9 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
     IQueryHandler<GetSetList, Task<SetListDetail?>>, IQueryHandler<GetSongOverview, Task<SongOverview?>>,
     ICommandHandler<SaveSetList>, ICommandHandler<SetJoins>
 {
+    /// <summary>What Auto gives here.</summary>
+    public const int AutoBars = 32;
+
     private readonly DataBus _bus;
     private readonly List<SetListDetail> _sets = [];
 
@@ -103,7 +107,8 @@ internal sealed class MemorySetLists : IQueryHandler<GetSetLists, Task<IReadOnly
         {
             ToNext = place.ToNext! with
             {
-                State = JoinState.Ready, FromBar = draft.FromBar, ToBar = draft.ToBar, LengthBars = draft.LengthBars, Style = draft.Style, Note = draft.Note,
+                State = JoinState.Ready, FromBar = draft.FromBar, ToBar = draft.ToBar, Settings = draft.Settings, Note = draft.Note,
+                LengthBars = draft.Settings.Length == TransitionLength.Auto ? AutoBars : (int)draft.Settings.Length,
             },
         }).ToArray();
         var saved = old with { Revision = old.Revision + 1, Songs = songs };

@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text.Json;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Mcp.Replies;
 
 namespace Sholto.Interface.Mcp.SetListTools;
@@ -61,13 +63,26 @@ public sealed class SetListReplyWriter : ISetListReplyWriter
         json.WriteNumber("leave_bar", join.FromBar);
         json.WriteNumber("enter_bar", join.ToBar);
         json.WriteNumber("length_bars", join.LengthBars);
-        json.WriteSnake("style", join.Style);
+        json.WriteString("length", join.Settings.Length == TransitionLength.Auto ? "auto" : ((int)join.Settings.Length).ToString(CultureInfo.InvariantCulture));
+        json.WriteSnake("stem_move", join.Settings.StemMove);
+        WriteMoving(json, "out_stems", join.Settings.Out);
+        WriteMoving(json, "in_stems", join.Settings.In);
         json.WriteRoundedTo("tempo_change_percent", join.TempoChangePercent, PercentDecimals);
         if (join.VocalsOverlap is { } overlap) json.WriteBoolean("vocals_overlap", overlap);
         else json.WriteNull("vocals_overlap");
         json.WriteBoolean("leave_on_phrase_line", join.LeavesOnPhraseLine);
         json.WriteBoolean("enter_on_phrase_line", join.EntersOnPhraseLine);
         json.WriteString("note", join.Note);
+    }
+
+    /// <summary>The stems that move, as <c>set_joins</c> takes them.</summary>
+    private void WriteMoving(Utf8JsonWriter json, string name, TransitionDeckSettings staying)
+    {
+        json.WriteStartArray(name);
+        if (!staying.Drums) json.WriteStringValue("drums");
+        if (!staying.Vocals) json.WriteStringValue("vocals");
+        if (!staying.Instrumental) json.WriteStringValue("instrumental");
+        json.WriteEndArray();
     }
 
     private string? Fix(JoinState state) => state switch
@@ -78,7 +93,7 @@ public sealed class SetListReplyWriter : ISetListReplyWriter
         JoinState.NeedsCheck => "A beat grid changed since this was planned: check the bars and send the join again with set_joins.",
         JoinState.PastEnd => "Leave or enter earlier, or shorten the join, so it ends inside both songs.",
         JoinState.Overlaps => "Two joins overlap inside one song: move or shorten one of them.",
-        JoinState.TempoTooFar => "The tempos are too far apart to match: put a song with a closer tempo here.",
+        JoinState.TempoTooFar => "The tempos are too far apart to match, or only one of the two songs has its BPM halved or doubled: put another song here, or ask the DJ to correct the BPM.",
         _ => null,
     };
 }

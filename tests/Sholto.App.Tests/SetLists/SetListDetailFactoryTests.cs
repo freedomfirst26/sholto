@@ -1,6 +1,7 @@
 using Sholto.App.Library.SetLists;
 using Sholto.Data.Cues;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 using Xunit;
 
 namespace Sholto.App.Tests.SetLists;
@@ -28,7 +29,7 @@ public class SetListDetailFactoryTests
         Assert.Equal([A, B, C], detail.Songs.Select(song => song.Song));
         var first = detail.Songs[0].ToNext!;
         Assert.Equal((_set.Entry(0), _set.Entry(1), JoinState.Ready), (first.FromEntryId, first.ToEntryId, first.State));
-        Assert.Equal((152, 16, 16, JoinStyle.Blend, "note"), (first.FromBar, first.ToBar, first.LengthBars, first.Style, first.Note));
+        Assert.Equal((152, 16, 16, _set.Settings(TransitionLength.Sixteen), "note"), (first.FromBar, first.ToBar, first.LengthBars, first.Settings, first.Note));
         Assert.Equal(-0.40, first.TempoChangePercent!.Value, 2);
         Assert.True(first.LeavesOnPhraseLine);
         Assert.True(first.EntersOnPhraseLine);
@@ -182,15 +183,24 @@ public class SetListDetailFactoryTests
     }
 
     [Fact]
-    public void A_song_the_DJ_halved_or_doubled_is_judged_and_timed_at_the_tempo_it_plays()
+    public void The_half_or_double_choice_corrects_the_number_not_the_speed()
     {
         var halved = A with { BpmMultiplier = 0.5 };
-        var doubled = A with { Bpm = 62, BpmMultiplier = 2 };
-        JoinState StateFrom(SongProfile from) => _set.Read(_set.Set([from, B], _set.Join(0, from, B, 152, 16)), from, B).Songs[0].ToNext!.State;
+        var halvedNext = B with { BpmMultiplier = 0.5 };
 
-        Assert.Equal(JoinState.TempoTooFar, StateFrom(halved));
-        Assert.Equal(JoinState.Ready, StateFrom(doubled));
-        Assert.Equal(184 * 240 / 62.0, _set.Read(_set.Set([halved]), halved).PlayedSeconds, 0.001);
+        Assert.Equal(184 * 240 / 124.0, _set.Read(_set.Set([halved]), halved).PlayedSeconds, 0.001);
+        Assert.Equal(JoinState.Ready, JoinOf(halved, halvedNext).State);
+        Assert.Equal(-0.40, JoinOf(halved, halvedNext).TempoChangePercent!.Value, 2);
+    }
+
+    /// <summary>The phrase transition refuses such a pair, so the set must not call it ready.</summary>
+    [Fact]
+    public void Songs_whose_corrections_differ_are_never_ready()
+    {
+        Assert.Equal(JoinState.TempoTooFar, JoinOf(A with { BpmMultiplier = 0.5 }, B).State);
+        Assert.Equal(JoinState.TempoTooFar, JoinOf(A, B with { BpmMultiplier = 2 }).State);
+        // The shown numbers would match here, 124 and 124.5, but the music would not: 62 against 124.5.
+        Assert.Equal(JoinState.TempoTooFar, JoinOf(A with { Bpm = 62, BarPeriodSec = 240 / 62.0, BpmMultiplier = 2 }, B).State);
     }
 
     [Fact]

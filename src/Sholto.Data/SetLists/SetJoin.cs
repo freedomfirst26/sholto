@@ -1,3 +1,5 @@
+using Sholto.Data.Transitions;
+
 namespace Sholto.Data.SetLists;
 
 /// <summary>The join between two neighbours in a set, read against today's grids. Bars count from 0, the first downbeat.
@@ -9,8 +11,12 @@ public sealed record SetJoin(Guid FromEntryId, Guid ToEntryId, JoinState State)
 
     /// <summary>The bar the incoming song enters on.</summary>
     public int ToBar { get; init; }
+
+    /// <summary>The bars from IN to OUT; with the length on Auto, what Auto gives these two songs on these bars.</summary>
     public int LengthBars { get; init; }
-    public JoinStyle Style { get; init; }
+
+    /// <summary>What the phrase transition starts from when the DJ queues this join: its length and stems.</summary>
+    public TransitionSettings Settings { get; init; }
     public string Note { get; init; } = "";
 
     /// <summary>How far the incoming song's tempo is shifted to match.</summary>

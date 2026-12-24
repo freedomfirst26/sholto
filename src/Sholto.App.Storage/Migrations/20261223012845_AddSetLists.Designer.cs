@@ -302,8 +302,18 @@ namespace Sholto.App.Storage.Migrations
                     b.Property<double>("FromSec")
                         .HasColumnType("REAL");
 
-                    b.Property<int>("LengthBars")
+                    b.Property<bool>("InDrums")
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool>("InInstrumental")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("InVocals")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Length")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Note")
                         .IsRequired()
@@ -312,7 +322,16 @@ namespace Sholto.App.Storage.Migrations
                         .HasColumnType("TEXT")
                         .HasDefaultValue("");
 
-                    b.Property<string>("Style")
+                    b.Property<bool>("OutDrums")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("OutInstrumental")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("OutVocals")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StemMove")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

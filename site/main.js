@@ -14,6 +14,7 @@
     ['Scratch and backspin like vinyl','#platter','jog backspin'],
     ['Magnalock: beats that snap together, and stay','#snap','magnalock sync bpm phase magnet'],
     ['Your controller, drawn on screen','#controller','FLX4'],
+    ['Supported devices','#devices','controllers DDJ-FLX4 DDJ-400'],
     ['Make it yours','#themes','themes'],
     ['One command','#install','install linux'],
     ['Before you install','#faq','faq']

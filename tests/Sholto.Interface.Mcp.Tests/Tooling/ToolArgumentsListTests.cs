@@ -53,6 +53,19 @@ public sealed class ToolArgumentsListTests
     public void Ids_refuses(string json, string message) =>
         AssertRefused(message, () => Args(json).Ids("ids", 1, 3));
 
+    [Fact]
+    public void Choices_are_the_allowed_words_and_none_when_left_out()
+    {
+        string[] allowed = ["drums", "vocals"];
+
+        Assert.Equal(["vocals", "drums"], Args("""{"stems":["Vocals","drums"]}""").Choices("stems", allowed));
+        Assert.Empty(Args("{}").Choices("stems", allowed));
+        Assert.Empty(Args("""{"stems":[]}""").Choices("stems", allowed));
+        AssertRefused("stems must be a list", () => Args("""{"stems":"drums"}""").Choices("stems", allowed));
+        AssertRefused("stems[1] must be one of: drums, vocals", () => Args("""{"stems":["drums","bass"]}""").Choices("stems", allowed));
+        AssertRefused("stems[1] is given twice", () => Args("""{"stems":["drums","drums"]}""").Choices("stems", allowed));
+    }
+
     private ToolArguments Args(string json) => new(JsonDocument.Parse(json).RootElement);
 
     private void AssertRefused(string message, Func<object?> read) =>

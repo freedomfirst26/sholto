@@ -1,4 +1,4 @@
-using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App.Storage.Entities;
 
@@ -11,8 +11,16 @@ internal sealed class SetListJoin
     public Guid ToEntryId { get; set; }
     public int FromBar { get; set; }
     public int ToBar { get; set; }
-    public int LengthBars { get; set; }
-    public JoinStyle Style { get; set; }
+    public TransitionLength Length { get; set; }
+    public TransitionStemMove StemMove { get; set; }
+
+    // Which stems stay on the outgoing song and are there from the start on the incoming one.
+    public bool OutDrums { get; set; }
+    public bool OutVocals { get; set; }
+    public bool OutInstrumental { get; set; }
+    public bool InDrums { get; set; }
+    public bool InVocals { get; set; }
+    public bool InInstrumental { get; set; }
     public double FromSec { get; set; }
     public double ToSec { get; set; }
     public double FromBpm { get; set; }

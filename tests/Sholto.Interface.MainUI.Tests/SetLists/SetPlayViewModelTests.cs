@@ -26,8 +26,9 @@ public class SetPlayViewModelTests
     }
 
     [Theory]
-    [InlineData(SetPlayStage.Loading, SetJoinIcon.Blend, "")]
-    [InlineData(SetPlayStage.Planned, SetJoinIcon.Blend, "9")]
+    [InlineData(SetPlayStage.LoadNext, SetJoinIcon.Ready, "9")]
+    [InlineData(SetPlayStage.Loading, SetJoinIcon.Ready, "")]
+    [InlineData(SetPlayStage.Planned, SetJoinIcon.Ready, "9")]
     [InlineData(SetPlayStage.Armed, SetJoinIcon.Armed, "9")]
     [InlineData(SetPlayStage.Running, SetJoinIcon.Running, "9")]
     [InlineData(SetPlayStage.ByHand, SetJoinIcon.Done, "")]
@@ -43,7 +44,7 @@ public class SetPlayViewModelTests
         Assert.Equal(SetJoinIcon.Done, _rig.Rows[0].Join!.Icon);
         Assert.False(_rig.Rows[0].Join!.ShowLength);
         Assert.Null(_rig.Rows[2].Join!.Play);
-        Assert.Equal(stage == SetPlayStage.Loading, _rig.Rows[2].IsWaiting);
+        Assert.Equal(stage is SetPlayStage.LoadNext or SetPlayStage.Loading, _rig.Rows[2].IsWaiting);
         Assert.True(_rig.Rows[2].IsOnDeck2);
         Assert.False(_rig.Rows[1].IsOnDeck2);
     }
@@ -65,7 +66,7 @@ public class SetPlayViewModelTests
 
         Assert.False(_rig.Vm.IsPlaying);
         Assert.All(_rig.Rows, row => Assert.False(row.IsPlayed || row.IsOnDeck));
-        Assert.Equal(SetJoinIcon.Blend, Join.Icon);
+        Assert.Equal(SetJoinIcon.Ready, Join.Icon);
         Assert.True(Join.ShowLength);
         Assert.Empty(_rig.Notices);
     }
@@ -79,14 +80,13 @@ public class SetPlayViewModelTests
     [InlineData(SetPlayReason.NeedsCheck, SetJoinIcon.Check)]
     [InlineData(SetPlayReason.SongMissing, SetJoinIcon.Missing)]
     [InlineData(SetPlayReason.LoadFailed, SetJoinIcon.Missing)]
-    [InlineData(SetPlayReason.Refused, SetJoinIcon.Check)]
     public void By_hand_shows_the_picture_of_its_reason(SetPlayReason why, SetJoinIcon icon)
     {
         _rig.Say(SetPlayStage.ByHand, why);
 
         Assert.Equal(icon, Join.Icon);
         Assert.False(Join.HasCountdown);
-        Assert.Contains("by hand", Join.Tip);
+        Assert.NotEmpty(Join.Tip);
     }
 
     [Fact]
@@ -226,35 +226,28 @@ public class SetPlayViewModelTests
     }
 
     [Theory]
-    [InlineData(TransitionStage.Armed, JoinStyle.Blend, true, false)]
-    [InlineData(TransitionStage.PreRoll, JoinStyle.Cut, false, true)]
-    [InlineData(TransitionStage.Running, JoinStyle.Blend, false, false)]
-    public void The_chip_between_the_decks_says_blend_or_cut_while_it_counts_down(TransitionStage stage, JoinStyle style, bool blend, bool cut)
+    [InlineData(SetPlayStage.LoadNext, SetPlayReason.None, true)]
+    [InlineData(SetPlayStage.LoadNext, SetPlayReason.LoadFailed, true)]    // try again
+    [InlineData(SetPlayStage.LoadNext, SetPlayReason.DeckBusy, false)]
+    [InlineData(SetPlayStage.Planned, SetPlayReason.None, false)]
+    public void Load_next_is_there_only_while_the_next_song_can_be_loaded(SetPlayStage stage, SetPlayReason why, bool can)
     {
-        _rig.Sets.PutSilently(_rig.Set with { Songs = [.. _rig.Set.Songs.Select(place => place with { ToNext = place.ToNext is { } join ? join with { Style = style } : null })] });
-        var chip = new TransitionChipViewModelFactory(_rig.Bus, setPlay: _rig.Vm).Create();
-        _rig.Bus.Publish(Transition(stage));
-        Assert.False(chip.IsBlend || chip.IsCut);   // queued by hand: no set, no style
-
         var told = new List<string?>();
-        chip.PropertyChanged += (_, e) => told.Add(e.PropertyName);
-        _rig.Say(stage == TransitionStage.Running ? SetPlayStage.Running : SetPlayStage.Armed, bars: 6);
+        _rig.Vm.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        _rig.Say(stage, why);
 
-        Assert.Equal((blend, cut), (chip.IsBlend, chip.IsCut));
-        Assert.Contains(nameof(chip.IsBlend), told);
-        Assert.Contains(nameof(chip.IsCut), told);
+        Assert.Equal(can, _rig.Vm.CanLoadNext);
+        Assert.Contains(nameof(_rig.Vm.CanLoadNext), told);
+        _rig.Vm.LoadNext();
+        Assert.Equal(can ? 1 : 0, _rig.Sent.OfType<LoadNextSetSong>().Count());
     }
 
-    /// <summary>The DJ may queue the next song on a phrase line of their own while the set still counts down to its join.</summary>
     [Fact]
-    public void A_transition_queued_by_hand_while_a_set_plays_shows_no_style()
+    public void Nothing_is_loaded_or_queued_by_the_view_itself()
     {
-        var chip = new TransitionChipViewModelFactory(_rig.Bus, setPlay: _rig.Vm).Create();
-        _rig.Say(SetPlayStage.Planned, bars: 40);
+        foreach (var stage in Enum.GetValues<SetPlayStage>()) _rig.Say(stage, bars: 1);
 
-        _rig.Bus.Publish(Transition(TransitionStage.Armed));
-
-        Assert.False(chip.IsBlend || chip.IsCut);
+        Assert.Empty(_rig.Sent);
     }
 
     private (double Line, double End, bool Outgoing, bool Countdown) Shape(WaveformTransitionWindow window) =>

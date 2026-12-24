@@ -4,6 +4,7 @@ using Sholto.App.Library.SetLists;
 using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App.Storage.SetLists;
 
@@ -49,7 +50,9 @@ internal sealed class SqliteSetListStore(IDbContextFactory<SholtoDbContext> fact
                         Entry = new StoredSetEntry(e.Id, e.TrackId, e.Track.Path, e.Track.Title, e.Track.Artist, e.Track.DurationSecs),
                         Joins = e.JoinsOut
                             .OrderBy(j => j.ToEntry.Position)
-                            .Select(j => new StoredSetJoin(j.FromEntryId, j.ToEntryId, j.FromBar, j.ToBar, j.LengthBars, j.Style,
+                            .Select(j => new StoredSetJoin(j.FromEntryId, j.ToEntryId, j.FromBar, j.ToBar,
+                                new TransitionSettings(j.Length, j.StemMove, new TransitionDeckSettings(j.OutDrums, j.OutVocals, j.OutInstrumental),
+                                    new TransitionDeckSettings(j.InDrums, j.InVocals, j.InInstrumental)),
                                 j.FromSec, j.ToSec, j.FromBpm, j.ToBpm, j.Note))
                             .ToList(),
                     })
@@ -144,8 +147,14 @@ internal sealed class SqliteSetListStore(IDbContextFactory<SholtoDbContext> fact
     {
         join.FromBar = wanted.FromBar;
         join.ToBar = wanted.ToBar;
-        join.LengthBars = wanted.LengthBars;
-        join.Style = wanted.Style;
+        join.Length = wanted.Settings.Length;
+        join.StemMove = wanted.Settings.StemMove;
+        join.OutDrums = wanted.Settings.Out.Drums;
+        join.OutVocals = wanted.Settings.Out.Vocals;
+        join.OutInstrumental = wanted.Settings.Out.Instrumental;
+        join.InDrums = wanted.Settings.In.Drums;
+        join.InVocals = wanted.Settings.In.Vocals;
+        join.InInstrumental = wanted.Settings.In.Instrumental;
         join.FromSec = wanted.FromSec;
         join.ToSec = wanted.ToSec;
         join.FromBpm = wanted.FromBpm;

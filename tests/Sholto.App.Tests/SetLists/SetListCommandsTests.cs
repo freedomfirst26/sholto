@@ -61,7 +61,7 @@ public class SetListCommandsTests
     {
         var rig = new SetListCommandsRig(badBar: 180);
         var set = await rig.CreateAsync("Friday", _songA, _songB, _songC, _songD);
-        SetJoinDraft Draft(int song, int bar) => new(set.Songs[song].EntryId, false, bar, 0, 16, JoinStyle.Blend, "");
+        SetJoinDraft Draft(int song, int bar) => new(set.Songs[song].EntryId, false, bar, 0, default, "");
 
         rig.Send(
             c => c.Handle(new SetJoins(Guid.NewGuid(), set.Id, 1, [Draft(0, 152), Draft(1, 180), Draft(2, 152)], rig.Origin)),

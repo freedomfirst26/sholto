@@ -24,7 +24,7 @@ namespace Sholto.Interface.Mcp;
 /// list of groups does not change.</summary>
 public sealed class McpAdapterFactory(
     ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread, IFrameClock clock,
-    IOptions<McpOptions> options, ILogFactory logs, TimeProvider time, bool phraseTransitions, bool setLists) : IMcpAdapterFactory
+    IOptions<McpOptions> options, ILogFactory logs, TimeProvider time, bool phraseTransitions, bool setLists, bool screenshots) : IMcpAdapterFactory
 {
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -36,6 +36,7 @@ public sealed class McpAdapterFactory(
     private readonly TimeProvider _time = time;
     private readonly bool _phraseTransitions = phraseTransitions;
     private readonly bool _setLists = setLists;
+    private readonly bool _screenshots = screenshots;
 
     public IMcpAdapter Create()
     {
@@ -50,8 +51,9 @@ public sealed class McpAdapterFactory(
             .. new CueToolsFactory(_sender, snapshot, replies, _options).Create(),
             .. new MixerToolsFactory(_sender, snapshot, replies).Create(),
             .. new EffectToolsFactory(_sender, snapshot, replies).Create(),
-            // Behind Features.SetLists: off, the list is what it was before set lists.
-            .. _setLists ? new ScreenToolsFactory(_asker, replies, _options, _time).Create() : [],
+            // For working on Sholto: only with SHOLTO_ASSISTANT_SCREENSHOTS=1.
+            .. _screenshots ? new ScreenToolsFactory(_asker, replies, _options, _time).Create() : [],
+            // Behind Features.SetLists.
             .. _setLists ? new SongToolsFactory(_sender, _asker, snapshot, replies, _options).Create() : [],
             .. setListReplies is not null ? new SetListToolsFactory(_sender, _asker, setListReplies, snapshot, replies, _options).Create() : [],
         ]);

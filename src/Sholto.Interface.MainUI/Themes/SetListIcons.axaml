@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Set lists' pictures, 24x24, filled, geometry only (the colour comes from the theme where it is used). F0 = even-odd.
-         A join's blend, cut, armed and running pictures are the phrase transition's own (TransitionIcons.axaml). -->
+         A join's queued and running pictures are the phrase transition's own (TransitionIcons.axaml). -->
 
     <!-- The Track List side of the switch: three lines of text. -->
     <StreamGeometry x:Key="SetListTrackListIcon">M3,5 H21 V7.4 H3Z M3,10.8 H21 V13.2 H3Z M3,16.6 H14 V19 H3Z</StreamGeometry>
@@ -23,6 +23,8 @@
     <StreamGeometry x:Key="SetJoinMissingIcon">F0 M5,2 H14 L20,8 V22 H5Z M7,4 V20 H18 V9 H13 V4Z M9,11.6 L10.4,10.2 L12.5,12.3 L14.6,10.2 L16,11.6 L13.9,13.7 L16,15.8 L14.6,17.2 L12.5,15.1 L10.4,17.2 L9,15.8 L11.1,13.7Z</StreamGeometry>
     <!-- Not planned: a dashed ring. -->
     <StreamGeometry x:Key="SetJoinUnplannedIcon">M12.00,2.30 A9.7,9.7 0 0 1 16.51,3.41 L15.39,5.54 A7.3,7.3 0 0 0 12.00,4.70Z M19.58,5.95 A9.7,9.7 0 0 1 21.53,10.17 L19.17,10.62 A7.3,7.3 0 0 0 17.71,7.45Z M21.46,14.16 A9.7,9.7 0 0 1 19.37,18.31 L17.55,16.75 A7.3,7.3 0 0 0 19.12,13.62Z M16.21,20.74 A9.7,9.7 0 0 1 11.67,21.69 L11.75,19.30 A7.3,7.3 0 0 0 15.17,18.58Z M7.79,20.74 A9.7,9.7 0 0 1 4.21,17.78 L6.14,16.35 A7.3,7.3 0 0 0 8.83,18.58Z M2.54,14.16 A9.7,9.7 0 0 1 2.62,9.52 L4.94,10.13 A7.3,7.3 0 0 0 4.88,13.62Z M4.42,5.95 A9.7,9.7 0 0 1 8.10,3.12 L9.06,5.32 A7.3,7.3 0 0 0 6.29,7.45Z</StreamGeometry>
+    <!-- Load the next song: an arrow down onto a deck. -->
+    <StreamGeometry x:Key="SetLoadNextIcon">M10.5,2.5 H13.5 V10.5 H18 L12,16.5 L6,10.5 H10.5Z M4,18.5 H20 V21 H4Z</StreamGeometry>
     <!-- Play the set, and the song that plays: a triangle. -->
     <StreamGeometry x:Key="SetPlayIcon">M6,3.5 L20,12 L6,20.5Z</StreamGeometry>
     <!-- Stop the set: a square. -->

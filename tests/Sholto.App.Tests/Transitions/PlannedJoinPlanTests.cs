@@ -1,15 +1,14 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Transitions;
-using Sholto.Data.SetLists;
 using Sholto.Data.Transitions;
 
 namespace Sholto.App.Tests.Transitions;
 
-/// <summary>A plan made for a set list's join: its own bars, the phrase queue's refusals in the same order.</summary>
+/// <summary>A plan made for a set list's join: its own bars, the phrase queue's refusals.</summary>
 public class PlannedJoinPlanTests
 {
     // Neither bar is on a phrase line, so a plan that used the lines would show.
-    private static readonly PlannedJoin Join = new(FromBar: 21, ToBar: 3, LengthBars: 16, JoinStyle.Cut);
+    private static readonly PlannedJoin Join = new(ToDeck: 1, FromBar: 21, ToBar: 3, default);
 
     private static TransitionSim Sim(double barA, double bpmB = 124)
     {
@@ -22,9 +21,6 @@ public class PlannedJoinPlanTests
     private static TransitionPlanOutcome Plan(TransitionSim sim) =>
         new TransitionPlanFactory(sim.Decks, sim.Bars, sim.Lines, Options.Create(new TransitionOptions())).Create(1, Join);
 
-    private static void AssertRefused(TransitionSim sim, TransitionRefusal why) =>
-        Assert.Equal(new TransitionPlanOutcome(null, why), Plan(sim));
-
     [Theory]
     [InlineData(-0.5)]
     [InlineData(10)]
@@ -33,32 +29,24 @@ public class PlannedJoinPlanTests
         Assert.Equal(new TransitionPlanOutcome(new TransitionPlan(0, 1, 21, 3, Join), TransitionRefusal.None), Plan(Sim(barA)));
 
     [Theory]
-    [InlineData(21)]
-    [InlineData(22)]
-    [InlineData(TransitionSim.TrackBars - 5)]
-    public void Refuses_on_or_past_the_leave_bar(double barA) => AssertRefused(Sim(barA), TransitionRefusal.LinePassed);
+    [InlineData(21, 24)]
+    [InlineData(22, 24)]
+    [InlineData(40, 48)]
+    public void On_or_past_the_leave_bar_the_next_phrase_line_takes_its_place_and_the_entry_stays(double barA, int fromBar) =>
+        Assert.Equal(new TransitionPlanOutcome(new TransitionPlan(0, 1, fromBar, 3, Join), TransitionRefusal.None), Plan(Sim(barA)));
 
     [Fact]
-    public void Refuses_in_the_same_order_as_the_phrase_queue()
+    public void Is_refused_for_the_phrase_queues_reasons()
     {
-        // Everything is wrong at once; each line puts one thing right.
-        var sim = Sim(22, bpmB: 130);
-        sim.PlaceA(22, playing: false);
-        sim.PortsB.Spy.Play();
-        sim.B.SyncPlayPosition();
-        sim.SetGrid(1, 0, TransitionSim.FirstDownbeatSec);
-        sim.PortsB.ScriptedLoading.IsLoaded = false;
+        Assert.Equal(TransitionRefusal.TempoOutOfReach, Plan(Sim(10, bpmB: 130)).Why);
+        Assert.Equal(TransitionRefusal.NoPhrases, Plan(Sim(TransitionSim.TrackBars - 5)).Why);
 
-        AssertRefused(sim, TransitionRefusal.NotLoaded);
-        sim.PortsB.ScriptedLoading.IsLoaded = true;
-        AssertRefused(sim, TransitionRefusal.NoAnalysis);
-        sim.SetGrid(1, 130, TransitionSim.FirstDownbeatSec);
-        AssertRefused(sim, TransitionRefusal.OtherNotPlaying);
-        sim.PlaceA(22);
-        AssertRefused(sim, TransitionRefusal.AlreadyPlaying);
-        sim.PlaceB(32);
-        AssertRefused(sim, TransitionRefusal.LinePassed);
-        sim.PlaceA(10);
-        AssertRefused(sim, TransitionRefusal.TempoOutOfReach);
+        var corrected = Sim(10);
+        corrected.B.HalveBpm();
+        Assert.Equal(TransitionRefusal.TempoOutOfReach, Plan(corrected).Why);
+
+        var paused = Sim(10);
+        paused.PlaceA(10, playing: false);
+        Assert.Equal(TransitionRefusal.OtherNotPlaying, Plan(paused).Why);
     }
 }

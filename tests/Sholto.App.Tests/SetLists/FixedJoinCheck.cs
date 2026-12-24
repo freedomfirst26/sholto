@@ -9,7 +9,7 @@ internal sealed class FixedJoinCheck(int badBar = -1) : IJoinCheck
 {
     private readonly int _badBar = badBar;
 
-    public JoinReading Read(StoredSetJoin join, SongProfile from, SongProfile to) => new(join.FromBar, join.ToBar, JoinState.Ready);
+    public JoinReading Read(StoredSetJoin join, SongProfile from, SongProfile to) => new(join.FromBar, join.ToBar, (int)join.Settings.Length, JoinState.Ready);
 
     public string? Problem(SetJoinDraft draft, SongProfile from, SongProfile to)
     {

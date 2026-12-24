@@ -37,7 +37,7 @@
         </Style>
         <Style Selector="Button.set.current"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
         <Style Selector="Button.set:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
-        <!-- START is an outline, STOP is filled: while a set plays the button is lit. -->
+        <!-- START is an outline, STOP is filled: while a set is followed the button is lit. LOAD NEXT is an outline too, faint while there is nothing to load. -->
         <Style Selector="Button.play">
             <Setter Property="Width" Value="76"/>
             <Setter Property="Height" Value="26"/>
@@ -60,6 +60,11 @@
         <Style Selector="Button.play.playing:pointerover /template/ ContentPresenter, Button.play.playing:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SholtoTransition}"/>
         </Style>
+        <Style Selector="Button.play:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="Button.play:disabled"><Setter Property="Opacity" Value="0.35"/></Style>
         <Style Selector="Button.play Path"><Setter Property="Fill" Value="{DynamicResource SholtoTransition}"/></Style>
         <Style Selector="Button.play.playing Path"><Setter Property="Fill" Value="{DynamicResource SholtoBgDeep}"/></Style>
     </UserControl.Styles>
@@ -118,6 +123,12 @@
                 <Viewbox Width="17" Height="17"><Panel Width="24" Height="24"><Path Data="{StaticResource SyncLinkLockedGlyph}"/></Panel></Viewbox>
             </StackPanel>
         </Button>
+        <!-- Only the DJ loads: this puts the next song on the free deck, stopped. -->
+        <Button Name="LoadNextButton" DockPanel.Dock="Right" Classes="play" Click="OnLoadNextClick" Margin="0,0,8,0"
+                IsVisible="{Binding Play.IsPlaying, FallbackValue=False}" IsEnabled="{Binding Play.CanLoadNext, FallbackValue=False}" Focusable="False"
+                ToolTip.Tip="{Binding Play.LoadNextTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Play.LoadNextTip}">
+            <Viewbox Width="18" Height="18"><Panel Width="24" Height="24"><Path Data="{StaticResource SetLoadNextIcon}"/></Panel></Viewbox>
+        </Button>
         <StackPanel Name="Chips" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center" DataContext="{Binding Chips}">
             <Border Name="SongsChip" Classes="chip" ToolTip.Tip="Songs">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -125,7 +136,7 @@
                     <TextBlock Text="{Binding Songs}"/>
                 </StackPanel>
             </Border>
-            <Border Name="JoinsChip" Classes="chip" IsVisible="{Binding HasJoins}" ToolTip.Tip="Joins ready to play, of all of them">
+            <Border Name="JoinsChip" Classes="chip" IsVisible="{Binding HasJoins}" ToolTip.Tip="Joins ready to queue, of all of them">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Viewbox Width="14" Height="14"><Panel Width="24" Height="24"><Path Data="{StaticResource SyncLinkLockedGlyph}" Fill="{DynamicResource SholtoPrimary}"/></Panel></Viewbox>
                     <TextBlock Text="{Binding JoinsText}"/>

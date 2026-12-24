@@ -48,10 +48,15 @@ internal static class Program
     {
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        // Set lists are behind an off-by-default flag, as in the app; SHOLTO_HARNESS_SETLISTS=1 turns them on, with made-up sets,
-        // and the phrase transitions that playing one needs.
+        // Set lists are behind an off-by-default flag, as in the app; SHOLTO_HARNESS_SETLISTS=1 turns them on, with made-up sets.
+        // SHOLTO_HARNESS_PHRASES=1 turns the phrase transitions on, as Features.PhraseTransitions does in the app; following a set
+        // needs them, so SHOLTO_HARNESS_SETLISTS=1 does too.
         var setListsOn = Environment.GetEnvironmentVariable("SHOLTO_HARNESS_SETLISTS") == "1";
-        var features = new FeatureOptions { SetLists = setListsOn, PhraseTransitions = setListsOn };
+        var features = new FeatureOptions
+        {
+            SetLists = setListsOn,
+            PhraseTransitions = setListsOn || Environment.GetEnvironmentVariable("SHOLTO_HARNESS_PHRASES") == "1",
+        };
         var options = new SholtoOptions(logs, features);
         var decoder = new NoOpAudioFileDecoder();
         var stemStep = new NoOpStemAnalysisStep();
@@ -87,6 +92,7 @@ internal static class Program
             bus.Register<SaveSetList>(setLists);
             bus.Register<StartSetList>(setLists);
             bus.Register<StopSetList>(setLists);
+            bus.Register<LoadNextSetSong>(setLists);
             bus.Register<SetJoins>(setLists);
         }
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way

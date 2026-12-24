@@ -8,11 +8,11 @@ The only place that knows every layer. It builds and wires every layer once, at 
 
 | Project | Owns |
 |---|---|
-| [`Sholto.Host`](../../src/Sholto.Host/README.md) | The exe (assembly `Sholto`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s, `SholtoOptions`, crash logging and the daily log file (`logs/sholto-<date>.log`, every `[Tag]` line UTC-stamped, 14 days kept). |
+| [`Sholto.Host`](../../src/Sholto.Host/README.md) | The exe (assembly `Sholto`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s, `SholtoOptions`, crash logging and the daily log file (`logs/sholto-<date>.log`, every `[Tag]` line UTC-stamped, 14 days kept). It keeps what the runtime prints to stderr when it dies and turns it into a crash log entry on the next start ([how](../../src/Sholto.Host/README.md)). |
 
 ## Project references
 
-- `Sholto.Host` references 19 of the 22 other src projects (StemWorker and Setup only outside publish). `App.GpuPack` arrives through BeatTracking, and `App.Setup` through Setup.
+- `Sholto.Host` references 19 of the 23 other src projects (StemWorker and Setup only outside publish). `App.GpuPack` arrives through BeatTracking, `App.Setup` through Setup, and `Music` through App.
 - It does not reference `Sholto.McpBridge` (the exe `sholto-mcp`), and must not. Claude Code keeps a bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. The release publishes it as a separate step.
 
 ## Threads and processes

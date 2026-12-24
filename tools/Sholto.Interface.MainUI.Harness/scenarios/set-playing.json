@@ -15,6 +15,15 @@
     },
     {
       "action": "click",
+      "target": "SetPlay:LoadNext"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-load-next.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
       "target": "SetPlay:Planned"
     },
     {

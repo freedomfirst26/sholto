@@ -6,5 +6,5 @@ namespace Sholto.Interface.MainUI.SetLists;
 public interface IJoinPanelViewModelFactory
 {
     /// <summary><paramref name="save"/> is called with every edit the DJ has finished.</summary>
-    JoinPanelViewModel Create(Action<SetJoinDraft> save);
+    JoinPanelViewModel Create(Action<SetJoinDraft> save, Action<JoinPanelViewModel> edit);
 }

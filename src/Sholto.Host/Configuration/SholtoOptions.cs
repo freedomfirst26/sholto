@@ -37,6 +37,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Data.Logging;
+using Sholto.App.ProblemReports;
 using Sholto.Host.Logging;
 
 namespace Sholto.Host.Configuration;
@@ -157,6 +158,9 @@ public sealed class SholtoOptions
     public IOptions<EffectDriveOptions> EffectDrive { get; }
     public IOptions<LogFileOptions> LogFile { get; }
 
+    /// <summary>How many logs a problem report holds, and how much of each.</summary>
+    public IOptions<ProblemReportOptions> ProblemReport { get; }
+
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
     public IOptions<BufferPoolOptions> BufferPool { get; }
 
@@ -234,6 +238,7 @@ public sealed class SholtoOptions
         EffectDrive = Options.Create(new EffectDriveOptions());
         BufferPool = Options.Create(new BufferPoolOptions());
         LogFile = Options.Create(new LogFileOptions());
+        ProblemReport = Options.Create(new ProblemReportOptions());
         // The one place SHOLTO_MCP_SOCKET is read (the bridge reads it for itself).
         Mcp = Options.Create(new McpOptionsFactory(Environment.GetEnvironmentVariable, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)).Create());
     }

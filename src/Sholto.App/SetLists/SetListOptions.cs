@@ -1,14 +1,12 @@
 namespace Sholto.App.SetLists;
 
-/// <summary>Tunables of set lists: limits, when a join needs a look, and how a set plays.</summary>
+/// <summary>Tunables of set lists: limits, when a join needs a look, and how a followed set behaves.</summary>
 public sealed class SetListOptions
 {
     /// <summary>The most songs one set may hold.</summary>
     public int MaxSongs { get; set; } = 100;
     public int MaxNameLength { get; set; } = 100;
     public int MaxNoteLength { get; set; } = 200;
-    public int MinLengthBars { get; set; } = 1;
-    public int MaxLengthBars { get; set; } = 64;
 
     /// <summary>How far the incoming song's tempo may be shifted: the deck's default fader range.</summary>
     public double MaxTempoChangePercent { get; set; } = 6;
@@ -25,12 +23,6 @@ public sealed class SetListOptions
     /// <summary>How many song profiles are worked out at once.</summary>
     public int ProfileParallelism { get; set; } = 4;
 
-    /// <summary>How many bars before the leave bar the player arms the join.</summary>
-    public int ArmBars { get; set; } = 16;
-
-    /// <summary>How long the outgoing deck must have been stopped before the song after next is loaded there.</summary>
-    public double LoadAfterStoppedSec { get; set; } = 5;
-
-    /// <summary>Over how many bars the incoming song settles back to its own tempo after a join.</summary>
+    /// <summary>Over how many bars the incoming song settles back to its own tempo once the outgoing deck has stopped.</summary>
     public int SettleBars { get; set; } = 16;
 }

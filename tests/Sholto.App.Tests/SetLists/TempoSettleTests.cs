@@ -60,6 +60,7 @@ public class TempoSettleTests
         sim.PlaceA(4.5);
         sim.A.DoubleBpm();
         double own = sim.A.EffectiveBpm;
+        Assert.Equal(125, own, Close);
         sim.A.MatchEffectiveBpm(own * 0.99);
         var settle = new TempoSettle(sim.Decks, Options.Create(new SetListOptions()));
         settle.Begin(0);

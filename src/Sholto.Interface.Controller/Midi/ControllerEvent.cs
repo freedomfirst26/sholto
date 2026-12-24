@@ -79,8 +79,9 @@ public abstract record ControllerEvent
     /// Toggles jog adjustment of that loop edge.</summary>
     public record LoopAdjust(int Deck, LoopEdge Edge) : ControllerEvent;
 
-    /// <summary>Shift + 4 BEAT / EXIT (RELOOP), its own note on the wire.</summary>
-    public record Reloop(int Deck) : ControllerEvent;
+    /// <summary>Shift + 4 BEAT / EXIT (RELOOP), its own note on the wire. <paramref name="ExitsRunningLoop"/>: the
+    /// button is the DDJ-400's RELOOP / EXIT, which ends a running loop instead of jumping to its start.</summary>
+    public record Reloop(int Deck, bool ExitsRunningLoop = false) : ControllerEvent;
 
     /// <summary>Shift + CUE/LOOP CALL ◀ (DELETE), its own note on the wire.</summary>
     public record MemoryDelete(int Deck) : ControllerEvent;
@@ -98,7 +99,8 @@ public abstract record ControllerEvent
     /// itself remaps OTHER button presses while Shift is held (e.g. Left
     /// becomes ch=5 0x4A), but those combined events don't say which
     /// deck's Shift was used. We track this state in the App layer to
-    /// route combined events (like NudgeGrid) to the correct deck.</summary>
+    /// route combined events (like NudgeGrid) to the correct deck. Deck = -1 is
+    /// the one SHIFT button of a controller that has no more: it counts for both decks.</summary>
     public record DeckShift(int Deck, bool Pressed) : ControllerEvent;
 
     /// <summary>FLX-4 BEAT SYNC button (ch=1/2 0x58), plain press. Beat sync

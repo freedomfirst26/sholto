@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,7 +15,8 @@ using Sholto.Interface.MainUI.Theming;
 namespace Sholto.Interface.MainUI.Controls.SetLists;
 
 /// <summary>The two songs of an open join on one bar axis: the outgoing one above, the incoming one below, each dark where
-/// it is not playing, with the window, its fade and its two handles over both. It draws a <see cref="JoinPicture"/> and
+/// it is not playing, with the IN and OUT markers of the phrase transition, which are the two handles, and the tint
+/// between them over both. It draws a <see cref="JoinPicture"/> and
 /// says where a handle is dragged; it decides nothing.</summary>
 public sealed class JoinCanvas : Control
 {
@@ -25,18 +27,19 @@ public sealed class JoinCanvas : Control
     private const double HandleHeight = 26;
     private const double HandleReach = 10;        // how near an edge the pointer grabs it
     private const double EdgeWidth = 3;
-    private const int FadeSteps = 8;
+    private const double BadgeHeight = 14;
+    private const double BadgePad = 4;
+    private const double BadgeFontSize = 10;
+    private const string InName = "IN";
+    private const string OutName = "OUT";
 
     public static readonly StyledProperty<JoinPicture?> PictureProperty = AvaloniaProperty.Register<JoinCanvas, JoinPicture?>(nameof(Picture));
     public static readonly StyledProperty<MinimapPalette?> PaletteProperty = AvaloniaProperty.Register<JoinCanvas, MinimapPalette?>(nameof(Palette));
     public static readonly StyledProperty<WaveformPalette?> WaveformPaletteProperty = AvaloniaProperty.Register<JoinCanvas, WaveformPalette?>(nameof(WaveformPalette));
     public static readonly StyledProperty<IWaveformStyleStrategy?> StyleStrategyProperty = AvaloniaProperty.Register<JoinCanvas, IWaveformStyleStrategy?>(nameof(StyleStrategy));
 
-    /// <summary>The outgoing song's fade.</summary>
-    public static readonly StyledProperty<IBrush?> OutgoingBrushProperty = AvaloniaProperty.Register<JoinCanvas, IBrush?>(nameof(OutgoingBrush));
-
-    /// <summary>The incoming song's fade.</summary>
-    public static readonly StyledProperty<IBrush?> IncomingBrushProperty = AvaloniaProperty.Register<JoinCanvas, IBrush?>(nameof(IncomingBrush));
+    /// <summary>The words on the markers.</summary>
+    public static readonly StyledProperty<IBrush?> InkProperty = AvaloniaProperty.Register<JoinCanvas, IBrush?>(nameof(Ink));
 
     private readonly JoinWave _fromWave;
     private readonly JoinWave _toWave;
@@ -54,7 +57,7 @@ public sealed class JoinCanvas : Control
 
     static JoinCanvas()
     {
-        AffectsRender<JoinCanvas>(PictureProperty, PaletteProperty, WaveformPaletteProperty, StyleStrategyProperty, OutgoingBrushProperty, IncomingBrushProperty);
+        AffectsRender<JoinCanvas>(PictureProperty, PaletteProperty, WaveformPaletteProperty, StyleStrategyProperty, InkProperty);
         PaletteProperty.Changed.AddClassHandler<JoinCanvas>((canvas, _) => canvas.Retone());
     }
 
@@ -79,8 +82,7 @@ public sealed class JoinCanvas : Control
     public MinimapPalette? Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
     public WaveformPalette? WaveformPalette { get => GetValue(WaveformPaletteProperty); set => SetValue(WaveformPaletteProperty, value); }
     public IWaveformStyleStrategy? StyleStrategy { get => GetValue(StyleStrategyProperty); set => SetValue(StyleStrategyProperty, value); }
-    public IBrush? OutgoingBrush { get => GetValue(OutgoingBrushProperty); set => SetValue(OutgoingBrushProperty, value); }
-    public IBrush? IncomingBrush { get => GetValue(IncomingBrushProperty); set => SetValue(IncomingBrushProperty, value); }
+    public IBrush? Ink { get => GetValue(InkProperty); set => SetValue(InkProperty, value); }
 
     public override void Render(DrawingContext context)
     {
@@ -131,9 +133,6 @@ public sealed class JoinCanvas : Control
         context.FillRectangle(_silent, new Rect(0, lower.Y, Math.Max(0, left), lower.Height));                 // the incoming one has not begun
         context.FillRectangle(_windowFill, new Rect(left, Overhang, right - left, height));
 
-        DrawFade(context, new Rect(left, upper.Y + 5, right - left, upper.Height - 13), picture.Style, OutgoingBrush, rising: false);
-        DrawFade(context, new Rect(left, lower.Y + 6, right - left, lower.Height - 17), picture.Style, IncomingBrush, rising: true);
-
         foreach (var x in (double[])[left, right])
         {
             context.FillRectangle(_windowEdge, new Rect(x - EdgeWidth / 2, 0, EdgeWidth, Bounds.Height));
@@ -142,28 +141,18 @@ public sealed class JoinCanvas : Control
             context.FillRectangle(_backdrop, new Rect(x - 3, grip.Center.Y - 6, 1.6, 12));
             context.FillRectangle(_backdrop, new Rect(x + 1.4, grip.Center.Y - 6, 1.6, 12));
         }
+        DrawBadge(context, InName, left, toTheLeft: true);
+        DrawBadge(context, OutName, right, toTheLeft: false);
     }
 
-    /// <summary>A blend goes in even steps, a cut in one, halfway. Both end where they lead to.</summary>
-    private void DrawFade(DrawingContext context, Rect area, JoinStyle style, IBrush? brush, bool rising)
+    /// <summary>The marker's name beside its line, as on the decks' waveforms: outside the window, so the songs' overlap stays clear.</summary>
+    private void DrawBadge(DrawingContext context, string name, double x, bool toTheLeft)
     {
-        if (brush is null) return;
-        int steps = style == JoinStyle.Cut ? 1 : FadeSteps;
-        var line = new StreamGeometry();
-        using (var pen = line.Open())
-        {
-            double Level(int step) => rising ? area.Bottom - area.Height * step / steps : area.Y + area.Height * step / steps;
-            pen.BeginFigure(new Point(area.X, Level(0)), isFilled: false);
-            for (int step = 1; step <= steps; step++)
-            {
-                double x = area.X + area.Width * (step - 0.5) / steps;
-                pen.LineTo(new Point(x, Level(step - 1)));
-                pen.LineTo(new Point(x, Level(step)));
-            }
-            pen.LineTo(new Point(area.Right, Level(steps)));
-            pen.EndFigure(false);
-        }
-        context.DrawGeometry(null, new Pen(brush, 2.5), line);
+        var text = new FormattedText(name, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), BadgeFontSize, Ink);
+        double width = text.Width + 2 * BadgePad, left = toTheLeft ? x - EdgeWidth / 2 - width : x + EdgeWidth / 2;
+        context.FillRectangle(_windowEdge, new Rect(left, 0, width, BadgeHeight));
+        context.DrawText(text, new Point(left + BadgePad, (BadgeHeight - text.Height) / 2));
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

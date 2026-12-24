@@ -1,4 +1,5 @@
 using Sholto.App.Transitions;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App.Tests.Transitions;
 
@@ -19,5 +20,10 @@ public class TransitionOptionsDefaultsTests
         Assert.Equal(1, options.ArmedBlinkBeats);
         Assert.Equal(0.5, options.PreRollBlinkBeats);
         Assert.Equal(2, options.RefusedHoldSec);
+        Assert.Equal(TransitionLength.Auto, options.DefaultLength);
+        Assert.Equal(TransitionStemMove.Switch, options.DefaultStemMove);
+        Assert.Equal(8, options.FallbackLengthBars);
+        Assert.Equal(0.5, options.StemStayLevel);
+        Assert.Equal(1.0 / 127, options.TouchDeadZone);
     }
 }

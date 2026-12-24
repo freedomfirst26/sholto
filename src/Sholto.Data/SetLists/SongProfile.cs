@@ -12,10 +12,10 @@ public sealed record SongProfile(Guid TrackId, SongProfileState State)
     public string Artist { get; init; } = "";
     public double DurationSec { get; init; }
 
-    /// <summary>The grid's tempo.</summary>
+    /// <summary>The grid's tempo, the one the song plays at with the fader in the middle.</summary>
     public double Bpm { get; init; }
 
-    /// <summary>The DJ's half/double choice: a deck plays the song at <see cref="Bpm"/> times this.</summary>
+    /// <summary>The DJ's half/double choice: a deck shows <see cref="Bpm"/> times this. It corrects the number, not the speed.</summary>
     public double BpmMultiplier { get; init; } = 1.0;
     public KeyRef? Key { get; init; }
     public double? LoudnessLufs { get; init; }

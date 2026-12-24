@@ -6,6 +6,7 @@ using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Surface;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App.Tests.SetLists;
 
@@ -25,9 +26,10 @@ internal sealed class PlayedSetSim : ICommandHandler<LoadTrackIntoDeck>
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Subscribe(_events);
         var options = Options.Create(new SetListOptions());
-        _player = new SetPlayer(Decks.Decks, Decks.Conductor, this, new SettableSetListReader { Detail = set }, new TempoSettle(Decks.Decks, options),
-            Decks.Clock, bus, options, new RecordingLogFactory().Create("SetPlayer"));
+        _player = new SetPlayer(Decks.Decks, Decks.PlannedJoins, this, new SettableSetListReader { Detail = set }, new TempoSettle(Decks.Decks, options),
+            Decks.Clock, bus, new RecordingLogFactory().Create("SetPlayer"));
         _player.Start();
+        Decks.Bus.Subscribe<TransitionChanged>(_player);
     }
 
     public TransitionSim Decks { get; } = new(trackBars: LongestSongBars);
@@ -38,6 +40,9 @@ internal sealed class PlayedSetSim : ICommandHandler<LoadTrackIntoDeck>
     public SetPlayChanged Last => _events.Received[^1];
 
     public void Start() => _player.Handle(new StartSetList(_set.Id, Guid.Empty, new Origin(InterfaceIds.Bench, "test", "set")));
+
+    /// <summary>LOAD NEXT.</summary>
+    public void LoadNext() => _player.Handle(new LoadNextSetSong(new Origin(InterfaceIds.Bench, "test", "set")));
 
     /// <summary>One video frame, the player right after the transition as in the app.</summary>
     public void Frame(double ms)

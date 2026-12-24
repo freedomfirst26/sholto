@@ -10,8 +10,8 @@ using Sholto.Data.Timing;
 
 namespace Sholto.Interface.MainUI.SetLists;
 
-/// <summary>The set while it plays: START and STOP, each row's part in it, the countdown on the join, and the join both decks
-/// show ahead of time. The App's set player decides everything; this shows what it last said. It reads the playing set
+/// <summary>The set while Sholto follows it: START, STOP and LOAD NEXT, each row's part in it, the countdown on the join, and the join both decks
+/// show ahead of time. The DJ starts every song and queues every join; the App's set player says where that leaves the set, and this shows it. It reads the playing set
 /// itself, because the list may be showing another one. There is one only while set lists and phrase transitions are both
 /// on. Events and answers arrive on the app thread.</summary>
 public sealed class SetPlayViewModel : INotifyPropertyChanged,
@@ -30,7 +30,6 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
     private SetListDetail? _set;
     private int _asked;
     private SetJoinAhead? _ahead;
-    private JoinStyle? _nextStyle;
     private SetSongRowViewModel? _currentRow;
 
     public SetPlayViewModel(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppThread appThread, ILog log)
@@ -50,7 +49,7 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
     /// <summary>The player moved on: the rows need <see cref="Mark"/> again.</summary>
     public event Action? Changed;
 
-    /// <summary><see cref="JoinAhead"/> or <see cref="NextStyle"/> is another one, or gone, or the set started or stopped.</summary>
+    /// <summary><see cref="JoinAhead"/> is another one, or gone, or the set started or stopped.</summary>
     public event Action? JoinAheadChanged;
 
     /// <summary>The set did not start, or stopped by itself, and why.</summary>
@@ -60,20 +59,28 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
 
     public string ToggleTip => IsPlaying
         ? "Stop following the set. Both decks carry on"
-        : "Play this set. Sholto loads each next song and brings it in on its bar; you press the first PLAY and mix";
+        : "Follow this set. Sholto keeps the next song and its join ready; you load, start and mix every song";
 
-    /// <summary>The next join, from the moment it is planned until it arms; from then on the phrase transition shows it.</summary>
+    /// <summary>The next song is not on the other deck, and that deck is free to take it.</summary>
+    public bool CanLoadNext => _state.Stage == SetPlayStage.LoadNext && _state.Reason != SetPlayReason.DeckBusy;
+
+    public string LoadNextTip => _state.Stage == SetPlayStage.LoadNext
+        ? _state.Reason == SetPlayReason.DeckBusy ? $"Stop deck {Deck(_state.NextDeck)} first: the next song goes there" : $"Load the next song into deck {Deck(_state.NextDeck)}"
+        : "The next song is on its deck";
+
+    /// <summary>The next join, with both songs on their decks and not queued yet; once the DJ queues it the phrase transition shows it.</summary>
     public SetJoinAhead? JoinAhead => _ahead;
-
-    /// <summary>Blend or cut, for the join the player has armed or is running. Null before that: a transition that counts down
-    /// then was queued by hand.</summary>
-    public JoinStyle? NextStyle => _nextStyle;
 
     /// <summary>START this set, or STOP the one that plays.</summary>
     public void Toggle(Guid setId)
     {
         if (IsPlaying) _sender.Send(new StopSetList(new Origin(InterfaceIds.MainUI, "set-list", "stop")));
         else _sender.Send(new StartSetList(setId, Guid.Empty, new Origin(InterfaceIds.MainUI, "set-list", "start")));
+    }
+
+    public void LoadNext()
+    {
+        if (CanLoadNext) _sender.Send(new LoadNextSetSong(new Origin(InterfaceIds.MainUI, "set-list", "load-next")));
     }
 
     /// <summary>Gives each row of set <paramref name="setId"/>, and the join under it, its part in the playing set.</summary>
@@ -117,6 +124,8 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
             Notify(nameof(IsPlaying));
             Notify(nameof(ToggleTip));
         }
+        Notify(nameof(CanLoadNext));
+        Notify(nameof(LoadNextTip));
         Changed?.Invoke();
         if (!IsPlaying && e.Reason != SetPlayReason.None) Notice?.Invoke(WhyOff(e.Reason));
     }
@@ -162,20 +171,18 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
     private void UpdateAhead(bool always = false)
     {
         var next = FindNext();
-        SetJoinAhead? ahead = next is not null && _state.Stage == SetPlayStage.Planned
+        SetJoinAhead? ahead = next is not null
             ? new SetJoinAhead(_state.CurrentDeck, _state.NextDeck, next.FromBar, next.ToBar, next.LengthBars)
             : null;
-        var style = _state.Stage == SetPlayStage.Planned ? null : next?.Style;
-        if (!always && ahead == _ahead && style == _nextStyle) return;
+        if (!always && ahead == _ahead) return;
         _ahead = ahead;
-        _nextStyle = style;
         JoinAheadChanged?.Invoke();
     }
 
-    /// <summary>The join being counted down to or run, once the set is read.</summary>
+    /// <summary>The join ahead, once the set is read.</summary>
     private SetJoin? FindNext()
     {
-        if (_state.Stage is not (SetPlayStage.Planned or SetPlayStage.Armed or SetPlayStage.Running) || _set?.Id != _state.SetListId) return null;
+        if (_state.Stage != SetPlayStage.Planned || _set?.Id != _state.SetListId) return null;
         var join = _set.Songs.FirstOrDefault(place => place.EntryId == _state.CurrentEntryId)?.ToNext;
         return join is not null && join.ToEntryId == _state.NextEntryId ? join : null;
     }
@@ -186,35 +193,41 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
 
     private SetSongPlay Next()
     {
-        var waiting = _state.Stage == SetPlayStage.Loading;
+        var waiting = _state.Stage is SetPlayStage.LoadNext or SetPlayStage.Loading;
         var deck = Deck(_state.NextDeck);
         return new SetSongPlay(SetSongPart.Next, _state.NextDeck, waiting,
-            !waiting ? $"Next, on deck {deck}" : _state.Reason == SetPlayReason.DeckBusy ? $"Next, once deck {deck} is free" : $"Next: loading into deck {deck}");
+            !waiting ? $"Next, on deck {deck}" : _state.Stage == SetPlayStage.Loading ? $"Next: loading into deck {deck}" : _state.Reason switch
+            {
+                SetPlayReason.DeckBusy => $"Next. Stop deck {deck} to load it there",
+                SetPlayReason.LoadFailed => $"Next, but it could not be loaded into deck {deck}",
+                _ => $"Next. Load it into deck {deck} when you like",
+            });
     }
 
     private SetJoinPlay? Live() => _state.Stage switch
     {
-        SetPlayStage.Planned => new(null, _state.BarsToGo, $"Joins in {Bars(_state.BarsToGo)}"),
-        SetPlayStage.Armed => new(SetJoinIcon.Armed, _state.BarsToGo, $"Armed: the next song comes in in {Bars(_state.BarsToGo)}"),
-        SetPlayStage.Running => new(SetJoinIcon.Running, _state.BarsToGo, $"Mix now: {Bars(_state.BarsToGo)} left"),
+        SetPlayStage.LoadNext when _state.BarsToGo > 0 => new(null, _state.BarsToGo, $"The planned join is in {Bars(_state.BarsToGo)}: load the next song"),
+        SetPlayStage.Planned => new(null, _state.BarsToGo, $"The planned join is in {Bars(_state.BarsToGo)}: press SHIFT + PLAY on deck {Deck(_state.NextDeck)} to queue it"),
+        SetPlayStage.Armed => new(SetJoinIcon.Armed, _state.BarsToGo, $"Queued: the next song starts in {Bars(_state.BarsToGo)}"),
+        SetPlayStage.Running => new(SetJoinIcon.Running, _state.BarsToGo, $"Mix now: {Bars(_state.BarsToGo)} to the OUT marker"),
         SetPlayStage.ByHand => ByHand(_state.Reason),
         _ => null,
     };
 
-    /// <summary>Why the DJ mixes this one, in the same pictures the states of a join use. No reason means the join ran and
-    /// ended: only the outgoing deck still has to stop.</summary>
+    /// <summary>Why there is no planned join to queue, in the same pictures the states of a join use. No reason means the join
+    /// ran to its OUT marker: only the outgoing deck still has to stop.</summary>
     private SetJoinPlay ByHand(SetPlayReason why) => why switch
     {
         SetPlayReason.None => new(SetJoinIcon.Done, null, "Joined. Stop the outgoing deck when you like"),
-        SetPlayReason.TookOver => new(SetJoinIcon.Running, null, "You took over: mix this one by hand"),
-        SetPlayReason.Unplanned => new(SetJoinIcon.Unplanned, null, "Not planned: mix this one by hand"),
-        SetPlayReason.TempoTooFar => new(SetJoinIcon.Tempo, null, "The two tempos are too far apart: mix this one by hand"),
+        SetPlayReason.TookOver => new(SetJoinIcon.Running, null, "Both songs play: mix, and stop the old one when you like"),
+        SetPlayReason.Unplanned => new(SetJoinIcon.Unplanned, null, "Not planned: SHIFT + PLAY starts the next song on the next phrase line"),
+        SetPlayReason.TempoTooFar => new(SetJoinIcon.Tempo, null, "The tempos cannot be matched: mix this one by hand"),
         SetPlayReason.NeedsAnalysis => new(SetJoinIcon.Analyse, null, "A song needs analysing: mix this one by hand"),
         SetPlayReason.SongMissing => new(SetJoinIcon.Missing, null, "A song's file is missing: mix this one by hand"),
         SetPlayReason.LoadFailed => new(SetJoinIcon.Missing, null, "A song could not be loaded: mix this one by hand"),
-        SetPlayReason.JoinPassed => new(SetJoinIcon.Check, null, "The song is past the join: mix this one by hand"),
-        SetPlayReason.NeedsCheck => new(SetJoinIcon.Check, null, "This join needs a check: mix this one by hand"),
-        _ => new(SetJoinIcon.Check, null, "Sholto could not do this join: mix this one by hand"),
+        SetPlayReason.JoinPassed => new(SetJoinIcon.Check, null, "The song is past the planned bar: SHIFT + PLAY starts the next song on the next phrase line"),
+        SetPlayReason.NeedsCheck => new(SetJoinIcon.Check, null, "This join needs a check: SHIFT + PLAY goes by the phrase lines"),
+        _ => new(SetJoinIcon.Check, null, "Mix this one by hand"),
     };
 
     private string WhyOff(SetPlayReason why) => why switch

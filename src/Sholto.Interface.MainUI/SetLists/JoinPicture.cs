@@ -6,7 +6,7 @@ namespace Sholto.Interface.MainUI.SetLists;
 /// song and is <paramref name="AxisBars"/> long; the incoming song lies under it so that both windows meet. A song that
 /// cannot be drawn is null, and then there is no window.</summary>
 public sealed record JoinPicture(SongProfile? From, SongProfile? To, SongOverview? FromWave, SongOverview? ToWave,
-    JoinWindow Window, JoinStyle Style, int AxisFromBar, int AxisBars)
+    JoinWindow Window, int AxisFromBar, int AxisBars)
 {
     public bool HasWindow => From is not null && To is not null;
 

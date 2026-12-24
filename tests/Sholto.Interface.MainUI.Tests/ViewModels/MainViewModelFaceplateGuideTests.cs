@@ -6,6 +6,7 @@ using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Library;
+using Sholto.Data.Output;
 using Sholto.Data.Surface;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
@@ -50,6 +51,34 @@ public class MainViewModelFaceplateGuideTests
         rig.Changed.Clear();
         rig.Vm.IsFaceplateOpen = false;
         Assert.Equal(expected, rig.Changed);
+    }
+
+    [Fact]
+    public void A_controller_the_guide_does_not_describe_shuts_it_until_another_one_connects()
+    {
+        var device = new Sholto.Interface.Faceplate.Devices.DdjFlx4.DdjFlx4Faceplate();
+        rig.Vm.AttachFaceplate(new Sholto.Interface.Faceplate.ViewModels.FaceplateViewModel(
+            new Sholto.Interface.Faceplate.Model.FaceplateDocLoader(new Sholto.Interface.Faceplate.Model.FaceplateDocFactory()).Load(device),
+            rig.Bus, device.DeviceKey));
+        Assert.Equal("Controller guide", rig.Vm.GuideTooltip);
+        rig.Vm.IsFaceplateOpen = true;
+
+        rig.Bus.Publish(new DeviceConnectionChanged(true, "DDJ-400", IsExperimental: true));
+
+        Assert.False(rig.Vm.IsFaceplateOpen);
+        Assert.False(rig.Vm.IsGuideAvailable);
+        Assert.Equal("No picture of the DDJ-400 yet", rig.Vm.GuideTooltip);
+        rig.Vm.IsFaceplateOpen = true;
+        Assert.False(rig.Vm.IsFaceplateOpen);
+
+        // Unplugged, it is still the controller this DJ has.
+        rig.Bus.Publish(new DeviceConnectionChanged(false, "DDJ-400", IsExperimental: true));
+        Assert.False(rig.Vm.IsGuideAvailable);
+
+        rig.Bus.Publish(new DeviceConnectionChanged(true, "DDJ-FLX4"));
+        Assert.True(rig.Vm.IsGuideAvailable);
+        rig.Vm.IsFaceplateOpen = true;
+        Assert.True(rig.Vm.IsFaceplateOpen);
     }
 
     [Fact]

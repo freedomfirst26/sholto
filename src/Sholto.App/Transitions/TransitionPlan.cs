@@ -7,5 +7,5 @@ namespace Sholto.App.Transitions;
 /// <param name="ToDeck">The paused (incoming) deck, 0 or 1.</param>
 /// <param name="FromBar">The outgoing deck's phrase line the transition starts on.</param>
 /// <param name="ToBar">The incoming deck's bar that lands on <paramref name="FromBar"/>.</param>
-/// <param name="Join">The set list join this plan carries out; null for a plan made on the next phrase line.</param>
+/// <param name="Join">The set list join the DJ queued; null for a transition planned from the phrase lines alone.</param>
 public sealed record TransitionPlan(int FromDeck, int ToDeck, int FromBar, int ToBar, PlannedJoin? Join = null);

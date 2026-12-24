@@ -32,7 +32,7 @@ public sealed class TransitionWindowFactory(SetPlayViewModel? setPlay = null, Se
                 ? new WaveformTransitionWindow(t.Stage, clock.Seconds(bar), clock.Seconds(bar + Math.Max(0, t.LengthBars)), t.BarsToGo, t.BeatsToGo, deck == t.FromDeck)
                 : null;
 
-        // The playing set decides; with none playing, the set the DJ is looking at.
+        // The followed set decides; with none followed, the set the DJ is looking at.
         var ahead = _setPlay is { IsPlaying: true } ? _setPlay.JoinAhead : _onDecks?.Join;
         return ahead is { } join && Line(join.FromDeck, join.ToDeck, join.FromBar, join.ToBar, deck) is { } planned
             ? new WaveformTransitionWindow(TransitionStage.Armed, clock.Seconds(planned), clock.Seconds(planned + join.LengthBars), 0, 0, deck == join.FromDeck,

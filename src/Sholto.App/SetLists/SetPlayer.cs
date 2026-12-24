@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Library;
 using Sholto.App.Transitions;
@@ -14,11 +13,14 @@ namespace Sholto.App.SetLists;
 
 /// <inheritdoc cref="ISetPlayer"/>
 /// <remarks>Each frame, right after the transition conductor: follow the DJ (the next song is the only one playing, so it is
-/// current now); take in a finished read of the set; settle the tempo; load the next song when its deck is free; arm the join
-/// when it is near; publish <see cref="SetPlayChanged"/> when anything shown changed. A read of the set is picked up on the
-/// frame after it finishes, so everything here stays on the app thread.</remarks>
-public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICommandHandler<LoadTrackIntoDeck> loader, ISetListReader reader,
-    ITempoSettle settle, IFrameClock clock, IEventPublisher publisher, IOptions<SetListOptions> options, ILog log) : ISetPlayer
+/// current now); take in a finished read of the set; settle the tempo; offer the next join to the conductor; publish
+/// <see cref="SetPlayChanged"/> when anything shown changed. A read of the set is picked up on the frame after it finishes, so
+/// everything here stays on the app thread.
+/// <para>The one way a join starts is the DJ's own queue (SHIFT + PLAY), so there is no second countdown: while a transition is
+/// under way the stage and the bars are the conductor's, from <see cref="TransitionChanged"/>. An edit of the set, or STOP, never
+/// touches a transition the DJ has queued.</para></remarks>
+public sealed class SetPlayer(IDecks decks, IPlannedJoins joins, ICommandHandler<LoadTrackIntoDeck> loader, ISetListReader reader,
+    ITempoSettle settle, IFrameClock clock, IEventPublisher publisher, ILog log) : ISetPlayer
 {
     // Right after the transition conductor (5).
     private const int Order = 6;
@@ -28,13 +30,12 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
     private const double BarReadToleranceBars = 0.001;
 
     private readonly IDecks _decks = decks;
-    private readonly IPlannedTransitions _transitions = transitions;
+    private readonly IPlannedJoins _joins = joins;
     private readonly ICommandHandler<LoadTrackIntoDeck> _loader = loader;
     private readonly ISetListReader _reader = reader;
     private readonly ITempoSettle _settle = settle;
     private readonly IFrameClock _clock = clock;
     private readonly IEventPublisher _publisher = publisher;
-    private readonly SetListOptions _options = options.Value;
     private readonly ILog _log = log;
     private readonly Origin _origin = new(InterfaceIds.MainUI, "set-list", "set-list");
 
@@ -52,26 +53,23 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
     private int _currentDeck;
     private bool _currentFailed;
 
-    // The next song: sent to its deck once, its load failed, seen waiting there stopped.
-    private bool _nextSent, _nextFailed, _nextSeen;
-    private bool _afterJoin;
+    // The next song: its load failed, seen waiting there stopped.
+    private bool _nextFailed, _nextSeen;
 
-    // The join: under way because we armed it, or used up for this approach and why.
-    private bool _ours, _joinSpent;
-    private SetPlayReason _spentWhy;
+    // The phrase transition as the conductor last told it, and what it did for the next song: the line was reached, the OUT marker too.
+    private TransitionChanged _transition = new(TransitionStage.Idle, NoDeck, NoDeck, 0, 0, 0, 0, 0, false, TransitionRefusal.None);
+    private bool _broughtIn, _joined;
     private bool _wasUnderWay;
 
-    // Songs this run has played or loaded, which it may replace; per deck, the copy it already mixed out of.
-    private readonly HashSet<string> _runSongs = new(StringComparer.Ordinal);
+    // Per deck, the copy of a song this run already mixed out of.
     private readonly Track?[] _leftBehind = new Track?[IDecks.Count];
-    private readonly DateTime?[] _stoppedAt = new DateTime?[IDecks.Count];
 
     private bool _published;
     private SetPlayChanged _last;
 
     private int NextDeck => 1 - _currentDeck;
 
-    private bool UnderWay => _transitions.Stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running;
+    private bool UnderWay => _transition.Stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running;
 
     public void Start()
     {
@@ -96,6 +94,27 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         PublishOff(Guid.Empty, SetPlayReason.None);
     }
 
+    public void Handle(in LoadNextSetSong command)
+    {
+        if (_detail is null || _next is null || IsMissing(_next)) return;
+        if (Holds(NextDeck, _next) && !_nextFailed) return;
+        if (Moves(_decks.DeckFor(NextDeck)))
+        {
+            Info($"{command.Origin.GestureName}: deck {NextDeck + 1} is playing, nothing loaded");
+            return;
+        }
+        _nextFailed = false;
+        Load(NextDeck, _next);
+    }
+
+    public void Handle(in TransitionChanged e)
+    {
+        _transition = e;
+        if (!IntoNext) return;
+        if (e.Stage == TransitionStage.Running) _broughtIn = true;
+        if (e.Stage == TransitionStage.Done) _joined = _broughtIn;
+    }
+
     public void Handle(in SetListsChanged e)
     {
         if (e.SetListId != _setId || (_detail is null && _starting is null)) return;
@@ -118,7 +137,6 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
 
     public void OnFrame(DateTime now)
     {
-        NoteStops(now);
         Follow();
         TakeRead();
         if (_held is { } held && !NextIsMixing()) Apply(held);
@@ -128,7 +146,7 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         if (UnderWay && !_wasUnderWay) _settle.Cancel();
         _wasUnderWay = UnderWay;
         _settle.OnFrame();
-        Show(now, justStarted: false);
+        Show();
     }
 
     // ---- Start and stop ------------------------------------------------------------------------------------
@@ -157,12 +175,12 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
 
         var song = detail.Songs[from];
         _detail = detail;
-        _currentDeck = Math.Max(0, playing);
+        // Nothing plays: the deck that holds the song already, or deck 1.
+        _currentDeck = playing != NoDeck ? playing : Holds(0, song) || !Holds(1, song) ? 0 : 1;
         if (playing == NoDeck || playingPath == song.Song.FilePath)
         {
             _current = song;
             _next = SongAt(detail, from + 1);
-            _runSongs.Add(song.Song.FilePath);
             if (playing == NoDeck && !Holds(_currentDeck, song) && !IsMissing(song)) Load(_currentDeck, song);
         }
         else
@@ -173,21 +191,20 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         }
         _wasUnderWay = UnderWay;
         Info($"started at song {from + 1} of {detail.Songs.Count}");
-        Show(_clock.Now, justStarted: true);
+        Show();
     }
 
-    /// <summary>Forget the run. An armed join is dropped; a join already running and both decks are left alone.</summary>
+    /// <summary>Forget the run. Both decks are left alone, and so is a transition the DJ has queued.</summary>
     private void End()
     {
-        CancelOurs();
+        _joins.Offer(null);
         _settle.Cancel();
         _setId = Guid.Empty;
         _detail = _held = null;
         _read = null;
         _starting = null;
         _current = _next = null;
-        _currentFailed = _afterJoin = false;
-        _runSongs.Clear();
+        _currentFailed = false;
         Array.Clear(_leftBehind);
         ResetNext();
     }
@@ -221,10 +238,10 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         else Apply(read.Result);
     }
 
-    /// <summary>The next song is on air with the current one (not just rolling silently towards an armed join), so changing
+    /// <summary>The next song is on air with the current one (not just rolling silently towards its IN marker), so changing
     /// what comes next must wait until the DJ has settled on one of the two.</summary>
     private bool NextIsMixing() =>
-        _next is not null && _nextSeen && _decks.DeckFor(NextDeck).IsPlaying && !(_ours && _transitions.Stage == TransitionStage.PreRoll);
+        _next is not null && _nextSeen && _decks.DeckFor(NextDeck).IsPlaying && !(IntoNext && _transition.Stage == TransitionStage.PreRoll);
 
     private void Apply(SetListDetail detail)
     {
@@ -239,17 +256,11 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         var current = _current is null ? null : detail.Songs[at];
         var next = _current is null ? detail.Songs[at] : SongAt(detail, at + 1);
         bool nextChanged = next?.EntryId != _next?.EntryId || next?.Song.FilePath != _next?.Song.FilePath;
-        bool joinChanged = nextChanged || !SamePlan(_current?.ToNext, current?.ToNext);
-        if (joinChanged) CancelOurs();
         if (nextChanged) ResetNext();
-        else if (joinChanged) ResetJoin();
         _detail = detail;
         _current = current;
         _next = next;
     }
-
-    private bool SamePlan(SetJoin? a, SetJoin? b) =>
-        a?.State == b?.State && a?.FromBar == b?.FromBar && a?.ToBar == b?.ToBar && a?.LengthBars == b?.LengthBars && a?.Style == b?.Style;
 
     private SetSong? SongAt(SetListDetail detail, int index) => index < detail.Songs.Count ? detail.Songs[index] : null;
 
@@ -269,12 +280,6 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
 
     // ---- Follow the DJ -------------------------------------------------------------------------------------
 
-    private void NoteStops(DateTime now)
-    {
-        for (int deck = 0; deck < IDecks.Count; deck++)
-            _stoppedAt[deck] = Moves(_decks.DeckFor(deck)) ? null : _stoppedAt[deck] ?? now;
-    }
-
     /// <summary>The next song plays and the current one does not: it is the current song now, however that came about. The next
     /// song must have been seen waiting first, or the outgoing copy of a song that comes round again would count.</summary>
     private void Follow()
@@ -284,49 +289,57 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         if (outgoing.IsPlaying || !_decks.DeckFor(NextDeck).IsPlaying) return;
 
         _leftBehind[_currentDeck] = outgoing.LoadedTrack;
-        if (outgoing.LoadedTrack is { } left && _current is null) _runSongs.Add(left.FilePath);
+        bool atMatchedTempo = _broughtIn && _decks.DeckFor(NextDeck).WasMagnetAdjusted;
         _currentDeck = NextDeck;
         _current = _next;
         _next = SongAt(_detail, IndexOfEntry(_detail, _current.EntryId) + 1);
         _currentFailed = false;
-        _ours = false;
-        _afterJoin = true;
         ResetNext();
         Info($"now playing on deck {_currentDeck + 1}: {_current.Song.Title}");
-        _settle.Begin(_currentDeck);
+        // Sholto matched this tempo, so it gives the song its own one back. A tempo the DJ chose, or mixed by hand, is the DJ's.
+        if (atMatchedTempo && !UnderWay) _settle.Begin(_currentDeck);
     }
 
-    private void ResetNext()
-    {
-        _nextSent = _nextFailed = _nextSeen = false;
-        ResetJoin();
-    }
+    private void ResetNext() => _nextFailed = _nextSeen = _broughtIn = _joined = false;
 
-    private void ResetJoin()
-    {
-        _joinSpent = false;
-        _spentWhy = SetPlayReason.None;
-    }
+    // ---- What to offer, and what to show -------------------------------------------------------------------
 
-    // ---- Load, arm, and what to show -----------------------------------------------------------------------
-
-    private void Show(DateTime now, bool justStarted)
+    private void Show()
     {
-        var (stage, why, barsToGo) = Judge(now, justStarted);
+        SeeNext();
+        _joins.Offer(NextJoin());
+        var (stage, why, barsToGo) = Judge();
         Publish(new SetPlayChanged(_setId, stage, why, _current?.EntryId ?? Guid.Empty, _currentDeck,
             _next?.EntryId ?? Guid.Empty, _next is null ? NoDeck : NextDeck, barsToGo));
     }
 
-    private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) Judge(DateTime now, bool justStarted)
+    /// <summary>The next song waits, stopped, on its deck: from now on hearing it alone means the DJ mixed over to it.</summary>
+    private void SeeNext()
+    {
+        if (_next is null) return;
+        if (!Holds(NextDeck, _next)) _nextSeen = false;
+        else if (!_decks.DeckFor(NextDeck).IsPlaying) _nextSeen = true;
+    }
+
+    /// <summary>The join as the DJ's queue would run it: both songs on their decks and nothing wrong with the plan. Null otherwise, and
+    /// then a queue goes by the phrase lines alone.</summary>
+    private PlannedJoin? NextJoin() =>
+        _current is { ToNext: { State: JoinState.Ready } join } && _next is not null && Holds(_currentDeck, _current) && Holds(NextDeck, _next)
+            ? new PlannedJoin(NextDeck, join.FromBar, join.ToBar, join.Settings)
+            : null;
+
+    /// <summary>The transition under way or just over goes into the next song.</summary>
+    private bool IntoNext => _next is not null && _transition.ToDeck == NextDeck && Holds(NextDeck, _next);
+
+    private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) Judge()
     {
         if (_next is null) return (SetPlayStage.Finished, SetPlayReason.None, 0);
-        if (_ours) ReadOurs();
-        // The next song loads whatever else is wrong, so a mix by hand has it too.
-        var waiting = PrepareNext(_next, now, justStarted);
-        if (_ours) return Mirror();
+        if (UnderWay && IntoNext)
+            return (_transition.Stage == TransitionStage.Running ? SetPlayStage.Running : SetPlayStage.Armed, SetPlayReason.None, _transition.BarsToGo);
         if (_current is not null && CurrentTrouble(_current) is { } trouble) return (trouble.Stage, trouble.Why, 0);
-        if (_joinSpent && _spentWhy == SetPlayReason.TookOver) return ByHand(SetPlayReason.TookOver);
-        if (waiting is { } wait) return (wait.Stage, wait.Why, 0);
+        if (NextTrouble(_next) is { } wait) return (wait.Stage, wait.Why, wait.Stage == SetPlayStage.LoadNext ? BarsToJoin(_current?.ToNext) : 0);
+        // Both are heard, and the outgoing one still has to stop.
+        if (_decks.DeckFor(NextDeck).IsPlaying) return ByHand(_joined ? SetPlayReason.None : SetPlayReason.TookOver);
         return JudgeJoin(_current?.ToNext);
     }
 
@@ -342,105 +355,34 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         return (SetPlayStage.ByHand, IsMissing(current) ? SetPlayReason.SongMissing : SetPlayReason.TookOver);
     }
 
-    /// <summary>Get the next song onto its deck. Null when it is there and has a grid, otherwise what it waits for.</summary>
-    private (SetPlayStage Stage, SetPlayReason Why)? PrepareNext(SetSong next, DateTime now, bool justStarted)
+    /// <summary>What the next song waits for; null when it is on its deck and has a grid.</summary>
+    private (SetPlayStage Stage, SetPlayReason Why)? NextTrouble(SetSong next)
     {
         var deck = _decks.DeckFor(NextDeck);
         if (!Holds(NextDeck, next))
         {
-            _nextSeen = false;
-            if (_nextFailed) return (SetPlayStage.ByHand, SetPlayReason.LoadFailed);
             if (IsMissing(next)) return (SetPlayStage.ByHand, SetPlayReason.SongMissing);
-            // Sent once and gone again means the DJ replaced it or took the load back: leave that alone.
-            if (_nextSent || Moves(deck) || !(justStarted || IsFree(deck))) return (SetPlayStage.Loading, SetPlayReason.DeckBusy);
-            if (_afterJoin && now - (_stoppedAt[NextDeck] ?? now) < TimeSpan.FromSeconds(_options.LoadAfterStoppedSec))
-                return (SetPlayStage.Loading, SetPlayReason.None);
-            _nextSent = true;
-            Load(NextDeck, next);
-            if (!Holds(NextDeck, next))
-                return _nextFailed ? (SetPlayStage.ByHand, SetPlayReason.LoadFailed) : (SetPlayStage.Loading, SetPlayReason.None);
+            return (SetPlayStage.LoadNext, _nextFailed ? SetPlayReason.LoadFailed : Moves(deck) ? SetPlayReason.DeckBusy : SetPlayReason.None);
         }
-
-        if (!deck.IsPlaying) _nextSeen = true;
         if (deck.CanPlay)
         {
             _nextFailed = false;
             return HasGrid(deck) ? null : (SetPlayStage.ByHand, SetPlayReason.NeedsAnalysis);
         }
-        return _nextFailed ? (SetPlayStage.ByHand, SetPlayReason.LoadFailed) : (SetPlayStage.Loading, SetPlayReason.None);
+        return _nextFailed ? (SetPlayStage.LoadNext, SetPlayReason.LoadFailed) : (SetPlayStage.Loading, SetPlayReason.None);
     }
 
     private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) JudgeJoin(SetJoin? join)
     {
         if (join is null) return ByHand(SetPlayReason.Unplanned);
         if (join.State != JoinState.Ready) return ByHand(WhyNot(join.State));
-
         double toGo = join.FromBar - Bar(_currentDeck);
-        bool near = toGo <= _options.ArmBars + BarReadToleranceBars;
-        bool nextPlays = _decks.DeckFor(NextDeck).IsPlaying;
-        // Jumped back well before the join: a new approach. (A join the DJ took over never gets here.)
-        if (_joinSpent && !near && !nextPlays) ResetJoin();
-        if (_joinSpent) return ByHand(_spentWhy);
-        // The DJ brought the next song in without waiting for the join.
-        if (nextPlays) return ByHand(SetPlayReason.TookOver);
-        if (toGo <= BarReadToleranceBars) return Spend(SetPlayReason.JoinPassed);
-        if (near && _decks.DeckFor(_currentDeck).IsPlaying && !UnderWay) return Arm(join);
-        return (SetPlayStage.Planned, SetPlayReason.None, WholeBars(toGo));
+        return toGo <= BarReadToleranceBars ? ByHand(SetPlayReason.JoinPassed) : (SetPlayStage.Planned, SetPlayReason.None, WholeBars(toGo));
     }
 
-    private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) Arm(SetJoin join)
-    {
-        _settle.Cancel();
-        _transitions.Arm(NextDeck, new PlannedJoin(join.FromBar, join.ToBar, join.LengthBars, join.Style));
-        if (!UnderWay)
-            return Spend(_transitions.Stage == TransitionStage.Refused ? WhyRefused(_transitions.Why) : SetPlayReason.Refused);
-        _ours = _wasUnderWay = true;
-        return Mirror();
-    }
-
-    /// <summary>How the join we armed stands: when it has ended, this approach is used up.</summary>
-    private void ReadOurs()
-    {
-        switch (_transitions.Stage)
-        {
-            case TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running:
-                return;
-            case TransitionStage.Done:
-                // Mixed as planned; the DJ still has to stop the outgoing deck.
-                Spend(SetPlayReason.None);
-                break;
-            case TransitionStage.Refused:
-                Spend(WhyRefused(_transitions.Why));
-                break;
-            default:
-                Spend(SetPlayReason.TookOver);
-                break;
-        }
-        _ours = false;
-    }
-
-    private void CancelOurs()
-    {
-        // The conductor ignores this once the join is running: both decks carry on.
-        if (_ours) _transitions.Cancel(NextDeck);
-        _ours = false;
-    }
-
-    private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) Mirror()
-    {
-        var join = _current!.ToNext!;
-        double toGo = join.FromBar - Bar(_currentDeck);
-        return _transitions.Stage == TransitionStage.Running
-            ? (SetPlayStage.Running, SetPlayReason.None, WholeBars(toGo + join.LengthBars))
-            : (SetPlayStage.Armed, SetPlayReason.None, WholeBars(toGo));
-    }
-
-    private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) Spend(SetPlayReason why)
-    {
-        _joinSpent = true;
-        _spentWhy = why;
-        return ByHand(why);
-    }
+    /// <summary>The bars the DJ has left to load the next song before the planned join; 0 when there is none to be in time for.</summary>
+    private int BarsToJoin(SetJoin? join) =>
+        join is { State: JoinState.Ready } && _decks.DeckFor(_currentDeck).SectionGrid.BarPeriodSec > 0 ? WholeBars(join.FromBar - Bar(_currentDeck)) : 0;
 
     private (SetPlayStage Stage, SetPlayReason Why, int BarsToGo) ByHand(SetPlayReason why) => (SetPlayStage.ByHand, why, 0);
 
@@ -454,19 +396,10 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
         _ => SetPlayReason.NeedsCheck,
     };
 
-    private SetPlayReason WhyRefused(TransitionRefusal why) => why switch
-    {
-        TransitionRefusal.LinePassed => SetPlayReason.JoinPassed,
-        TransitionRefusal.TempoOutOfReach => SetPlayReason.TempoTooFar,
-        TransitionRefusal.NoAnalysis => SetPlayReason.NeedsAnalysis,
-        _ => SetPlayReason.Refused,
-    };
-
     // ---- Decks ---------------------------------------------------------------------------------------------
 
     private void Load(int deck, SetSong song)
     {
-        _runSongs.Add(song.Song.FilePath);
         Info($"loading into deck {deck + 1}: {song.Song.Title}");
         // A song that comes round again can find the copy it was mixed out of still on this deck: that one is played out, so
         // it is loaded afresh. The loader would otherwise leave a deck that holds the track as it is.
@@ -475,9 +408,6 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
 
     private bool Holds(int deck, SetSong song) =>
         _decks.DeckFor(deck).LoadedTrack is { } track && track.FilePath == song.Song.FilePath && !ReferenceEquals(track, _leftBehind[deck]);
-
-    /// <summary>Empty, or holding a song this run is finished with; never the DJ's own.</summary>
-    private bool IsFree(IDeckSession deck) => deck.LoadedTrack is not { } track || _runSongs.Contains(track.FilePath);
 
     /// <summary>Playing, or held under the platter (a paused deck runs while it is scratched).</summary>
     private bool Moves(IDeckSession deck) => deck.IsPlaying || deck.Loading.IsPlaying;

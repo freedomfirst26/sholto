@@ -80,9 +80,12 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
     /// <summary>Something the DJ should be told: an edit that was not saved, and why.</summary>
     public event Action<string>? Notice;
 
+    /// <summary>The pencil of an open join was pressed: open the transition editor on it.</summary>
+    public event Action<JoinPanelViewModel>? EditJoinRequested;
+
     public SetPickerViewModel Picker { get; }
 
-    /// <summary>The set while it plays; null while phrase transitions are off, and then there is no START.</summary>
+    /// <summary>The set while Sholto follows it; null while phrase transitions are off, and then there is no START.</summary>
     public SetPlayViewModel? Play { get; }
 
     public ObservableCollection<SetSongRowViewModel> Rows { get; } = [];
@@ -314,13 +317,16 @@ public sealed class SetListViewModel : INotifyPropertyChanged,
         if (_set is { } set) Play?.Toggle(set.Id);
     }
 
+    /// <summary>LOAD NEXT: the followed set's next song onto the free deck.</summary>
+    public void LoadNext() => Play?.LoadNext();
+
     /// <summary>Open <paramref name="join"/> in place, or close it; any other closes.</summary>
     public void ToggleJoin(SetJoinViewModel join)
     {
         var opens = !join.IsOpen;
         if (OpenJoin is { } open) open.Panel = null;
         if (!opens) return;
-        join.Panel = _joinPanels.Create(draft => SaveJoin(join, draft));
+        join.Panel = _joinPanels.Create(draft => SaveJoin(join, draft), panel => EditJoinRequested?.Invoke(panel));
         ShowPanel(join);
     }
 

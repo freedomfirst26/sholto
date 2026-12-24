@@ -39,8 +39,15 @@ public class CommandHandlersFactoryTests
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
         // The AI assistant switch is the host's own, registered beside it (AssistantAccessRegistrationTests in Sholto.Host.Tests).
         registry.Register<Sholto.Data.Assistant.SetAssistantAccess>(new IgnoredAssistantAccess());
+        // Problem reports are written by the App's handler, which the host registers on the bus with the logs folder (ProblemReportRegistrationTests in Sholto.Host.Tests).
+        registry.Register<Sholto.Data.ProblemReports.SaveProblemReport>(new Sholto.App.ProblemReports.ProblemReportHandler(
+            new ProblemReports.ScriptedReportWriter(), bus, new ImmediateAppThread(), new RecordingLogFactory()));
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
+        // Its settings too: the host registers them with the queue command, from the performance stack.
+        registry.Register<Sholto.Data.Transitions.ChangeTransitionSettings>(new Sholto.App.Transitions.ChangeTransitionSettingsCommandHandler(
+            new Sholto.App.Transitions.TransitionSettingsStore(new Sholto.App.Transitions.TransitionSettingsFactory(
+                Microsoft.Extensions.Options.Options.Create(new Sholto.App.Transitions.TransitionOptions())), bus)));
         return (registry, bus);
     }
 
@@ -63,7 +70,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(115, commands.Count);
+        Assert.Equal(118, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

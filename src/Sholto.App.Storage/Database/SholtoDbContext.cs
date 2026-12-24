@@ -221,7 +221,8 @@ internal sealed class SholtoDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(j => j.ToEntryId)
                 .OnDelete(DeleteBehavior.Cascade);
-            e.Property(j => j.Style).HasConversion<string>();
+            e.Property(j => j.Length).HasConversion<string>();
+            e.Property(j => j.StemMove).HasConversion<string>();
             e.Property(j => j.Note).IsRequired().HasMaxLength(200).HasDefaultValue("");
             e.HasIndex(j => j.ToEntryId);
         });

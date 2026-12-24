@@ -56,14 +56,9 @@ public sealed class TempoSettle(IDecks decks, IOptions<SetListOptions> options) 
 
     public void Cancel() => _deck = NoDeck;
 
-    /// <summary>The song's tempo with the fader in the middle: its half or double choice included. Taken from the effective BPM,
-    /// not from SourceBpm times the multiplier: the deck's effective BPM counts a half or double twice (its playback speed has it
-    /// too), and the target must be on the same scale as what <see cref="IDeckSession.MatchEffectiveBpm"/> matches.</summary>
-    private double OwnBpm(IDeckSession deck)
-    {
-        double speed = deck.Tempo.PlaybackSpeed;
-        return speed > 0 ? deck.EffectiveBpm * deck.BpmMultiplier / speed : 0;
-    }
+    /// <summary>The BPM the deck shows with its fader in the middle: the half or double correction included, as in
+    /// <see cref="IDeckSession.EffectiveBpm"/>, which <see cref="IDeckSession.MatchEffectiveBpm"/> works on.</summary>
+    private double OwnBpm(IDeckSession deck) => deck.SourceBpm * deck.BpmMultiplier;
 
     private int Bar(IDeckSession deck)
     {

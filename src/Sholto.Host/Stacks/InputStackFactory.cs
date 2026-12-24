@@ -5,6 +5,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Controller;
 using Sholto.App;
 using Sholto.App.Commands;
@@ -13,6 +14,7 @@ using Sholto.App.Memory;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.SetLists;
+using Sholto.App.Transitions;
 using Sholto.Interface.Controller.Model;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.Controller.Gestures;
@@ -66,19 +68,22 @@ public sealed class InputStackFactory(
         var inspectMode = new InspectMode(_publisher);
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
-        // A set plays through the phrase transition, so it needs that switched on too; building a set does not.
+        // A followed set hands its joins to the phrase transition, so it needs that switched on too; building a set does not.
         var setPlayer = core.SetLists is { } setLists && options.Feature.Value.PhraseTransitions
-            ? _setPlayerFactory.Create(core.Decks, performance.Transition, core.Loader, setLists.Reader, clock, _publisher, options.SetList, _logs)
+            ? _setPlayerFactory.Create(core.Decks, performance.PlannedJoins, core.Loader, setLists.Reader, clock, _publisher, options.SetList, _logs)
             : null;
         if (setPlayer is not null)
         {
             _subscriber.Subscribe<SetListsChanged>(setPlayer);
             _subscriber.Subscribe<TrackLoadFailed>(setPlayer);
+            _subscriber.Subscribe<TransitionChanged>(setPlayer);
         }
         // SHIFT + PLAY / T: queue the paused deck onto the playing deck's next phrase line, or cancel it.
         // Behind Features.PhraseTransitions: off, nothing handles QueueTransition, so it does nothing.
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, lifecycle,
             options.Feature.Value.PhraseTransitions ? performance.Transition : null, setPlayer);
+        if (options.Feature.Value.PhraseTransitions)
+            gatedRegistry.Register<ChangeTransitionSettings>(new ChangeTransitionSettingsCommandHandler(performance.TransitionSettings));
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
         gatedRegistry.Register<SyncDeck>(performance.Magnet);
         // A BPM chosen on purpose: the deck takes it and the magnet lets it.

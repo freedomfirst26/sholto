@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.Interface.MainUI.SetLists;
 
@@ -9,6 +10,7 @@ namespace Sholto.Interface.MainUI.SetLists;
 /// the join in place (<see cref="IsOpen"/>); the set list keeps at most one open.</summary>
 public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
 {
+    private readonly TransitionDeckSettings _everyStem = new(Drums: true, Vocals: true, Instrumental: true);
     private SetJoin _join = join;
     private JoinPanelViewModel? _panel;
     private SetJoinPlay? _play;
@@ -73,7 +75,7 @@ public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
         JoinState.NeedsAnalysis => SetJoinIcon.Analyse,
         JoinState.Unplanned => SetJoinIcon.Unplanned,
         JoinState.TempoTooFar => SetJoinIcon.Tempo,
-        JoinState.Ready => _join.Style == JoinStyle.Cut ? SetJoinIcon.Cut : SetJoinIcon.Blend,
+        JoinState.Ready => SetJoinIcon.Ready,
         _ => SetJoinIcon.Check,
     };
 
@@ -95,13 +97,15 @@ public sealed class SetJoinViewModel(SetJoin join) : INotifyPropertyChanged
     {
         JoinState.SongMissing => "A song's file is missing",
         JoinState.NeedsAnalysis => "A song needs analysing",
-        JoinState.Unplanned => "Not planned",
+        JoinState.Unplanned => "Not planned: the next song would come in on a phrase line",
         JoinState.NeedsCheck => "Check this join: the song's beats have changed since it was planned",
         JoinState.PastEnd => "Check this join: it runs past the end of a song",
         JoinState.Overlaps => "Check this join: it starts before the join before it has ended",
-        JoinState.TempoTooFar => "The two tempos are too far apart",
-        _ => $"{_join.Style}, {_join.LengthBars} {(_join.LengthBars == 1 ? "bar" : "bars")}",
+        JoinState.TempoTooFar => "The two tempos are too far apart to match, or only one of the two has its BPM halved or doubled",
+        _ => $"Planned: {_join.LengthBars} bars from IN to OUT{(_join.Settings.Length == TransitionLength.Auto ? ", picked by Sholto" : "")}{(MovesStems ? ", with stems" : "")}",
     };
+
+    private bool MovesStems => _join.Settings is var settings && (settings.Out != _everyStem || settings.In != _everyStem);
 
     private void Notify([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

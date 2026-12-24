@@ -8,10 +8,10 @@ public sealed class DeckGain : IDeckGain
 {
     private readonly IDeckMixer _mixer;
 
-    // Volume model: deck output = channel fader x crossfade gain x automation gain.
+    // Volume model: deck output = channel fader x crossfade gain.
     private float? _channelGain; // null = UNMEASURED: the FLX-4 fader hasn't been touched yet
     private float _crossfadeGain = 1.0f;
-    private float _automationGain = 1.0f; // a transition's gain stage; the DJ's own mix stays channel x crossfade
+    private bool _heldForStart;
 
     public DeckGain(IDeckMixer mixer)
     {
@@ -51,15 +51,13 @@ public sealed class DeckGain : IDeckGain
         ApplyVolume();
     }
 
-    /// <summary>Automation gain 0..1 (default 1), multiplied into the mixer volume. Not part of the DJ's mix:
-    /// <see cref="EffectiveGain"/> and <see cref="IsMuted"/> ignore it, and setting it raises no
-    /// <see cref="Changed"/>.</summary>
-    public double AutomationGain
+    /// <inheritdoc/>
+    public bool HeldForStart
     {
-        get => _automationGain;
+        get => _heldForStart;
         set
         {
-            _automationGain = (float)Math.Clamp(value, 0, 1);
+            _heldForStart = value;
             WriteMixerVolume();
         }
     }
@@ -76,7 +74,7 @@ public sealed class DeckGain : IDeckGain
         // audio on measurement left every deck dead-silent after a restart until you jiggled the fader.
         // Default audible; the first physical move adopts the real position (soft-takeover has no prior
         // value to take over from). The UI still hides the gain line until GainKnown.
-        _mixer.Volume = (_channelGain ?? 1f) * _crossfadeGain * _automationGain;
+        _mixer.Volume = _heldForStart ? 0f : (_channelGain ?? 1f) * _crossfadeGain;
     }
 
     /// <summary>Combined channel x crossfade gain, 0..1 (0 when unmeasured).</summary>

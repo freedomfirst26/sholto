@@ -10,6 +10,7 @@ using Sholto.App.VocalClash;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Gestures;
@@ -63,6 +64,7 @@ public sealed class HeadlessInputStackFactory(
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition,
             setPlayer: null);
+        gatedRegistry.Register<ChangeTransitionSettings>(new ChangeTransitionSettingsCommandHandler(performance.TransitionSettings));
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 

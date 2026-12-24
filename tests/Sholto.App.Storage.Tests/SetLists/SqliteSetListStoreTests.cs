@@ -5,6 +5,7 @@ using Sholto.App.Storage.Database;
 using Sholto.App.Storage.Entities;
 using Sholto.App.Storage.SetLists;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App.Storage.Tests.SetLists;
 
@@ -12,6 +13,13 @@ public sealed class SqliteSetListStoreTests : IAsyncLifetime
 {
     private static readonly DateTime Created = new(2026, 12, 1, 20, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime Edited = new(2026, 12, 2, 21, 30, 15, 250, DateTimeKind.Utc);
+
+    private readonly TransitionSettings _switching = new(TransitionLength.Sixteen, TransitionStemMove.Switch,
+        new TransitionDeckSettings(true, true, true), new TransitionDeckSettings(true, true, true));
+
+    // Each stem column has its own value on one of the two sides, so a mix-up shows.
+    private readonly TransitionSettings _riding = new(TransitionLength.Auto, TransitionStemMove.Ride,
+        new TransitionDeckSettings(Drums: true, Vocals: false, Instrumental: true), new TransitionDeckSettings(Drums: false, Vocals: true, Instrumental: true));
 
     private readonly TempSqliteDatabase _temp = new();
     private readonly Guid _set = Guid.NewGuid();
@@ -40,7 +48,7 @@ public sealed class SqliteSetListStoreTests : IAsyncLifetime
         StoredSetJoin[] joins =
         [
             Join(_one, _two),
-            new(_two.Id, _three.Id, 160, 0, 8, JoinStyle.Cut, 308.43, 0.12, 124.5, 125, "on the drop"),
+            new(_two.Id, _three.Id, 160, 0, _riding, 308.43, 0.12, 124.5, 125, "on the drop"),
         ];
 
         Assert.Equal(SetListSaveOutcome.Saved, await _store.SaveAsync(Set([_one, _two, _three], joins), 0));
@@ -50,7 +58,7 @@ public sealed class SqliteSetListStoreTests : IAsyncLifetime
         Assert.Equal((DateTimeKind.Utc, DateTimeKind.Utc), (found.CreatedAt.Kind, found.UpdatedAt.Kind));
         Assert.Equal([_one, _two, _three], found.Entries);
         Assert.Equal(joins, found.Joins);
-        Assert.Equal(["Blend", "Cut"], await TextsAsync("SELECT Style AS Value FROM SetListJoins ORDER BY Style"));
+        Assert.Equal(["Auto Ride", "Sixteen Switch"], await TextsAsync("SELECT Length || ' ' || StemMove AS Value FROM SetListJoins ORDER BY Length"));
     }
 
     [Fact]
@@ -107,7 +115,7 @@ public sealed class SqliteSetListStoreTests : IAsyncLifetime
     public async Task A_save_changes_the_joins_it_lists_and_deletes_the_others()
     {
         await _store.SaveAsync(Set([_one, _two, _three], [Join(_one, _two), Join(_two, _three)]), 0);
-        var changed = Join(_one, _two) with { FromBar = 120, Style = JoinStyle.Cut, LengthBars = 4, Note = "short" };
+        var changed = Join(_one, _two) with { FromBar = 120, Settings = _riding, Note = "short" };
 
         await _store.SaveAsync(Set([_one, _two, _three], [changed]), 1);
 
@@ -228,7 +236,7 @@ public sealed class SqliteSetListStoreTests : IAsyncLifetime
         new(_set, name, 0, Created, Edited, entries, joins ?? []);
 
     private StoredSetJoin Join(StoredSetEntry from, StoredSetEntry to) =>
-        new(from.Id, to.Id, 152, 16, 16, JoinStyle.Blend, 294.19, 30.84, 124, 124.5, "");
+        new(from.Id, to.Id, 152, 16, _switching, 294.19, 30.84, 124, 124.5, "");
 
     private async Task<StoredSetList> FindAsync()
     {

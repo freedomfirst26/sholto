@@ -31,9 +31,10 @@ public sealed class StartSetListTool(ICommandSender sender, IAppSnapshot snapsho
     private readonly McpOptions _options = options.Value;
 
     public ToolDescriptor Descriptor { get; } = new("start_set_list",
-        "Start playing a set list. With nothing playing, Sholto loads the first two songs and the DJ presses PLAY; with a song of the set "
-        + "already playing, the set picks up there. From then on Sholto loads each next song and starts it at its join, in time and in tempo; "
-        + "the DJ does the fades and can take over at any moment. A playing deck is never replaced.",
+        "Follow a set list while the DJ plays it. With nothing playing, Sholto loads the first song, stopped; with a song of the set already "
+        + "playing, the set picks up there. Nothing plays, loads or mixes by itself after that: the DJ loads each next song (the LOAD NEXT "
+        + "button, or load_track with next_entry_id's song when the DJ asks you) and queues it (SHIFT + PLAY). A queued song then uses its "
+        + "planned join's bars, length and stems. The DJ does the mix.",
         Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)
@@ -48,7 +49,7 @@ public sealed class StartSetListTool(ICommandSender sender, IAppSnapshot snapsho
         if (IsFollowing(before))
             return new ToolOutcome(before.SetListId == setId && from == Guid.Empty
                 ? Started()
-                : _replies.Error("a set list is already playing; call stop_set_list first (it touches no deck)"));
+                : _replies.Error("Sholto already follows a set list; call stop_set_list first (it touches no deck)"));
 
         _sender.Send(new StartSetList(setId, from, new Origin(InterfaceIds.Mcp, Descriptor.Name, "call")));
         return new ToolOutcome(() => IsAnswered(before, setId), TimeSpan.FromSeconds(_options.SetListWaitSeconds), _ => Finish(before, setId));

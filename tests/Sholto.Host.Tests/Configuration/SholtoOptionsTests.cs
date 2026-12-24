@@ -6,8 +6,8 @@ namespace Sholto.Host.Tests.Configuration;
 public class SholtoOptionsTests
 {
     [Fact]
-    public void Phrase_transitions_are_off_by_default() =>
-        Assert.False(new Sholto.Interface.MainUI.Configuration.FeatureOptions().PhraseTransitions);
+    public void Phrase_transitions_are_on_by_default() =>
+        Assert.True(new Sholto.Interface.MainUI.Configuration.FeatureOptions().PhraseTransitions);
 
     [Fact]
     public void The_feature_flag_is_read_from_settings_json_without_a_rebuild()
@@ -15,11 +15,11 @@ public class SholtoOptionsTests
         var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
         try
         {
-            Assert.False(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
-            File.WriteAllText(path, "{ \"Features\": { \"PhraseTransitions\": true } }");
             Assert.True(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
-            File.WriteAllText(path, "not json");
+            File.WriteAllText(path, "{ \"Features\": { \"PhraseTransitions\": false } }");
             Assert.False(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
+            File.WriteAllText(path, "not json");
+            Assert.True(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
         }
         finally { File.Delete(path); }
     }
@@ -40,7 +40,7 @@ public class SholtoOptionsTests
             Assert.False(reader.Read().RekordboxImport);
             File.WriteAllText(path, "{ \"Features\": { \"RekordboxImport\": true } }");
             Assert.True(reader.Read().RekordboxImport);
-            Assert.False(reader.Read().PhraseTransitions);
+            Assert.True(reader.Read().PhraseTransitions);
         }
         finally { File.Delete(path); }
     }

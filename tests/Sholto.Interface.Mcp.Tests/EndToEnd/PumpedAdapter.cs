@@ -24,8 +24,9 @@ public sealed class PumpedAdapter : IDisposable
     }
 
     /// <param name="setLists">Features.SetLists: true adds the song and set list tools.</param>
+    /// <param name="screenshots">SHOLTO_ASSISTANT_SCREENSHOTS=1: true adds the screenshot tool.</param>
     /// <param name="app">Builds the app behind the bus, on the app thread, before the adapter starts; null for the small one.</param>
-    public PumpedAdapter(bool setLists, Action<DataBus, IAppThread, IFrameClock>? app)
+    public PumpedAdapter(bool setLists, Action<DataBus, IAppThread, IFrameClock>? app, bool screenshots = false)
     {
         SocketPath = Path.Combine(_folder, "m.sock");
         _bus = new DataBus(_failures);
@@ -44,7 +45,7 @@ public sealed class PumpedAdapter : IDisposable
         });
         _adapter = new McpAdapterFactory(_bus, _bus, _bus, _appThread, clock,
             Options.Create(new McpOptions { SocketPath = SocketPath }), new RecordingLogFactory(), TimeProvider.System,
-            phraseTransitions: false, setLists: setLists).Create();
+            phraseTransitions: false, setLists: setLists, screenshots: screenshots).Create();
         _appThread.Run(() => _adapter.Start());
     }
 

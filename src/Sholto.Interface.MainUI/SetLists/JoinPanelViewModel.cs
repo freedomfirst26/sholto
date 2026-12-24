@@ -6,14 +6,15 @@ using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
 using Sholto.Data.Timing;
+using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.Theming;
 
 namespace Sholto.Interface.MainUI.SetLists;
 
-/// <summary>An open join: both songs on one bar axis, the window the DJ drags, the style, the length, and how key and
-/// tempo fit. A finished edit goes to <c>save</c>; what the DJ made stays on screen until its answer is in
+/// <summary>An open join: both songs on one bar axis, the window from IN to OUT that the DJ drags, its length, and how key and
+/// tempo fit. Length and stems are the phrase transition's own, so its editor (<see cref="Edit"/>) changes them here too. A finished edit goes to <c>save</c>; what the DJ made stays on screen until its answer is in
 /// (<see cref="Settle"/>). A join nobody planned opens with a suggestion, which is saved only once it is touched.</summary>
-public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, IThemeContext theme, ILog log, Action<SetJoinDraft> save) : INotifyPropertyChanged
+public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, IThemeContext theme, ILog log, Action<SetJoinDraft> save, Action<JoinPanelViewModel> edit) : INotifyPropertyChanged
 {
     private const int OverviewColumns = 4096;       // the most the App gives: about 20 a bar in a long song
     private const int ShortestAxisBars = 48;
@@ -26,6 +27,8 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
     private readonly IThemeContext _theme = theme;
     private readonly ILog _log = log;
     private readonly Action<SetJoinDraft> _save = save;
+    private readonly Action<JoinPanelViewModel> _edit = edit;
+    private readonly TransitionDeckSettings _everyStem = new(Drums: true, Vocals: true, Instrumental: true);
 
     private SongProfile _from = new(Guid.Empty, SongProfileState.Unknown);
     private SongProfile _to = new(Guid.Empty, SongProfileState.Unknown);
@@ -37,7 +40,7 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
     private SongOverview? _toWave;
 
     private JoinWindow _window;
-    private JoinStyle _style;
+    private TransitionSettings _settings;
     private int _axisFromBar;
     private int _axisBars;
     private SetJoinDraft? _sent;         // an edit whose answer is not in yet
@@ -48,17 +51,26 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
 
     /// <summary>Everything the drawing shows, new after each change.</summary>
     public JoinPicture Picture => new(IsDrawable(_from) ? _from : null, IsDrawable(_to) ? _to : null, _fromWave, _toWave,
-        _window, _style, _axisFromBar, _axisBars);
+        _window, _axisFromBar, _axisBars);
 
     /// <summary>Both songs are there and analysed, so there is something to drag.</summary>
     public bool CanEdit => IsDrawable(_from) && IsDrawable(_to) && _join.State is not (JoinState.SongMissing or JoinState.NeedsAnalysis);
 
     public JoinWindow Window => _window;
-    public bool IsBlend => _style == JoinStyle.Blend;
-    public bool IsCut => _style == JoinStyle.Cut;
-    public string LengthText => _window.LengthBars.ToString(CultureInfo.InvariantCulture);
-    public bool CanLengthen => CanEdit && _rules.Longer(_window) is not null;
-    public bool CanShorten => CanEdit && _rules.Shorter(_window) is not null;
+
+    /// <summary>The length and stems the transition starts from when the DJ queues this join.</summary>
+    public TransitionSettings Settings => _settings;
+
+    /// <summary>"16", or "Auto 16" with the length Auto gives. Auto is worked out by the App, so it changes once an edit is answered.</summary>
+    public string LengthText => (_settings.Length == TransitionLength.Auto ? "Auto " : "") + _window.LengthBars.ToString(CultureInfo.InvariantCulture);
+    public bool CanLengthen => CanEdit && _rules.Longer(_settings.Length, _window) is not null;
+    public bool CanShorten => CanEdit && _rules.Shorter(_settings.Length) is not null;
+
+    /// <summary>The join moves stems: the pencil is lit.</summary>
+    public bool HasStemMoves => _settings.Out != _everyStem || _settings.In != _everyStem;
+
+    /// <summary>The two songs, for the editor's heading.</summary>
+    public string SongsText => $"{_from.Title} → {_to.Title}";
 
     // ---- How the two songs fit -----------------------------------------------------------------
 
@@ -80,7 +92,7 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
 
     /// <summary>What the incoming song is shifted by. The App says it only for a planned join.</summary>
     private double? TempoChange => _join.TempoChangePercent
-        ?? (PlayedBpm(_from) > 0 && PlayedBpm(_to) > 0 ? (PlayedBpm(_from) / PlayedBpm(_to) - 1) * 100 : null);
+        ?? (_from.Bpm > 0 && _to.Bpm > 0 ? (_from.Bpm / _to.Bpm - 1) * 100 : null);
 
     // ---- A song that cannot be drawn shows why -------------------------------------------------
 
@@ -119,16 +131,24 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
         Notify("");
     }
 
-    public void Choose(JoinStyle style)
+    /// <summary>The pencil: open the transition editor on this join.</summary>
+    public void Edit()
+    {
+        if (CanEdit) _edit(this);
+    }
+
+    /// <summary>What the editor answered.</summary>
+    public void Choose(TransitionSettings settings)
     {
         if (!CanEdit) return;
-        _style = style;
+        SetLength(settings.Length);
+        _settings = settings;
         Commit();
     }
 
-    public void Lengthen() => Step(_rules.Longer(_window));
+    public void Lengthen() => Step(_rules.Longer(_settings.Length, _window));
 
-    public void Shorten() => Step(_rules.Shorter(_window));
+    public void Shorten() => Step(_rules.Shorter(_settings.Length));
 
     public void BeginDrag(JoinHandle handle)
     {
@@ -139,20 +159,21 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
     }
 
     /// <summary>The dragged edge is at <paramref name="axisBar"/>, in bars from the left of the picture. It moves by whole
-    /// bars, from phrase line to phrase line unless <paramref name="free"/>, and never out of the picture.</summary>
+    /// bars, the start from phrase line to phrase line unless <paramref name="free"/>, the end from one length to the next, and never out of the picture.</summary>
     public void DragTo(double axisBar, bool free)
     {
         if (_beforeDrag is not { } start) return;
         var bar = _axisFromBar + Math.Clamp(axisBar, 0, _axisBars);
-        _window = _dragged == JoinHandle.Start ? _rules.MoveStart(start, bar, free) : _rules.MoveEnd(start, bar, free);
+        _window = _dragged == JoinHandle.Start ? _rules.MoveStart(start, bar, free) : _rules.MoveEnd(start, bar);
         Notify("");
     }
 
     /// <summary>The handle was let go: only now is the join saved.</summary>
     public void CompleteDrag()
     {
-        if (_beforeDrag is null) return;
+        if (_beforeDrag is not { } before) return;
         _beforeDrag = null;
+        if (_window.LengthBars != before.LengthBars) _settings = _settings with { Length = (TransitionLength)_window.LengthBars };
         Commit();
     }
 
@@ -168,11 +189,18 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
     /// <summary>A theme switch recolours the key chip.</summary>
     public void RefreshThemeBindings() => Notify(nameof(KeyBrush));
 
-    private void Step(JoinWindow? next)
+    private void Step(TransitionLength? next)
     {
-        if (!CanEdit || next is not { } window) return;
-        _window = window;
+        if (!CanEdit || next is not { } length) return;
+        SetLength(length);
         Commit();
+    }
+
+    /// <summary>Auto keeps the bars on screen until the App has worked out the new ones.</summary>
+    private void SetLength(TransitionLength length)
+    {
+        _settings = _settings with { Length = length };
+        if (length != TransitionLength.Auto) _window = _window with { LengthBars = (int)length };
     }
 
     /// <summary>Sends the join as it is on screen, unless the App has it already. A join that was never planned, or needs a
@@ -180,10 +208,11 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
     private void Commit()
     {
         _window = _rules.Fit(_window);
+        if (_settings.Length != TransitionLength.Auto) _settings = _settings with { Length = (TransitionLength)_window.LengthBars };
         Frame();
         Notify("");
-        var draft = new SetJoinDraft(_join.FromEntryId, Clear: false, _window.FromBar, _window.ToBar, _window.LengthBars, _style, _join.Note);
-        var isSaved = _join.State is not (JoinState.Unplanned or JoinState.NeedsCheck) && _window == SavedWindow && _style == _join.Style;
+        var draft = new SetJoinDraft(_join.FromEntryId, Clear: false, _window.FromBar, _window.ToBar, _settings, _join.Note);
+        var isSaved = _join.State is not (JoinState.Unplanned or JoinState.NeedsCheck) && _window == SavedWindow && _settings == _join.Settings;
         if (_sent is null ? isSaved : _sent == draft) return;
         _sent = draft;
         _save(draft);
@@ -194,7 +223,8 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
     private void TakeSaved()
     {
         _window = _join.LengthBars > 0 ? SavedWindow : _rules.Suggest();
-        _style = _join.Style;
+        _settings = _join.LengthBars > 0 ? _join.Settings
+            : new TransitionSettings((TransitionLength)_window.LengthBars, TransitionStemMove.Switch, _everyStem, _everyStem);
         Frame();
     }
 
@@ -234,9 +264,6 @@ public sealed class JoinPanelViewModel(IQueryAsker asker, IAppThread appThread, 
 
     private SetJoinIcon IconOf(SongProfile song) =>
         song.State is SongProfileState.FileMissing or SongProfileState.Unknown ? SetJoinIcon.Missing : SetJoinIcon.Analyse;
-
-    /// <summary>The tempo a deck plays the song at: the grid's times the DJ's half/double choice.</summary>
-    private double PlayedBpm(SongProfile song) => song.Bpm * (song.BpmMultiplier > 0 ? song.BpmMultiplier : 1);
 
     /// <summary>An empty name means every property.</summary>
     private void Notify([CallerMemberName] string? name = null) =>

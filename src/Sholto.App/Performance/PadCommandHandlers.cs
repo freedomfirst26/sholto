@@ -7,6 +7,7 @@ using Sholto.Data.Surface;
 using Sholto.App.Decks;
 using Sholto.App.Mixer;
 using Sholto.Data.Effects;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
@@ -43,13 +44,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     public void Handle(in ToggleStem command)
     {
         var session = _decks.DeckFor(command.Deck);
-        var nextActive = command.Stem switch
-        {
-            0 => !session.DrumsActive,
-            1 => !session.VocalsActive,
-            _ => !session.InstrumentalActive,
-        };
-        SetStem(session, command.Stem, nextActive);
+        session.SwitchStem(command.Stem, !session.IsStemActive(command.Stem));
     }
 
     /// <summary>Solo one stem: only it stays audible. Soloing the stem that is already alone brings all three back.</summary>
@@ -60,7 +55,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
             && session.VocalsActive == (command.Stem == 1)
             && session.InstrumentalActive == (command.Stem == 2);
         for (int stem = 0; stem < 3; stem++)
-            SetStem(session, stem, alreadySolo || stem == command.Stem);
+            session.SwitchStem(stem, alreadySolo || stem == command.Stem);
     }
 
     /// <summary>Move the playhead by the command's beats times the deck's BEAT JUMP size, in beats of the track's
@@ -71,7 +66,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
         var session = _decks.DeckFor(command.Deck);
         double bpm = session.SourceBpm;
         if (!session.IsLoaded || bpm <= 0) return;
-        session.Transport.SeekRelative(command.Beats * _beatJumpSize.ScaleFor(command.Deck) * 60.0 / bpm);
+        session.Transport.SeekRelative(new BeatRate(bpm).SecondsFor(command.Beats * _beatJumpSize.ScaleFor(command.Deck)));
     }
 
     public void Handle(in HalveBeatJump command) => _beatJumpSize.Halve(command.Deck);
@@ -87,17 +82,6 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     public void Handle(in SetHotCueMode command) => _hotCues.SetMode(command.Deck, command.Pad, command.Mode);
 
     public void Handle(in SetHotCueAtPlayhead command) => _hotCues.SetAtPlayhead(command.Deck, command.Pad);
-
-    private void SetStem(IDeckSession session, int stem, bool active)
-    {
-        switch (stem)
-        {
-            case 0: session.DrumsActive = active; break;
-            case 1: session.VocalsActive = active; break;
-            case 2: session.InstrumentalActive = active; break;
-        }
-        session.Stems.SetStemGroup(stem, active);
-    }
 
     /// <summary>Echo is a hold, like roll: press turns it on, release turns it off. Turning it off stops feeding
     /// the echo and leaves its tail to ring out (the deck's SetEcho(false)).</summary>

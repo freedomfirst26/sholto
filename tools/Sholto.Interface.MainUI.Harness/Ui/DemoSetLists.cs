@@ -11,12 +11,16 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// <summary>Made-up sets, kept in memory, answering the bus as the App does: the harness has no library database. The
 /// first holds eight songs with a join of each common kind; an edit works, but a pair that has not met before is
 /// unplanned. There while <c>SHOLTO_HARNESS_SETLISTS</c> is 1; the "SetLists" click target announces them. No set really
-/// plays: "SetPlay:Armed" and the other stages publish what the App's player and conductor would say.</summary>
+/// followed: "SetPlay:Armed" and the other stages publish what the App's player and conductor would say.</summary>
 public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread) :
     IQueryHandler<GetSetLists, Task<IReadOnlyList<SetListSummary>>>, IQueryHandler<GetSetList, Task<SetListDetail?>>,
     IQueryHandler<GetSongOverview, Task<SongOverview?>>,
-    ICommandHandler<SaveSetList>, ICommandHandler<StartSetList>, ICommandHandler<StopSetList>, ICommandHandler<SetJoins>
+    ICommandHandler<SaveSetList>, ICommandHandler<StartSetList>, ICommandHandler<StopSetList>, ICommandHandler<LoadNextSetSong>,
+    ICommandHandler<SetJoins>
 {
+    // What Auto gives here; the real length comes from the App.
+    private const int AutoBars = 16;
+
     private readonly IEventPublisher _publisher = publisher;
     private readonly IAppThread _appThread = appThread;
     private readonly DateTime _today = new(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc);
@@ -70,7 +74,9 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
         _appThread.Post(() => Save(save));
     }
 
-    public void Handle(in StartSetList command) => Play(SetPlayStage.Planned, SetPlayReason.None, null, null);
+    public void Handle(in StartSetList command) => Play(SetPlayStage.LoadNext, SetPlayReason.None, null, null);
+
+    public void Handle(in LoadNextSetSong command) => Play(SetPlayStage.Planned, SetPlayReason.None, null, null);
 
     public void Handle(in StopSetList command)
     {
@@ -91,7 +97,7 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
         _publisher.Publish(new SetListsChanged(set.Id, set.Revision, Deleted: false));
 
         var join = songs[at].ToNext!;
-        var bars = stage switch { SetPlayStage.Planned => 96, SetPlayStage.Armed => 6, SetPlayStage.Running => 9, _ => 0 };
+        var bars = stage switch { SetPlayStage.LoadNext or SetPlayStage.Planned => 96, SetPlayStage.Armed => 6, SetPlayStage.Running => 9, _ => 0 };
         var transition = stage switch
         {
             SetPlayStage.Armed => TransitionStage.Armed, SetPlayStage.Running => TransitionStage.Running, _ => TransitionStage.Idle,
@@ -122,7 +128,8 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
             {
                 ToNext = place.ToNext! with
                 {
-                    State = JoinState.Ready, FromBar = draft.FromBar, ToBar = draft.ToBar, LengthBars = draft.LengthBars, Style = draft.Style, Note = draft.Note,
+                    State = JoinState.Ready, FromBar = draft.FromBar, ToBar = draft.ToBar, Settings = draft.Settings, Note = draft.Note,
+                    LengthBars = draft.Settings.Length == TransitionLength.Auto ? AutoBars : (int)draft.Settings.Length,
                 },
             }
             : place).ToArray();
@@ -167,11 +174,11 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
                 (Kind.Intro, 16), (Kind.Drop, 64), (Kind.Breakdown, 16), (Kind.Build, 8), (Kind.Drop, 48), (Kind.Outro, 32)),
             Song("Afterimage", "Tarn", 6, false, 128.0, 404) with { State = SongProfileState.NeedsAnalysis },
         ];
-        (JoinState State, int Leave, int Enter, int Bars, JoinStyle Style)[] joins =
+        (JoinState State, int Leave, int Enter, TransitionLength? Length)[] joins =
         [
-            (JoinState.Ready, 152, 16, 16, JoinStyle.Blend), (JoinState.Ready, 160, 0, 16, JoinStyle.Blend), (JoinState.Ready, 152, 16, 16, JoinStyle.Blend),
-            (JoinState.Ready, 168, 16, 8, JoinStyle.Cut), (JoinState.Ready, 144, 16, 16, JoinStyle.Blend), (JoinState.TempoTooFar, 160, 0, 16, JoinStyle.Blend),
-            (JoinState.NeedsAnalysis, 0, 0, 0, JoinStyle.Blend),
+            (JoinState.Ready, 152, 16, TransitionLength.Sixteen), (JoinState.Ready, 160, 0, TransitionLength.Auto), (JoinState.Ready, 152, 16, TransitionLength.Sixteen),
+            (JoinState.Ready, 168, 16, TransitionLength.Eight), (JoinState.Ready, 144, 16, TransitionLength.Sixteen), (JoinState.TempoTooFar, 160, 0, TransitionLength.Sixteen),
+            (JoinState.NeedsAnalysis, 0, 0, null),
         ];
         return Set(name, songs, joins, 2530);
     }
@@ -180,18 +187,23 @@ public sealed class DemoSetLists(IEventPublisher publisher, IAppThread appThread
     {
         var songs = Enumerable.Range(1, count).Select(i => Song($"Demo Song {i}", "Demo Artist", i % 12, i % 2 == 0, 120 + i * 0.5, 300 + i * 7,
             (Kind.Intro, 32), (Kind.Drop, 48), (Kind.Breakdown, 24), (Kind.Drop, 40), (Kind.Outro, 32)));
-        var bars = state == JoinState.Ready ? 16 : 0;
-        return Set(name, [.. songs], [.. Enumerable.Repeat((state, 144, 0, bars, JoinStyle.Blend), count - 1)], count * 300);
+        TransitionLength? length = state == JoinState.Ready ? TransitionLength.Sixteen : null;
+        return Set(name, [.. songs], [.. Enumerable.Repeat((state, 144, 0, length), count - 1)], count * 300);
     }
 
-    private SetListDetail Set(string name, SongProfile[] songs, (JoinState State, int Leave, int Enter, int Bars, JoinStyle Style)[] joins, double seconds)
+    private SetListDetail Set(string name, SongProfile[] songs, (JoinState State, int Leave, int Enter, TransitionLength? Length)[] joins, double seconds)
     {
+        var every = new TransitionDeckSettings(Drums: true, Vocals: true, Instrumental: true);
+        // The fourth join drops the outgoing vocals, so the pencil has something to show.
+        TransitionDeckSettings Out(int join) => join == 3 ? every with { Vocals = false } : every;
         var ids = songs.Select(_ => Guid.NewGuid()).ToArray();
         var places = songs.Select((song, i) => new SetSong(ids[i], song, i == joins.Length
             ? null
             : new SetJoin(ids[i], ids[i + 1], joins[i].State)
             {
-                FromBar = joins[i].Leave, ToBar = joins[i].Enter, LengthBars = joins[i].Bars, Style = joins[i].Style,
+                FromBar = joins[i].Leave, ToBar = joins[i].Enter,
+                LengthBars = joins[i].Length switch { null => 0, TransitionLength.Auto => AutoBars, { } length => (int)length },
+                Settings = joins[i].Length is { } planned ? new TransitionSettings(planned, TransitionStemMove.Switch, Out(i), every) : default,
             })).ToArray();
         return new SetListDetail(Guid.NewGuid(), name, 1, _today, places, seconds, 0);
     }

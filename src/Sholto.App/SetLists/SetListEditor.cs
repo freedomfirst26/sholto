@@ -72,7 +72,7 @@ public sealed class SetListEditor(IJoinCheck joins, IOptions<SetListOptions> opt
         var note = draft.Note.Trim();
         if (note.Length > _options.MaxNoteLength) return $"a note has at most {_options.MaxNoteLength} characters; this one has {note.Length}";
 
-        planned[(from.Id, to.Id)] = new StoredSetJoin(from.Id, to.Id, draft.FromBar, draft.ToBar, draft.LengthBars, draft.Style,
+        planned[(from.Id, to.Id)] = new StoredSetJoin(from.Id, to.Id, draft.FromBar, draft.ToBar, draft.Settings,
             SecondsAt(fromSong, draft.FromBar), SecondsAt(toSong, draft.ToBar), fromSong.Bpm, toSong.Bpm, note);
         return null;
     }

@@ -10,8 +10,8 @@ using Sholto.Interface.MainUI.Tests.PixelReading;
 
 namespace Sholto.Interface.MainUI.Tests.PhraseTransitions;
 
-/// <summary>The phrase transition on a deck's waveform, rendered headless through the real control: the line in the
-/// transition colour, the tint over the window, the countdown badge while queued, and nothing for the quiet stages.</summary>
+/// <summary>The phrase transition on a deck's waveform, rendered headless through the real control: the IN and
+/// OUT markers in the transition colour with their badges, the tint between them, and nothing for the quiet stages.</summary>
 public sealed class WaveformTransitionPainterTests
 {
     private const int W = 600, H = 100;
@@ -58,48 +58,63 @@ public sealed class WaveformTransitionPainterTests
 
     private Color Opaque(Color c) => Color.FromRgb(c.R, c.G, c.B);
 
-    [Fact]
-    public void Armed_window_draws_the_line_in_the_transition_colour()
+    [Theory]
+    [InlineData(TransitionStage.Armed)]
+    [InlineData(TransitionStage.Running)]
+    public void Both_markers_are_lines_in_the_transition_colour(TransitionStage stage)
     {
-        var rtb = Render(new WaveformTransitionWindow(TransitionStage.Armed, LineSec, LineSec, 8, 0, IsOutgoing: true));
+        var rtb = Render(new WaveformTransitionWindow(stage, LineSec, EndSec, 8, 0, IsOutgoing: true));
 
         Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
+        Assert.Equal(Opaque(_palette.Transition), rtb.At(500, H / 2));
         Assert.NotEqual(Opaque(_palette.Transition), rtb.At(410, H / 2));
     }
 
     [Fact]
-    public void Window_tints_from_line_to_end()
+    public void The_window_is_tinted_between_the_markers_only()
     {
         var plain = Render(null);
         var rtb = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, EndSec, 8, 0, IsOutgoing: false));
 
-        Assert.NotEqual(plain.At(450, H / 2), rtb.At(450, H / 2));   // inside the window
-        Assert.Equal(plain.At(520, H / 2), rtb.At(520, H / 2));      // after its end
-        Assert.Equal(plain.At(350, H / 2), rtb.At(350, H / 2));      // before the line
-        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
+        Assert.NotEqual(plain.At(450, H / 2), rtb.At(450, H / 2));
+        Assert.Equal(plain.At(520, H / 2), rtb.At(520, H / 2));
+        Assert.Equal(plain.At(350, H / 2), rtb.At(350, H / 2));
     }
 
     [Fact]
-    public void Armed_shows_the_countdown_badge_beside_the_line()
+    public void Each_marker_has_its_badge_left_of_it_on_the_decks_own_edge()
     {
         var plain = Render(null);
-        var outgoing = Render(new WaveformTransitionWindow(TransitionStage.Armed, LineSec, LineSec, 8, 0, IsOutgoing: true));
-        var incoming = Render(new WaveformTransitionWindow(TransitionStage.PreRoll, LineSec, LineSec, 1, 3, IsOutgoing: false));
+        var outgoing = Render(new WaveformTransitionWindow(TransitionStage.Armed, LineSec, EndSec, 8, 0, IsOutgoing: true));
+        var incoming = Render(new WaveformTransitionWindow(TransitionStage.PreRoll, LineSec, EndSec, 1, 3, IsOutgoing: false));
 
-        Assert.Equal(Opaque(_palette.Transition), outgoing.At(393, 1));      // badge on the top edge, left of the line
+        foreach (int x in new[] { 393, 493 })
+        {
+            Assert.Equal(Opaque(_palette.Transition), outgoing.At(x, 1));
+            Assert.NotEqual(Opaque(_palette.Transition), outgoing.At(x, H - 2));
+            Assert.Equal(Opaque(_palette.Transition), incoming.At(x, H - 1));
+            Assert.NotEqual(Opaque(_palette.Transition), incoming.At(x, 1));
+        }
         Assert.Equal(plain.At(393, H - 2), outgoing.At(393, H - 2));
-        Assert.Equal(Opaque(_palette.Transition), incoming.At(393, H - 1));  // the incoming deck's on the bottom edge
-        Assert.Equal(plain.At(393, 1), incoming.At(393, 1));
     }
 
     [Fact]
-    public void Running_draws_no_countdown()
+    public void The_count_is_on_IN_while_queued_and_on_OUT_while_mixing()
     {
-        var plain = Render(null);
-        var rtb = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, LineSec, 8, 0, IsOutgoing: true));
+        var queued = Render(new WaveformTransitionWindow(TransitionStage.Armed, LineSec, EndSec, 12, 0, IsOutgoing: true));
+        var mixing = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, EndSec, 12, 0, IsOutgoing: true));
 
-        Assert.Equal(plain.At(393, 1), rtb.At(393, 1));
-        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
+        // A badge with a count is wider than one with the name alone.
+        Assert.True(BadgeWidth(queued, 396) > BadgeWidth(mixing, 396), "IN carries no count while queued");
+        Assert.True(BadgeWidth(mixing, 496) > BadgeWidth(queued, 496), "OUT carries no count while mixing");
+    }
+
+    // How far the badge's top edge runs left from its right end.
+    private int BadgeWidth(RenderTargetBitmap rtb, int right)
+    {
+        int x = right - 2;
+        while (x > 0 && rtb.At(x, 0) == Opaque(_palette.Transition)) x--;
+        return right - x;
     }
 
     [Theory]

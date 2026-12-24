@@ -26,6 +26,7 @@ using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.SetLists;
+using Sholto.App.Transitions;
 
 namespace Sholto.App;
 
@@ -52,6 +53,7 @@ public sealed class CoreFactory(
     IOptions<MagnetismOptions> magnetismOptions,
     IBufferPool<float> samplePool,
     IOptions<SetListOptions>? setListOptions,
+    IOptions<TransitionOptions> transitionOptions,
     ISectionLayoutFactory sectionLayouts,
     IBarFeatureExtractor barFeatures,
     TimeProvider time,
@@ -61,6 +63,7 @@ public sealed class CoreFactory(
     private readonly IBufferPool<float> _samplePool = samplePool;
     // Null while set lists are switched off: no set list stack is built, so nothing handles their commands and queries.
     private readonly IOptions<SetListOptions>? _setListOptions = setListOptions;
+    private readonly IOptions<TransitionOptions> _transitionOptions = transitionOptions;
     private readonly ISectionLayoutFactory _sectionLayouts = sectionLayouts;
     private readonly IBarFeatureExtractor _barFeatures = barFeatures;
     private readonly TimeProvider _time = time;
@@ -121,7 +124,7 @@ public sealed class CoreFactory(
         var analysisRunner = new LibraryAnalysisRunner(batchAnalyzers, catalog, library, _appThread, _logs.Create("LibraryAnalysis"));
         var trackListAnalysis = new TrackListAnalysisHandler(trackList, analysisRunner, _publisher, _logs.Create("TrackListAnalysis"));
         var setLists = _setListOptions is not { } setOptions ? null : new SetListStackFactory(library, catalog, analysisRunner, _sectionLayouts,
-            _barFeatures, new VocalRegionsFactory(), _appThread, _publisher, _time, setOptions, _logs).Create();
+            _barFeatures, new VocalRegionsFactory(), new AutoLength(_transitionOptions), _appThread, _publisher, _time, setOptions, _logs).Create();
         var membership = new CrateMembershipCache(library);
         var rekordboxImport = _rekordboxImportOptions is not { } importOptions ? null : new RekordboxImport(library, decks, reload, membership, _appThread, _publisher,
             new RekordboxCollectionFactory(), new RekordboxTrackMatcher(importOptions),

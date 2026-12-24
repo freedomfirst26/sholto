@@ -3,11 +3,14 @@ using Sholto.App.Library.SetLists;
 using Sholto.App.SetLists;
 using Sholto.Data.Messaging;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 
 namespace Sholto.App.Tests.SetLists;
 
 public class SetListEditorTests
 {
+    private readonly TransitionSettings _settings = new(TransitionLength.Sixteen, TransitionStemMove.Ride,
+        new TransitionDeckSettings(true, false, true), new TransitionDeckSettings(true, true, false));
     private readonly Origin _origin = new("test", "test", "test");
     private readonly DateTime _created = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     private readonly DateTime _now = new(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc);
@@ -118,7 +121,7 @@ public class SetListEditorTests
         var outcome = Join(Current(), Draft(_e1, 152) with { ToBar = 16, Note = " easy " });
 
         var join = Assert.Single(outcome.Next!.Joins, join => join.FromEntryId == _e1);
-        Assert.Equal(new StoredSetJoin(_e1, _e2, 152, 16, 16, JoinStyle.Cut, 0.5 + 152 * 2, 0.25 + 16 * 1.9, 120, 126, "easy"), join);
+        Assert.Equal(new StoredSetJoin(_e1, _e2, 152, 16, _settings, 0.5 + 152 * 2, 0.25 + 16 * 1.9, 120, 126, "easy"), join);
         Assert.Equal(2, outcome.Next.Joins.Count);
         Assert.Equal((5, _now), (outcome.Next.Revision, outcome.Next.UpdatedAt));
     }
@@ -128,7 +131,7 @@ public class SetListEditorTests
     {
         var current = Current();
 
-        var outcome = Join(current, new SetJoinDraft(_e1, true, 0, 0, 0, JoinStyle.Blend, ""));
+        var outcome = Join(current, new SetJoinDraft(_e1, true, 0, 0, default, ""));
 
         Assert.Equal([current.Joins[1]], outcome.Next!.Joins);
     }
@@ -170,13 +173,13 @@ public class SetListEditorTests
 
     private StoredSetList Current() => new(Guid.NewGuid(), "Harbour Friday", 4, _created, _created,
         [Entry(_e1, _songA), Entry(_e2, _songB), Entry(_e3, _songC)],
-        [new(_e1, _e2, 1, 2, 8, JoinStyle.Blend, 1, 2, 120, 126, ""), new(_e2, _e3, 3, 4, 8, JoinStyle.Blend, 3, 4, 126, 126, "")]);
+        [new(_e1, _e2, 1, 2, _settings, 1, 2, 120, 126, ""), new(_e2, _e3, 3, 4, _settings, 3, 4, 126, 126, "")]);
 
     private StoredSetEntry Entry(Guid id, Guid trackId) => new(id, trackId, "/music/a.mp3", "A", "B", 300);
 
     private SetSongDraft New(Guid trackId) => new(trackId, Guid.Empty);
 
-    private SetJoinDraft Draft(Guid from, int leaveBar) => new(from, false, leaveBar, 0, 16, JoinStyle.Cut, "");
+    private SetJoinDraft Draft(Guid from, int leaveBar) => new(from, false, leaveBar, 0, _settings, "");
 
     private SaveSetList Save(string? name, params SetSongDraft[] songs) => new(Guid.NewGuid(), Guid.Empty, 4, name, songs, _origin);
 

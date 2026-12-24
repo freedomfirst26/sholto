@@ -2,6 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Library;
 using Sholto.Data.SetLists;
+using Sholto.Data.Transitions;
 using Sholto.Interface.MainUI.SetLists;
 
 namespace Sholto.Interface.MainUI.Tests.SetLists;
@@ -23,7 +24,7 @@ public class JoinPanelTests
         Assert.Equal(new JoinWindow(144, 8, 16), panel.Window);
         Assert.Empty(_rig.Sets.Joins);   // not while dragging
         panel.CompleteDrag();
-        Assert.Equal(new SetJoinDraft(_rig.Vm.Rows[0].EntryId, false, 144, 8, 16, JoinStyle.Blend, "keep"), LastDraft);
+        Assert.Equal(new SetJoinDraft(_rig.Vm.Rows[0].EntryId, false, 144, 8, _songs.Sixteen, "keep"), LastDraft);
         Assert.Equal(1, _rig.Sets.Joins[^1].Revision);
     }
 
@@ -37,20 +38,34 @@ public class JoinPanelTests
         panel.CompleteDrag();
 
         Assert.Equal(new JoinWindow(152, 16, 8), panel.Window);
-        Assert.Equal(8, LastDraft.LengthBars);
+        Assert.Equal(TransitionLength.Eight, LastDraft.Settings.Length);
     }
 
-    [Theory]
-    [InlineData(JoinHandle.Start, 149.4, 149, 13, 16)]
-    [InlineData(JoinHandle.End, 163.4, 152, 16, 11)]
-    public void Alt_frees_a_handle_from_the_phrase_lines(JoinHandle handle, double bar, int from, int to, int length)
+    [Fact]
+    public void Alt_frees_the_left_handle_from_the_phrase_lines()
     {
         var panel = Open(_songs.Ready());
 
-        panel.BeginDrag(handle);
-        panel.DragTo(AxisOf(panel, bar), free: true);
+        panel.BeginDrag(JoinHandle.Start);
+        panel.DragTo(AxisOf(panel, 149.4), free: true);
 
-        Assert.Equal(new JoinWindow(from, to, length), panel.Window);
+        Assert.Equal(new JoinWindow(149, 13, 16), panel.Window);
+    }
+
+    [Theory]
+    [InlineData(153, 4)]
+    [InlineData(163.4, 8)]
+    [InlineData(165, 16)]
+    [InlineData(178, 32)]
+    [InlineData(200, 32)]
+    public void The_right_handle_goes_from_one_transition_length_to_the_next(double bar, int length)
+    {
+        var panel = Open(_songs.Ready());
+
+        panel.BeginDrag(JoinHandle.End);
+        panel.DragTo(bar - panel.Picture.AxisFromBar, free: true);
+
+        Assert.Equal(new JoinWindow(152, 16, length), panel.Window);
     }
 
     [Fact]
@@ -78,9 +93,7 @@ public class JoinPanelTests
 
         panel.BeginDrag(JoinHandle.End);
         panel.DragTo(-50, free: false);
-        Assert.Equal(8, panel.Window.LengthBars);
-        panel.DragTo(-50, free: true);
-        Assert.Equal(1, panel.Window.LengthBars);
+        Assert.Equal(4, panel.Window.LengthBars);
         panel.CancelDrag();
 
         Assert.Equal(new JoinWindow(152, 16, 16), panel.Window);
@@ -116,8 +129,9 @@ public class JoinPanelTests
         Assert.Empty(_rig.Sets.Joins);
 
         _rig.Vm.ToggleJoin(_rig.Vm.Rows[0].Join!);
-        _rig.Vm.Rows[0].Join!.Panel!.Choose(JoinStyle.Blend);
-        Assert.Equal((152, 16, 16, JoinStyle.Blend), (LastDraft.FromBar, LastDraft.ToBar, LastDraft.LengthBars, LastDraft.Style));
+        var again = _rig.Vm.Rows[0].Join!.Panel!;
+        again.Choose(again.Settings);
+        Assert.Equal((152, 16, _songs.Sixteen), (LastDraft.FromBar, LastDraft.ToBar, LastDraft.Settings));
     }
 
     [Fact]
@@ -131,15 +145,56 @@ public class JoinPanelTests
     }
 
     [Fact]
-    public void The_length_steps_through_the_usual_lengths()
+    public void The_length_steps_through_the_transitions_own_choices()
     {
         var panel = Open(_songs.With(ReadyJoin(100, 16)));
-        var seen = new List<int>();
+        var seen = new List<string>();
 
-        while (panel.CanLengthen) { panel.Lengthen(); seen.Add(panel.Window.LengthBars); }
-        while (panel.CanShorten) { panel.Shorten(); seen.Add(panel.Window.LengthBars); }
+        while (panel.CanLengthen) { panel.Lengthen(); seen.Add(panel.LengthText); }
+        while (panel.CanShorten) { panel.Shorten(); seen.Add(panel.LengthText); }
 
-        Assert.Equal([32, 64, 32, 16, 8, 4, 2, 1], seen);
+        Assert.Equal(["32", "16", "8", "4", "Auto 4"], seen);
+    }
+
+    [Fact]
+    public void Auto_shows_the_bars_the_App_works_out()
+    {
+        var panel = Open(_songs.With(ReadyJoin(100, 16)));
+
+        panel.Choose(panel.Settings with { Length = TransitionLength.Auto });
+        Assert.Equal(TransitionLength.Auto, LastDraft.Settings.Length);
+        _rig.Sets.SaveJoins();
+
+        Assert.Equal((MemorySetLists.AutoBars, "Auto 32"), (panel.Window.LengthBars, panel.LengthText));
+
+        // Moving the join leaves it on Auto; dragging its end is choosing a length.
+        panel.BeginDrag(JoinHandle.Start);
+        panel.DragTo(AxisOf(panel, 96), free: false);
+        panel.CompleteDrag();
+        Assert.Equal((96, TransitionLength.Auto), (LastDraft.FromBar, LastDraft.Settings.Length));
+        _rig.Sets.SaveJoins();
+        panel.BeginDrag(JoinHandle.End);
+        panel.DragTo(AxisOf(panel, 104), free: false);
+        panel.CompleteDrag();
+        Assert.Equal(TransitionLength.Eight, LastDraft.Settings.Length);
+    }
+
+    [Fact]
+    public void The_pencil_asks_for_the_editor_and_the_stems_it_answers_are_saved()
+    {
+        var panel = Open(_songs.Ready());
+        JoinPanelViewModel? asked = null;
+        _rig.Vm.EditJoinRequested += join => asked = join;
+
+        panel.Edit();
+        Assert.Same(panel, asked);
+        Assert.Equal("Glass Harbour → Night Ferry", panel.SongsText);
+        Assert.False(panel.HasStemMoves);
+        var stems = _songs.Sixteen with { StemMove = TransitionStemMove.Ride, Out = _songs.Sixteen.Out with { Vocals = false } };
+        panel.Choose(stems);
+
+        Assert.Equal(stems, LastDraft.Settings);
+        Assert.True(panel.HasStemMoves);
     }
 
     [Fact]
@@ -154,14 +209,14 @@ public class JoinPanelTests
     [Fact]
     public void Choosing_what_is_saved_already_sends_nothing_but_confirms_a_join_that_needs_a_check()
     {
-        Open(_songs.Ready()).Choose(JoinStyle.Blend);
+        Open(_songs.Ready()).Choose(_songs.Sixteen);
         Assert.Empty(_rig.Sets.Joins);
 
         var check = _songs.With(ReadyJoin(152, 16) with { State = JoinState.NeedsCheck });
         _rig.Sets.PutSilently(check);
         _rig.Vm.Open(check.Id);
         _rig.Vm.ToggleJoin(_rig.Vm.Rows[0].Join!);
-        _rig.Vm.Rows[0].Join!.Panel!.Choose(JoinStyle.Blend);
+        _rig.Vm.Rows[0].Join!.Panel!.Choose(_songs.Sixteen);
         Assert.Single(_rig.Sets.Joins);
     }
 
@@ -172,13 +227,13 @@ public class JoinPanelTests
 
         panel.Shorten();
         panel.Shorten();
-        panel.Choose(JoinStyle.Cut);
+        panel.Choose(panel.Settings with { StemMove = TransitionStemMove.Ride });
         Assert.Single(_rig.Sets.Joins);
 
         _rig.Sets.SaveJoins();
         Assert.Equal(4, panel.Window.LengthBars);   // the older answer does not pull it back
         Assert.Equal(2, _rig.Sets.Joins.Count);
-        Assert.Equal((2, 4, JoinStyle.Cut), (_rig.Sets.Joins[1].Revision, LastDraft.LengthBars, LastDraft.Style));
+        Assert.Equal((2, TransitionLength.Four, TransitionStemMove.Ride), (_rig.Sets.Joins[1].Revision, LastDraft.Settings.Length, LastDraft.Settings.StemMove));
 
         _rig.Sets.SaveJoins();
         Assert.Equal(2, _rig.Sets.Joins.Count);
@@ -195,7 +250,7 @@ public class JoinPanelTests
 
         _rig.Sets.SaveJoins();
 
-        Assert.Equal(4, LastDraft.LengthBars);
+        Assert.Equal(TransitionLength.Four, LastDraft.Settings.Length);
     }
 
     [Fact]
@@ -226,7 +281,8 @@ public class JoinPanelTests
     {
         var panel = Open(_songs.With(new SetJoin(Guid.Empty, Guid.Empty, JoinState.NeedsAnalysis), to: _songs.To with { State = SongProfileState.NeedsAnalysis }));
 
-        panel.Choose(JoinStyle.Cut);
+        panel.Choose(_songs.Sixteen);
+        panel.Edit();
         panel.BeginDrag(JoinHandle.Start);
         panel.DragTo(3, false);
         panel.CompleteDrag();
@@ -249,7 +305,8 @@ public class JoinPanelTests
 
     private SetJoinDraft LastDraft => Assert.Single(_rig.Sets.Joins[^1].Joins);
 
-    private SetJoin ReadyJoin(int from, int to) => new(Guid.Empty, Guid.Empty, JoinState.Ready) { FromBar = from, ToBar = to, LengthBars = 16 };
+    private SetJoin ReadyJoin(int from, int to) => new(Guid.Empty, Guid.Empty, JoinState.Ready) 
+        { FromBar = from, ToBar = to, LengthBars = 16, Settings = _songs.Sixteen };
 
     private double AxisOf(JoinPanelViewModel panel, double fromBar) => fromBar - panel.Picture.AxisFromBar;
 

@@ -19,7 +19,7 @@ public sealed class StopSetListTool(ICommandSender sender, IAppSnapshot snapshot
     private readonly IToolReplies _replies = replies;
 
     public ToolDescriptor Descriptor { get; } = new("stop_set_list",
-        "Stop following the playing set list. No deck is touched: what plays keeps playing. Does nothing when no set list is playing.", Schema);
+        "Stop following the set list. No deck is touched: what plays keeps playing, and a transition the DJ queued stays queued. Does nothing when no set list is followed.", Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)
     {

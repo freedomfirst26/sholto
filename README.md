@@ -10,6 +10,18 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
 
+## Controllers
+
+| Controller | Status |
+|---|---|
+| **Pioneer DDJ-FLX4** | <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> |
+| **Pioneer** DDJ-400, 200, 800, 1000, 1000SRT, FLX6, FLX10, SB3, SR2, SX3 | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
+| **Hercules** Inpulse 200, 300, 500, Starlight | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
+| **Numark** Mixtrack Pro FX, Mixtrack Platinum FX, Party Mix | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
+
+Experimental means nobody has confirmed it on a real unit yet, and it needs a version newer than v1.5.0.
+[What works on each, and how to test yours](docs/devices.md).
+
 ## Features
 
 | Feature | What it does |
@@ -20,17 +32,18 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
-| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
+| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> and it works; the on-screen guide explains every control. Seventeen more from Pioneer, Hercules and Numark <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part, with no on-screen guide. [Supported devices](docs/devices.md) |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
-| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
+| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Start the next track on the phrase, in time, with markers that count down your mix. |
 | **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
 | **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
-| **Set lists** (optional, off by default) | A saved running order with every join planned: ask your AI assistant for one, adjust it on screen, then play it while Sholto brings each next song in on its bar. |
+| **Set lists** (optional, off by default) | A saved running order with every join planned: ask your AI assistant for one, adjust it on screen, then play it. You load, queue and mix each song; Sholto starts it on its planned bar. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
+| **Problem reports** | If something goes wrong, Settings ▸ Save a problem report… puts the logs in one zip for you to send. Nothing is sent by itself. |
 | **Guided tour** | Shows you each part of the screen and lets you try the moves. Replay it any time with F1 or the "?" at the top right. |
 
 **[Everything Sholto does →](docs/features.md)**
@@ -38,7 +51,9 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
-The Pioneer DDJ-FLX4 is the only controller supported today, and it is optional; everything works from the mouse and keyboard.
+Mixing also needs a controller: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without one, the mouse and keyboard search, load, play, set cues and loop.
+
+Made for the Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. Seventeen more from Pioneer, Hercules and Numark <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part. Any other controller doesn't work. [Supported devices](docs/devices.md).
 
 ### Linux
 
@@ -138,7 +153,9 @@ Two vocals about to sing over each other? Sholto hatches the stretch in red on b
 
 ![The controller guide — the DDJ-FLX4 drawn on screen with the jog wheel selected, and a panel explaining every way of using it](pictures/sholto-faceplate.webp)
 
-Plug in a **Pioneer DDJ-FLX4** (the only controller supported today) and it just works. Click any control, or press it on the real thing, to see what it does.
+Plug in a **Pioneer DDJ-FLX4** <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> and it just works. Click any control, or press it on the real thing, to see what it does.
+
+Got **another Pioneer, a Hercules or a Numark controller** <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental">? Seventeen can be tried. They have no drawing yet, and parts may not work. [Try it and tell us what happens](docs/devices.md).
 
 ## And the rest
 
@@ -146,12 +163,12 @@ Beat, tempo and key detection · stem separation, built in (drop the vocal, keep
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · key lock, loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; more controllers are planned.
+Runs on **Linux** (64-bit). Made for the **DDJ-FLX4** <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. **Seventeen more controllers** from Pioneer, Hercules and Numark <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part. [Supported devices](docs/devices.md).
 
 ## Documentation
 
 [The guide](docs/README.md) — every part of the screen and every key ·
-[Features](docs/features.md) · [Install](docs/install.md) · [Themes](docs/themes.md) ·
+[Features](docs/features.md) · [Install](docs/install.md) · [Supported devices](docs/devices.md) · [Themes](docs/themes.md) ·
 [Waveforms](docs/waveforms.md) · [Decks](docs/deck.md) · [Library](docs/library.md) ·
 [What's new](CHANGELOG.md)
 

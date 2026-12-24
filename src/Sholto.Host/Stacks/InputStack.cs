@@ -11,7 +11,7 @@ public sealed class InputStack(PerformanceStack performance, IControllerFeedback
     public PerformanceStack Performance { get; } = performance;
     /// <summary>The controller's LED adapter, already subscribed to the bus.</summary>
     public IControllerFeedback Feedback { get; } = feedback;
-    /// <summary>Plays a set list; call <see cref="ISetPlayer.Start"/> after the transition conductor's. Null unless set lists and
+    /// <summary>Follows a set list; call <see cref="ISetPlayer.Start"/> after the transition conductor's. Null unless set lists and
     /// phrase transitions are both on.</summary>
     public ISetPlayer? SetPlayer { get; } = setPlayer;
 

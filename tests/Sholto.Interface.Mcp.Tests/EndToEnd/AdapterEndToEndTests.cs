@@ -86,7 +86,7 @@ public sealed class AdapterEndToEndTests : IDisposable
     [Fact]
     public async Task A_screenshot_with_no_window_fails_fast_and_says_why()
     {
-        using var app = new PumpedAdapter(setLists: true, app: null);
+        using var app = new PumpedAdapter(setLists: false, app: null, screenshots: true);
 
         var reply = await AskAsync("""{"v":1,"op":"call","name":"screenshot"}""", app);
 

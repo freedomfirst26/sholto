@@ -14,6 +14,7 @@
     <Project Path="src/Sholto.Interface.Keyboard/Sholto.Interface.Keyboard.csproj" />
     <Project Path="src/Sholto.Interface.Faceplate.Devices/Sholto.Interface.Faceplate.Devices.csproj" />
     <Project Path="src/Sholto.Data/Sholto.Data.csproj" />
+    <Project Path="src/Sholto.Music/Sholto.Music.csproj" />
     <Project Path="src/Sholto.App.Library/Sholto.App.Library.csproj" />
     <Project Path="src/Sholto.App.Settings/Sholto.App.Settings.csproj" />
     <Project Path="src/Sholto.App.Storage/Sholto.App.Storage.csproj" />
@@ -44,6 +45,7 @@
     <Project Path="tests/Sholto.Interface.Keyboard.Tests/Sholto.Interface.Keyboard.Tests.csproj" />
     <Project Path="tests/Sholto.Interface.MainUI.Tests/Sholto.Interface.MainUI.Tests.csproj" />
     <Project Path="tests/Sholto.Interface.Mcp.Tests/Sholto.Interface.Mcp.Tests.csproj" />
+    <Project Path="tests/Sholto.Music.Tests/Sholto.Music.Tests.csproj" />
     <Project Path="tests/Sholto.McpBridge.Tests/Sholto.McpBridge.Tests.csproj" />
     <Project Path="tests/Sholto.StemWorker.Tests/Sholto.StemWorker.Tests.csproj" />
     <Project Path="tests/Sholto.TestSupport/Sholto.TestSupport.csproj" />

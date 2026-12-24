@@ -14,5 +14,5 @@ public sealed class JoinPanelViewModelFactory(IQueryAsker asker, IAppThread appT
     private readonly IThemeContext _theme = theme;
     private readonly ILog _log = logs.Create("JoinPanel");
 
-    public JoinPanelViewModel Create(Action<SetJoinDraft> save) => new(_asker, _appThread, _theme, _log, save);
+    public JoinPanelViewModel Create(Action<SetJoinDraft> save, Action<JoinPanelViewModel> edit) => new(_asker, _appThread, _theme, _log, save, edit);
 }

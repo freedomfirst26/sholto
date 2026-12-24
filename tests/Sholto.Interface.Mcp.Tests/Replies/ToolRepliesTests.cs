@@ -101,17 +101,26 @@ public sealed class ToolRepliesTests
     }
 
     [Fact]
-    public void Eq_and_filter_are_null_until_sent()
+    public void Before_the_first_downbeat_the_bar_is_negative()
+    {
+        _snapshot.Deck(0).Sections = new DeckSectionsChanged(0, [], new DeckPhraseGrid(0, 8), 0.5, 2.0, 100);
+        _snapshot.Deck(0).Frame = new DeckFrame(0, 0, 0, 1, false, false, -1);
+
+        Assert.Equal(-0.25, Json(_replies.Deck(0)).GetProperty("deck").GetProperty("bar").GetDouble());
+    }
+
+    [Fact]
+    public void Eq_and_filter_are_null_until_the_app_announces_them()
     {
         var before = Json(_replies.Deck(0)).GetProperty("deck");
         Assert.Equal(JsonValueKind.Null, before.GetProperty("eq").GetProperty("mid").ValueKind);
         Assert.Equal(JsonValueKind.Null, before.GetProperty("filter").ValueKind);
 
-        _snapshot.Deck(0).EqSent[1] = 0.7;
+        _snapshot.Deck(0).Channel = new DeckChannelChanged(0, 0.1, 0.7, 0.9, 0.3, 0.6);
 
-        var eq = Json(_replies.Deck(0)).GetProperty("deck").GetProperty("eq");
-        Assert.Equal(0.7, eq.GetProperty("mid").GetDouble());
-        Assert.Equal(JsonValueKind.Null, eq.GetProperty("low").ValueKind);
+        var deck = Json(_replies.Deck(0)).GetProperty("deck");
+        Assert.Equal("""{"low":0.1,"mid":0.7,"high":0.9}""", deck.GetProperty("eq").GetRawText());
+        Assert.Equal(0.3, deck.GetProperty("filter").GetDouble());
     }
 
     [Fact]
@@ -167,6 +176,22 @@ public sealed class ToolRepliesTests
         Assert.Equal(2, busy.GetProperty("transition").GetProperty("to_deck").GetInt32());
         Assert.Equal(1, busy.GetProperty("load_confirm").GetProperty("deck").GetInt32());
         Assert.Equal("In", busy.GetProperty("load_confirm").GetProperty("incoming").GetString());
+    }
+
+    [Theory]
+    [InlineData(TransitionStage.Armed, "in")]
+    [InlineData(TransitionStage.PreRoll, "in")]
+    [InlineData(TransitionStage.Running, "out")]
+    [InlineData(TransitionStage.Done, null)]
+    public void Transition_says_its_length_and_which_marker_it_counts_to(TransitionStage stage, string? marker)
+    {
+        _snapshot.Mix.Transition = new TransitionChanged(stage, 0, 1, 32, 0, 16, 4, 0, false, TransitionRefusal.None);
+
+        var transition = Json(_replies.Transition()).GetProperty("transition");
+
+        Assert.Equal(16, transition.GetProperty("length_bars").GetInt32());
+        Assert.Equal(marker, transition.GetProperty("next_marker").GetString());
+        Assert.Equal(4, transition.GetProperty("bars_to_go").GetInt32());
     }
 
     [Fact]

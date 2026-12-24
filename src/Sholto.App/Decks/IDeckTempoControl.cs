@@ -18,10 +18,14 @@ public interface IDeckTempoControl
 
     double SourceBpm { get; }
 
-    /// <summary>User-applied multiplier: drives BOTH the displayed BPM and the playback speed of the deck.</summary>
+    /// <summary>The user's half/double correction of the analysed BPM: changes the number shown, not the audio.</summary>
     double BpmMultiplier { get; }
 
-    /// <summary>Source BPM x user multiplier x current playback speed: what the user actually hears.</summary>
+    /// <summary>How fast the beat grid's beats go by: source BPM x current playback speed. The half/double correction leaves
+    /// the grid as it is, so anything that turns grid beats into time uses this, not <see cref="EffectiveBpm"/>.</summary>
+    double GridBpm { get; }
+
+    /// <summary>The BPM the deck shows: source BPM x half/double correction x current playback speed.</summary>
     double EffectiveBpm { get; }
 
     /// <summary>True only when the tempo FADER has moved off-centre.</summary>
@@ -35,7 +39,7 @@ public interface IDeckTempoControl
     void DoubleBpm();
     void ResetBpmMultiplier();
 
-    /// <summary>Apply a multiplier that came from disk, not the user: pushes it to the audio and raises
+    /// <summary>Apply a multiplier that came from disk, not the user: raises
     /// <see cref="DeckChange.BpmMultiplier"/> even when unchanged, but does not raise
     /// <see cref="BpmMultiplierChosen"/>.</summary>
     void RestoreMultiplier(double multiplier);
@@ -55,8 +59,8 @@ public interface IDeckTempoControl
     void SetTempoRange(double range);
     void CycleTempoRange();
 
-    /// <summary>Key lock: when on, the tempo fader, sync and the half/double BPM change speed without changing
-    /// the key. Read straight from the deck's tempo model, so the deck's own default shows.</summary>
+    /// <summary>Key lock: when on, the tempo fader and sync change speed without changing the key. Read straight
+    /// from the deck's tempo model, so the deck's own default shows.</summary>
     bool KeyLock { get; }
 
     /// <summary>The user turns Key lock on or off. Raises <see cref="DeckChange.KeyLock"/> and

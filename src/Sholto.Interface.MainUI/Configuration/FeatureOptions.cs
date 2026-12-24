@@ -12,10 +12,10 @@ public sealed class FeatureOptions
     public bool ShowSectionMap { get; set; } = true;
 
     /// <summary>Phrase transitions (SHIFT + PLAY / T queues the paused deck onto the playing deck's next
-    /// phrase line): the conductor, the gesture, the countdown chip between the decks and the guide entry. Off
-    /// by default; switch it on with <c>{ "Features": { "PhraseTransitions": true } }</c> in <c>settings.json</c>
+    /// phrase line; the DJ does the mix): the conductor, the gesture, the countdown chip between the decks and the guide entry. On
+    /// by default; switch it off with <c>{ "Features": { "PhraseTransitions": false } }</c> in <c>settings.json</c>
     /// in the user config folder (<c>~/.config/sholto</c>, <c>%APPDATA%\sholto</c>), then restart.</summary>
-    public bool PhraseTransitions { get; set; }
+    public bool PhraseTransitions { get; set; } = true;
 
     /// <summary>The rekordbox library import (Settings ▸ Import rekordbox library…): the menu item, its modal and the
     /// command behind it. Off by default until it has been tried on a real library; switch it on with

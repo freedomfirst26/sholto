@@ -22,7 +22,4 @@ public enum TransitionRefusal
 
     /// <summary>The two tempos are too far apart to match.</summary>
     TempoOutOfReach,
-
-    /// <summary>The outgoing deck is already past the bar the join was planned on.</summary>
-    LinePassed,
 }

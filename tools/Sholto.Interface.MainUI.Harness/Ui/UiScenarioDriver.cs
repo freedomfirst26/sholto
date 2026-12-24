@@ -116,6 +116,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
 
     private const string StarTargetPrefix = "Star:";
 
+    /// <summary>"Transition:Pencil", "Transition:Length16", "Transition:PrimaryButton": a named button of the countdown chip or its editor.</summary>
+    private const string TransitionTargetPrefix = "Transition:";
+
     private const int StarCount = 5;
 
     private readonly MainWindow _window = window;
@@ -142,7 +145,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     public List<AppearanceCapture> Captures { get; } = [];
 
     /// <summary>Where the phrase transition stands now, with each deck's fractional bar.</summary>
-    public TransitionStateSnapshot Transition() => new(_transition.Latest, _transition.Stages, _core.Decks);
+    public TransitionStateSnapshot Transition() => new(_transition.Latest, _transition.Stages, _transition.Settings, _core.Decks);
 
     /// <summary>The transition as it stood after each step that changed its stage, so the decks' bars and the
     /// incoming error are read on the frame the stage changed (the line, for Done), not only at the end.</summary>
@@ -527,6 +530,21 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _settler.Settle();
             return;
         }
+        if (target.StartsWith(TransitionTargetPrefix, StringComparison.Ordinal))
+        {
+            // A real click, so a button that is hidden, covered or disabled does nothing here either.
+            Dispatcher.UIThread.RunJobs();
+            var name = target[TransitionTargetPrefix.Length..];
+            var button = _window.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == name && b.IsEffectivelyVisible)
+                ?? throw new InvalidOperationException($"No visible transition button named {name}.");
+            var at = button.TranslatePoint(new Avalonia.Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException($"{name} is not in the window's visual tree.");
+            _window.MouseMove(at);
+            _window.MouseDown(at, MouseButton.Left);
+            _window.MouseUp(at, MouseButton.Left);
+            _settler.Settle();
+            return;
+        }
         if (target == "RecordMix")
         {
             // The App's state an hour into a recording (the harness's toggle handler is a no-op): the record dot
@@ -732,7 +750,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Assistant:on|off|problem\", \"Folders\", \"SystemReport\", \"RecordMix\", \"Magnalock\", \"RekordboxImportDemo\", \"MemoryDemo\", \"AssistantCue\", \"SetLists\", \"SetPlay:…\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Assistant:on|off|problem\", \"Folders\", \"SystemReport\", \"RecordMix\", \"Magnalock\", \"Transition:…\", \"RekordboxImportDemo\", \"MemoryDemo\", \"AssistantCue\", \"SetLists\", \"SetPlay:…\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")

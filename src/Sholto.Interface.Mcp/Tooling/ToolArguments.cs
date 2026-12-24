@@ -75,6 +75,23 @@ public sealed class ToolArguments(JsonElement json, string path = "")
             ?? throw new ToolArgumentException($"{_path}{name} must be one of: {string.Join(", ", allowed)}");
     }
 
+    /// <summary>An array of the <paramref name="allowed"/> words, none twice; empty when it is left out.</summary>
+    public IReadOnlyList<string> Choices(string name, IReadOnlyList<string> allowed)
+    {
+        if (!Has(name)) return [];
+        var items = Items(name, 0, allowed.Count);
+        var chosen = new List<string>(items.Count);
+        for (var i = 0; i < items.Count; i++)
+        {
+            var text = items[i].ValueKind == JsonValueKind.String ? items[i].GetString() : null;
+            var word = allowed.FirstOrDefault(entry => entry.Equals(text, StringComparison.OrdinalIgnoreCase))
+                ?? throw new ToolArgumentException($"{At(name, i)} must be one of: {string.Join(", ", allowed)}");
+            if (chosen.Contains(word)) throw new ToolArgumentException($"{At(name, i)} is given twice");
+            chosen.Add(word);
+        }
+        return chosen;
+    }
+
     /// <summary>An array of <paramref name="min"/> to <paramref name="max"/> objects, each read like a call's own arguments.</summary>
     public IReadOnlyList<ToolArguments> Objects(string name, int min, int max)
     {

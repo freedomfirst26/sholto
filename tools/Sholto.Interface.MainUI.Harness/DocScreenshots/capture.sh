@@ -13,6 +13,8 @@ make_library "$WORK/library"
 make_library "$WORK/set-library" "$HERE/set-tracks.tsv"
 python3 "$HERE/scenarios.py" "$WORK" "$HERO"
 build_harness
+# The phrase transition shots need the optional feature on; it changes nothing in the others.
+export SHOLTO_HARNESS_PHRASES=1
 run_scenarios "$WORK"/sc/*.json
 python3 "$HERE/compose.py" "$WORK" "$ROOT/pictures"
 echo "raw captures in $WORK/raw"

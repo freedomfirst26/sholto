@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Sholto.Data.SetLists;
 using Sholto.Interface.MainUI.SetLists;
 
 namespace Sholto.Interface.MainUI.Controls.SetLists;
@@ -21,9 +20,7 @@ public partial class JoinPanel : UserControl
 
     private JoinPanelViewModel? ViewModel => (DataContext as SetJoinViewModel)?.Panel;
 
-    private void OnBlendClick(object? sender, RoutedEventArgs e) => ViewModel?.Choose(JoinStyle.Blend);
-
-    private void OnCutClick(object? sender, RoutedEventArgs e) => ViewModel?.Choose(JoinStyle.Cut);
+    private void OnEditClick(object? sender, RoutedEventArgs e) => ViewModel?.Edit();
 
     private void OnShorterClick(object? sender, RoutedEventArgs e) => ViewModel?.Shorten();
 

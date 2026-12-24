@@ -13,12 +13,8 @@
             <Setter Property="Glyph" Value="{StaticResource SetJoinUnplannedIcon}"/>
             <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
         </Style>
-        <Style Selector="s|JoinNode[Icon=Blend]">
-            <Setter Property="Glyph" Value="{StaticResource TransitionBlendIcon}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SholtoTransition}"/>
-        </Style>
-        <Style Selector="s|JoinNode[Icon=Cut]">
-            <Setter Property="Glyph" Value="{StaticResource TransitionCutIcon}"/>
+        <Style Selector="s|JoinNode[Icon=Ready]">
+            <Setter Property="Glyph" Value="{StaticResource SyncLinkLockedGlyph}"/>
             <Setter Property="Foreground" Value="{DynamicResource SholtoTransition}"/>
         </Style>
         <Style Selector="s|JoinNode[Icon=Armed]">
