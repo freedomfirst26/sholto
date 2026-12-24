@@ -446,6 +446,7 @@ public class SetPlayerTests
         Assert.Empty(sim.Settle.Begun);
 
         sim.Pause(0);
+        if (queued) sim.Transition(TransitionStage.Done);   // the conductor sees the stop first
         sim.Frame();
 
         Assert.Equal(settles ? [1] : [], sim.Settle.Begun);

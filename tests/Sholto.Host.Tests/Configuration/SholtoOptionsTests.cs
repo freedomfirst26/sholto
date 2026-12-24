@@ -55,7 +55,7 @@ public class SholtoOptionsTests
             Assert.False(reader.Read().SetLists);
             File.WriteAllText(path, "{ \"Features\": { \"SetLists\": true } }");
             Assert.True(reader.Read().SetLists);
-            Assert.False(reader.Read().PhraseTransitions);
+            Assert.True(reader.Read().PhraseTransitions);   // on by default, and following a set needs it
         }
         finally { File.Delete(path); }
     }

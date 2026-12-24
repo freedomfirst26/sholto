@@ -200,7 +200,8 @@ public class SetListDetailFactoryTests
         Assert.Equal(JoinState.TempoTooFar, JoinOf(A with { BpmMultiplier = 0.5 }, B).State);
         Assert.Equal(JoinState.TempoTooFar, JoinOf(A, B with { BpmMultiplier = 2 }).State);
         // The shown numbers would match here, 124 and 124.5, but the music would not: 62 against 124.5.
-        Assert.Equal(JoinState.TempoTooFar, JoinOf(A with { Bpm = 62, BarPeriodSec = 240 / 62.0, BpmMultiplier = 2 }, B).State);
+        var slow = A with { Bpm = 62, BarPeriodSec = 240 / 62.0, BpmMultiplier = 2 };
+        Assert.Equal(JoinState.TempoTooFar, _set.Read(_set.Set([slow, B], _set.Join(0, slow, B, 152, 16)), slow, B).Songs[0].ToNext!.State);
     }
 
     [Fact]

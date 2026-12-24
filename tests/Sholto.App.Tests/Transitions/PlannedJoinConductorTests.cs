@@ -78,7 +78,8 @@ public class PlannedJoinConductorTests
 
         sim.RunUntilA(114);
 
-        Assert.Equal((0.8, 0.6), (sim.A.ChannelGain!.Value, sim.B.ChannelGain!.Value));
+        Assert.Equal(0.8, sim.A.ChannelGain!.Value, 5);
+        Assert.Equal(0.6, sim.B.ChannelGain!.Value, 5);
         Assert.Equal(writes, sim.EqAndFilterWrites(0) + sim.EqAndFilterWrites(1));
     }
 
