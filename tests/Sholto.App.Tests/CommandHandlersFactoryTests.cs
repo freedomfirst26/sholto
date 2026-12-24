@@ -39,6 +39,10 @@ public class CommandHandlersFactoryTests
         registry.Register<Sholto.Data.Assistant.SetAssistantAccess>(new IgnoredAssistantAccess());
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
+        // Its settings too: the host registers them with the queue command, from the performance stack.
+        registry.Register<Sholto.Data.Transitions.ChangeTransitionSettings>(new Sholto.App.Transitions.ChangeTransitionSettingsCommandHandler(
+            new Sholto.App.Transitions.TransitionSettingsStore(new Sholto.App.Transitions.TransitionSettingsFactory(
+                Microsoft.Extensions.Options.Options.Create(new Sholto.App.Transitions.TransitionOptions())), bus)));
         return (registry, bus);
     }
 
@@ -61,7 +65,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(108, commands.Count);
+        Assert.Equal(109, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

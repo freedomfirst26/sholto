@@ -23,7 +23,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
-| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
+| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Optional: blend or cut to the next track on the phrase, in time. |
 | **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
 | **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
@@ -37,7 +37,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
-The Pioneer DDJ-FLX4 is the only controller supported today, and it is optional; everything works from the mouse and keyboard.
+The Pioneer DDJ-FLX4 is the only controller supported today, and mixing needs it: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without one, the mouse and keyboard search, load, play, set cues and loop.
 
 ### Linux
 

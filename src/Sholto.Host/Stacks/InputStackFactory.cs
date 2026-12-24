@@ -2,13 +2,16 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Controller;
 using Sholto.App;
 using Sholto.App.Commands;
+using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Memory;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.Transitions;
 using Sholto.Interface.Controller.Model;
 using Sholto.Interface.Keyboard;
 using Sholto.Interface.Controller.Gestures;
@@ -29,7 +32,8 @@ public sealed class InputStackFactory(
     ICommandHandlersFactory handlersFactory,
     IPerformanceFactory performanceFactory,
     IControllerInputFactory controllerInputFactory,
-    IKeyboardInputFactory keyboardInputFactory) : IInputStackFactory
+    IKeyboardInputFactory keyboardInputFactory,
+    ICrossfadeCurve crossfade) : IInputStackFactory
 {
     private readonly IEventPublisher _publisher = publisher;
     private readonly IEventSubscriber _subscriber = subscriber;
@@ -40,6 +44,7 @@ public sealed class InputStackFactory(
     private readonly IPerformanceFactory _performanceFactory = performanceFactory;
     private readonly IControllerInputFactory _controllerInputFactory = controllerInputFactory;
     private readonly IKeyboardInputFactory _keyboardInputFactory = keyboardInputFactory;
+    private readonly ICrossfadeCurve _crossfade = crossfade;
 
     public InputStack Build(IControlSurface surface, CoreStack core, IKeyboard keyboard,
         SholtoOptions options, IFrameClock clock, IAppThread appThread, IMasterCueOutput masterCueOutput,
@@ -50,7 +55,7 @@ public sealed class InputStackFactory(
         var cueRouting = new CueRouting(core.Decks, masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash,
             options.Transition, clock,
-            core.ManualLoop, core.Memory, core.Magnalock);
+            core.ManualLoop, core.Memory, core.Magnalock, _crossfade);
 
         // Inspect mode is App state. Every command handler is registered through the gate, so while
         // Inspect is on the controller's and keyboard's commands are echoed (CommandReceived), not run;
@@ -62,6 +67,8 @@ public sealed class InputStackFactory(
         // Behind Features.PhraseTransitions: off, nothing handles QueueTransition, so it does nothing.
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, lifecycle,
             options.Feature.Value.PhraseTransitions ? performance.Transition : null);
+        if (options.Feature.Value.PhraseTransitions)
+            gatedRegistry.Register<ChangeTransitionSettings>(new ChangeTransitionSettingsCommandHandler(performance.TransitionSettings));
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
         gatedRegistry.Register<SyncDeck>(performance.Magnet);
         // A BPM chosen on purpose: the deck takes it and the magnet lets it.

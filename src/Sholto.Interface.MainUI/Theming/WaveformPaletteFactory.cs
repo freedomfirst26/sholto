@@ -55,6 +55,8 @@ public sealed class WaveformPaletteFactory(IWaveformPresets presets, IThemeDefau
             GridFitMark:   Default("gridFitMark"),
             VocalClash:    Default("vocalClash"),
             Transition:    transition,
+            Deck1:         _defaults.TryGetColor("load.deck1", out var deck1) ? deck1 : Colors.Magenta,
+            Deck2:         _defaults.TryGetColor("load.deck2", out var deck2) ? deck2 : Colors.Magenta,
             Cues:          Enum.GetValues<CueColour>()
                 .Select(c => _defaults.TryGetColor("cues." + CueKey(c), out var cue) ? cue : Colors.Magenta)
                 .ToArray());

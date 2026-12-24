@@ -296,6 +296,8 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
             GridFitMark:   Get("gridFitMark",   d.GridFitMark),
             VocalClash:    Get("vocalClash",    d.VocalClash),
             Transition:    d.Transition,
+            Deck1:         Lookup(root, "load", "deck1", d.Deck1),
+            Deck2:         Lookup(root, "load", "deck2", d.Deck2),
             Cues:          Enum.GetValues<CueColour>()
                 .Select(c => Lookup(root, "cues", _waveformPalettes.CueKey(c), d.Cues[(int)c]))
                 .ToArray());

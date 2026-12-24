@@ -73,6 +73,7 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
                 new AlwaysHintPolicy()),
             new TrackListViewModel(TrackListSender, _bus, _ratings),
             new TransitionChipViewModelFactory(_bus),
+            new TransitionEditorViewModelFactory(_bus, _bus, new KnobScaleFactory()),
             Options.Create(new DropoutDisplayOptions()),
             searchColumns: null,
             Tutorial,
