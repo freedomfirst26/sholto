@@ -166,7 +166,8 @@ public sealed class LiveEntities(
                 new RecordingFolderViewModel(_subscriber, _sender, folderOpener), l.FoldersPanel, _logs),
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
-            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions), l.DropoutDisplay,
+            new TrackListViewModel(_sender, _subscriber, ratings), new TransitionChipViewModelFactory(_subscriber, l.Features.Value.PhraseTransitions),
+            new TransitionEditorViewModelFactory(_subscriber, _sender, new KnobScaleFactory()), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(),
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
             l.CuePane, l.Features, motion).Create();

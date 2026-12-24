@@ -143,7 +143,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Its frame clock, shared by the entities and the input stack.
         var frameClock = new DispatcherFrameClock();
         // MASTER CUE reaches the audio engine through this once the engine exists.
-        var masterCueOutput = new MasterCueOutput(new EqualPowerCrossfade());
+        var crossfade = new EqualPowerCrossfade();
+        var masterCueOutput = new MasterCueOutput(crossfade);
         // The mix recording's master tap: one for the app's life, so every router the engine builds (one per
         // output-device switch) feeds the same recording.
         var mixRecorder = new MixRecorder();
@@ -219,7 +220,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording),
                 new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions), crossfade),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
             assistantAccess, logs);
     }

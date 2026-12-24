@@ -76,6 +76,7 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     internal void AttachModifiers(IReadOnlyList<SoundModifier> effects)
     {
         _eq = effects.OfType<BiquadEq3Band>().FirstOrDefault();
+        for (int band = 0; band < _eqKnob.Length; band++) ApplyEq(band);
         _filter = effects.OfType<DjFilter>().FirstOrDefault();
         _echo = effects.OfType<EchoEffect>().FirstOrDefault();
 
@@ -165,21 +166,32 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     /// <inheritdoc/>
     public void ToggleCue() => CueActive = !CueActive;
 
+    // Per band: the DJ's knob (0..1, 0.5 flat) and automation's cap (1 = none). The band plays their product.
+    private readonly double[] _eqKnob = { 0.5, 0.5, 0.5 };
+    private readonly double[] _eqCap = { 1.0, 1.0, 1.0 };
+
     /// <inheritdoc/>
     public void SetEq(int band, double value)
     {
-        // _eq lands via AttachModifiers once Deck.AttachEngine runs. If MIDI
-        // arrives before that (shouldn't, but) just bail silently.
-        if (_eq is null) return;
-
-        // Isolator gain: 0 → mute, 0.5 → unity (1.0), 1 → +6 dB (2.0).
-        // Curve is intentionally linear so the centre detent at v=0.5 reads as flat.
-        double v = Math.Clamp(value, 0.0, 1.0);
-        float gain = v < 0.5
-            ? (float)(v * 2.0)
-            : (float)(1.0 + (v - 0.5) * 2.0);
-        _eq?.SetBandGain(band, gain);
+        if ((uint)band >= (uint)_eqKnob.Length) return;
+        _eqKnob[band] = Math.Clamp(value, 0.0, 1.0);
+        ApplyEq(band);
     }
+
+    /// <inheritdoc/>
+    public void SetEqCap(int band, double cap)
+    {
+        if ((uint)band >= (uint)_eqCap.Length) return;
+        _eqCap[band] = Math.Clamp(cap, 0.0, 1.0);
+        ApplyEq(band);
+    }
+
+    /// <inheritdoc/>
+    public double EqPosition(int band) => _eqKnob[band];
+
+    /// <summary>Isolator gain: knob 0 → mute, 0.5 → unity (1.0), 1 → +6 dB (2.0), times the cap. Linear on purpose, so
+    /// the centre detent reads as flat. Nothing reaches the audio before <see cref="AttachModifiers"/> has run.</summary>
+    private void ApplyEq(int band) => _eq?.SetBandGain(band, (float)(_eqKnob[band] * 2.0 * _eqCap[band]));
 
     /// <inheritdoc/>
     public void SetFilter(double position)
@@ -226,7 +238,7 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     }
 
     /// <summary>Deck forwards <c>DeckTempo.PlaybackSpeedChanged</c> here (see
-    /// Deck's constructor) so a live tempo-fader/BpmMultiplier move re-derives
+    /// Deck's constructor) so a live tempo-fader move re-derives
     /// every tempo target's delay instead of leaving it pinned to whatever
     /// speed was in effect when it last picked up a tempo.</summary>
     internal void OnPlaybackSpeedChanged(float speed)
