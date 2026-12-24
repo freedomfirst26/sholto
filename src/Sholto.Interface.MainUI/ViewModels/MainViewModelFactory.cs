@@ -9,12 +9,13 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.ProblemReports;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide, transition-chip and transition-editor collaborators and hands them in through the
+/// toast, record-button, rekordbox-import, problem-report, track-actions, system-report, faceplate-guide, transition-chip and transition-editor collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     ThemeViewModel themes, IOverlayViewModelFactory overlays, LibraryRowsViewModel rows, ICommandSender sender,
@@ -71,7 +72,8 @@ public sealed class MainViewModelFactory(
         var toast = new ToastViewModel(_appThread, _toastDelay);
         return new(
             _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
-            _waveformStyle, _layoutWizard, _settings, _folders, new RekordboxImportViewModel(_subscriber), _trackList,
+            _waveformStyle, _layoutWizard, _settings, _folders, new RekordboxImportViewModel(_subscriber),
+            new ProblemReportViewModel(_sender, _subscriber, toast, _folderOpener, _deck1, _deck2), _trackList,
             toast,
             new MixRecordingViewModel(_sender, _subscriber, toast, _folderOpener),
             new ResourcesViewModel(_subscriber),

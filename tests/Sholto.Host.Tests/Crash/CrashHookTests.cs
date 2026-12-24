@@ -72,6 +72,19 @@ public sealed class CrashHookTests
         public void RaiseUi(Exception e) => UiThreadUnhandled?.Invoke(e);
     }
 
+    [Fact]
+    public void Its_own_line_says_a_fatal_exception_was_written_but_not_for_a_background_task()
+    {
+        var hook = new CrashHook(_sources, _writer, TextWriter.Null);
+        _sources.RaiseAppDomain(new InvalidOperationException("fatal"));
+        var fatal = _console.ToString().TrimEnd();
+        _console.GetStringBuilder().Clear();
+        _sources.RaiseTask(new AggregateException(new InvalidOperationException("carried on")));
+
+        Assert.True(hook.SaysFatalWasWritten(fatal));
+        Assert.False(hook.SaysFatalWasWritten(_console.ToString().TrimEnd()));
+    }
+
     private sealed class RecordingWriter : ICrashLogWriter
     {
         public List<(string, Exception)> Entries { get; } = [];
@@ -84,5 +97,7 @@ public sealed class CrashHookTests
             Entries.Add((source, exception));
             return "/logs/crash-test.log";
         }
+
+        public string Write(RecoveredCrash crash) => throw new NotSupportedException();
     }
 }

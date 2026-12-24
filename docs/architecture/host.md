@@ -8,7 +8,7 @@ The only place that knows every layer. It builds and wires every layer once, at 
 
 | Project | Owns |
 |---|---|
-| [`Sholto.Host`](../../src/Sholto.Host/README.md) | The exe (assembly `Sholto`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s, `SholtoOptions`, crash logging and the daily log file (`logs/sholto-<date>.log`, every `[Tag]` line UTC-stamped, 14 days kept). |
+| [`Sholto.Host`](../../src/Sholto.Host/README.md) | The exe (assembly `Sholto`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s, `SholtoOptions`, crash logging and the daily log file (`logs/sholto-<date>.log`, every `[Tag]` line UTC-stamped, 14 days kept). It keeps what the runtime prints to stderr when it dies and turns it into a crash log entry on the next start ([how](../../src/Sholto.Host/README.md)). |
 
 ## Project references
 

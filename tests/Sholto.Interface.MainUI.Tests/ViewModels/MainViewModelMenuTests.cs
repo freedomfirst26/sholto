@@ -57,6 +57,7 @@ public class MainViewModelMenuTests
                 new RecordingFolderViewModel(_bus, _bus, new FakeFolderOpener()),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
             new Sholto.Interface.MainUI.ViewModels.RekordboxImport.RekordboxImportViewModel(_bus),
+            new Sholto.Interface.MainUI.ViewModels.ProblemReports.ProblemReportViewModel(_sender, _bus, _toast, new FakeFolderOpener(), deck1, deck2),
             new TrackListViewModel(_bus, _bus, ratings),
             _toast,
             new MixRecordingViewModel(_sender, _bus, _toast, new FakeFolderOpener()),

@@ -110,6 +110,7 @@ More: [library.md](library.md).
 - **Where your recordings go** — by default, your computer's Music folder (`~/Music`), not your library folder. To change it, open **Settings ▸ Folders…**: under the Music and Analysis folders, the **Recording folder** card shows the folder's full path, **Change…** picks another, **Open folder** opens it in your file manager and **Use default** goes back to the Music folder. Sholto remembers your choice and makes the folder if it isn't there. If the chosen folder can't be written to (say a USB drive that isn't plugged in), that recording goes to the Music folder instead and a message tells you so.
 
   ![Settings ▸ Folders…, Recording folder card: the folder's full path with Change…, Open folder and Use default](../pictures/folders-panel.webp)
+- **Save a problem report** — if something goes wrong, **Settings ▸ Save a problem report…** makes one zip with the recent logs, any crash logs and a few lines about your computer, saves it in your Downloads folder and shows it to you, with the link to report the problem. Your user name and home folder are replaced and your library and music stay out, but the names of tracks you used are in the logs. Nothing is ever sent by itself. After a crash Sholto keeps the error it died of and, the next time you open it, offers the report once. More: [install.md](install.md#first-run).
 
 More: [deck.md](deck.md).
 
