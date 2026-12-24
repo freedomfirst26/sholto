@@ -65,7 +65,12 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     // never goes negative, so sign alone tells ReadChunk which regime it's in.
     // Set lock-free; the audio thread reads it once per buffer.
     private float _speed = 1f;
-    public void SetSpeed(float speed) => Volatile.Write(ref _speed, speed);
+    public void SetSpeed(float speed)
+    {
+        // Not a number is no speed: keep the last one. Once read, it would leave the position not a number too.
+        if (float.IsNaN(speed)) return;
+        Volatile.Write(ref _speed, speed);
+    }
 
     // Key lock flag (1 = on), set lock-free from any thread; the audio thread
     // reads it once per buffer.
