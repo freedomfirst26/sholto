@@ -218,7 +218,7 @@ public sealed class SholtoStartup : IApplicationStartup
         inputStack.Performance.Tick.Start();
         inputStack.Performance.PhaseMeter.Start();
         inputStack.Performance.VocalClash.Start();
-        // Phrase transitions are behind Features.PhraseTransitions (off by default): off, the conductor never starts.
+        // Phrase transitions are behind Features.PhraseTransitions (on by default): off, the conductor never starts.
         if (_options.Feature.Value.PhraseTransitions)
             inputStack.Performance.Transition.Start();
 
