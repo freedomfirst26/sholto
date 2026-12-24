@@ -1,6 +1,6 @@
 namespace Sholto.Data.Transitions;
 
-/// <summary>What a blend lets through on one deck. The levels are caps on the DJ's own EQ knobs, 0 (off) to 1
-/// (untouched); a stem that is false is silent for the transition. They only ever take sound away.</summary>
-public readonly record struct TransitionDeckSettings(
-    bool Drums, bool Vocals, bool Instrumental, double Low, double Mid, double High);
+/// <summary>Which stems a phrase transition leaves alone on one deck (true). A stem that is false leaves during the
+/// transition on the outgoing deck, and arrives during it on the incoming one. Stems only: volume, EQ, filter and
+/// crossfader are the DJ's and no transition touches them.</summary>
+public readonly record struct TransitionDeckSettings(bool Drums, bool Vocals, bool Instrumental);

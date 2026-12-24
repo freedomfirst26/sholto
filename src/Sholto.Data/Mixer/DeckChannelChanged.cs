@@ -6,7 +6,7 @@ namespace Sholto.Data.Mixer;
 /// State, one slot per deck, published once for each real change.
 /// <para>These are the settings the deck plays with, not where the controller's knobs point: the controller reports a knob
 /// only when it moves. A deck starts, and plays, with everything at the centre. Beginning a load puts the EQ and the filter
-/// back there and keeps the trim; emptying a deck changes nothing. What automation takes away on top is not in here.</para>
+/// back there and keeps the trim; emptying a deck changes nothing. A phrase transition never moves any of it.</para>
 /// The channel fader is on <see cref="Sholto.Data.Decks.DeckMixChanged"/>, the stems on
 /// <see cref="Sholto.Data.Stems.StemLevelChanged"/>, auto gain on <see cref="DeckAutoGainChanged"/>.</summary>
 /// <param name="Deck">0 for deck 1, 1 for deck 2.</param>

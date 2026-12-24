@@ -8,5 +8,5 @@ public interface ITransitionChangedFactory
 
     TransitionChanged CreateRefused(int toDeck, TransitionRefusal why);
 
-    TransitionChanged Create(TransitionStage stage, TransitionPlan plan);
+    TransitionChanged Create(TransitionStage stage, TransitionPlan plan, int lengthBars, int autoLengthBars);
 }

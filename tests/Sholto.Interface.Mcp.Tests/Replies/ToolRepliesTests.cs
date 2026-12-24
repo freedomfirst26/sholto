@@ -178,6 +178,22 @@ public sealed class ToolRepliesTests
         Assert.Equal("In", busy.GetProperty("load_confirm").GetProperty("incoming").GetString());
     }
 
+    [Theory]
+    [InlineData(TransitionStage.Armed, "in")]
+    [InlineData(TransitionStage.PreRoll, "in")]
+    [InlineData(TransitionStage.Running, "out")]
+    [InlineData(TransitionStage.Done, null)]
+    public void Transition_says_its_length_and_which_marker_it_counts_to(TransitionStage stage, string? marker)
+    {
+        _snapshot.Mix.Transition = new TransitionChanged(stage, 0, 1, 32, 0, 16, 4, 0, false, TransitionRefusal.None);
+
+        var transition = Json(_replies.Transition()).GetProperty("transition");
+
+        Assert.Equal(16, transition.GetProperty("length_bars").GetInt32());
+        Assert.Equal(marker, transition.GetProperty("next_marker").GetString());
+        Assert.Equal(4, transition.GetProperty("bars_to_go").GetInt32());
+    }
+
     [Fact]
     public void A_number_JSON_cannot_carry_is_null()
     {

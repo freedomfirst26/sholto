@@ -183,11 +183,11 @@ public sealed class DeckChannelTests
     }
 
     [Fact]
-    public void Automation_pulling_the_deck_down_is_not_a_setting_of_the_DJ()
+    public void Holding_the_deck_before_its_start_is_not_a_setting_of_the_DJ()
     {
         var seen = Watch();
 
-        _deck1.AutomationGain = 0.2;
+        _deck1.HeldForStart = true;
 
         Assert.Empty(seen);
     }

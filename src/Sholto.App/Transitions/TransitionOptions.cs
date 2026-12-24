@@ -34,17 +34,18 @@ public sealed class TransitionOptions
     /// <summary>How long, in seconds, a refusal stays on show.</summary>
     public double RefusedHoldSec { get; set; } = 2;
 
-    /// <summary>How long a blend lasts after the line, in bars. A cut has no length.</summary>
-    public int LengthBars { get; set; } = 8;
+    /// <summary>How long a transition is until the DJ changes it in the editor.</summary>
+    public TransitionLength DefaultLength { get; set; } = TransitionLength.Auto;
 
-    /// <summary>What a transition does until the DJ changes it in the editor.</summary>
-    public TransitionShape DefaultShape { get; set; } = TransitionShape.Blend;
+    /// <summary>How the stems the DJ picks move until the DJ changes it in the editor.</summary>
+    public TransitionStemMove DefaultStemMove { get; set; } = TransitionStemMove.Switch;
 
-    /// <summary>The incoming deck's LOW cap (0..1) until the end of a blend, unless the DJ changes it: 0 holds the bass back.</summary>
-    public double DefaultInLow { get; set; } = 0.0;
+    /// <summary>The length <see cref="TransitionLength.Auto"/> gives when neither track's sections are known, in bars: one
+    /// phrase. A length that is not 4, 8, 16 or 32 goes down to the nearest that is.</summary>
+    public int FallbackLengthBars { get; set; } = 8;
 
-    /// <summary>When the DJ takes a fader back while mixing, the automation lets go over this many beats.</summary>
-    public double ReleaseGlideBeats { get; set; } = 1.0;
+    /// <summary>A stem on its way when the DJ takes over stays on from this share of its level (0..1), else it goes off.</summary>
+    public double StemStayLevel { get; set; } = 0.5;
 
     /// <summary>A knob or fader (0..1) that moved further than this was touched: one step of a 7-bit control.</summary>
     public double TouchDeadZone { get; set; } = 1.0 / 127;

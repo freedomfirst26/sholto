@@ -92,7 +92,7 @@ internal static class Program
             crossfade,
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump,
                     new Sholto.App.Recording.NullMixRecording()), new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions), crossfade),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
             options,
             new ImmediateAppThread(),
             new MasterCueOutput(crossfade),

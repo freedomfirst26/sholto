@@ -6,7 +6,6 @@ using Sholto.Data.Transitions;
 using Sholto.Interface.Controller;
 using Sholto.App;
 using Sholto.App.Commands;
-using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Memory;
 using Sholto.App.Mixer;
@@ -32,8 +31,7 @@ public sealed class InputStackFactory(
     ICommandHandlersFactory handlersFactory,
     IPerformanceFactory performanceFactory,
     IControllerInputFactory controllerInputFactory,
-    IKeyboardInputFactory keyboardInputFactory,
-    ICrossfadeCurve crossfade) : IInputStackFactory
+    IKeyboardInputFactory keyboardInputFactory) : IInputStackFactory
 {
     private readonly IEventPublisher _publisher = publisher;
     private readonly IEventSubscriber _subscriber = subscriber;
@@ -44,7 +42,6 @@ public sealed class InputStackFactory(
     private readonly IPerformanceFactory _performanceFactory = performanceFactory;
     private readonly IControllerInputFactory _controllerInputFactory = controllerInputFactory;
     private readonly IKeyboardInputFactory _keyboardInputFactory = keyboardInputFactory;
-    private readonly ICrossfadeCurve _crossfade = crossfade;
 
     public InputStack Build(IControlSurface surface, CoreStack core, IKeyboard keyboard,
         SholtoOptions options, IFrameClock clock, IAppThread appThread, IMasterCueOutput masterCueOutput,
@@ -55,7 +52,7 @@ public sealed class InputStackFactory(
         var cueRouting = new CueRouting(core.Decks, masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash,
             options.Transition, clock,
-            core.ManualLoop, core.Memory, core.Magnalock, _crossfade);
+            core.ManualLoop, core.Memory, core.Magnalock);
 
         // Inspect mode is App state. Every command handler is registered through the gate, so while
         // Inspect is on the controller's and keyboard's commands are echoed (CommandReceived), not run;

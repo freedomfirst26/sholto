@@ -21,10 +21,10 @@ public class TransitionSettingsStoreTests
     private TransitionSettingsChanged Last => _events.Received[^1];
 
     [Fact]
-    public void Defaults_are_blend_with_in_low_off()
+    public void Defaults_are_auto_with_every_stem_left_alone()
     {
-        var open = new TransitionDeckSettings(true, true, true, 1, 1, 1);
-        var expected = new TransitionSettings(TransitionShape.Blend, open, open with { Low = 0 });
+        var every = new TransitionDeckSettings(true, true, true);
+        var expected = new TransitionSettings(TransitionLength.Auto, TransitionStemMove.Switch, every, every);
 
         Assert.Equal(expected, _store.Current);
         Assert.Equal(new TransitionSettingsChanged(expected, expected, true), Assert.Single(_events.Received));
@@ -33,12 +33,11 @@ public class TransitionSettingsStoreTests
     [Fact]
     public void A_change_is_stored_and_published()
     {
-        var wanted = _store.Current with { Out = _store.Current.Out with { Vocals = false, High = 1.5 } };
+        var wanted = _store.Current with { Length = TransitionLength.Sixteen, Out = _store.Current.Out with { Vocals = false } };
 
         new ChangeTransitionSettingsCommandHandler(_store).Handle(new ChangeTransitionSettings(wanted, new Origin(InterfaceIds.Bench, "test", "apply")));
 
-        Assert.False(_store.Current.Out.Vocals);
-        Assert.Equal(1, _store.Current.Out.High);   // a level is a cap: never above 1
+        Assert.Equal(wanted, _store.Current);
         Assert.Equal(_store.Current, Last.Current);
         Assert.NotEqual(Last.Defaults, Last.Current);
     }
@@ -50,7 +49,7 @@ public class TransitionSettingsStoreTests
         _store.Lock();
         Assert.False(Last.Editable);
 
-        _store.Change(before with { Shape = TransitionShape.Cut });
+        _store.Change(before with { Length = TransitionLength.Four });
 
         Assert.Equal(before, _store.Current);
         Assert.Equal(before, Last.Current);
@@ -60,7 +59,7 @@ public class TransitionSettingsStoreTests
     public void Reset_restores_the_defaults()
     {
         var defaults = _store.Current;
-        _store.Change(defaults with { Shape = TransitionShape.Cut });
+        _store.Change(defaults with { StemMove = TransitionStemMove.Ride });
         _store.Lock();
 
         _store.Reset();
@@ -70,14 +69,10 @@ public class TransitionSettingsStoreTests
     }
 
     [Fact]
-    public void Cut_keeps_the_column_values()
+    public void A_length_that_is_not_a_choice_becomes_auto()
     {
-        var blend = _store.Current with { In = _store.Current.In with { Low = 0.4, Drums = false } };
-        _store.Change(blend);
+        _store.Change(_store.Current with { Length = (TransitionLength)7 });
 
-        _store.Change(_store.Current with { Shape = TransitionShape.Cut });
-        _store.Change(_store.Current with { Shape = TransitionShape.Blend });
-
-        Assert.Equal(blend, _store.Current);
+        Assert.Equal(TransitionLength.Auto, _store.Current.Length);
     }
 }

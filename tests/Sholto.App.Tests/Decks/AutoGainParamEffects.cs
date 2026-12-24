@@ -23,10 +23,6 @@ internal sealed class AutoGainParamEffects(IDeckEffects inner) : IDeckEffects
 
     public void SetEq(int band, double value) => _inner.SetEq(band, value);
 
-    public void SetEqCap(int band, double cap) => _inner.SetEqCap(band, cap);
-
-    public double EqPosition(int band) => _inner.EqPosition(band);
-
     public void SetFilter(double position) => _inner.SetFilter(position);
 
     public void SetEcho(bool on) => _inner.SetEcho(on);

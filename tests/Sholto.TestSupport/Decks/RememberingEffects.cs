@@ -3,7 +3,7 @@ using Sholto.App.Audio.Effects;
 
 namespace Sholto.TestSupport.Decks;
 
-/// <summary>Deck effects that remember the echo switch and the automation caps. A real deck's echo does nothing until an audio engine
+/// <summary>Deck effects that remember the echo switch and count what sets the EQ and the filter. A real deck's echo does nothing until an audio engine
 /// attaches its modifiers, so a test with no audio swaps this in to see the switch take.</summary>
 internal sealed class RememberingEffects(IDeckEffects inner) : IDeckEffects
 {
@@ -15,20 +15,20 @@ internal sealed class RememberingEffects(IDeckEffects inner) : IDeckEffects
 
     public void SetParam(string effectId, int paramId, double value) => _inner.SetParam(effectId, paramId, value);
 
-    /// <summary>The last automation cap per EQ band (0 low, 1 mid, 2 high); 1 = none.</summary>
-    public double[] EqCaps { get; } = [1, 1, 1];
+    /// <summary>How often <see cref="SetEq"/> or <see cref="SetFilter"/> was called.</summary>
+    public int EqAndFilterWrites { get; private set; }
 
-    public void SetEq(int band, double value) => _inner.SetEq(band, value);
-
-    public void SetEqCap(int band, double cap)
+    public void SetEq(int band, double value)
     {
-        EqCaps[band] = cap;
-        _inner.SetEqCap(band, cap);
+        EqAndFilterWrites++;
+        _inner.SetEq(band, value);
     }
 
-    public double EqPosition(int band) => _inner.EqPosition(band);
-
-    public void SetFilter(double position) => _inner.SetFilter(position);
+    public void SetFilter(double position)
+    {
+        EqAndFilterWrites++;
+        _inner.SetFilter(position);
+    }
 
     public void SetEcho(bool on) => EchoActive = on;
 

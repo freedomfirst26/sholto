@@ -67,51 +67,33 @@ public class DeckGainTests
     }
 
     [Fact]
-    public void Automation_gain_defaults_to_one()
+    public void A_deck_held_for_its_start_is_silent_and_comes_back_at_the_DJs_level()
     {
-        Assert.Equal(1.0, _gain.AutomationGain);
+        Assert.False(_gain.HeldForStart);
+        _gain.ChannelGain = 0.8;
+
+        _gain.HeldForStart = true;
+        Assert.Equal(0f, _ports.Mixer.Volume);
+        _gain.ChannelGain = 0.6;
+        _gain.SetCrossfadeGain(0.5f);
+        Assert.Equal(0f, _ports.Mixer.Volume);
+
+        _gain.HeldForStart = false;
+        Assert.Equal(0.3f, _ports.Mixer.Volume, 6);
     }
 
     [Fact]
-    public void Automation_gain_multiplies_the_mixer_volume()
+    public void Holding_a_deck_leaves_the_DJs_mix_alone_and_raises_no_change()
     {
         _gain.ChannelGain = 0.8;
-        _gain.SetCrossfadeGain(1f);
-        _gain.AutomationGain = 0.5;
+        var changes = new List<DeckChange>();
+        _gain.Changed += changes.Add;
 
-        Assert.Equal(0.4f, _ports.Mixer.Volume, 6);
-    }
-
-    [Fact]
-    public void Automation_gain_leaves_effective_gain_alone()
-    {
-        _gain.ChannelGain = 0.8;
-        _gain.AutomationGain = 0.5;
+        _gain.HeldForStart = true;
 
         Assert.Equal(0.8, _gain.EffectiveGain, 6);
         Assert.Equal(0.8, _gain.ChannelGain!.Value, 6);
         Assert.False(_gain.IsMuted);
-    }
-
-    [Fact]
-    public void Setting_automation_gain_raises_no_change()
-    {
-        var changes = new List<DeckChange>();
-        _gain.Changed += changes.Add;
-
-        _gain.AutomationGain = 0.5;
-
         Assert.Empty(changes);
-    }
-
-    [Fact]
-    public void Automation_gain_is_clamped_to_zero_to_one()
-    {
-        _gain.AutomationGain = 1.7;
-        Assert.Equal(1.0, _gain.AutomationGain);
-
-        _gain.AutomationGain = -0.3;
-        Assert.Equal(0.0, _gain.AutomationGain);
-        Assert.Equal(0f, _ports.Mixer.Volume);
     }
 }

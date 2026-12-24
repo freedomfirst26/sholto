@@ -4,8 +4,8 @@ using Sholto.Interface.MainUI.PhraseTransitions;
 
 namespace Sholto.Interface.MainUI.Tests.PhraseTransitions;
 
-/// <summary>The countdown chip follows <see cref="TransitionChanged"/>: a clock and the bars while queued, beat cells
-/// in the last bar, the mixing picture past the line, the refused picture with its reason in words, hidden
+/// <summary>The countdown chip follows <see cref="TransitionChanged"/>: a clock and the bars to IN while queued,
+/// the mixing picture and the bars to OUT past the line, beat cells in the last bar of each, the refused picture with its reason in words, hidden
 /// otherwise.</summary>
 public class TransitionChipViewModelTests
 {
@@ -32,6 +32,7 @@ public class TransitionChipViewModelTests
         Assert.True(chip.IsClock);
         Assert.Equal(8, chip.BarsToGo);
         Assert.Equal("8", chip.Digit);
+        Assert.Equal("IN", chip.Marker);
         Assert.Contains("8 bars", chip.ToolTip);
     }
 
@@ -49,15 +50,30 @@ public class TransitionChipViewModelTests
     }
 
     [Fact]
-    public void Running_shows_mix()
+    public void Running_counts_the_bars_to_OUT()
     {
         var chip = Chip();
-        _bus.Publish(Changed(TransitionStage.Running, barsToGo: 0));
+        _bus.Publish(Changed(TransitionStage.Running, barsToGo: 12));
 
         Assert.True(chip.IsVisible);
         Assert.Equal(TransitionChipGlyph.Mix, chip.Glyph);
         Assert.True(chip.IsMix);
-        Assert.Equal(string.Empty, chip.Digit);
+        Assert.Equal("OUT", chip.Marker);
+        Assert.Equal("12", chip.Digit);
+        Assert.Contains("12 bars to the OUT marker", chip.ToolTip);
+    }
+
+    [Fact]
+    public void The_last_bar_before_OUT_shows_beat_cells_too()
+    {
+        var chip = Chip();
+        _bus.Publish(Changed(TransitionStage.Running, barsToGo: 1, beatsToGo: 2));
+
+        Assert.True(chip.IsBeatCells);
+        Assert.False(chip.IsDimmed);
+        Assert.Equal("OUT", chip.Marker);
+        Assert.Equal([true, true, false, false], chip.BeatCells);
+        Assert.Contains("OUT marker", chip.ToolTip);
     }
 
     [Fact]
@@ -144,7 +160,6 @@ public class TransitionChipViewModelTests
         _bus.Publish(Changed(TransitionStage.Running, barsToGo: 8));
 
         Assert.False(chip.CanEdit);
-        Assert.False(chip.ShowsBlend);
     }
 
     [Fact]
@@ -163,22 +178,7 @@ public class TransitionChipViewModelTests
         Assert.Equal(1, raised);
     }
 
-    [Fact]
-    public void Queued_shows_the_shape()
-    {
-        var chip = Chip();
-        _bus.Publish(Settings());
-        _bus.Publish(Changed(TransitionStage.Armed, barsToGo: 4));
-        Assert.True(chip.ShowsBlend);
-
-        _bus.Publish(Settings(TransitionShape.Cut));
-
-        Assert.True(chip.ShowsCut);
-        Assert.False(chip.ShowsBlend);
-    }
-
-    private TransitionSettingsChanged Settings(TransitionShape shape = TransitionShape.Blend, bool editable = true) =>
-        new(new TransitionSettings(shape, default, default), default, editable);
+    private TransitionSettingsChanged Settings(bool editable = true) => new(default, default, editable);
 
     private TransitionChipViewModel Chip() => new TransitionChipViewModelFactory(_bus).Create();
 

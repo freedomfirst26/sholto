@@ -11,7 +11,7 @@ public interface ITransitionSettingsStore
     /// <summary>False from the phrase line until the transition is over.</summary>
     bool Editable { get; }
 
-    /// <summary>Take the DJ's settings, levels clamped to 0..1. Ignored while locked.</summary>
+    /// <summary>Take the DJ's settings. Ignored while locked.</summary>
     void Change(TransitionSettings settings);
 
     /// <summary>The line is reached: no more changes.</summary>

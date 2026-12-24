@@ -146,8 +146,8 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. Loading a track sets all three back to flat. |
 | `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. Loading a track switches it off. |
 | `set_stem` | `deck`, `stem`, `muted?`, `level?` | `drums`, `vocals` or `instrumental`. The deck's stems must be ready. |
-| `queue_transition` | `to_deck` | Brings the paused deck in on the playing deck's next phrase. Needs `Features.PhraseTransitions` on as well. |
-| `cancel_transition` | none | Cancels a queued transition. |
+| `queue_transition` | `to_deck` | Starts the paused deck on the playing deck's next phrase, in time. The DJ does the mix: the faders, crossfader, EQ and filter are never moved. The answer gives `length_bars`, and `bars_to_go` to the `next_marker` (`in`, then `out`). Needs `Features.PhraseTransitions` on as well. |
+| `cancel_transition` | none | Cancels a queued transition before its IN marker. |
 | `set_track_rating` | `file_path`, `rating` | 1 to 5 stars, or 0 to clear. |
 | `add_track_tag` | `track_id`, `tag` | Adds a tag. |
 | `remove_track_tag` | `track_id`, `tag`, `confirm` | Removes a tag. |
@@ -178,7 +178,7 @@ The socket is `$XDG_RUNTIME_DIR/sholto/mcp.sock`, or `~/.config/sholto/run/mcp.s
 
 ### Not in this version
 
-Fades over time (use `queue_transition`), screenshots, key lock, tempo range, beat jump, starring or moving a memory cue or saved loop, a hot cue's Play or Hold mode, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
+Fades over time, a transition's length or stems (the DJ sets them in the editor), screenshots, key lock, tempo range, beat jump, starring or moving a memory cue or saved loop, a hot cue's Play or Hold mode, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
 
 ## Beat model file
 

@@ -10,7 +10,7 @@ internal sealed class SpyStemControl : IStemControl
 
     public List<(int Group, double Level)> Levels { get; } = [];
 
-    /// <summary>The last automation cap per group (0 drums, 1 vocals, 2 instrumental); 1 = none.</summary>
+    /// <summary>The last cap a transition put on each group (0 drums, 1 vocals, 2 instrumental); 1 = none.</summary>
     public double[] Caps { get; } = [1, 1, 1];
 
     public void SetStemGroup(int group, bool active) => Mutes.Add((group, active));

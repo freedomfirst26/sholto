@@ -6,7 +6,7 @@ namespace Sholto.App.Audio.Stems;
 /// <summary>
 /// The 3 UI stem groups (drums / vocals / instrumental), extracted out of
 /// <see cref="Deck"/>. Per-group state for the multiplicative model: audio
-/// gain is always <c>active ? curvedLevel × automation cap : 0</c> so the pad-mute and the
+/// gain is always <c>active ? curvedLevel × cap : 0</c> so the pad-mute and the
 /// level knob act as independent attenuators — same as a Pioneer mixer's
 /// channel-mute + channel-fader. Pad-unmute restores whatever level was last
 /// set on the knob (no auto-restore-to-unity); if both are zero, audio stays
@@ -84,7 +84,7 @@ internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : ISt
         }
     }
 
-    /// <summary>Reset all 3 groups to unmuted/unity (an automation cap stays, for its owner to release), as part of
+    /// <summary>Reset all 3 groups to unmuted/unity (a transition's cap stays, for the transition to release), as part of
     /// <see cref="Deck.ResetControls"/>. Not on <see cref="IStemControl"/> —
     /// only Deck calls this, and it bypasses the null-provider guard the
     /// public setters use (matching <c>ResetControls</c>'s original direct

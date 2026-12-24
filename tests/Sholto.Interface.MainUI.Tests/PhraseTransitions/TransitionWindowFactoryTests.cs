@@ -16,7 +16,7 @@ public class TransitionWindowFactoryTests
     [Fact]
     public void Outgoing_window_sits_on_FromBar()
     {
-        var window = _factory.Create(Changed(TransitionStage.Armed), TransitionShape.Blend, 0, _clock);
+        var window = _factory.Create(Changed(TransitionStage.Armed), 0, _clock);
 
         Assert.NotNull(window);
         Assert.Equal(32.5, window.LineSec, 9);
@@ -29,7 +29,7 @@ public class TransitionWindowFactoryTests
     [Fact]
     public void Incoming_window_sits_on_ToBar()
     {
-        var window = _factory.Create(Changed(TransitionStage.PreRoll), TransitionShape.Blend, 1, _clock);
+        var window = _factory.Create(Changed(TransitionStage.PreRoll), 1, _clock);
 
         Assert.NotNull(window);
         Assert.Equal(64.5, window.LineSec, 9);
@@ -39,17 +39,11 @@ public class TransitionWindowFactoryTests
     [Fact]
     public void Window_ends_LengthBars_after_the_line()
     {
-        var window = _factory.Create(Changed(TransitionStage.Running, lengthBars: 8), TransitionShape.Blend, 0, _clock);
+        var window = _factory.Create(Changed(TransitionStage.Running, lengthBars: 8), 0, _clock);
 
         Assert.NotNull(window);
         Assert.Equal(48.5, window.EndSec, 9);
-        Assert.Equal(8, window.LengthBars);
-        Assert.Equal(0, window.OutgoingDeck);
     }
-
-    [Fact]
-    public void The_window_carries_the_shape() =>
-        Assert.Equal(TransitionShape.Cut, _factory.Create(Changed(TransitionStage.Armed), TransitionShape.Cut, 1, _clock)!.Shape);
 
     [Theory]
     [InlineData(TransitionStage.Idle)]
@@ -57,12 +51,12 @@ public class TransitionWindowFactoryTests
     [InlineData(TransitionStage.Cancelled)]
     [InlineData(TransitionStage.Refused)]
     public void Idle_gives_no_window(TransitionStage stage) =>
-        Assert.Null(_factory.Create(Changed(stage), TransitionShape.Blend, 0, _clock));
+        Assert.Null(_factory.Create(Changed(stage), 0, _clock));
 
     [Fact]
     public void A_deck_outside_the_transition_or_without_a_grid_gives_no_window()
     {
-        Assert.Null(_factory.Create(Changed(TransitionStage.Armed), TransitionShape.Blend, 2, _clock));
-        Assert.Null(_factory.Create(Changed(TransitionStage.Armed), TransitionShape.Blend, 0, new DeckBarClock(0.5, 0)));
+        Assert.Null(_factory.Create(Changed(TransitionStage.Armed), 2, _clock));
+        Assert.Null(_factory.Create(Changed(TransitionStage.Armed), 0, new DeckBarClock(0.5, 0)));
     }
 }

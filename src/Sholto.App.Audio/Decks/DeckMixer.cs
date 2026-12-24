@@ -166,9 +166,8 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     /// <inheritdoc/>
     public void ToggleCue() => CueActive = !CueActive;
 
-    // Per band: the DJ's knob (0..1, 0.5 flat) and automation's cap (1 = none). The band plays their product.
+    // Per band: the DJ's knob (0..1, 0.5 flat), kept so a knob turned before the chain exists is on it once it does.
     private readonly double[] _eqKnob = { 0.5, 0.5, 0.5 };
-    private readonly double[] _eqCap = { 1.0, 1.0, 1.0 };
 
     /// <inheritdoc/>
     public void SetEq(int band, double value)
@@ -178,20 +177,9 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
         ApplyEq(band);
     }
 
-    /// <inheritdoc/>
-    public void SetEqCap(int band, double cap)
-    {
-        if ((uint)band >= (uint)_eqCap.Length) return;
-        _eqCap[band] = Math.Clamp(cap, 0.0, 1.0);
-        ApplyEq(band);
-    }
-
-    /// <inheritdoc/>
-    public double EqPosition(int band) => _eqKnob[band];
-
-    /// <summary>Isolator gain: knob 0 → mute, 0.5 → unity (1.0), 1 → +6 dB (2.0), times the cap. Linear on purpose, so
+    /// <summary>Isolator gain: knob 0 → mute, 0.5 → unity (1.0), 1 → +6 dB (2.0). Linear on purpose, so
     /// the centre detent reads as flat. Nothing reaches the audio before <see cref="AttachModifiers"/> has run.</summary>
-    private void ApplyEq(int band) => _eq?.SetBandGain(band, (float)(_eqKnob[band] * 2.0 * _eqCap[band]));
+    private void ApplyEq(int band) => _eq?.SetBandGain(band, (float)(_eqKnob[band] * 2.0));
 
     /// <inheritdoc/>
     public void SetFilter(double position)

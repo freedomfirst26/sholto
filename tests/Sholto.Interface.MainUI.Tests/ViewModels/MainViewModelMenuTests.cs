@@ -70,7 +70,7 @@ public class MainViewModelMenuTests
             new PhaseMeterViewModel(_bus),
             new VocalClashViewModel(_bus),
             new TransitionChipViewModel(_bus),
-            new TransitionEditorViewModel(_bus, _bus, new KnobScaleFactory()));
+            new TransitionEditorViewModel(_bus, _bus));
     }
 
     [Fact]

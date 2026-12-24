@@ -10,8 +10,8 @@ public class MainViewModelTransitionEditorTests
 
     private void QueueDeck2()
     {
-        var neutral = new TransitionDeckSettings(true, true, true, 1, 1, 1);
-        var settings = new TransitionSettings(TransitionShape.Blend, neutral, neutral with { Low = 0 });
+        var every = new TransitionDeckSettings(true, true, true);
+        var settings = new TransitionSettings(TransitionLength.Auto, TransitionStemMove.Switch, every, every);
         _rig.Bus.Publish(new TransitionSettingsChanged(settings, settings, true));
         _rig.Bus.Publish(new TransitionChanged(TransitionStage.Armed, 0, 1, 16, 32, 8, 6, 0, false, TransitionRefusal.None));
     }
@@ -35,11 +35,11 @@ public class MainViewModelTransitionEditorTests
         var sent = _rig.Record<ChangeTransitionSettings>();
         QueueDeck2();
         _rig.Vm.TransitionChip.Edit();
-        _rig.Vm.TransitionEditor.SelectCut();
+        _rig.Vm.TransitionEditor.SelectSixteen();
 
         _rig.Vm.TransitionEditor.Confirm();
 
         Assert.False(_rig.Vm.TransitionEditor.IsOpen);
-        Assert.Equal(TransitionShape.Cut, Assert.Single(sent.Received).Settings.Shape);
+        Assert.Equal(TransitionLength.Sixteen, Assert.Single(sent.Received).Settings.Length);
     }
 }

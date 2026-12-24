@@ -11,18 +11,25 @@ public class TransitionEditorViewModelTests
     [Fact]
     public void Opens_with_the_current_settings()
     {
-        _rig.PublishSettings(_rig.Defaults with { Shape = TransitionShape.Cut, Out = _rig.Open with { Vocals = false, Mid = 0.4 } });
+        _rig.PublishSettings(new TransitionSettings(TransitionLength.Eight, TransitionStemMove.Ride, _rig.Every with { Vocals = false }, _rig.Every));
 
         _rig.Editor.Open();
 
         Assert.True(_rig.Editor.IsOpen);
-        Assert.True(_rig.Editor.IsCut);
+        Assert.True(_rig.Editor.IsEight);
+        Assert.True(_rig.Editor.IsRide);
         Assert.False(_rig.Editor.Out.Vocals);
-        Assert.Equal(0.4, _rig.Editor.Out.Mid);
-        Assert.Equal(0, _rig.Editor.In.Low);
-        Assert.True(_rig.Editor.In.IsLowOff);
-        Assert.True(_rig.Editor.In.LowComesBack);
+        Assert.True(_rig.Editor.In.Vocals);
         Assert.Equal("Deck 1 → Deck 2", _rig.Editor.Title);
+    }
+
+    [Fact]
+    public void Auto_shows_the_length_it_gives()
+    {
+        _rig.Editor.Open();
+
+        Assert.True(_rig.Editor.IsAuto);
+        Assert.Equal("16 bars", _rig.Editor.AutoBars);
     }
 
     [Fact]
@@ -39,14 +46,16 @@ public class TransitionEditorViewModelTests
     public void Apply_sends_ChangeTransitionSettings()
     {
         _rig.Editor.Open();
+        _rig.Editor.SelectThirtyTwo();
         _rig.Editor.Out.Drums = false;
-        _rig.Editor.In.Low = 0.5;
+        _rig.Editor.In.Instrumental = false;
         Assert.Empty(_rig.Applied.Received);
 
         _rig.Editor.Confirm();
 
         var sent = Assert.Single(_rig.Applied.Received);
-        Assert.Equal(new TransitionSettings(TransitionShape.Blend, _rig.Open with { Drums = false }, _rig.Open with { Low = 0.5 }), sent.Settings);
+        Assert.Equal(new TransitionSettings(TransitionLength.ThirtyTwo, TransitionStemMove.Switch,
+            _rig.Every with { Drums = false }, _rig.Every with { Instrumental = false }), sent.Settings);
         Assert.False(_rig.Editor.IsOpen);
     }
 
@@ -66,30 +75,56 @@ public class TransitionEditorViewModelTests
     [Fact]
     public void Reset_loads_the_defaults_without_sending()
     {
-        _rig.PublishSettings(_rig.Defaults with { Shape = TransitionShape.Cut });
+        _rig.PublishSettings(_rig.Defaults with { Length = TransitionLength.Four });
         _rig.Editor.Open();
-        _rig.Editor.In.High = 0;
+        _rig.Editor.In.Vocals = false;
 
         _rig.Editor.Back();
 
-        Assert.True(_rig.Editor.IsBlend);
+        Assert.True(_rig.Editor.IsAuto);
         Assert.Equal(_rig.Defaults.In, _rig.Editor.In.Values);
         Assert.True(_rig.Editor.IsOpen);
         Assert.Empty(_rig.Applied.Received);
     }
 
     [Fact]
-    public void Cut_disables_the_columns()
+    public void Arrow_keys_walk_the_lengths_and_the_stem_move()
     {
         _rig.Editor.Open();
-        Assert.True(_rig.Editor.Out.IsEnabled);
 
-        _rig.Editor.HandleKey(Key.Right, KeyModifiers.None);
+        _rig.Editor.HandleKey(Key.Left, KeyModifiers.None);
+        Assert.True(_rig.Editor.IsAuto);
+        var seen = new List<bool>();
+        for (int i = 0; i < 5; i++)
+        {
+            _rig.Editor.HandleKey(Key.Right, KeyModifiers.None);
+            seen.Add(i switch
+            {
+                0 => _rig.Editor.IsFour,
+                1 => _rig.Editor.IsEight,
+                2 => _rig.Editor.IsSixteen,
+                _ => _rig.Editor.IsThirtyTwo,
+            });
+        }
+        Assert.All(seen, Assert.True);
 
-        Assert.True(_rig.Editor.IsCut);
-        Assert.False(_rig.Editor.Out.IsEnabled);
-        Assert.False(_rig.Editor.In.IsEnabled);
-        Assert.True(_rig.Editor.CanConfirm);
+        _rig.Editor.HandleKey(Key.Down, KeyModifiers.None);
+        Assert.True(_rig.Editor.IsRide);
+        _rig.Editor.HandleKey(Key.Up, KeyModifiers.None);
+        Assert.True(_rig.Editor.IsSwitch);
+    }
+
+    [Fact]
+    public void The_hints_say_what_an_unlit_stem_does()
+    {
+        _rig.Editor.Open();
+        Assert.Equal("Unlit stems go off at IN", _rig.Editor.Out.Hint);
+        Assert.Equal("Unlit stems come on at OUT", _rig.Editor.In.Hint);
+
+        _rig.Editor.SelectRide();
+
+        Assert.Equal("Unlit stems fade out by OUT", _rig.Editor.Out.Hint);
+        Assert.Equal("Unlit stems fade in by OUT", _rig.Editor.In.Hint);
     }
 
     [Fact]
@@ -102,10 +137,23 @@ public class TransitionEditorViewModelTests
         Assert.False(_rig.Editor.CanConfirm);
         Assert.False(_rig.Editor.CanGoBack);
         Assert.False(_rig.Editor.In.IsEnabled);
-        _rig.Editor.SelectCut();
+        _rig.Editor.SelectFour();
         _rig.Editor.Confirm();
-        Assert.True(_rig.Editor.IsBlend);
+        Assert.True(_rig.Editor.IsAuto);
         Assert.Empty(_rig.Applied.Received);
+    }
+
+    [Fact]
+    public void Missing_stems_are_named_and_what_still_works()
+    {
+        Assert.StartsWith("Stems are not ready on either deck", _rig.Editor.StemsNote);
+
+        _rig.PublishStems(0, ready: true);
+        Assert.StartsWith("Deck 2's stems are not ready", _rig.Editor.StemsNote);
+        Assert.Contains("start, the markers and the countdown still work", _rig.Editor.StemsNote);
+
+        _rig.PublishStems(1, ready: true);
+        Assert.Equal(string.Empty, _rig.Editor.StemsNote);
     }
 
     [Fact]

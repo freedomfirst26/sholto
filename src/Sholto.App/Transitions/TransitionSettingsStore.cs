@@ -24,7 +24,8 @@ public sealed class TransitionSettingsStore : ITransitionSettingsStore
     public void Change(TransitionSettings settings)
     {
         if (!Editable) return;
-        Current = settings with { Out = Clamped(settings.Out), In = Clamped(settings.In) };
+        // A length that is not one of the choices (a Command can carry any number) is worked out instead.
+        Current = Enum.IsDefined(settings.Length) ? settings : settings with { Length = TransitionLength.Auto };
         Publish();
     }
 
@@ -40,9 +41,6 @@ public sealed class TransitionSettingsStore : ITransitionSettingsStore
         Editable = true;
         Publish();
     }
-
-    private TransitionDeckSettings Clamped(TransitionDeckSettings d) =>
-        d with { Low = Math.Clamp(d.Low, 0, 1), Mid = Math.Clamp(d.Mid, 0, 1), High = Math.Clamp(d.High, 0, 1) };
 
     private void Publish() => _publisher.Publish(new TransitionSettingsChanged(Current, _defaults, Editable));
 }
