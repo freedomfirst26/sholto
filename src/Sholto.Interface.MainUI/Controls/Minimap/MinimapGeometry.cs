@@ -1,3 +1,5 @@
+using Sholto.Music;
+
 namespace Sholto.Interface.MainUI.Controls.Minimap;
 
 public sealed class MinimapGeometry : IMinimapGeometry
@@ -8,7 +10,7 @@ public sealed class MinimapGeometry : IMinimapGeometry
         trackSeconds <= 0 ? 0 : X(seconds / trackSeconds, width);
 
     public double XOfBar(int bar, double firstDownbeatSeconds, double barPeriodSeconds, double trackSeconds, double width) =>
-        XOfSeconds(firstDownbeatSeconds + bar * barPeriodSeconds, trackSeconds, width);
+        XOfSeconds(new BarGrid(firstDownbeatSeconds, barPeriodSeconds).SecondsAt(bar), trackSeconds, width);
 
     public MinimapSpan? Region(double startSeconds, double endSeconds, double trackSeconds, double width)
     {

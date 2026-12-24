@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Microsoft.Extensions.Options;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
+using Sholto.Music;
 
 namespace Sholto.Interface.MainUI.ViewModels.Glance;
 
@@ -19,7 +20,6 @@ public sealed class DeckSlotViewModel(int deck, IDeckClockSource decks, IMotionP
     /// <summary>The ring and the spin move in steps of 1/360, one degree.</summary>
     public const int Steps = 360;
 
-    private const double BeatsPerBar = 4;
     private const double LongestFrameSeconds = 0.1;
 
     private readonly int _deck = deck;
@@ -211,15 +211,16 @@ public sealed class DeckSlotViewModel(int deck, IDeckClockSource decks, IMotionP
         }
         else if (r.IsPlaying)
         {
-            if (r.BarPeriodSeconds > 0)
+            var grid = new BarGrid(r.FirstDownbeatSeconds, r.BarPeriodSeconds);
+            if (grid.HasGrid)
             {
-                var bars = (r.PlaybackSeconds - r.FirstDownbeatSeconds) / r.BarPeriodSeconds;
+                var bars = grid.BarAt(r.PlaybackSeconds);
                 _spinTurns = bars - Math.Floor(bars);
             }
             else
             {
                 var bpm = r.Bpm > 0 ? r.Bpm : _fallbackBpm;
-                var turns = _spinTurns + elapsed * bpm / (60 * BeatsPerBar);
+                var turns = _spinTurns + new BeatRate(bpm).BeatsIn(elapsed) / CommonTime.BeatsPerBar;
                 _spinTurns = turns - Math.Floor(turns);
             }
         }

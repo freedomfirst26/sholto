@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
@@ -124,7 +125,7 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
             if (leaderJumped)
             {
                 // The leader beat-jumped: carry the follower to the leader's bar phase (plus the held offset) and keep the lock.
-                follower.Transport.SeekRelative(_barPhase.BeatsFromHeld(pf, pl, _offsetBeats) * SecondsPerMinute / follower.SourceBpm);
+                follower.Transport.SeekRelative(new BeatRate(follower.SourceBpm).SecondsFor(_barPhase.BeatsFromHeld(pf, pl, _offsetBeats)));
                 _settleUntil = now + _options.LockSettle;
                 _nudge = 0;
             }

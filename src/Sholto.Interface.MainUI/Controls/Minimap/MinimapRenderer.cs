@@ -3,6 +3,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Music;
 using SkiaSharp;
 
 namespace Sholto.Interface.MainUI.Controls.Minimap;
@@ -124,7 +125,7 @@ public sealed class MinimapRenderer(
     private void DrawPhraseGaps(SKCanvas canvas, SKPaint fill, MinimapStructure structure, MinimapPalette palette,
         double trackSecs, int pixelWidth, int rowH, int underline, double scale)
     {
-        int lastBar = (int)Math.Floor((trackSecs - structure.FirstDownbeatSec) / structure.BarPeriodSec);
+        int lastBar = (int)Math.Floor(new BarGrid(structure.FirstDownbeatSec, structure.BarPeriodSec).BarAt(trackSecs));
         double dipsPerBar = structure.BarPeriodSec / trackSecs * pixelWidth / scale;
         float thin = Math.Max(1, (float)Math.Round(scale));
         fill.Color = palette.Divider.ToSk();

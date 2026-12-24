@@ -1,5 +1,6 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Dsp;
+using Sholto.Music;
 
 namespace Sholto.Interface.Bench.Scenario;
 
@@ -79,7 +80,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
             {
                 TimeSpan span = a.Seconds is { } s
                     ? TimeSpan.FromSeconds(s)
-                    : TimeSpan.FromSeconds(a.Beats!.Value * 60.0 / a.Bpm!.Value);
+                    : TimeSpan.FromSeconds(new BeatRate(a.Bpm!.Value).SecondsFor(a.Beats!.Value));
                 _advance(span);
                 // The ui host also lets posted work land and ticks its clock; render/state have no host.
                 OnUiAction?.Invoke(a);

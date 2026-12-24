@@ -4,6 +4,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tooling;
+using Sholto.Music;
 
 namespace Sholto.Interface.Mcp.CueTools;
 
@@ -78,7 +79,7 @@ public sealed class SetLoopTool(ICommandSender sender, IAppSnapshot snapshot, IT
     private bool IsLooping(DeckSnapshot state, double beats)
     {
         if (!state.Loop.Active || state.Tempo.SourceBpm <= 0) return false;
-        var asked = beats * 60 / state.Tempo.SourceBpm;
+        var asked = new BeatRate(state.Tempo.SourceBpm).SecondsFor(beats);
         return Math.Abs(state.Loop.EndSec - state.Loop.StartSec - asked) <= asked * SameLengthRatio;
     }
 }

@@ -2,6 +2,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.App.Decks;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
@@ -53,7 +54,7 @@ public sealed class PhaseMeter(IFrameClock clock, IDecks decks, IBeatPositionRea
         }
 
         var frame = new PhaseMeterFrame(
-            p1.Valid ? p1.BeatsPerBar : 4, hasOffset, beats, ms, nudged, hasOffset && _magnet.IsLocked, deck1.IsPlaying && deck2.IsPlaying);
+            p1.Valid ? p1.BeatsPerBar : CommonTime.BeatsPerBar, hasOffset, beats, ms, nudged, hasOffset && _magnet.IsLocked, deck1.IsPlaying && deck2.IsPlaying);
 
         if (_published && !Changed(frame)) return;
         _published = true;

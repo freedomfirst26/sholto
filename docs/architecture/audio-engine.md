@@ -13,7 +13,7 @@ Decoding, decks, effects and mixing. The mix runs on its own real-time audio thr
 
 ## Project references
 
-- `Sholto.App.Audio` references Data, App.Analysis, App.Dsp (plus NAudio, NLayer, SoundFlow).
+- `Sholto.App.Audio` references Data, Music, App.Analysis, App.Dsp (plus NAudio, NLayer, SoundFlow).
 - `Sholto.App.Dsp` references nothing.
 
 ## Threads and processes

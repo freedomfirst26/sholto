@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Sholto.Interface.Mcp.Snapshot;
+using Sholto.Music;
 
 namespace Sholto.Interface.Mcp.Replies;
 
@@ -46,14 +47,12 @@ internal sealed class DeckReplyWriter
 
     private void WriteTransport(Utf8JsonWriter json, DeckSnapshot deck)
     {
-        var grid = deck.Sections;
+        var bars = new BarGrid(deck.Sections.FirstDownbeatSec, deck.Sections.BarPeriodSec);
         json.WriteBoolean("playing", deck.IsPlaying);
         json.WriteLower("play_phase", deck.Play.Phase);
         json.WriteRounded("position_seconds", deck.Frame.PlaybackSeconds);
         json.WriteRounded("position_fraction", deck.Frame.PlayPosition);
-        json.WriteRounded("bar", grid.BarPeriodSec > 0
-            ? (deck.Frame.PlaybackSeconds - grid.FirstDownbeatSec) / grid.BarPeriodSec
-            : null);
+        json.WriteRounded("bar", bars.HasGrid ? bars.BarAt(deck.Frame.PlaybackSeconds) : null);
     }
 
     private void WriteTempo(Utf8JsonWriter json, DeckSnapshot deck)
@@ -152,15 +151,15 @@ internal sealed class DeckReplyWriter
 
     private void WriteSections(Utf8JsonWriter json, DeckSnapshot deck)
     {
-        var grid = deck.Sections;
+        var bars = new BarGrid(deck.Sections.FirstDownbeatSec, deck.Sections.BarPeriodSec);
         json.WriteStartArray("sections");
-        foreach (var section in grid.Sections)
+        foreach (var section in deck.Sections.Sections)
         {
             json.WriteStartObject();
             json.WriteLower("kind", section.Kind);
             json.WriteNumber("start_bar", section.StartBar);
             json.WriteNumber("bars", section.Bars);
-            json.WriteRounded("start_seconds", grid.FirstDownbeatSec + section.StartBar * grid.BarPeriodSec);
+            json.WriteRounded("start_seconds", bars.SecondsAt(section.StartBar));
             json.WriteEndObject();
         }
         json.WriteEndArray();

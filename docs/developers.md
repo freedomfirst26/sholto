@@ -15,7 +15,7 @@ Building, reading or changing the source. If you only want to play, start at
 For the layer map, per-layer pages and the diagram, see [architecture/README.md](architecture/README.md).
 
 Only useful if you're reading or building the source. Sholto is one app split into
-twenty-three projects under `src/` (plus two development tools under `tools/` and the test projects
+twenty-four projects under `src/` (plus two development tools under `tools/` and the test projects
 under `tests/`), and the split is deliberate: the projects at the bottom of the layer map
 know nothing about the ones above them, so you can change the look of the app without
 touching how it sounds, and change how it sounds without touching what it knows about
@@ -36,6 +36,7 @@ a track. The dependency rules and the layer map are in
 | `src/Sholto.Host` | The exe (assembly `Sholto`) and the composition root: startup, the stack factories that build and wire every other project once, options and crash logging. The only shipped project that references both the core and the interfaces. |
 | `src/Sholto.App` | The headless core: decks, command handlers, mixer, library session, Glance search, cue routing and lifecycle. The source of truth for domain state; it uses no UI toolkit. |
 | `src/Sholto.Data` | The bus: Commands, Queries, Events, `DataBus` and the contracts for the app thread, frame clock and logging. Records, enums and interfaces only; it references nothing. |
+| `src/Sholto.Music` | Music rules shared by the core and the interfaces: beats in a bar, bars and beats to seconds and back, steps apart on the Camelot wheel. Pure and stateless; it references nothing. |
 | `src/Sholto.App.Settings` | The settings store interface and keys. It is implemented in `Sholto.App.Storage`. |
 | `src/Sholto.App.BeatTracking` | The in-process beat tracker: a C# implementation of the Beat This! network, using ONNX Runtime on CUDA when the GPU pack loads. |
 | `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
