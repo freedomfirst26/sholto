@@ -129,6 +129,10 @@ public interface IDeckSession : IDeckPorts
     // ---- BPM, tempo ---------------------------------------------------------------------------
     double BpmMultiplier { get; }
 
+    /// <inheritdoc cref="IDeckTempoControl.GridBpm"/>
+    double GridBpm { get; }
+
+    /// <inheritdoc cref="IDeckTempoControl.EffectiveBpm"/>
     double EffectiveBpm { get; }
 
     void ToggleBpmOverride();

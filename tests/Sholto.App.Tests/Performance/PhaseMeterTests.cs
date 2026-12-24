@@ -53,6 +53,20 @@ public class PhaseMeterTests
     }
 
     [Fact]
+    public void A_half_correction_on_both_decks_leaves_the_milliseconds_alone()
+    {
+        var deck1 = _decks.Create(120, 1.0, 3.0);
+        var deck2 = _decks.Create(120, 1.0, 3.012);
+        deck1.Session.HalveBpm();
+        deck2.Session.HalveBpm();
+        var meter = Meter(deck1, deck2);
+
+        meter.OnFrame(_clock.Now);
+
+        Assert.Equal(12.0, Assert.Single(_frames.Received).OffsetMs, 0.1);
+    }
+
+    [Fact]
     public void Jogged_deck_1_behind_by_twelve_ms_must_go_forward_so_the_arrow_points_right()
     {
         _recency.LastJogAt1 = _clock.Now;

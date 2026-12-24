@@ -73,11 +73,11 @@ public sealed class TakeOverWatch(IDecks decks, IJogRecencyReader recency, IFram
         // A fader that was never read has no place yet: its first reading is the baseline, not a move.
         if (double.IsNaN(_faderAtLine)) _faderAtLine = fader;
         if (!double.IsNaN(fader) && Math.Abs(fader - _faderAtLine) > _touchDeadZone) _tookTempo = true;
-        if (!locked && Math.Abs(to.EffectiveBpm - _acceptedBpm) > SameBpm) _tookTempo = true;
+        if (!locked && Math.Abs(to.GridBpm - _acceptedBpm) > SameBpm) _tookTempo = true;
         return _tookTempo;
     }
 
-    public void AcceptTempo(TransitionPlan plan) => _acceptedBpm = _decks.DeckFor(plan.ToDeck).EffectiveBpm;
+    public void AcceptTempo(TransitionPlan plan) => _acceptedBpm = _decks.DeckFor(plan.ToDeck).GridBpm;
 
     public bool Jogged => _recency.LastJogAt1 > _queuedAt || _recency.LastJogAt2 > _queuedAt;
 

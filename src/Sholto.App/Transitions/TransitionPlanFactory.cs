@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
+using Sholto.App.Performance;
 using Sholto.Data.Transitions;
 
 namespace Sholto.App.Transitions;
@@ -46,7 +47,7 @@ public sealed class TransitionPlanFactory : ITransitionPlanFactory
         int toBar = _lines.LineAtOrBefore(toDeck, _bars.Bar(toDeck) + _entrySnapBeats / _bars.BeatsPerBar(toDeck))
             ?? to.PhraseGrid.PhaseBar;
 
-        if (Math.Abs(to.EffectiveBpm / from.EffectiveBpm - 1) > _tempoReachFraction)
+        if (!to.HasSameCorrection(from) || Math.Abs(to.EffectiveBpm / from.EffectiveBpm - 1) > _tempoReachFraction)
             return Refuse(TransitionRefusal.TempoOutOfReach);
 
         return new TransitionPlanOutcome(new TransitionPlan(fromDeck, toDeck, fromBar.Value, toBar), TransitionRefusal.None);

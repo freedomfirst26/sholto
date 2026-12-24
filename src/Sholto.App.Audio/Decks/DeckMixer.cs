@@ -238,7 +238,7 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     }
 
     /// <summary>Deck forwards <c>DeckTempo.PlaybackSpeedChanged</c> here (see
-    /// Deck's constructor) so a live tempo-fader/BpmMultiplier move re-derives
+    /// Deck's constructor) so a live tempo-fader move re-derives
     /// every tempo target's delay instead of leaving it pinned to whatever
     /// speed was in effect when it last picked up a tempo.</summary>
     internal void OnPlaybackSpeedChanged(float speed)
