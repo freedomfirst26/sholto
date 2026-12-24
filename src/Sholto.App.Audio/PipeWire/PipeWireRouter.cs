@@ -145,13 +145,15 @@ public sealed class PipeWireRouter(PipeWireOwnPorts ownPorts, int processId, boo
     }
 
     /// <summary>The controller's PipeWire sink node name, or null if it isn't
-    /// currently connected/enumerated by PipeWire.</summary>
+    /// currently connected/enumerated by PipeWire. With several supported controllers, the preferred one's
+    /// (<see cref="IControllerSoundCard.Rank"/>), as <see cref="AudioEngine"/> opens.</summary>
     public string? FindControllerSink(IControllerSoundCard card)
     {
         if (!_isLinux) return null;
         var text = RunCapture("pactl", "list", "sinks");
         if (text is null) return null;
-        var match = ParseSinks(text).FirstOrDefault(s => card.Matches(s.Node) || card.Matches(s.Desc));
+        var match = ParseSinks(text).Where(s => card.Matches(s.Node) || card.Matches(s.Desc))
+            .OrderBy(s => Math.Min(card.Rank(s.Node), card.Rank(s.Desc))).FirstOrDefault();
         return match.Node;
     }
 

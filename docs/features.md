@@ -162,6 +162,8 @@ Close the guide (Esc, or its × button) and it shrinks into the controller icon,
 
 **The jog wheel is 1:1.** One turn of the platter is one turn of a 33⅓ rpm record (1.8 seconds of music), with no boost: spin it back and the music rewinds exactly as far as your hand did, and when you let go the deck simply carries on playing from where it is. The old Backspin time and Backspin distance knobs in **Settings ▸ Settings…** no longer do anything.
 
+**Pioneer DDJ-400 (experimental).** DDJ-FLX4 supported; DDJ-400 experimental: built from the maker's published MIDI list, not yet confirmed on a real unit. What to expect, and a 15-minute test if you own one: [ddj-400.md](ddj-400.md).
+
 Adding support for another controller is straightforward — Sholto keeps each
 device's button layout in one place.
 

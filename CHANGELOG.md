@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### New
 
+- **The Pioneer DDJ-400 can be tried out (experimental).** It is built from the maker's published MIDI list and not yet confirmed on a real unit, so try it at home first. It has no on-screen guide and its level meters stay dark. If you own one, a [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works. Nothing changes on the DDJ-FLX4.
 - **Blend or cut to the next track on the phrase (optional, off by default).** With phrase transitions turned on, SHIFT + PLAY (or T) now mixes the tracks for you: from the phrase line the two decks swap over 8 bars, one step per bar, with the new track's bass held back until the end, then the old deck stops. The pencil on the countdown between the decks lets you pick Cut (a straight swap on the line) instead, or choose which stems and how much low, mid and high each deck keeps during the blend. Your own faders and knobs always win. To turn it on, put `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and restart Sholto.
 
 ### Fixed

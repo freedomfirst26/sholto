@@ -53,6 +53,14 @@ public class TutorialScriptContentTests
     }
 
     [Fact]
+    public void Only_the_controller_chapter_needs_the_controller_guide()
+    {
+        Assert.Equal(
+            ["controller"],
+            _script.Chapters.Where(c => c.Need == TutorialNeed.ControllerGuide).Select(c => c.Id));
+    }
+
+    [Fact]
     public void The_chapters_needing_a_loaded_deck_are_waveform_tuner_and_stems()
     {
         Assert.Equal(

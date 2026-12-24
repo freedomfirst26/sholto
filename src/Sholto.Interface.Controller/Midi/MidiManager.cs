@@ -9,7 +9,7 @@ namespace Sholto.Interface.Controller.Midi;
 /// OS-specific transport lives behind that seam.
 /// </summary>
 /// <param name="mappings">The configured device mapping set, composed once at
-/// bootstrap (carries the DDJ-FLX4's wire numbers).</param>
+/// bootstrap (carries each controller's wire numbers).</param>
 /// <param name="opener">Finds and opens the MIDI port for a mapping's device name.</param>
 /// <param name="logs">Makes the <c>MIDI</c> log (connect/disconnect) and the <c>MIDI raw</c> log (every message,
 /// only while <see cref="LogAllMessages"/> is on).</param>

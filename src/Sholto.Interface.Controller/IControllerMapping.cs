@@ -10,7 +10,7 @@ namespace Sholto.Interface.Controller;
 ///
 /// To add support for a new controller:
 ///   1. Add a folder in Sholto.Interface.Controller.Mappings named after the device, with a class
-///      named after the device (e.g. <c>PioneerDdj400Mapping</c>).
+///      named after the device (e.g. <c>Ddj400Mapping</c>).
 ///   2. Implement this interface — return the appropriate <see cref="ControllerEvent"/>
 ///      for each note or CC, or <c>null</c> to ignore.
 ///   3. Add an entry for your mapping in <c>ControllerMappingCatalog</c> (Sholto.Interface.Controller.Mappings).
@@ -27,6 +27,9 @@ public interface IControllerMapping
     /// <summary>Substrings that identify this controller's built-in sound card in
     /// playback-device and PipeWire sink names. Empty if it has none.</summary>
     IReadOnlyList<string> AudioDeviceNameMatches { get; }
+
+    /// <summary>True for a mapping nobody has confirmed on a real unit: the screen says so. Default: false.</summary>
+    bool IsExperimental => false;
 
     ControllerEvent? Translate(NoteEvent msg);
     ControllerEvent? Translate(CcEvent msg);

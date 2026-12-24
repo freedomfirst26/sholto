@@ -144,6 +144,12 @@ public sealed class MainViewModel :
         set => _faceplate.IsFaceplateOpen = value;
     }
 
+    /// <summary>False while the controller in use has no picture in the guide.</summary>
+    public bool IsGuideAvailable => _faceplate.IsGuideAvailable;
+
+    /// <summary>The guide button's hover text.</summary>
+    public string GuideTooltip => IsGuideAvailable ? "Controller guide" : $"No picture of the {_controllerName} yet";
+
     /// <summary>Brief confirmation text (e.g. "Added to Warmup Set"); null = hidden.</summary>
     public string? Toast => _toast.Toast;
     public bool HasToast => _toast.HasToast;
@@ -289,20 +295,39 @@ public sealed class MainViewModel :
     /// supervisor keeps trying, so "Reconnect USB" is a prompt to unplug/replug
     /// when auto-recovery can't (device fully gone from the bus).</summary>
     private bool _controllerConnected;
+    private string? _controllerName;
+    private bool _controllerExperimental;
     public bool ControllerConnected => _controllerConnected;
 
     void IEventHandler<DeviceConnectionChanged>.Handle(in DeviceConnectionChanged e)
     {
+        if (_controllerName != e.DeviceName || _controllerExperimental != e.IsExperimental)
+        {
+            _controllerName = e.DeviceName;
+            _controllerExperimental = e.IsExperimental;
+            _faceplate.FollowDevice(e.DeviceName);
+            Notify(nameof(GuideTooltip));
+            Notify(nameof(ControllerStatusText));
+            Notify(nameof(IsControllerLabelShown));
+        }
         if (_controllerConnected == e.Connected) return;
         _controllerConnected = e.Connected;
         Notify(nameof(ControllerConnected));
         Notify(nameof(ControllerStatusText));
+        Notify(nameof(IsControllerLabelShown));
         // Red outranks amber: a dropped USB is urgent and fixable in seconds,
         // a missing tool needs an install and a restart. So the amber flag has
         // to be re-evaluated whenever the controller flips.
         Notify(nameof(SystemDegraded));
     }
-    public string ControllerStatusText => _controllerConnected ? "Controller" : "Reconnect USB";
+    public string ControllerStatusText =>
+        !_controllerConnected ? "Reconnect USB"
+        : _controllerExperimental ? $"{_controllerName} (experimental)"
+        : "Controller";
+
+    /// <summary>Connected is just the green dot; words appear to ask for a reconnect, or to say that support for this
+    /// controller is experimental.</summary>
+    public bool IsControllerLabelShown => !_controllerConnected || _controllerExperimental;
 
     // ---- Boot-time tool check: amber dot + system report ------------------------
 

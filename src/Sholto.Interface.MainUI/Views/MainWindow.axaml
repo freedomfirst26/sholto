@@ -70,8 +70,8 @@
                 <Ellipse Classes="dot" Width="8" Height="8" VerticalAlignment="Center"/>
             </StackPanel>
         </Border>
-        <!-- Controller connection indicator: green "Controller" when the DDJ-FLX4
-             is connected, red "Reconnect USB" when it drops off the bus. The
+        <!-- Controller connection indicator: green when a supported controller
+             is connected (with its name when support for it is experimental), red "Reconnect USB" when it drops off the bus. The
              reconnect supervisor keeps retrying; if it stays red, the device is
              fully gone and needs an unplug/replug. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
@@ -121,9 +121,9 @@
                       Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource TopBarSetupGlyph}"/>
                 <Ellipse Classes="dot" Width="8" Height="8" VerticalAlignment="Center"/>
                 <!-- Connected = just the green dot; the label only appears to prompt
-                     a reconnect when the controller has dropped. -->
+                     a reconnect when the controller has dropped, or to say its support is experimental. -->
                 <TextBlock Classes="label" Text="{Binding ControllerStatusText}"
-                           IsVisible="{Binding !ControllerConnected}"
+                           IsVisible="{Binding IsControllerLabelShown}"
                            FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>
         </Border>
@@ -180,9 +180,14 @@
              amber the guide itself uses. -->
         <Button x:Name="FaceplateButton" guide:GuideTarget.Id="topbar.faceplate" ClipToBounds="False" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
                 Background="Transparent" BorderThickness="0" Padding="0"
-                Cursor="Hand" ToolTip.Tip="Controller guide"
+                Cursor="Hand" ToolTip.Tip="{Binding GuideTooltip}" ToolTip.ShowOnDisabled="True"
+                IsEnabled="{Binding IsGuideAvailable}"
                 Click="OnFaceplateButtonClick">
             <Button.Styles>
+                <!-- Disabled: the connected controller has no picture in the guide (the hover says so). -->
+                <Style Selector="Button#FaceplateButton:disabled">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Style>
                 <!-- The icon's strokes come from here, not from the shapes themselves, so ":hinting" can retint them.
                      Selected by the "pulse" class, not by type: IconHintPulse borrows ContentControl's style key. -->
                 <Style Selector="Button#FaceplateButton :is(Shape).glyph">
