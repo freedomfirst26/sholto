@@ -245,6 +245,18 @@ public class SetPlayViewModelTests
         Assert.Contains(nameof(chip.IsCut), told);
     }
 
+    /// <summary>The DJ may queue the next song on a phrase line of their own while the set still counts down to its join.</summary>
+    [Fact]
+    public void A_transition_queued_by_hand_while_a_set_plays_shows_no_style()
+    {
+        var chip = new TransitionChipViewModelFactory(_rig.Bus, setPlay: _rig.Vm).Create();
+        _rig.Say(SetPlayStage.Planned, bars: 40);
+
+        _rig.Bus.Publish(Transition(TransitionStage.Armed));
+
+        Assert.False(chip.IsBlend || chip.IsCut);
+    }
+
     private (double Line, double End, bool Outgoing, bool Countdown) Shape(WaveformTransitionWindow window) =>
         (window.LineSec, window.EndSec, window.IsOutgoing, window.ShowCountdown);
 

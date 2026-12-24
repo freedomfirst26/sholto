@@ -65,7 +65,8 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
     /// <summary>The next join, from the moment it is planned until it arms; from then on the phrase transition shows it.</summary>
     public SetJoinAhead? JoinAhead => _ahead;
 
-    /// <summary>Blend or cut, for the join the player is counting down to or running; null without one.</summary>
+    /// <summary>Blend or cut, for the join the player has armed or is running. Null before that: a transition that counts down
+    /// then was queued by hand.</summary>
     public JoinStyle? NextStyle => _nextStyle;
 
     /// <summary>START this set, or STOP the one that plays.</summary>
@@ -164,9 +165,10 @@ public sealed class SetPlayViewModel : INotifyPropertyChanged,
         SetJoinAhead? ahead = next is not null && _state.Stage == SetPlayStage.Planned
             ? new SetJoinAhead(_state.CurrentDeck, _state.NextDeck, next.FromBar, next.ToBar, next.LengthBars)
             : null;
-        if (!always && ahead == _ahead && next?.Style == _nextStyle) return;
+        var style = _state.Stage == SetPlayStage.Planned ? null : next?.Style;
+        if (!always && ahead == _ahead && style == _nextStyle) return;
         _ahead = ahead;
-        _nextStyle = next?.Style;
+        _nextStyle = style;
         JoinAheadChanged?.Invoke();
     }
 
