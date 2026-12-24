@@ -134,8 +134,9 @@ folder…**). Highlight a track and press **1** or **2** on the keyboard, or
 
 **Your controller** — a **Pioneer DDJ-FLX4** is picked up automatically when you
 plug it in; a green dot in the top bar means it's connected (red means reconnect
-the USB), and it reconnects on its own if it drops. You don't need one —
-everything works from the mouse and keyboard.
+the USB), and it reconnects on its own if it drops. Without one, the
+mouse and keyboard search, load, play, set cues and loop, but there are no on-screen faders,
+crossfader, EQ, filter, stem levels or pad effects yet.
 
 **Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
 beside any `crash-<date>.log`; the last 14 days are kept. Attach
