@@ -81,7 +81,7 @@ Your assistant has to speak MCP and run on the same computer as Sholto. The step
 
 - **The sound.** Your assistant can't hear. It works from tempo, key, sections, tags and where each deck is.
 - **The fades.** It can put a fader or knob in a position, but it can't ride one smoothly.
-- **Your controller.** It works the Sholto app. No fader or knob on your DDJ-FLX4 moves, so one it has set on screen may not match the one under your hand.
+- **Your controller.** It works the Sholto app. No fader or knob on your DDJ-FLX4 moves, so one it has set on screen may not match the one under your hand. It does see it when you turn an EQ or filter knob.
 - **The moment.** An answer can take several seconds. Ask for what comes next, not for something that has to land on a beat.
 - **Recording, crates, pad effects, headphone cue, key lock and trim.** It can't use those.
 

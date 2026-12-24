@@ -5,7 +5,8 @@
              x:DataType="pt:TransitionChipViewModel"
              Focusable="False">
     <!-- The phrase-transition countdown in the sync strip. Icon first: a clock and the bars to the line, the four beat
-         cells of the last bar, the mixing sliders, or the slashed circle when refused. Words only in the tooltip.
+         cells of the last bar, the mixing sliders, or the slashed circle when refused. Words only in the tooltip. While it
+         can still be changed: its shape (blend or cut) and the round pencil that opens the editor, at the right end.
          The countdown picture dims on the blink's off phase. -->
     <UserControl.Styles>
         <Style Selector="Panel#Picture.dim"><Setter Property="Opacity" Value="0.45"/></Style>
@@ -16,6 +17,21 @@
             <Setter Property="RadiusY" Value="1"/>
             <Setter Property="Fill" Value="{DynamicResource SholtoTransition}"/>
             <Setter Property="Opacity" Value="0.25"/>
+        </Style>
+        <Style Selector="Button#Pencil">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="{DynamicResource SholtoAccent}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button#Pencil:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoTextBright}"/>
         </Style>
         <Style Selector="StackPanel#Cells > Rectangle.lit"><Setter Property="Opacity" Value="1"/></Style>
     </UserControl.Styles>
@@ -45,6 +61,17 @@
             <TextBlock Name="Digit" Text="{Binding Digit}" IsVisible="{Binding Digit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                        Foreground="{DynamicResource SholtoTextBright}" FontSize="14" FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
+            <Viewbox Name="BlendGlyph" IsVisible="{Binding ShowsBlend}" Width="14" Height="14" ToolTip.Tip="Blend: a crossfade, one step a bar">
+                <Path Data="{StaticResource TransitionBlendIcon}" Fill="{DynamicResource SholtoTextBright}"/>
+            </Viewbox>
+            <Viewbox Name="CutGlyph" IsVisible="{Binding ShowsCut}" Width="14" Height="14" ToolTip.Tip="Cut: the swap is on the line">
+                <Path Data="{StaticResource TransitionCutIcon}" Fill="{DynamicResource SholtoTextBright}"/>
+            </Viewbox>
+            <Button Name="Pencil" IsVisible="{Binding CanEdit}" Command="{Binding Edit}" Focusable="False" ToolTip.Tip="Change this transition">
+                <Viewbox Width="11" Height="11">
+                    <Path Data="{StaticResource TransitionPencilIcon}" Fill="{DynamicResource SholtoOnAccent}"/>
+                </Viewbox>
+            </Button>
         </StackPanel>
     </Border>
 </UserControl>

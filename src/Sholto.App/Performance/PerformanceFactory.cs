@@ -5,6 +5,7 @@ using Sholto.Data.Timing;
 using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Decks.MemoryCues;
+using Sholto.App.Dsp;
 using Sholto.App.Transitions;
 using Sholto.App.VocalClash;
 
@@ -20,7 +21,7 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
     public PerformanceStack Build(IDecks decks, IPlaybackRequests playback,
         IOptions<ScratchOptions> scratchOptions, IOptions<MagnetismOptions> magnetismOptions, IOptions<VocalClashOptions> vocalClashOptions,
         IOptions<TransitionOptions> transitionOptions, IFrameClock clock,
-        IManualLoopControl manualLoop, IDeckMemory memory, IMagnalockSwitch magnalock)
+        IManualLoopControl manualLoop, IDeckMemory memory, IMagnalockSwitch magnalock, ICrossfadeCurve crossfade)
     {
         var recency = new JogRecency(clock, scratchOptions);
         var seek = new JogSeek(decks, recency);
@@ -35,10 +36,12 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
             new VocalClashForecaster(vocalClashOptions), _publisher, vocalClashOptions);
         var bars = new DeckBars(decks);
         var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks, transitionOptions), transitionOptions);
-        var automation = new GateAutomation(decks);
-        var transition = new TransitionConductor(decks, bars, plans, automation, magnet, new TakeOverWatch(decks, recency, clock),
+        var transitionSettings = new TransitionSettingsStore(new TransitionSettingsFactory(transitionOptions), _publisher);
+        var automation = new BlendCutAutomation(decks, bars, transitionSettings, new TransitionLanes(crossfade),
+            new TransitionTouchWatcher(decks, transitionOptions), new DeckAutomationFactory(decks), transitionOptions);
+        var transition = new TransitionConductor(decks, bars, plans, automation, transitionSettings, magnet, new TakeOverWatch(decks, recency, clock, transitionOptions),
             new TransitionChangedFactory(bars, automation, transitionOptions), clock, _publisher, transitionOptions, _logs.Create("Transition"));
         _ = new ActiveLoopArming(decks, memory, new SavedLoopBeats(), transition, clock);
-        return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition);
+        return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition, transitionSettings);
     }
 }

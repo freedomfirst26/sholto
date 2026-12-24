@@ -121,6 +121,65 @@ public class TransitionChipViewModelTests
         Assert.Equal(TransitionChipGlyph.Clock, Chip().Glyph);
     }
 
+    [Theory]
+    [InlineData(TransitionStage.Armed)]
+    [InlineData(TransitionStage.PreRoll)]
+    public void Pencil_shows_while_editable(TransitionStage stage)
+    {
+        var chip = Chip();
+        Assert.False(chip.CanEdit);
+        _bus.Publish(Settings());
+        Assert.False(chip.CanEdit);   // nothing queued
+
+        _bus.Publish(Changed(stage, barsToGo: 2));
+
+        Assert.True(chip.CanEdit);
+    }
+
+    [Fact]
+    public void Pencil_hides_while_mixing()
+    {
+        var chip = Chip();
+        _bus.Publish(Settings(editable: false));
+        _bus.Publish(Changed(TransitionStage.Running, barsToGo: 8));
+
+        Assert.False(chip.CanEdit);
+        Assert.False(chip.ShowsBlend);
+    }
+
+    [Fact]
+    public void Edit_raises_EditRequested()
+    {
+        var chip = Chip();
+        var raised = 0;
+        chip.EditRequested += () => raised++;
+        chip.Edit();
+        Assert.Equal(0, raised);
+        _bus.Publish(Settings());
+        _bus.Publish(Changed(TransitionStage.Armed, barsToGo: 4));
+
+        chip.Edit();
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public void Queued_shows_the_shape()
+    {
+        var chip = Chip();
+        _bus.Publish(Settings());
+        _bus.Publish(Changed(TransitionStage.Armed, barsToGo: 4));
+        Assert.True(chip.ShowsBlend);
+
+        _bus.Publish(Settings(TransitionShape.Cut));
+
+        Assert.True(chip.ShowsCut);
+        Assert.False(chip.ShowsBlend);
+    }
+
+    private TransitionSettingsChanged Settings(TransitionShape shape = TransitionShape.Blend, bool editable = true) =>
+        new(new TransitionSettings(shape, default, default), default, editable);
+
     private TransitionChipViewModel Chip() => new TransitionChipViewModelFactory(_bus).Create();
 
     private TransitionChanged Changed(TransitionStage stage, int barsToGo = 0, int beatsToGo = 0, bool flashOn = false,

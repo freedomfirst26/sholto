@@ -2,6 +2,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.App.Decks;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
@@ -36,9 +37,9 @@ public sealed class PhaseMeter(IFrameClock clock, IDecks decks, IBeatPositionRea
         var deck2 = _decks.Deck2;
         var p1 = _reader.Read(deck1);
         var p2 = _reader.Read(deck2);
-        TrackTempoTouches(deck1.EffectiveBpm, deck2.EffectiveBpm, now);
+        TrackTempoTouches(deck1.GridBpm, deck2.GridBpm, now);
 
-        double bpm = deck1.EffectiveBpm > 0 ? deck1.EffectiveBpm : deck2.EffectiveBpm;
+        double bpm = deck1.GridBpm > 0 ? deck1.GridBpm : deck2.GridBpm;
         bool hasOffset = p1.Valid && p2.Valid && deck1.HasAnalysis && deck2.HasAnalysis && bpm > 0;
         double beats = 0, ms = 0;
         int nudged = NudgedDeck();
@@ -53,7 +54,7 @@ public sealed class PhaseMeter(IFrameClock clock, IDecks decks, IBeatPositionRea
         }
 
         var frame = new PhaseMeterFrame(
-            p1.Valid ? p1.BeatsPerBar : 4, hasOffset, beats, ms, nudged, hasOffset && _magnet.IsLocked, deck1.IsPlaying && deck2.IsPlaying);
+            p1.Valid ? p1.BeatsPerBar : CommonTime.BeatsPerBar, hasOffset, beats, ms, nudged, hasOffset && _magnet.IsLocked, deck1.IsPlaying && deck2.IsPlaying);
 
         if (_published && !Changed(frame)) return;
         _published = true;

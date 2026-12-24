@@ -158,9 +158,11 @@ public sealed class SholtoStartup : IApplicationStartup
                 DispatcherPriority.Background);
     }
 
+    /// <summary>The mapping stays set after the controller drops, so a lost one is still named.</summary>
     private void ReportConnection(bool connected) =>
         _sender.Send(new ReportDeviceConnection(connected,
-            new Origin(InterfaceIds.MainUI, "controller-status", "connection")));
+            new Origin(InterfaceIds.MainUI, "controller-status", "connection"),
+            _midiManager?.Mapping?.DeviceNameMatch, _midiManager?.Mapping?.IsExperimental ?? false));
 
     private void InitializeServices(MainViewModel vm, CoreStack core, IClassicDesktopStyleApplicationLifetime desktop)
     {

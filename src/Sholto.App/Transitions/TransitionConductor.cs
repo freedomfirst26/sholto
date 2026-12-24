@@ -11,7 +11,12 @@ namespace Sholto.App.Transitions;
 /// <summary>See <see cref="ITransitionConductor"/>. Each frame, in order: cancel when the DJ took over; follow
 /// the outgoing deck (re-plan after a jump); start the incoming deck silently <see cref="TransitionOptions.PreRollBars"/>
 /// before the line, tempo- and bar-locked; keep it locked and on its planned bar; hand the line and the window to
-/// the automation; publish <see cref="TransitionChanged"/> when anything shown changed.
+/// the automation; publish <see cref="TransitionChanged"/> when anything shown changed. The settings are locked on the line and
+/// go back to their defaults when the transition is over.
+/// <para>While mixing both decks are heard, so nothing is put back: an outgoing deck that stops or runs out ends the
+/// transition early, a stopped incoming deck, a scratch, a loop or a jump of the outgoing deck cancels it with both decks as
+/// they are, and a jog nudge or a new tempo on the incoming deck only stops the conductor from pulling the decks together
+/// again.</para>
 /// <para>The magnet aligns bar phase only (it wraps at half a bar), so the conductor also checks the incoming deck
 /// is on the right whole bar. When the magnet's lock breaks the conductor re-syncs the incoming deck on the same
 /// frame, so the magnet's own centre-zone snap never gets the dwell it needs to seek the outgoing deck.</para></summary>
@@ -29,6 +34,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private readonly IDeckBars _bars;
     private readonly ITransitionPlanFactory _plans;
     private readonly ITransitionAutomation _automation;
+    private readonly ITransitionSettingsStore _settings;
     private readonly IMagnetSnap _magnet;
     private readonly ITakeOverWatch _takeOver;
     private readonly ITransitionChangedFactory _changes;
@@ -48,6 +54,13 @@ public sealed class TransitionConductor : ITransitionConductor
 
     private bool _started;
 
+    // While mixing: how far past the line the outgoing deck was on the last frame, and when that was.
+    private double _barsIn;
+    private DateTime _barsInAt;
+
+    // While mixing: the magnet was told that the incoming deck's tempo is the DJ's.
+    private bool _yielded;
+
     // A whole-bar correction in flight on the incoming deck.
     private bool _seekPending;
     private double _seekFromSec, _seekSec;
@@ -56,7 +69,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private bool _published;
     private TransitionChanged _last;
 
-    public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionAutomation automation,
+    public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionAutomation automation, ITransitionSettingsStore settings,
         IMagnetSnap magnet, ITakeOverWatch takeOver, ITransitionChangedFactory changes, IFrameClock clock, IEventPublisher publisher,
         IOptions<TransitionOptions> options, ILog log)
     {
@@ -65,6 +78,7 @@ public sealed class TransitionConductor : ITransitionConductor
         _bars = bars;
         _plans = plans;
         _automation = automation;
+        _settings = settings;
         _magnet = magnet;
         _takeOver = takeOver;
         _changes = changes;
@@ -219,8 +233,7 @@ public sealed class TransitionConductor : ITransitionConductor
             if (barA - plan.FromBar <= _barToleranceBars)
             {
                 Info($"line reached: deck {plan.ToDeck + 1} opened, bar {barA:0.0}");
-                _stage = TransitionStage.Running;
-                FrameRunning();
+                RunFromLine(barA - plan.FromBar);
             }
             else
             {
@@ -238,15 +251,81 @@ public sealed class TransitionConductor : ITransitionConductor
         UpdateSeekPending(plan);
         KeepLocked(plan);
         CheckWholeBar(plan, barA);
+        _automation.Advance(plan, barA - plan.FromBar);
     }
 
     private void FrameRunning()
     {
         var plan = _plan!;
-        KeepLocked(plan);
-        if (!_automation.Advance(plan, _bars.Bar(plan.FromDeck) - plan.FromBar)) return;
+        var from = _decks.DeckFor(plan.FromDeck);
+        var to = _decks.DeckFor(plan.ToDeck);
+        if (!_takeOver.HoldsQueuedTrack(to) || !to.Loading.IsPlaying)
+        {
+            LetGo("incoming deck stopped");
+            return;
+        }
+        if (!from.IsLoaded || !from.Loading.IsPlaying)
+        {
+            Finish(plan);   // paused by hand or out of track: the incoming deck has the floor
+            return;
+        }
+        double barsIn = _bars.Bar(plan.FromDeck) - plan.FromBar;
+        if (_takeOver.TookOverMix(plan) || OutgoingJumped(plan, barsIn))
+        {
+            LetGo("the DJ took over");
+            return;
+        }
+        _barsIn = barsIn;
+        _barsInAt = _clock.Now;
+
+        // Asked every frame, before the lock is taken again: the incoming deck's tempo may be the DJ's now.
+        bool tookTempo = _takeOver.TookTempo(plan, _magnet.IsLocked);
+        if (tookTempo && !_yielded)
+        {
+            // The decks are still in time at that moment, so the magnet's own snap would put the old tempo back.
+            _yielded = true;
+            _magnet.Yield(plan.ToDeck);
+        }
+        if (!_takeOver.Jogged && !tookTempo) KeepLocked(plan);
+        _takeOver.AcceptTempo(plan);
+        // A bar placed exactly on the line may read a hair short of it.
+        if (_automation.Advance(plan, Math.Max(0, barsIn))) Finish(plan);
+    }
+
+    private void RunFromLine(double barsIn)
+    {
+        _settings.Lock();
+        _takeOver.BaselineTempo(_plan!);
+        _yielded = false;
+        _stage = TransitionStage.Running;
+        _barsIn = barsIn;
+        _barsInAt = _clock.Now;
+        FrameRunning();
+    }
+
+    /// <summary>The outgoing deck moved further than the time since the last frame explains: a hot cue or a beat jump.</summary>
+    private bool OutgoingJumped(TransitionPlan plan, double barsIn)
+    {
+        double period = _bars.Seconds(plan.FromDeck, 1) - _bars.Seconds(plan.FromDeck, 0);
+        double played = period > 0 ? (_clock.Now - _barsInAt).TotalSeconds / period : 0;
+        return Math.Abs(barsIn - _barsIn - played) > _barToleranceBars;
+    }
+
+    private void Finish(TransitionPlan plan)
+    {
         _automation.Finish(plan);
+        _settings.Reset();
         _stage = TransitionStage.Done;
+        Info("done");
+    }
+
+    /// <summary>End a running mix without touching either deck's transport: every automation value back to neutral.</summary>
+    private void LetGo(string why)
+    {
+        Info("let go: " + why);
+        _automation.Abort(_plan!);
+        _settings.Reset();
+        _stage = TransitionStage.Cancelled;
     }
 
     private void StartPreRoll(TransitionPlan plan, double barB)
@@ -262,8 +341,7 @@ public sealed class TransitionConductor : ITransitionConductor
         Info($"line reached before pre-roll: deck {plan.ToDeck + 1} opened on the line, bar {barA:0.0}");
         _automation.Begin(plan);
         StartIncoming(plan, plan.ToBar + (barA - plan.FromBar));
-        _stage = TransitionStage.Running;
-        FrameRunning();
+        RunFromLine(barA - plan.FromBar);
     }
 
     private void StartIncoming(TransitionPlan plan, double barB)
@@ -318,6 +396,7 @@ public sealed class TransitionConductor : ITransitionConductor
     {
         Info("cancelled");
         Restore(_plan!);
+        _settings.Reset();
         _stage = TransitionStage.Cancelled;
         Publish();
     }
@@ -328,8 +407,15 @@ public sealed class TransitionConductor : ITransitionConductor
         Info("outgoing deck jumped: planning again");
         Restore(plan);
         var outcome = _plans.Create(plan.ToDeck);
-        if (outcome.Plan is null) Refuse(plan.ToDeck, outcome.Why);
-        else Arm(outcome.Plan);
+        if (outcome.Plan is null)
+        {
+            _settings.Reset();
+            Refuse(plan.ToDeck, outcome.Why);
+        }
+        else
+        {
+            Arm(outcome.Plan);   // the DJ's settings stay
+        }
     }
 
     /// <summary>Every automation value back to neutral; an incoming deck the conductor started is paused and put

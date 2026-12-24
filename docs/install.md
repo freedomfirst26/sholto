@@ -1,8 +1,10 @@
 # Installing Sholto
 
 Sholto runs on **64-bit Linux**. The
-installers support **Ubuntu, Mint, Pop!_OS and Debian**. More controllers
-are on the way.
+installers support **Ubuntu, Mint, Pop!_OS and Debian**.
+
+Made for the Pioneer DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The DDJ-400 <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part.
+[Supported devices](devices.md) says what to expect from each.
 
 - [Linux](#linux) — three ways to get it. Pick one.
 - [Run it](#run-it) — how to start Sholto after it is installed.
@@ -132,10 +134,14 @@ folder…**). Highlight a track and press **1** or **2** on the keyboard, or
 **LOAD 1** / **LOAD 2** on the controller, to load it onto a deck. See
 [the guide](README.md) for everything on screen.
 
-**Your controller** — a **Pioneer DDJ-FLX4** is picked up automatically when you
+**Your controller** — a **Pioneer DDJ-FLX4** <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> is picked up automatically when you
 plug it in; a green dot in the top bar means it's connected (red means reconnect
-the USB), and it reconnects on its own if it drops. You don't need one —
-everything works from the mouse and keyboard.
+the USB), and it reconnects on its own if it drops. Mixing needs a controller: without one, the
+mouse and keyboard search, load, play, set cues and loop, but there are no on-screen faders,
+crossfader, EQ, filter, stem levels or pad effects yet.
+
+**Pioneer DDJ-400** <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> — built from the maker's published MIDI list, not yet confirmed on a real unit. See
+[ddj-400.md](ddj-400.md) before you plug one in. Any other controller doesn't work: [Supported devices](devices.md).
 
 **Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
 beside any `crash-<date>.log`; the last 14 days are kept. Attach

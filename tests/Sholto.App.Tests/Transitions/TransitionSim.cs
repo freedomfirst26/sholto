@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Decks;
+using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Performance;
 using Sholto.App.Tests.Performance;
@@ -31,6 +32,8 @@ internal sealed class TransitionSim
 
     private readonly ScriptedPorts[] _ports = new ScriptedPorts[2];
     private readonly SettableLooping[] _loops = new SettableLooping[2];
+    private readonly RememberingEffects[] _effects = new RememberingEffects[2];
+    private readonly SpyStemControl[] _stems = [new(), new()];
     private readonly RecordingHandler<TransitionChanged> _events = new();
     private readonly Origin _origin = new(InterfaceIds.Bench, "test", "queue");
 
@@ -51,9 +54,12 @@ internal sealed class TransitionSim
             new RecordingLogFactory().Create("Magnet"), new BarPhaseError(), Magnalock);
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Subscribe(_events);
-        var automation = new GateAutomation(Decks);
+        bus.Subscribe(SettingsEvents);
+        Settings = new TransitionSettingsStore(new TransitionSettingsFactory(options), bus);
+        var automation = new BlendCutAutomation(Decks, Bars, Settings, new TransitionLanes(new EqualPowerCrossfade()),
+            new TransitionTouchWatcher(Decks, options), new DeckAutomationFactory(Decks), options);
         Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
-            automation, Magnet, new TakeOverWatch(Decks, Recency, Clock), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
+            automation, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock, options), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
         Conductor.Start();
     }
 
@@ -80,6 +86,16 @@ internal sealed class TransitionSim
     public IMagnetSnap Magnet { get; }
 
     public ITransitionConductor Conductor { get; }
+
+    public ITransitionSettingsStore Settings { get; }
+
+    public RecordingHandler<TransitionSettingsChanged> SettingsEvents { get; } = new();
+
+    /// <summary>The automation's EQ caps on <paramref name="deck"/> (0 = A): low, mid, high.</summary>
+    public double[] EqCaps(int deck) => _effects[deck].EqCaps;
+
+    /// <summary>The automation's stem caps on <paramref name="deck"/>: drums, vocals, instrumental.</summary>
+    public double[] StemCaps(int deck) => _stems[deck].Caps;
 
     /// <summary>Every relative seek so far: the deck (0 = A) and its seconds.</summary>
     public List<(int Deck, double Seconds)> Seeks { get; } = [];
@@ -148,10 +164,10 @@ internal sealed class TransitionSim
         Conductor.OnFrame(Clock.Now);
     }
 
-    /// <summary>Step until deck A reaches <paramref name="bar"/>.</summary>
+    /// <summary>Step until deck A reaches <paramref name="bar"/> or stops.</summary>
     public void RunUntilA(double bar)
     {
-        while (Bars.Bar(0) < bar) Step();
+        while (Bars.Bar(0) < bar && A.Loading.IsPlaying) Step();
     }
 
     public void Run(double seconds)
@@ -163,7 +179,8 @@ internal sealed class TransitionSim
     {
         var loopable = new LoopablePorts(new TestDeckFactory().Create());
         _loops[deck] = loopable.SettableLooping;
-        var ports = new ScriptedPorts(loopable);
+        _effects[deck] = new RememberingEffects(loopable.Effects);
+        var ports = new ScriptedPorts(loopable, effects: _effects[deck], stems: _stems[deck]);
         ports.ScriptedLoading.IsLoaded = true;
         _ports[deck] = ports;
         ports.Spy.OnSeek = s =>
@@ -197,7 +214,7 @@ internal sealed class TransitionSim
     {
         var s = Decks.DeckFor(deck);
         if (!_ports[deck].ScriptedLoading.IsPlaying) return;
-        double rate = s.EffectiveBpm / s.SourceBpm;
+        double rate = s.Tempo.PlaybackSpeed;
         _ports[deck].ScriptedPlayhead.PositionFrames += (long)Math.Round(ms / 1000 * rate * SampleRate);
     }
 }

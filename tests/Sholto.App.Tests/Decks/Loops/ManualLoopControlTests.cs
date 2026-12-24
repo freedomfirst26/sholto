@@ -234,6 +234,47 @@ public class ManualLoopControlTests
     }
 
     [Fact]
+    public void ReloopOrExit_WhileLooping_EndsTheLoopWithoutMoving()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 13.0);
+        rig.RunLoop(10.0, 14.0);
+
+        rig.Control.ReloopOrExit(Deck);
+
+        Assert.Null(rig.Looping.ActiveLoop);
+        Assert.Empty(rig.Transport.Seeks);
+    }
+
+    [Fact]
+    public void ReloopOrExit_WithNoLoop_BringsTheLastOneBack()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 13.0);
+        rig.RunLoop(10.0, 14.0);
+        rig.Control.ReloopOrExit(Deck);
+
+        rig.Control.ReloopOrExit(Deck);
+
+        Assert.Equal((10.0, 14.0), (rig.Recording.Engages[^1].StartSec, rig.Recording.Engages[^1].EndSec));
+    }
+
+    [Fact]
+    public void TheReloopCommand_ExitsOnlyWhenItSaysSo()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 13.0);
+        rig.RunLoop(10.0, 14.0);
+        var handlers = new ManualLoopCommandHandlers(rig.Control);
+
+        handlers.Handle(new Reloop(Deck, TestOrigin));
+        Assert.NotNull(rig.Looping.ActiveLoop);
+
+        handlers.Handle(new Reloop(Deck, TestOrigin, ExitsRunningLoop: true));
+        Assert.Null(rig.Looping.ActiveLoop);
+    }
+
+    [Fact]
     public void Reloop_AfterNewTrack_DoesNothing()
     {
         var rig = new ManualLoopRig();

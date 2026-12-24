@@ -79,8 +79,9 @@ public abstract record ControllerEvent
     /// Toggles jog adjustment of that loop edge.</summary>
     public record LoopAdjust(int Deck, LoopEdge Edge) : ControllerEvent;
 
-    /// <summary>Shift + 4 BEAT / EXIT (RELOOP), its own note on the wire.</summary>
-    public record Reloop(int Deck) : ControllerEvent;
+    /// <summary>Shift + 4 BEAT / EXIT (RELOOP), its own note on the wire. <paramref name="ExitsRunningLoop"/>: the
+    /// button is the DDJ-400's RELOOP / EXIT, which ends a running loop instead of jumping to its start.</summary>
+    public record Reloop(int Deck, bool ExitsRunningLoop = false) : ControllerEvent;
 
     /// <summary>Shift + CUE/LOOP CALL ◀ (DELETE), its own note on the wire.</summary>
     public record MemoryDelete(int Deck) : ControllerEvent;

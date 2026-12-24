@@ -1,3 +1,4 @@
+using Sholto.Interface.Controller.Mappings.Ddj400;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 
 namespace Sholto.Interface.Controller.Mappings;
@@ -7,4 +8,6 @@ namespace Sholto.Interface.Controller.Mappings;
 public sealed class ControllerMappingsOptions
 {
     public DdjFlx4Options DdjFlx4 { get; set; } = new();
+
+    public Ddj400Options Ddj400 { get; set; } = new();
 }

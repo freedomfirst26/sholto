@@ -144,6 +144,12 @@ public sealed class MainViewModel :
         set => _faceplate.IsFaceplateOpen = value;
     }
 
+    /// <summary>False while the controller in use has no picture in the guide.</summary>
+    public bool IsGuideAvailable => _faceplate.IsGuideAvailable;
+
+    /// <summary>The guide button's hover text.</summary>
+    public string GuideTooltip => IsGuideAvailable ? "Controller guide" : $"No picture of the {_controllerName} yet";
+
     /// <summary>Brief confirmation text (e.g. "Added to Warmup Set"); null = hidden.</summary>
     public string? Toast => _toast.Toast;
     public bool HasToast => _toast.HasToast;
@@ -289,20 +295,39 @@ public sealed class MainViewModel :
     /// supervisor keeps trying, so "Reconnect USB" is a prompt to unplug/replug
     /// when auto-recovery can't (device fully gone from the bus).</summary>
     private bool _controllerConnected;
+    private string? _controllerName;
+    private bool _controllerExperimental;
     public bool ControllerConnected => _controllerConnected;
 
     void IEventHandler<DeviceConnectionChanged>.Handle(in DeviceConnectionChanged e)
     {
+        if (_controllerName != e.DeviceName || _controllerExperimental != e.IsExperimental)
+        {
+            _controllerName = e.DeviceName;
+            _controllerExperimental = e.IsExperimental;
+            _faceplate.FollowDevice(e.DeviceName);
+            Notify(nameof(GuideTooltip));
+            Notify(nameof(ControllerStatusText));
+            Notify(nameof(IsControllerLabelShown));
+        }
         if (_controllerConnected == e.Connected) return;
         _controllerConnected = e.Connected;
         Notify(nameof(ControllerConnected));
         Notify(nameof(ControllerStatusText));
+        Notify(nameof(IsControllerLabelShown));
         // Red outranks amber: a dropped USB is urgent and fixable in seconds,
         // a missing tool needs an install and a restart. So the amber flag has
         // to be re-evaluated whenever the controller flips.
         Notify(nameof(SystemDegraded));
     }
-    public string ControllerStatusText => _controllerConnected ? "Controller" : "Reconnect USB";
+    public string ControllerStatusText =>
+        !_controllerConnected ? "Reconnect USB"
+        : _controllerExperimental ? $"{_controllerName} (experimental)"
+        : "Controller";
+
+    /// <summary>Connected is just the green dot; words appear to ask for a reconnect, or to say that support for this
+    /// controller is experimental.</summary>
+    public bool IsControllerLabelShown => !_controllerConnected || _controllerExperimental;
 
     // ---- Boot-time tool check: amber dot + system report ------------------------
 
@@ -359,14 +384,14 @@ public sealed class MainViewModel :
     public bool ShowRekordboxImport { get; init; }
 
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
-    /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
+    /// picker, system report, layout wizard, settings, folders, rekordbox import, transition editor, track actions, and last the tour menu when there is a
     /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
     /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(10) { OutputPicker };
+            var modals = new List<IModal>(11) { OutputPicker };
             if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
@@ -374,6 +399,7 @@ public sealed class MainViewModel :
             modals.Add(Settings);
             modals.Add(Folders);
             modals.Add(RekordboxImport);
+            modals.Add(TransitionEditor);
             modals.Add(TrackActions);
             if (Tutorial is not null) modals.Add(Tutorial.Menu);
             return modals;
@@ -468,9 +494,12 @@ public sealed class MainViewModel :
                          IFaceplateGuideCoordinator faceplate,
                          PhaseMeterViewModel phaseMeter,
                          VocalClashViewModel vocalClash,
-                         TransitionChipViewModel transitionChip)
+                         TransitionChipViewModel transitionChip,
+                         TransitionEditorViewModel transitionEditor)
     {
         TransitionChip = transitionChip;
+        TransitionEditor = transitionEditor;
+        TransitionChip.EditRequested += TransitionEditor.Open;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
@@ -700,6 +729,9 @@ public sealed class MainViewModel :
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
     public TransitionChipViewModel TransitionChip { get; }
+
+    /// <summary>How the queued phrase transition sounds; the chip's pencil opens it.</summary>
+    public TransitionEditorViewModel TransitionEditor { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>

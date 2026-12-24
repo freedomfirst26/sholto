@@ -12,7 +12,7 @@ Orange marks the two hardware paths: MIDI in from the FLX4, and audio out from t
 
 ![Sholto at 10k feet: every project and its references](layers-10k.svg)
 
-The `src/` and `tools/` projects as boxes, with their project references as arrows. The optional MCP adapter (`Interface.Mcp`) and its bridge (`McpBridge`) are not drawn, so the drawing's project count is two short.
+The `src/` and `tools/` projects as boxes, with their project references as arrows. The optional MCP adapter (`Interface.Mcp`) and its bridge (`McpBridge`) are not drawn, and neither is `Music`, so the drawing's project count is three short.
 
 ## The layers
 
@@ -20,6 +20,7 @@ The `src/` and `tools/` projects as boxes, with their project references as arro
 |---|---|
 | [Interface adapters](interface-adapters.md) | `Interface.MainUI`, `Interface.Keyboard`, `Interface.Controller`, `Interface.Controller.Mappings`, `Interface.Faceplate`, `Interface.Faceplate.Devices`, `Interface.Mcp` |
 | [Data bus](data-bus.md) | `Data` |
+| [Shared music rules](music-rules.md) | `Music` |
 | [Application core](application-core.md) | `App`, `App.Library`, `App.Settings` |
 | [Audio engine](audio-engine.md) | `App.Audio`, `App.Dsp` |
 | [Analysis](analysis.md) | `App.Analysis`, `App.BeatTracking` |
@@ -32,6 +33,7 @@ The `src/` and `tools/` projects as boxes, with their project references as arro
 
 - [Interface adapters](interface-adapters.md): What the DJ touches: the window, the DDJ-FLX4 and the keyboard, plus the optional MCP adapter for Claude Code. These projects only send Commands and Queries and listen for Events on the bus. They never call the core directly.
 - [Data bus](data-bus.md): The one in-process bus that every interface and the core talk through. It carries three message kinds: Commands in, Queries in with a typed answer, Events out. It references nothing.
+- [Shared music rules](music-rules.md): Bars, beats, seconds and key distance: the pure arithmetic both the interfaces and the core use. No state, and it references nothing.
 - [Application core](application-core.md): The headless core that handles Commands on the UI thread. It owns the two decks, the mixer, the library session and search, and publishes Events back. It uses no UI toolkit.
 - [Audio engine](audio-engine.md): Decoding, decks, effects and mixing. The mix runs on its own real-time audio thread. It also holds the DSP primitives shared with analysis.
 - [Analysis](analysis.md): Beats, key, waveform peaks and song sections for a track, plus the scheduling that keeps this work off the audio thread.
@@ -46,9 +48,10 @@ Hardware and the OS (the DDJ-FLX4 over USB MIDI, the sound card through PipeWire
 
 ## Dependency rules
 
-- `Sholto.Data` references nothing.
-- Interface adapters reference `Sholto.Data` and each other, never `Sholto.App.*`.
-- App projects (`Sholto.App.*`) reference `Sholto.Data` and each other, never Avalonia and never `Sholto.Interface.*`.
+- `Sholto.Data` references nothing, and neither does `Sholto.Music`.
+- Any project except `Sholto.Data` may reference `Sholto.Music`.
+- Interface adapters reference `Sholto.Data`, `Sholto.Music` and each other, never `Sholto.App.*`.
+- App projects (`Sholto.App.*`) reference `Sholto.Data`, `Sholto.Music` and each other, never Avalonia and never `Sholto.Interface.*`.
 - Of the shipped projects, only `Sholto.Host` references both App and Interface projects.
 - Dev tools may reference more, and are not shipped.
 
@@ -58,8 +61,9 @@ Tests in `tests/Sholto.Architecture.Tests` enforce these:
 |---|---|
 | `DataLayerTests` | `Sholto.Data` references no other Sholto assembly |
 | `DataThinLayerTests` | `Sholto.Data` holds only records, enums, interfaces and const-only classes (short allowlist) |
+| `MusicLayerTests` | `Sholto.Music` references nothing but the runtime and holds no state: only const classes and read-only structs of numbers |
 | `HeadlessCoreTests` | every `Sholto.App*` assembly references no Avalonia and no `Sholto.Interface.*` |
-| `InterfaceLayerTests` | `Sholto.Interface.*` reference no `Sholto.App.*`; Controller, Controller.Mappings and Mcp reference no Avalonia; Bench references no Avalonia, no MainUI, no Host |
+| `InterfaceLayerTests` | `Sholto.Interface.*` reference no `Sholto.App.*`, and inside Sholto only `Data`, `Music` and each other; Controller, Controller.Mappings and Mcp reference no Avalonia; Bench references no Avalonia, no MainUI, no Host |
 
 The same project also checks code conventions (no statics, one type per file, namespace matches folder, factory naming). Not enforced by a test: the order between App projects (for example Storage to Analysis) and Keyboard's use of Avalonia.
 
@@ -93,7 +97,7 @@ Each layer page lists the flows that pass through it.
 
 ## The composition root
 
-`Sholto.Host` is the exe (assembly `Sholto`) and the only shipped project that references both the App and the Interface projects: 19 of the 22 other `src` projects, all but `App.GpuPack` and `App.Setup`, which reach it through others, and `McpBridge`, which it must not reference: Claude Code keeps the bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. `Program` starts Avalonia, `SholtoStartup` builds the services once the UI is up, and `AppStackFactory` and the `*StackFactory`s build the controller, input, analysis, external-tool, database and core stacks and hand each its collaborators. Nothing else constructs the object graph. `SholtoOptions` registers every options class. `SholtoStartup.InitializeServices` starts `AppStack.AssistantAccess`, which owns the MCP adapter and opens it when the AI assistant switch is on. The Host's references to `Sholto.StemWorker` and `Sholto.Setup` are for build order only and are dropped when publishing, so both programs are built beside the exe. See [Host](host.md).
+`Sholto.Host` is the exe (assembly `Sholto`) and the only shipped project that references both the App and the Interface projects: 19 of the 23 other `src` projects, all but `App.GpuPack`, `App.Setup` and `Music`, which reach it through others, and `McpBridge`, which it must not reference: Claude Code keeps the bridge running, and a running program in the Host's build folder would hold files there and leave builds stale. `Program` starts Avalonia, `SholtoStartup` builds the services once the UI is up, and `AppStackFactory` and the `*StackFactory`s build the controller, input, analysis, external-tool, database and core stacks and hand each its collaborators. Nothing else constructs the object graph. `SholtoOptions` registers every options class. `SholtoStartup.InitializeServices` starts `AppStack.AssistantAccess`, which owns the MCP adapter and opens it when the AI assistant switch is on. The Host's references to `Sholto.StemWorker` and `Sholto.Setup` are for build order only and are dropped when publishing, so both programs are built beside the exe. See [Host](host.md).
 
 ## Known layering exceptions
 

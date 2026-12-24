@@ -15,7 +15,7 @@ Building, reading or changing the source. If you only want to play, start at
 For the layer map, per-layer pages and the diagram, see [architecture/README.md](architecture/README.md).
 
 Only useful if you're reading or building the source. Sholto is one app split into
-twenty-three projects under `src/` (plus two development tools under `tools/` and the test projects
+twenty-four projects under `src/` (plus two development tools under `tools/` and the test projects
 under `tests/`), and the split is deliberate: the projects at the bottom of the layer map
 know nothing about the ones above them, so you can change the look of the app without
 touching how it sounds, and change how it sounds without touching what it knows about
@@ -36,10 +36,11 @@ a track. The dependency rules and the layer map are in
 | `src/Sholto.Host` | The exe (assembly `Sholto`) and the composition root: startup, the stack factories that build and wire every other project once, options and crash logging. The only shipped project that references both the core and the interfaces. |
 | `src/Sholto.App` | The headless core: decks, command handlers, mixer, library session, Glance search, cue routing and lifecycle. The source of truth for domain state; it uses no UI toolkit. |
 | `src/Sholto.Data` | The bus: Commands, Queries, Events, `DataBus` and the contracts for the app thread, frame clock and logging. Records, enums and interfaces only; it references nothing. |
+| `src/Sholto.Music` | Music rules shared by the core and the interfaces: beats in a bar, bars and beats to seconds and back, steps apart on the Camelot wheel. Pure and stateless; it references nothing. |
 | `src/Sholto.App.Settings` | The settings store interface and keys. It is implemented in `Sholto.App.Storage`. |
 | `src/Sholto.App.BeatTracking` | The in-process beat tracker: a C# implementation of the Beat This! network, using ONNX Runtime on CUDA when the GPU pack loads. |
 | `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
-| `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, including the DDJ-FLX4 mapping. |
+| `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, one folder per device (`DdjFlx4/`, and the experimental `Ddj400/`, never tried on a real unit), with the pieces they share in `Shared/`. With several plugged in, the first in `ControllerMappingCatalog` is used. |
 | `src/Sholto.Interface.Faceplate.Devices` | One folder per supported controller: its guide JSON, its on-screen layout and its faceplate class. |
 | `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. On by default; see [below](#driving-sholto-from-claude-code-mcp). |
 | `src/Sholto.StemWorker` | The `sholto-stems` executable: htdemucs stem separation through ONNX Runtime, run as its own process. |
@@ -142,8 +143,8 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `exit_loop` | `deck` | Stops the loop. |
 | `set_crossfader` | `position` | 0 is deck 1, 1 is deck 2. |
 | `set_volume` | `deck`, `value` | The channel fader, 0 to 1. |
-| `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. |
-| `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. |
+| `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. Loading a track sets all three back to flat. |
+| `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. Loading a track switches it off. |
 | `set_stem` | `deck`, `stem`, `muted?`, `level?` | `drums`, `vocals` or `instrumental`. The deck's stems must be ready. |
 | `queue_transition` | `to_deck` | Brings the paused deck in on the playing deck's next phrase. Needs `Features.PhraseTransitions` on as well. |
 | `cancel_transition` | none | Cancels a queued transition. |
@@ -151,7 +152,7 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `add_track_tag` | `track_id`, `tag` | Adds a tag. |
 | `remove_track_tag` | `track_id`, `tag`, `confirm` | Removes a tag. |
 
-Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exceptions are EQ and filter, which the app does not report back: `get_state` shows the last value sent through MCP, not where the knob is, and the ratings and tags, whose answer repeats what was sent.
+Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exception is the ratings and tags, whose answer repeats what was sent. EQ and filter are what the deck plays with, whoever set them last: a turn of the controller's knob shows too. They start at 0.5 and every track load puts them back there. After either, the knob itself may point elsewhere: the controller tells Sholto where a knob is only when it moves.
 
 ### What it refuses
 
@@ -235,6 +236,10 @@ the home page plus four search landing pages (`rekordbox-linux.html`,
 theme change, say): `node tools/site-card/render.js`. Before publishing, run
 `python3 site/check.py`: it checks every page's links, weight budgets, social tags and the
 sitemap. Add a new page to `sitemap.xml`, or the checker fails.
+
+**Adding a controller?** [devices.md](devices.md) is the one list of devices and their status. Add a row there, copy it to the table
+under `id="devices"` in `site/index.html`, and search for "DDJ-400" to find the short lines that name each device. The chips are
+`pictures/chip-supported.svg` and `chip-experimental.svg` in Markdown, `<span class="st ok">` and `<span class="st exp">` on the site.
 
 ## Checking the phrase markers against your own labels
 

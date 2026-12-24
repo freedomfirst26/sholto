@@ -69,6 +69,7 @@ internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHos
               Sholto.Interface.Bench/Controller/ScenarioGestureFactory.cs for the field each
               ControllerEvent needs. "midi" translates a raw NoteEvent/CcEvent through the FLX-4
               mapping first, one layer above "gesture".
+            Set SHOLTO_HARNESS_PHRASES=1 to turn the optional phrase transitions on.
             """);
     }
 

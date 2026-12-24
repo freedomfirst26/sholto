@@ -1,3 +1,4 @@
+using Sholto.Interface.Controller.Mappings.Ddj400;
 using Sholto.Interface.Controller.Mappings.DdjFlx4;
 
 namespace Sholto.Interface.Controller.Mappings;
@@ -13,6 +14,7 @@ public sealed class ControllerMappingCatalog(ControllerMappingsOptions options)
 {
     private readonly ControllerMappingsOptions _options = options;
 
-    /// <summary>One mapping per supported device, built from the configured options.</summary>
-    public IReadOnlyList<IControllerMapping> Mappings => [new DdjFlx4Mapping(_options.DdjFlx4)];
+    /// <summary>One mapping per supported device, built from the configured options. The order is the order of
+    /// preference: with several plugged in, the first one listed is used, for its MIDI and for its sound card.</summary>
+    public IReadOnlyList<IControllerMapping> Mappings => [new DdjFlx4Mapping(_options.DdjFlx4), new Ddj400Mapping(_options.Ddj400)];
 }

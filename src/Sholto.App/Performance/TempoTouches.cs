@@ -12,14 +12,14 @@ public sealed class TempoTouches(IDecks decks, double tolerance) : ITempoTouches
 
     public void Track(DateTime now)
     {
-        if (Moved(_decks.Deck1.EffectiveBpm, _bpm1) || Moved(_decks.Deck2.EffectiveBpm, _bpm2)) LastAt = now;
+        if (Moved(_decks.Deck1.GridBpm, _bpm1) || Moved(_decks.Deck2.GridBpm, _bpm2)) LastAt = now;
         AcceptCurrent();
     }
 
     public void AcceptCurrent()
     {
-        _bpm1 = _decks.Deck1.EffectiveBpm;
-        _bpm2 = _decks.Deck2.EffectiveBpm;
+        _bpm1 = _decks.Deck1.GridBpm;
+        _bpm2 = _decks.Deck2.GridBpm;
     }
 
     private bool Moved(double bpm, double last) => !double.IsNaN(last) && Math.Abs(bpm - last) > _tolerance;

@@ -14,6 +14,7 @@ internal sealed class AdjustingLoopControl(bool adjusting) : IManualLoopControl
     public void PressIn(int deck) { }
     public void PressOut(int deck) { }
     public void Reloop(int deck) { }
+    public void ReloopOrExit(int deck) { }
     public void ToggleAdjust(int deck, LoopEdge edge) { }
     public void MoveEdge(int deck, LoopEdge edge, double sec) { }
 

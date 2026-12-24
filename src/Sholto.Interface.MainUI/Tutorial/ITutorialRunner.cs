@@ -9,6 +9,10 @@ public interface ITutorialRunner
 
     TutorialProgress Progress { get; }
 
+    /// <summary>False for a chapter that cannot be played now, so the menu leaves it out: the controller chapter, while
+    /// the controller in use has no guide.</summary>
+    bool IsAvailable(TutorialChapter chapter) => true;
+
     /// <summary>Plays the essential chapters: from the saved step when in progress, else the first essential chapter.</summary>
     void StartEssentials();
 

@@ -140,7 +140,7 @@ public sealed class TourMenuViewModel(ITutorialRunner runner) : ITourMenuViewMod
         var progress = _runner.Progress;
         var done = progress.DoneChapters ?? [];
         var rows = new List<TourChapterRow>();
-        foreach (var chapter in _runner.Script.Chapters)
+        foreach (var chapter in _runner.Script.Chapters.Where(_runner.IsAvailable))
         {
             var state = done.Contains(chapter.Id) ? TourChapterState.Done
                 : progress.StepId is not null && chapter.Steps.Any(s => s.Id == progress.StepId) ? TourChapterState.Current
