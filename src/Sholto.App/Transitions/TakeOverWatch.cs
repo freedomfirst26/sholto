@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Decks;
 using Sholto.App.Library;
@@ -6,16 +7,25 @@ using Sholto.Data.Timing;
 
 namespace Sholto.App.Transitions;
 
-public sealed class TakeOverWatch(IDecks decks, IJogRecencyReader recency, IFrameClock clock) : ITakeOverWatch
+public sealed class TakeOverWatch(IDecks decks, IJogRecencyReader recency, IFrameClock clock, IOptions<TransitionOptions> options) : ITakeOverWatch
 {
+    // Rounding, not a tempo change.
+    private const double SameBpm = 1e-6;
+
     private readonly IDecks _decks = decks;
     private readonly IJogRecencyReader _recency = recency;
     private readonly IFrameClock _clock = clock;
+    private readonly double _touchDeadZone = options.Value.TouchDeadZone;
 
     // What the DJ had when the transition was queued; a change is the DJ taking over.
     private Track? _toTrack;
     private DateTime _queuedAt;
     private LoopRegion? _fromLoop, _toLoop;
+
+    // The incoming deck's tempo after the line: where its fader was, its BPM on the last frame, and whether the DJ has it.
+    private double _faderAtLine = double.NaN;
+    private double _acceptedBpm;
+    private bool _tookTempo;
 
     public double CueSec { get; private set; }
 
@@ -48,6 +58,26 @@ public sealed class TakeOverWatch(IDecks decks, IJogRecencyReader recency, IFram
         var to = _decks.DeckFor(plan.ToDeck);
         return Grabbed(from) || Grabbed(to) || NewLoop(from, to);
     }
+
+    public void BaselineTempo(TransitionPlan plan)
+    {
+        _faderAtLine = _decks.DeckFor(plan.ToDeck).PhysicalTempoPosition;
+        _tookTempo = false;
+        AcceptTempo(plan);
+    }
+
+    public bool TookTempo(TransitionPlan plan, bool locked)
+    {
+        var to = _decks.DeckFor(plan.ToDeck);
+        double fader = to.PhysicalTempoPosition;
+        // A fader that was never read has no place yet: its first reading is the baseline, not a move.
+        if (double.IsNaN(_faderAtLine)) _faderAtLine = fader;
+        if (!double.IsNaN(fader) && Math.Abs(fader - _faderAtLine) > _touchDeadZone) _tookTempo = true;
+        if (!locked && Math.Abs(to.EffectiveBpm - _acceptedBpm) > SameBpm) _tookTempo = true;
+        return _tookTempo;
+    }
+
+    public void AcceptTempo(TransitionPlan plan) => _acceptedBpm = _decks.DeckFor(plan.ToDeck).EffectiveBpm;
 
     public bool Jogged => _recency.LastJogAt1 > _queuedAt || _recency.LastJogAt2 > _queuedAt;
 

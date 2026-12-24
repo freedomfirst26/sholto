@@ -39,7 +39,7 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
         var transitionSettings = new TransitionSettingsStore(new TransitionSettingsFactory(transitionOptions), _publisher);
         var automation = new BlendCutAutomation(decks, bars, transitionSettings, new TransitionLanes(crossfade),
             new TransitionTouchWatcher(decks, transitionOptions), new DeckAutomationFactory(decks), transitionOptions);
-        var transition = new TransitionConductor(decks, bars, plans, automation, transitionSettings, magnet, new TakeOverWatch(decks, recency, clock),
+        var transition = new TransitionConductor(decks, bars, plans, automation, transitionSettings, magnet, new TakeOverWatch(decks, recency, clock, transitionOptions),
             new TransitionChangedFactory(bars, automation, transitionOptions), clock, _publisher, transitionOptions, _logs.Create("Transition"));
         _ = new ActiveLoopArming(decks, memory, new SavedLoopBeats(), transition, clock);
         return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition, transitionSettings);

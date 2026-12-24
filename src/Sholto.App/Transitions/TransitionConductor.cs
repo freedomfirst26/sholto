@@ -15,7 +15,8 @@ namespace Sholto.App.Transitions;
 /// go back to their defaults when the transition is over.
 /// <para>While mixing both decks are heard, so nothing is put back: an outgoing deck that stops or runs out ends the
 /// transition early, a stopped incoming deck, a scratch, a loop or a jump of the outgoing deck cancels it with both decks as
-/// they are, and a jog nudge only stops the conductor from pulling the decks together again.</para>
+/// they are, and a jog nudge or a new tempo on the incoming deck only stops the conductor from pulling the decks together
+/// again.</para>
 /// <para>The magnet aligns bar phase only (it wraps at half a bar), so the conductor also checks the incoming deck
 /// is on the right whole bar. When the magnet's lock breaks the conductor re-syncs the incoming deck on the same
 /// frame, so the magnet's own centre-zone snap never gets the dwell it needs to seek the outgoing deck.</para></summary>
@@ -274,7 +275,10 @@ public sealed class TransitionConductor : ITransitionConductor
         _barsIn = barsIn;
         _barsInAt = _clock.Now;
 
-        if (!_takeOver.Jogged) KeepLocked(plan);
+        // Asked every frame, before the lock is taken again: the incoming deck's tempo may be the DJ's now.
+        bool tookTempo = _takeOver.TookTempo(plan, _magnet.IsLocked);
+        if (!_takeOver.Jogged && !tookTempo) KeepLocked(plan);
+        _takeOver.AcceptTempo(plan);
         // A bar placed exactly on the line may read a hair short of it.
         if (_automation.Advance(plan, Math.Max(0, barsIn))) Finish(plan);
     }
@@ -282,6 +286,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private void RunFromLine(double barsIn)
     {
         _settings.Lock();
+        _takeOver.BaselineTempo(_plan!);
         _stage = TransitionStage.Running;
         _barsIn = barsIn;
         _barsInAt = _clock.Now;

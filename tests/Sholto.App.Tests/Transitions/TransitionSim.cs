@@ -59,7 +59,7 @@ internal sealed class TransitionSim
         var automation = new BlendCutAutomation(Decks, Bars, Settings, new TransitionLanes(new EqualPowerCrossfade()),
             new TransitionTouchWatcher(Decks, options), new DeckAutomationFactory(Decks), options);
         Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
-            automation, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
+            automation, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock, options), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
         Conductor.Start();
     }
 
