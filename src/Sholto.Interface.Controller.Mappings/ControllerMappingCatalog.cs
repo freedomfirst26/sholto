@@ -8,7 +8,8 @@ namespace Sholto.Interface.Controller.Mappings;
 /// The one place supported devices are listed. To add a controller, create a
 /// folder beside <c>DdjFlx4</c>, add its options property to
 /// <see cref="ControllerMappingsOptions"/>, and add one entry to
-/// <see cref="Mappings"/>. A Pioneer DJ unit usually needs only an options class: see <see cref="PioneerDdjOptions"/>. The composition root hands the result to
+/// <see cref="Mappings"/>. A Pioneer DJ unit usually needs only an options class:
+/// see <see cref="PioneerDdjOptions"/>. The composition root hands the result to
 /// <see cref="MappingRegistry"/>.
 /// </summary>
 public sealed class ControllerMappingCatalog(ControllerMappingsOptions options)
