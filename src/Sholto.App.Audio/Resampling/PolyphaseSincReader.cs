@@ -244,8 +244,11 @@ public sealed class PolyphaseSincReader
         var lastRow = Vector256.Create((uint)(fine.Length - 2));
         for (int k = 0; k < count; k += lanes)
         {
-            var x = Vector256.Min(Vector256.Max(Vector256.Create(x0 + k * perFrame) + lane * step, lo), hi);
-            var j = Vector256.ConvertToInt32(x);
+            // The Native forms on purpose. The portable ones add NaN and overflow fix-ups that, on an AVX-512 processor
+            // whose thread treats denormals as zero (miniaudio sets that on the audio thread), have turned good
+            // positions into int.MinValue. x is finite and clamped to the table here, so there is nothing to fix up.
+            var x = Vector256.MinNative(Vector256.MaxNative(Vector256.Create(x0 + k * perFrame) + lane * step, lo), hi);
+            var j = Vector256.ConvertToInt32Native(x);
             var f = x - Vector256.ConvertToSingle(j);
             // Every index is inside the table already (clamped above); should one ever not be, these taps weigh 0.
             if (Vector256.GreaterThanAny(j.AsUInt32(), lastRow)) continue;
