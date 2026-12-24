@@ -134,7 +134,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             batchContext,
             backgroundCommands,
             logs,
-            samplePool);
+            samplePool,
+            options.Feature.Value.SetLists);
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));

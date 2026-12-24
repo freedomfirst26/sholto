@@ -166,7 +166,7 @@ internal sealed class SetListLibraryFixture : IDisposable
 
         var performance = new PerformanceFactory(_logs, bus).Build(core.Decks, core.Playback, Options.Create(new ScratchOptions()),
             Options.Create(new MagnetismOptions()), Options.Create(new VocalClashOptions()), Options.Create(new TransitionOptions()), clock,
-            core.ManualLoop, core.Memory);
+            core.ManualLoop, core.Memory, core.Magnalock);
         new CommandHandlersFactory(appThread, bus, new NullHintCounter(), Options.Create(new GlanceOptions()), _logs,
             Options.Create(new BeatJumpOptions()), new NullMixRecording()).Register(
             bus, bus, core, new CueRouting(core.Decks, new MasterCueOutput(new EqualPowerCrossfade()), bus), new InspectMode(bus),

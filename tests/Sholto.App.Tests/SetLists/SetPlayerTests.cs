@@ -466,6 +466,28 @@ public class SetPlayerTests
         sim.Frame();
         sim.Run(5.1);
         Assert.Equal(3, sim.Loads.Count);
+        Assert.Equal((SetPlayStage.Planned, third.EntryId), (sim.Last.Stage, sim.Last.NextEntryId));
+    }
+
+    [Fact]
+    public void A_song_that_comes_round_again_is_loaded_afresh_on_the_deck_it_was_mixed_out_of()
+    {
+        var sim = new SetPlaySim();
+        var (first, second, again) = (sim.Song("a"), sim.Song("b"), sim.Song("a"));
+        sim.Save(first, second, again);
+        sim.Press();
+        sim.Play(0);
+        sim.Seek(0, 70);
+        sim.Frame();
+        sim.Play(1);
+        sim.Pause(0);
+        sim.Frame();
+
+        sim.Run(5.1);
+
+        Assert.Equal([sim.PathOf("a"), sim.PathOf("b"), sim.PathOf("a")], sim.Loads.Select(load => load.FilePath));
+        Assert.Equal(0, sim.Decks.Bars.Bar(0), 2);   // the fresh copy, not the one left near its end
+        Assert.Equal((SetPlayStage.Planned, second.EntryId, again.EntryId), (sim.Last.Stage, sim.Last.CurrentEntryId, sim.Last.NextEntryId));
     }
 
     [Fact]

@@ -14,16 +14,16 @@ namespace Sholto.App.SetLists;
 internal sealed record SongProfileInputs(
     TrackSummary Song,
     DateTime FileTimeUtc,
-    (double? BpmOverride, double OffsetSec)? Saved,
-    (double Bpm, double DownbeatSec)? Imported,
+    SavedGridAdjustment? Saved,
+    ImportedGrid? Imported,
     IReadOnlyList<VocalRegion>? DetectedVocals,
     IReadOnlyList<VocalRegionChange> VocalEdits)
 {
     public bool Matches(SongProfileInputs other) =>
         ReferenceEquals(Song, other.Song)
         && FileTimeUtc == other.FileTimeUtc
-        && Nullable.Equals(Saved, other.Saved)
-        && Nullable.Equals(Imported, other.Imported)
+        && Saved == other.Saved
+        && Imported == other.Imported
         && (DetectedVocals is null) == (other.DetectedVocals is null)
         && (DetectedVocals ?? []).SequenceEqual(other.DetectedVocals ?? [])
         && VocalEdits.SequenceEqual(other.VocalEdits);

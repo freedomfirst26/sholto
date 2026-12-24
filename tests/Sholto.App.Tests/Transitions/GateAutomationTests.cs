@@ -22,6 +22,16 @@ public class GateAutomationTests
         Assert.Equal(0, gate.LengthBars(plan));
     }
 
+    /// <summary>The conductor reads the line up to a hair early.</summary>
+    [Fact]
+    public void Without_a_window_it_is_over_as_soon_as_the_line_is_read()
+    {
+        var sim = new TransitionSim();
+        var gate = new GateAutomation(sim.Decks);
+
+        Assert.True(gate.Advance(new TransitionPlan(0, 1, 16, 32), -0.0005));
+    }
+
     [Fact]
     public void A_planned_join_keeps_the_window_open_for_its_length()
     {

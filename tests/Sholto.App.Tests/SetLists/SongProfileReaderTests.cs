@@ -51,8 +51,8 @@ public sealed class SongProfileReaderTests
         var deckGrids = new StoredGrids();
         foreach (var grids in new[] { rig.Grids, deckGrids })
         {
-            grids.Saved = savedOffset is { } offset ? (savedBpm, offset) : null;
-            grids.Imported = importedBpm is { } bpm ? (bpm, importedDownbeat!.Value) : null;
+            grids.Saved = savedOffset is { } offset ? new SavedGridAdjustment(savedBpm, offset) : null;
+            grids.Imported = importedBpm is { } bpm ? new ImportedGrid(bpm, importedDownbeat!.Value) : null;
         }
 
         var deck = await new SectionsOnADeck().LoadAsync(rig.Song().FilePath, stored, deckGrids);
@@ -73,7 +73,7 @@ public sealed class SongProfileReaderTests
     {
         using var rig = new SongRig();
         rig.Analyses.ByPath[rig.Song().FilePath] = Analysis();
-        rig.Grids.Saved = (120.0, 0.1);
+        rig.Grids.Saved = new SavedGridAdjustment(120.0, 0.1);
 
         var profile = await ReadAsync(rig);
 
@@ -223,7 +223,7 @@ public sealed class SongProfileReaderTests
         rig.Analyses.ByPath[path] = Analysis();
         await ReadAsync(rig);
 
-        rig.Grids.Saved = (null, 0.05);
+        rig.Grids.Saved = new SavedGridAdjustment(null, 0.05);
         Assert.Equal(FirstDownbeat + 0.05, (await ReadAsync(rig)).FirstDownbeatSec, 9);
         Assert.Equal(2, rig.Analyses.Reads.Count);
 
@@ -243,7 +243,7 @@ public sealed class SongProfileReaderTests
     {
         using var rig = new SongRig();
         rig.Analyses.ByPath[rig.Song().FilePath] = Analysis();
-        rig.Analyses.DuringRead = () => rig.Grids.Saved = (null, 0.2);
+        rig.Analyses.DuringRead = () => rig.Grids.Saved = new SavedGridAdjustment(null, 0.2);
         await ReadAsync(rig);
         rig.Analyses.DuringRead = null;
 
@@ -287,7 +287,7 @@ public sealed class SongProfileReaderTests
     {
         using var rig = new SongRig();
         rig.Analyses.ByPath[rig.Song().FilePath] = Analysis();
-        rig.Grids.Imported = (125, 1.0);   // a deck saves this one as the song's correction
+        rig.Grids.Imported = new ImportedGrid(125, 1.0);   // a deck saves this one as the song's correction
         rig.Vocals.Detected = [new VocalRegion(1, 9)];
 
         await ReadAsync(rig);

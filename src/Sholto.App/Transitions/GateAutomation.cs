@@ -19,7 +19,9 @@ public sealed class GateAutomation(IDecks decks) : ITransitionAutomation
     public bool Advance(TransitionPlan plan, double barsIn)
     {
         _decks.DeckFor(plan.ToDeck).AutomationGain = Open;
-        return barsIn >= LengthBars(plan);
+        int length = LengthBars(plan);
+        // The line may be read a hair early, so without a window it is over at once, not at bar 0 exactly.
+        return length == 0 || barsIn >= length;
     }
 
     public void Finish(TransitionPlan plan) => _decks.DeckFor(plan.ToDeck).AutomationGain = Open;

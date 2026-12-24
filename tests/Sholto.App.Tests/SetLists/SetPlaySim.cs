@@ -127,6 +127,9 @@ internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
     void ICommandHandler<LoadTrackIntoDeck>.Handle(in LoadTrackIntoDeck command)
     {
         Loads.Add(command);
+        // As the app's loader: a deck that holds the track is left alone unless the command says to load it afresh.
+        if (!command.Reload && Decks.Decks.DeckFor(command.Deck) is { LoadState: DeckLoadState.Loading or DeckLoadState.Loaded } deck
+            && deck.LoadedTrack?.FilePath == command.FilePath) return;
         BeginLoad(command.Deck, command.FilePath);
         if (!HoldLoads) Land(command.Deck);
     }

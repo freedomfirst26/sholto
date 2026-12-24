@@ -179,6 +179,35 @@ public class SameTrackLoadTests
     }
 
     [Fact]
+    public async Task A_load_that_asks_to_reload_loads_the_track_again()
+    {
+        var rig = NewRig();
+        await LoadedAsync(rig, Alpha);
+        var accepted = Record<LoadAccepted>(rig);
+        var already = Record<TrackAlreadyOnDeck>(rig);
+
+        rig.Loader.Handle(new LoadTrackIntoDeck(0, Alpha.FilePath, false, From, Reload: true));
+
+        Assert.Single(accepted.Received);
+        Assert.Empty(already.Received);
+        await Eventually(() => rig.Decoder.Decoded.Count == 2);
+    }
+
+    /// <summary>Reload says which copy, not that a playing deck may be cut.</summary>
+    [Fact]
+    public async Task A_reload_onto_a_playing_deck_still_asks_first()
+    {
+        var rig = NewRig();
+        await PlayingAlphaAsync(rig);
+        var pending = Record<LoadConfirmPending>(rig);
+
+        rig.Loader.Handle(new LoadTrackIntoDeck(0, Alpha.FilePath, false, From, Reload: true));
+
+        Assert.True(Assert.Single(pending.Received).Pending);
+        Assert.True(rig.Library.Deck1.IsPlaying);
+    }
+
+    [Fact]
     public async Task The_other_deck_still_loads_the_track()
     {
         var rig = NewRig();

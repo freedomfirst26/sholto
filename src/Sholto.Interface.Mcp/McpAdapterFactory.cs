@@ -42,6 +42,7 @@ public sealed class McpAdapterFactory(
         var log = _logs.Create("Mcp");
         var snapshot = new AppSnapshot(_subscriber, _phraseTransitions);
         var replies = new ToolReplies(snapshot);
+        var setListReplies = _setLists ? new SetListReplies(_subscriber, _options, _time) : null;
         var catalog = new ToolCatalog([
             .. new StateToolsFactory(snapshot, replies).Create(),
             .. new LibraryToolsFactory(_sender, _asker, snapshot, replies, _options, _setLists).Create(),
@@ -52,10 +53,10 @@ public sealed class McpAdapterFactory(
             // Behind Features.SetLists: off, the list is what it was before set lists.
             .. _setLists ? new ScreenToolsFactory(_asker, replies, _options, _time).Create() : [],
             .. _setLists ? new SongToolsFactory(_sender, _asker, snapshot, replies, _options).Create() : [],
-            .. _setLists ? new SetListToolsFactory(_sender, _asker, _subscriber, snapshot, replies, _options).Create() : [],
+            .. setListReplies is not null ? new SetListToolsFactory(_sender, _asker, setListReplies, snapshot, replies, _options).Create() : [],
         ]);
         var runner = new ToolRunner(catalog, _appThread, _clock, replies, _options, _time, log);
         var endpoint = new SocketEndpoint(catalog, runner, new WireCodec(), _options, log);
-        return new McpAdapter(snapshot, runner, endpoint);
+        return new McpAdapter(snapshot, runner, endpoint, setListReplies);
     }
 }

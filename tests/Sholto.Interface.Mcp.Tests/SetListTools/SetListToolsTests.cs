@@ -33,7 +33,8 @@ public sealed class SetListToolsTests
     public SetListToolsTests()
     {
         _snapshot.Mix.PhraseTransitionsOn = true;
-        _tools = new SetListToolsFactory(_sender, _asker, _bus, _snapshot, new ToolReplies(_snapshot), Options.Create(new McpOptions())).Create();
+        _tools = new SetListToolsFactory(_sender, _asker, new SetListReplies(_bus, Options.Create(new McpOptions()), TimeProvider.System), _snapshot,
+            new ToolReplies(_snapshot), Options.Create(new McpOptions())).Create();
     }
 
     [Fact]

@@ -6,15 +6,15 @@ namespace Sholto.App.Tests.SetLists;
 /// counts the writes.</summary>
 internal sealed class StoredGrids : IGridAdjustmentStore
 {
-    public (double? BpmOverride, double OffsetSec)? Saved { get; set; }
+    public SavedGridAdjustment? Saved { get; set; }
 
-    public (double Bpm, double DownbeatSec)? Imported { get; set; }
+    public ImportedGrid? Imported { get; set; }
 
     public int Writes { get; private set; }
 
-    public Task<(double? BpmOverride, double OffsetSec)?> TryGetAsync(string filePath, int gridVersion) => Task.FromResult(Saved);
+    public Task<SavedGridAdjustment?> TryGetAsync(string filePath, int gridVersion) => Task.FromResult(Saved);
 
-    public Task<(double Bpm, double DownbeatSec)?> TryGetImportedAsync(string filePath) => Task.FromResult(Imported);
+    public Task<ImportedGrid?> TryGetImportedAsync(string filePath) => Task.FromResult(Imported);
 
     public Task PutAsync(string filePath, double? bpmOverride, double offsetSec, int gridVersion)
     {

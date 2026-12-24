@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
+using Sholto.Interface.Mcp.SetListTools;
+using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tests.Doubles;
+using Sholto.Interface.Mcp.Tests.Endpoint;
 
 namespace Sholto.Interface.Mcp.Tests.SetListTools;
 
@@ -20,5 +23,21 @@ public sealed class SetListAdapterTests
         adapter.Dispose();
 
         Assert.Empty(failures.Failures);
+    }
+
+    /// <summary>The AI assistant switch builds a new adapter each time it is turned on, so nothing of the old one may stay on the bus.</summary>
+    [Fact]
+    public void A_stopped_adapter_leaves_nothing_subscribed()
+    {
+        var subscriber = new CountingSubscriber(new DataBus(new RecordingFailureSink()));
+        var answers = new SetListReplies(subscriber, Options.Create(new McpOptions()), TimeProvider.System);
+        var adapter = new McpAdapter(new AppSnapshot(subscriber, phraseTransitions: false), new FakeToolRunner(), new SilentEndpoint(), answers);
+        adapter.Start();
+        _ = answers.Expect(Guid.NewGuid());
+        Assert.NotEqual(0, subscriber.Held);
+
+        adapter.Dispose();
+
+        Assert.Equal(0, subscriber.Held);
     }
 }

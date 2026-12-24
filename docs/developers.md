@@ -171,7 +171,7 @@ Then ask, for example, "Build me a warm-up called Harbour Friday. Start with Pre
 
 | Tool | Inputs | What it does |
 |---|---|---|
-| `get_song_details` | `track_ids` | Looks inside 1 to 10 songs that need not be in a deck: tempo, key, bars, phrase lines, sections with their energy (1 to 10) and vocals. Vocals are known once the song has been on a deck with stems. |
+| `get_song_details` | `track_ids` | Looks inside 1 to 10 songs that need not be in a deck: tempo, key, bars, phrase lines, sections with their energy (1 to 10) and vocals. Vocals are known once the song has been on a deck with stems while set lists were on. |
 | `analyze_songs` | `track_ids` | Starts analysing 1 to 50 songs (beats and key) in the background and returns at once. One run at a time; it waits while a deck plays. |
 | `list_set_lists` | none | Lists the saved sets, newest edit first. |
 | `get_set_list` | `set_id` | Reads one set: its songs, its joins, and what is wrong with a join that is not ready. |

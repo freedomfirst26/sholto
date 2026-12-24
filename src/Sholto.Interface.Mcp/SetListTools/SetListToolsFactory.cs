@@ -6,12 +6,12 @@ using Sholto.Interface.Mcp.Tooling;
 namespace Sholto.Interface.Mcp.SetListTools;
 
 /// <summary>Builds the set list tools.</summary>
-public sealed class SetListToolsFactory(ICommandSender sender, IQueryAsker asker, IEventSubscriber subscriber, IAppSnapshot snapshot,
+public sealed class SetListToolsFactory(ICommandSender sender, IQueryAsker asker, ISetListReplies answers, IAppSnapshot snapshot,
     IToolReplies replies, IOptions<McpOptions> options) : ISetListToolsFactory
 {
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
-    private readonly IEventSubscriber _subscriber = subscriber;
+    private readonly ISetListReplies _answers = answers;
     private readonly IAppSnapshot _snapshot = snapshot;
     private readonly IToolReplies _replies = replies;
     private readonly IOptions<McpOptions> _options = options;
@@ -20,7 +20,7 @@ public sealed class SetListToolsFactory(ICommandSender sender, IQueryAsker asker
     {
         var writer = new SetListReplyWriter();
         var play = new SetPlayReplyWriter();
-        var writes = new SetListWrites(_sender, new SetListReplies(_subscriber, _options, TimeProvider.System), writer, _replies, _options);
+        var writes = new SetListWrites(_sender, _answers, writer, _replies, _options);
         return
         [
             new ListSetListsTool(_asker, _replies, _options),

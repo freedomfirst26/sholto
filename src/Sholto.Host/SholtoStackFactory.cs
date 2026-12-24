@@ -53,8 +53,10 @@ public sealed class SholtoStackFactory(
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
-    IBufferPool<float> samplePool) : ISholtoStackFactory
+    IBufferPool<float> samplePool,
+    bool setLists) : ISholtoStackFactory
 {
+    private readonly bool _setLists = setLists;
     // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
     private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IBackgroundWork _background = background;
@@ -132,8 +134,10 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new VocalSavingStemStage(new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
-            toolStack.StemDevice, stemGate), analysisStack.VocalDetections, _logs.Create("Vocals"));
+        IStemStage stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+            toolStack.StemDevice, stemGate);
+        // Set lists plan joins around the vocals of songs that are on no deck, so with them on the found bars are kept.
+        if (_setLists) stemAnalysisStage = new VocalSavingStemStage(stemAnalysisStage, analysisStack.VocalDetections, _logs.Create("Vocals"));
 
         var deckFactory = new DeckFactory(
             decoder, stemAnalysisStage, analysisStack.Reporter,

@@ -468,7 +468,9 @@ public sealed class SetPlayer(IDecks decks, IPlannedTransitions transitions, ICo
     {
         _runSongs.Add(song.Song.FilePath);
         Info($"loading into deck {deck + 1}: {song.Song.Title}");
-        _loader.Handle(new LoadTrackIntoDeck(deck, song.Song.FilePath, ReplacePlaying: false, _origin));
+        // A song that comes round again can find the copy it was mixed out of still on this deck: that one is played out, so
+        // it is loaded afresh. The loader would otherwise leave a deck that holds the track as it is.
+        _loader.Handle(new LoadTrackIntoDeck(deck, song.Song.FilePath, ReplacePlaying: false, _origin, Reload: true));
     }
 
     private bool Holds(int deck, SetSong song) =>

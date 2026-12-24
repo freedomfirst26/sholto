@@ -91,7 +91,7 @@ internal sealed class SectionsOnADeck
         var vocals = Options.Create(new VocalRegionOptions());
         var logs = new RecordingLogFactory();
         var stems = new StemAnalysisStage(
-            new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory()),
+            new ToolStemAnalysisStep(new NullExternalTool(), _ => Path.GetTempPath(), new FixedStemDevice(StemDevice.Cpu), new ToolOutcomeFactory(), "ffmpeg"),
             new StemDecoderBuilder().Build(decoder),
             new WaveformPeakAnalyzer(new WaveformBandSplitterFactory(new BiquadFactory(), Options.Create(new WaveformBandOptions()))),
             new VocalRegionAnalyzer(vocals, new VocalRegionMeter(vocals), logs.Create("Deck")), reporter,
@@ -99,6 +99,6 @@ internal sealed class SectionsOnADeck
         return new DeckFactory(decoder, stems, reporter, analyses, new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), grids,
             new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), new DeckEffectFactoryBuilder().Build().Chain,
             new PlaybackProviderFactoryBuilder().Build(), appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
-            logs).Create();
+            Options.Create(new StemMixtureOptions()), logs).Create();
     }
 }
