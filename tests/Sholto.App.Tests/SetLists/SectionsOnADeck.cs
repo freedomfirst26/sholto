@@ -12,6 +12,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Decks;
 using Sholto.App.Library;
