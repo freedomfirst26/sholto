@@ -6,11 +6,11 @@ namespace Sholto.App.Tests.Transitions;
 /// as the bars its sections end on.</summary>
 public class TransitionLengthsTests
 {
-    private static TransitionSim Queued(int[]? endsA, int[]? endsB, double barA = 10, double barB = 0)
+    private static TransitionSim Queued(int[]? endsA, int[]? endsB)
     {
         var sim = new TransitionSim(endsA: endsA, endsB: endsB);
-        sim.PlaceA(barA);
-        sim.PlaceB(barB);
+        sim.PlaceA(10);
+        sim.PlaceB(0);
         sim.Queue();
         return sim;
     }
@@ -51,10 +51,13 @@ public class TransitionLengthsTests
     [Fact]
     public void It_ends_before_the_track_does()
     {
-        // Deck A's last line is bar 64, six bars before its end.
-        var sim = Queued(null, null, barA: 58);
+        // Deck A's phrase lines are bars 3, 11, ... 67; from the last one there is less than a phrase left.
+        var sim = new TransitionSim(phaseBarA: 3);
+        sim.PlaceA(61);
+        sim.PlaceB(0);
+        sim.Queue();
 
-        Assert.Equal(64, sim.Last.FromBar);
+        Assert.Equal(67, sim.Last.FromBar);
         Assert.Equal(4, sim.Last.LengthBars);
     }
 
