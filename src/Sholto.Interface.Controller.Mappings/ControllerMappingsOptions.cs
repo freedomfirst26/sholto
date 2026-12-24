@@ -9,6 +9,13 @@ using Sholto.Interface.Controller.Mappings.DdjFlx6;
 using Sholto.Interface.Controller.Mappings.DdjSb3;
 using Sholto.Interface.Controller.Mappings.DdjSr2;
 using Sholto.Interface.Controller.Mappings.DdjSx3;
+using Sholto.Interface.Controller.Mappings.DjControlInpulse200;
+using Sholto.Interface.Controller.Mappings.DjControlInpulse300;
+using Sholto.Interface.Controller.Mappings.DjControlInpulse500;
+using Sholto.Interface.Controller.Mappings.DjControlStarlight;
+using Sholto.Interface.Controller.Mappings.MixtrackPlatinumFx;
+using Sholto.Interface.Controller.Mappings.MixtrackProFx;
+using Sholto.Interface.Controller.Mappings.PartyMix;
 
 namespace Sholto.Interface.Controller.Mappings;
 
@@ -37,4 +44,18 @@ public sealed class ControllerMappingsOptions
     public Ddj1000SrtOptions Ddj1000Srt { get; set; } = new();
 
     public Ddj200Options Ddj200 { get; set; } = new();
+
+    public DjControlInpulse300Options DjControlInpulse300 { get; set; } = new();
+
+    public DjControlInpulse200Options DjControlInpulse200 { get; set; } = new();
+
+    public DjControlInpulse500Options DjControlInpulse500 { get; set; } = new();
+
+    public DjControlStarlightOptions DjControlStarlight { get; set; } = new();
+
+    public MixtrackProFxOptions MixtrackProFx { get; set; } = new();
+
+    public MixtrackPlatinumFxOptions MixtrackPlatinumFx { get; set; } = new();
+
+    public PartyMixOptions PartyMix { get; set; } = new();
 }

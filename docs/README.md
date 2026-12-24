@@ -40,7 +40,7 @@ documented in the controller guide: click the controller icon in the top bar for
 picture of your controller with each control explained. With it plugged in, press
 anything and the guide lights up the matching control and tells you what it does.
 
-Made for the DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The DDJ-400 and [nine more Pioneer units](ddj-400.md) <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part, and the controller guide
+Made for the DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. [Seventeen more from Pioneer, Hercules and Numark](ddj-400.md) <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part, and the controller guide
 has no picture of it. What works with what: [Supported devices](devices.md).
 
 Transport is controller-only: nothing on screen starts, stops, or jumps the music.

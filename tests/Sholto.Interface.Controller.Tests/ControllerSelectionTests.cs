@@ -35,7 +35,7 @@ public sealed class ControllerSelectionTests : IDisposable
         Assert.IsType<DdjFlx4Mapping>(_registry.FindForDevice(Flx4Card));
         Assert.IsType<Ddj400Mapping>(_registry.FindForDevice(Ddj400Card));
         Assert.Null(_registry.FindForDevice(" 0 [PCH            ]: HDA-Intel - HDA Intel PCH"));
-        Assert.Equal(11, _registry.Mappings.Count);
+        Assert.Equal(18, _registry.Mappings.Count);
     }
 
     [Fact]
