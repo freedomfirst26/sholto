@@ -162,7 +162,7 @@ Close the guide (Esc, or its × button) and it shrinks into the controller icon,
 
 **The jog wheel is 1:1.** One turn of the platter is one turn of a 33⅓ rpm record (1.8 seconds of music), with no boost: spin it back and the music rewinds exactly as far as your hand did, and when you let go the deck simply carries on playing from where it is. The old Backspin time and Backspin distance knobs in **Settings ▸ Settings…** no longer do anything.
 
-**Other controllers.** Everything above is for the DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The DDJ-400 <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part: [what to expect, and a 15-minute test](ddj-400.md) if you own one. Any other controller doesn't work. The full list, and how to ask for yours: [Supported devices](devices.md).
+**Other controllers.** Everything above is for the DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The DDJ-400 and nine more Pioneer units <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part: [which ones, what to expect, and a 15-minute test](ddj-400.md) if you own one. Any other controller doesn't work. The full list, and how to ask for yours: [Supported devices](devices.md).
 
 ## Keyboard
 

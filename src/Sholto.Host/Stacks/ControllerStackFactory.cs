@@ -18,7 +18,9 @@ public sealed class ControllerStackFactory(ILogFactory logs, IMidiPortOpener ope
         var mappingRegistry = new MappingRegistry(new ControllerMappingCatalog(options).Mappings);
         // Built before audio starts: the audio picker and engine both need it to
         // tell the controller's own sound card apart from ordinary speakers.
-        var soundCard = new ControllerSoundCard(mappingRegistry.Mappings.Select(m => m.AudioDeviceNameMatches).ToList());
+        var soundCard = new ControllerSoundCard(
+            mappingRegistry.Mappings.Select(m => m.AudioDeviceNameMatches).ToList(),
+            mappingRegistry.Mappings.Select(m => m.DeviceNameMatch).ToList());
 
         var midi = new MidiManager(mappingRegistry, _opener, _logs)
         {
