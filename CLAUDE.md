@@ -27,7 +27,7 @@ GitHub checks this on every pull request: the `privacy` workflow (`.github/workf
 | `src/Sholto.App.Storage` | EF Core + SQLite persistence, caches, crates, markers, tags. |
 | `src/Sholto.App.Settings` | Settings store interface and keys (`ISettingsStore`, `SettingsKeys`); implemented in Storage. |
 | `src/Sholto.Interface.Controller` | DDJ-FLX4 HID/MIDI input and output. |
-| `src/Sholto.Interface.Controller.Mappings` | Controller gesture→Command mappings (`DdjFlx4/`, experimental `Ddj400/`, `Shared/`, `ControllerMappingCatalog`). |
+| `src/Sholto.Interface.Controller.Mappings` | Controller gesture→Command mappings (`DdjFlx4/`, `PioneerDdj/` with one options folder per experimental device, `Shared/`, `ControllerMappingCatalog`). |
 | `src/Sholto.Interface.Keyboard` | Keyboard gestures and their translation to Commands. |
 | `src/Sholto.App.Library` | Library/file metadata (z440.atl.core tag reading). |
 | `src/Sholto.App.Dsp` | Shared DSP primitives: crossover frequencies, crossfade curve. |

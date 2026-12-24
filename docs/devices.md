@@ -1,12 +1,22 @@
 # Supported devices
 
-Sholto is made for the Pioneer DDJ-FLX4. DDJ-400 support is experimental. Any other controller, including a
+Sholto is made for the Pioneer DDJ-FLX4. Support for ten more Pioneer controllers is experimental and needs a version newer
+than v1.5.0. Any other controller, including a
 generic MIDI one, doesn't work.
 
 | Device | Status&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What to expect |
 |---|---|---|
 | **Pioneer DDJ-FLX4** | <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> | Plug it in and it works: jog wheels, pads, faders, knobs, lights, and its own sound card for speakers and headphones. The [controller guide](features.md#your-ddj-flx4) on screen explains every control. |
-| **Pioneer DDJ-400** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Should do the same jobs as the DDJ-FLX4, with a few differences. The level meters stay dark and there is no on-screen guide. Needs a version newer than v1.5.0. Read [what to expect](ddj-400.md) before you plug one in. |
+| **Pioneer DDJ-400** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Should do the same jobs as the DDJ-FLX4, with a few differences. The level meters stay dark and there is no on-screen guide. Read [what to expect](ddj-400.md) before you plug one in. |
+| **Pioneer DDJ-FLX10** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops, pads and the stem buttons. No headphone cue; the jog displays are not used. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-FLX6 and FLX6-GT** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops and most pad pages. No headphone cue. The GT is assumed to be the same. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-1000** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops and pads. No headphone cue; the jog displays are not used. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-1000SRT** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops and pads. No headphone cue; the jog displays are not used. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-800** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops and pads. No headphone cue; CUE/LOOP CALL does nothing. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-SX3** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops and pads. No headphone cue. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-SR2** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks 1 and 2, mixer, loops and pads. No headphone cue. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-SB3** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks, mixer, loops and most pad pages. No headphone cue; the button lights may stay dark. [What to expect](ddj-400.md) |
+| **Pioneer DDJ-200** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks, mixer and hot-cue pads only. No headphone cue; load tracks with the keyboard or mouse. [What to expect](ddj-400.md) |
 
 <!-- Adding a device: copy a row above and keep the chip that matches its status; an experimental device links its own
      page with a test checklist, like ddj-400.md. Copy it to the table under id="devices" in site/index.html too. -->
@@ -27,9 +37,9 @@ controller, the mouse and keyboard search, load, play, set cues and loop.
 
 If you own one, 15 minutes of your time is what moves it to "Supported".
 
-1. Follow the checklist on its page: [DDJ-400](ddj-400.md#test-it-15-minutes). Start with the volume low.
+1. Follow the [15-minute checklist](ddj-400.md#test-it-15-minutes); it covers all of them. Start with the volume low.
 2. Note yes, no, or what happened instead, for each line. "It all worked" is just as useful as a fault.
-3. [Open an issue](https://github.com/freedomfirst26/sholto/issues) called "DDJ-400 test", with your notes, your Linux version
+3. [Open an issue](https://github.com/freedomfirst26/sholto/issues) called "Controller test: " and your model, with your notes, your Linux version
    and the log file the page tells you how to collect.
 
 A device becomes "Supported" once its checklist passes on a real unit.
