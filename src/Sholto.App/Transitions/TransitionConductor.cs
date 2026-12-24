@@ -58,6 +58,9 @@ public sealed class TransitionConductor : ITransitionConductor
     private double _barsIn;
     private DateTime _barsInAt;
 
+    // While mixing: the magnet was told that the incoming deck's tempo is the DJ's.
+    private bool _yielded;
+
     // A whole-bar correction in flight on the incoming deck.
     private bool _seekPending;
     private double _seekFromSec, _seekSec;
@@ -277,6 +280,12 @@ public sealed class TransitionConductor : ITransitionConductor
 
         // Asked every frame, before the lock is taken again: the incoming deck's tempo may be the DJ's now.
         bool tookTempo = _takeOver.TookTempo(plan, _magnet.IsLocked);
+        if (tookTempo && !_yielded)
+        {
+            // The decks are still in time at that moment, so the magnet's own snap would put the old tempo back.
+            _yielded = true;
+            _magnet.Yield(plan.ToDeck);
+        }
         if (!_takeOver.Jogged && !tookTempo) KeepLocked(plan);
         _takeOver.AcceptTempo(plan);
         // A bar placed exactly on the line may read a hair short of it.
@@ -287,6 +296,7 @@ public sealed class TransitionConductor : ITransitionConductor
     {
         _settings.Lock();
         _takeOver.BaselineTempo(_plan!);
+        _yielded = false;
         _stage = TransitionStage.Running;
         _barsIn = barsIn;
         _barsInAt = _clock.Now;
