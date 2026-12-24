@@ -19,7 +19,8 @@ changed at the decks, not which class moved.
 
 - **Your AI assistant sees your EQ and filter knobs.** Ask it what is on a deck and it tells you the EQ and filter the deck is really playing with, also after you turned a knob or loaded a track. Before, it knew only the last value it had set itself.
 - **½ on the BPM corrects the number and no longer slows the music.** A 128 track set to ½ showed 32 and played at half speed. Now it shows 64 and plays as it should, and ×2 works the same way. BEAT SYNC, Magnalock, the phase meter and the time left in the warning over a playing track now go by the right tempo. Songs you corrected before keep their correction and now play at normal speed.
-- **Scratching, spinning back or flinging a deck is safer mid-set.** Flinging a deck off the end of its track could close Sholto; now the deck just stops. The code that was running in a crash we saw once during a scratch no longer reads memory directly. We have not found that crash's cause, so if Sholto ever closes by itself, please send the log.
+- **Pausing a sped-up deck no longer closes Sholto on some computers.** If a deck played faster than its original speed, pausing, scratching or flinging it could close the app at once. It hit processors with AVX-512, such as many 10th and 11th generation Intel laptops and the AMD Ryzen 7000 series and newer.
+- **Flinging a deck off the end of its track no longer closes Sholto.** The deck just stops.
 - **Crashes leave a trace now.** When Sholto dies of an error, what it was is kept (a crash deep inside a system library can still leave nothing). The next time you open it, the error is in the crash log and Sholto offers once to save a problem report. The log also starts with what your computer is: Linux version, processor, graphics and sound.
 
 ## v1.5.0 — 2026-12-23
