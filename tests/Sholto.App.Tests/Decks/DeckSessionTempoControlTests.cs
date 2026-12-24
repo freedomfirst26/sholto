@@ -140,7 +140,7 @@ public class DeckSessionTempoControlTests
     }
 
     [Fact]
-    public void Beginning_or_streaming_a_load_restores_the_multiplier_to_the_audio_without_asking_to_persist_it()
+    public void Beginning_or_streaming_a_load_restores_the_multiplier_without_changing_the_audio_speed_or_asking_to_persist_it()
     {
         var rig = new DeckSessionRig(Ports(analysed: true));
         var chosen = new List<(string Path, double Multiplier)>();
@@ -148,11 +148,11 @@ public class DeckSessionTempoControlTests
 
         rig.Session.BeginLoad(SomeTrack, 2.0);
         Assert.Equal(2.0, rig.Session.BpmMultiplier);
-        Assert.Equal(2.0, rig.Ports.Tempo.BpmMultiplier);
+        Assert.Equal(1.0f, rig.Ports.Tempo.PlaybackSpeed);
 
         rig.Session.LoadStreaming(SomeTrack, SomeTrack.FilePath, 0.5);
         Assert.Equal(0.5, rig.Session.BpmMultiplier);
-        Assert.Equal(0.5, rig.Ports.Tempo.BpmMultiplier);
+        Assert.Equal(1.0f, rig.Ports.Tempo.PlaybackSpeed);
 
         Assert.Empty(chosen);
     }

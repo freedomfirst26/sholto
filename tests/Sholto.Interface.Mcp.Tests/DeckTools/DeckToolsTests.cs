@@ -266,12 +266,12 @@ public sealed class DeckToolsTests
     [Fact]
     public void Set_tempo_aims_at_the_BPM_the_deck_shows_when_its_BPM_is_halved()
     {
-        // The app's figures for a halved 120 BPM track: half speed, and the multiplier counted again in the BPM.
-        SetTempo(0, effectiveBpm: 30, speed: 0.5, multiplier: 0.5);
+        // The app's figures for a halved 120 BPM track: 60 BPM at normal speed.
+        SetTempo(0, effectiveBpm: 60, speed: 1, multiplier: 0.5);
 
-        Call("set_tempo", """{"deck":1,"bpm":31.5}""");
+        Call("set_tempo", """{"deck":1,"bpm":63}""");
 
-        Assert.Equal(31.5, SentBpm());
+        Assert.Equal(63, SentBpm());
     }
 
     [Fact]

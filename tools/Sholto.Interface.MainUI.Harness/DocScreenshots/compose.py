@@ -151,3 +151,8 @@ save(crop(load("tracklist-analyse"),(0,34,340,66),2),"tracklist-analyse")
 # Section colours on the main waveform: deck 1's minimap and waveform row, 2x. Window coordinates measured from the
 # harness shot: deck 1's minimap labels from y 296, the waveform row ending at y 584. Re-measure when the deck layout changes.
 save(crop(load("waveform-sections"),(0,296,1200,584),2),"waveform-sections")
+# Phrase transitions: the TRANSITION editor on Blend, 2x (the panel in the middle of the window), and the two decks half-way
+# through a blend with their stepped level lines and the chip between them, 2x. Window coordinates measured from the harness
+# shots: the panel runs x 300-900, y 266-634; deck 1's section map from y 296 to deck 2's bottom at 900.
+save(crop(load("transition-blend"),(290,256,910,644),2),"transition-editor")
+save(crop(load("transition-mixing"),(0,296,1200,900),2),"transition-mixing")

@@ -141,8 +141,8 @@ speed and nothing folds back down as harsh whistles on a fast spin.
 
 ## Key lock
 
-With Key lock on, moving the tempo fader (or BEAT SYNC, Magnalock, or the
-half/double BPM click) changes how fast the track plays but not its key: a vocal
+With Key lock on, moving the tempo fader (or BEAT SYNC, or Magnalock)
+changes how fast the track plays but not its key: a vocal
 sped up 8 % still sounds like the singer, and the key chip stays true for
 harmonic mixing. It is on for both decks from the start and Sholto remembers it
 for each deck. Turn it off and the deck behaves like a record player again,
@@ -165,7 +165,14 @@ Sholto's beat detection is good but not perfect. Two things fix it.
 
 **Correcting a doubled or halved tempo** — click the BPM in the middle of the
 disc to open the tuner, then press **½**. That's the one-tap fix for a slow
-track read at twice its speed. The correction sticks to that track.
+track read at twice its speed: 128 becomes 64. Only the number changes. The
+music plays at the same speed as before, and the beat lines, loops and beat jumps
+stay where they were. From there the tempo fader moves the number and the music
+together. The correction sticks to that track.
+
+BEAT SYNC goes by the corrected number. If only one of the two decks has a
+correction, it matches the tempo but not the beats, and Magnalock and the
+phrase-queued start leave that pair alone.
 
 **Sliding the grid onto the kicks** — from the tuner, or from the keyboard:
 

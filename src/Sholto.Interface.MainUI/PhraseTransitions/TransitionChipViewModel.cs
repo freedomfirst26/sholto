@@ -7,10 +7,12 @@ using Sholto.Data.Transitions;
 namespace Sholto.Interface.MainUI.PhraseTransitions;
 
 /// <summary>The transition chip between the decks: the countdown to the phrase line, the last bar's beat cells, the
-/// running mix, or why a transition was refused. Fed by <see cref="TransitionChanged"/> (a state event, so the
+/// running mix, or why a transition was refused. While it can still be changed the chip also shows whether it is a blend or a
+/// cut, and a pencil that opens the editor. Fed by <see cref="TransitionChanged"/> (a state event, so the
 /// last one replays on subscribe); every property is re-notified on each change, which the conductor publishes only
 /// when the stage, the count or the blink changes.</summary>
-public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, INotifyPropertyChanged
+public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, IEventHandler<TransitionSettingsChanged>,
+    INotifyPropertyChanged
 {
     private const int CellsPerBar = 4;
 
@@ -18,17 +20,24 @@ public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, 
     [
         nameof(IsVisible), nameof(Glyph), nameof(BarsToGo), nameof(BeatsToGo), nameof(FlashOn), nameof(IsDimmed), nameof(ToolTip),
         nameof(Digit), nameof(IsClock), nameof(IsBeatCells), nameof(IsMix), nameof(IsRefused), nameof(BeatCells),
+        nameof(CanEdit), nameof(ShowsBlend), nameof(ShowsCut),
     ];
 
     private TransitionChanged _state = new(TransitionStage.Idle, -1, -1, 0, 0, 0, 0, 0, false, TransitionRefusal.None);
+    private TransitionShape _shape;
+    private bool _editable;
     private bool[] _cells = new bool[CellsPerBar];
 
     public TransitionChipViewModel(IEventSubscriber subscriber)
     {
+        subscriber.Subscribe<TransitionSettingsChanged>(this);
         subscriber.Subscribe<TransitionChanged>(this);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>The pencil was pressed: open the editor.</summary>
+    public event Action? EditRequested;
 
     public TransitionChipGlyph Glyph => _state.Stage switch
     {
@@ -49,6 +58,20 @@ public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, 
     public bool IsMix => Glyph == TransitionChipGlyph.Mix;
     public bool IsRefused => Glyph == TransitionChipGlyph.Refused;
     public IReadOnlyList<bool> BeatCells => _cells;
+
+    /// <summary>The pencil shows: queued, and the App still takes changes.</summary>
+    public bool CanEdit => _editable && IsQueued;
+
+    public bool ShowsBlend => IsQueued && _shape == TransitionShape.Blend;
+    public bool ShowsCut => IsQueued && _shape == TransitionShape.Cut;
+
+    private bool IsQueued => _state.Stage is TransitionStage.Armed or TransitionStage.PreRoll;
+
+    /// <summary>The pencil.</summary>
+    public void Edit()
+    {
+        if (CanEdit) EditRequested?.Invoke();
+    }
 
     public string Digit => Glyph is TransitionChipGlyph.Clock or TransitionChipGlyph.BeatCells
         ? _state.BarsToGo.ToString(CultureInfo.InvariantCulture)
@@ -72,6 +95,18 @@ public sealed class TransitionChipViewModel : IEventHandler<TransitionChanged>, 
         _cells = new bool[CellsPerBar];
         if (Glyph == TransitionChipGlyph.BeatCells)
             for (var i = 0; i < CellsPerBar && i < e.BeatsToGo; i++) _cells[i] = true;
+        NotifyAll();
+    }
+
+    void IEventHandler<TransitionSettingsChanged>.Handle(in TransitionSettingsChanged e)
+    {
+        _shape = e.Current.Shape;
+        _editable = e.Editable;
+        NotifyAll();
+    }
+
+    private void NotifyAll()
+    {
         foreach (var name in _names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 

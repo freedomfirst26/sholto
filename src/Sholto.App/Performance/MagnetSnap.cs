@@ -56,8 +56,8 @@ public sealed class MagnetSnap : IMagnetSnap
     /// <summary>
     /// Magnet-lock eligibility, the one gate every automatic act passes (link state, snaps, wheel resistance, glow).
     /// True iff Magnalock is switched on, both decks have completed basic analysis (BPM + beat grid), both
-    /// are actually playing, neither is scratching, their <em>playback</em> BPMs (source x multiplier x tempo
-    /// fader) are within <see cref="MagnetismOptions.BpmEligibilityTolerance"/>, and the user isn't rotating
+    /// are actually playing, neither is scratching, their shown BPMs (source x multiplier x tempo
+    /// fader) are within <see cref="MagnetismOptions.BpmEligibilityTolerance"/> with the same half/double correction, and the user isn't rotating
     /// <em>both</em> jog wheels at once (a dual-jog gesture is deliberate; the magnet holds off).
     /// </summary>
     private bool IsBpmEligible()
@@ -83,6 +83,7 @@ public sealed class MagnetSnap : IMagnetSnap
 
         double diff = Math.Abs(eff1 - eff2) / Math.Max(eff1, eff2);
         if (diff > _options.BpmEligibilityTolerance) return false;
+        if (!deck1.HasSameCorrection(deck2)) return false;
 
         // Both decks being jogged simultaneously → user is in the middle of
         // a manual adjustment, don't surprise them with a lock.
@@ -192,7 +193,7 @@ public sealed class MagnetSnap : IMagnetSnap
         _tempoTouches.Track(now);
 
         var (p1, p2) = _pairs.Read(deck1, deck2);
-        double bpm = deck1.EffectiveBpm > 0 ? deck1.EffectiveBpm : deck2.EffectiveBpm;
+        double bpm = deck1.GridBpm > 0 ? deck1.GridBpm : deck2.GridBpm;
         bool measurable = p1.Valid && p2.Valid && bpm > 0 && IsBpmEligible();
         double errMs = measurable ? Math.Abs(_barPhase.Ms(p1, p2, bpm)) : double.PositiveInfinity;
 
@@ -273,7 +274,7 @@ public sealed class MagnetSnap : IMagnetSnap
             _quantizeFired = true;
             return true;
         }
-        if (!SnapTo(adjusted, reference)) return true;  // other deck paused: tempo matched only
+        if (!SnapTo(adjusted, reference)) return true;  // other deck paused or corrected differently: tempo matched only
         // The deck is locked now: hide the green "about to snap" glow and don't let a later jog release re-fire.
         _quantizeFired = true;
         return true;
@@ -302,6 +303,8 @@ public sealed class MagnetSnap : IMagnetSnap
         adjusted.MatchEffectiveBpm(reference.EffectiveBpm);
         // A paused reference has no phase to match: tempo only, no seek, no lock.
         if (!reference.Loading.IsPlaying) return false;
+        // Nor is there one to match when the grids count beats differently.
+        if (!adjusted.HasSameCorrection(reference)) return false;
 
         // 2) Phase-snap by the bar-phase error (the meter's value), wrapped to the shortest way (half a bar),
         //    in the adjusted deck's own track seconds.
@@ -317,8 +320,8 @@ public sealed class MagnetSnap : IMagnetSnap
             double refPhase = reference.PlaybackSeconds - reference.NearestDownbeatSec();
             double adjDownbeat = adjusted.NearestDownbeatSec();
             if (adjDownbeat < 0 || reference.NearestDownbeatSec() < 0) return false;
-            double refRate = reference.PlaybackRate();
-            double adjRate = adjusted.PlaybackRate();
+            double refRate = reference.Tempo.PlaybackSpeed;
+            double adjRate = adjusted.Tempo.PlaybackSpeed;
             double wallPhase = refRate > 0 ? refPhase / refRate : refPhase;
             delta = (adjDownbeat + wallPhase * (adjRate > 0 ? adjRate : 1)) - adjusted.PlaybackSeconds;
         }

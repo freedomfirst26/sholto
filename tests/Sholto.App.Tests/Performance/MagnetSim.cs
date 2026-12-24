@@ -88,14 +88,14 @@ internal sealed class MagnetSim
     {
         var s = r.Session;
         if (!s.Loading.IsPlaying) return;
-        double rate = s.EffectiveBpm / s.SourceBpm;
+        double rate = s.Tempo.PlaybackSpeed;
         ((ScriptedPorts)r.Ports).ScriptedPlayhead.PositionFrames += (long)Math.Round(ms / 1000 * rate * 48000);
     }
     public double ErrMs()
     {
         var bp = new BeatPositionReader();
         var p1 = bp.Read(D1.Session); var p2 = bp.Read(D2.Session);
-        return p1.Valid && p2.Valid ? new BarPhaseError().Ms(p2, p1, D1.Session.EffectiveBpm) : double.NaN;
+        return p1.Valid && p2.Valid ? new BarPhaseError().Ms(p2, p1, D1.Session.SourceBpm * D1.Session.Tempo.PlaybackSpeed) : double.NaN;
     }
     public void Jog(int deck, double nudgeSec)
     {

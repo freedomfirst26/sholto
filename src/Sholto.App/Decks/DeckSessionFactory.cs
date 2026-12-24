@@ -29,8 +29,8 @@ public sealed class DeckSessionFactory(
     public IDeckSession Create(int index)
     {
         var ports = _decks.Create();
-        var session = new DeckSession(index, ports, new DeckGain(ports.Mixer), new DeckStemMix(index, ports.Stems, _publisher), new DeckTuneEditor(ports.Beatgrid, _deckLog), new DeckTempoControl(ports.Loading, ports.Tempo, _deckLog), new DeckPlayPhase(index, _clock, _publisher), new DeckAnalysisEvents(ports.Loading, _sectionLayouts, _appThread), new DeckHeldEffects(index, ports.Effects, _publisher), _appThread, _publisher, _deckLog, _callbackStamp);
-        // The session publishes the transport phase, stem mutes and echo itself; this publishes the rest of
+        var session = new DeckSession(index, ports, new DeckGain(ports.Mixer), new DeckStemMix(index, ports.Stems, _publisher), new DeckChannel(index, ports.Effects, _publisher), new DeckTuneEditor(ports.Beatgrid, _deckLog), new DeckTempoControl(ports.Loading, ports.Tempo, _deckLog), new DeckPlayPhase(index, _clock, _publisher), new DeckAnalysisEvents(ports.Loading, _sectionLayouts, _appThread), new DeckHeldEffects(index, ports.Effects, _publisher), _appThread, _publisher, _deckLog, _callbackStamp);
+        // The session publishes the transport phase, stem mutes, EQ, filter, trim and echo itself; this publishes the rest of
         // what an interface shows, from the first moment, so a subscriber that joins later is replayed it.
         new DeckEventPublisher(session, _publisher).Start();
         return session;

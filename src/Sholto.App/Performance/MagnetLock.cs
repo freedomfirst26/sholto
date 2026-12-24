@@ -84,7 +84,7 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
         if (!follower.Loading.IsPlaying || !leader.Loading.IsPlaying) return "a deck stopped";
         if (FaderMoved(follower)) return "tempo fader moved";
 
-        double leaderBpm = leader.EffectiveBpm;
+        double leaderBpm = leader.GridBpm;
         if (leaderBpm <= 0 || follower.SourceBpm <= 0) return "no tempo";
 
         var now = _clock.Now;
@@ -113,8 +113,8 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
         bool leaderJumped = false;
         if (!settling && dt > 0)
         {
-            if (Jumped(followerPos - _followerPos, dt * follower.PlaybackRate())) return "follower seeked";
-            leaderJumped = Jumped(leaderPos - _leaderPos, dt * leader.PlaybackRate());
+            if (Jumped(followerPos - _followerPos, dt * follower.Tempo.PlaybackSpeed)) return "follower seeked";
+            leaderJumped = Jumped(leaderPos - _leaderPos, dt * leader.Tempo.PlaybackSpeed);
         }
         HoldPositions(follower, leader, now);
 
@@ -154,15 +154,16 @@ public sealed class MagnetLock(IDecks decks, IJogRecencyReader recency, IBeatPai
         _leaderPos = leader.PlaybackSeconds;
     }
 
-    /// <summary>Sets the follower's tempo to <paramref name="target"/>; "out of range" when its fader cannot reach the leader.</summary>
+    /// <summary>Sets the tempo of the follower's grid to <paramref name="target"/>; "out of range" when its fader cannot reach
+    /// the leader. Grid tempos, so a half/double correction made during the lock moves nothing.</summary>
     private string? FollowTempo(IDeckSession follower, double target)
     {
-        follower.MatchEffectiveBpm(target);
+        follower.MatchEffectiveBpm(target * follower.BpmMultiplier);
         // Our own tempo writes are not user tempo touches.
         _tempoTouches.AcceptCurrent();
 
-        double leaderBpm = _leader!.EffectiveBpm;
-        double followerBpm = follower.EffectiveBpm;
+        double leaderBpm = _leader!.GridBpm;
+        double followerBpm = follower.GridBpm;
         return Math.Abs(followerBpm - leaderBpm) / Math.Max(leaderBpm, followerBpm) > 2 * _options.HoldNudgeCap + _options.TempoMatchTolerance
             ? "tempo out of range"
             : null;

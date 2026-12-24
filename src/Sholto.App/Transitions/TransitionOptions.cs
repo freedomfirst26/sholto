@@ -1,3 +1,5 @@
+using Sholto.Data.Transitions;
+
 namespace Sholto.App.Transitions;
 
 /// <summary>Timing of the phrase transition (SHIFT + PLAY). Defaults live here.</summary>
@@ -31,4 +33,19 @@ public sealed class TransitionOptions
 
     /// <summary>How long, in seconds, a refusal stays on show.</summary>
     public double RefusedHoldSec { get; set; } = 2;
+
+    /// <summary>How long a blend lasts after the line, in bars. A cut has no length.</summary>
+    public int LengthBars { get; set; } = 8;
+
+    /// <summary>What a transition does until the DJ changes it in the editor.</summary>
+    public TransitionShape DefaultShape { get; set; } = TransitionShape.Blend;
+
+    /// <summary>The incoming deck's LOW cap (0..1) until the end of a blend, unless the DJ changes it: 0 holds the bass back.</summary>
+    public double DefaultInLow { get; set; } = 0.0;
+
+    /// <summary>When the DJ takes a fader back while mixing, the automation lets go over this many beats.</summary>
+    public double ReleaseGlideBeats { get; set; } = 1.0;
+
+    /// <summary>A knob or fader (0..1) that moved further than this was touched: one step of a 7-bit control.</summary>
+    public double TouchDeadZone { get; set; } = 1.0 / 127;
 }

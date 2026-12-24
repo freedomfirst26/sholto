@@ -102,6 +102,51 @@ public sealed class WaveformTransitionPainterTests
         Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
     }
 
+    // The middle of bar k of a blend from the line (x = 400) to its end (x = 500).
+    private const int Bars = 8;
+    private double BarX(int k) => 400 + (k + 0.5) * 100.0 / Bars;
+
+    // The waveform is H high; a level line keeps 6 px clear of each edge.
+    private int LevelY(double level) => (int)Math.Round(6 + (H - 12) * (1 - level));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Running_blend_draws_eight_steps(int outgoingDeck)
+    {
+        var rtb = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, EndSec, 8, 0, IsOutgoing: true,
+            TransitionShape.Blend, Bars, outgoingDeck));
+        var (outColour, inColour) = outgoingDeck == 0 ? (_palette.Deck1, _palette.Deck2) : (_palette.Deck2, _palette.Deck1);
+
+        for (int k = 0; k < Bars; k++)
+        {
+            double position = (k + 1.0) / (Bars + 1);
+            Assert.Equal(Opaque(outColour), rtb.At((int)BarX(k), LevelY(1 - position)));
+            Assert.Equal(Opaque(inColour), rtb.At((int)BarX(k), LevelY(position)));
+        }
+    }
+
+    [Theory]
+    [InlineData(TransitionStage.Armed, TransitionShape.Blend, 8)]
+    [InlineData(TransitionStage.Running, TransitionShape.Cut, 0)]
+    public void Queued_draws_no_level_lines(TransitionStage stage, TransitionShape shape, int bars)
+    {
+        var without = Pixels(Render(new WaveformTransitionWindow(stage, LineSec, EndSec, 8, 0, true)));
+        var with = Pixels(Render(new WaveformTransitionWindow(stage, LineSec, EndSec, 8, 0, true, shape, bars)));
+
+        Assert.Equal(without, with);
+    }
+
+    [Fact]
+    public void Cut_draws_one_line()
+    {
+        var plain = Render(null);
+        var rtb = Render(new WaveformTransitionWindow(TransitionStage.Running, LineSec, LineSec, 0, 0, IsOutgoing: true, TransitionShape.Cut));
+
+        Assert.Equal(Opaque(_palette.Transition), rtb.At(400, H / 2));
+        for (int x = 404; x < 600; x += 5) Assert.Equal(plain.At(x, H / 2), rtb.At(x, H / 2));
+    }
+
     [Theory]
     [InlineData(TransitionStage.Idle)]
     [InlineData(TransitionStage.Done)]

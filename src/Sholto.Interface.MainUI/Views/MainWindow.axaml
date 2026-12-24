@@ -815,6 +815,10 @@
     <modal:ModalShell Modal="{Binding RekordboxImport}">
         <modal:ModalShell.Body><v:RekordboxImportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
+    <!-- The pencil on the countdown chip: Blend or Cut, and what each deck keeps during a blend. -->
+    <modal:ModalShell Modal="{Binding TransitionEditor}">
+        <modal:ModalShell.Body><v:TransitionEditorOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
 
     <!-- Audio output picker (the App asks at first run, when the saved device is missing, or from
          Settings ▸ Output device…). Declared after every modal so it paints on top; it also gets keys first. -->
