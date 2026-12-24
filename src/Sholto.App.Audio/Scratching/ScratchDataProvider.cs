@@ -47,7 +47,12 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     // See StemMixDataProvider's identical field for the full rationale — the
     // two providers are read the same way by Deck via IVarispeedProvider.
     private float _speed = 1f;
-    public void SetSpeed(float speed) => Volatile.Write(ref _speed, speed);
+    public void SetSpeed(float speed)
+    {
+        // Not a number is no speed: keep the last one. Once read, it would leave the position not a number too.
+        if (float.IsNaN(speed)) return;
+        Volatile.Write(ref _speed, speed);
+    }
 
     // Key lock flag (1 = on), set lock-free from any thread; the audio thread
     // reads it once per buffer.
@@ -207,7 +212,8 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         {
             // Steady unity: snap to the frame and copy, so playback after any
             // excursion off 1x is bit-exact again (same fast path as the stem mix).
-            int ipos = (int)Volatile.Read(ref _position) & ~1;
+            // A fast fling into the end of the track lands a few frames past it: that is the end, not a read.
+            int ipos = Math.Min((int)Volatile.Read(ref _position) & ~1, _length);
             int frames = Math.Clamp((_length - ipos) / 2, 0, outFrames);
             samples.AsSpan(ipos, frames * 2).CopyTo(buffer);
             srcFrame = (ipos / 2) + frames;

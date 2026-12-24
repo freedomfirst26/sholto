@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Fixed
+
+- **Scratching, spinning back or flinging a deck is safer mid-set.** Flinging a deck off the end of its track could close Sholto; now the deck just stops. The code that was running in a crash we saw once during a scratch no longer reads memory directly. We have not found that crash's cause, so if Sholto ever closes by itself, please send the log.
+
 ## v1.5.0 — 2026-12-23
 
 ### New
