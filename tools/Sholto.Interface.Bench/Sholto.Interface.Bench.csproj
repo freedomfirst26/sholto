@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.Music\Sholto.Music.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Audio\Sholto.App.Audio.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.BeatTracking\Sholto.App.BeatTracking.csproj" />

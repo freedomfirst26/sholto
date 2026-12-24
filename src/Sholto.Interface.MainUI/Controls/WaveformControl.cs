@@ -611,7 +611,7 @@ public sealed class WaveformControl : Control
             new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
             new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _paletteSync.CueColours(p), loopColor, bgColor, live.Edge),
-            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor),
+            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor, _paletteSync.ToSk(p.Deck1), _paletteSync.ToSk(p.Deck2)),
             MinimapPalette is { } mp
                 ? new WaveformSectionLayer(Sections, FirstDownbeatSec, BarPeriodSec, _paletteSync.SectionKindColours(mp), bgColor)
                 : default,

@@ -13,7 +13,7 @@ public interface IDeckTempoDisplay
     /// <summary>User-applied multiplier (half / double).</summary>
     double BpmMultiplier { get; }
 
-    /// <summary>Source BPM x user multiplier x current playback speed: what the user actually hears.</summary>
+    /// <summary>The BPM shown: source BPM x user multiplier x current playback speed.</summary>
     double EffectiveBpm { get; }
 
     bool HasBpm { get; }

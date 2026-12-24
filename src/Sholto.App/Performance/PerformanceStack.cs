@@ -6,7 +6,7 @@ namespace Sholto.App.Performance;
 /// <summary>The performance buckets, built together over one jog-recency instance.</summary>
 public sealed class PerformanceStack(
     IPlatter platter, IScratchEngine scratch, IMagnetSnap magnet, IPerformanceTick tick, IPhaseMeter phaseMeter, IVocalClashMonitor vocalClash,
-    ITransitionConductor transition)
+    ITransitionConductor transition, ITransitionSettingsStore transitionSettings)
 {
     public IPlatter Platter { get; } = platter;
     public IScratchEngine Scratch { get; } = scratch;
@@ -19,4 +19,6 @@ public sealed class PerformanceStack(
     public IVocalClashMonitor VocalClash { get; } = vocalClash;
     /// <summary>The phrase transition (SHIFT + PLAY); call <see cref="ITransitionConductor.Start"/> after <see cref="VocalClash"/>.</summary>
     public ITransitionConductor Transition { get; } = transition;
+    /// <summary>How the phrase transition sounds; the transition editor changes it.</summary>
+    public ITransitionSettingsStore TransitionSettings { get; } = transitionSettings;
 }

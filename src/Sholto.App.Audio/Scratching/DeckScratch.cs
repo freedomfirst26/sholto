@@ -81,7 +81,7 @@ internal sealed class DeckScratch(
     }
 
     /// <summary>Release the platter: hand the provider's speed back to the
-    /// deck's own <see cref="Deck.PlaybackSpeed"/> (tempo fader × BPM multiplier),
+    /// deck's own <see cref="Deck.PlaybackSpeed"/> (the tempo fader),
     /// and restore whichever play/pause state the deck was in before the
     /// scratch began. No-op if no scratch is in flight.</summary>
     public void EndScratch()

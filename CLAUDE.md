@@ -20,6 +20,7 @@ GitHub checks this on every pull request: the `privacy` workflow (`.github/workf
 | `src/Sholto.Host` | The exe (`WinExe`, assembly `Sholto.dll`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s build everything; `SholtoOptions` registers the options. References every other `src/` project. |
 | `src/Sholto.Interface.MainUI` | Avalonia UI **library** (not an exe): `Views/` (`.axaml` + `.axaml.cs`), `ViewModels/`, custom-drawn `Controls/`, `Theming/`, `Themes/`. |
 | `src/Sholto.Data` | The bus: Commands, Queries, Events, `IAppThread`, `IFrameClock`. References nothing. |
+| `src/Sholto.Music` | Music rules two or more layers use: `CommonTime`, `BarGrid`, `BeatRate`, `CamelotPosition`. Pure values, no state. References nothing. |
 | `src/Sholto.App` | Headless core: decks (`DeckSession`), command handlers, mixer, Glance search, cue routing; the per-area `*Options` (`ScratchOptions`, `MagnetismOptions`, `GlanceOptions`). |
 | `src/Sholto.App.Audio` | Decoding + playback. NAudio/NLayer/SoundFlow. `AudioFileDecoder.TargetSampleRate` = `EngineAudio.SampleRate` (48000, defined in `Sholto.App.Analysis`). Also owns per-deck track-lifetime state such as `TrackAnalysis`, the results bag a deck holds for the life of a loaded track; `TrackAnalysis` fires per-type events (see below). |
 | `src/Sholto.App.Analysis` | Analysis domain + orchestration — the analysers that fill `TrackAnalysis`. |
@@ -38,7 +39,7 @@ GitHub checks this on every pull request: the `privacy` workflow (`.github/workf
 | `src/Sholto.Interface.Faceplate.Devices` | Per-device faceplate layouts (`DdjFlx4/`). |
 | `tools/Sholto.Interface.Bench` | Dev-only headless interface (no Avalonia, no MainUI): renders decks to WAV, measures it, runs scripted scan/gesture/midi scenarios as Commands on the bus (`render`, `measure`, `state`, `headless`, `latency`). |
 | `tools/Sholto.Interface.MainUI.Harness` | Dev-only MainUI test harness: drives the real window with no screen via Avalonia.Headless (`ui`, `screenshot`). Run: `dotnet run --project tools/Sholto.Interface.MainUI.Harness -- ui --scenario x.json`. |
-| `tests/` | 19 test projects plus the `Sholto.TestSupport*` helper libraries. |
+| `tests/` | 22 test projects plus the `Sholto.TestSupport*` helper libraries. |
 
 ## Build / run / test
 
@@ -174,10 +175,11 @@ Beat detection is in process (`Sholto.App.BeatTracking`: an independent C# imple
 
 ### Architecture: Interface / Data / App
 
-Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, faceplate) · `Sholto.Data` (the bus) · `Sholto.App.*` (headless core; no Avalonia). Full layer map, per-layer pages and the diagram: [docs/architecture/README.md](docs/architecture/README.md).
+Three layers by package name, plus the pure rules in `Sholto.Music`: `Sholto.Interface.*` (UI, controller, keyboard, faceplate) · `Sholto.Data` (the bus) · `Sholto.App.*` (headless core; no Avalonia). Full layer map, per-layer pages and the diagram: [docs/architecture/README.md](docs/architecture/README.md).
 
-- Dependency rule: `Interface.*` → `Data` only; `App.*` → `Data` + its own sub-projects; `Data` → nothing. Only `Sholto.Host` (the exe and composition root: `SholtoStartup`, `AppStackFactory`) references everything. `tests/Sholto.Architecture.Tests` enforces it.
+- Dependency rule: `Interface.*` → `Data` + `Music` only; `App.*` → `Data` + `Music` + its own sub-projects; `Data` and `Music` → nothing. Only `Sholto.Host` (the exe and composition root: `SholtoStartup`, `AppStackFactory`) references everything. `tests/Sholto.Architecture.Tests` enforces it.
 - `Sholto.Data` carries exactly three message kinds, all strongly typed `readonly record struct`s: Commands in ("do this", no result); Queries in ("I want to know", typed result to the caller, never changes state); Events out ("this thing happened"; interfaces subscribe opt-in; state events replay their last value to late subscribers, facts don't).
+- `Sholto.Music` takes a rule only when two layers already use it and every copy agrees: values in, values out, no state, settings or DSP. Facts the App owns still travel as Events ([music-rules.md](docs/architecture/music-rules.md)).
 - Gestures exist only inside an interface: its mapping from buttons/keys (or on-screen buttons) to the Command intended. Modifiers like Shift and platter-touch stay inside the interface.
 - The App is the only source of truth for domain state (incl. cue, master-cue, pad page, Inspect mode). Interfaces may keep transient caches built from Events. Presentation state (overlay open, typed text, hover) stays in MainUI.
 - Feedback translation (events → LEDs/MIDI) lives in each interface's output side.

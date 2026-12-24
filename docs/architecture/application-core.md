@@ -14,7 +14,7 @@ The headless core that handles Commands on the UI thread. It owns the two decks,
 
 ## Project references
 
-- `Sholto.App` references Data, App.Analysis, App.Audio, App.Dsp, App.ExternalTools, App.Library, App.Settings, App.Storage.
+- `Sholto.App` references Data, Music, App.Analysis, App.Audio, App.Dsp, App.ExternalTools, App.Library, App.Settings, App.Storage.
 - `Sholto.App.Library` references Data (plus the z440.atl.core package).
 - `Sholto.App.Settings` references nothing.
 

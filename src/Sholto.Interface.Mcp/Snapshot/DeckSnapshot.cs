@@ -2,6 +2,7 @@ using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Loading;
 using Sholto.Data.Loops;
+using Sholto.Data.Mixer;
 
 namespace Sholto.Interface.Mcp.Snapshot;
 
@@ -14,6 +15,9 @@ public sealed class DeckSnapshot(int deck)
     public DeckPlayStateChanged Play { get; set; }
     public DeckTempoChanged Tempo { get; set; }
     public DeckMixChanged Volume { get; set; }
+
+    /// <summary>EQ, filter and trim, whoever set them; null until the app has announced them.</summary>
+    public DeckChannelChanged? Channel { get; set; }
     public DeckKeyLockChanged KeyLock { get; set; }
     public DeckLoopChanged Loop { get; set; }
     public DeckCuePointChanged CuePoint { get; set; }
@@ -39,12 +43,6 @@ public sealed class DeckSnapshot(int deck)
 
     /// <summary>The last load that failed; a tool clears it before it loads.</summary>
     public TrackLoadFailed? LastLoadFailure { get; set; }
-
-    /// <summary>0 low, 1 mid, 2 high: the last value sent through MCP (the app publishes none), null when none was.</summary>
-    public double?[] EqSent { get; } = new double?[3];
-
-    /// <summary>The last filter position sent through MCP (the app publishes none), null when none was.</summary>
-    public double? FilterSent { get; set; }
 
     public bool IsLoaded => Content.IsLoaded && Content.LoadState == DeckLoadState.Loaded;
     public bool IsPlaying => Play.Phase != PlayPhase.Stopped;

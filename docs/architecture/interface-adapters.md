@@ -18,13 +18,13 @@ What the DJ touches: the window, the DDJ-FLX4 and the keyboard, plus an optional
 
 ## Project references
 
-- `Sholto.Interface.MainUI` references Data, Interface.Keyboard, Interface.Controller, Interface.Controller.Mappings, Interface.Faceplate, Interface.Faceplate.Devices (plus Avalonia packages).
+- `Sholto.Interface.MainUI` references Data, Music, Interface.Keyboard, Interface.Controller, Interface.Controller.Mappings, Interface.Faceplate, Interface.Faceplate.Devices (plus Avalonia packages).
 - `Sholto.Interface.Keyboard` references Data (plus Avalonia, for `Key` and input types).
 - `Sholto.Interface.Controller` references Data (no Avalonia).
 - `Sholto.Interface.Controller.Mappings` references Interface.Controller (reaches Data through it; no Avalonia).
 - `Sholto.Interface.Faceplate` references Data (plus Avalonia).
 - `Sholto.Interface.Faceplate.Devices` references Interface.Faceplate (plus Avalonia).
-- `Sholto.Interface.Mcp` references Data (plus Microsoft.Extensions.Options; no Avalonia and no MCP SDK).
+- `Sholto.Interface.Mcp` references Data, Music (plus Microsoft.Extensions.Options; no Avalonia and no MCP SDK).
 
 ## Threads and processes
 
@@ -49,7 +49,7 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 - **An MCP tool call** (only with the AI assistant switch on):
   1. `sholto-mcp` connects and writes one JSON line. `SocketEndpoint` reads it on the thread pool and `WireCodec` decodes it.
   2. `ToolRunner` posts the call to the UI thread through `IAppThread` and waits for the answer off it, for at most 45 seconds.
-  3. On the UI thread the tool checks its arguments and `AppSnapshot` (the last value of each state Event), then sends ordinary Commands on the bus.
+  3. On the UI thread the tool checks its arguments and `AppSnapshot` (the last value of each state Event, whoever caused it), then sends ordinary Commands on the bus.
   4. The bus never says whether a Command worked, so the runner looks at the snapshot on the frame clock: first after two ticks, then on each tick until the state the tool waits for is there or its time is up.
   5. `ToolReplies` writes the state as it is now, or an error saying what did not happen, and the endpoint sends it back as one JSON line.
 

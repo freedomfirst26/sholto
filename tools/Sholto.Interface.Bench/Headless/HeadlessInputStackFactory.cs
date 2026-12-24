@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Commands;
 using Sholto.App.Decks;
+using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -10,6 +11,7 @@ using Sholto.App.VocalClash;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Gestures;
@@ -34,7 +36,8 @@ public sealed class HeadlessInputStackFactory(
     IOptions<ScratchOptions> scratch,
     IOptions<MagnetismOptions> magnetism,
     IMasterCueOutput masterCueOutput,
-    IAppLifecycle lifecycle) : IHeadlessInputStackFactory
+    IAppLifecycle lifecycle,
+    ICrossfadeCurve crossfade) : IHeadlessInputStackFactory
 {
     private readonly IEventPublisher _publisher = publisher;
     private readonly IEventSubscriber _subscriber = subscriber;
@@ -48,13 +51,14 @@ public sealed class HeadlessInputStackFactory(
     private readonly IOptions<MagnetismOptions> _magnetism = magnetism;
     private readonly IMasterCueOutput _masterCueOutput = masterCueOutput;
     private readonly IAppLifecycle _lifecycle = lifecycle;
+    private readonly ICrossfadeCurve _crossfade = crossfade;
 
     public PerformanceStack Build(CoreStack core, GestureHost gestures, IAppThread appThread)
     {
         var cueRouting = new CueRouting(core.Decks, _masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()),
             Options.Create(new TransitionOptions()), gestures.Clock,
-            core.ManualLoop, core.Memory, core.Magnalock);
+            core.ManualLoop, core.Memory, core.Magnalock, _crossfade);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
         // handlers are registered through the same gate the app uses.
@@ -62,6 +66,7 @@ public sealed class HeadlessInputStackFactory(
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition);
+        gatedRegistry.Register<ChangeTransitionSettings>(new ChangeTransitionSettingsCommandHandler(performance.TransitionSettings));
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 

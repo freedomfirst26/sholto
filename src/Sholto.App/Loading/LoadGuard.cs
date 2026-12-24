@@ -76,7 +76,7 @@ public sealed class LoadGuard : ILoadGuard, IFrameTickHandler
     {
         var track = deck.LoadedTrack;
         if (track is null) return 0;
-        var speed = deck.SourceBpm > 0 && deck.EffectiveBpm > 0 ? deck.EffectiveBpm / deck.SourceBpm : 1.0;
+        var speed = deck.Tempo.PlaybackSpeed > 0 ? deck.Tempo.PlaybackSpeed : 1.0;
         return Math.Max(0, (track.Duration.TotalSeconds - deck.PlaybackSeconds) / speed);
     }
 }

@@ -76,6 +76,12 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoMinimapPalette"] = theme.Minimap;
         resources["SholtoWaveformPalette"] = theme.Waveform;
         resources["SholtoKnobPalette"] = theme.Knob;
+        // A knob turned right off, where off matters (the transition editor): the same knob in the error colour.
+        resources["SholtoKnobOffPalette"] = theme.Knob with
+        {
+            Track = WithAlpha(theme.Status.Error, 0x66), CapEdge = theme.Status.Error,
+            Tick = theme.Status.Error, Pointer = theme.Status.Error,
+        };
         resources["SholtoTextBrightColor"] = ((SolidColorBrush)theme.TextBright).Color;
 
         // Stems (window icon, watermark, link icon).

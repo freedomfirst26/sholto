@@ -13,7 +13,7 @@ Beats, key, waveform peaks and song sections for a track, plus the scheduling th
 
 ## Project references
 
-- `Sholto.App.Analysis` references Data, App.Dsp.
+- `Sholto.App.Analysis` references Data, Music, App.Dsp.
 - `Sholto.App.BeatTracking` references Analysis, Data, App.GpuPack (plus ONNX Runtime).
 
 ## Threads and processes

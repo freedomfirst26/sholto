@@ -3,6 +3,7 @@ using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Stems;
 using Sholto.Data.Logging;
+using Sholto.Music;
 
 namespace Sholto.App.Audio.Decks;
 
@@ -89,7 +90,7 @@ internal sealed class DeckLooping(
         }
 
         double nowSec = _positionFrames() / (double)AudioFileDecoder.TargetSampleRate;
-        double secondsPerBar = 60.0 / bpm * 4.0;
+        double secondsPerBar = new BeatRate(bpm).SecondsFor(CommonTime.BeatsPerBar);
         var beats = _analysis().Basic?.BeatTimes;
 
         // Loop-in / period strategy. Default is "beat-snap" — A/B testing
@@ -141,7 +142,7 @@ internal sealed class DeckLooping(
             case "beat-snap":
             default:
             {
-                if (beats is not null && beats.Length >= bars * 4 + 1)
+                if (beats is not null && beats.Length >= bars * CommonTime.BeatsPerBar + 1)
                 {
                     // Loop-in is the beat that sits on the nearest downbeat (the big bar line). A
                     // downbeat ahead of the playhead needs no separate arming: the stem provider ignores
@@ -149,7 +150,7 @@ internal sealed class DeckLooping(
                     int dIdx = NearestBeatIndex(downbeats, nowSec);
                     int bIdx = NearestBeatIndex(beats, downbeats[dIdx]);
                     inSec = beats[bIdx];
-                    int outBIdx = bIdx + bars * 4;
+                    int outBIdx = bIdx + bars * CommonTime.BeatsPerBar;
                     outSec = outBIdx < beats.Length
                         ? beats[outBIdx]
                         : inSec + bars * secondsPerBar;
@@ -191,7 +192,7 @@ internal sealed class DeckLooping(
 
         var region = new LoopRegion(inSample, outSample);
         _activeLoop = region;
-        _activeLoopBeats = bars * 4.0;
+        _activeLoopBeats = bars * (double)CommonTime.BeatsPerBar;
         stemProvider.SetLoop(region);
         double actualLen = (outSample - inSample) / 2.0 / AudioFileDecoder.TargetSampleRate;
         double expectedLen = bars * secondsPerBar;
@@ -226,7 +227,7 @@ internal sealed class DeckLooping(
     {
         double newSec = newLen / 2.0 / AudioFileDecoder.TargetSampleRate;
         double bpm = _analysis().Basic?.Bpm ?? 0;
-        double? newBeats = _activeLoopBeats / 2 ?? (bpm > 0 ? newSec * bpm / 60.0 : null);
+        double? newBeats = _activeLoopBeats / 2 ?? (bpm > 0 ? new BeatRate(bpm).BeatsIn(newSec) : null);
         return newBeats is { } beats ? beats < _minBeats * MinBeatsSlack : newSec < _minLengthSec;
     }
 

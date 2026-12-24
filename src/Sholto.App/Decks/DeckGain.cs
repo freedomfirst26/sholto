@@ -76,8 +76,13 @@ public sealed class DeckGain : IDeckGain
         // audio on measurement left every deck dead-silent after a restart until you jiggled the fader.
         // Default audible; the first physical move adopts the real position (soft-takeover has no prior
         // value to take over from). The UI still hides the gain line until GainKnown.
-        _mixer.Volume = (_channelGain ?? 1f) * _crossfadeGain * _automationGain;
+        _mixer.Volume = Mix * _automationGain;
     }
+
+    private float Mix => (_channelGain ?? 1f) * _crossfadeGain;
+
+    /// <inheritdoc/>
+    public double MixGain => Mix;
 
     /// <summary>Combined channel x crossfade gain, 0..1 (0 when unmeasured).</summary>
     public double EffectiveGain => (_channelGain ?? 0f) * _crossfadeGain;
