@@ -481,6 +481,11 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is MainViewModel vm) vm.OpenSettings();
     }
 
+    private void OnProblemReportClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) vm.ProblemReport.Open();
+    }
+
     /// <summary>A click on a toast that has an action (a saved recording's folder) runs it.</summary>
     private void OnToastPressed(object? sender, PointerPressedEventArgs e)
     {

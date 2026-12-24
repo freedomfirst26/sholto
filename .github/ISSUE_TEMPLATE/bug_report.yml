@@ -1,0 +1,62 @@
+name: Something went wrong
+description: Sholto crashed, made a bad sound, or did not do what you expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it.
+
+        **This page is public.** Anyone can read what you write and open any file you attach. The problem report has your user name and home folder taken out, but the names of tracks and folders you used are in it. Open the zip and look before you attach it if that matters to you.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? If Sholto closed by itself, say so.
+    validations:
+      required: true
+  - type: textarea
+    id: doing
+    attributes:
+      label: What were you doing just before?
+      description: For example "scratching deck 2 while deck 1 played". If it happens every time, list the steps.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report (zip)
+      description: |
+        In Sholto, choose Settings ▸ Save a problem report…, then drag the zip into this box. If Sholto does not start, attach the newest `crash-` and `sholto-` files from `~/.local/share/sholto/logs` instead; your user name is still in those.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Sholto version
+      description: The version you downloaded. It is also in the zip's summary.txt.
+      placeholder: v1.5.0
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Computer
+      description: Linux version, processor and graphics card. You can skip what is in the zip.
+      placeholder: Ubuntu 24.04, Ryzen 7 5800X, RTX 3070
+    validations:
+      required: false
+  - type: input
+    id: controller
+    attributes:
+      label: Controller
+      placeholder: Pioneer DDJ-FLX4, or none
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send it
+      options:
+        - label: I know this issue and its attachments are public.
+          required: true

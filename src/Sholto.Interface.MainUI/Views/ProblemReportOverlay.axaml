@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pr="using:Sholto.Interface.MainUI.ViewModels.ProblemReports"
+             x:Class="Sholto.Interface.MainUI.Views.ProblemReportOverlay"
+             x:DataType="pr:ProblemReportViewModel"
+             Focusable="False">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
+        </Style>
+        <Style Selector="TextBlock.quiet">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.link TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoAccent}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The body only: ModalShell supplies the scrim, panel, title and buttons. -->
+    <StackPanel Spacing="10" Margin="0,8,0,0">
+
+        <!-- Before saving: what goes in, what stays out. -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsExplaining}">
+            <TextBlock Text="Sholto makes one zip file with its logs of the last days, any crash logs and a few lines about this computer. You decide who gets it: nothing is sent."/>
+            <TextBlock Name="TrackNamesWarning" FontWeight="SemiBold"
+                       Text="The names of tracks and folders you used are in the logs, so whoever gets the file can read them."/>
+            <TextBlock Classes="quiet" Text="Your user name and home folder are replaced. Your library, cues and music files are not included."/>
+            <TextBlock Name="ErrorLine" IsVisible="{Binding IsFailed}" Text="{Binding ErrorText}"
+                       Foreground="{DynamicResource SholtoStatusWarn}"/>
+        </StackPanel>
+
+        <!-- Saved: where it is, and where to send it. -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsSaved}">
+            <Border CornerRadius="8" BorderThickness="1" Padding="10,8"
+                    BorderBrush="{DynamicResource SholtoBorder}"
+                    Background="{DynamicResource SholtoSurface}">
+                <SelectableTextBlock Name="SavedPath" Text="{Binding FilePath}" FontSize="12" TextWrapping="Wrap"
+                                     Foreground="{DynamicResource SholtoTextBright}"/>
+            </Border>
+            <TextBlock Text="To report the problem, open an issue on GitHub and drag the file into it:"/>
+            <Button Name="IssuesLink" Classes="link" Click="OnIssuesClick">
+                <TextBlock Text="{Binding IssuesUrl}"/>
+            </Button>
+            <TextBlock Classes="quiet" Text="Issues are public: anyone can read what you attach. You can open the zip first and look."/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -20,6 +20,7 @@ using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.ProblemReports;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -379,19 +380,22 @@ public sealed class MainViewModel :
     /// and shows what came across.</summary>
     public RekordboxImportViewModel RekordboxImport { get; }
 
+    /// <summary>The "Save a problem report" modal (Settings ▸ Save a problem report…, or the toast after a crash).</summary>
+    public ProblemReportViewModel ProblemReport { get; }
+
     /// <summary>Whether Settings lists Import rekordbox library… (<c>Features.RekordboxImport</c>, off by default). It is
     /// the import's only way in: off, no import runs, so <see cref="RekordboxImport"/> never opens.</summary>
     public bool ShowRekordboxImport { get; init; }
 
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
-    /// picker, system report, layout wizard, settings, folders, rekordbox import, transition editor, track actions, and last the tour menu when there is a
+    /// picker, system report, layout wizard, settings, folders, rekordbox import, problem report, transition editor, track actions, and last the tour menu when there is a
     /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
     /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(11) { OutputPicker };
+            var modals = new List<IModal>(12) { OutputPicker };
             if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
@@ -399,6 +403,7 @@ public sealed class MainViewModel :
             modals.Add(Settings);
             modals.Add(Folders);
             modals.Add(RekordboxImport);
+            modals.Add(ProblemReport);
             modals.Add(TransitionEditor);
             modals.Add(TrackActions);
             if (Tutorial is not null) modals.Add(Tutorial.Menu);
@@ -484,6 +489,7 @@ public sealed class MainViewModel :
                          SettingsViewModel settings,
                          FoldersViewModel folders,
                          RekordboxImportViewModel rekordboxImport,
+                         ProblemReportViewModel problemReport,
                          TrackListViewModel trackList,
                          IToastViewModel toast,
                          MixRecordingViewModel mixRecording,
@@ -513,6 +519,7 @@ public sealed class MainViewModel :
         Settings = settings;
         Folders = folders;
         RekordboxImport = rekordboxImport;
+        ProblemReport = problemReport;
         _themes = themes;
         _sender = sender;
         _rows = rows;

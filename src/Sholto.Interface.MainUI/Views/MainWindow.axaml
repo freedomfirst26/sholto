@@ -229,6 +229,7 @@
                 <MenuItem Header="Show auto gain on the decks" ToggleType="CheckBox"
                           IsChecked="{Binding ShowAutoGainOnDecks, Mode=TwoWay}"/>
                 <MenuItem Header="Settings…" Click="OnSettingsClick"/>
+                <MenuItem Header="Save a problem report…" Click="OnProblemReportClick"/>
             </MenuItem>
         </Menu>
         </DockPanel>
@@ -819,6 +820,10 @@
     <!-- Settings ▸ Import rekordbox library…: the import's progress, then what came across and what was not found. -->
     <modal:ModalShell Modal="{Binding RekordboxImport}">
         <modal:ModalShell.Body><v:RekordboxImportOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Settings ▸ Save a problem report…, and the toast after a crash: a zip of the logs to send in. -->
+    <modal:ModalShell Modal="{Binding ProblemReport}">
+        <modal:ModalShell.Body><v:ProblemReportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
     <!-- The pencil on the countdown chip: Blend or Cut, and what each deck keeps during a blend. -->
     <modal:ModalShell Modal="{Binding TransitionEditor}">

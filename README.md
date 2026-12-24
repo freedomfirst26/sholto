@@ -42,6 +42,7 @@ Experimental means nobody has confirmed it on a real unit yet, and it needs a ve
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
 | **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
+| **Problem reports** | If something goes wrong, Settings ▸ Save a problem report… puts the logs in one zip for you to send. Nothing is sent by itself. |
 | **Guided tour** | Shows you each part of the screen and lets you try the moves. Replay it any time with F1 or the "?" at the top right. |
 
 **[Everything Sholto does →](docs/features.md)**
