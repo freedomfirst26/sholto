@@ -4,6 +4,7 @@ using Sholto.Data.Library;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
 using Sholto.App.Decks;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
@@ -22,7 +23,6 @@ public sealed class MagnetSnap : IMagnetSnap
     private readonly IMagnetLock _lock;
     private readonly IMagnalockSwitch _magnalock;
     private const double MinSeekSec = 0.002;
-    private const double SecondsPerMinute = 60.0;
     private MagnetLink _lastLink;
     private bool _quantizeFired;
     private bool _centreFired;
@@ -309,7 +309,7 @@ public sealed class MagnetSnap : IMagnetSnap
         var (pa, pr) = _pairs.Read(adjusted, reference);
         if (pa.Valid && pr.Valid)
         {
-            delta = _barPhase.Beats(pa, pr) * SecondsPerMinute / adjusted.SourceBpm;
+            delta = new BeatRate(adjusted.SourceBpm).SecondsFor(_barPhase.Beats(pa, pr));
         }
         else
         {

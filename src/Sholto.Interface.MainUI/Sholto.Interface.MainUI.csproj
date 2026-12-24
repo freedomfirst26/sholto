@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sholto.Data\Sholto.Data.csproj" />
+    <ProjectReference Include="..\Sholto.Music\Sholto.Music.csproj" />
     <ProjectReference Include="..\Sholto.Interface.Keyboard\Sholto.Interface.Keyboard.csproj" />
     <ProjectReference Include="..\Sholto.Interface.Controller\Sholto.Interface.Controller.csproj" />
     <ProjectReference Include="..\Sholto.Interface.Controller.Mappings\Sholto.Interface.Controller.Mappings.csproj" />

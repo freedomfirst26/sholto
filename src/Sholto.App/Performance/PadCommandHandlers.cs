@@ -7,6 +7,7 @@ using Sholto.Data.Surface;
 using Sholto.App.Decks;
 using Sholto.App.Mixer;
 using Sholto.Data.Effects;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
@@ -71,7 +72,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
         var session = _decks.DeckFor(command.Deck);
         double bpm = session.SourceBpm;
         if (!session.IsLoaded || bpm <= 0) return;
-        session.Transport.SeekRelative(command.Beats * _beatJumpSize.ScaleFor(command.Deck) * 60.0 / bpm);
+        session.Transport.SeekRelative(new BeatRate(bpm).SecondsFor(command.Beats * _beatJumpSize.ScaleFor(command.Deck)));
     }
 
     public void Handle(in HalveBeatJump command) => _beatJumpSize.Halve(command.Deck);

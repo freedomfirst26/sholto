@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Loading;
 using Sholto.Data.Logging;
+using Sholto.Music;
 
 namespace Sholto.App.Audio.Decks;
 
@@ -284,7 +285,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         if (detected is null) return;
         double bpm = EffectiveBpm;
         if (bpm <= 0) return;
-        double delta = beats * 60.0 / bpm;
+        double delta = new BeatRate(bpm).SecondsFor(beats);
         var before = _effective;
         _shiftLoop(delta);
         _offsetSec += delta;

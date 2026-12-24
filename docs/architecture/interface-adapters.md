@@ -18,13 +18,13 @@ What the DJ touches: the window, the DDJ-FLX4 and the keyboard, plus an optional
 
 ## Project references
 
-- `Sholto.Interface.MainUI` references Data, Interface.Keyboard, Interface.Controller, Interface.Controller.Mappings, Interface.Faceplate, Interface.Faceplate.Devices (plus Avalonia packages).
+- `Sholto.Interface.MainUI` references Data, Music, Interface.Keyboard, Interface.Controller, Interface.Controller.Mappings, Interface.Faceplate, Interface.Faceplate.Devices (plus Avalonia packages).
 - `Sholto.Interface.Keyboard` references Data (plus Avalonia, for `Key` and input types).
 - `Sholto.Interface.Controller` references Data (no Avalonia).
 - `Sholto.Interface.Controller.Mappings` references Interface.Controller (reaches Data through it; no Avalonia).
 - `Sholto.Interface.Faceplate` references Data (plus Avalonia).
 - `Sholto.Interface.Faceplate.Devices` references Interface.Faceplate (plus Avalonia).
-- `Sholto.Interface.Mcp` references Data (plus Microsoft.Extensions.Options; no Avalonia and no MCP SDK).
+- `Sholto.Interface.Mcp` references Data, Music (plus Microsoft.Extensions.Options; no Avalonia and no MCP SDK).
 
 ## Threads and processes
 
