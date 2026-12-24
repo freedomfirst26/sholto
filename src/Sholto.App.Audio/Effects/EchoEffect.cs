@@ -30,12 +30,7 @@ namespace Sholto.App.Audio.Effects;
 /// is large. Taking the simple option here rather than building a
 /// crossfading or resampling delay line, because the jumps in practice are
 /// tiny: at 128 BPM a 0.1% tempo-fader nudge shifts a half-beat delay by
-/// ~23 samples (well under a millisecond — inaudible). The one case that
-/// isn't small is a <c>BpmMultiplier</c> half/double click (a full-beat jump
-/// in the delay target), which will be audibly discontinuous; that's accepted
-/// as a rare, momentary artefact rather than a reason to add a resampling
-/// delay line — that would be a feature (smooth tempo-tracking delay), not a
-/// fix for "echo ignores tempo changes".
+/// ~23 samples (well under a millisecond — inaudible).
 ///
 /// Mix scales only the delayed signal; the delay line and feedback never see
 /// it, so the tail keeps ringing at Mix 0 and is there when Mix returns.

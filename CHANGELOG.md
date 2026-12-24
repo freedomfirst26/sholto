@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Fixed
+
+- **½ on the BPM corrects the number and no longer slows the music.** A 128 track set to ½ showed 32 and played at half speed. Now it shows 64 and plays as it should, and ×2 works the same way. BEAT SYNC, Magnalock, the phase meter and the time left in the warning over a playing track now go by the right tempo. Songs you corrected before keep their correction and now play at normal speed.
+
 ## v1.5.0 — 2026-12-23
 
 ### New

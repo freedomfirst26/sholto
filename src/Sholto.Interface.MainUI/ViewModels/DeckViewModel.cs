@@ -892,7 +892,7 @@ public sealed class DeckViewModel :
     public bool GridTuneActive => _editOpen;
 
     /// <summary>Live playback speed multiplier (1.0 = unity). Bound to the waveform so its visual width
-    /// compresses/stretches with the tempo fader and the half/double button.</summary>
+    /// compresses/stretches with the tempo fader.</summary>
     public double PlaybackSpeed => _playbackSpeed;
 
     /// <summary>Device pixels one waveform detail column is drawn across (from the waveform style options; fixed for the run).</summary>

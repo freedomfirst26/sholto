@@ -261,17 +261,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         set => _pitch.TempoPosition = value;
     }
 
-    /// <summary>Half / double / unity playback multiplier driven by the BPM-click
-    /// override on the deck. Compounds with the live tempo fader so the user can
-    /// nudge ±6 % around the corrected speed.</summary>
-    public double BpmMultiplier
-    {
-        get => _pitch.BpmMultiplier;
-        set => _pitch.BpmMultiplier = value;
-    }
-
-    /// <summary>Live playback-speed multiplier (1.0 = unity), already factoring in
-    /// both the fader's ±range shift and the BPM-click override.</summary>
+    /// <summary>Live playback-speed multiplier (1.0 = unity): the fader's ±range shift.</summary>
     public float PlaybackSpeed => _pitch.PlaybackSpeed;
 
     /// <summary>Key lock: change the tempo without changing the key. Starts at

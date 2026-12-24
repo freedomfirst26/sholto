@@ -367,6 +367,8 @@ public sealed class DeckSession : IDeckSession
         _tempoControl.ResetBpmMultiplier();          // half/double back to unity
     }
 
+    public double GridBpm => _tempoControl.GridBpm;
+
     public double EffectiveBpm => _tempoControl.EffectiveBpm;
 
     // ---- Tempo fader and range -----------------------------------------------------------------
