@@ -237,8 +237,8 @@ theme change, say): `node tools/site-card/render.js`. Before publishing, run
 `python3 site/check.py`: it checks every page's links, weight budgets, social tags and the
 sitemap. Add a new page to `sitemap.xml`, or the checker fails.
 
-**Adding a controller?** [devices.md](devices.md) is the one list of devices and their status. Add a row there, copy it to the table
-under `id="devices"` in `site/index.html`, and search for "DDJ-400" to find the short lines that name each device. The chips are
+**Adding a controller?** [devices.md](devices.md) is the one list of devices and their status. Add a row there, add its name to
+its brand's row in `README.md` and in the table under `id="devices"` in `site/index.html`, and search for "DDJ-400" to find the short lines that name each device. The chips are
 `pictures/chip-supported.svg` and `chip-experimental.svg` in Markdown, `<span class="st ok">` and `<span class="st exp">` on the site.
 
 ## Checking the phrase markers against your own labels

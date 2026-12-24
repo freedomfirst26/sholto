@@ -6,11 +6,21 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Download the latest release](https://img.shields.io/github/v/release/freedomfirst26/sholto?label=Download&style=for-the-badge)](https://github.com/freedomfirst26/sholto/releases/latest) [![Website](https://img.shields.io/badge/Website-freedomfirst26.github.io%2Fsholto-1f6feb?style=for-the-badge)](https://freedomfirst26.github.io/sholto/)
 
-**Controllers:** Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> · DDJ-400, FLX6, FLX10, 1000, 800, SB3 and more <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> · [Supported devices](docs/devices.md)
-
 **▶ [See Sholto in action on its website](https://freedomfirst26.github.io/sholto/)**
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
+
+## Controllers
+
+| Controller | Status |
+|---|---|
+| **Pioneer DDJ-FLX4** | <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> |
+| **Pioneer** DDJ-400, 200, 800, 1000, 1000SRT, FLX6, FLX10, SB3, SR2, SX3 | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
+| **Hercules** Inpulse 200, 300, 500, Starlight | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
+| **Numark** Mixtrack Pro FX, Mixtrack Platinum FX, Party Mix | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
+
+Experimental means nobody has confirmed it on a real unit yet, and it needs a version newer than v1.5.0.
+[What works on each, and how to test yours](docs/devices.md).
 
 ## Features
 
