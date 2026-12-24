@@ -197,7 +197,7 @@ internal sealed class TransitionSim
     {
         var s = Decks.DeckFor(deck);
         if (!_ports[deck].ScriptedLoading.IsPlaying) return;
-        double rate = s.EffectiveBpm / s.SourceBpm;
+        double rate = s.Tempo.PlaybackSpeed;
         _ports[deck].ScriptedPlayhead.PositionFrames += (long)Math.Round(ms / 1000 * rate * SampleRate);
     }
 }
