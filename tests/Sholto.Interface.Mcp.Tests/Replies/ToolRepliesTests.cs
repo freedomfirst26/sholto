@@ -101,6 +101,15 @@ public sealed class ToolRepliesTests
     }
 
     [Fact]
+    public void Before_the_first_downbeat_the_bar_is_negative()
+    {
+        _snapshot.Deck(0).Sections = new DeckSectionsChanged(0, [], new DeckPhraseGrid(0, 8), 0.5, 2.0, 100);
+        _snapshot.Deck(0).Frame = new DeckFrame(0, 0, 0, 1, false, false, -1);
+
+        Assert.Equal(-0.25, Json(_replies.Deck(0)).GetProperty("deck").GetProperty("bar").GetDouble());
+    }
+
+    [Fact]
     public void Eq_and_filter_are_null_until_sent()
     {
         var before = Json(_replies.Deck(0)).GetProperty("deck");
