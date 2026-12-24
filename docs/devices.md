@@ -26,7 +26,7 @@ version of one listed here, doesn't work.
 | **Numark Party Mix** | <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> | Decks, mixer and browse. The pads are hot cues only and the wheels only nudge. No headphone cue. Numbers from Mixxx alone. [What to expect](ddj-400.md) |
 
 <!-- Adding a device: copy a row above and keep the chip that matches its status; an experimental device links its own
-     page with a test checklist, like ddj-400.md. Copy it to the table under id="devices" in site/index.html too. -->
+     page with a test checklist, like ddj-400.md. Add its name to its brand's row in README.md and in the table under id="devices" in site/index.html too. -->
 
 ## What the two words mean
 
