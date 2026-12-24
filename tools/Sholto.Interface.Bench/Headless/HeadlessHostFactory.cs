@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.App;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
@@ -35,9 +34,8 @@ namespace Sholto.Interface.Bench.Headless;
 /// <param name="appThread">The immediate app thread the controller input is posted on.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
 /// <param name="logs">The log factory the core and the command handlers are built with.</param>
-/// <param name="beatFxCatalog">The Beat FX catalogue the decks' racks are built from, so FX SELECT indexes the list they hold.</param>
 public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory deckFactory, IAudioFileDecoder decoder,
-    IDeckAdvance deckAdvance, IAppThread appThread, ICrossfadeCurve crossfade, ILogFactory logs, IBeatFxCatalog beatFxCatalog) : IHeadlessHostFactory
+    IDeckAdvance deckAdvance, IAppThread appThread, ICrossfadeCurve crossfade, ILogFactory logs) : IHeadlessHostFactory
 {
     private readonly IBenchDeck _benchDeck = benchDeck;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
@@ -46,7 +44,6 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
     private readonly IAppThread _appThread = appThread;
     private readonly ICrossfadeCurve _crossfade = crossfade;
     private readonly ILogFactory _logs = logs;
-    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
 
     public IHeadlessHost Create()
     {
@@ -55,8 +52,7 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
         var stackFactory = new HeadlessInputStackFactory(
             bus, bus, bus, bus, bus,
             new CommandHandlersFactory(_appThread, bus, new NullHintCounter(), Options.Create(new GlanceOptions()), _logs,
-                Options.Create(new Sholto.App.Decks.BeatJumpOptions()), new Sholto.App.Recording.NullMixRecording(), _beatFxCatalog,
-                Options.Create(new Sholto.App.BeatFx.BeatFxOptions())),
+                Options.Create(new Sholto.App.Decks.BeatJumpOptions()), new Sholto.App.Recording.NullMixRecording()),
             new PerformanceFactory(_logs, bus),
             new ControllerInputFactory(_logs, phraseTransitions: true),
             Options.Create(new ScratchOptions()),

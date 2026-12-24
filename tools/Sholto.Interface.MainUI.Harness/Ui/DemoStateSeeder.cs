@@ -8,18 +8,22 @@ using Sholto.Interface.MainUI.ViewModels;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
-public sealed class DemoStateSeeder(IEventPublisher publisher, MainViewModel vm, Deck deck1, IUiSettler settler) : IDemoStateSeeder
+public sealed class DemoStateSeeder(IEventPublisher publisher, MainViewModel vm, Deck deck1, Deck deck2, IUiSettler settler) : IDemoStateSeeder
 {
+    // The bar the made-up song's first DROP section starts on.
+    private const int FirstDropBar = 34;
+
     private readonly IEventPublisher _publisher = publisher;
     private readonly MainViewModel _vm = vm;
     private readonly Deck _deck1 = deck1;
+    private readonly Deck _deck2 = deck2;
     private readonly IUiSettler _settler = settler;
 
     /// <summary>Deck 1's memory as a DJ would have built it, for the docs picture ("MemoryDemo"): the harness has no
     /// memory store, so the App's state events are published the way the memory and loop areas publish them. On the
     /// beats round the playhead (the waveform shows about three bars): three memory cues (one named), two saved loops
-    /// (the later one active), two hot cues and a running 2-beat loop that is also a saved loop; then the memory panel
-    /// opens. Pause the deck first so the playhead stays inside the loop.</summary>
+    /// (the later one active), two hot cues and a running 2-beat loop that is also a saved loop; then the
+    /// slide-out shows its memory side. Pause the deck first so the playhead stays inside the loop.</summary>
     public void SeedMemory()
     {
         var deck = _deck1;
@@ -45,8 +49,9 @@ public sealed class DemoStateSeeder(IEventPublisher publisher, MainViewModel vm,
         ]));
         _publisher.Publish(new DeckLoopChanged(0, true, B(-1), B(1)));
         _settler.Settle();
-        if (_vm.Deck1 is not DeckViewModel deck1) throw new InvalidOperationException("MemoryDemo needs the real deck 1 view model.");
-        deck1.ToggleMemoryPanel();
+        var pane = _vm.CuePane1 ?? throw new InvalidOperationException("MemoryDemo needs deck 1's slide-out.");
+        if (!pane.IsOpen) pane.Toggle();
+        pane.ShowMemory();
         _settler.Settle();
     }
 
@@ -77,6 +82,17 @@ public sealed class DemoStateSeeder(IEventPublisher publisher, MainViewModel vm,
         // A track with cues opens its panel by itself on load; open whichever is still shut.
         if (_vm.CuePane1 is { IsOpen: false } pane1) pane1.Toggle();
         if (_vm.CuePane2 is { IsOpen: false } pane2) pane2.Toggle();
+        _settler.Settle();
+    }
+
+    /// <summary>What the assistant's seek, set_hot_cue and its name leave on screen, for the website's assistant clip
+    /// ("AssistantCue"): paused deck 2 jumps to the made-up song's first drop, with a named cue there in the App's default colour.</summary>
+    public void SeedAssistantCue()
+    {
+        var basic = _deck2.Analysis.Basic ?? throw new InvalidOperationException("AssistantCue needs an analysed deck 2.");
+        var drop = basic.DownbeatTimes[FirstDropBar];
+        _deck2.SeekToFraction(drop / (basic.Peaks.Min.Length * basic.Peaks.SecondsPerPeak));
+        _publisher.Publish(new DeckHotCuesChanged(1, [new HotCue(0, drop, CueColour.Green, "Drop")]));
         _settler.Settle();
     }
 

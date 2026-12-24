@@ -44,13 +44,13 @@ public sealed class McpAdapterFactory(
         var replies = new ToolReplies(snapshot);
         var catalog = new ToolCatalog([
             .. new StateToolsFactory(snapshot, replies).Create(),
-            .. new ScreenToolsFactory(_asker, replies, _options, _time).Create(),
-            .. new LibraryToolsFactory(_sender, _asker, snapshot, replies, _options).Create(),
+            .. new LibraryToolsFactory(_sender, _asker, snapshot, replies, _options, _setLists).Create(),
             .. new DeckToolsFactory(_sender, snapshot, replies, _options).Create(),
             .. new CueToolsFactory(_sender, snapshot, replies, _options).Create(),
             .. new MixerToolsFactory(_sender, snapshot, replies).Create(),
             .. new EffectToolsFactory(_sender, snapshot, replies).Create(),
             // Behind Features.SetLists: off, the list is what it was before set lists.
+            .. _setLists ? new ScreenToolsFactory(_asker, replies, _options, _time).Create() : [],
             .. _setLists ? new SongToolsFactory(_sender, _asker, snapshot, replies, _options).Create() : [],
             .. _setLists ? new SetListToolsFactory(_sender, _asker, _subscriber, snapshot, replies, _options).Create() : [],
         ]);

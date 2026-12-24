@@ -473,6 +473,12 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is MainViewModel vm) vm.OpenLayoutWizard();
     }
 
+    /// <summary>The chain between the decks: Magnalock on or off.</summary>
+    private void OnMagnalockClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) vm.ToggleMagnalock();
+    }
+
     /// <summary>Settings ▸ Tour… and the top bar's "?" (F1 reaches the same menu): the tour's menu, to start, resume or replay a chapter.</summary>
     private void OnTourClick(object? sender, RoutedEventArgs e)
     {

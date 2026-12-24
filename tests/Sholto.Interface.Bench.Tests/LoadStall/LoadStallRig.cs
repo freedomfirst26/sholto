@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
-using Sholto.App.Audio.BeatFx;
+using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
@@ -29,12 +29,13 @@ public sealed class LoadStallRig : IDisposable
         var deckFactory = new BenchDeckFactory(decoder, new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
             Options.Create(new WaveformBandOptions()), new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(),
-            new PreparedKeyAnalysisStore(), new BeatFxCatalog());
-        Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool), new StemMixtureBalancer(),
+            new PreparedKeyAnalysisStore());
+        Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool, new StemManifestFile()),
+            new CheckedStemMixtureBalancer(new StemMixtureBalancer(), new StemMixtureCheck(Options.Create(new StemMixtureOptions())), new RecordingLogFactory().Create("Deck")),
             new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
             new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(), new GcMeter(), pool, Options.Create(Settings));
         Fixture = new LoadStallFixtureFactory().Create(_dir, Settings);
-        new LoadStallFixtureWriter(new SyntheticTrackWriter()).Write(Fixture, Settings);
+        new LoadStallFixtureWriter(new SyntheticTrackWriter(), new StemManifestFile()).Write(Fixture, Settings);
     }
 
     public LoadStallOptions Settings { get; } = new();

@@ -1,7 +1,6 @@
 using System.Globalization;
 using Sholto.Data.Cues;
 using Sholto.Data.Messaging;
-using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tooling;
@@ -19,7 +18,7 @@ public sealed class SetHotCueTool(ICommandSender sender, IAppSnapshot snapshot, 
           "properties": {
             "deck": { "type": "integer", "minimum": 1, "maximum": 2, "description": "The deck: 1 or 2." },
             "pad": { "type": "integer", "minimum": 1, "maximum": 8, "description": "The hot cue pad, 1 to 8. It must be empty." },
-            "name": { "type": "string", "description": "A short name for the cue. Leave out for none." },
+            "name": { "type": "string", "maxLength": 64, "description": "A short name for the cue, at most 64 characters. Leave out for none." },
             "colour": {
               "type": "string",
               "enum": ["pink", "red", "orange", "yellow", "green", "aqua", "blue", "purple"],
@@ -34,7 +33,6 @@ public sealed class SetHotCueTool(ICommandSender sender, IAppSnapshot snapshot, 
     private readonly ICommandSender _sender = sender;
     private readonly IAppSnapshot _snapshot = snapshot;
     private readonly IToolReplies _replies = replies;
-    private readonly string[] _colours = [.. Enum.GetNames<CueColour>().Select(colour => colour.ToLowerInvariant())];
 
     public ToolDescriptor Descriptor { get; } = new(Name,
         "Save a hot cue at the deck's playhead on an empty pad, optionally with a name and a colour. " +
@@ -45,8 +43,8 @@ public sealed class SetHotCueTool(ICommandSender sender, IAppSnapshot snapshot, 
     {
         var deck = arguments.Deck();
         var pad = arguments.Pad();
-        var name = arguments.TextOrNull("name");
-        var colour = arguments.ChoiceOrNull("colour", _colours);
+        var name = arguments.CueNameOrNull();
+        var colour = arguments.CueColourOrNull();
 
         if (!_snapshot.Deck(deck).IsLoaded) return new ToolOutcome(_replies.Error($"deck {deck + 1} has no track loaded"));
         if (_snapshot.Deck(deck).HotCueOn(pad) is { } taken)
@@ -57,7 +55,7 @@ public sealed class SetHotCueTool(ICommandSender sender, IAppSnapshot snapshot, 
         _sender.Send(new SetHotCueAtPlayhead(deck, pad, origin));
         // The app publishes the new cue while the Command is sent, so it is already in the snapshot here.
         if ((name is not null || colour is not null) && _snapshot.Deck(deck).HotCueOn(pad) is { } made)
-            _sender.Send(new UpdateHotCue(deck, pad, colour is null ? made.Colour : Enum.Parse<CueColour>(colour, ignoreCase: true), name, origin));
+            _sender.Send(new UpdateHotCue(deck, pad, colour ?? made.Colour, name, origin));
 
         return new ToolOutcome(() => _snapshot.Deck(deck).HotCueOn(pad) is { } cue
             ? _replies.Deck(deck, string.Create(CultureInfo.InvariantCulture, $"hot cue {pad + 1} set at {cue.PositionSec:F1} s"))

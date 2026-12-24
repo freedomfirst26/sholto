@@ -207,6 +207,17 @@ public class GlanceViewModelTests
         Assert.False(Glance.IsOpen);
     }
 
+    [Fact]
+    public void A_load_of_the_track_already_on_the_deck_closes_the_overlay_too()
+    {
+        ShowFour();
+        Glance.Open();
+
+        _rig.Bus.Publish(new TrackAlreadyOnDeck(0, Alpha.FilePath));
+
+        Assert.False(Glance.IsOpen);
+    }
+
     // ---- Rail ----------------------------------------------------------------------------------
 
     private void FillRail()

@@ -121,7 +121,7 @@ public sealed class UiHost(
         var settler = new UiSettler(gestures.Clock, app.UiClock);
         var driver = new UiScenarioDriver(app.Window, app.Vm, gestures, app.Core, [app.Deck1, app.Deck2],
             _gestureFactory, _snapshot, _diff, _showcase, _keys, _publisher, _demoLibrary, _transition,
-            settler, new DemoStateSeeder(_publisher, app.Vm, app.Deck1, settler), new TourDriver(app.Window, app.Vm, settler), _setLists);
+            settler, new DemoStateSeeder(_publisher, app.Vm, app.Deck1, app.Deck2, settler), new TourDriver(app.Window, app.Vm, settler), _setLists);
         return (app, driver);
     }
 }

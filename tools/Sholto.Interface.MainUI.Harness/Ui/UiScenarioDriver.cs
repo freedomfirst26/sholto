@@ -8,6 +8,8 @@ using Avalonia.VisualTree;
 using Sholto.App;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Decks;
+using Sholto.App.Audio.Loading;
+using Sholto.Data.Assistant;
 using Sholto.Data.Analysis;
 using Sholto.Data.Folders;
 using Sholto.Data.Health;
@@ -17,6 +19,7 @@ using Sholto.Data.SetLists;
 using Sholto.Data.Output;
 using Sholto.Data.Recording;
 using Sholto.Data.RekordboxImport;
+using Sholto.Data.Stems;
 using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tracklist;
@@ -90,6 +93,12 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// <summary>How long an "analyse" step waits for its deck's track to finish loading.</summary>
     private const int LoadTimeoutMs = 15000;
 
+    /// <summary>The most real time a "wait" step takes, however far it moves the decks.</summary>
+    private const int MaxWaitSettleMs = 3000;
+
+    /// <summary>How long an "analyse" step waits for the deck's own key finder to answer.</summary>
+    private const int KeyFinderTimeoutMs = 60000;
+
     /// <summary>The click targets that drive the first-run tour start with this.</summary>
     private const string TourTargetPrefix = "Tutorial:";
 
@@ -98,6 +107,12 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
 
     /// <summary>The made-up set stands at this stage of playing ("SetPlay:Armed").</summary>
     private const string SetPlayTargetPrefix = "SetPlay:";
+
+    // The middle of the hot-cue tab's nub, from the tab's left edge.
+    private const double CueTabNubX = 9;
+
+    // Where the pointer rests for the next screenshots, or null: changing the render scale loses the hover.
+    private Avalonia.Point? _pointerRest;
 
     private const string StarTargetPrefix = "Star:";
 
@@ -160,7 +175,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 break;
             case "wait":
                 // The runner has already advanced the decks; this lets posted work land and ticks the clock.
-                _settler.Settle((int)(a.Seconds!.Value * 1000));
+                // Nothing else needs a long wait's real time, so only its first MaxWaitSettleMs are spent.
+                _settler.Settle(Math.Min((int)(a.Seconds!.Value * 1000), MaxWaitSettleMs));
                 break;
             case "click":
                 int index = a.Index ?? 0;
@@ -173,7 +189,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 FrameTime(a.Index ?? 60);
                 break;
             case "analyse":
-                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Lufs, a.Bpm)));
+                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals, a.Lufs, a.StemsPercent, a.Bpm)));
                 break;
             case "controller":
                 Outcomes.Add(Track("controller", $"controller {(a.On!.Value ? "plugged in" : "unplugged")}", () =>
@@ -299,7 +315,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// BPM, stems, and the key if one is given), as if the analysers had finished: the harness has none, so
     /// without this a loaded deck shows no waveform. Goes through the deck's real
     /// <c>TrackAnalysis</c>, so every consumer reacts exactly as it does to real results.</summary>
-    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false, double? lufs = null, double? bpm = null)
+    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool? vocals = null, double? lufs = null, int? stemsPercent = null, double? bpm = null)
     {
         // A key-press load decodes off the UI thread; the deck swaps in a fresh TrackAnalysis when the
         // samples land, so wait for that before filling it.
@@ -312,6 +328,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (!Decks[deck - 1].IsLoaded)
             throw new InvalidOperationException($"analyse: nothing loaded on deck {deck} after {LoadTimeoutMs} ms");
         var analysis = Decks[deck - 1].Analysis;
+        var keyFound = analysis.Has<KeyAnalysis>();
         if (db is not null && realTrack is not null)
         {
             var stored = RunPumpingResult(_demoLibrary.RealAnalysisAsync(db, realTrack))
@@ -322,9 +339,26 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (_keys.TryFromCamelot(camelot, out var key)) analysis.Set(new KeyAnalysis(key));
         // Stems "landed" so the stem chips show; nothing reads the files unless a stem is played, and the
         // harness plays no audio.
-        analysis.Set(new StemPaths(Path.Combine(Path.GetTempPath(), "sholto-harness-showcase-stems")));
-        if (vocals) analysis.Set<IReadOnlyList<VocalRegion>>(MadeUpVocals(seconds));
+        // With a percentage they are still being made, so the status chip shows instead.
+        if (stemsPercent is { } percent) analysis.Set(new StemsStatus(StemsState.Separating, percent));
+        else analysis.Set(new StemPaths(Path.Combine(Path.GetTempPath(), "sholto-harness-showcase-stems")));
+        if (vocals is { } sung) analysis.Set<IReadOnlyList<VocalRegion>>(sung ? MadeUpVocals(seconds) : []);
         _settler.Settle();
+        if (_keys.TryFromCamelot(camelot, out var madeUp)) KeepKey(deck, analysis, new KeyAnalysis(madeUp), keyFound);
+    }
+
+    /// <summary>The deck's own key finder runs on the silent demo file and answers after the made-up key, so this waits
+    /// for that answer and puts <paramref name="key"/> back, on the deck and on its library row.</summary>
+    private void KeepKey(int deck, TrackAnalysis analysis, KeyAnalysis key, bool found)
+    {
+        var before = analysis.Get<KeyAnalysis>();
+        var until = DateTime.UtcNow.AddMilliseconds(KeyFinderTimeoutMs);
+        while (!found && ReferenceEquals(analysis.Get<KeyAnalysis>(), before) && DateTime.UtcNow < until) _settler.Settle();
+        analysis.Set(key);
+        _settler.Settle();
+        if (_core.Decks.DeckFor(deck - 1).LoadedTrack is { } track && Decks[deck - 1].Analysis.Basic is { } basic)
+            _core.Library.ApplyReanalysis(track.FilePath, basic.Bpm, key.Key);
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>24 s of vocal from 20 s, repeating every 40 s, up to <paramref name="seconds"/>.</summary>
@@ -399,11 +433,13 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// control. "TrackList" (the library <see cref="ListBox"/>, named in
     /// MainWindow.axaml) is a real click; "LayoutWizard" / "Settings" do what Settings ▸ Layout Wizard… / Settings… do;
     /// "TourHelp" clicks the top bar's "?" (the tour's menu); "MixSaved" shows the toast of a recording that just stopped;
+    /// "Assistant:on", "Assistant:off" and "Assistant:problem" set the Settings panel's AI assistant switch;
     /// "Folders" shows the Folders panel as the App's answer to Settings ▸ Folders… does, over made-up folders and a made-up chosen recording folder
     /// (headless menus do not open as popups). The vocabulary stays honest about what this
     /// harness can actually reach today rather than pretending to be general.</summary>
     private void ClickTarget(string target, int index)
     {
+        _pointerRest = null;
         if (target == "LayoutWizard")
         {
             _vm.OpenLayoutWizard();
@@ -416,6 +452,18 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _publisher.Publish(new MixRecordingFolderChanged("/home/demo/Music", true));
             _vm.OpenSettings();
             Dispatcher.UIThread.RunJobs();
+            return;
+        }
+        if (target.StartsWith("Assistant:", StringComparison.Ordinal))
+        {
+            // The AI assistant switch as the App would report it: the harness runs no MCP, so its state is published here.
+            _publisher.Publish(target["Assistant:".Length..] switch
+            {
+                "on" => new AssistantAccessChanged(true, null),
+                "off" => new AssistantAccessChanged(false, null),
+                _ => new AssistantAccessChanged(true, "Another open Sholto has the connection. Close it, then turn this off and on again."),
+            });
+            _settler.Settle();
             return;
         }
         if (target == "MixSaved")
@@ -471,6 +519,14 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             _settler.Settle();
             return;
         }
+        if (target == "Magnalock")
+        {
+            // The chain between the decks: a real click on it, handled by the App's own switch.
+            var chain = _window.FindControl<Button>("MagnalockButton") ?? throw new InvalidOperationException("MagnalockButton not found.");
+            chain.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            _settler.Settle();
+            return;
+        }
         if (target == "RecordMix")
         {
             // The App's state an hour into a recording (the harness's toggle handler is a no-op): the record dot
@@ -487,6 +543,27 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (target == "CuePanelsDemo")
         {
             _demos.SeedCuePanels();
+            return;
+        }
+        if (target == "AssistantCue")
+        {
+            _demos.SeedAssistantCue();
+            return;
+        }
+        if (target is "CueTabHover" or "CueTab")
+        {
+            // Deck 1's hot-cue tab: the real pointer rests on it ("CueTabHover"), or clicks it.
+            var tab = _window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "Tab" && b.Classes.Contains("tab"));
+            var nub = tab.TranslatePoint(new Avalonia.Point(CueTabNubX, tab.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The hot-cue tab is not in the window's visual tree.");
+            _window.MouseMove(nub);
+            _pointerRest = target == "CueTabHover" ? nub : null;
+            if (target == "CueTab")
+            {
+                _window.MouseDown(nub, MouseButton.Left);
+                _window.MouseUp(nub, MouseButton.Left);
+            }
+            _settler.Settle();
             return;
         }
         if (target == "MemoryDemo")
@@ -655,7 +732,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"RekordboxImportDemo\", \"MemoryDemo\", \"SetLists\", \"SetPlay:…\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Assistant:on|off|problem\", \"Folders\", \"SystemReport\", \"RecordMix\", \"Magnalock\", \"RekordboxImportDemo\", \"MemoryDemo\", \"AssistantCue\", \"SetLists\", \"SetPlay:…\", \"Named:…\", \"Tutorial:…\" and \"TourCard:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
@@ -702,6 +779,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (scale != 1) SetRenderScaling(scale);
         try
         {
+            if (_pointerRest is { } rest) _window.MouseMove(rest);
             _settler.Settle(settleMs);
             using var frame = _window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException(

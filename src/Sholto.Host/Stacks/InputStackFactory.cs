@@ -58,7 +58,7 @@ public sealed class InputStackFactory(
         var cueRouting = new CueRouting(core.Decks, masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, options.Scratch, options.Magnetism, options.VocalClash,
             options.Transition, clock,
-            core.ManualLoop, core.Memory);
+            core.ManualLoop, core.Memory, core.Magnalock);
 
         // Inspect mode is App state. Every command handler is registered through the gate, so while
         // Inspect is on the controller's and keyboard's commands are echoed (CommandReceived), not run;
@@ -81,6 +81,8 @@ public sealed class InputStackFactory(
             options.Feature.Value.PhraseTransitions ? performance.Transition : null, setPlayer);
         // BEAT SYNC: tempo-match and phase-snap through the magnet.
         gatedRegistry.Register<SyncDeck>(performance.Magnet);
+        // A BPM chosen on purpose: the deck takes it and the magnet lets it.
+        gatedRegistry.Register<SetTempoBpm>(new SetTempoBpmHandler(core.Decks, performance.Magnet));
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         // Leaving Inspect releases any scratch touch it stranded.

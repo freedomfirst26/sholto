@@ -90,6 +90,12 @@ jobs:
         run: |
           dotnet publish src/Sholto.Setup/Sholto.Setup.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
 
+      # The MCP bridge, sholto-mcp: an AI assistant starts it, and it talks to the running Sholto. Not trimmed or NativeAOT:
+      # the MCP SDK is not proven under either here.
+      - name: Publish the MCP bridge
+        run: |
+          dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o dist
+
       - name: Ship the beat model's licence
         run: cp tools/beat-model/LICENSE-beat-this.txt dist/models/
 
@@ -136,3 +142,18 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-rc') }}
           body_path: ${{ steps.notes.outputs.found == 'true' && 'release-notes.md' || '' }}
           generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
+
+  # Publish the website after a final release, never after a release candidate. The release event cannot do it: GitHub
+  # starts no workflow from an event made with the workflow token, except workflow_dispatch. It is started on main
+  # rather than called with "uses:", because a called workflow runs on this tag, and the site is only deployed from main.
+  website:
+    needs: build
+    if: ${{ !contains(github.ref_name, '-rc') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write       # start pages.yml
+    steps:
+      - name: Start the Pages workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

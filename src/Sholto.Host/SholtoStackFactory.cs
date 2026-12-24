@@ -15,7 +15,6 @@ using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stems;
 using Sholto.Interface.MainUI.Models;
 using Sholto.App.Audio.TimeStretch;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Settings;
@@ -46,8 +45,8 @@ public sealed class SholtoStackFactory(
     IOptions<LoopOptions> loopOptions,
     IOptions<VarispeedOptions> varispeedOptions,
     IOptions<KeyLockOptions> keyLockOptions,
-    IBeatFxCatalog beatFxCatalog,
-    IOptions<BeatFxRackOptions> beatFxRackOptions,
+    IOptions<StemMixtureOptions> stemMixtureOptions,
+    IOptions<PadEffectOptions> padEffectOptions,
     IOptions<TrimOptions> trimOptions,
     IOptions<EffectDriveOptions> effectDriveOptions,
     IBackgroundWork background,
@@ -69,8 +68,8 @@ public sealed class SholtoStackFactory(
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
     private readonly IOptions<VarispeedOptions> _varispeedOptions = varispeedOptions;
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
-    private readonly IBeatFxCatalog _beatFxCatalog = beatFxCatalog;
-    private readonly IOptions<BeatFxRackOptions> _beatFxRackOptions = beatFxRackOptions;
+    private readonly IOptions<StemMixtureOptions> _stemMixtureOptions = stemMixtureOptions;
+    private readonly IOptions<PadEffectOptions> _padEffectOptions = padEffectOptions;
     private readonly IOptions<TrimOptions> _trimOptions = trimOptions;
     private readonly IOptions<EffectDriveOptions> _effectDriveOptions = effectDriveOptions;
     private readonly ILogFactory _logs = logs;
@@ -133,7 +132,7 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new VocalSavingStemStage(new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+        var stemAnalysisStage = new VocalSavingStemStage(new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
             toolStack.StemDevice, stemGate), analysisStack.VocalDetections, _logs.Create("Vocals"));
 
         var deckFactory = new DeckFactory(
@@ -146,13 +145,14 @@ public sealed class SholtoStackFactory(
             analysisStack.BeatgridFactory,
             // The ordered post-mix effect chain is decided here at the
             // composition root, not inside Deck/DeckFactory. See DeckEffectFactory.
-            new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _beatFxCatalog, _beatFxRackOptions).DeckChain,
+            new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _padEffectOptions).DeckChain,
             // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
             new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
                 new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
             _appThread,
             _loopOptions,
             _keyLockOptions,
+            _stemMixtureOptions,
             _logs);
 
         // Pass 1 chunk 7: the rest of the world-touching statics, composed once

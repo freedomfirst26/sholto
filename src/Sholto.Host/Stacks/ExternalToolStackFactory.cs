@@ -103,11 +103,12 @@ public sealed class ExternalToolStackFactory(
         // -> instant, miss -> real run); a caller like HydrateStemStateAsync,
         // which must NEVER trigger analysis for the hundreds of rows it checks
         // at startup, gets the bare StemCache instead.
-        var stemCache = new StemFilePresence(StemWorkspaceFor);
+        var stemCache = new StemFilePresence(StemWorkspaceFor, new StemManifestFile());
         // Confirmed once, cached; shared by the step (the -d flag) and the stage (overlap decision).
         var stemDevice = new WorkerProbingStemDevice(tools.PathOrName(ExternalToolNames.StemWorker), _stemOptions.CudaProbeTimeout, _logs, _backgroundCommands);
-        var stemRaw = new ToolStemAnalysisStep(tools.For(ExternalToolNames.StemWorker), StemWorkspaceFor, stemDevice, _outcomes);
-        var stems = new CachingStemAnalysisStep(stemRaw, stemCache);
+        var stemRaw = new ToolStemAnalysisStep(tools.For(ExternalToolNames.StemWorker), StemWorkspaceFor, stemDevice, _outcomes,
+            tools.PathOrName(ExternalToolNames.Ffmpeg));
+        var stems = new CachingStemAnalysisStep(stemRaw, stemCache, _logs.Create("Stems"));
         // Names the boot probe ToolSet's constructor already ran (see its own doc)
         // and reports it, rather than leaving the result thrown away after boot.
         var modelPath = _beatModel.Find();

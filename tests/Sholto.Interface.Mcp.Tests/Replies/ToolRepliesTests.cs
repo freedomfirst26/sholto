@@ -37,6 +37,25 @@ public sealed class ToolRepliesTests
     }
 
     [Fact]
+    public void Memory_cues_and_saved_loops_are_listed_apart_with_their_ids()
+    {
+        _snapshot.Deck(1).MemoryPoints =
+        [
+            new MemoryPoint(7, 12.5, null, CueColour.Red, "Vocals", false),
+            new MemoryPoint(9, 20, 24, CueColour.Orange, null, true),
+        ];
+
+        var deck = Json(_replies.Deck(1)).GetProperty("deck");
+
+        Assert.Equal("""[{"id":7,"seconds":12.5,"name":"Vocals","colour":"red"}]""", deck.GetProperty("memory_cues").GetRawText());
+        Assert.Equal("""[{"id":9,"start_seconds":20,"end_seconds":24,"name":null,"colour":"orange","active":true}]""",
+            deck.GetProperty("saved_loops").GetRawText());
+        var empty = Json(_replies.Deck(0)).GetProperty("deck");
+        Assert.Equal(0, empty.GetProperty("memory_cues").GetArrayLength());
+        Assert.Equal(0, empty.GetProperty("saved_loops").GetArrayLength());
+    }
+
+    [Fact]
     public void A_playing_loaded_deck_reports_track_position_and_tempo()
     {
         var state = _snapshot.Deck(0);
@@ -118,7 +137,7 @@ public sealed class ToolRepliesTests
     {
         var state = Json(_replies.State());
 
-        Assert.Equal(["ready", "decks", "mixer", "beat_fx", "transition", "load_confirm", "library", "recording"],
+        Assert.Equal(["ready", "decks", "mixer", "transition", "load_confirm", "library", "recording"],
             state.EnumerateObject().Select(member => member.Name));
         Assert.Equal(2, state.GetProperty("decks").GetArrayLength());
     }
@@ -129,7 +148,6 @@ public sealed class ToolRepliesTests
         _snapshot.Mix.Crossfader = new CrossfaderChanged(0.25);
 
         Assert.Equal("""{"mixer":{"crossfader":0.25,"magnet":"off"}}""", _replies.Mixer().Json);
-        Assert.Equal("beat_fx", Assert.Single(Json(_replies.Effects()).EnumerateObject()).Name);
         Assert.Equal("transition", Assert.Single(Json(_replies.Transition()).EnumerateObject()).Name);
     }
 

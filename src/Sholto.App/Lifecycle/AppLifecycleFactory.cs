@@ -95,6 +95,7 @@ public sealed class AppLifecycleFactory(
                 core.BackspinFeel, _appThread, _publisher, _logs),
             new KeyLockSettings(core.Decks, [.. Enumerable.Range(0, IDecks.Count).Select(KeyLockSwitch)]),
             new AutoGainSettings(core.AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
+            new MagnalockSettings(core.Magnalock, SavedSwitch(SettingsKeys.Magnalock, "Magnalock")),
             trackListPersistence,
             new LibraryFolders(
                 _musicDirPreference, _analysisDirPreference, _analysisFolder, _stemGate, _stemMover, _folderCheck,

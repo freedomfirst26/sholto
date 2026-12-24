@@ -145,7 +145,7 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task With_set_lists_on_the_list_names_exactly_the_36_tools()
+    public async Task With_set_lists_on_the_list_names_exactly_the_41_tools()
     {
         using var library = new SetListLibraryFixture([_pressureSystems], fixedSections: true);
         await library.SeedAsync();
@@ -154,14 +154,15 @@ public sealed class SetListConversationTests(ITestOutputHelper output)
 
         Assert.Equal(
             [
-                "add_track_tag", "analyze_songs", "cancel_transition", "cue", "delete_hot_cue", "delete_set_list", "exit_loop",
-                "get_set_list", "get_song_details", "get_state", "jump_to_hot_cue", "list_set_lists", "load_track", "pause", "play",
-                "queue_transition", "remove_track_tag", "save_set_list", "screenshot", "search_library", "seek", "set_beat_fx", "set_crossfader",
-                "set_eq", "set_filter", "set_hot_cue", "set_joins", "set_loop", "set_stem", "set_tempo", "set_track_rating",
+                "add_track_tag", "analyze_songs", "cancel_transition", "cue", "delete_hot_cue", "delete_memory_cue", "delete_set_list",
+                "edit_hot_cue", "edit_memory_cue", "exit_loop",
+                "get_set_list", "get_song_details", "get_state", "jump_to_hot_cue", "jump_to_memory_cue", "list_set_lists", "load_track", "pause", "play",
+                "queue_transition", "remove_track_tag", "save_set_list", "screenshot", "search_library", "seek", "set_crossfader",
+                "set_eq", "set_filter", "set_hot_cue", "set_joins", "set_loop", "set_memory_cue", "set_saved_loop", "set_stem", "set_tempo", "set_track_rating",
                 "set_volume", "start_set_list", "stop_set_list", "sync", "undo_load",
             ],
             Names(tools, _ => true));
-        Assert.Equal(["delete_hot_cue", "delete_set_list", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
+        Assert.Equal(["delete_hot_cue", "delete_memory_cue", "delete_set_list", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
         Assert.Equal(["get_set_list", "get_song_details", "get_state", "list_set_lists", "screenshot", "search_library"],
             Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
     }

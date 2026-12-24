@@ -32,6 +32,7 @@ public sealed class CoreStack(
     ICrateMembershipCache crateMembership,
     IRekordboxImport? rekordboxImport,
     IDeckAutoGain autoGain,
+    IMagnalockSwitch magnalock,
     SetListStack? setLists)
 {
     public IDecks Decks { get; } = decks;
@@ -62,6 +63,9 @@ public sealed class CoreStack(
 
     /// <summary>Levels each deck by its track's measured loudness, under TRIM (Settings ▸ Auto gain).</summary>
     public IDeckAutoGain AutoGain { get; } = autoGain;
+
+    /// <summary>Whether Magnalock may snap and hold by itself (the chain between the decks).</summary>
+    public IMagnalockSwitch Magnalock { get; } = magnalock;
 
     /// <summary>Set lists: their store, queries, writes and song analysis; null while they are switched off.</summary>
     public SetListStack? SetLists { get; } = setLists;

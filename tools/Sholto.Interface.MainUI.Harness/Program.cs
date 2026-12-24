@@ -1,7 +1,6 @@
 using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Stores;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Timing;
 using Sholto.App.Dsp;
@@ -61,7 +60,7 @@ internal static class Program
                 "The MainUI harness renders via Deck.LoadStreaming, which never reaches AnalysisProvider."));
         var appThread = new AvaloniaAppThread();
         var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs,
-            new NullKeyAnalysisStore(), new BeatFxCatalog());
+            new NullKeyAnalysisStore());
         var benchDeck = new BenchDeck(deckFactory);
         var crossfade = new EqualPowerCrossfade();
         var deckAdvance = new DeckAdvance(deckFactory);
@@ -107,7 +106,7 @@ internal static class Program
             new StateDiff(),
             crossfade,
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump,
-                    new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), options.BeatFx), new PerformanceFactory(logs, bus),
+                    new Sholto.App.Recording.NullMixRecording()), new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
                 new Sholto.App.SetLists.SetPlayerFactory(), logs),
             options,

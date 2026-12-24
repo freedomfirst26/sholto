@@ -1,4 +1,3 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Health;
@@ -20,9 +19,10 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     IEventHandler<DeckContentChanged>, IEventHandler<DeckFrame>, IEventHandler<DeckPlayStateChanged>,
     IEventHandler<DeckTempoChanged>, IEventHandler<DeckMixChanged>, IEventHandler<DeckKeyLockChanged>,
     IEventHandler<DeckLoopChanged>, IEventHandler<DeckCuePointChanged>, IEventHandler<DeckSectionsChanged>,
-    IEventHandler<DeckHotCuesChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
+    IEventHandler<DeckHotCuesChanged>, IEventHandler<DeckMemoryChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
-    IEventHandler<CrossfaderChanged>, IEventHandler<BeatFxChanged>, IEventHandler<TransitionChanged>,
+    IEventHandler<TrackAlreadyOnDeck>,
+    IEventHandler<CrossfaderChanged>, IEventHandler<TransitionChanged>,
     IEventHandler<LoadConfirmPending>, IEventHandler<MagnetLinkChanged>, IEventHandler<MixRecordingChanged>,
     IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>,
     IEventHandler<SetPlayChanged>
@@ -49,13 +49,14 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<DeckCuePointChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckSectionsChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckHotCuesChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckMemoryChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StemMuteChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StemLevelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<HeadphoneCueChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<LoadAccepted>(this));
         _subscriptions.Add(_subscriber.Subscribe<TrackLoadFailed>(this));
+        _subscriptions.Add(_subscriber.Subscribe<TrackAlreadyOnDeck>(this));
         _subscriptions.Add(_subscriber.Subscribe<CrossfaderChanged>(this));
-        _subscriptions.Add(_subscriber.Subscribe<BeatFxChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<LoadConfirmPending>(this));
         _subscriptions.Add(_subscriber.Subscribe<MagnetLinkChanged>(this));
@@ -121,6 +122,11 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         if (Find(e.Deck) is { } deck) deck.HotCues = e.Cues;
     }
 
+    void IEventHandler<DeckMemoryChanged>.Handle(in DeckMemoryChanged e)
+    {
+        if (Find(e.Deck) is { } deck) deck.MemoryPoints = e.Points;
+    }
+
     void IEventHandler<StemMuteChanged>.Handle(in StemMuteChanged e)
     {
         if (Find(e.Deck) is { } deck && IsStem(e.Stem)) deck.StemMuted[e.Stem] = e.Muted;
@@ -146,9 +152,13 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         if (Find(e.Deck) is { } deck) deck.LastLoadFailure = e;
     }
 
+    void IEventHandler<TrackAlreadyOnDeck>.Handle(in TrackAlreadyOnDeck e)
+    {
+        if (Find(e.Deck) is { } deck) deck.LastAlreadyOnDeck = e;
+    }
+
     void IEventHandler<CrossfaderChanged>.Handle(in CrossfaderChanged e) => Mix.Crossfader = e;
 
-    void IEventHandler<BeatFxChanged>.Handle(in BeatFxChanged e) => Mix.BeatFx = e;
 
     void IEventHandler<TransitionChanged>.Handle(in TransitionChanged e) => Mix.Transition = e;
 

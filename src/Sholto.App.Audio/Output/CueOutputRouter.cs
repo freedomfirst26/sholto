@@ -19,7 +19,7 @@ namespace Sholto.App.Audio.Output;
 /// once per buffer, then composes the device output:
 ///
 ///   ch1-2 (master)     = Σ deck.postEq × deck.MasterGain   (channel × crossfade)
-///   ch3-4 (headphones) = mix.Cue    × Σ deck.postEq × ((deck.CueActive ? 1 : 0) + (MASTER CUE ? deck.MasterGain : 0))
+///   ch3-4 (headphones) = mix.Cue    × Σ deck.postEq × (deck.CueActive ? 1 : 0)
 ///                      + mix.Master × Σ deck.postEq × deck.MasterGain
 ///
 /// Both buses are then scaled by the one deliberate headroom gain (<see cref="GainStagingOptions.HeadroomDb"/>) and each
@@ -28,6 +28,7 @@ namespace Sholto.App.Audio.Output;
 ///
 /// where mix is the headphones MIX knob (<see cref="HeadphoneMix"/>): fully CUE is (1, 0), so only the
 /// cued decks (pre-fader, PFL) reach the phones; fully MASTER is (0, 1), so only the master mix does.
+/// Until the knob is first turned its position is unknown: the phones carry the cued decks, plus the master mix when MASTER CUE is on.
 ///
 /// The cue mix is written only when the device has ≥4 channels (the controller). On a
 /// 2-channel device it degrades to master-only, exactly as before.
@@ -63,9 +64,9 @@ internal sealed class CueOutputRouter : SoundComponent
     /// was true. Two Volatile writes per callback; null in the offline renders.</summary>
     private readonly IAudioCallbackStamp? _stamp;
 
-    /// <summary>MASTER CUE: when true the post-fader master mix is also summed
-    /// into the headphone cue (ch3-4), so you can monitor what's going to the
-    /// speakers in your phones. Written from the UI thread, read once per buffer
+    /// <summary>MASTER CUE: until the headphones MIX knob is first turned, true also sums the
+    /// post-fader master mix into the headphone cue (ch3-4), so you can monitor what's going to the
+    /// speakers in your phones; after that the knob alone decides. Written from the UI thread, read once per buffer
     /// on the audio thread — a torn bool isn't possible and a one-buffer delay
     /// is inaudible, so plain volatile suffices (same contract as Deck.CueActive).
     /// Initial value comes in via the constructor (see AudioEngine.Start, which
@@ -74,11 +75,11 @@ internal sealed class CueOutputRouter : SoundComponent
     /// while a router is live, so a toggle takes effect immediately.</summary>
     public volatile bool MasterCueActive;
 
-    private HeadphoneMixGains _headphoneMix;
+    private HeadphoneMixGains? _headphoneMix;
 
-    /// <summary>The headphones MIX knob's two gains. Written from the control thread (AudioEngine), read once per buffer on the
+    /// <summary>The headphones MIX knob's two gains; null until it is first turned. Written from the control thread (AudioEngine), read once per buffer on the
     /// audio thread; one immutable reference, so the two gains always change together.</summary>
-    public HeadphoneMixGains HeadphoneMix
+    public HeadphoneMixGains? HeadphoneMix
     {
         get => Volatile.Read(ref _headphoneMix);
         set => Volatile.Write(ref _headphoneMix, value);
@@ -95,8 +96,7 @@ internal sealed class CueOutputRouter : SoundComponent
         _headroom = headroom;
         _masterLimiter = masterLimiter;
         _cueLimiter = cueLimiter;
-        // Without a knob position the phones carry the cue side only.
-        _headphoneMix = headphoneMix ?? new HeadphoneMixGains(cue: 1f, master: 0f);
+        _headphoneMix = headphoneMix;
         _promoter = promoter;
         _timing = timing;
         _decks = [.. decks];
@@ -126,8 +126,8 @@ internal sealed class CueOutputRouter : SoundComponent
 
     /// <summary>The router's whole callback: pulls every deck, mixes both buses, applies the headroom and the limiters, feeds the
     /// tap. Allocates nothing (an array loop, not a boxed enumerator; scratch sized up front). SoundFlow's own
-    /// <c>Process</c> around it still allocates one float[channels] per call on a 4-channel device (its multichannel pan law),
-    /// outside Sholto's code.</summary>
+    /// <c>Process</c> around it still allocates one float[channels] per call on a 4-channel device (its multichannel pan law), and so
+    /// does the device's master mixer above it: 80 bytes a callback, outside Sholto's code.</summary>
     internal void Render(Span<float> buffer, int channels)
     {
         if (!_announced)
@@ -156,9 +156,10 @@ internal sealed class CueOutputRouter : SoundComponent
         if (_scratch.Length < need) _scratch = new float[need];
         var stereo = _scratch.AsSpan(0, need);
         bool hasCue = channels >= 4;
-        bool masterCue = MasterCueActive;   // read once per buffer
         var mix = HeadphoneMix;             // read once per buffer
-        float cueSide = mix.Cue, masterSide = mix.Master;
+        // Knob not turned yet: the cue side, plus the master when MASTER CUE is on. Once turned, the knob alone sets the master.
+        float cueSide = mix?.Cue ?? 1f;
+        float masterSide = mix?.Master ?? (MasterCueActive ? 1f : 0f);
 
         float headroom = _headroom;
         for (int d = 0; d < _decks.Length; d++)
@@ -171,10 +172,6 @@ internal sealed class CueOutputRouter : SoundComponent
 
             float mg = deck.MasterGain;           // channel × crossfade
             float cue = deck.CueActive ? 1f : 0f; // PFL: full level, pre-fader
-            // MASTER CUE: also fold this deck's post-fader master contribution
-            // into the cue side, so the cue side carries the master mix. A
-            // faded-down, un-cued deck (mg==0) still adds nothing — correct.
-            if (masterCue) cue += mg;
             // Headphones MIX: the cue side and the master mix, blended. Each end multiplies the other side
             // by exactly 0, so fully CUE has no master in it and fully MASTER no pre-fader cue.
             float cg = cue * cueSide + mg * masterSide;

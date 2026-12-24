@@ -17,15 +17,22 @@ namespace Sholto.App.Analysis.Stems;
 /// row doesn't trigger hundreds of 30-180 s stem worker runs. Also what
 /// <see cref="CachingStemAnalysisStep"/> asks on its hot path.
 /// </summary>
-public sealed class StemFilePresence(Func<string, string> workspaceFor) : IStemPresence
+public sealed class StemFilePresence(Func<string, string> workspaceFor, IStemManifestFile manifests) : IStemPresence
 {
     private readonly Func<string, string> _workspaceFor = workspaceFor;
+    private readonly IStemManifestFile _manifests = manifests;
 
     private StemPaths PathsFor(string filePath) => new StemPaths(_workspaceFor(filePath));
 
     public StemPaths? TryGet(string filePath)
     {
         var paths = PathsFor(filePath);
-        return paths.All.All(File.Exists) ? paths : null;
+        return _manifests.Read(paths) is not null ? paths : null;
+    }
+
+    public StemPaths? TryGetOld(string filePath)
+    {
+        var paths = PathsFor(filePath);
+        return paths.All.All(File.Exists) && _manifests.Read(paths) is null ? paths : null;
     }
 }

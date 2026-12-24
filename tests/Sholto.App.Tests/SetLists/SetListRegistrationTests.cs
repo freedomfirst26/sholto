@@ -70,8 +70,7 @@ public class SetListRegistrationTests
         var bus = new DataBus(new ThrowingFailureSink());
         var registry = new RecordingCommandRegistry();
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new NullHintCounter(), Options.Create(new GlanceOptions()), new RecordingLogFactory(),
-            Options.Create(new Sholto.App.Decks.BeatJumpOptions()), new Sholto.App.Recording.NullMixRecording(),
-            new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
+            Options.Create(new Sholto.App.Decks.BeatJumpOptions()), new Sholto.App.Recording.NullMixRecording()).Register(
             registry, bus, rig.Core, new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus), new InspectMode(bus),
             rig.Platter, new NullAppLifecycle(), transition: null, setPlayer: null);
         return (rig, registry, bus);

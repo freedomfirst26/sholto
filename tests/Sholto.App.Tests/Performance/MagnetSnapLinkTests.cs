@@ -1,3 +1,4 @@
+using Sholto.Data.Messaging;
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Performance;
@@ -26,7 +27,7 @@ public class MagnetSnapLinkTests
     private IMagnetSnap Magnet(DeckSessionRig deck1, DeckSessionRig deck2)
     {
         var magnet = new MagnetSnapFactory().Create(new TwoDecks(deck1.Session, deck2.Session), _recency, new BeatPositionReader(), _clock,
-            Options.Create(_options), new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
+            Options.Create(_options), new RecordingLogFactory().Create("Magnet"), new BarPhaseError(), new MagnalockSwitch(new DataBus(new ThrowingFailureSink()), Options.Create(new MagnetismOptions())));
         magnet.LinkChanged += _links.Add;
         return magnet;
     }

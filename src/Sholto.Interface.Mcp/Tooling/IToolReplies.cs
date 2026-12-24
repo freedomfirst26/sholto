@@ -13,8 +13,6 @@ public interface IToolReplies
 
     ToolResult Mixer();
 
-    ToolResult Effects();
-
     ToolResult Transition();
 
     /// <summary>An error result: <c>{"error": message}</c>.</summary>

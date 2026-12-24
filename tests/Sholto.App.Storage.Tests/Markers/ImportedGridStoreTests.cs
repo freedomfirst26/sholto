@@ -3,6 +3,7 @@ using Sholto.App.Library.Import;
 using Sholto.App.Storage.Entities;
 using Sholto.App.Storage.Library;
 using Sholto.App.Storage.Markers;
+using ImportedGrid = Sholto.App.Analysis.Stores.ImportedGrid;
 
 namespace Sholto.App.Storage.Tests.Markers;
 
@@ -25,7 +26,7 @@ public class ImportedGridStoreTests
         Assert.Equal(1, (await import.ApplyTracksAsync([new TrackImport(track.Id, [], [], null, 124, 0.25)], 0.001)).GridsStored);
         Assert.Equal(1, (await import.ApplyTracksAsync([new TrackImport(track.Id, [], [], null, 126, 0.5)], 0.001)).GridsStored);
 
-        Assert.Equal((126.0, 0.5), await store.TryGetImportedAsync("/music/a.flac"));
+        Assert.Equal(new ImportedGrid(126.0, 0.5), await store.TryGetImportedAsync("/music/a.flac"));
         await using var check = factory.CreateDbContext();
         Assert.Equal(1, await check.ImportedGrids.CountAsync());
     }

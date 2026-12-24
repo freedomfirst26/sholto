@@ -38,6 +38,7 @@ public sealed class MainViewModel :
     IEventHandler<LibraryDatabaseAttached>,
     IEventHandler<CrossfaderChanged>,
     IEventHandler<MagnetLinkChanged>,
+    IEventHandler<MagnalockChanged>,
     IEventHandler<DeviceConnectionChanged>,
     IEventHandler<MarkerAdded>,
     IEventHandler<TrackAddedToCrate>,
@@ -48,6 +49,7 @@ public sealed class MainViewModel :
     IEventHandler<AutoGainChanged>
 {
     private MagnetLink _magnetLink;
+    private bool _magnalockOn = true;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -568,6 +570,7 @@ public sealed class MainViewModel :
         subscriber.Subscribe<SelectionChanged>(this);
         subscriber.Subscribe<CrossfaderChanged>(this);
         subscriber.Subscribe<MagnetLinkChanged>(this);
+        subscriber.Subscribe<MagnalockChanged>(this);
         subscriber.Subscribe<DeviceConnectionChanged>(this);
         subscriber.Subscribe<LibraryDatabaseAttached>(this);
         subscriber.Subscribe<MarkerAdded>(this);
@@ -644,15 +647,9 @@ public sealed class MainViewModel :
     /// <summary>Highlight row <paramref name="index"/>, clamped to the visible rows by the App.</summary>
     public void SelectTrack(int index) => _sender.Send(new SelectTrack(index, true, Ui("library", "select")));
 
-    /// <summary>Esc on the main view: closes an open deck tuner or memory panel (true), else does nothing (false).</summary>
+    /// <summary>Esc on the main view: closes an open deck tuner (true), else does nothing (false).</summary>
     public bool HandleEscape()
     {
-        if (Deck1.IsMemoryPanelOpen || Deck2.IsMemoryPanelOpen)
-        {
-            Deck1.CloseMemoryPanel();
-            Deck2.CloseMemoryPanel();
-            return true;
-        }
         if (Deck1.EditOpen || Deck2.EditOpen)
         {
             Deck1.CloseEditor();
@@ -731,7 +728,7 @@ public sealed class MainViewModel :
         Notify(nameof(HarmonyReferenceKey));
     }
 
-    /// <summary>The phase meter strip between the decks: beat counters and the offset gauge.</summary>
+    /// <summary>The phase meter strip between the decks: the offset gauge.</summary>
     public PhaseMeterViewModel PhaseMeter { get; }
 
     /// <summary>The vocal-clash badge in the sync strip, right of the offset text.</summary>
@@ -747,6 +744,35 @@ public sealed class MainViewModel :
     public bool IsMagnetLocked => _magnetLink == MagnetLink.Locked;
     public bool IsMagnetShown => _magnetLink != MagnetLink.Off;
 
+    /// <summary>Magnalock's switch as the App last announced it (<see cref="MagnalockChanged"/>). Off, the chain is drawn
+    /// slashed whatever the link: a BEAT SYNC lock still holds, but nothing locks by itself.</summary>
+    public bool IsMagnalockOn => _magnalockOn;
+
+    /// <summary>The open chain: on, and not locked. Faint while the decks can't link (<see cref="IsMagnetChainFaint"/>).</summary>
+    public bool IsMagnetChainOpen => _magnalockOn && !IsMagnetLocked;
+    public bool IsMagnetChainFaint => _magnalockOn && !IsMagnetShown;
+    public bool IsMagnetChainClosed => _magnalockOn && IsMagnetLocked;
+    public string MagnalockTip => _magnalockOn ? "Magnalock on. Click to turn off" : "Magnalock off. Click to turn on";
+
+    /// <summary>The chain was clicked: ask the App, which answers with <see cref="MagnalockChanged"/>.</summary>
+    public void ToggleMagnalock() => _sender.Send(new ToggleMagnalock(Ui("magnalock", "click")));
+
+    void IEventHandler<MagnalockChanged>.Handle(in MagnalockChanged e)
+    {
+        if (_magnalockOn == e.On) return;
+        _magnalockOn = e.On;
+        Notify(nameof(IsMagnalockOn));
+        Notify(nameof(MagnalockTip));
+        NotifyChain();
+    }
+
+    private void NotifyChain()
+    {
+        Notify(nameof(IsMagnetChainOpen));
+        Notify(nameof(IsMagnetChainFaint));
+        Notify(nameof(IsMagnetChainClosed));
+    }
+
     void IEventHandler<MagnetLinkChanged>.Handle(in MagnetLinkChanged e)
     {
         if (_magnetLink == e.Link) return;
@@ -755,6 +781,7 @@ public sealed class MainViewModel :
         Notify(nameof(IsMagnetEligible));
         Notify(nameof(IsMagnetLocked));
         Notify(nameof(IsMagnetShown));
+        NotifyChain();
     }
 
     private void Notify([CallerMemberName] string? name = null) =>

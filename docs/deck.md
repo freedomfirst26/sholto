@@ -16,6 +16,10 @@ play with: **vocals**, **instrumental** (bass and everything else), and
 coloured text means it's muted. The chips appear only once the stems are ready,
 and they show state — they aren't buttons.
 
+While the stems are being made, a small chip stands there instead and counts up: **Processing stems 40%**.
+
+![Deck 1 while its stems are being made: under the disc, a small chip reads "Processing stems 40%"](../pictures/stems-processing.webp)
+
 Mute stems with pads 1–3 on the SAMPLER page, or solo one with pads 5–7 (press the soloed pad again to bring all three back); ride their levels by holding a deck's **SHIFT** and turning **HI / MID / LOW** (vocals / instrumental / drums). Knob centre is full level; turning left fades the stem to silence. The controller guide in the top bar shows both.
 
 The glow in the middle of the disc is the track's three bands (bass, mid, high) at the playhead. A stem that's down — muted, or turned all the way down — greys the band its knob rides: SHIFT + LOW (drums) the bass glow, SHIFT + MID (instrumental) the mid, SHIFT + HI (vocals) the high. It's back in colour as soon as the stem comes back up. Hover the disc to read which stem is down.
@@ -28,6 +32,16 @@ or a minute or two on the processor; after that it's instant. The four files are
 cached under `~/.local/share/sholto/stems/` and are uncompressed — budget around
 250 MB a track. Beat loops need them too, so a very fresh track won't loop for
 the first few seconds.
+
+With all the stems up you hear the original track, exactly. Mute the drums and they are gone: before it
+uses the stems, Sholto checks that they match the track in level and timing. If they don't, the deck
+plays the separated parts on their own, which can sound a touch duller with everything up but still
+mutes cleanly, and the log says why.
+
+Tracks split by an older version are split again the first time you load them, because their drums
+could be too quiet to remove. Until that is done the deck plays the original and the stems show as not
+ready. The old files are only replaced once the new ones are complete, and they still play if the
+track can't be split again (no stem worker, or it failed).
 
 ## Vocal clash
 
@@ -232,51 +246,29 @@ you press. Chops are a quarter of a beat long to start; the controller's **BEAT 
 plays on, unbroken. Each cut fades in a few thousandths of a second, so there are
 no clicks.
 
-## Beat FX
+## Pad effects
 
-The FLX4's **BEAT FX** section, at the top right of the controller, is one effect
-unit you can put on deck 1, deck 2 or both. It has four effects, all locked to
-the track's tempo, and **BEAT** sets a length in beats that means something a
-little different for each:
+Hold a pad on the controller's PAD FX1 page for an effect on that deck, and let go to
+end it: pad 1 Echo, pad 2 Crush, pad 3 Roll, pad 4 Trans, pad 5 Reverb, pad 6 Flanger,
+pad 7 Filter. All but Crush are locked to the track's tempo and have a length in beats,
+which means something a little different for each:
 
-| Effect | What you hear | What BEAT sets | Range (starts at) |
+| Effect | What you hear | What the length sets | Range (starts at) |
 |---|---|---|---|
 | **Echo** | Repeats of the music, fading away | The time between repeats | 1/8 to 4 beats (1/2) |
+| **Roll** | A short slice played over and over | How long the slice is | 1/16 to 4 beats (1/4) |
+| **Trans** | The track chopped on and off | How long one chop is | 1/16 to 1 beat (1/4) |
 | **Reverb** | A big room around the music | How long the reverb takes to die away | 1 to 16 beats (4) |
 | **Flanger** | The classic jet-plane whoosh | How long one whoosh up and down takes | 1 to 32 beats (16) |
 | **Filter** | The highs swept away and back again | How long one sweep down and up takes | 1 to 32 beats (8) |
 
-Each effect remembers its own length, so going from Echo to Reverb and back finds
-Echo as you left it.
+- **BEAT ◀ ▶** halve and double the length of the pad effect you are holding, or held
+  last, on the deck you held it on. The **,** and **.** keys do the same. The deck shows
+  the effect and its length beside the effect icons, like "Reverb 4 beats".
+- Let go and the echo and reverb ring out; the flanger and filter ease back to normal.
 
-- **FX SELECT ▲ ▼** step through the effects: Echo → Reverb → Flanger → Filter and
-  round again. **SHIFT + FX SELECT** steps back the other way.
-- **LEVEL/DEPTH** sets how much of the effect you hear against the dry track: fully
-  left is dry, fully right is the most effect.
-- **FX ON/OFF** switches the effect on and off, and lights while it is on.
-  Switching off stops feeding the effect but lets what is already in it ring out:
-  echoes keep repeating and the reverb keeps decaying until they fade, rather than
-  cutting dead. Changing to another effect while it is on drops the old one's tail.
-- **CH SELECT 1 / 2 / 1&2** choose which deck the effect plays on. Move it while the
-  effect is on and the deck you took it off rings out the same way.
-- **BEAT ◀ ▶** halve and double the length. They are shared with the pad effects
-  (Roll, Echo, Trans, Reverb, Flanger and Filter on the PAD FX1 page), so they follow **whichever you touched
-  last**: touch anything in the BEAT FX section and
-  they change the Beat FX; hold a pad effect and they change that instead.
-
-Sholto starts with Echo selected, half level, on both decks and switched off; CH
-SELECT and LEVEL/DEPTH only take effect once you move them. Nothing is kept between
-launches.
-
-**On the pads:** the same three effects are also on the PAD FX1 page, one per deck: hold
-pad 5 for Reverb, pad 6 for Flanger or pad 7 for Filter, and let go to end it. BEAT ◀ ▶
-change the length of the one you are holding. These pad effects are separate from the
-Beat FX unit, so you can use both at once.
-
-**Keys:** **F** switches it on or off, **E** / **R** pick the previous / next
-effect, **,** / **.** halve / double the length (like BEAT ◀ ▶, they follow
-whichever you touched last), **-** / **=** turn the level down / up a tenth, and
-**V** moves it on to the next of deck 1, deck 2 and both.
+The rest of the controller's BEAT FX section (FX SELECT, LEVEL/DEPTH, CH SELECT and
+FX ON/OFF) does nothing in Sholto.
 
 ## Memory cues and saved loops
 
@@ -290,7 +282,7 @@ name.
   otherwise save a memory cue at the playhead, snapped to the beat (not when one is
   already there). A short confirmation appears at the bottom of the window.
 - **CUE/LOOP CALL ◀ / ▶** (keys **[** / **]**): with a loop running, halve or double
-  it; otherwise jump to the previous or next memory cue or saved loop (it does not
+  it (halving stops at 1/32 of a beat, and the loop keeps running); otherwise jump to the previous or next memory cue or saved loop (it does not
   wrap round). A memory cue only moves the playhead: playing stays playing, paused
   stays paused, so CUE then sets the cue point there. A saved loop jumps to its start
   and switches on.
@@ -301,17 +293,24 @@ name.
   the track plays forward into it with no loop running (not while an optional
   phrase-queued start, off by default, is under way).
 
-**The memory panel.** The memory chip under the waveform shows a pin with the
-number of memory cues and a loop with the number of saved loops; click it and the
-list slides over the disc, like the tempo tuner. Each row has a colour dot, a cue or
-loop icon, the bar and beat, the name, the loop's length in beats, a star for the
-active loop and a × to delete. Click a row to jump there; double-click the name to
-rename it; click the dot for the eight colours. Esc, a click outside or its × closes
-it.
+**In the slide-out.** The list at the right of the waveform has a switch at the top:
+hot cues on one half, memory cues and saved loops on the other, each with its count.
+Both halves work the same way: click a row's bar number to jump there (the list stays
+open, and a stopped deck stays stopped), click anywhere else on the row to rename or
+recolour it, and point at it for the × that deletes it.
+
+Each memory row has a flag or a loop icon in its colour, the bar and beat, the name,
+the loop's length in beats and a star for the active loop. The running loop's row is
+outlined. Each hot-cue row has its pad number in the cue's colour, the bar and beat,
+the name and a round button that picks **Play mode** (the pad jumps to the cue and the
+deck plays on) or **Hold mode** (the deck plays only while you hold the pad).
+A name can be up to 64 characters. Esc or a click outside closes
+the editor first, then the list. The list opens by itself on this side when the track
+you load has memory cues or saved loops but no hot cues.
 
 **On the waveform and the overview** you can click a flag or a saved loop's bar to
 jump there, drag it to move it (snapped to the beat), drag a running loop's handles
-to resize it, and right-click a flag for **Rename**, **Colour**, **Active loop** and
+to resize it, and right-click a flag for **Rename** (opens the slide-out at that row), **Colour**, **Active loop** and
 **Delete**.
 
 **Fixing the grid moves them too.** Nudging the beatgrid or changing its BPM moves
@@ -322,20 +321,37 @@ track never moves them.
 
 Markers dropped with **M** in older versions show as red memory cues.
 
-![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the memory panel open over the disc and the hot-cue list open on the right](../pictures/memory-cues.webp)
+![Deck 1 with three memory cues (one named "Vocal in"), two saved loops (the starred one active), three hot cues and a running loop, with the slide-out on the right showing its memory side: five rows, each with its bar number, name and loop length](../pictures/memory-cues.webp)
 
 ## Magnalock
 
-When both decks are playing, both analysed, and their tempos are within 4%, a green chain-link icon appears between the two discs: the
-Magnalock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
+The chain in the strip between the decks is Magnalock's switch. It is on to start with; [click the chain to turn it off](#turning-magnalock-off).
+
+When both decks are playing, both analysed, and their tempos are within 4%, the chain brightens: the
+Magnalock is available (the chain is drawn open). Until then the open chain is faint. Nudge a deck with the jog wheel and, as the beats come
 close, both waveforms glow green on the beat and the wheel gently holds. Let go
-and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — it
+and the deck that started playing later locks to the grid of the one that was already playing, tempo included: the deck the crowd hears never changes tempo by itself, whichever wheel you nudged or deck you cued. Only BEAT SYNC, pressed on a deck, retunes that deck. Nothing to arm — while Magnalock is on it
 just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause or beat-jump one deck. It does not snap while either deck is looping. A lock made before a loop stays on through it: the looping deck keeps the other's tempo, and a nudge with the jog wheel inside the loop stays where you put it. When the loop ends, the lock keeps the decks that far apart instead of pulling them back. While you're turning the wheel the glow becomes a full-height
 green line on both decks, so you can see the two line up.
 
 Once it has snapped (or you press **BEAT SYNC**), the chain closes on a green disc: the
 decks are locked. Touching the jog wheel or the tempo fader, or the beats drifting
 more than a few milliseconds apart, opens it again.
+
+### Turning Magnalock off
+
+Click the chain to turn Magnalock off, and click it again to turn it on. Off, the chain is grey with a slash through it, and nothing
+happens by itself: no snap when you let go of the jog wheel or when the beats drift together, no hold on the wheel, no green glow.
+The platter moves the deck freely and it stays where you put it. If the decks are locked when you click, they are let go at once, and
+neither deck moves or changes tempo.
+
+**BEAT SYNC** still works: a press matches tempo and beats and holds them until you touch the jog wheel or the tempo fader. After that
+nothing locks again until you press it again. The chain stays slashed during that hold; the phase meter's green circle shows it.
+
+Turning Magnalock back on never snaps the decks there and then: it waits for you to move a jog wheel. Sholto remembers the switch the
+next time you start it.
+
+![The strip between the decks, twice: Magnalock on with the open chain, and off with the chain grey and slashed](../pictures/magnalock-switch.webp)
 
 **Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
 
@@ -345,14 +361,6 @@ The strip between the two decks shows how well they line up. In the middle a mar
 the centre tick means in time, a yellow triangle pointing at the deck that is ahead
 means a little off, and a red triangle with a bar means well off. The offset in
 milliseconds sits to the right. It needs a beat grid on both decks.
-
-When both decks are playing but on different beats of the bar (deck 1 on beat 3 while
-deck 2 is on beat 2, say: the beats are in time but the bars are not), a beat counter
-of four blocks appears either side of the gauge, in the warning colour: the wide block
-is beat 1 and the lit block is the beat each deck is on. Hover over one to read "Bars
-not lined up: deck 1 on beat N, deck 2 on beat M". The counters wait a full beat before
-they appear or go, so a moment at a beat edge does not make them blink, and they stay
-hidden while the bars line up or either deck is stopped.
 
 ## Section map
 
@@ -369,11 +377,13 @@ the entire track is drawn in your waveform style (3-BAND or RGB) on a faint tint
 of the section's colour. What you have already played is dimmed, a line marks
 where you are, coloured
 triangles along the top edge mark your memory cues, bars along the bottom edge
-your saved loops (dim unless active), small triangles along the bottom your hot
+your saved loops (dim unless active), full-height lines in their colour, each with a
+numbered tab at the bottom and a small label (its name, or its pad number), your hot
 cues, an orange flag marks the deck's CUE-button cue point and a tinted span marks an active loop. The colours come
 from your theme. Clicking a memory cue or saved loop on it jumps there (and you
-can drag it to move it); anywhere else it does nothing — use the platter or
-**SHIFT + CUE** to move.
+can drag it to move it); anywhere else, hot cues included, it does nothing — use the
+platter or **SHIFT + CUE** to move, and a hot cue's pad or its bar number in the
+slide-out list to jump to it.
 
 ## Waveform
 

@@ -21,7 +21,7 @@ public class SqliteGridAdjustmentStoreTests
 
         Assert.Null(await store.TryGetAsync(file, gridVersion: 5));
         var same = await store.TryGetAsync(file, gridVersion: 4);
-        Assert.Equal(-0.18, same!.Value.OffsetSec);
+        Assert.Equal(-0.18, same!.OffsetSec);
         await using var db = factory.CreateDbContext();
         Assert.Equal(1, await db.GridAdjustments.CountAsync());
     }
@@ -39,7 +39,7 @@ public class SqliteGridAdjustmentStoreTests
         await store.PutAsync(file, null, -0.18, gridVersion: 4);
         await store.PutAsync(file, null, 0.05, gridVersion: 5);
 
-        Assert.Equal(0.05, (await store.TryGetAsync(file, gridVersion: 5))!.Value.OffsetSec);
+        Assert.Equal(0.05, (await store.TryGetAsync(file, gridVersion: 5))!.OffsetSec);
         Assert.Null(await store.TryGetAsync(file, gridVersion: 4));
     }
 }

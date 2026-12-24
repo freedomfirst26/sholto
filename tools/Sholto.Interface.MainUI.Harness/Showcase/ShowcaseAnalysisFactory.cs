@@ -18,14 +18,16 @@ public sealed class ShowcaseAnalysisFactory(IDemoWaveformFactory demo) : IShowca
 
     public BasicAnalysis Create(double seconds, double? bpm = null)
     {
-        double tempo = bpm ?? _demo.Bpm;
-        double stretch = tempo / _demo.Bpm;   // demo columns passed per column of the result
         var source = _demo.Peaks;
+        // Another tempo is the same waveform read at another rate, so the kicks still sit on the beats.
+        double tempo = bpm ?? _demo.Bpm;
+        double stretch = tempo / _demo.Bpm;
+        int rate = (int)Math.Round(source.SampleRate * stretch);
         int spp = source.SamplesPerPeak;
-        int n = (int)Math.Round(seconds * source.SampleRate / spp);
+        int n = (int)Math.Round(seconds * rate / spp);
         var peaks = new WaveformPeaks(
-            Tile(source.Min, n, stretch), Tile(source.Max, n, stretch),
-            Tile(source.Low, n, stretch), Tile(source.Mid, n, stretch), Tile(source.High, n, stretch), spp, source.SampleRate)
+            Tile(source.Min, n), Tile(source.Max, n),
+            Tile(source.Low, n), Tile(source.Mid, n), Tile(source.High, n), spp, rate)
         {
             Detail = TileDetail(source.Detail, seconds, stretch),
         };
@@ -45,24 +47,24 @@ public sealed class ShowcaseAnalysisFactory(IDemoWaveformFactory demo) : IShowca
     private WaveformDetail? TileDetail(WaveformDetail? source, double seconds, double stretch)
     {
         if (source is null || source.Columns == 0) return null;
-        int n = (int)Math.Round(seconds * source.ColumnsPerSecond);
+        int n = (int)Math.Round(seconds * source.ColumnsPerSecond * stretch);
         return new WaveformDetail(
-            TileBytes(source.Low, n, stretch), TileBytes(source.Mid, n, stretch), TileBytes(source.High, n, stretch),
-            source.SamplesPerColumn, source.SampleRate);
+            TileBytes(source.Low, n), TileBytes(source.Mid, n), TileBytes(source.High, n),
+            source.SamplesPerColumn, (int)Math.Round(source.SampleRate * stretch));
     }
 
-    private byte[] TileBytes(byte[] source, int n, double stretch)
+    private byte[] TileBytes(byte[] source, int n)
     {
         var result = new byte[n];
-        for (int i = 0; i < n; i++) result[i] = source[(long)(i * stretch) % source.Length];
+        for (int i = 0; i < n; i++) result[i] = source[i % source.Length];
         return result;
     }
 
-    private float[] Tile(float[]? source, int n, double stretch)
+    private float[] Tile(float[]? source, int n)
     {
         var result = new float[n];
         if (source is null || source.Length == 0) return result;
-        for (int i = 0; i < n; i++) result[i] = source[(long)(i * stretch) % source.Length];
+        for (int i = 0; i < n; i++) result[i] = source[i % source.Length];
         return result;
     }
 }

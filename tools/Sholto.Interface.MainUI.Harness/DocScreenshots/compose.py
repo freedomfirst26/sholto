@@ -1,29 +1,39 @@
 """Crops, labels and encodes the raw harness captures into the WebP images under pictures/.
 
-Usage: compose.py WORKDIR PICTURES_DIR. Needs Pillow (python3-pil) and the Noto Sans font."""
-import sys, os
+Usage: compose.py WORKDIR PICTURES_DIR. Needs Pillow (python3-pil) and the Noto Sans font (DejaVu Sans if it is missing)."""
+import glob, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 R=f"{os.path.abspath(sys.argv[1])}/raw"; P=sys.argv[2]
 F="/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
+if not os.path.exists(F): F="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=(18,12,26)
 def load(n): return Image.open(f"{R}/{n}.png").convert("RGB")
 def crop(im, box, s):  # box in window (1x) coordinates
     return im.crop(tuple(int(v*s) for v in box))
-def save(im, name, q=90):
-    path=f"{P}/{name}.webp"; im.save(path,"WEBP",quality=q,method=6); print(name, im.size, os.path.getsize(path)//1024,"KB")
+def save(im, name, q=90, to=P):
+    path=f"{to}/{name}.webp"; im.save(path,"WEBP",quality=q,method=6); print(name, im.size, os.path.getsize(path)//1024,"KB")
 def label(im, text, xy, size):
     d=ImageDraw.Draw(im); f=ImageFont.truetype(F,size)
     x,y=xy; l,t,r,b=d.textbbox((x,y),text,font=f); pad=int(size*.45)
     d.rounded_rectangle((l-pad,t-pad,r+pad,b+pad),radius=pad,fill=(0,0,0)); d.text((x,y),text,font=f,fill=(255,255,255))
 
-hero=load("main-The_Birthday_Massacre"); save(hero,"sholto-hero")
-# montage 2x2
-names=[("main-The_Birthday_Massacre","The Birthday Massacre"),("main-Classic","Classic"),("main-Aphex_Twin","Aphex Twin"),("main-Type_O_Negative","Type O Negative")]
-g=16; w,h=1200,900; m=Image.new("RGB",(2*w+3*g,2*h+3*g),BG)
-for i,(n,t) in enumerate(names):
-    im=load(n).resize((w,h),Image.LANCZOS); d0=ImageDraw.Draw(im); tw=d0.textlength(t,font=ImageFont.truetype(F,28)); label(im,t,(w-int(tw)-30,h-56),28)
-    m.paste(im,(g+(i%2)*(w+g), g+(i//2)*(h+g)))
-save(m,"themes-montage")
+hero=load("main-The_Birthday_Massacre")
+# Theme montage, 3x2, 2x: per theme its name on its own accent colour, then the track list's title, BPM and key columns down
+# to the selected row, then deck 1's disc and title with only the faded start of the waveform (its colours are the same in
+# every theme, so more of it makes the tiles look alike). Six of the eleven, picked by eye as the ones furthest apart.
+# Window coordinates measured from the 1060x900 harness shot: column headers from y 70, the selected row ends at y 239, deck 1's
+# waveform row starts at y 364, the stem chips end at y 555. Re-measure when the layout changes.
+names=["The Birthday Massacre","Silence Groove","The Prodigy","Aphex Twin","Serato","Dimmu Borgir"]
+THEMES=f"{os.path.dirname(os.path.abspath(__file__))}/../../../src/Sholto.Interface.MainUI/Themes"
+accents={t["name"]:t["accent"] for t in (json.load(open(f)) for f in glob.glob(f"{THEMES}/*.json")) if "name" in t and "accent" in t}
+g,band=36,96; f=ImageFont.truetype(F,64); tiles=[]
+for n in names:
+    im=load(f"theme-{n.replace(' ','_')}"); a=crop(im,(395,70,865,239),2); b=crop(im,(0,372,470,564),2)
+    t=Image.new("RGB",(a.width,band+a.height+b.height),accents[n]); t.paste(a,(0,band)); t.paste(b,(0,band+a.height))
+    ImageDraw.Draw(t).text((t.width//2,band//2),n,font=f,fill=(0,0,0),anchor="mm"); tiles.append(t)
+w,h=tiles[0].size; m=Image.new("RGB",(3*w+2*g,2*h+g),(140,140,146))  # mid grey: the gaps show on a light and a dark page
+for i,t in enumerate(tiles): m.paste(t,(i%3*(w+g),i//3*(h+g)))
+save(m.resize((1800,m.height*1800//m.width),Image.LANCZOS),"themes-montage")
 # wizard steps, 2x captures, panel crops with a margin
 save(crop(load("wiz-theme"),(130,140,1070,760),2),"wizard-theme")
 save(crop(load("wiz-wave"),(130,186,1070,713),2),"wizard-waveform")
@@ -37,9 +47,7 @@ DECK1_WAVE=(402,618)
 a=crop(load("main-3band"),(380,DECK1_WAVE[0],1200,DECK1_WAVE[1]),3); b=crop(load("main-rgb"),(380,DECK1_WAVE[0],1200,DECK1_WAVE[1]),3)
 c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
 label(c,"3-BAND",(36,a.height-90),44); label(c,"RGB",(36,2*a.height+12-90),44)
-save(c.resize((c.width*2//3,c.height*2//3),Image.LANCZOS),"waveform-styles")
-# magnet: discs, chain-link icon and the green downbeat glow, 3x
-mg=crop(load("magnet"),(0,412,860,900),3); save(mg.resize((mg.width*2//3,mg.height*2//3),Image.LANCZOS),"magnet-snap")
+save(c.resize((c.width*2//3,c.height*2//3),Image.LANCZOS),"waveform-styles",to=R)  # not published
 # annotated guide from the hero
 an=hero.copy(); d=ImageDraw.Draw(an); s=2; f=ImageFont.truetype(F,44); Y=(255,214,0)
 # Boxes in window (1x) coordinates, numbered as docs/README.md "What's on screen". Deck 1 is the upper pair.
@@ -50,9 +58,10 @@ boxes=[(1,(2,2,1198,31),(300,2)),(2,(2,66,1198,92),(600,64)),(3,(2,95,1198,327),
 for n,b,(tx,ty) in boxes:
     d.rectangle(tuple(v*s for v in b),outline=Y,width=6)
     l,t,r,bb=d.textbbox((tx*s,ty*s),str(n),font=f); d.rectangle((l-10,t-8,r+10,bb+8),fill=(0,0,0)); d.text((tx*s,ty*s),str(n),font=f,fill=Y)
-save(an,"sholto-guide-annotated")
-# live theme try-on animation
-frames=[Image.open(f"{R}/tryon-{i:02d}.png").convert("RGB").resize((640,480),Image.LANCZOS) for i in range(11)]
+save(an,"sholto-guide-annotated",to=R)  # not published
+# live theme try-on animation: the wizard with the track list blurred behind it. Cropped to stop at the panel's foot, so the
+# decks' waveforms, which keep their colours, stay out of it.
+frames=[crop(load(f"tryon-{i:02d}"),(100,20,1100,740),2).resize((1000,720),Image.LANCZOS) for i in range(11)]
 path=f"{P}/theme-tryon.webp"; frames[0].save(path,"WEBP",save_all=True,append_images=frames[1:],duration=1100,loop=0,quality=80,method=6)
 print("theme-tryon", os.path.getsize(path)//1024,"KB")
 # Glance deck slots: the header strip, full width, 2x, one deck playing with the other empty (the target), then the same deck loaded and paused
@@ -71,8 +80,10 @@ save(crop(load("glance-chips-hero-both"),(50,152,1150,552),2),"glance-chips")
 save(crop(load("glance-track-list"),(50,152,470,492),2),"glance-track-list")
 save(crop(load("glance-initials"),(50,152,1150,452),2),"glance-initials")
 save(crop(load("glance-tokens"),(50,152,1150,452),2),"glance-tokens")
-# Settings ▸ Platter feel: the whole panel (the Backspin time and Backspin distance knobs), 2x. Window coordinates measured from the harness shot: the panel runs x 301-899, y 236-659.
-save(crop(load("settings-platter"),(290,226,910,670),2),"settings-platter-feel")
+# Settings ▸ Settings…: the whole panel (the two Backspin knobs and the AI assistant switch), 2x, then the switch's card
+# alone. Window coordinates measured from the harness shot: the panel runs x 300-900, y 187-713, the card x 323-877, y 533-608.
+save(crop(load("settings-platter"),(290,177,910,723),2),"settings-platter-feel")
+save(crop(load("settings-platter"),(313,523,887,618),2),"ai-assistant-switch")
 # A recording just stopped: the toast with the saved file's full path and "Click to open the folder", 2x. The toast
 # runs x 337-863, y 805-859.
 save(crop(load("mix-saved"),(325,795,875,869),2),"mix-saved-toast")
@@ -91,21 +102,27 @@ save(crop(load("system-report"),(280,113,920,787),2),"system-report")
 # margin above and 6 px below (the section map starts there), 2x. Measured from the harness shot (window coordinates):
 # the ring runs the full width from y 62 to 108, the card from y 137 to 290. Re-measure when the layout or the card changes.
 save(crop(load("tour-library"),(0,62-24,1200,290+6),2),"tour-library")
+# Magnalock's switch: the strip between the decks, from the chain to the offset, on (open chain) above off (slashed), 2x.
+# Window coordinates: the strip runs y 582-618 at 1200x900, the chain centred on x 395. Re-measure when the layout changes.
+ms=[crop(load(n),(360,582,850,618),2) for n in ("magnalock-on","magnalock-off")]
+c=Image.new("RGB",(ms[0].width,ms[0].height*2+12),BG); c.paste(ms[0],(0,0)); c.paste(ms[1],(0,ms[0].height+12))
+save(c,"magnalock-switch")
 # Key lock: each deck's title, key chip and lock, deck 1 (Key lock off, open padlock) above deck 2 (on, closed padlock
 # in the accent), 2x. Window coordinates measured from the harness shot: the deck 1 key chip is centred on y 498, deck 2's on
 # y 814 (each crop takes the title above it). Re-measure when the deck layout changes.
 k=load("key-lock"); a=crop(k,(160,400,400,520),2); b=crop(k,(160,716,400,836),2)
 c=Image.new("RGB",(a.width,a.height*2+12),BG); c.paste(a,(0,0)); c.paste(b,(0,a.height+12))
 save(c,"key-lock")
-# Memory cues and saved loops: deck 1's section map and waveform row with the memory panel open over the disc, 2x.
+# Memory cues and saved loops: deck 1's section map and waveform row with the slide-out on its memory side, 2x.
 # Window coordinates measured from the harness shot: deck 1's section map labels from y 298, its waveform row ending at
 # y 584. Re-measure when the deck layout changes.
 save(crop(load("memory"),(0,296,1200,584),2),"memory-cues")
-# Hot-cue tab: deck 1's right edge with the tab closed, then the same spot with the pane slid out, stacked, 2x.
-# Window coordinates measured from the harness shot: the pane and its tab run x 966-1200, y 364-566, the memory chip from
-# x 874, the waveform row ends at y 582. Re-measure when the deck layout changes.
-t=crop(load("cue-tab"),(860,364,1200,582),2); o=crop(load("cue-pane"),(860,364,1200,582),2)
-c=Image.new("RGB",(t.width,t.height*2+12),BG); c.paste(t,(0,0)); c.paste(o,(0,t.height+12))
+# Hot-cue tab: deck 1's right edge with the tab closed, hovered, then with the list slid out, stacked, 2x.
+# Window coordinates measured from the harness shot: the pane and its tab run x 966-1200, y 364-582; the crop starts at
+# x 860, the waveform row ends at y 582. Re-measure when the deck layout changes.
+shots=[crop(load(n),(860,364,1200,582),2) for n in ("cue-tab","cue-hover","cue-pane")]
+t=shots[0]; c=Image.new("RGB",(t.width,t.height*3+24),BG)
+for i,s in enumerate(shots): c.paste(s,(0,i*(t.height+12)))
 save(c,"cue-tab")
 # The controller guide, whole window, 1x
 save(load("faceplate"),"sholto-faceplate")
@@ -115,9 +132,12 @@ save(load("faceplate"),"sholto-faceplate")
 a=crop(load("stem-bands-up"),(12,388,168,560),2); b=crop(load("stem-bands-down"),(12,388,168,560),2)
 c=Image.new("RGB",(a.width*2+12,a.height),BG); c.paste(a,(0,0)); c.paste(b,(a.width+12,0))
 save(c,"stem-band-down")
+# Stems being made: deck 1's disc, title and status chip, 2x. Window coordinates as for the stem bands above, wide enough for the title.
+save(crop(load("stems-making"),(12,388,400,560),2),"stems-processing")
 # Vocal clash: both decks' waveform rows and the badge between them, a clash 2 bars ahead hatched red on both, 2x.
 # Window coordinates measured from the harness shot: deck 1's waveform row from y 365 to deck 2's bottom at 900.
-save(crop(load("clash-soon"),(0,365,1200,900),2),"vocal-clash")
+soon=max((load(f"clash-soon-{i}") for i in range(4)),key=lambda im:sum(crop(im,(856,587,1084,613),2).resize((1,1),Image.BOX).getpixel((0,0))))
+save(crop(soon,(0,365,1200,900),2),"vocal-clash")
 # The badge's three faces, stacked: counting down (8 bars), clashing now, no vocal map. Window coordinates: the badge
 # sits at x 856-1084, y 587-613 in the strip between the decks. Re-measure when the layout changes.
 bs=[crop(load(n),(850,583,1090,617),2) for n in ("clash-ahead","clash-now","clash-unknown")]

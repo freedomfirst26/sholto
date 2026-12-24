@@ -9,8 +9,8 @@ namespace Sholto.McpBridge.Tests.Relay;
 public sealed class ToolRelayTests
 {
     private const string NotReachable =
-        "Sholto is not reachable: nothing is listening on /run/x.sock. Start Sholto with \"Features\": { \"Mcp\": true } " +
-        "in ~/.config/sholto/settings.json, then try again.";
+        "Sholto is not reachable: nothing is listening on /run/x.sock. Start Sholto and check that AI assistant " +
+        "is on in Settings ▸ Settings…, then try again.";
 
     [Fact]
     public async Task With_no_app_the_list_is_only_connection_status()
@@ -19,7 +19,7 @@ public sealed class ToolRelayTests
 
         var tool = Assert.Single(list.Tools);
         Assert.Equal("connection_status", tool.Name);
-        Assert.Equal("Says whether Sholto is running with its MCP flag on, and where the bridge is looking for it.", tool.Description);
+        Assert.Equal("Says whether Sholto is running with its AI assistant switch on, and where the bridge is looking for it.", tool.Description);
     }
 
     [Fact]

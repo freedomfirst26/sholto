@@ -1,10 +1,8 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
-using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 using Sholto.Data.Surface;
 using Sholto.Data.Transitions;
@@ -18,21 +16,20 @@ namespace Sholto.Interface.Controller;
 /// alone while a loop-in is pending, and the edge being adjusted with the jog blinks while the other stays lit), PLAY
 /// on the deck queued for a phrase transition blinks with the transition's blink phase until the line (then returns
 /// to the deck's play state), the track-loaded light follows the deck holding a track, each channel meter follows the deck's post-fader level, the cue buttons light with headphone/master
-/// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), the BEAT FX
-/// section's FX ON/OFF light follows the Beat FX unit (lit while it is on), and the pad page lights its page light and puts the hardware into the same pad mode. Pad
+/// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), and the
+/// pad page lights its page light and puts the hardware into the same pad mode. Pad
 /// lights are on/off only (the cue colours are shown on screen). Each page's pads: HOT CUE lights each
-/// pad with a saved cue; PAD FX1 pad 1 is the echo (lit while on), pads 2-7 are always lit and pad 8 stays dark;
+/// pad with a saved cue; PAD FX1 pads 1-7 are always lit and pad 8 stays dark;
 /// BEAT JUMP and BEAT LOOP pads are all lit; SAMPLER pads 1-3 are lit while their stem is audible and
 /// pads 5-7 while it is the only audible one; KEY SHIFT pad 1 is lit while the deck's Key lock is on and
 /// pads 2-8 stay dark; KEYBOARD and PAD FX2 pads have no job and stay dark.</summary>
 public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber subscriber, ILoopLightBlinker loopLights)
     : IControllerFeedback, IEventHandler<DeckLoopEditChanged>,
-      IEventHandler<DeckPlayStateChanged>, IEventHandler<StemMuteChanged>, IEventHandler<EchoChanged>,
+      IEventHandler<DeckPlayStateChanged>, IEventHandler<StemMuteChanged>,
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
       IEventHandler<DeckCueLightChanged>, IEventHandler<DeckLoopChanged>, IEventHandler<DeckContentChanged>,
-      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>,
-      IEventHandler<BeatFxChanged>
+      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>
 {
     private const int Decks = 2;
     private const int PadsPerPage = 8;
@@ -57,14 +54,12 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private readonly bool[] _play = new bool[Decks];
     private readonly bool[] _loaded = new bool[Decks];
     private readonly bool[,] _stemLit = new bool[Decks, StemMuteChanged.StemsPerDeck];
-    private readonly bool[] _echo = new bool[Decks];
     private readonly bool[] _keyLock = new bool[Decks];
     private readonly PadLight[,] _hotCueLight = new PadLight[Decks, PadsPerPage];
     private readonly bool[] _headphoneCue = new bool[Decks];
     private readonly bool[] _transportCue = new bool[Decks];
     private readonly PadPage[] _padPage = [PadPage.HotCue, PadPage.HotCue];
     private bool _masterCue;
-    private bool _beatFxOn;
     // The deck whose PLAY blinks because it is queued for a phrase transition (-1 = none), and the blink phase.
     private int _queuedDeck = -1;
     private bool _queueFlashOn;
@@ -76,7 +71,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         Unsubscribe();
         _subscriptions.Add(_subscriber.Subscribe<DeckPlayStateChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StemMuteChanged>(this));
-        _subscriptions.Add(_subscriber.Subscribe<EchoChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<HeadphoneCueChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<MasterCueChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<PadPageChanged>(this));
@@ -89,7 +83,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Add(_subscriber.Subscribe<DeckLevelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckKeyLockChanged>(this));
-        _subscriptions.Add(_subscriber.Subscribe<BeatFxChanged>(this));
         // Nothing publishes the pads that are always lit, so paint them here (and again on a reconnect,
         // which resubscribes).
         for (var deck = 0; deck < Decks; deck++)
@@ -111,7 +104,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             _loopLights.Reapply(deck);
             _surface.SetTrackLoadedLight(deck, _loaded[deck]);
             PaintHotCuePads(deck);
-            PaintEchoPad(deck);
             PaintSamplerPads(deck);
             PaintStaticPads(deck);
             PaintKeyLockPad(deck);
@@ -120,7 +112,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             _surface.SetPadPage(deck, _padPage[deck]);
         }
         _surface.SetMasterCueLight(_masterCue);
-        _surface.SetBeatFxLight(_beatFxOn);
     }
 
     /// <summary>The App's Inspect mode ended: no state changed while it was on (the controller's commands
@@ -188,13 +179,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         PaintSamplerPads(e.Deck);
     }
 
-    public void Handle(in EchoChanged e)
-    {
-        if (!InRange(e.Deck)) return;
-        _echo[e.Deck] = e.On;
-        PaintEchoPad(e.Deck);
-    }
-
     public void Handle(in DeckKeyLockChanged e)
     {
         if (!InRange(e.Deck)) return;
@@ -231,12 +215,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _surface.SetMasterCueLight(e.On);
     }
 
-    public void Handle(in BeatFxChanged e)
-    {
-        _beatFxOn = e.On;
-        _surface.SetBeatFxLight(e.On);
-    }
-
     public void Handle(in PadPageChanged e)
     {
         if (!InRange(e.Deck)) return;
@@ -255,9 +233,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         for (var pad = 0; pad < PadsPerPage; pad++)
             _surface.SetPadLight(deck, PadPage.HotCue, pad, _hotCueLight[deck, pad]);
     }
-
-    private void PaintEchoPad(int deck) =>
-        _surface.SetPadLight(deck, PadPage.PadFx1, EchoPad, _echo[deck] ? PadLight.On : PadLight.Off);
 
     private void PaintKeyLockPad(int deck) =>
         _surface.SetPadLight(deck, PadPage.KeyShift, KeyLockPad, _keyLock[deck] ? PadLight.On : PadLight.Off);
@@ -280,11 +255,12 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         return true;
     }
 
-    /// <summary>The pads no event drives: the roll, crush, trans, reverb, flanger and filter pads are always lit, and so is every BEAT JUMP and BEAT LOOP
+    /// <summary>The pads no event drives: the echo, roll, crush, trans, reverb, flanger and filter pads are always lit, and so is every BEAT JUMP and BEAT LOOP
     /// pad; every pad of the pages with no job (KEYBOARD, PAD FX2) is dark, and so are KEY SHIFT pads 2-8
     /// (pad 1 follows Key lock, see <see cref="PaintKeyLockPad"/>).</summary>
     private void PaintStaticPads(int deck)
     {
+        _surface.SetPadLight(deck, PadPage.PadFx1, EchoPad, PadLight.On);
         _surface.SetPadLight(deck, PadPage.PadFx1, RollPad, PadLight.On);
         _surface.SetPadLight(deck, PadPage.PadFx1, CrushPad, PadLight.On);
         _surface.SetPadLight(deck, PadPage.PadFx1, TransPad, PadLight.On);

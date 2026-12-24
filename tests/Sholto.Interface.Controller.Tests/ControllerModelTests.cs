@@ -167,19 +167,6 @@ public class ControllerModelTests
         Assert.True(shift.Pressed);
     }
 
-    // Captured on hardware 2026-09-09 with SHOLTO_MIDI_LOG=1: the FX ON/OFF button sent ch=06 0x47 (status
-    // 0x95); Mixxx's DDJ-FLX4 values say ch=05 (0x94). Both toggle the Beat FX unit on the press; the release
-    // means nothing.
-    [Theory]
-    [InlineData(5)]
-    [InlineData(6)]
-    public void Flx4_FxOnOff_PressTogglesBeatFx_ReleaseIsNothing(int channel)
-    {
-        var mapping = new DdjFlx4Mapping();
-        Assert.IsType<ControllerEvent.BeatFxOnOffPressed>(mapping.Translate(new NoteEvent(channel, 0x47, 127, IsDown: true)));
-        Assert.Null(mapping.Translate(new NoteEvent(channel, 0x47, 0, IsDown: false)));
-    }
-
     // ---- pad-mode forcing: the App's page wins over the hardware's own ------------
 
     [Theory]

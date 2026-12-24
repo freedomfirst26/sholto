@@ -128,7 +128,7 @@
         "body": "The red line with a flag is your memory cue, saved with the song. Press [ or ] to jump between them." },
       { "id": "waveform.hotcues", "target": "deck.cueTab", "deck": 0,
         "title": "The hot-cue tab",
-        "body": "Click the tab on the deck's right edge to slide out eight hot-cue pads. Click one to set a cue, click it again to name or colour it." }
+        "body": "Your hot-cue list peeps out at the deck's right edge. Click it, then a row to set, name or colour a cue; the flag at its top lists your memory cues." }
     ] },
 
   { "id": "tuner", "title": "Beatgrid and BPM tuner", "icon": "TourTunerGlyph", "essential": false, "need": "deckLoaded",
@@ -160,8 +160,8 @@
         "title": "Stems",
         "body": "VOX, INST and DRMS are lit while you hear that part. A hollow chip means that part is muted." },
       { "id": "stems.status", "target": "deck.stemStatus", "deck": 0,
-        "title": "Making stems",
-        "body": "Stems are made when a song loads. This shows whether they are queued, separating or failed." },
+        "title": "Processing stems",
+        "body": "Stems are made when a song loads. This shows whether they are queued, processing or failed." },
       { "id": "stems.effects", "target": "deck.effects", "deck": 0,
         "title": "Held effects",
         "body": "Echo, Roll, Crush and Trans show here while you hold them." },
@@ -177,7 +177,7 @@
         "body": "When the green circle sits on the centre tick, the beats of both decks land together." },
       { "id": "mixing.magnet", "target": "sync.magnet",
         "title": "Magnalock",
-        "body": "An open chain means Magnalock is ready. A closed chain on green means the decks are locked." },
+        "body": "An open chain means Magnalock is ready; a closed chain on green means the decks are locked. Click the chain to turn it off or on." },
       { "id": "mixing.mute", "target": "deck", "deck": 1,
         "title": "Turned down",
         "body": "A deck turned all the way down washes red, so you know it can't be heard." }

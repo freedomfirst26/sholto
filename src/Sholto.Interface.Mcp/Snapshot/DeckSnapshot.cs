@@ -20,6 +20,10 @@ public sealed class DeckSnapshot(int deck)
     public DeckSectionsChanged Sections { get; set; } = new(deck, [], default!, 0, 0, 0);
     public HotCue[] HotCues { get; set; } = [];
 
+    /// <summary>The track's memory cues and saved loops, by start. A new array each time the app changes them. An id below
+    /// zero is provisional: the library has not confirmed that point yet.</summary>
+    public MemoryPoint[] MemoryPoints { get; set; } = [];
+
     /// <summary>0 drums, 1 vocals, 2 instrumental.</summary>
     public bool[] StemMuted { get; } = new bool[3];
 
@@ -29,6 +33,9 @@ public sealed class DeckSnapshot(int deck)
 
     /// <summary>The last load the app took; a tool clears it before it loads.</summary>
     public LoadAccepted? LastLoadAccepted { get; set; }
+
+    /// <summary>The last load the app left alone because the deck already held the track; a tool clears it before it loads.</summary>
+    public TrackAlreadyOnDeck? LastAlreadyOnDeck { get; set; }
 
     /// <summary>The last load that failed; a tool clears it before it loads.</summary>
     public TrackLoadFailed? LastLoadFailure { get; set; }

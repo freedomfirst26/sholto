@@ -106,6 +106,14 @@ public class SholtoOptionsTests
     }
 
     [Fact]
+    public void Halving_a_loop_with_no_tempo_stops_at_the_manual_loop_minimum()
+    {
+        var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions());
+
+        Assert.Equal(options.ManualLoop.Value.MinLengthSec, options.Loop.Value.MinLengthSec);
+    }
+
+    [Fact]
     public void The_memory_cue_options_are_registered_at_their_defaults()
     {
         var options = new SholtoOptions(new RecordingLogFactory(), new Sholto.Interface.MainUI.Configuration.FeatureOptions()).MemoryCue.Value;

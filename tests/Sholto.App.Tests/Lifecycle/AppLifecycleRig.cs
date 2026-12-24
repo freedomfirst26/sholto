@@ -98,6 +98,7 @@ internal sealed class AppLifecycleRig
         AutoGain = new DeckAutoGain(new DeckPair(Library.Deck1, Library.Deck2), new AutoGainLevel(Options.Create(new AutoGainOptions())),
             Library.Bus, new ManualFrameClock(), Options.Create(new AutoGainOptions()));
         AutoGain.Start();
+        Magnalock = new MagnalockSwitch(Library.Bus, Options.Create(new MagnetismOptions()));
         Enumerator = new FakeAudioOutputEnumerator(devices ?? []);
         DeckMemory = new DeckMemory(new DeckPair(Library.Deck1, Library.Deck2),
             new DeckTrackSaves(new DeckPair(Library.Deck1, Library.Deck2), Library.Library, appThread, new MarkerWriteQueue(), Logs.Create("Memory")), appThread, Library.Bus,
@@ -116,6 +117,7 @@ internal sealed class AppLifecycleRig
             new KeyLockSettings(new DeckPair(Library.Deck1, Library.Deck2),
                 [SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "0", "KeyLock"), SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "1", "KeyLock")]),
             new AutoGainSettings(AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
+            new MagnalockSettings(Magnalock, SavedSwitch(SettingsKeys.Magnalock, "Magnalock")),
             new TrackListPersistence(
                 Database, Library.Library, TrackListPreference, LegacyShortlistPreference, TrackList, Codec, appThread,
                 Logs.Create("TrackList"), Logs.Create("Shortlist")),
@@ -158,6 +160,7 @@ internal sealed class AppLifecycleRig
     public SavedTrackListCodec Codec { get; } = new();
     public BackspinFeel BackspinFeel { get; }
     public DeckAutoGain AutoGain { get; }
+    public MagnalockSwitch Magnalock { get; }
     public FakeAudioOutputEnumerator Enumerator { get; }
     public RecordingAudioOutput Audio { get; } = new();
     public DeckMemory DeckMemory { get; }

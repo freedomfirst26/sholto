@@ -50,7 +50,7 @@ internal sealed class TransitionSim
         Lines = new PhraseLines(Decks, options);
         Recency = new JogRecency(Clock, Options.Create(new ScratchOptions()));
         Magnet = new MagnetSnapFactory().Create(Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
-            new RecordingLogFactory().Create("Magnet"), new BarPhaseError());
+            new RecordingLogFactory().Create("Magnet"), new BarPhaseError(), Magnalock);
         var bus = new DataBus(new ThrowingFailureSink());
         bus.Subscribe(_events);
         var automation = new GateAutomation(Decks);
@@ -76,6 +76,8 @@ internal sealed class TransitionSim
     public TransitionOptions Transition { get; } = new();
 
     public JogRecency Recency { get; }
+
+    public IMagnalockSwitch Magnalock { get; } = new MagnalockSwitch(new DataBus(new ThrowingFailureSink()), Options.Create(new MagnetismOptions()));
 
     public IMagnetSnap Magnet { get; }
 

@@ -123,7 +123,7 @@ public class SavedPositionsFollowGridTests
     [Fact]
     public void BpmClicksFromAnEarlierSessionAreUndoneToo()
     {
-        var grid = Load(new ImportedGridAdjustmentStore(null) { Saved = (128.5, 0.0) });
+        var grid = Load(new ImportedGridAdjustmentStore(null) { Saved = new(128.5, 0.0) });
         _start = DetectedDownbeat + 500 * 60.0 / 128.5;   // where the clicks left beat 500
         _end = _start + 4 * 60.0 / 128.5;
 
@@ -138,8 +138,8 @@ public class SavedPositionsFollowGridTests
     [InlineData(true)]
     public void ResetOfAnImportedHalfTempoGridLeavesCuesOnTheirAudio(bool importedInAnEarlierSession)
     {
-        var store = new ImportedGridAdjustmentStore((64, DetectedDownbeat));
-        if (importedInAnEarlierSession) store.Saved = (64, 0.0);
+        var store = new ImportedGridAdjustmentStore(new(64, DetectedDownbeat));
+        if (importedInAnEarlierSession) store.Saved = new(64, 0.0);
         var grid = Load(store);
         SaveLoopNear(120);
         var start = _start;

@@ -4,7 +4,6 @@ using Sholto.Data.Messaging;
 using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 using Sholto.Data.Surface;
-using Sholto.App.BeatFx;
 using Sholto.App.Decks;
 using Sholto.App.Mixer;
 using Sholto.Data.Effects;
@@ -12,17 +11,18 @@ using Sholto.Data.Effects;
 namespace Sholto.App.Performance;
 
 /// <summary>Executes the pad commands: the hot-cue pads, beat jump and its size, the stem mute and solo pads, the
-/// echo pad, the roll pad and the pad-mode presses (which tell <see cref="ICueRouting"/> the new page; the LEDs
-/// follow its event). Depends on <see cref="IDecks"/>, <see cref="ICueRouting"/>, <see cref="IDeckHotCues"/> and
-/// <see cref="IBeatJumpSize"/>.</summary>
+/// held pad effects and their length, and the pad-mode presses (which tell <see cref="ICueRouting"/> the new page; the LEDs
+/// follow its event). Depends on <see cref="IDecks"/>, <see cref="ICueRouting"/>, <see cref="IDeckHotCues"/>,
+/// <see cref="IBeatJumpSize"/> and <see cref="IPadEffectLengths"/>.</summary>
 public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDeckHotCues hotCues, IBeatJumpSize beatJumpSize,
-    IBeatFxLengths beatFx) :
+    IPadEffectLengths effectLengths) :
     ICommandHandler<ToggleStem>,
     ICommandHandler<HoldEcho>,
     ICommandHandler<HoldRoll>,
     ICommandHandler<HoldCrush>,
     ICommandHandler<HoldTrans>,
     ICommandHandler<HoldPadEffect>,
+    ICommandHandler<ChangePadEffectLength>,
     ICommandHandler<SelectPadPage>,
     ICommandHandler<PressHotCue>,
     ICommandHandler<DeleteHotCue>,
@@ -38,7 +38,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     private readonly ICueRouting _cueRouting = cueRouting;
     private readonly IDeckHotCues _hotCues = hotCues;
     private readonly IBeatJumpSize _beatJumpSize = beatJumpSize;
-    private readonly IBeatFxLengths _beatFx = beatFx;
+    private readonly IPadEffectLengths _effectLengths = effectLengths;
 
     public void Handle(in ToggleStem command)
     {
@@ -103,7 +103,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// the echo and leaves its tail to ring out (the deck's SetEcho(false)).</summary>
     public void Handle(in HoldEcho command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, DeckEffectIds.Echo);
+        if (command.Pressed) _effectLengths.Select(command.Deck, DeckEffectIds.Echo);
         _decks.DeckFor(command.Deck).EchoActive = command.Pressed;
     }
 
@@ -111,7 +111,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// the generic SetParam seam and publishes the change).</summary>
     public void Handle(in HoldRoll command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, DeckEffectIds.Roll);
+        if (command.Pressed) _effectLengths.Select(command.Deck, DeckEffectIds.Roll);
         _decks.DeckFor(command.Deck).RollActive = command.Pressed;
     }
 
@@ -122,7 +122,7 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// <summary>Trans is a hold like roll: press gates the deck on the beat, release opens it again.</summary>
     public void Handle(in HoldTrans command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, DeckEffectIds.Trans);
+        if (command.Pressed) _effectLengths.Select(command.Deck, DeckEffectIds.Trans);
         _decks.DeckFor(command.Deck).TransActive = command.Pressed;
     }
 
@@ -130,9 +130,11 @@ public sealed class PadCommandHandlers(IDecks decks, ICueRouting cueRouting, IDe
     /// makes it the one BEAT ◀ ▶ steer, release lets go (the reverb's tail rings out; the others ramp back to dry).</summary>
     public void Handle(in HoldPadEffect command)
     {
-        if (command.Pressed) _beatFx.Select(command.Deck, command.EffectId);
+        if (command.Pressed) _effectLengths.Select(command.Deck, command.EffectId);
         _decks.DeckFor(command.Deck).SetPadEffectActive(command.EffectId, command.Pressed);
     }
+
+    public void Handle(in ChangePadEffectLength command) => _effectLengths.Step(command.Deck, command.Steps);
 
     public void Handle(in SelectPadPage command) => _cueRouting.SelectPadPage(command.Deck, command.Page);
 }

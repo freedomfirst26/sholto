@@ -10,7 +10,8 @@ namespace Sholto.Interface.Mcp.CueTools;
 
 /// <summary>Moves the playhead to a saved hot cue. It seeks rather than pressing the pad: a press on an empty pad would
 /// save a cue there, and a press on a stopped deck would start it.</summary>
-public sealed class JumpToHotCueTool(ICommandSender sender, IAppSnapshot snapshot, IToolReplies replies, IOptions<McpOptions> options) : IMcpTool
+public sealed class JumpToHotCueTool(ICommandSender sender, IAppSnapshot snapshot, IToolReplies replies,
+    IPlayheadLanding landing, IOptions<McpOptions> options) : IMcpTool
 {
     private const string Name = "jump_to_hot_cue";
 
@@ -30,6 +31,7 @@ public sealed class JumpToHotCueTool(ICommandSender sender, IAppSnapshot snapsho
     private readonly ICommandSender _sender = sender;
     private readonly IAppSnapshot _snapshot = snapshot;
     private readonly IToolReplies _replies = replies;
+    private readonly IPlayheadLanding _landing = landing;
     private readonly McpOptions _options = options.Value;
 
     public ToolDescriptor Descriptor { get; } = new(Name,
@@ -50,18 +52,9 @@ public sealed class JumpToHotCueTool(ICommandSender sender, IAppSnapshot snapsho
                 $"deck {deck + 1} is playing and a jump would cut what is heard; call it again with while_playing: true"));
 
         _sender.Send(new SeekDeck(deck, cue.PositionSec, new Origin(InterfaceIds.Mcp, Name, "call", deck)));
-        return new ToolOutcome(() => HasLanded(deck, cue.PositionSec), TimeSpan.FromSeconds(_options.SeekWaitSeconds), reached => reached
+        return new ToolOutcome(() => _landing.HasLanded(deck, cue.PositionSec), TimeSpan.FromSeconds(_options.SeekWaitSeconds), reached => reached
             ? _replies.Deck(deck, $"at hot cue {pad + 1}")
             : _replies.Error(string.Create(CultureInfo.InvariantCulture,
                 $"the playhead did not reach hot cue {pad + 1} within {_options.SeekWaitSeconds} s")));
-    }
-
-    // A playing deck has already moved on past the cue by the time it is looked at, by at most the wait itself.
-    private bool HasLanded(int deck, double target)
-    {
-        var state = _snapshot.Deck(deck);
-        var past = state.Frame.PlaybackSeconds - target;
-        var playedOn = state.IsPlaying ? _options.SeekWaitSeconds * Math.Max(1, state.Frame.PlaybackSpeed) : 0;
-        return past >= -_options.SeekToleranceSeconds && past <= _options.SeekToleranceSeconds + playedOn;
     }
 }

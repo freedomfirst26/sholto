@@ -4,6 +4,7 @@ using Sholto.Data.Decks;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
+using Sholto.Data.Transitions;
 using Sholto.Interface.Mcp.DeckTools;
 using Sholto.Interface.Mcp.Tests.Doubles;
 using Sholto.Interface.Mcp.Tooling;
@@ -240,28 +241,26 @@ public sealed class DeckToolsTests
     // ---- set_tempo -----------------------------------------------------------------------------
 
     [Fact]
-    public void Set_tempo_computes_the_fader_position()
+    public void Set_tempo_sends_the_BPM_asked_for()
     {
         SetTempo(0, effectiveBpm: 120);
 
         var outcome = Call("set_tempo", """{"deck":1,"bpm":126}""");
 
-        var sent = Assert.IsType<SetTempo>(Assert.Single(_sender.Sent));
-        Assert.Equal(0.75, sent.Position, 9);
-        Assert.Equal(new Origin(InterfaceIds.Mcp, "set_tempo", "call", 0), sent.Origin);
+        Assert.Equal(new SetTempoBpm(0, 126, new Origin(InterfaceIds.Mcp, "set_tempo", "call", 0)), Assert.Single(_sender.Sent));
         SetTempo(0, effectiveBpm: 126, speed: 1.05);
         _harness.Finish(outcome);
         Assert.Equal(["deck:0:tempo set"], _replies.Calls);
     }
 
     [Fact]
-    public void Set_tempo_starts_from_the_middle_of_the_fader_when_the_deck_is_already_shifted()
+    public void Set_tempo_measures_the_range_from_the_middle_of_the_fader_when_the_deck_is_already_shifted()
     {
         SetTempo(0, effectiveBpm: 126, speed: 1.05);
 
         Call("set_tempo", """{"deck":1,"bpm":114}""");
 
-        Assert.Equal(0.25, Assert.IsType<SetTempo>(Assert.Single(_sender.Sent)).Position, 9);
+        Assert.Equal(114, SentBpm());
     }
 
     [Fact]
@@ -272,7 +271,7 @@ public sealed class DeckToolsTests
 
         Call("set_tempo", """{"deck":1,"bpm":31.5}""");
 
-        Assert.Equal(0.75, Assert.IsType<SetTempo>(Assert.Single(_sender.Sent)).Position, 9);
+        Assert.Equal(31.5, SentBpm());
     }
 
     [Fact]
@@ -282,19 +281,19 @@ public sealed class DeckToolsTests
 
         Call("set_tempo", """{"deck":1,"bpm":126}""");
 
-        Assert.Equal(0.75, Assert.IsType<SetTempo>(Assert.Single(_sender.Sent)).Position, 9);
+        Assert.Equal(126, SentBpm());
     }
 
     [Theory]
-    [InlineData("""{"deck":1,"bpm":108}""", 0)]
-    [InlineData("""{"deck":1,"bpm":132}""", 1)]
-    public void Set_tempo_reaches_both_ends_of_the_range(string arguments, double position)
+    [InlineData("""{"deck":1,"bpm":108}""", 108)]
+    [InlineData("""{"deck":1,"bpm":132}""", 132)]
+    public void Set_tempo_reaches_both_ends_of_the_range(string arguments, double bpm)
     {
         SetTempo(0, effectiveBpm: 120);
 
         Call("set_tempo", arguments);
 
-        Assert.Equal(position, Assert.IsType<SetTempo>(Assert.Single(_sender.Sent)).Position, 9);
+        Assert.Equal(bpm, SentBpm());
     }
 
     [Fact]
@@ -318,15 +317,56 @@ public sealed class DeckToolsTests
     }
 
     [Fact]
-    public void Set_tempo_that_did_not_take_says_soft_takeover()
+    public void Set_tempo_that_did_not_take_says_where_the_deck_stayed()
     {
         SetTempo(0, effectiveBpm: 120);
 
         _harness.Finish(Call("set_tempo", """{"deck":1,"bpm":126}"""));
 
-        var call = Assert.Single(_replies.Calls);
-        Assert.StartsWith("error:deck 1 stayed at 120.00 BPM", call);
-        Assert.Contains("soft takeover", call);
+        Assert.Equal(["error:deck 1 stayed at 120.00 BPM"], _replies.Calls);
+    }
+
+    [Theory]
+    [InlineData(TransitionStage.Armed, "deck 2 is queued to come in on deck 1 and will take its tempo: cancel the transition first, or set deck 1's tempo")]
+    [InlineData(TransitionStage.PreRoll, "deck 2 is queued to come in on deck 1 and will take its tempo: cancel the transition first, or set deck 1's tempo")]
+    [InlineData(TransitionStage.Running, "deck 2 is coming in on deck 1 and takes its tempo: wait for the transition to finish, or set deck 1's tempo")]
+    public void Set_tempo_is_refused_on_the_deck_a_transition_brings_in(TransitionStage stage, string why)
+    {
+        SetTempo(1, effectiveBpm: 120);
+        SetTransition(stage, toDeck: 1);
+
+        Call("set_tempo", """{"deck":2,"bpm":126}""");
+
+        AssertRefused(why);
+    }
+
+    [Theory]
+    [InlineData(TransitionStage.Armed)]
+    [InlineData(TransitionStage.PreRoll)]
+    [InlineData(TransitionStage.Running)]
+    public void Set_tempo_is_allowed_on_the_deck_a_transition_takes_out(TransitionStage stage)
+    {
+        SetTempo(0, effectiveBpm: 120);
+        SetTransition(stage, toDeck: 1);
+
+        Call("set_tempo", """{"deck":1,"bpm":126}""");
+
+        Assert.Equal(126, SentBpm());
+    }
+
+    [Theory]
+    [InlineData(TransitionStage.Idle)]
+    [InlineData(TransitionStage.Done)]
+    [InlineData(TransitionStage.Cancelled)]
+    [InlineData(TransitionStage.Refused)]
+    public void Set_tempo_is_allowed_when_no_transition_is_under_way(TransitionStage stage)
+    {
+        SetTempo(1, effectiveBpm: 120);
+        SetTransition(stage, toDeck: 1);
+
+        Call("set_tempo", """{"deck":2,"bpm":126}""");
+
+        Assert.Equal(126, SentBpm());
     }
 
     // ---- sync ----------------------------------------------------------------------------------
@@ -379,6 +419,11 @@ public sealed class DeckToolsTests
         Assert.Empty(_sender.Sent);
         Assert.Equal([$"error:{message}"], _replies.Calls);
     }
+
+    private double SentBpm() => Assert.IsType<SetTempoBpm>(Assert.Single(_sender.Sent)).Bpm;
+
+    private void SetTransition(TransitionStage stage, int toDeck) =>
+        _snapshot.Mix.Transition = new TransitionChanged(stage, 1 - toDeck, toDeck, 0, 0, 0, 0, 0, false, TransitionRefusal.None);
 
     private void Load(int deck, TimeSpan? duration = null) =>
         _snapshot.Deck(deck).Content = new DeckContentChanged(deck,

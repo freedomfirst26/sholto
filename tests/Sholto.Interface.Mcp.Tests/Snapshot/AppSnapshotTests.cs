@@ -1,3 +1,4 @@
+using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Health;
 using Sholto.Data.Loading;
@@ -7,6 +8,7 @@ using Sholto.Data.SetLists;
 using Sholto.Data.Stems;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tests.Doubles;
+using Sholto.TestSupport.Allocation;
 
 namespace Sholto.Interface.Mcp.Tests.Snapshot;
 
@@ -94,6 +96,32 @@ public sealed class AppSnapshotTests : IDisposable
     }
 
     [Fact]
+    public void A_track_already_on_the_deck_is_kept_for_its_deck()
+    {
+        _snapshot.Start();
+        var already = new TrackAlreadyOnDeck(0, "/m/a.flac");
+
+        _bus.Publish(already);
+
+        Assert.Equal(already, _snapshot.Deck(0).LastAlreadyOnDeck);
+        Assert.Null(_snapshot.Deck(1).LastAlreadyOnDeck);
+    }
+
+    [Fact]
+    public void Memory_points_land_on_their_deck_and_go_when_the_track_does()
+    {
+        _snapshot.Start();
+        var point = new MemoryPoint(7, 12.5, null, CueColour.Red, null, false);
+
+        _bus.Publish(new DeckMemoryChanged(1, [point]));
+        Assert.Equal([point], _snapshot.Deck(1).MemoryPoints);
+        Assert.Empty(_snapshot.Deck(0).MemoryPoints);
+
+        _bus.Publish(new DeckMemoryChanged(1, []));
+        Assert.Empty(_snapshot.Deck(1).MemoryPoints);
+    }
+
+    [Fact]
     public void Startup_settled_sets_ready()
     {
         _snapshot.Start();
@@ -145,11 +173,9 @@ public sealed class AppSnapshotTests : IDisposable
         var frame = new DeckFrame(0, 0.5, 60, 1, false, false, -1);
         handler.Handle(in frame);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1000; i++) handler.Handle(in frame);
-        var after = GC.GetAllocatedBytesForCurrentThread();
+        var result = new AllocationWindows(1000).Measure(() => handler.Handle(in frame));
 
-        Assert.Equal(before, after);
+        Assert.Equal(0, result.AllocatingWindows);
         Assert.Equal(60, _snapshot.Deck(0).Frame.PlaybackSeconds);
     }
 }

@@ -35,7 +35,7 @@ internal sealed class LibrarySessionRig
     /// <param name="deck1Provider">Replaces deck 1's analysis provider (the one a forced re-analysis uses), or null.</param>
     public LibrarySessionRig(IAppThread appThread, IAnalysisProvider? deck1Provider, params Track[] tracks)
         : this(appThread, new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create(), deck1Provider)).Session,
-            new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create())).Session, tracks)
+            new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()), index: 1).Session, tracks)
     {
     }
 
@@ -45,7 +45,8 @@ internal sealed class LibrarySessionRig
     {
     }
 
-    private LibrarySessionRig(IAppThread appThread, IDeckSession deck1, IDeckSession deck2, Track[] tracks)
+    /// <summary>The library over the caller's own deck sessions and app thread.</summary>
+    public LibrarySessionRig(IAppThread appThread, IDeckSession deck1, IDeckSession deck2, Track[] tracks)
     {
         Tracks = tracks.Length > 0 ? tracks : [Alpha, Bravo, Charlie];
         Deck1 = deck1;
@@ -60,7 +61,7 @@ internal sealed class LibrarySessionRig
         Library = new LibrarySession(
             new FakeTrackScanner(Tracks),
             new NullKeyAnalysisStore(),
-            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
+            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemManifestFile()),
             Decks,
             catalog,
             wiring,

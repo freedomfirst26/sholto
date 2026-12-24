@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Sholto.Data.Analysis;
 using Sholto.Data.Appearance;
-using Sholto.Data.BeatFx;
 using Sholto.Data.Cues;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
@@ -20,7 +19,7 @@ using Sholto.Interface.MainUI.Controls.PhraseTransitions;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Controls.Playhead;
-using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -53,7 +52,7 @@ public sealed class DeckViewModel :
     IEventHandler<CrushChanged>,
     IEventHandler<TransChanged>,
     IEventHandler<PadEffectChanged>,
-    IEventHandler<BeatFxLengthChanged>,
+    IEventHandler<PadEffectLengthChanged>,
     IEventHandler<HeadphoneCueChanged>,
     IEventHandler<VocalClashSpansChanged>,
     IEventHandler<VocalClashWarning>,
@@ -77,7 +76,7 @@ public sealed class DeckViewModel :
     private readonly IDeckGridFitDisplay _gridFit;
     private readonly ITransitionWindowFactory _transitionWindows;
     private readonly IRideAlongProjector _rideAlong;
-    private readonly MemoryPanelViewModel _memoryPanel;
+    private readonly MemoryListViewModel _memory;
 
     // Property names announced together, in the order the bindings are told.
     private readonly string[] _contentNames =
@@ -166,9 +165,9 @@ public sealed class DeckViewModel :
     private string _fxCurrent = "";
     private readonly Dictionary<string, double> _fxBeats = [];
     private readonly IFrameClock _clock;
-    private readonly TimeSpan _beatFxLabelLinger;
-    private DateTime _beatFxLabelAt = DateTime.MinValue;
-    private bool _beatFxLabelShown;
+    private readonly TimeSpan _padEffectLabelLinger;
+    private DateTime _padEffectLabelAt = DateTime.MinValue;
+    private bool _padEffectLabelShown;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -176,24 +175,20 @@ public sealed class DeckViewModel :
         int deck, IEventSubscriber subscriber, IDiscBloomFactory bloomFactory,
         IDeckTuneEditorCommands editor, IDeckChipLevels chips, IDeckStemBands stemBands, IDeckRingColour ring,
         IDeckTempoDisplay tempo, IDeckAnalysisDisplay display, IDeckSectionMap sectionMap,
-        IDeckGridFitDisplay gridFit, IFrameClock clock, double beatFxLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
-        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryPanelViewModel memoryPanel,
+        IDeckGridFitDisplay gridFit, IFrameClock clock, double padEffectLabelLingerSeconds, double devicePixelsPerDetailColumn, double minifyAboveColumnsPerDevicePixel,
+        ITransitionWindowFactory transitionWindows, IRideAlongProjector rideAlong, MemoryListViewModel memory,
         IMonotonicClock? monotonic = null, IPlayheadExtrapolator? discPlayhead = null)
     {
         _monotonic = monotonic ?? new StopwatchMonotonicClock();
         _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);
-        _memoryPanel = memoryPanel;
-        _memoryPanel.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(MemoryPanelViewModel.IsOpen)) Notify(nameof(IsMemoryPanelOpen));
-        };
+        _memory = memory;
         _transitionWindows = transitionWindows;
         _transitionWindows.Changed += UpdateTransitionWindow;
         _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
         MinifyAboveColumnsPerDevicePixel = minifyAboveColumnsPerDevicePixel;
         _clock = clock;
-        _beatFxLabelLinger = TimeSpan.FromSeconds(beatFxLabelLingerSeconds);
+        _padEffectLabelLinger = TimeSpan.FromSeconds(padEffectLabelLingerSeconds);
         _deck = deck;
         _bloom = bloomFactory.Create();
         _editor = editor;
@@ -226,7 +221,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<CrushChanged>(this);
         subscriber.Subscribe<TransChanged>(this);
         subscriber.Subscribe<PadEffectChanged>(this);
-        subscriber.Subscribe<BeatFxLengthChanged>(this);
+        subscriber.Subscribe<PadEffectLengthChanged>(this);
         subscriber.Subscribe<HeadphoneCueChanged>(this);
         subscriber.Subscribe<DeckFrame>(this);
         subscriber.Subscribe<VocalClashSpansChanged>(this);
@@ -255,25 +250,18 @@ public sealed class DeckViewModel :
     /// <summary>The lock beside the key chip: flip this deck's Key lock.</summary>
     public void ToggleKeyLock() => _editor.ToggleKeyLock();
 
-    // ---- Memory panel and mouse editing (see MemoryPanelViewModel) ------------------------------
-    /// <summary>The memory panel over the disc and the chip that opens it.</summary>
-    public MemoryPanelViewModel MemoryPanel => _memoryPanel;
-
-    public bool IsMemoryPanelOpen => _memoryPanel.IsOpen;
-
-    /// <summary>The memory chip: open the panel, or close it.</summary>
-    public void ToggleMemoryPanel() => _memoryPanel.Toggle();
-
-    public void CloseMemoryPanel() => _memoryPanel.Close();
+    // ---- Memory cues and saved loops, and their mouse editing (see MemoryListViewModel) ------------
+    /// <summary>This deck's memory cues and saved loops: the memory side of its slide-out.</summary>
+    public MemoryListViewModel Memory => _memory;
 
     /// <summary>A flag, bracket, triangle or bar clicked on the waveform or minimap: call that point.</summary>
-    public void ClickMemoryPoint(int id) => _memoryPanel.Call(id);
+    public void ClickMemoryPoint(int id) => _memory.Call(id);
 
     /// <summary>A flag or bracket dragged and let go: move the point.</summary>
-    public void DragMemoryPoint(int id, double startSec, double? endSec, bool snap) => _memoryPanel.Move(id, startSec, endSec, snap);
+    public void DragMemoryPoint(int id, double startSec, double? endSec, bool snap) => _memory.Move(id, startSec, endSec, snap);
 
     /// <summary>A running-loop handle dragged: move that edge of the running loop.</summary>
-    public void DragLoopEdge(LoopEdge edge, double sec) => _memoryPanel.MoveLoopEdge(edge, sec);
+    public void DragLoopEdge(LoopEdge edge, double sec) => _memory.MoveLoopEdge(edge, sec);
 
     // ---- Events: the App tells us -------------------------------------------------------------
     /// <summary>The hot path (once per frame per deck): compare, store, notify only what moved.</summary>
@@ -286,7 +274,7 @@ public sealed class DeckViewModel :
             return;
         }
 
-        RefreshBeatFxLabel();
+        RefreshPadEffectLabel();
         if (e.PlaybackSpeed != _playbackSpeed)
         {
             _playbackSpeed = e.PlaybackSpeed;
@@ -378,7 +366,7 @@ public sealed class DeckViewModel :
         }
         _sectionMap.Apply(e);
         foreach (var name in _sectionNames) Notify(name);
-        _memoryPanel.SetGrid(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
+        _memory.SetGrid(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
         UpdateGridFit();
         UpdateTransitionWindow();
         UpdateRideAlong();
@@ -474,7 +462,7 @@ public sealed class DeckViewModel :
         if (e.Deck != _deck) return;
         _memoryPoints = e.Points;
         Notify(nameof(MemoryPoints));
-        _memoryPanel.SetPoints(e.Points);
+        _memory.SetPoints(e.Points);
         UpdateRunningSavedLoop();
     }
 
@@ -511,7 +499,7 @@ public sealed class DeckViewModel :
         }
         if (id == _runningSavedLoopId) return;
         _runningSavedLoopId = id;
-        _memoryPanel.SetRunning(id);
+        _memory.SetRunning(id);
         Notify(nameof(RunningSavedLoopId));
     }
 
@@ -619,14 +607,14 @@ public sealed class DeckViewModel :
         FxToggled(e.EffectId, e.On);
     }
 
-    void IEventHandler<BeatFxLengthChanged>.Handle(in BeatFxLengthChanged e)
+    void IEventHandler<PadEffectLengthChanged>.Handle(in PadEffectLengthChanged e)
     {
         if (e.Deck != _deck) return;
         _fxBeats[e.EffectId] = e.Beats;
         _fxCurrent = e.EffectId;
-        _beatFxLabelAt = _clock.Now;
-        Notify(nameof(BeatFxLabel));
-        RefreshBeatFxLabel();
+        _padEffectLabelAt = _clock.Now;
+        Notify(nameof(PadEffectLabel));
+        RefreshPadEffectLabel();
     }
 
     /// <summary>A press makes that effect the current one; a release only starts the linger, and only for the current
@@ -636,16 +624,16 @@ public sealed class DeckViewModel :
         if (on)
         {
             _fxCurrent = effectId;
-            _beatFxLabelAt = _clock.Now;
+            _padEffectLabelAt = _clock.Now;
         }
         else if (_fxCurrent == effectId)
         {
             foreach (var other in FxIds)
                 if (other != effectId && IsFxActive(other)) { _fxCurrent = other; break; }
-            _beatFxLabelAt = _clock.Now;
+            _padEffectLabelAt = _clock.Now;
         }
-        Notify(nameof(BeatFxLabel));
-        RefreshBeatFxLabel();
+        Notify(nameof(PadEffectLabel));
+        RefreshPadEffectLabel();
     }
 
     private readonly string[] FxIds = [DeckEffectIds.Echo, DeckEffectIds.Roll, DeckEffectIds.Crush, DeckEffectIds.Trans, DeckEffectIds.Reverb, DeckEffectIds.Flanger, DeckEffectIds.FilterSweep];
@@ -662,13 +650,13 @@ public sealed class DeckViewModel :
         _ => _padEffectsOn.Contains(effectId),
     };
 
-    /// <summary>Tells the bindings when <see cref="HasBeatFxLabel"/> flipped (it also changes with time).</summary>
-    private void RefreshBeatFxLabel()
+    /// <summary>Tells the bindings when <see cref="HasPadEffectLabel"/> flipped (it also changes with time).</summary>
+    private void RefreshPadEffectLabel()
     {
-        var shown = HasBeatFxLabel;
-        if (shown == _beatFxLabelShown) return;
-        _beatFxLabelShown = shown;
-        Notify(nameof(HasBeatFxLabel));
+        var shown = HasPadEffectLabel;
+        if (shown == _padEffectLabelShown) return;
+        _padEffectLabelShown = shown;
+        Notify(nameof(HasPadEffectLabel));
     }
 
     private string EffectName(string effectId) => effectId switch
@@ -770,7 +758,7 @@ public sealed class DeckViewModel :
     public string StemsStatusText => _display.StemsStatus switch
     {
         { State: StemsState.Queued } => "queued",
-        { State: StemsState.Separating, Percent: var p } => $"separating {p}%",
+        { State: StemsState.Separating, Percent: var p } => $"Processing stems {p}%",
         { State: StemsState.Loading } => "loading",
         { State: StemsState.Failed } => "failed",
         { State: StemsState.NotInstalled } => "not installed",
@@ -779,8 +767,8 @@ public sealed class DeckViewModel :
     public string StemsStatusTip => _display.StemsStatus switch
     {
         { State: StemsState.Queued } => "Stems: waiting to start",
-        { State: StemsState.Separating, Percent: var p } => $"Stems: separating the track, {p}%",
-        { State: StemsState.Loading } => "Stems: separated, loading the stem files",
+        { State: StemsState.Separating, Percent: var p } => $"Processing stems {p}%",
+        { State: StemsState.Loading } => "Stems: loading the stem files",
         { State: StemsState.Failed, Detail: { Length: > 0 } d } => $"Stems failed: {d}",
         { State: StemsState.Failed } => "Stems failed",
         { State: StemsState.NotInstalled } => "Stems: the stem worker is not installed",
@@ -1002,14 +990,14 @@ public sealed class DeckViewModel :
     /// <summary>True while the deck's trans (beat gate) is engaged (the pad is held).</summary>
     public bool TransActive => _transActive;
 
-    /// <summary>The selected beat effect and its length, e.g. "Echo 1/2"; empty until a beat effect has been used.</summary>
-    public string BeatFxLabel => _fxCurrent.Length == 0 ? ""
+    /// <summary>The pad effect held now or held last and its length, e.g. "Echo 1/2"; empty until one has been used.</summary>
+    public string PadEffectLabel => _fxCurrent.Length == 0 ? ""
         : _fxBeats.TryGetValue(_fxCurrent, out var beats) ? $"{EffectName(_fxCurrent)} {beats.ToBeatPhrase()}" : EffectName(_fxCurrent);
 
-    /// <summary>True while echo, roll or trans is on, or for a short linger after the length last changed
+    /// <summary>True while that pad effect is on, or for a short linger after the length last changed
     /// (so BEAT arrows give feedback with no pad held). Crush shows just its name (it has no length).</summary>
-    public bool HasBeatFxLabel =>
-        _fxCurrent.Length > 0 && (IsFxActive(_fxCurrent) || _clock.Now - _beatFxLabelAt < _beatFxLabelLinger);
+    public bool HasPadEffectLabel =>
+        _fxCurrent.Length > 0 && (IsFxActive(_fxCurrent) || _clock.Now - _padEffectLabelAt < _padEffectLabelLinger);
 
     /// <summary>True when the deck is measured AND effectively silent. Drives the red mute tint.</summary>
     public bool IsMuted => _mix.IsMuted;

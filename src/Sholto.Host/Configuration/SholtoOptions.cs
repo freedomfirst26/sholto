@@ -4,10 +4,9 @@ using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
-using Sholto.App.Audio.BeatFx;
+using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.Timing;
-using Sholto.App.BeatFx;
 using Sholto.App.Audio.Scheduling;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Analysis.Pooling;
@@ -135,6 +134,9 @@ public sealed class SholtoOptions
 
     /// <summary>Key lock: the stretcher's grain and search, the speeds it stretches between, on by default.</summary>
     public IOptions<KeyLockOptions> KeyLock { get; }
+
+    /// <summary>When a track's stems match it well enough to be subtracted from it.</summary>
+    public IOptions<StemMixtureOptions> StemMixture { get; }
     public IOptions<ResourceOptions> Resources { get; }
 
     /// <summary>How audio dropouts are detected and merged.</summary>
@@ -143,20 +145,14 @@ public sealed class SholtoOptions
     /// <summary>How the top-bar dropout indicator and the waveform ticks behave.</summary>
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; }
 
-    /// <summary>When the phase meter's beat counters appear (bars out of line) and how long that must hold.</summary>
-    public IOptions<PhaseMeterDisplayOptions> PhaseMeterDisplay { get; }
-
     /// <summary>How the tour's amber ring pulses and fades.</summary>
     public IOptions<GuideOptions> Guide { get; }
 
     /// <summary>Whether the tour is offered at first start, and how long a done try step shows its check.</summary>
     public IOptions<TutorialOptions> Tutorial { get; }
 
-    /// <summary>The Beat FX unit at launch: effect, level, channel, and the level nudge step.</summary>
-    public IOptions<BeatFxOptions> BeatFx { get; }
-
-    /// <summary>The sound of the Beat FX rack: tail length, reverb, flanger and filter sweep.</summary>
-    public IOptions<BeatFxRackOptions> BeatFxRack { get; }
+    /// <summary>The sound of the reverb, flanger and filter sweep pad effects.</summary>
+    public IOptions<PadEffectOptions> PadEffect { get; }
     public IOptions<TrimOptions> Trim { get; }
     public IOptions<EffectDriveOptions> EffectDrive { get; }
     public IOptions<LogFileOptions> LogFile { get; }
@@ -164,7 +160,7 @@ public sealed class SholtoOptions
     /// <summary>How many idle track-sized sample arrays are kept for the next load.</summary>
     public IOptions<BufferPoolOptions> BufferPool { get; }
 
-    /// <summary>The MCP adapter: its socket, waits and limits (used only with Features.Mcp on).</summary>
+    /// <summary>The MCP adapter: its socket, waits and limits (used only while the AI assistant switch is on).</summary>
     public IOptions<McpOptions> Mcp { get; }
 
     /// <summary>The app's configured options, at their defaults. Each composition
@@ -207,7 +203,10 @@ public sealed class SholtoOptions
         StemSeparation = Options.Create(new StemSeparationOptions());
         BeatTracker = Options.Create(new BeatTrackerOptions());
         // The one place the SHOLTO_LOOP_* environment overrides are read.
-        Loop = Options.Create(new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create());
+        var loop = new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create();
+        // One shortest loop in seconds: halving a loop with no tempo stops where a moved loop edge does.
+        loop.MinLengthSec = ManualLoop.Value.MinLengthSec;
+        Loop = Options.Create(loop);
         AudioTiming = Options.Create(environment.AudioTiming());
         // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY and SHOLTO_AUDIO_PERIOD_MS are read.
         BackgroundWork = Options.Create(environment.BackgroundWork());
@@ -224,14 +223,13 @@ public sealed class SholtoOptions
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());
         KeyLock = Options.Create(new KeyLockOptions());
+        StemMixture = Options.Create(new StemMixtureOptions());
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());
-        PhaseMeterDisplay = Options.Create(new PhaseMeterDisplayOptions());
         Guide = Options.Create(new GuideOptions());
         Tutorial = Options.Create(new TutorialOptions());
-        BeatFx = Options.Create(new BeatFxOptions());
-        BeatFxRack = Options.Create(new BeatFxRackOptions());
+        PadEffect = Options.Create(new PadEffectOptions());
         Trim = Options.Create(new TrimOptions());
         EffectDrive = Options.Create(new EffectDriveOptions());
         BufferPool = Options.Create(new BufferPoolOptions());

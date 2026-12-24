@@ -78,12 +78,12 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
             searchColumns: null,
             Tutorial,
             new FaceplateStepDriverFactory(),
-            Options.Create(new PhaseMeterDisplayOptions()),
             new ToastDelay(Options.Create(new ToastOptions())),
             FolderOpener,
             autoGainChip: null,
             Options.Create(new CuePaneOptions()),
             Options.Create(Features),
+            new FixedMotionPreference(false),
             Features.SetLists ? new SetListViewModelFactory(_bus, _bus, _bus, _appThread, _themes.Context, logs,
                 Features.PhraseTransitions ? new SetPlayViewModel(_bus, _bus, _bus, _appThread, logs.Create("SetPlayView")) : null) : null).Create();
     }

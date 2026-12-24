@@ -26,15 +26,19 @@ public class CommandHandlersFactoryTests
 
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new Sholto.App.Lifecycle.NullHintCounter(), Microsoft.Extensions.Options.Options.Create(new GlanceOptions()), new RecordingLogFactory(),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.BeatJumpOptions()),
-            new Sholto.App.Recording.NullMixRecording(), new Sholto.App.Audio.BeatFx.BeatFxCatalog(), Microsoft.Extensions.Options.Options.Create(new Sholto.App.BeatFx.BeatFxOptions())).Register(
+            new Sholto.App.Recording.NullMixRecording()).Register(
             registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null,
             setPlayer: setLists ? new IdleSetPlayer() : null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new F9FakeMagnetSnap());
+        // So is the chosen BPM, for the same reason (InputStackRegistrationTests in Sholto.Host.Tests covers the real one).
+        registry.Register<SetTempoBpm>(new Sholto.App.Performance.SetTempoBpmHandler(rig.Core.Decks, new F9FakeMagnetSnap()));
         // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
         registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         // The recording folder is chosen through the App's recording folder, which the host registers on the bus, not the factory above.
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
+        // The AI assistant switch is the host's own, registered beside it (AssistantAccessRegistrationTests in Sholto.Host.Tests).
+        registry.Register<Sholto.Data.Assistant.SetAssistantAccess>(new IgnoredAssistantAccess());
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
         return (registry, bus);
@@ -59,7 +63,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(118, commands.Count);
+        Assert.Equal(115, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

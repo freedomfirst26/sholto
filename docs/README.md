@@ -4,7 +4,7 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 
 **Other pages:** [Install](install.md) · [Features](features.md) · [Decks](deck.md) ·
 [Library](library.md) · [Search](search.md) · [Themes](themes.md) · [Waveforms](waveforms.md) ·
-[Licence](license.md) · [For developers](developers.md) · [Architecture](architecture/README.md)
+[Bring your own AI](bring-your-own-ai.md) · [Licence](license.md) · [For developers](developers.md) · [Architecture](architecture/README.md)
 
 ![Sholto's main window: the library on top and two decks below, each with a section map and waveform](../pictures/sholto-hero.webp)
 
@@ -16,8 +16,8 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 4. **Section map** — the whole song as coloured blocks: intro, build, drop, breakdown. → [deck.md](deck.md#section-map)
 5. **Disc, BPM and stem chips** — the spinning platter, its progress ring, the BPM, and VOX / INST / DRMS. → [deck.md](deck.md#stems)
 6. **Track title and key chip** — what's loaded, its Camelot key, the Key lock padlock and, if you tick Settings ▸ Show auto gain on the decks, the auto gain chip (how much the track is turned up or down to match the other deck; hover the title for it otherwise). → [deck.md](deck.md#key-chip-and-camelot)
-7. **Waveform** — the scrolling track: frequency bands, beatgrid, vocals, loops, memory cues, saved loops and hot cues; the memory chip under it opens the memory panel. → [deck.md](deck.md#waveform)
-8. **Hot-cue tab** — the coloured tab on each deck's right edge (once a track is loaded), showing how many hot cues are set. Click it to slide out the list of eight: click an empty row to set a cue, click a set one to name or colour it, and pick Play or Hold for each. → [features.md](features.md#reading-your-tracks)
+7. **Waveform** — the scrolling track: frequency bands, beatgrid, vocals, loops, memory cues, saved loops and hot cues; the tab at its right edge slides out the list of hot cues and memory cues. → [deck.md](deck.md#waveform)
+8. **Hot-cue tab** — the edge of the hot-cue list on each deck's right (once a track is loaded): eight colour slots and the number of cues set. Point at it to see the numbered flags, click it to slide out the list of eight: click an empty row to set a cue, click a set one's bar number to jump there or the rest of the row to name or colour it, and pick Play mode or Hold mode for each. The switch at the top of the list shows the memory cues and saved loops instead. → [features.md](features.md#reading-your-tracks)
 
 There are two decks. Deck 1 is the upper pair (4–8), Deck 2 the lower one.
 
@@ -67,11 +67,7 @@ Transport is controller-only: nothing on screen starts, stops, or jumps the musi
 | **Backspace** / **Shift + Backspace** | DELETE on Deck 1 / Deck 2: delete the running saved loop, else the point you last jumped to, else the one under the playhead |
 | **K** / **Shift + K** | Turn Key lock on or off for Deck 1 / Deck 2: with it on, the tempo changes the speed but not the key |
 | **C** / **Shift + C** | Turn headphone cue on or off for Deck 1 / Deck 2, like the controller's headphone buttons |
-| **F** | Switch Beat FX on or off, like FX ON/OFF; echoes and reverbs ring out when you switch off |
-| **E** / **R** | Beat FX: pick the previous / next effect (Echo, Reverb, Flanger, Filter), like FX SELECT |
-| **,** / **.** | Halve / double the length of whichever beat effect you touched last (Beat FX or a pad effect), like BEAT ◀ / ▶ |
-| **-** / **=** | Turn the Beat FX level down / up a tenth, like LEVEL/DEPTH |
-| **V** | Move Beat FX on to the next of deck 1, deck 2 and both, like CH SELECT |
+| **,** / **.** | Halve / double the length of the pad effect you are holding or held last, like BEAT ◀ / ▶ |
 | **G** | Open the tempo and beatgrid tuner on the deck you're working on |
 | **↑ / ↓** (tuner open) | BPM ±0.1 — hold **Shift** for ±1 |
 | **← / →** (tuner open) | Slide the grid ±10 ms — hold **Shift** for ±1 beat |

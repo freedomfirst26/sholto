@@ -262,6 +262,27 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void The_chain_follows_MagnalockChanged_and_toggling_only_sends_the_command()
+    {
+        var sent = rig.Record<ToggleMagnalock>();
+        rig.Bus.Publish(new MagnetLinkChanged(MagnetLink.Locked));
+        Assert.True(rig.Vm.IsMagnalockOn);
+        Assert.True(rig.Vm.IsMagnetChainClosed);
+
+        rig.Vm.ToggleMagnalock();
+        Assert.Single(sent.Received);
+        Assert.True(rig.Vm.IsMagnalockOn);
+
+        rig.Bus.Publish(new MagnalockChanged(false));
+        Assert.False(rig.Vm.IsMagnalockOn);
+        Assert.False(rig.Vm.IsMagnetChainClosed);
+        Assert.False(rig.Vm.IsMagnetChainOpen);
+        Assert.Equal("Magnalock off. Click to turn on", rig.Vm.MagnalockTip);
+        Assert.Contains(nameof(MainViewModel.IsMagnetChainClosed), rig.Changed);
+        Assert.Contains(nameof(MainViewModel.MagnalockTip), rig.Changed);
+    }
+
+    [Fact]
     public void The_harmony_reference_key_follows_HarmonyReferenceChanged()
     {
         Assert.Null(rig.Vm.HarmonyReferenceKey);

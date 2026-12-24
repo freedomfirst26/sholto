@@ -42,6 +42,12 @@ public sealed class CueToolsTests
     [InlineData("cue", """{"deck":2}""")]
     [InlineData("set_hot_cue", """{"deck":2,"pad":3}""")]
     [InlineData("set_loop", """{"deck":2,"beats":4}""")]
+    [InlineData("edit_hot_cue", """{"deck":2,"pad":3,"name":"x"}""")]
+    [InlineData("set_memory_cue", """{"deck":2}""")]
+    [InlineData("set_saved_loop", """{"deck":2}""")]
+    [InlineData("jump_to_memory_cue", """{"deck":2,"id":7}""")]
+    [InlineData("edit_memory_cue", """{"deck":2,"id":7,"name":"x"}""")]
+    [InlineData("delete_memory_cue", """{"deck":2,"id":7,"confirm":true}""")]
     public void An_empty_deck_is_refused(string tool, string arguments)
     {
         _snapshot.Deck(1).Content = default;
@@ -112,6 +118,61 @@ public sealed class CueToolsTests
         Assert.Equal(["error:the app did not set the cue; hot cues are not ready for this track yet"], _replies.Calls);
         Assert.IsType<SetHotCueAtPlayhead>(Assert.Single(_sender.Sent));
     }
+
+    [Theory]
+    [InlineData("set_hot_cue")]
+    [InlineData("edit_hot_cue")]
+    public void A_hot_cue_name_over_64_characters_is_refused(string tool)
+    {
+        if (tool == "edit_hot_cue") SaveCueOnPadThree();
+        var arguments = $$"""{"deck":2,"pad":3,"name":"{{new string('n', 65)}}"}""";
+
+        var refusal = Assert.Throws<ToolArgumentException>(() => Invoke(tool, arguments));
+
+        Assert.Equal("name must be 64 characters or fewer", refusal.Message);
+        Assert.Empty(_sender.Sent);
+    }
+
+    [Fact]
+    public void A_name_of_64_characters_is_taken()
+    {
+        var name = new string('n', 64);
+
+        InvokeWithCuesReady($$"""{"deck":2,"pad":3,"name":"{{name}}"}""");
+
+        Assert.Equal(name, Assert.IsType<UpdateHotCue>(_sender.Sent[1]).Name);
+    }
+
+    [Theory]
+    [InlineData("\"name\":\"Hook\"", CueColour.Pink, "Hook")]
+    [InlineData("\"colour\":\"blue\"", CueColour.Blue, "Drop")]
+    [InlineData("\"name\":\"\"", CueColour.Pink, null)]
+    [InlineData("\"name\":\"Hook\",\"colour\":\"aqua\"", CueColour.Aqua, "Hook")]
+    public void Edit_hot_cue_changes_what_is_given_and_keeps_the_rest(string given, CueColour colour, string? name)
+    {
+        _snapshot.Deck(1).HotCues = [new HotCue(2, 64.0, CueColour.Pink, "Drop")];
+
+        var outcome = Invoke("edit_hot_cue", $$"""{"deck":2,"pad":3,{{given}}}""");
+
+        Assert.Equal([new UpdateHotCue(1, 2, colour, name, From("edit_hot_cue", 1))], _sender.Sent);
+        _harness.Finish(outcome);
+        Assert.Equal(["deck:1:hot cue 3 changed"], _replies.Calls);
+    }
+
+    [Fact]
+    public void Edit_hot_cue_with_neither_name_nor_colour_is_refused()
+    {
+        SaveCueOnPadThree();
+
+        var refusal = Assert.Throws<ToolArgumentException>(() => Invoke("edit_hot_cue", """{"deck":2,"pad":3}"""));
+
+        Assert.Equal("give a name, a colour or both", refusal.Message);
+        Assert.Empty(_sender.Sent);
+    }
+
+    [Fact]
+    public void Edit_of_an_empty_pad_is_refused() =>
+        AssertRefused(Invoke("edit_hot_cue", """{"deck":2,"pad":3,"name":"x"}"""), "pad 3 has no cue");
 
     [Fact]
     public void Jump_seeks_to_the_cues_position()
@@ -188,8 +249,8 @@ public sealed class CueToolsTests
         AssertRefused(Invoke("delete_hot_cue", """{"deck":2,"pad":3,"confirm":true}"""), "pad 3 has no cue");
 
     [Fact]
-    public void The_delete_tool_is_flagged_destructive() =>
-        Assert.Equal(["delete_hot_cue"], Tools().Where(tool => tool.Descriptor.Destructive).Select(tool => tool.Descriptor.Name));
+    public void The_delete_tools_are_flagged_destructive() =>
+        Assert.Equal(["delete_hot_cue", "delete_memory_cue"], Tools().Where(tool => tool.Descriptor.Destructive).Select(tool => tool.Descriptor.Name));
 
     [Fact]
     public void Set_loop_sends_a_beat_length_toggle()
@@ -275,7 +336,11 @@ public sealed class CueToolsTests
     public void Every_tool_has_a_schema_that_parses()
     {
         var tools = Tools();
-        Assert.Equal(["cue", "set_hot_cue", "jump_to_hot_cue", "delete_hot_cue", "set_loop", "exit_loop"],
+        Assert.Equal(
+            [
+                "cue", "set_hot_cue", "edit_hot_cue", "jump_to_hot_cue", "delete_hot_cue", "set_memory_cue", "set_saved_loop",
+                "edit_memory_cue", "jump_to_memory_cue", "delete_memory_cue", "set_loop", "exit_loop",
+            ],
             tools.Select(tool => tool.Descriptor.Name));
         foreach (var descriptor in tools.Select(tool => tool.Descriptor))
         {

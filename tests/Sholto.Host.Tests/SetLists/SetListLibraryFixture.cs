@@ -11,9 +11,7 @@ using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Processing;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.Audio.Decoding;
-using Sholto.App.BeatFx;
 using Sholto.App.Browsing;
 using Sholto.App.Commands;
 using Sholto.App.Decks;
@@ -153,11 +151,11 @@ internal sealed class SetListLibraryFixture : IDisposable
         var analysis = new DbAnalysisProvider(new AnalysisProvider(AnalyseAsync), database.BasicAnalyses, _logs);
         var keyAnalyzer = new KeyAnalyzer(Options.Create(new KeyAnalysisOptions()));
         var core = new CoreFactory(
-            Scanner(), database.KeyAnalyses, new StemFilePresence(_ => Path.Combine(_folder.FullName, "no-stems")),
+            Scanner(), database.KeyAnalyses, new StemFilePresence(_ => Path.Combine(_folder.FullName, "no-stems"), new StemManifestFile()),
             new AnalysisReporter([AnalysisSteps.Beats]), keyAnalyzer, new AudioFileDecoder([new WavDecodeStrategy(new NAudioDecoding())]),
             new EqualPowerCrossfade(), appThread, bus, clock, new UnavailableStemSeparator(), Options.Create(new LoadOptions()),
             Options.Create(new HotCueOptions()), _logs, Options.Create(new ManualLoopOptions()), Options.Create(new MemoryCueOptions()),
-            rekordboxImportOptions: null, Options.Create(new AutoGainOptions()), new BufferPool<float>(Options.Create(new BufferPoolOptions())),
+            rekordboxImportOptions: null, Options.Create(new AutoGainOptions()), Options.Create(new MagnetismOptions()), new BufferPool<float>(Options.Create(new BufferPoolOptions())),
             Options.Create(new SetListOptions()), new SectionLayoutFactory(_sections, _logs.Create("SongProfiles")), _bars, TimeProvider.System)
             .Build(CreateDeck(0), CreateDeck(1));
 
@@ -170,7 +168,7 @@ internal sealed class SetListLibraryFixture : IDisposable
             Options.Create(new MagnetismOptions()), Options.Create(new VocalClashOptions()), Options.Create(new TransitionOptions()), clock,
             core.ManualLoop, core.Memory);
         new CommandHandlersFactory(appThread, bus, new NullHintCounter(), Options.Create(new GlanceOptions()), _logs,
-            Options.Create(new BeatJumpOptions()), new NullMixRecording(), new BeatFxCatalog(), Options.Create(new BeatFxOptions())).Register(
+            Options.Create(new BeatJumpOptions()), new NullMixRecording()).Register(
             bus, bus, core, new CueRouting(core.Decks, new MasterCueOutput(new EqualPowerCrossfade()), bus), new InspectMode(bus),
             performance.Platter, new NullAppLifecycle(), transition: null, setPlayer: null);
         return core;

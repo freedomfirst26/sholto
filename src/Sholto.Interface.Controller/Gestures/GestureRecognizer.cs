@@ -209,26 +209,15 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
 
             case ControllerEvent.NudgeGrid n:
                 // The shared BEAT arrows: with a Shift held they nudge the grid; plain, they
-                // halve or double the selected beat effect. Deck stays as sent (-1); choosing a
+                // halve or double the pad effect's length. Deck stays as sent (-1); choosing a
                 // deck is the Orchestrator's job, not the recognizer's.
                 if (IsShiftHeld(0) || IsShiftHeld(1))
                     return new Gesture(
                         n.Beats < 0 ? GestureIds.GridNudgeBack : GestureIds.GridNudgeForward,
                         n.Deck, evt);
                 return new Gesture(
-                    n.Beats < 0 ? GestureIds.BeatFxShorter : GestureIds.BeatFxLonger,
+                    n.Beats < 0 ? GestureIds.PadEffectShorter : GestureIds.PadEffectLonger,
                     n.Deck, evt);
-
-            // ---- the BEAT FX section: one unit for both decks, so every gesture is global (Deck -1). The FX SELECT
-            // Shift chord arrives on its own note, so the event already says which way it steps.
-            case ControllerEvent.BeatFxSelect fs:
-                return new Gesture(fs.Steps < 0 ? GestureIds.BeatFxSelectPrev : GestureIds.BeatFxSelectNext, Origin.NoDeck, evt);
-            case ControllerEvent.BeatFxOnOffPressed:
-                return new Gesture(GestureIds.BeatFxToggle, Origin.NoDeck, evt);
-            case ControllerEvent.BeatFxChannelSelected:
-                return new Gesture(GestureIds.BeatFxChannel, Origin.NoDeck, evt);
-            case ControllerEvent.BeatFxLevelMoved:
-                return new Gesture(GestureIds.BeatFxLevel, Origin.NoDeck, evt);
 
             // ---- continuous controls
             case ControllerEvent.EqMoved eq:

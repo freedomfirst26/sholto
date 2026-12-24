@@ -1,4 +1,3 @@
-using Sholto.Data.BeatFx;
 using Sholto.Data.Library;
 using Sholto.Data.Loading;
 using Sholto.Data.Mixer;
@@ -11,7 +10,6 @@ namespace Sholto.Interface.Mcp.Snapshot;
 public sealed class MixSnapshot
 {
     public CrossfaderChanged Crossfader { get; set; }
-    public BeatFxChanged BeatFx { get; set; }
     public TransitionChanged Transition { get; set; }
     public LoadConfirmPending LoadConfirm { get; set; }
     public MagnetLinkChanged Magnet { get; set; }

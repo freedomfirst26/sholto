@@ -6,7 +6,8 @@ using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.PhraseTransitions;
 using Sholto.Interface.MainUI.Theming;
-using Sholto.Interface.MainUI.ViewModels.MemoryPanel;
+using Sholto.Interface.MainUI.ViewModels.CuePane;
+using Sholto.Interface.MainUI.ViewModels.Memory;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
@@ -49,8 +50,8 @@ public sealed class DeckViewModelFactory(
             new DeckAnalysisDisplay(_noPeaks, _theme),
             new DeckSectionMap(_features.Value.ShowSectionMap),
             new DeckGridFitDisplay(_deckView.Value.ShowGridFit, new GridFitMarkFactory(), _deckView.Value.GridFitMarkThresholdMs),
-            _clock, _deckView.Value.BeatFxLabelLingerSeconds,
+            _clock, _deckView.Value.PadEffectLabelLingerSeconds,
             _waveformStyle.DeckDevicePixelsPerDetailColumn, _waveformStyle.DeckMinifyAboveColumnsPerDevicePixel,
             _transitionWindows, _rideAlong,
-            new MemoryPanelViewModel(new MemoryCommands(deck, _sender)));
+            new MemoryListViewModel(new MemoryCommands(deck, _sender), new BarBeatFormatter()));
 }

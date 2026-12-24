@@ -26,6 +26,14 @@ public sealed class SetupFlowTests : IDisposable
 
     public void Dispose() => _root.Dispose();
 
+    private SetupFlow FlowInto(string root)
+    {
+        var steps = new RecordingSetupSteps(new InstallLayout(root, root, Path.Combine(root, ".version"),
+            Path.Combine(root, "Sholto"), Path.Combine(root, "sholto-setup")));
+        return new SetupFlow(steps, steps, steps, steps, new InstalledVersion(), steps, steps, steps, steps, steps,
+            steps, steps, steps, _console);
+    }
+
     private static SetupRequest Request(SetupVerb verb = SetupVerb.Install, bool noGpu = false, bool noStems = false,
         bool noRun = false) => new(verb, "/some/dir", "v1.5.0", false, noGpu, noStems, noRun);
 
@@ -45,6 +53,27 @@ public sealed class SetupFlowTests : IDisposable
         Assert.Contains($"info: downloading v1.5.0 into {_layout.AppDir}", _console.Lines);
         Assert.Contains($"ok: done: {_layout.AppExecutable}", _console.Lines);
         Assert.Contains($"info: Next time, open Sholto from your app menu, or run: {_layout.AppExecutable}", _console.Lines);
+    }
+
+    [Fact]
+    public async Task An_install_ends_with_the_command_that_connects_an_assistant()
+    {
+        var root = Path.Combine(_root.Path, "my music");
+        Directory.CreateDirectory(root);
+        File.WriteAllText(Path.Combine(root, "sholto-mcp"), "");
+
+        Assert.Equal(SetupExitCodes.Ok, await FlowInto(root).InstallAsync(Request(), CancellationToken.None));
+
+        Assert.EndsWith($"claude mcp add --transport stdio --scope user sholto -- \"{root}/sholto-mcp\"", _console.Lines[^1]);
+        Assert.StartsWith("info: ", _console.Lines[^1]);
+    }
+
+    [Fact]
+    public async Task Without_the_bridge_there_is_no_connect_command()
+    {
+        await _flow.InstallAsync(Request(), CancellationToken.None);
+
+        Assert.DoesNotContain(_console.Lines, line => line.Contains("claude"));
     }
 
     [Fact]

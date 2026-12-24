@@ -39,8 +39,12 @@ public sealed class SettingsKeys
     public const string KeyLockDeckPrefix = "key_lock_deck:";
     // Auto gain (loudness levelling of both decks): "1" on or "0" off; absent = AutoGainOptions.OnByDefault (on).
     public const string AutoGain = "auto_gain";
+    // Magnalock (the automatic beat-snap between the decks): "1" on or "0" off; absent = MagnetismOptions.OnByDefault (on).
+    public const string Magnalock = "magnalock";
     // Whether the auto gain chip shows on the decks: "1" shown or "0" hidden; absent = AutoGainOptions.ShowChipByDefault (hidden).
     public const string ShowAutoGainChip = "show_auto_gain_chip";
     // The folder mix recordings are written to, as a full path; absent or empty = the default (the OS Music folder).
     public const string MixRecordingFolder = "mix_recording_folder";
+    // Whether an AI assistant may connect (the switch in Settings): "1" on or "0" off; absent = settings.json's Features.Mcp (on).
+    public const string AssistantAccess = "assistant_access";
 }

@@ -45,7 +45,7 @@ public sealed class PumpedAdapter : IDisposable
         _adapter = new McpAdapterFactory(_bus, _bus, _bus, _appThread, clock,
             Options.Create(new McpOptions { SocketPath = SocketPath }), new RecordingLogFactory(), TimeProvider.System,
             phraseTransitions: false, setLists: setLists).Create();
-        _appThread.Run(_adapter.Start);
+        _appThread.Run(() => _adapter.Start());
     }
 
     public string SocketPath { get; }

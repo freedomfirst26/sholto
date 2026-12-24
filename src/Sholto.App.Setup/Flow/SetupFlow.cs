@@ -1,3 +1,4 @@
+using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.Setup.AppMenu;
 using Sholto.App.Setup.Dependencies;
 using Sholto.App.Setup.Gpu;
@@ -12,7 +13,8 @@ namespace Sholto.App.Setup.Flow;
 /// The installer's rules: refuse to replace a running Sholto; skip the download when the
 /// version file already names the release and Sholto is there; write the app-menu entry always; write the version
 /// file only after the runtime tools succeeded (so a failed tools step is retried by the next run); a GPU pack
-/// failure is never fatal; launch last.
+/// failure is never fatal; say how to connect an AI assistant (it is only said: setup changes no assistant's settings);
+/// launch last.
 /// </summary>
 public sealed class SetupFlow(
     IReleaseFinder finder,
@@ -86,6 +88,9 @@ public sealed class SetupFlow(
 
         _console.Ok($"done: {layout.AppExecutable}");
         _console.Info($"Next time, open Sholto from your app menu, or run: {layout.AppExecutable}");
+        var bridge = Path.Combine(layout.Root, ExternalToolNames.McpBridge);
+        if (File.Exists(bridge))
+            _console.Info($"To connect Claude Code, run: claude mcp add --transport stdio --scope user sholto -- \"{bridge}\"");
         if (!request.NoRun) _launcher.Launch(layout);
         return SetupExitCodes.Ok;
     }

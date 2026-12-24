@@ -27,7 +27,13 @@ internal sealed class GatedAnalysisPipeline : IAnalysisProvider, IKeyAnalyzer, I
     private readonly ConcurrentDictionary<string, TaskCompletionSource> _stemsStarted = new();
     private readonly ConcurrentDictionary<string, TaskCompletionSource> _beginStarted = new();
 
-    public bool IsAvailable => true;
+    /// <summary>Whether the separator is installed.</summary>
+    public bool IsAvailable { get; set; } = true;
+
+    /// <summary>Stands for stems already on disk, which can be played without the separator.</summary>
+    public bool HasStemsOnDisk { get; set; }
+
+    public bool IsAvailableFor(string filePath) => IsAvailable || HasStemsOnDisk;
 
     /// <summary>What <see cref="CanOverlapBasicAnalysisAsync"/> answers: true stands for stem worker confirmed on CUDA.</summary>
     public bool CanOverlap { get; set; }

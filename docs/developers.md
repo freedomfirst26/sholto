@@ -41,12 +41,12 @@ a track. The dependency rules and the layer map are in
 | `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
 | `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, including the DDJ-FLX4 mapping. |
 | `src/Sholto.Interface.Faceplate.Devices` | One folder per supported controller: its guide JSON, its on-screen layout and its faceplate class. |
-| `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. Off by default; see [below](#driving-sholto-from-claude-code-mcp). |
+| `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. On by default; see [below](#driving-sholto-from-claude-code-mcp). |
 | `src/Sholto.StemWorker` | The `sholto-stems` executable: htdemucs stem separation through ONNX Runtime, run as its own process. |
 | `src/Sholto.App.GpuPack` | The GPU pack's file list and folder, shared by the installer, the stem worker and the beat tracker. |
 | `src/Sholto.App.Setup` | The installer's steps: system packages, the GPU pack, the app-menu entry and releases. |
 | `src/Sholto.Setup` | The `sholto-setup` executable: the installer's command line. |
-| `src/Sholto.McpBridge` | **A development tool, not part of the app you install.** The `sholto-mcp` executable, which Claude Code starts: it relays MCP tool calls to the running Sholto. `Sholto.Host` does not reference it. |
+| `src/Sholto.McpBridge` | The `sholto-mcp` executable, in the release archive beside the app. Claude Code starts it: it relays MCP tool calls to the running Sholto. `Sholto.Host` does not reference it. |
 | `tools/Sholto.Interface.Bench` | **A development tool, not part of the app you install.** It renders the decks to a WAV file with no sound card and scripts a controller with no window, so things you could previously only judge by ear — audio dropping out, a backspin jolting — become numbers a test can check. |
 | `tools/Sholto.Interface.MainUI.Harness` | **A development tool, not part of the app you install.** It drives the real window with no screen (keys, clicks, screenshots), so things you could previously only judge by eye become something a test can check. |
 
@@ -60,33 +60,52 @@ or decides which objects get built and plugged into each other, it belongs in
 
 Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
 
+## Personal details check
+
+`tools/privacy/check_private_info.py` (Python, standard library only) stops personal details reaching this public repository. It looks for:
+
+- private terms from the `SHOLTO_PRIVATE_TERMS` variable, one per line: any case, whole words, phone numbers compared on their digits;
+- home folder paths such as `/home/<user>/` (placeholders like `/home/user` and `/home/runner` are fine), private keys, common access tokens, and email addresses other than noreply and example ones.
+
+It reports the place and the kind of thing found and **never prints a match**. It runs in two places:
+
+- **Claude Code**: a `PreToolUse` hook in `.claude/settings.json` blocks a command, file write, agent message or GitHub post that contains one. Commands that only read a home path are not blocked.
+- **GitHub**: the `privacy` workflow checks each pull request's added lines, new file names, commit messages, title and body, using the repository secret of the same name.
+
+Without the variable only the general patterns apply, and the workflow says so in a warning. It is a safety net, not a guarantee: it cannot see inside images or binary files.
+
+```bash
+python3 tools/privacy/check_private_info.py scan        # every tracked file
+python3 -m unittest discover -s tools/privacy           # its tests
+```
+
 ## Feature flags
 
 `{ "Features": { "RekordboxImport": true } }` in `~/.config/sholto/settings.json`, then a restart, turns on Settings ▸ Import rekordbox library… (off by default: not yet tried on a real library).
 
-`{ "Features": { "Mcp": true } }` in the same file, then a restart, lets Claude Code drive the open app (off by default); see the next section.
+`{ "Features": { "Mcp": false } }` in the same file makes Sholto start with the AI assistant connection off (it is on by default). It is only the starting value: once the switch in Settings ▸ Settings… has been used, the switch decides. See the next section, and [Bring your own AI](bring-your-own-ai.md) for what a DJ does with it.
 
-`{ "Features": { "SetLists": true } }` turns on set lists (off by default). Sets are built through Claude, so it needs `Mcp` on as well to be of use, and `PhraseTransitions` to play one; see [Set lists](#set-lists).
+`{ "Features": { "SetLists": true } }` turns on set lists (off by default). Sets are built through an AI assistant, so the AI assistant switch must be on too (it is unless you turned it off), and `PhraseTransitions` to play one; see [Set lists](#set-lists).
 
 ## Driving Sholto from Claude Code (MCP)
 
-With this on, Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is off by default. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
+This is the technical reference. For what to ask, what stays with the DJ and privacy, see [Bring your own AI](bring-your-own-ai.md).
+
+Claude Code can work the Sholto window that is open on your desktop: search the library, load, cue, play and mix, and read back what happened. It is on by default, with a switch in Settings ▸ Settings…. Two pieces make it work: an adapter inside Sholto that listens on a Unix socket (`src/Sholto.Interface.Mcp`), and `sholto-mcp` (`src/Sholto.McpBridge`), a small program Claude Code starts, which relays its requests to that socket. How a call runs inside the app: [Interface adapters](architecture/interface-adapters.md#runtime-flows).
 
 ### Setting it up
 
-1. Turn the flag on in `~/.config/sholto/settings.json`, keeping whatever else is in the file, then restart Sholto. `PhraseTransitions` is only needed for `queue_transition` and `start_set_list`, and `SetLists` only for [set lists](#set-lists).
+With an installed Sholto it is one command: see [Connect an AI assistant](install.md#connect-an-ai-assistant-optional). To work on the bridge itself, build your own:
 
-   ```json
-   { "Features": { "Mcp": true, "PhraseTransitions": true } }
-   ```
+1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` and `start_set_list` also need `{ "Features": { "PhraseTransitions": true } }` in `~/.config/sholto/settings.json` and a restart, and the [set list](#set-lists) tools need `"SetLists": true` there.
 
-2. Build the bridge, from the repo root. It is not in the release archives. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
+2. Build the bridge, from the repo root. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
 
    ```bash
    dotnet publish src/Sholto.McpBridge/Sholto.McpBridge.csproj -c Release -o "$HOME/.local/share/sholto/mcp"
    ```
 
-3. Register it with Claude Code, once:
+3. Register it with Claude Code, once. If `sholto` is registered already, run `claude mcp remove --scope user sholto` first.
 
    ```bash
    claude mcp add --transport stdio --scope user sholto -- "$HOME/.local/share/sholto/mcp/sholto-mcp"
@@ -98,24 +117,29 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 ### The tools
 
-`connection_status` is answered by the bridge; the other 27 come from the app, plus nine more with `Features.SetLists` on ([below](#set-lists)). Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+`connection_status` is answered by the bridge; the other 31 come from the app, plus ten more with `Features.SetLists` on ([below](#set-lists)). Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
 
 | Tool | Inputs | What it does |
 |---|---|---|
 | `connection_status` | none | Says whether Sholto can be reached, on which socket, and what to do if not. Works with Sholto closed. |
-| `get_state` | `deck?` | Reads both decks, the mixer, Beat FX and the transition, or one deck and the mixer. |
-| `screenshot` | none | Saves a picture of Sholto's own window as a PNG and answers its path and size, so Claude can look at what you see. |
-| `search_library` | `query?`, `for_deck?` or `after_track_id?`, `limit?` | Searches the library, best match for that deck first, or for playing after that song, which need not be in a deck: 10 rows unless asked, at most 50. |
-| `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. |
+| `get_state` | `deck?` | Reads both decks (with their hot cues, memory cues and saved loops), the mixer and the transition, or one deck and the mixer. |
+| `search_library` | `query?`, `for_deck?`, `limit?` | Searches the library, best match for that deck first: 10 rows unless asked, at most 50. |
+| `load_track` | `deck`, `file_path`, `replace_playing?` | Loads a library track and waits until it is ready to play. A deck that already holds the track is left as it is, playing or not. |
 | `undo_load` | none | Takes back the last load, within Sholto's 10-second undo window. |
 | `play`, `pause` | `deck` | Starts or stops the deck. Does nothing if it is already playing or paused. |
 | `seek` | `deck`, `seconds` or `bar`, `while_playing?` | Moves the playhead to a time, or to a bar counted from the first downbeat. |
-| `set_tempo` | `deck`, `bpm` | Moves the tempo fader to a BPM inside the deck's tempo range. After a sync the app can ignore the move; the answer says so. |
+| `set_tempo` | `deck`, `bpm` | Sets the BPM inside the deck's tempo range, also after a sync. A deck that follows the other one lets go of the lock; if it leads, the other deck changes with it. Refused on a deck queued to come in. The controller's fader takes over again once it crosses the new tempo. |
 | `sync` | `deck` | Matches this deck to the other one. Both need an analysed track. |
 | `cue` | `deck` | Taps CUE: playing, it stops at the cue point; paused elsewhere, it sets the cue point there. |
 | `set_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Saves a hot cue at the playhead on an empty pad. |
 | `jump_to_hot_cue` | `deck`, `pad`, `while_playing?` | Moves the playhead to a saved hot cue. It never starts a stopped deck. |
+| `edit_hot_cue` | `deck`, `pad`, `name?`, `colour?` | Renames or recolours a saved hot cue. What is left out stays; an empty name clears it. |
 | `delete_hot_cue` | `deck`, `pad`, `confirm` | Deletes a saved hot cue for good. |
+| `set_memory_cue` | `deck`, `name?`, `colour?` | Saves a memory cue at the playhead and answers with its id. Refused while a loop runs. |
+| `set_saved_loop` | `deck`, `name?`, `colour?` | Saves the running loop with the track and answers with its id. |
+| `jump_to_memory_cue` | `deck`, `id`, `while_playing?` | Moves the playhead to a memory cue, or to a saved loop's start and loops it. It never starts a stopped deck. |
+| `edit_memory_cue` | `deck`, `id`, `name?`, `colour?` | Renames or recolours a memory cue or a saved loop. |
+| `delete_memory_cue` | `deck`, `id`, `confirm` | Deletes a memory cue or a saved loop for good. |
 | `set_loop` | `deck`, `beats` | Loops 0.25, 0.5, 1, 2, 4, 8, 16 or 32 beats, or resizes the running loop. |
 | `exit_loop` | `deck` | Stops the loop. |
 | `set_crossfader` | `position` | 0 is deck 1, 1 is deck 2. |
@@ -123,7 +147,6 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 | `set_eq` | `deck`, `band`, `value` | `low`, `mid` or `high`; 0.5 is flat. |
 | `set_filter` | `deck`, `position` | 0.5 is off, lower is low-pass, higher is high-pass. |
 | `set_stem` | `deck`, `stem`, `muted?`, `level?` | `drums`, `vocals` or `instrumental`. The deck's stems must be ready. |
-| `set_beat_fx` | `effect?`, `on?`, `level?`, `channel?` | `echo`, `reverb`, `flanger` or `filter`, on `deck1`, `deck2` or `both`. |
 | `queue_transition` | `to_deck` | Brings the paused deck in on the playing deck's next phrase. Needs `Features.PhraseTransitions` on as well. |
 | `cancel_transition` | none | Cancels a queued transition. |
 | `set_track_rating` | `file_path`, `rating` | 1 to 5 stars, or 0 to clear. |
@@ -132,16 +155,14 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 Ratings and tags go into Sholto's library database; no tool writes to an audio file. An action answers with the state after it, not just "sent". The exceptions are EQ and filter, which the app does not report back: `get_state` shows the last value sent through MCP, not where the knob is, and the ratings and tags, whose answer repeats what was sent.
 
-A screenshot shows only Sholto's window, even when other windows cover it. Menus, drop-down lists, tooltips and the pad editor's pop-up are windows of their own, so they are not in it; Sholto's own panels are. The files go in a `screenshots` folder beside the socket, open to your user only, and the newest 10 are kept.
-
 ### Set lists
 
 A **set list** is a saved running order: a named list of songs, with a **join** between each two neighbours. A join says which bar the outgoing song leaves on, which bar the incoming one enters on, how many bars they overlap, the style (`blend` or `cut`) and an optional note. It is not a crate (a box of songs in no order) and not the Track List (tonight's one working list). You talk and Claude builds; the set list screen shows the result, and there the DJ can move or remove songs, change joins and play the set ([Playing and mixing](features.md#playing-and-mixing)).
 
-Turn on both flags, then restart Sholto. Add `"PhraseTransitions": true` to play a set as well as build one.
+Turn the flag on in `~/.config/sholto/settings.json`, keeping whatever else is in the file, then restart Sholto. `PhraseTransitions` is there to play a set as well as build one. The AI assistant switch in Settings ▸ Settings… must be on, as it is from the start.
 
 ```json
-{ "Features": { "Mcp": true, "SetLists": true } }
+{ "Features": { "SetLists": true, "PhraseTransitions": true } }
 ```
 
 Then ask, for example, "Build me a warm-up called Harbour Friday. Start with Pressure Systems, stay around 124, smooth 16-bar blends."
@@ -159,37 +180,41 @@ Then ask, for example, "Build me a warm-up called Harbour Friday. Start with Pre
 | `delete_set_list` | `set_id`, `revision`, `confirm` | Deletes a set and its joins for good. The songs stay in the library. |
 | `start_set_list` | `set_id`, `from_entry_id?` | Plays a set: Sholto loads each next song and starts it on its bar, in time and in tempo. You press the first PLAY and do the fades, and can take over at any moment. |
 | `stop_set_list` | none | Stops following the set. It touches no deck. |
+| `screenshot` | none | Saves a picture of Sholto's own window as a PNG and answers its path and size, so Claude can look at what you see. |
+
+`search_library` also takes `after_track_id?` with the flag on, in place of `for_deck?`: it ranks for playing after that song, which need not be in a deck.
 
 - Every change names the `revision` it was made from. If the set has changed since, it is refused and nothing is saved.
 - Every change answers with the whole set as saved.
 - A join lives while its two songs are neighbours. Move them apart and it is kept aside; put them back together and it returns. Take a song out and its joins are gone.
 - If a song's beat grid moves, its joins follow or ask to be checked. They are never lost.
+- A screenshot shows only Sholto's window, even when other windows cover it. Menus, drop-down lists, tooltips and the pad editor's pop-up are windows of their own, so they are not in it; Sholto's own panels are. The files go in a `screenshots` folder beside the socket, open to your user only, and the newest 10 are kept.
 
 ### What it refuses
 
-- **Deleting** (`delete_hot_cue`, `remove_track_tag`, `delete_set_list`) needs `confirm: true`.
-- **Cutting what the audience hears** needs saying so: `load_track` onto a playing deck needs `replace_playing: true`; `seek` and `jump_to_hot_cue` on a playing deck need `while_playing: true`.
+- **Deleting** (`delete_hot_cue`, `delete_memory_cue`, `remove_track_tag`, `delete_set_list`) needs `confirm: true`.
+- **Cutting what the audience hears** needs saying so: `load_track` onto a playing deck needs `replace_playing: true`; `seek`, `jump_to_hot_cue` and `jump_to_memory_cue` on a playing deck need `while_playing: true`.
 - **Repeating a call is safe** for the on/off controls. `play` on a playing deck, muting a muted stem or queueing a transition that is already queued changes nothing.
 
 ### When it does not answer
 
-- **Sholto is closed, or the flag is off.** The bridge stays up. Claude sees only `connection_status`, and any other call answers "Sholto is not reachable", with the socket path and the flag to set. The bridge looks every 3 seconds and tells Claude Code when the tools come or go, so starting Sholto is enough.
+- **Sholto is closed, or its AI assistant switch is off.** The bridge stays up. Claude sees only `connection_status`, and any other call answers "Sholto is not reachable", with the socket path and where the switch is. The bridge looks every 3 seconds and tells Claude Code when the tools come or go, so starting Sholto, or turning the switch on, is enough.
 - **The bridge itself failed.** Claude Code marks `sholto` as failed: choose Reconnect in `/mcp`.
-- **Sholto is running with the flag on, but is not reachable.** Look for the `[Mcp]` line in Sholto's log: it names the socket it listens on, or says why it does not. If two Sholtos are open, the first owns the socket and the second does not listen.
+- **Sholto is running with the switch on, but is not reachable.** The switch shows an amber line that says why, and the `[Mcp]` line in Sholto's log says more, or names the socket it listens on. If two Sholtos are open, the first owns the socket and the second does not listen: close the first, then turn the second's switch off and on. Sholto also refuses a path that already holds a file with something in it.
 
 The socket is `$XDG_RUNTIME_DIR/sholto/mcp.sock`, or `~/.config/sholto/run/mcp.sock` where `XDG_RUNTIME_DIR` is not set. Set `SHOLTO_MCP_SOCKET` to a path to use another one. The app and the bridge each work the path out for themselves, so both need the same variables; to give the bridge its own, put `-e SHOLTO_MCP_SOCKET=<path>` just before the `--` when you register it. Sholto makes the socket's folder private to you, so give the socket a folder of its own.
 
 ### Security
 
 - There is no network port. The socket and its folder are open to your user only, so other users, other machines and web pages cannot reach it. Any program running as you can.
-- With the flag off, nothing listens.
+- With the switch off, nothing listens. Turning it off closes open connections at once and ends a call that was waiting; what a call already did is not undone. No tool can turn the switch on or off.
 - `load_track` takes only tracks already in Sholto's library. No tool runs a program or opens a file outside it.
 - Titles, artists and tags come from audio files and are passed to Claude. Treat them as data: the tool descriptions tell Claude the same.
 - Requests are limited: one per connection, 1 MiB at most, 5 seconds to send it, 45 seconds to answer it.
 
 ### Not in this version
 
-Fades over time (use `queue_transition`), key lock, tempo range, beat jump, memory cues, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-mcp` is not in the release archives and `sholto-setup` does not register it.
+Fades over time (use `queue_transition`), screenshots (without `Features.SetLists`), key lock, tempo range, beat jump, starring or moving a memory cue or saved loop, a hot cue's Play or Hold mode, pad effects, trim, headphone cue and mix, auto gain, recording and crates. `sholto-setup` prints the command that registers `sholto-mcp`, but does not run it.
 
 ## Beat model file
 
@@ -220,14 +245,27 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
-Some published pictures show real tracks, so the script can't retake them: `sholto-hero`, `themes-montage`,
-`magnet-snap` (it writes demo-track versions of these three; don't commit those) and `waveform-3band`. `stem-eq`, an
-animation of a real track, has no scenario either.
+The website's clips and stills, and the README pictures made from the same shots (`sholto-hero`, `magnet-snap`,
+`waveform-3band`, `stem-eq`), have their own script. Run it second, then make the link-preview card again:
+
+```bash
+bash tools/Sholto.Interface.MainUI.Harness/SiteCaptures/capture.sh
+node tools/site-card/render.js
+node tools/Sholto.Interface.MainUI.Harness/SiteCaptures/assistant-picture.js
+```
+
+The last one makes `pictures/own-ai.webp` from the website's assistant demo, whose chat (`site/ai-demo.js`) is timed to the
+`assistant` clip: change one and check the other.
+
+Every picture and clip shows made-up songs (`DocScreenshots/tracks.tsv`), never real ones. Both scripts run four
+scenarios at once; set `JOBS` to change that. Name scenarios after the work folder to retake only those:
+`SiteCaptures/capture.sh /tmp/site decks stems`.
 
 ## The website
 
 `site/` is the static site that `pages.yml` publishes to https://freedomfirst26.github.io/sholto/
-on each full release: the home page plus four search landing pages (`rekordbox-linux.html`,
+on each full release (`release.yml` starts it on `main` as its last job; by hand: `gh workflow run pages.yml --ref main`):
+the home page plus four search landing pages (`rekordbox-linux.html`,
 `ddj-flx4-linux.html`, `linux-dj-stems.html`, `sholto-vs-mixxx.html`), `sitemap.xml` and
 `robots.txt`. Every page carries Open Graph and Twitter card tags pointing at
 `assets/social-card.jpg`, the 1200×630 link-preview card. To make the card again (after a

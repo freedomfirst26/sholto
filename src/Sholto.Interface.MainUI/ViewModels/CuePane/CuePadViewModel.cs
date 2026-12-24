@@ -1,7 +1,5 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Runtime.CompilerServices;
 using Sholto.Data.Cues;
+using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
@@ -9,24 +7,18 @@ using Sholto.Data.Surface;
 namespace Sholto.Interface.MainUI.ViewModels.CuePane;
 
 /// <summary>One of a deck's eight hot-cue pads in the cue pane: what the App saved on it, and its edit popover.
-/// Clicking an empty pad sets a cue at the playhead; clicking a filled one opens the popover (name, colour; edits apply as they happen); the pad's own X deletes it.
+/// Clicking an empty pad sets a cue at the playhead; clicking a filled one opens the popover (name, colour; edits apply as they happen); its bar number jumps there and its X deletes it.
 /// Every change is a command; the pad changes when the App answers with a new list.</summary>
-public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) : INotifyPropertyChanged
+public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, IBarBeatFormatter positions) : CueEditViewModel
 {
     private readonly int _deck = deck;
     private readonly ICommandSender _sender = sender;
+    private readonly IBarBeatFormatter _positions = positions;
 
     private HotCue? _cue;
     private bool _canSet;
-    private bool _isEditing;
-    private bool _opening;
-    private string _editName = "";
-    private CueColour _editColour;
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    /// <summary>The pad's popover opened or closed (the view shows or hides it).</summary>
-    public event Action<bool>? EditingChanged;
+    private double _firstDownbeatSec;
+    private double _barPeriodSec;
 
     public int Index => index;
 
@@ -52,29 +44,9 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) 
     }
     public string Name => _cue?.Name ?? "";
     public bool HasName => !string.IsNullOrEmpty(_cue?.Name);
-    public string TimeText => _cue is { } c ? MinutesSeconds(c.PositionSec) : "";
 
-    public bool IsEditing => _isEditing;
-
-    public string EditName
-    {
-        get => _editName;
-        set
-        {
-            if (_editName == (value ?? "")) return;
-            _editName = value ?? "";
-            Notify(nameof(EditName)); Notify(nameof(HasEditName));
-            Apply();
-        }
-    }
-
-    /// <summary>The name box has text (the clear X shows).</summary>
-    public bool HasEditName => _editName.Length > 0;
-
-    /// <summary>The clear X: empty the name box (and so the cue's name).</summary>
-    public void ClearName() => EditName = "";
-
-    public CueColour EditColour => _editColour;
+    /// <summary>Where the cue is, as a memory row shows it: "bar.beat", or "m:ss" with no grid. Empty on an empty pad.</summary>
+    public string Position => _cue is { } c ? _positions.Format(c.PositionSec, _firstDownbeatSec, _barPeriodSec) : "";
 
     /// <summary>The App's cue on this pad, or null.</summary>
     public void SetCue(HotCue? cue)
@@ -82,8 +54,17 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) 
         _cue = cue;
         Notify(nameof(IsSet)); Notify(nameof(IsEmpty)); Notify(nameof(Colour));
         Notify(nameof(Name)); Notify(nameof(HasName));
-        Notify(nameof(Mode)); Notify(nameof(IsPlayMode)); Notify(nameof(IsHoldMode)); Notify(nameof(ModeTip)); Notify(nameof(TimeText));
-        if (cue is null && _isEditing) Close();
+        Notify(nameof(Mode)); Notify(nameof(IsPlayMode)); Notify(nameof(IsHoldMode)); Notify(nameof(ModeTip)); Notify(nameof(Position));
+        if (cue is null) Close();
+    }
+
+    /// <summary>The deck's bar grid, for <see cref="Position"/>.</summary>
+    public void SetGrid(double firstDownbeatSec, double barPeriodSec)
+    {
+        if (firstDownbeatSec == _firstDownbeatSec && barPeriodSec == _barPeriodSec) return;
+        _firstDownbeatSec = firstDownbeatSec;
+        _barPeriodSec = barPeriodSec;
+        Notify(nameof(Position));
     }
 
     /// <summary>Whether an empty pad may be set (a track is loaded).</summary>
@@ -97,32 +78,21 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) 
             if (_canSet) _sender.Send(new SetHotCueAtPlayhead(_deck, index, Ui("set")));
             return;
         }
-        _opening = true;
-        EditName = cue.Name ?? "";
-        PickColour(cue.Colour);
-        _opening = false;
-        Set(ref _isEditing, true, nameof(IsEditing));
-        EditingChanged?.Invoke(true);
+        Open(cue.Name, cue.Colour);
     }
 
-    public void PickColour(CueColour colour)
+    /// <summary>Click the bar number: go there, playing or paused as the deck is. Not a pad press, which would start a
+    /// paused deck.</summary>
+    public void Jump()
     {
-        if (_editColour == colour) return;
-        _editColour = colour;
-        Notify(nameof(EditColour));
-        Apply();
+        if (_cue is { } cue) _sender.Send(new SeekDeck(_deck, cue.PositionSec, Ui("jump")));
     }
 
-    /// <summary>Edits apply as they happen: each change to the name or colour is sent to the App.</summary>
-    private void Apply()
+    protected override void Apply(CueColour colour, string name)
     {
-        if (_opening || _cue is null) return;
-        if (_cue.Value.Colour == _editColour && (_cue.Value.Name ?? "") == _editName) return;
-        _sender.Send(new UpdateHotCue(_deck, index, _editColour, _editName, Ui("edit")));
+        if (_cue is not { } cue || (cue.Colour == colour && (cue.Name ?? "") == name)) return;
+        _sender.Send(new UpdateHotCue(_deck, index, colour, name, Ui("edit")));
     }
-
-    /// <summary>Enter: the edits are already applied; close.</summary>
-    public void Save() => Close();
 
     public void Delete()
     {
@@ -130,29 +100,5 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender) 
         Close();
     }
 
-    /// <summary>Esc, or after save and delete.</summary>
-    public void Close()
-    {
-        if (!_isEditing) return;
-        Set(ref _isEditing, false, nameof(IsEditing));
-        EditingChanged?.Invoke(false);
-    }
-
     private Origin Ui(string gesture) => new(InterfaceIds.MainUI, $"deck{_deck + 1}.cuepane.pad{Number}", gesture, _deck);
-
-    /// <summary>A position in track seconds as the "m:ss" the pad shows.</summary>
-    private string MinutesSeconds(double sec)
-    {
-        var t = TimeSpan.FromSeconds(Math.Max(0, sec));
-        return string.Create(CultureInfo.InvariantCulture, $"{(int)t.TotalMinutes}:{t.Seconds:00}");
-    }
-
-    private void Set<T>(ref T field, T value, string name)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return;
-        field = value;
-        Notify(name);
-    }
-
-    private void Notify([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

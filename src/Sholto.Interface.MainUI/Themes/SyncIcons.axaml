@@ -3,6 +3,8 @@
     <!-- The chain between the decks, 24x24, filled. Locked: both links joined by a bar. Open: the same links with no bar. -->
     <StreamGeometry x:Key="SyncLinkLockedGlyph">M 3.9 12 C 3.9 10.29 5.29 8.9 7 8.9 H 11 V 7 H 7 C 4.24 7 2 9.24 2 12 C 2 14.76 4.24 17 7 17 H 11 V 15.1 H 7 C 5.29 15.1 3.9 13.71 3.9 12 Z M 8 13 H 16 V 11 H 8 V 13 Z M 17 7 H 13 V 8.9 H 17 C 18.71 8.9 20.1 10.29 20.1 12 C 20.1 13.71 18.71 15.1 17 15.1 H 13 V 17 H 17 C 19.76 17 22 14.76 22 12 C 22 9.24 19.76 7 17 7 Z</StreamGeometry>
     <StreamGeometry x:Key="SyncLinkOpenGlyph">M 3.9 12 C 3.9 10.29 5.29 8.9 7 8.9 H 11 V 7 H 7 C 4.24 7 2 9.24 2 12 C 2 14.76 4.24 17 7 17 H 11 V 15.1 H 7 C 5.29 15.1 3.9 13.71 3.9 12 Z M 17 7 H 13 V 8.9 H 17 C 18.71 8.9 20.1 10.29 20.1 12 C 20.1 13.71 18.71 15.1 17 15.1 H 13 V 17 H 17 C 19.76 17 22 14.76 22 12 C 22 9.24 19.76 7 17 7 Z</StreamGeometry>
+    <!-- Magnalock off: the open chain with a slash through it, a gap either side where the slash crosses the links. -->
+    <StreamGeometry x:Key="SyncLinkOffGlyph">M 2 4.27 L 5.11 7.38 C 3.29 8.12 2 9.91 2 12 C 2 14.76 4.24 17 7 17 H 11 V 15.1 H 7 C 5.29 15.1 3.9 13.71 3.9 12 C 3.9 10.41 5.11 9.1 6.66 8.93 L 18.74 21 L 20 19.74 L 3.27 3 Z M 8.9 7 H 11 V 8.9 H 10.8 Z M 17 7 H 13 V 8.9 H 17 C 18.71 8.9 20.1 10.29 20.1 12 C 20.1 13.43 19.12 14.63 17.79 14.98 L 19.25 16.44 C 20.88 15.61 22 13.95 22 12 C 22 9.24 19.76 7 17 7 Z</StreamGeometry>
     <!-- Vocal clash: a warning triangle with an exclamation mark, 24x24, filled. -->
     <StreamGeometry x:Key="VocalClashGlyph">M 12 3 L 22.5 21 L 1.5 21 Z M 11 9 L 11 15 L 13 15 L 13 9 Z M 11 17 L 11 19 L 13 19 L 13 17 Z</StreamGeometry>
     <!-- No vocal map: a ring with a question mark, 24x24, filled. -->

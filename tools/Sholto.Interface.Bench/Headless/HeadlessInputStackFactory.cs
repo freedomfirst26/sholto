@@ -54,7 +54,7 @@ public sealed class HeadlessInputStackFactory(
         var cueRouting = new CueRouting(core.Decks, _masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()),
             Options.Create(new TransitionOptions()), gestures.Clock,
-            core.ManualLoop, core.Memory);
+            core.ManualLoop, core.Memory, core.Magnalock);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
         // handlers are registered through the same gate the app uses.

@@ -15,7 +15,7 @@ using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide, transition-chip and Beat FX strip collaborators and hands them in through the
+/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide and transition-chip collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     ThemeViewModel themes, IOverlayViewModelFactory overlays, LibraryRowsViewModel rows, ICommandSender sender,
@@ -26,15 +26,14 @@ public sealed class MainViewModelFactory(
     SystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, TrackListViewModel trackList,
     ITransitionChipViewModelFactory transitionChip,
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
-    ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers, IOptions<PhaseMeterDisplayOptions> phaseMeterDisplay,
+    ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers,
     IToastDelay toastDelay, IFolderOpener folderOpener,
     IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features,
-    ISetListViewModelFactory? setLists = null)
+    IMotionPreference motion, ISetListViewModelFactory? setLists = null)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
     private readonly IFolderOpener _folderOpener = folderOpener;
-    private readonly IOptions<PhaseMeterDisplayOptions> _phaseMeterDisplay = phaseMeterDisplay;
     private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay;
     private readonly ThemeViewModel _themes = themes;
     private readonly IOverlayViewModelFactory _overlays = overlays;
@@ -62,6 +61,7 @@ public sealed class MainViewModelFactory(
     private readonly IAutoGainChipStore? _autoGainChip = autoGainChip;
     private readonly IOptions<CuePaneOptions> _cuePane = cuePane;
     private readonly IOptions<FeatureOptions> _features = features;
+    private readonly IMotionPreference _motion = motion;
     private readonly ISetListViewModelFactory? _setLists = setLists;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
@@ -80,7 +80,7 @@ public sealed class MainViewModelFactory(
             new TrackActionsCoordinator(_overlays, _trackActions),
             new SystemReportCoordinator(_systemReport),
             faceplate,
-            new PhaseMeterViewModel(_subscriber, _phaseMeterDisplay),
+            new PhaseMeterViewModel(_subscriber),
             new VocalClashViewModel(_subscriber),
             _transitionChip.Create())
         {
@@ -95,9 +95,10 @@ public sealed class MainViewModelFactory(
 
     private (CuePaneViewModel Deck1, CuePaneViewModel Deck2) CreateCuePanes()
     {
-        var left = new CueDeckCardViewModel(0, _subscriber, _sender);
-        var right = new CueDeckCardViewModel(1, _subscriber, _sender);
-        return (new CuePaneViewModel(left, _cuePane),
-            new CuePaneViewModel(right, _cuePane));
+        var positions = new BarBeatFormatter();
+        var left = new CueDeckCardViewModel(0, _subscriber, _sender, positions);
+        var right = new CueDeckCardViewModel(1, _subscriber, _sender, positions);
+        return (new CuePaneViewModel(left, _deck1.Memory, _cuePane, _motion),
+            new CuePaneViewModel(right, _deck2.Memory, _cuePane, _motion));
     }
 }

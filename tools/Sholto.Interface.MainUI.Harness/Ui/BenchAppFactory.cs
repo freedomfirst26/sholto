@@ -108,8 +108,8 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
             new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber, setPlay: setPlay),
-            options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(), options.PhaseMeterDisplay,
-            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature,
+            options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(),
+            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature, motion,
             options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs, setPlay, setOnDecks) : null).Create();
 
         var device = new DdjFlx4Faceplate();

@@ -279,7 +279,7 @@
           "with": [
             "deck.padmode.padfx1"
           ],
-          "result": "Echoes this deck, in time with the beat, while you hold the pad. Let go and the echo tail rings out rather than cutting dead. Lit while the echo is on."
+          "result": "Echoes this deck, in time with the beat, while you hold the pad. Let go and the echo tail rings out rather than cutting dead. Always lit."
         },
         {
           "id": "pad.beatjump.press",
@@ -1016,7 +1016,7 @@
           "id": "mastercue.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Sends the master mix \u2014 what the crowd hears \u2014 to your headphones, so you can check it without picking a deck. Press again to take it out."
+          "result": "Sends the master mix \u2014 what the crowd hears \u2014 to your headphones, so you can check it without picking a deck. Press again to take it out. Once you have turned Headphones MIX, that knob alone decides how much master you hear."
         }
       ]
     },
@@ -1050,27 +1050,20 @@
       "id": "fx.onoff",
       "label": "FX ON/OFF (RELEASE FX)",
       "scope": "global",
-      "summary": "The button above the BEAT FX section: switches the Beat FX on and off. It lights while the Beat FX is on.",
-      "gestures": [
-        {
-          "id": "beatfx.toggle",
-          "verb": "press",
-          "layer": "plain",
-          "result": "Switches the Beat FX on, or off again. Echo and reverb tails ring out when you switch off."
-        }
-      ]
+      "summary": "The button above the BEAT FX section, marked RELEASE FX for its Shift job. Sholto does not use it: pressing it, with or without Shift, does nothing here, and its light stays off.",
+      "gestures": []
     },
     {
       "id": "beat.nudge.back",
       "label": "BEAT \u25c0",
       "scope": "global",
-      "summary": "The left BEAT button, shared by both decks: shortens the Beat FX or the pad effect, or nudges the beatgrid with Shift.",
+      "summary": "The left BEAT button, shared by both decks: shortens the pad effect, or nudges the beatgrid with Shift.",
       "gestures": [
         {
-          "id": "beatfx.shorter",
+          "id": "padeffect.shorter",
           "verb": "press",
           "layer": "plain",
-          "result": "Halves the Beat FX length when you last used the BEAT FX section (down to its shortest for the effect). Otherwise halves the length of the pad effect you used last (roll, echo or trans) on the deck you used it on, down to 1/16 of a beat; that length shows beside the effect icons on the deck."
+          "result": "Halves the length of the pad effect you are holding or held last (echo, roll, trans, reverb, flanger or filter) on the deck you held it on, down to 1/16 of a beat for roll and trans, 1/8 for echo and 1 beat for the others; that length shows beside the effect icons on the deck."
         },
         {
           "id": "gridnudge.back",
@@ -1087,13 +1080,13 @@
       "id": "beat.nudge.forward",
       "label": "BEAT \u25b6",
       "scope": "global",
-      "summary": "The right BEAT button, shared by both decks: lengthens the Beat FX or the pad effect, or nudges the beatgrid with Shift.",
+      "summary": "The right BEAT button, shared by both decks: lengthens the pad effect, or nudges the beatgrid with Shift.",
       "gestures": [
         {
-          "id": "beatfx.longer",
+          "id": "padeffect.longer",
           "verb": "press",
           "layer": "plain",
-          "result": "Doubles the Beat FX length when you last used the BEAT FX section (up to its longest for the effect). Otherwise doubles the length of the pad effect you used last (roll, echo or trans) on the deck you used it on: up to 4 beats for roll and echo, 1 beat for trans; that length shows beside the effect icons on the deck."
+          "result": "Doubles the length of the pad effect you are holding or held last (echo, roll, trans, reverb, flanger or filter) on the deck you held it on: up to 1 beat for trans, 4 beats for echo and roll, 16 for reverb and 32 for flanger and filter; that length shows beside the effect icons on the deck."
         },
         {
           "id": "gridnudge.forward",
@@ -1124,57 +1117,29 @@
       "id": "fx.select.up",
       "label": "FX SELECT \u25b2",
       "scope": "global",
-      "summary": "The upper of the two small arrow buttons in the BEAT FX column: steps to the next Beat FX effect.",
-      "gestures": [
-        {
-          "id": "beatfx.select.next",
-          "verb": "press",
-          "layer": "plain",
-          "result": "Steps to the next Beat FX effect: Echo, Reverb, Flanger, Filter, then back to Echo."
-        }
-      ]
+      "summary": "The upper of the two small arrow buttons in the BEAT FX column. Sholto does not use it: pressing it does nothing here.",
+      "gestures": []
     },
     {
       "id": "fx.select.down",
       "label": "FX SELECT \u25bc",
       "scope": "global",
-      "summary": "The lower of the two small arrow buttons in the BEAT FX column: steps to the previous Beat FX effect.",
-      "gestures": [
-        {
-          "id": "beatfx.select.prev",
-          "verb": "press",
-          "layer": "plain",
-          "result": "Steps to the previous Beat FX effect: Filter, Flanger, Reverb, Echo, then round again."
-        }
-      ]
+      "summary": "The lower of the two small arrow buttons in the BEAT FX column. Sholto does not use it: pressing it does nothing here.",
+      "gestures": []
     },
     {
       "id": "fx.leveldepth",
       "label": "LEVEL/DEPTH",
       "scope": "global",
-      "summary": "The knob below the BEAT arrows, marked MIN to MAX: sets how strongly the Beat FX is heard.",
-      "gestures": [
-        {
-          "id": "beatfx.level",
-          "verb": "turn",
-          "layer": "plain",
-          "result": "Sets the Beat FX level: fully left is just the dry track, fully right is all effect."
-        }
-      ]
+      "summary": "The knob below the BEAT arrows, marked MIN to MAX. Sholto does not use it: turning it does nothing here.",
+      "gestures": []
     },
     {
       "id": "fx.channelselect",
       "label": "CH SELECT",
       "scope": "global",
-      "summary": "The small three-position switch above the BEAT FX column, marked 1 / 2 / 1&2: chooses which deck the Beat FX plays on.",
-      "gestures": [
-        {
-          "id": "beatfx.channel",
-          "verb": "move",
-          "layer": "plain",
-          "result": "Puts the Beat FX on deck 1, deck 2, or the same effect on both decks (1&2)."
-        }
-      ]
+      "summary": "The small three-position switch above the BEAT FX column, marked 1 / 2 / 1&2. Sholto does not use it: moving it does nothing here.",
+      "gestures": []
     },
     {
       "id": "browse.back",

@@ -40,7 +40,7 @@ public class ImportedGridTests
     [Fact]
     public void ImportedGrid_DownbeatLandsWhereRekordboxPutIt()
     {
-        var store = new ImportedGridAdjustmentStore((127.5, 1.0));
+        var store = new ImportedGridAdjustmentStore(new(127.5, 1.0));
         var grid = Make(store);
 
         grid.SetDetectedBasic(Detection());
@@ -58,7 +58,7 @@ public class ImportedGridTests
     [Fact]
     public void ImportedGrid_IgnoredWhenTheDjAdjustedTheGrid()
     {
-        var store = new ImportedGridAdjustmentStore((127.5, 1.0)) { Saved = (null, 0.02) };
+        var store = new ImportedGridAdjustmentStore(new(127.5, 1.0)) { Saved = new(null, 0.02) };
         var grid = Make(store);
 
         grid.SetDetectedBasic(Detection());
@@ -71,7 +71,7 @@ public class ImportedGridTests
     [Fact]
     public void ImportedGrid_NotAppliedWhenTheTrackIsSwappedMidRead()
     {
-        var store = new ImportedGridAdjustmentStore((127.5, 1.0)) { ImportedRead = new TaskCompletionSource() };
+        var store = new ImportedGridAdjustmentStore(new(127.5, 1.0)) { ImportedRead = new TaskCompletionSource() };
         var grid = Make(store);
 
         grid.SetDetectedBasic(Detection());
@@ -86,7 +86,7 @@ public class ImportedGridTests
     [Fact]
     public void ImportedGrid_SameBpmGivesNoOverride()
     {
-        var store = new ImportedGridAdjustmentStore((DetectedBpm, 1.0));
+        var store = new ImportedGridAdjustmentStore(new(DetectedBpm, 1.0));
         var grid = Make(store);
 
         grid.SetDetectedBasic(Detection());

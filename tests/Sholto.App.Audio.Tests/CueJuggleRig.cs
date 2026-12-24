@@ -63,12 +63,12 @@ internal sealed class CueJuggleRig : IDisposable
         var session2 = new DeckSessionFactory(new FixedDeckFactory(ports2), sections, Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(1);
         Core = new CoreFactory(
             new TrackScanner(new FileRatingScale()), new NullKeyAnalysisStore(),
-            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems")),
+            new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemManifestFile()),
             new AnalysisReporter(new[] { AnalysisSteps.Beats }), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
             new AudioFileDecoder([]), new EqualPowerCrossfade(), appThread, bus, Clock, new UnavailableStemSeparator(),
             Options.Create(new LoadOptions()), Options.Create(new HotCueOptions()), logs,
             Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
-            Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()),
+            Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()), Options.Create(new Sholto.App.Decks.AutoGainOptions()), Options.Create(new Sholto.App.Decks.MagnetismOptions()),
             new Sholto.App.Analysis.Pooling.BufferPool<float>(Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             setListOptions: null, new SectionLayoutFactory(sections, logs.Create("Deck")), new BarFeatureExtractor(new PhraseSectionOptions()), TimeProvider.System).Build(session1, session2);
 
@@ -78,7 +78,7 @@ internal sealed class CueJuggleRig : IDisposable
         var scratch = new ScratchEngine(Core.Decks, Core.Playback, recency, Clock, scratchOptions, logs.Create("scratch"));
         Magnet = withMagnet
             ? new MagnetSnapFactory().Create(Core.Decks, recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
-                logs.Create("Magnet"), new BarPhaseError())
+                logs.Create("Magnet"), new BarPhaseError(), Core.Magnalock)
             : new NoMagnet();
         Platter = new Platter(Core.Decks, scratch, seek, recency, scratchOptions, Core.ManualLoop);
         new PerformanceTick(Clock, Core.Decks, Magnet, seek, scratch).Start();

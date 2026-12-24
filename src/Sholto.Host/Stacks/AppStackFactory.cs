@@ -20,7 +20,6 @@ using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.App.Audio.Dropouts;
 using Sholto.App.Audio.Recording;
-using Sholto.App.Audio.BeatFx;
 using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.ExternalTools.Processes;
 using Sholto.App.Storage;
@@ -46,6 +45,7 @@ using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Views;
 
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Host.AssistantAccess;
 using Sholto.Host.Configuration;
 using Sholto.Host.Crash;
 using Sholto.Host.Logging;
@@ -105,8 +105,6 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
         var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, gpuPack)
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
-        // One Beat FX catalogue: the decks' racks and the App's Beat FX unit index the same list.
-        var beatFxCatalog = new BeatFxCatalog();
         // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
         // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
         var samplePool = new BufferPool<float>(options.BufferPool);
@@ -128,8 +126,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.Loop,
             options.Varispeed,
             options.KeyLock,
-            beatFxCatalog,
-            options.BeatFxRack,
+            options.StemMixture,
+            options.PadEffect,
             options.Trim,
             options.EffectDrive,
             backgroundWork,
@@ -162,6 +160,15 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             mixRecordingPaths, bus, appThread, logs);
         bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
         mixRecordingFolder.Start();
+        // The AI assistant switch: it answers SetAssistantAccess and owns the MCP adapter. It listens to nobody until
+        // SholtoStartup starts it.
+        var assistantAccess = new AssistantAccessSwitch(
+            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions,
+                options.Feature.Value.SetLists),
+            stack.LibraryDatabase,
+            new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.AssistantAccess), appThread, logs.Create("AssistantAccess"))),
+            options.Feature.Value.Mcp, bus, logs.Create("AssistantAccess"));
+        bus.Register(assistantAccess);
         var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
             mixRecordingPaths, mixRecordingFolder, new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
@@ -195,7 +202,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new GatedStemSeparator(stack.ToolStack.Stems, stack.StemGate, stack.AnalysisStack.Reporter), options.Load, options.HotCue, logs,
             options.ManualLoop, options.MemoryCue,
             // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
-            options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, samplePool,
+            options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, options.Magnetism, samplePool,
             // Behind Features.SetLists: off, the core builds no set list stack, so nothing handles its commands.
             options.Feature.Value.SetLists ? options.SetList : null,
             new SectionLayoutFactory(stack.AnalysisStack.SongSegments, logs.Create("SongProfiles")), stack.AnalysisStack.BarFeatures, TimeProvider.System,
@@ -215,8 +222,9 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
-        // The MCP screenshot tool's picture of the window. Behind Features.Mcp: off, nothing can ask for one.
-        if (options.Feature.Value.Mcp)
+        // The MCP screenshot tool's picture of the window. Behind Features.SetLists, like the tool. Not behind Features.Mcp: the
+        // AI assistant switch can let an assistant in later.
+        if (options.Feature.Value.SetLists)
             bus.Register<CaptureMainWindow, Task<WindowPicture?>>(new MainWindowCapture(
                 () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow));
         var iconFactory = new AppIconFactory();
@@ -224,12 +232,11 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
-            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording,
-                beatFxCatalog, options.BeatFx), new PerformanceFactory(logs, bus),
+            new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording),
+                new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
                 new SetPlayerFactory(), logs),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
-            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions,
-                options.Feature.Value.SetLists), logs);
+            assistantAccess, logs);
     }
 }

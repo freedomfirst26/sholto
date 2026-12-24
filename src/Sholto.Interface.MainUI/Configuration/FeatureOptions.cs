@@ -23,10 +23,11 @@ public sealed class FeatureOptions
     /// saved loads either way.</summary>
     public bool RekordboxImport { get; set; }
 
-    /// <summary>The MCP adapter: a per-user Unix socket through which Claude Code (by way of the <c>sholto-mcp</c>
-    /// bridge) drives the running app and reads its state. Off by default, and off means nothing listens; switch it on
-    /// with <c>{ "Features": { "Mcp": true } }</c> in <c>settings.json</c>, then restart.</summary>
-    public bool Mcp { get; set; }
+    /// <summary>Whether an AI assistant may connect (the MCP adapter: a per-user Unix socket the <c>sholto-mcp</c> bridge
+    /// talks to) until the AI assistant switch in Settings ▸ Settings… is first used; from then on the switch's saved choice
+    /// counts and this is ignored. On by default; <c>{ "Features": { "Mcp": false } }</c> in <c>settings.json</c> starts it
+    /// off. Off means nothing listens.</summary>
+    public bool Mcp { get; set; } = true;
 
     /// <summary>Set lists: named running orders with a planned join between each two songs. Off by default until they are
     /// finished; switch it on with <c>{ "Features": { "SetLists": true } }</c> in <c>settings.json</c>, then restart.

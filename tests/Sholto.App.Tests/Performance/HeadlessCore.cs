@@ -25,7 +25,7 @@ internal sealed class HeadlessCore
     {
         var bus = new DataBus(new ThrowingFailureSink());
         var appThread = new ImmediateAppThread();
-        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"));
+        var stemPresence = new StemFilePresence(_ => Path.Combine(Path.GetTempPath(), "sholto-tests-no-stems"), new StemManifestFile());
         var clock = new SettableFrameClock();
         var barFeatures = new BarFeatureExtractor(new PhraseSectionOptions());
         var sections = new PhraseSectionAnalyzer(barFeatures, new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions());
@@ -38,7 +38,7 @@ internal sealed class HeadlessCore
             Microsoft.Extensions.Options.Options.Create(new LoadOptions()),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.HotCueOptions()), new RecordingLogFactory(),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.Loops.ManualLoopOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MemoryCues.MemoryCueOptions()),
-            rekordboxImport ? Microsoft.Extensions.Options.Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()) : null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()),
+            rekordboxImport ? Microsoft.Extensions.Options.Options.Create(new Sholto.App.Browsing.Rekordbox.RekordboxImportOptions()) : null, Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.AutoGainOptions()), Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.MagnetismOptions()),
             new Sholto.App.Analysis.Pooling.BufferPool<float>(Microsoft.Extensions.Options.Options.Create(new Sholto.App.Analysis.Pooling.BufferPoolOptions())),
             setLists ? Microsoft.Extensions.Options.Options.Create(new Sholto.App.SetLists.SetListOptions()) : null,
             new SectionLayoutFactory(sections, new RecordingLogFactory().Create("Deck")), barFeatures, TimeProvider.System).Build(sessions.Create(0), sessions.Create(1));

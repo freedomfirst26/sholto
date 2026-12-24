@@ -14,27 +14,29 @@ public sealed class AdapterEndToEndTests : IDisposable
     public void Dispose() => _app.Dispose();
 
     [Fact]
-    public async Task The_list_names_exactly_the_27_tools()
+    public async Task The_list_names_exactly_the_31_tools_of_the_app()
     {
         var tools = await ListAsync();
 
         Assert.Equal(
             [
-                "add_track_tag", "cancel_transition", "cue", "delete_hot_cue", "exit_loop", "get_state", "jump_to_hot_cue",
-                "load_track", "pause", "play", "queue_transition", "remove_track_tag", "screenshot", "search_library", "seek", "set_beat_fx",
-                "set_crossfader", "set_eq", "set_filter", "set_hot_cue", "set_loop", "set_stem", "set_tempo", "set_track_rating",
+                "add_track_tag", "cancel_transition", "cue", "delete_hot_cue", "delete_memory_cue", "edit_hot_cue", "edit_memory_cue",
+                "exit_loop", "get_state", "jump_to_hot_cue", "jump_to_memory_cue",
+                "load_track", "pause", "play", "queue_transition", "remove_track_tag", "search_library", "seek",
+                "set_crossfader", "set_eq", "set_filter", "set_hot_cue", "set_loop", "set_memory_cue", "set_saved_loop",
+                "set_stem", "set_tempo", "set_track_rating",
                 "set_volume", "sync", "undo_load",
             ],
             Names(tools, _ => true));
     }
 
     [Fact]
-    public async Task Only_the_two_delete_tools_are_destructive()
+    public async Task Only_the_three_delete_tools_are_destructive()
     {
         var tools = await ListAsync();
 
-        Assert.Equal(["delete_hot_cue", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
-        Assert.Equal(["get_state", "screenshot", "search_library"], Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
+        Assert.Equal(["delete_hot_cue", "delete_memory_cue", "remove_track_tag"], Names(tools, tool => tool.GetProperty("destructive").GetBoolean()));
+        Assert.Equal(["get_state", "search_library"], Names(tools, tool => tool.GetProperty("readOnly").GetBoolean()));
     }
 
     [Fact]
@@ -84,7 +86,9 @@ public sealed class AdapterEndToEndTests : IDisposable
     [Fact]
     public async Task A_screenshot_with_no_window_fails_fast_and_says_why()
     {
-        var reply = await AskAsync("""{"v":1,"op":"call","name":"screenshot"}""");
+        using var app = new PumpedAdapter(setLists: true, app: null);
+
+        var reply = await AskAsync("""{"v":1,"op":"call","name":"screenshot"}""", app);
 
         Assert.Equal("Sholto has no window to take a picture of", Error(reply));
     }
@@ -127,12 +131,12 @@ public sealed class AdapterEndToEndTests : IDisposable
         [.. (await AskAsync("""{"v":1,"op":"list"}""")).GetProperty("tools").EnumerateArray()];
 
     /// <summary>One connection: writes the line, reads the one line that comes back.</summary>
-    private async Task<JsonElement> AskAsync(string line)
+    private async Task<JsonElement> AskAsync(string line, PumpedAdapter? app = null)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(20));
         using var client = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-        await client.ConnectAsync(new UnixDomainSocketEndPoint(_app.SocketPath), limit.Token);
+        await client.ConnectAsync(new UnixDomainSocketEndPoint((app ?? _app).SocketPath), limit.Token);
         await using var stream = new NetworkStream(client);
         await stream.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), limit.Token);
         using var reader = new StreamReader(stream);
