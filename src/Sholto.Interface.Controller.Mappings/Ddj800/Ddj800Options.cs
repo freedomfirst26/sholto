@@ -20,9 +20,8 @@ public sealed class Ddj800Options : PioneerDdjOptions
         LoopInAdjustNote = 0x4C;
         LoopOutAdjustNote = 0x77;
         ReloopExitNote = 0x4D;
-        ShiftReloopNote = 0x50;
-        CallPreviousNote = 0x51;
-        CallNextNote = 0x53;
+        // Left out: SHIFT + RELOOP (0x50) and CUE/LOOP CALL (0x51, 0x53). The list gives the same three numbers to moving a
+        // channel fader with SHIFT held, which would make the playing deck jump.
         MemorySaveNote = 0x3D;
         MemoryDeleteNote = 0x3E;
         KeyLockNote = 0x1A;

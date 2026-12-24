@@ -21,8 +21,7 @@ public sealed class Ddj800MappingTests() : PioneerDdjDeviceTests(new Ddj800Optio
     Buttons = b => new()
     {
         [0x10] = b.In, [0x11] = b.Out, [0x14] = b.FourBeat, [0x4C] = b.InAdjust,
-        [0x77] = b.OutAdjust, [0x4D] = b.ReloopExit, [0x50] = b.ActiveLoop, [0x51] = b.Previous,
-        [0x53] = b.Next, [0x3D] = b.Memory, [0x3E] = b.Delete, [0x1A] = b.KeyLock,
+        [0x77] = b.OutAdjust, [0x4D] = b.ReloopExit, [0x3D] = b.Memory, [0x3E] = b.Delete, [0x1A] = b.KeyLock,
     },
     BeatArrowChannels = [5],
     BrowsePress = 0x41,

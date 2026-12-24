@@ -27,6 +27,7 @@ public sealed class DdjSx3MappingTests() : PioneerDdjDeviceTests(new DdjSx3Optio
     Sync = 0x5D,
     BrowsePress = 0x41,
     MasterCue = 0x63,
+    HasHeadphoneMix = false,
     ShiftPlatter = 0x1F,
     ShiftRing = 0x26,
     LoopInLight = 0x10,

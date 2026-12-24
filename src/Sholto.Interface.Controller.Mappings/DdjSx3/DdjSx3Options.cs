@@ -3,8 +3,9 @@ using Sholto.Interface.Controller.Mappings.PioneerDdj;
 namespace Sholto.Interface.Controller.Mappings.DdjSx3;
 
 /// <summary>The DDJ-SX3's MIDI numbers, from the maker's published list (version 1.00).
-/// <para><b>Experimental: never tried on a real unit.</b> Its SYNC sends another number than its relatives' do. Its pads
-/// take colour numbers 1 to 64 only, and the list has no message that lights the pad-mode buttons.</para></summary>
+/// <para><b>Experimental: never tried on a real unit.</b> Its SYNC sends another number than its relatives' do,
+/// and its headphone knobs send nothing. Its pads take colour numbers 1 to 64 only, and the list has no message that lights
+/// the pad-mode buttons.</para></summary>
 public sealed class DdjSx3Options : PioneerDdjOptions
 {
     public DdjSx3Options()
@@ -48,7 +49,6 @@ public sealed class DdjSx3Options : PioneerDdjOptions
         BrowseRotateControl = 0x40;
         TrimControl = 0x04;
         MasterCueNote = 0x63;
-        HeadphoneMixControl = 0x0C;
         JogSideRingShiftControl = 0x26;
         JogTopPlatterShiftControl = 0x1F;
         PadModeButtonsHaveLights = false;
