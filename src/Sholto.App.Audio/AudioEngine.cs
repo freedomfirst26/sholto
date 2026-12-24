@@ -242,10 +242,10 @@ public sealed class AudioEngine : IAudioOutput
     /// <summary>Finds the controller's sound card among playback devices (matched by
     /// name — see <see cref="ControllerSoundCard"/> — not a fixed device name, since the
     /// node name embeds the unit's serial number). Returned DeviceInfo has a
-    /// null Name if no controller is connected, matching the FirstOrDefault-on-struct
+    /// null Name if no controller is connected (the preferred one's card if several are), matching the FirstOrDefault-on-struct
     /// pattern used by <see cref="Resolve"/> below.</summary>
     private DeviceInfo ResolveControllerCard(IReadOnlyList<DeviceInfo> devices)
-        => devices.FirstOrDefault(d => _controllerCard.Matches(d.Name));
+        => devices.Where(d => _controllerCard.Matches(d.Name)).OrderBy(d => _controllerCard.Rank(d.Name)).FirstOrDefault();
 
     /// <summary>The single place the SoundFlow device list is refreshed
     /// (<c>UpdateAudioDevicesInfo</c> mutates <c>PlaybackDevices</c>). Called once

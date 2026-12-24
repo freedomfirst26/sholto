@@ -39,7 +39,7 @@ a track. The dependency rules and the layer map are in
 | `src/Sholto.App.Settings` | The settings store interface and keys. It is implemented in `Sholto.App.Storage`. |
 | `src/Sholto.App.BeatTracking` | The in-process beat tracker: a C# implementation of the Beat This! network, using ONNX Runtime on CUDA when the GPU pack loads. |
 | `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
-| `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, including the DDJ-FLX4 mapping. |
+| `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, one folder per device (`DdjFlx4/`, and the experimental `Ddj400/`, never tried on a real unit), with the pieces they share in `Shared/`. With several plugged in, the first in `ControllerMappingCatalog` is used. |
 | `src/Sholto.Interface.Faceplate.Devices` | One folder per supported controller: its guide JSON, its on-screen layout and its faceplate class. |
 | `src/Sholto.Interface.Mcp` | The optional MCP adapter: tool calls from Claude Code arrive on a per-user Unix socket and become Commands and Queries. On by default; see [below](#driving-sholto-from-claude-code-mcp). |
 | `src/Sholto.StemWorker` | The `sholto-stems` executable: htdemucs stem separation through ONNX Runtime, run as its own process. |

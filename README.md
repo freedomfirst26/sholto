@@ -20,7 +20,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
-| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
+| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. The DDJ-400 is experimental: built from the maker's published MIDI list, not yet confirmed on a real unit. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
 | **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. |
@@ -145,7 +145,7 @@ Beat, tempo and key detection · stem separation, built in (drop the vocal, keep
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · key lock, loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; more controllers are planned.
+Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. DDJ-FLX4 supported; [DDJ-400 experimental](docs/ddj-400.md): built from the maker's published MIDI list, not yet confirmed on a real unit. Other controllers are not supported yet; more are planned.
 
 ## Documentation
 

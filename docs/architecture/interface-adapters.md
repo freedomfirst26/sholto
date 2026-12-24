@@ -44,7 +44,7 @@ The other end of the socket is a separate process, `sholto-mcp` ([`Sholto.McpBri
 
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
-- **A. Controller to deck to audio.** Jog, pad or fader moves; MIDI bytes arrive at `AlsaRawMidi` and `MidiManager` turns them into a `ControllerEvent` with the FLX4 mapping (both on the reader task); `ControllerInput` posts its drain to the UI thread; there `GestureRecognizer` and `GestureCommandTranslator` make a Command; `DataBus.Send` hands it on. Back out: deck Events on the bus reach view models and `ControllerFeedback` (LEDs over MIDI).
+- **A. Controller to deck to audio.** Jog, pad or fader moves; MIDI bytes arrive at `AlsaRawMidi` and `MidiManager` turns them into a `ControllerEvent` with the connected device's mapping (both on the reader task); `ControllerInput` posts its drain to the UI thread; there `GestureRecognizer` and `GestureCommandTranslator` make a Command; `DataBus.Send` hands it on. Back out: deck Events on the bus reach view models and `ControllerFeedback` (LEDs over MIDI).
 - **B (UI side).** Library rows and analysis progress arrive as Events and update the track list.
 - **An MCP tool call** (only with the AI assistant switch on):
   1. `sholto-mcp` connects and writes one JSON line. `SocketEndpoint` reads it on the thread pool and `WireCodec` decodes it.

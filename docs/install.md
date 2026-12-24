@@ -137,6 +137,9 @@ plug it in; a green dot in the top bar means it's connected (red means reconnect
 the USB), and it reconnects on its own if it drops. You don't need one —
 everything works from the mouse and keyboard.
 
+**Pioneer DDJ-400** — experimental: built from the maker's published MIDI list, not yet confirmed on a real unit. See
+[ddj-400.md](ddj-400.md) before you plug one in.
+
 **Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
 beside any `crash-<date>.log`; the last 14 days are kept. Attach
 them when you report a problem.

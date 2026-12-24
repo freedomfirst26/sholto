@@ -10,5 +10,5 @@ public sealed class DeviceConnectionHandler(IEventPublisher publisher) : IComman
     private readonly IEventPublisher _publisher = publisher;
 
     public void Handle(in ReportDeviceConnection command) =>
-        _publisher.Publish(new DeviceConnectionChanged(command.Connected));
+        _publisher.Publish(new DeviceConnectionChanged(command.Connected, command.DeviceName, command.IsExperimental));
 }

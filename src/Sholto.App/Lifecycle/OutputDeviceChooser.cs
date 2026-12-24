@@ -122,7 +122,7 @@ public sealed class OutputDeviceChooser(
     /// <summary>The devices with the controller's own sound card (if connected) moved to the front, the rest in
     /// the order the system lists them.</summary>
     private List<AudioDevice> ControllerFirst(IReadOnlyList<AudioDevice> devices) =>
-        devices.Where(d => _controllerSoundCard.Matches(d.Name))
+        devices.Where(d => _controllerSoundCard.Matches(d.Name)).OrderBy(d => _controllerSoundCard.Rank(d.Name))
             .Concat(devices.Where(d => !_controllerSoundCard.Matches(d.Name)))
             .ToList();
 }

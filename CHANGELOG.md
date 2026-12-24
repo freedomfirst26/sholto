@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### New
+
+- **The Pioneer DDJ-400 can be tried out (experimental).** It is built from the maker's published MIDI list and not yet confirmed on a real unit, so try it at home first. It has no on-screen guide and its level meters stay dark. If you own one, a [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works. Nothing changes on the DDJ-FLX4.
+
 ## v1.5.0 — 2026-12-23
 
 ### New

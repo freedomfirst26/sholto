@@ -30,7 +30,7 @@ There are two decks. Deck 1 is the upper pair (4–8), Deck 2 the lower one.
 - **Settings → Output device…** — choose which sound card or headphones Sholto plays to. Your choice is remembered.
 - **Settings → Auto gain** — ticked, every track plays at the same loudness (loud masters turned down, quiet ones up, under TRIM); unticked, tracks play as mastered. On from the start, and remembered. See [deck.md](deck.md#auto-gain).
 - **Controller icon** — opens the controller guide, a picture of your DDJ-FLX4 with every knob, pad and button explained. See [below](#your-controller).
-- **Controller dot** — green means your DDJ-FLX4 is connected. It turns red and reads **Reconnect USB** when the controller drops off; Sholto keeps trying to reconnect on its own, so if it stays red, unplug and replug the USB cable.
+- **Controller dot** — green means your DDJ-FLX4 is connected. It turns red and reads **Reconnect USB** when the controller drops off; Sholto keeps trying to reconnect on its own, so if it stays red, unplug and replug the USB cable. A controller whose support is experimental is named beside the dot.
 - **?** (far right) — opens the tour's menu, the same as **F1** or **Settings → Tour…**.
 
 ## Your controller
@@ -39,6 +39,9 @@ Every knob, pad and button on the DDJ-FLX4 — including the Shift combinations 
 documented in the controller guide: click the controller icon in the top bar for a
 picture of your controller with each control explained. With it plugged in, press
 anything and the guide lights up the matching control and tells you what it does.
+
+DDJ-FLX4 supported; [DDJ-400 experimental](ddj-400.md): built from the maker's published MIDI list, not yet confirmed on a real unit.
+The controller guide has no picture of it.
 
 Transport is controller-only: nothing on screen starts, stops, or jumps the music.
 
