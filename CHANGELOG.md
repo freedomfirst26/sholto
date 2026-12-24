@@ -7,6 +7,13 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.5.1 — 2026-12-24
+
+### Fixed
+
+- **Pausing a sped-up deck no longer closes Sholto on some computers.** If a deck played faster than its original speed, pausing, scratching or flinging it could close the app at once. It hit processors with AVX-512, such as many 10th and 11th generation Intel laptops and the AMD Ryzen 7000 series and newer.
+- **Flinging a deck off the end of its track no longer closes Sholto.** The deck just stops.
+
 ## v1.5.0 — 2026-12-23
 
 ### New
