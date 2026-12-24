@@ -183,6 +183,7 @@ public sealed class DeckViewModel :
         _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);
         _memory = memory;
         _transitionWindows = transitionWindows;
+        _transitionWindows.Changed += UpdateTransitionWindow;
         _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
         MinifyAboveColumnsPerDevicePixel = minifyAboveColumnsPerDevicePixel;

@@ -242,11 +242,20 @@
         <Grid Grid.Row="0" RowDefinitions="Auto,32,*" Background="{DynamicResource SholtoSurface}">
 
             <!-- Track List strip: source chips, song count, or the empty hint. -->
-            <v:TrackListHeader Name="TrackListStrip" Grid.Row="0" DataContext="{Binding TrackList}"
-                               IsVisible="{Binding !$parent[Grid].DataContext.ShowTrackListEmpty}"/>
+            <!-- With set lists on (Features.SetLists), the switch between the two lists stands at its left, whatever is shown. -->
+            <Border Name="SetListBar" Grid.Row="0" IsVisible="{Binding HasSetLists}"
+                    Background="{DynamicResource SholtoSurfaceRaised}" BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,0,0,1"/>
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                <v:SetListSwitch Name="SetListSwitch" DataContext="{Binding SetLists}" Height="38" Margin="12,0,0,0" Padding="0,0,0,1"
+                                 IsVisible="{Binding $parent[Grid].DataContext.HasSetLists}"/>
+                <v:TrackListHeader Name="TrackListStrip" Grid.Column="1" DataContext="{Binding TrackList}"
+                                   IsVisible="{Binding $parent[Grid].DataContext.ShowTrackListRows}"/>
+                <v:SetListHeader Name="SetListStrip" Grid.Column="1" DataContext="{Binding SetLists}" Height="37" VerticalAlignment="Top"
+                                 IsVisible="{Binding $parent[Grid].DataContext.ShowSetList}"/>
+            </Grid>
 
             <!-- Column header -->
-            <Grid Name="ColumnHeaders" guide:GuideTarget.Id="library.headers" Grid.Row="1" IsVisible="{Binding !ShowTrackListEmpty}"
+            <Grid Name="ColumnHeaders" guide:GuideTarget.Id="library.headers" Grid.Row="1" IsVisible="{Binding ShowTrackListRows}"
                   ColumnDefinitions="22,80,50,240,*,150,80,80,80,104"
                   Background="{DynamicResource SholtoSurfaceRaised}">
                 <TextBlock Grid.Column="1" Text="ANALYZED" guide:GuideTarget.Id="library.col.analysed"
@@ -335,6 +344,7 @@
             <ListBox Grid.Row="2"
                      Name="TrackList"
                      guide:GuideTarget.Id="library.list"
+                     IsVisible="{Binding !ShowSetList}"
                      ItemsSource="{Binding Tracks}"
                      SelectedIndex="{Binding SelectedTrackIndex, Mode=TwoWay}"
                      SelectionChanged="OnTrackSelectionChanged"
@@ -533,10 +543,15 @@
                 <v:TrackListEmpty.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="$parent[Grid].DataContext.ShowTrackListEmpty"/>
+                        <Binding Path="!$parent[Grid].DataContext.ShowSetList"/>
                         <Binding Path="!$parent[Grid].DataContext.LibraryUnreachableVisible"/>
                     </MultiBinding>
                 </v:TrackListEmpty.IsVisible>
             </v:TrackListEmpty>
+
+            <!-- The open set, in the same place as the Track List. -->
+            <v:SetListView Name="SetListArea" Grid.Row="1" Grid.RowSpan="2" DataContext="{Binding SetLists}"
+                           IsVisible="{Binding $parent[Grid].DataContext.ShowSetList}"/>
 
             <!-- Drop line while a row is dragged; positioned between rows by the code-behind. -->
             <Border Name="DropLine" Grid.Row="2" IsVisible="False" IsHitTestVisible="False"
@@ -552,7 +567,7 @@
                  Viewbox + a Border that constrains aspect. Grows naturally as
                  the window resizes. -->
             <Viewbox Name="SholtoWatermark" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
-                     Margin="40,40,40,60" IsVisible="{Binding !ShowTrackListEmpty}">
+                     Margin="40,40,40,60" IsVisible="{Binding ShowTrackListRows}">
                 <Grid Width="96" Height="96" Opacity="0.18">
                     <TextBlock Text="S" FontFamily="Inter, Helvetica, Arial" FontWeight="ExtraBold"
                                FontSize="84" Foreground="{DynamicResource SholtoStemDrums}"
@@ -591,8 +606,8 @@
              Lives in the list's row (0) but anchored to its bottom edge, so the
              gradient extends *into* the list. Dark at the bottom (where the deck
              meets the list), fading transparent upward. -->
-        <Border Grid.Row="0" VerticalAlignment="Bottom" Height="32"
-                IsHitTestVisible="False">
+        <Border Name="ListShadow" Grid.Row="0" VerticalAlignment="Bottom" Height="32"
+                IsHitTestVisible="False" IsVisible="{Binding !ShowSetList}">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                     <GradientStop Color="Transparent" Offset="0.0"/>
@@ -600,6 +615,9 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
+
+        <!-- Under a set the list ends on a plain divider: its last row is read right to the edge. -->
+        <Border Name="SetListDivider" Grid.Row="1" IsHitTestVisible="False" IsVisible="{Binding ShowSetList}" Background="{DynamicResource SholtoBorder}"/>
 
         <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}" CuePane="{Binding $parent[Window].DataContext.CuePane1}"/>
         <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}" CuePane="{Binding $parent[Window].DataContext.CuePane2}"/>
@@ -825,7 +843,7 @@
     <modal:ModalShell Modal="{Binding ProblemReport}">
         <modal:ModalShell.Body><v:ProblemReportOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
-    <!-- The pencil on the countdown chip: Blend or Cut, and what each deck keeps during a blend. -->
+    <!-- The pencil on the countdown chip, and the one in an open join of a set list: the length, and which stems move. -->
     <modal:ModalShell Modal="{Binding TransitionEditor}">
         <modal:ModalShell.Body><v:TransitionEditorOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>

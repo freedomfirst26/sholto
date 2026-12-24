@@ -11,6 +11,7 @@ using Sholto.App.Storage.Backup;
 using Sholto.App.Performance;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
+using Sholto.Data.SetLists;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.Host;
@@ -47,8 +48,16 @@ internal static class Program
     {
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        // SHOLTO_HARNESS_PHRASES=1 turns the optional phrase transitions on for this run, as Features.PhraseTransitions does in the app.
-        var options = new SholtoOptions(logs, new FeatureOptions { PhraseTransitions = Environment.GetEnvironmentVariable("SHOLTO_HARNESS_PHRASES") == "1" });
+        // Set lists are behind an off-by-default flag, as in the app; SHOLTO_HARNESS_SETLISTS=1 turns them on, with made-up sets.
+        // SHOLTO_HARNESS_PHRASES=1 turns the phrase transitions on, as Features.PhraseTransitions does in the app; following a set
+        // needs them, so SHOLTO_HARNESS_SETLISTS=1 does too.
+        var setListsOn = Environment.GetEnvironmentVariable("SHOLTO_HARNESS_SETLISTS") == "1";
+        var features = new FeatureOptions
+        {
+            SetLists = setListsOn,
+            PhraseTransitions = setListsOn || Environment.GetEnvironmentVariable("SHOLTO_HARNESS_PHRASES") == "1",
+        };
+        var options = new SholtoOptions(logs, features);
         var decoder = new NoOpAudioFileDecoder();
         var stemStep = new NoOpStemAnalysisStep();
         var analysisProvider = new AnalysisProvider(
@@ -74,6 +83,18 @@ internal static class Program
         var tutorialProgress = new MemoryTutorialProgressStore();
         bus.Register<SaveTutorialProgress>(tutorialProgress);
         bus.Register<GetTutorialProgress, Task<TutorialProgress>>(tutorialProgress);
+        var setLists = features.SetLists ? new DemoSetLists(bus, appThread) : null;
+        if (setLists is not null)
+        {
+            bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(setLists);
+            bus.Register<GetSetList, Task<SetListDetail?>>(setLists);
+            bus.Register<GetSongOverview, Task<SongOverview?>>(setLists);
+            bus.Register<SaveSetList>(setLists);
+            bus.Register<StartSetList>(setLists);
+            bus.Register<StopSetList>(setLists);
+            bus.Register<LoadNextSetSong>(setLists);
+            bus.Register<SetJoins>(setLists);
+        }
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
         // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays
         // the no-op one above.
@@ -92,7 +113,8 @@ internal static class Program
             crossfade,
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump,
                     new Sholto.App.Recording.NullMixRecording()), new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
+                new Sholto.App.SetLists.SetPlayerFactory(), logs),
             options,
             new ImmediateAppThread(),
             new MasterCueOutput(crossfade),
@@ -101,7 +123,8 @@ internal static class Program
             new KeyFactory(),
             bus,
             demoLibrary,
-            new TransitionWatch(bus));
+            new TransitionWatch(bus),
+            setLists);
 
         return new HarnessCli(new ScenarioFactory(), uiHost).Run(args);
     }

@@ -4,6 +4,7 @@ using Sholto.Data.Health;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
+using Sholto.Data.SetLists;
 using Sholto.Data.Stems;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tests.Doubles;
@@ -144,6 +145,18 @@ public sealed class AppSnapshotTests : IDisposable
         _bus.Publish(new StartupSettled());
 
         Assert.True(_snapshot.Mix.StartupSettled);
+    }
+
+    [Fact]
+    public void The_playing_set_is_remembered()
+    {
+        _snapshot.Start();
+        Assert.Equal(SetPlayStage.Off, _snapshot.SetPlay.Stage);
+        var playing = new SetPlayChanged(Guid.NewGuid(), SetPlayStage.Armed, SetPlayReason.None, Guid.NewGuid(), 0, Guid.NewGuid(), 1, 12);
+
+        _bus.Publish(playing);
+
+        Assert.Equal(playing, _snapshot.SetPlay);
     }
 
     [Fact]

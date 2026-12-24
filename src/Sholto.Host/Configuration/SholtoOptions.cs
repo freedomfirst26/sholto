@@ -18,6 +18,7 @@ using Sholto.App.Decks;
 using Sholto.App.Decks.Loops;
 using Sholto.App.Decks.MemoryCues;
 using Sholto.App.Browsing.Rekordbox;
+using Sholto.App.SetLists;
 using Sholto.App.VocalClash;
 using Sholto.App.Transitions;
 using Sholto.App.SystemResources;
@@ -89,6 +90,9 @@ public sealed class SholtoOptions
 
     /// <summary>The rekordbox import: matching tolerances, the steady-tempo test, the write batch size.</summary>
     public IOptions<RekordboxImportOptions> RekordboxImport { get; }
+
+    /// <summary>Set lists: limits, when a join needs a check, how a set plays (used only with Features.SetLists on).</summary>
+    public IOptions<SetListOptions> SetList { get; }
     public IOptions<AutoGainOptions> AutoGain { get; }
     public IOptions<BeatJumpOptions> BeatJump { get; }
     public IOptions<GlanceViewOptions> GlanceView { get; }
@@ -189,6 +193,7 @@ public sealed class SholtoOptions
         ManualLoop = Options.Create(new ManualLoopOptions());
         MemoryCue = Options.Create(new MemoryCueOptions());
         RekordboxImport = Options.Create(new RekordboxImportOptions());
+        SetList = Options.Create(new SetListOptions());
         AutoGain = Options.Create(new AutoGainOptions());
         BeatJump = Options.Create(new BeatJumpOptions());
         // One tempo for "no analysed BPM": the platter's and the LOAD TO slot's agree.

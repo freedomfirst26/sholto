@@ -1,0 +1,24 @@
+{
+  "actions": [
+    { "action": "click", "target": "Named:ShowSetListButton" },
+    { "action": "click", "target": "SetLists" },
+    { "action": "click", "target": "Named:JoinButton", "index": 2 },
+    { "action": "wait", "seconds": 1 },
+    { "action": "screenshot", "out": "join-16.png", "scale": 1 },
+    { "action": "click", "target": "Named:EditJoinButton" },
+    { "action": "wait", "seconds": 1 },
+    { "action": "screenshot", "out": "join-editor.png", "scale": 1 },
+    { "action": "key", "key": "Escape" },
+    { "action": "click", "target": "Named:ShorterButton" },
+    { "action": "wait", "seconds": 1 },
+    { "action": "screenshot", "out": "join-8.png", "scale": 1 },
+    { "action": "key", "key": "Escape" },
+    { "action": "click", "target": "Named:JoinButton", "index": 6 },
+    { "action": "wait", "seconds": 1 },
+    { "action": "screenshot", "out": "join-needs-analysis.png", "scale": 1 },
+    { "action": "key", "key": "Escape" },
+    { "action": "click", "target": "Named:JoinButton", "index": 5 },
+    { "action": "wait", "seconds": 1 },
+    { "action": "screenshot", "out": "join-key-clash.png", "scale": 1 }
+  ]
+}

@@ -14,6 +14,10 @@ public interface ITransitionSettingsStore
     /// <summary>Take the DJ's settings. Ignored while locked.</summary>
     void Change(TransitionSettings settings);
 
+    /// <summary>A set list's join is queued: its length and stems, unless the DJ has changed the settings already. Until the
+    /// transition is over they are also what the editor's Reset goes back to. Ignored while locked.</summary>
+    void Plan(TransitionSettings settings);
+
     /// <summary>The line is reached: no more changes.</summary>
     void Lock();
 

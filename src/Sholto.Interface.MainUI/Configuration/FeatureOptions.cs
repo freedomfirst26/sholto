@@ -28,4 +28,9 @@ public sealed class FeatureOptions
     /// counts and this is ignored. On by default; <c>{ "Features": { "Mcp": false } }</c> in <c>settings.json</c> starts it
     /// off. Off means nothing listens.</summary>
     public bool Mcp { get; set; } = true;
+
+    /// <summary>Set lists: named running orders with a planned join between each two songs. Off by default until they are
+    /// finished; switch it on with <c>{ "Features": { "SetLists": true } }</c> in <c>settings.json</c>, then restart.
+    /// Playing a set also needs <see cref="PhraseTransitions"/> on; building one does not.</summary>
+    public bool SetLists { get; set; }
 }

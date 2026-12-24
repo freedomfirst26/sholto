@@ -1,9 +1,11 @@
+using Sholto.App.Tests.SetLists;
 using Sholto.Data.Timing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Decks.MemoryCues;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
+using Sholto.App.SetLists;
 using Sholto.App.Settings;
 using Sholto.App.Tests.Library;
 using Sholto.App.Tests.Loading;
@@ -61,7 +63,8 @@ internal sealed class AppLifecycleRig
         string? analysisDirOverride = null,
         AudioDevice[]? devices = null,
         SystemCheck? systemCheck = null,
-        bool rekordboxImport = true)
+        bool rekordboxImport = true,
+        bool setLists = true)
     {
         // A rig given a music override is not about the folders question, so the analysis folder is fixed too
         // (a temp folder) unless a test gives one: otherwise a fresh install would ask for it.
@@ -75,7 +78,8 @@ internal sealed class AppLifecycleRig
             ? new DatabaseStack(
                 Tags, Library.Crates, new FakeHotCueStore(), new FakeCuePointStore(), Library.Catalog, Settings, Library.Multipliers,
                 new FakeBasicAnalysisStore(new Dictionary<string, double>()), new NullKeyAnalysisStore(),
-                new FakeGridAdjustmentStore(), new NullVocalRegionEditStore(), MemoryPoints, new FakeMarkerGridStore(), new FakeLibraryImportStore())
+                new FakeGridAdjustmentStore(), new NullVocalRegionEditStore(), MemoryPoints, new FakeMarkerGridStore(), new FakeLibraryImportStore(),
+                new EmptySetListStore(), new EmptyVocalDetectionStore())
             : null;
         Database = new FakeLibraryDatabase(Stack, gated);
         ThemePreference = new SettingPreference(Database, SettingsKeys.Theme);
@@ -106,7 +110,7 @@ internal sealed class AppLifecycleRig
             Library.Library, Database, appThread, Library.Bus, musicDirOverride, analysisDirOverride,
             Directory.CreateTempSubdirectory("sholto-legacy-").FullName, Logs.Create("Library"), Logs.Create("Folders"));
         Lifecycle = new AppLifecycle(
-            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, rekordboxImport ? RekordboxImport : null,
+            Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, rekordboxImport ? RekordboxImport : null, setLists ? SetListStores : null,
             new SettingsRestorer(
                 Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
                 BackspinFeel, appThread, Library.Bus, Logs),
@@ -139,6 +143,7 @@ internal sealed class AppLifecycleRig
     public FakeMemoryPointStore MemoryPoints { get; } = new();
     public RecordingGridFollower GridFollower { get; } = new();
     public RecordingRekordboxImport RekordboxImport { get; } = new();
+    public SetListStoreHolder SetListStores { get; } = new();
     public FakeSettingsStore Settings { get; } = new();
     public DatabaseStack? Stack { get; }
     public FakeLibraryDatabase Database { get; }

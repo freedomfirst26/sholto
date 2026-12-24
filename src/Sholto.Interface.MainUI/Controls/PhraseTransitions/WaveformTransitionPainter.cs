@@ -48,7 +48,7 @@ internal sealed class WaveformTransitionPainter : IWaveformTransitionPainter
         }
 
         bool mixing = w.Stage == TransitionStage.Running;
-        DrawMarker(canvas, layer, w, xIn, InName, _inCounts, counts: !mixing, width, height);
+        DrawMarker(canvas, layer, w, xIn, InName, _inCounts, counts: !mixing && w.ShowCountdown, width, height);
         if (xOut > xIn) DrawMarker(canvas, layer, w, xOut, OutName, _outCounts, counts: mixing, width, height);
     }
 

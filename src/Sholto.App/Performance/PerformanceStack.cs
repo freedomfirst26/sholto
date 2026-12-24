@@ -6,7 +6,7 @@ namespace Sholto.App.Performance;
 /// <summary>The performance buckets, built together over one jog-recency instance.</summary>
 public sealed class PerformanceStack(
     IPlatter platter, IScratchEngine scratch, IMagnetSnap magnet, IPerformanceTick tick, IPhaseMeter phaseMeter, IVocalClashMonitor vocalClash,
-    ITransitionConductor transition, ITransitionSettingsStore transitionSettings)
+    ITransitionConductor transition, ITransitionSettingsStore transitionSettings, IPlannedJoins plannedJoins)
 {
     public IPlatter Platter { get; } = platter;
     public IScratchEngine Scratch { get; } = scratch;
@@ -21,4 +21,6 @@ public sealed class PerformanceStack(
     public ITransitionConductor Transition { get; } = transition;
     /// <summary>The phrase transition's length and stems; the transition editor changes it.</summary>
     public ITransitionSettingsStore TransitionSettings { get; } = transitionSettings;
+    /// <summary>Where a followed set list leaves its next join, for when the DJ queues it. Empty while set lists are off.</summary>
+    public IPlannedJoins PlannedJoins { get; } = plannedJoins;
 }

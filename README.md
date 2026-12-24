@@ -38,6 +38,7 @@ Experimental means nobody has confirmed it on a real unit yet, and it needs a ve
 | **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Start the next track on the phrase, in time, with markers that count down your mix. |
 | **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
 | **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
+| **Set lists** (optional, off by default) | A saved running order with every join planned: ask your AI assistant for one, adjust it on screen, then play it. You load, queue and mix each song; Sholto starts it on its planned bar. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |

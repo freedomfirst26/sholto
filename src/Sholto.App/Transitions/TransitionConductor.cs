@@ -14,6 +14,9 @@ namespace Sholto.App.Transitions;
 /// <see cref="ITransitionStems"/> move the picked stems until the OUT marker; publish <see cref="TransitionChanged"/> when
 /// anything shown changed. The length and the settings are locked on the line; the settings go back to their defaults when the
 /// transition is over.
+/// <para>When the DJ queues the deck a followed set list planned a join into (<see cref="IPlannedJoins"/>), the plan takes that
+/// join's bars and the settings start from its length and stems. Everything after that is the same. The join is kept in the plan,
+/// so planning again after a jump goes for the planned bar while it is ahead.</para>
 /// <para>The mix is the DJ's. Volume, crossfader, EQ and filter are never touched, and at the OUT marker the outgoing deck
 /// plays on: the DJ stops it. The one thing kept from the speakers is the pre-roll, sound from before the entry
 /// (<see cref="IDeckSession.HeldForStart"/>).</para>
@@ -36,6 +39,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private readonly IDecks _decks;
     private readonly IDeckBars _bars;
     private readonly ITransitionPlanFactory _plans;
+    private readonly IPlannedJoins _joins;
     private readonly ITransitionLengths _lengths;
     private readonly ITransitionStems _stems;
     private readonly ITransitionSettingsStore _settings;
@@ -76,7 +80,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private bool _published;
     private TransitionChanged _last;
 
-    public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionLengths lengths,
+    public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, IPlannedJoins joins, ITransitionLengths lengths,
         ITransitionStems stems, ITransitionSettingsStore settings, IMagnetSnap magnet, ITakeOverWatch takeOver,
         ITransitionChangedFactory changes, IFrameClock clock, IEventPublisher publisher, IOptions<TransitionOptions> options, ILog log)
     {
@@ -84,6 +88,7 @@ public sealed class TransitionConductor : ITransitionConductor
         _decks = decks;
         _bars = bars;
         _plans = plans;
+        _joins = joins;
         _lengths = lengths;
         _stems = stems;
         _settings = settings;
@@ -149,13 +154,23 @@ public sealed class TransitionConductor : ITransitionConductor
         // refuses afterwards when the match fell short.
         MatchTempo(toDeck);
         Info($"queue requested: deck {toDeck + 1} in, deck {2 - toDeck} out");
-        var outcome = _plans.Create(toDeck);
+        var join = _joins.Into(toDeck);
+        var outcome = _plans.Create(toDeck, join);
         if (outcome.Plan is null)
         {
             Refuse(toDeck, outcome.Why);
             return;
         }
+        if (join is { } planned) _settings.Plan(planned.Settings);
         Arm(outcome.Plan);
+    }
+
+    /// <summary>The same transition from where the outgoing deck is now. A planned join can wait for many bars, so the paused deck
+    /// first follows a tempo the DJ changed meanwhile.</summary>
+    private TransitionPlanOutcome PlanAgain(TransitionPlan plan)
+    {
+        if (plan.Join is not null) MatchTempo(plan.ToDeck);
+        return _plans.Create(plan.ToDeck, plan.Join);
     }
 
     private void MatchTempo(int toDeck)
@@ -222,7 +237,7 @@ public sealed class TransitionConductor : ITransitionConductor
             else Replan(plan);
             return;
         }
-        if (plan.FromBar - barA > _decks.DeckFor(plan.FromDeck).PhraseGrid.PhraseBars && _plans.Create(plan.ToDeck).Plan != plan)
+        if (plan.FromBar - barA > _decks.DeckFor(plan.FromDeck).PhraseGrid.PhraseBars && PlanAgain(plan).Plan != plan)
         {
             // A jump back, a hot cue or a grid nudge left the line more than a phrase away. (A press just before a line
             // plans the line after, also more than a phrase away: then a new plan comes out the same and this one stands.)
@@ -424,7 +439,7 @@ public sealed class TransitionConductor : ITransitionConductor
     {
         Info("outgoing deck jumped: planning again");
         Restore(plan);
-        var outcome = _plans.Create(plan.ToDeck);
+        var outcome = PlanAgain(plan);
         if (outcome.Plan is null)
         {
             _settings.Reset();

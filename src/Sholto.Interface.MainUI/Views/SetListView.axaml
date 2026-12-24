@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sl="using:Sholto.Interface.MainUI.SetLists"
+             xmlns:s="using:Sholto.Interface.MainUI.Controls.SetLists"
+             x:Class="Sholto.Interface.MainUI.Views.SetListView"
+             x:DataType="sl:SetListViewModel"
+             Focusable="False">
+    <UserControl.Styles>
+        <Style Selector="ListBox#SetSongs ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <!-- A join's picture hangs over the row below: this row must not cut it, and must paint above that one. -->
+            <Setter Property="ClipToBounds" Value="False"/>
+            <Setter Property="ZIndex" Value="{Binding PaintOrder}"/>
+        </Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="ClipToBounds" Value="False"/>
+        </Style>
+        <!-- Fluent would colour the whole item, the open join's panel too; the song's own line takes the colour instead. -->
+        <Style Selector="ListBox#SetSongs ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="Border.song"><Setter Property="Background" Value="Transparent"/></Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem:pointerover Border.song"><Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/></Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem:selected Border.song"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+        <Style Selector="ListBox#SetSongs ListBoxItem Border.song.current"><Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/></Style>
+        <!-- While the set plays: the current and the next song carry their deck's colour, the played ones dim. -->
+        <Style Selector="Border.ondeck"><Setter Property="Background" Value="{DynamicResource SholtoLoadDeck1}"/></Style>
+        <Style Selector="Border.ondeck.deck2"><Setter Property="Background" Value="{DynamicResource SholtoLoadDeck2}"/></Style>
+        <Style Selector="Grid.songcells.played"><Setter Property="Opacity" Value="0.45"/></Style>
+        <Style Selector="TextBlock.number"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="TextBlock.number.current"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <!-- The grip shows on the highlighted and hovered row only. -->
+        <Style Selector="Border.grip"><Setter Property="Opacity" Value="0"/></Style>
+        <Style Selector="ListBoxItem:pointerover Border.grip, ListBoxItem:selected Border.grip"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style Selector="TextBlock.step"><Setter Property="Foreground" Value="{DynamicResource SholtoStatusOk}"/></Style>
+        <Style Selector="TextBlock.step.slower"><Setter Property="Foreground" Value="{DynamicResource SholtoStatusError}"/></Style>
+        <Style Selector="Button.join">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+        <Style Selector="Button.join:pointerover /template/ ContentPresenter, Button.join:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+    </UserControl.Styles>
+    <Panel Background="{DynamicResource SholtoSurface}">
+        <!-- No sets yet: only the picture. -->
+        <Viewbox Name="NoSets" Width="140" Height="140" Opacity="0.25" IsVisible="{Binding HasNoSets}" IsHitTestVisible="False">
+            <Panel Width="24" Height="24"><Path Data="{StaticResource SetListIcon}" Fill="{DynamicResource SholtoLoadTrackList}"/></Panel>
+        </Viewbox>
+
+        <ListBox Name="SetSongs" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                 IsVisible="{Binding HasSet}" Background="Transparent" BorderThickness="0" Padding="0">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="sl:SetSongRowViewModel">
+                    <Grid RowDefinitions="42,Auto">
+                        <Border Classes="song" Classes.current="{Binding IsCurrent}"/>
+                        <Border Name="DeckEdge" Classes="ondeck" Classes.deck2="{Binding IsOnDeck2}" Width="4" HorizontalAlignment="Left"
+                                IsVisible="{Binding IsOnDeck}" IsHitTestVisible="False"/>
+                        <s:JoinPanel Name="JoinPanel" Grid.Row="1" DataContext="{Binding Join}" IsVisible="{Binding IsOpen, FallbackValue=False}"
+                                     Background="{DynamicResource SholtoSurfaceRaised}"/>
+                        <Border Grid.RowSpan="2" VerticalAlignment="Bottom" Height="1" Opacity="0.6" IsHitTestVisible="False"
+                                Background="{DynamicResource SholtoBorder}"/>
+
+                        <!-- The rail: up to the song before, down to the next one. -->
+                        <Border Width="2" Margin="59,0,0,21" HorizontalAlignment="Left" Background="{DynamicResource SholtoBorder}"
+                                IsVisible="{Binding !IsFirst}" IsHitTestVisible="False"/>
+                        <Border Grid.RowSpan="2" Width="2" Margin="59,21,0,0" HorizontalAlignment="Left" Background="{DynamicResource SholtoBorder}"
+                                IsVisible="{Binding HasJoin}" IsHitTestVisible="False"/>
+
+                        <Grid Name="SongCells" Classes="songcells" Classes.played="{Binding IsPlayed}" ColumnDefinitions="52,50,28,12,38,66,42,20,162*,150*,742*,78">
+                            <Grid.Styles>
+                                <Style Selector="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+                            </Grid.Styles>
+                            <Border Classes="grip" Width="16" HorizontalAlignment="Left" Background="Transparent" Cursor="SizeAll" ToolTip.Tip="Drag to move"
+                                    PointerPressed="OnGripPressed" PointerMoved="OnGripMoved" PointerReleased="OnGripReleased" PointerCaptureLost="OnGripCaptureLost">
+                                <TextBlock Text="⠿" FontSize="14" IsHitTestVisible="False" HorizontalAlignment="Center" Foreground="{DynamicResource SholtoTextMuted}"/>
+                            </Border>
+                            <TextBlock Classes="number" Classes.current="{Binding IsCurrent}" Text="{Binding Number}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <s:SetPlayBadge Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Grid.Column="4" Height="22" CornerRadius="4" VerticalAlignment="Center" Background="{Binding KeyBrush}"
+                                    IsVisible="{Binding KeyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding KeyText}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource SholtoKeyChipForeground}"/>
+                            </Border>
+                            <TextBlock Grid.Column="5" Text="{Binding BpmText}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{DynamicResource SholtoPrimary}"/>
+                            <TextBlock Grid.Column="6" Classes="step" Classes.slower="{Binding IsSlower}" Text="{Binding BpmStepText}" FontSize="11" HorizontalAlignment="Right"
+                                       ToolTip.Tip="Tempo against the song before"/>
+                            <TextBlock Grid.Column="8" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontSize="15" FontWeight="Bold" Margin="0,0,10,0" Foreground="{DynamicResource SholtoTextBright}"/>
+                            <TextBlock Grid.Column="9" Text="{Binding Artist}" ToolTip.Tip="{Binding Artist}" FontSize="13.5" Margin="0,0,10,0" Foreground="{DynamicResource SholtoTextMuted}"/>
+                            <s:SetSongStrip Grid.Column="10" Margin="0,4,0,5"/>
+                            <s:SetPlayhead Name="SetPlayhead" Grid.Column="10" Margin="0,2,0,3" IsHitTestVisible="False" Position="{Binding PlayPosition}"
+                                           Palette="{DynamicResource SholtoMinimapPalette}" Shade="{DynamicResource SholtoBgDeep}"/>
+                            <TextBlock Grid.Column="11" Text="{Binding TimeText}" FontSize="13" Margin="0,0,16,0" HorizontalAlignment="Right" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        </Grid>
+
+                        <!-- The join sits on the line between this row and the next; open, in the middle of its panel. -->
+                        <StackPanel Grid.RowSpan="2" DataContext="{Binding Join}" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="48,0,0,-12" Spacing="8"
+                                    IsVisible="{Binding ShowNode, FallbackValue=False}">
+                            <Button Name="JoinButton" Classes="join" Click="OnJoinClick" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                                <s:JoinNode Icon="{Binding Icon}"/>
+                            </Button>
+                            <TextBlock Text="{Binding LengthText}" IsVisible="{Binding ShowLength}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource SholtoTextMuted}" IsHitTestVisible="False"/>
+                        </StackPanel>
+                        <!-- Counting down, the join is a pill with the bars to go; it opens the join just the same. -->
+                        <Button Name="JoinCountdownButton" Grid.RowSpan="2" Classes="join" DataContext="{Binding Join}" Margin="40,0,0,-14" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                Click="OnJoinClick" IsVisible="{Binding ShowCountdown, FallbackValue=False}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                            <Border Width="66" Height="28" CornerRadius="14" BorderThickness="2" Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoTransition}">
+                                <Grid ColumnDefinitions="Auto,*" Margin="7,0,5,0">
+                                    <s:JoinNode Icon="{Binding Icon}" IsBare="True" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CountdownText}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource SholtoTextBright}"/>
+                                </Grid>
+                            </Border>
+                        </Button>
+                        <TextBlock Grid.Row="1" DataContext="{Binding Join}" Text="{Binding CountdownText}" Width="60" Margin="30,54,0,0" HorizontalAlignment="Left" TextAlignment="Center"
+                                   FontSize="16" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}" IsVisible="{Binding IsOpen, FallbackValue=False}" IsHitTestVisible="False"/>
+                        <Button Grid.Row="1" Name="OpenJoinButton" Classes="join" Margin="45,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OnJoinClick"
+                                DataContext="{Binding Join}" IsVisible="{Binding IsOpen, FallbackValue=False}"
+                                ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                            <s:JoinNode Icon="{Binding Icon}" IsOpen="True"/>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Drop line while a song is dragged; positioned between rows by the code-behind. -->
+        <Border Name="SetDropLine" IsVisible="False" IsHitTestVisible="False" Height="3" VerticalAlignment="Top"
+                Background="{DynamicResource SholtoPrimary}"/>
+    </Panel>
+</UserControl>

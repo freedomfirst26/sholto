@@ -13,6 +13,7 @@ using Sholto.Interface.Faceplate;
 using Sholto.Interface.Faceplate.Devices.DdjFlx4;
 using Sholto.Interface.Faceplate.Model;
 using Sholto.Interface.Faceplate.Views;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
@@ -56,9 +57,13 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
 
         var tagRecency = new Sholto.Interface.MainUI.Models.TagRecency();
         var rows = new LibraryRowsViewModel(subscriber, new TrackRowFactory(themeContext));
+        var setPlay = options.Feature.Value is { SetLists: true, PhraseTransitions: true }
+            ? new SetPlayViewModel(sender, asker, subscriber, appThread, _logs.Create("SetPlayView"))
+            : null;
+        var setOnDecks = options.Feature.Value.SetLists ? new SetJoinOnDecks(subscriber) : null;
         var deckViewModels = new DeckViewModelFactory(
             subscriber, sender, themeContext, options.Feature, options.DeckView, options.WaveformStyle,
-            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(), new RideAlongProjector());
+            new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock(), new TransitionWindowFactory(setPlay, setOnDecks), new RideAlongProjector());
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         // Glance re-ranks and counts down on this clock; the scenario driver ticks it while a step settles.
@@ -105,12 +110,16 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new TrackListViewModel(sender, subscriber, ratings), new TransitionChipViewModelFactory(subscriber),
             new TransitionEditorViewModelFactory(subscriber, sender),
             options.DropoutDisplay, searchColumns: null, tour, new FaceplateStepDriverFactory(),
-            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature, motion).Create();
+            new ToastDelay(options.Toast), folderOpener, autoGainChip: null, options.CuePane, options.Feature, motion,
+            options.Feature.Value.SetLists ? new SetListViewModelFactory(sender, asker, subscriber, appThread, themeContext, _logs, setPlay, setOnDecks) : null).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(new FaceplateDocFactory()), sender, subscriber).Create(device);
         var window = new MainWindow(overlay, themeCatalog, new ModalKeyRouter(), new AppIconFactory(), new ThemeBrushesFactory(), _logs,
             new ModalScrimBrushFactory(options.ModalBlur), new ModalBlurFactory(options.ModalBlur)) { DataContext = vm };
+        // SHOLTO_HARNESS_WINDOW ("1440x1100") sizes the window; unset, it opens at the size the app gives it.
+        if (Environment.GetEnvironmentVariable("SHOLTO_HARNESS_WINDOW")?.Split('x') is [var width, var height])
+            (window.Width, window.Height) = (int.Parse(width), int.Parse(height));
         return new BenchApp(vm, window, headless.Deck1, headless.Deck2, headless.Core, uiClock);
     }
 

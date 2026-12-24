@@ -156,3 +156,8 @@ save(crop(load("waveform-sections"),(0,296,1200,584),2),"waveform-sections")
 # first shot. The decks run from deck 1's section map at y 296 to deck 2's bottom at 900.
 save(crop(load("transition-editor"),(290,256,910,644),2),"transition-editor")
 save(crop(load("transition-mixing"),(0,296,1200,900),2),"transition-mixing")
+
+# Set lists (1440x1038 window, rows from y 68): the list with its third join open, down to deck 1's section map (y 438-502),
+# where the join of the two loaded songs is marked, 2x; and the whole window while the set is followed and its next join is queued.
+save(crop(load("set-review"),(0,30,1440,502),2),"set-list-join")
+save(load("set-playing"),"set-list-playing")

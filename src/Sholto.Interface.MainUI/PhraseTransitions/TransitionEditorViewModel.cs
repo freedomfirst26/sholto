@@ -11,7 +11,9 @@ namespace Sholto.Interface.MainUI.PhraseTransitions;
 
 /// <summary>The transition editor, behind the chip's pencil: how long the transition lasts, and which stems leave the outgoing
 /// deck and arrive on the incoming one. It edits a draft of the App's settings; only Apply sends it. From the phrase line on
-/// nothing can be changed, and it closes itself when the transition is over.</summary>
+/// nothing can be changed, and it closes itself when the transition is over.
+/// <para>A set list's join has the same length and stems, saved with the set, so its pencil opens the same editor
+/// (<see cref="OpenJoin"/>); Apply then hands them back to the join and sends nothing.</para></summary>
 public sealed class TransitionEditorViewModel : IModalContent,
     IEventHandler<TransitionSettingsChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckContentChanged>
 {
@@ -27,6 +29,9 @@ public sealed class TransitionEditorViewModel : IModalContent,
     private int _autoLengthBars;
     private int _fromDeck;
     private int _toDeck = 1;
+
+    // The join being edited; null for the transition itself.
+    private JoinEdit? _join;
 
     public TransitionEditorViewModel(IEventSubscriber subscriber, ICommandSender sender)
     {
@@ -52,10 +57,10 @@ public sealed class TransitionEditorViewModel : IModalContent,
     public bool IsRide => _stemMove == TransitionStemMove.Ride;
 
     /// <summary>What Auto gives this transition, under the word: "16 bars". Empty before the App has worked it out.</summary>
-    public string AutoBars => _autoLengthBars > 0 ? Number(_autoLengthBars) + " bars" : string.Empty;
+    public string AutoBars => ShownAutoBars > 0 ? Number(ShownAutoBars) + " bars" : string.Empty;
 
     /// <summary>Which stems are missing and what still works; empty when both decks have theirs.</summary>
-    public string StemsNote => (_hasStems[_fromDeck], _hasStems[_toDeck]) switch
+    public string StemsNote => _join is not null ? string.Empty : (_hasStems[_fromDeck], _hasStems[_toDeck]) switch
     {
         (true, true) => string.Empty,
         (false, false) => "Stems are not ready on either deck, so none will move. The start, the markers and the countdown still work.",
@@ -63,14 +68,14 @@ public sealed class TransitionEditorViewModel : IModalContent,
         (true, false) => MissingStems(_toDeck),
     };
 
-    /// <summary>False from the phrase line on.</summary>
-    public bool IsEditable => _settings.Editable;
+    /// <summary>False from the phrase line on; a join can always be edited.</summary>
+    public bool IsEditable => _join is not null || _settings.Editable;
 
     public bool IsOpen { get; private set; }
 
-    public string Eyebrow => "TRANSITION";
+    public string Eyebrow => _join is null ? "TRANSITION" : "PLANNED JOIN";
 
-    public string Title => "Deck " + Number(_fromDeck + 1) + " → Deck " + Number(_toDeck + 1);
+    public string Title => _join is { } join ? join.Songs : "Deck " + Number(_fromDeck + 1) + " → Deck " + Number(_toDeck + 1);
 
     public string? Subtitle => null;
 
@@ -93,7 +98,16 @@ public sealed class TransitionEditorViewModel : IModalContent,
     /// <summary>Open on the App's current settings.</summary>
     public void Open()
     {
+        _join = null;
         Load(_settings.Current);
+        SetOpen(true);
+    }
+
+    /// <summary>Open on a set list's join.</summary>
+    public void OpenJoin(JoinEdit join)
+    {
+        _join = join;
+        Load(join.Settings);
         SetOpen(true);
     }
 
@@ -108,19 +122,20 @@ public sealed class TransitionEditorViewModel : IModalContent,
 
     public void Dismiss() => SetOpen(false);
 
-    /// <summary>Reset: the defaults into the draft, nothing sent.</summary>
+    /// <summary>Reset: the defaults into the draft, or for a join what is saved; nothing sent.</summary>
     public void Back()
     {
-        if (CanGoBack) Load(_settings.Defaults);
+        if (CanGoBack) Load(_join?.Settings ?? _settings.Defaults);
     }
 
     /// <summary>Apply: send the draft and close.</summary>
     public void Confirm()
     {
         if (!CanConfirm) return;
-        _sender.Send(new ChangeTransitionSettings(new TransitionSettings(_length, _stemMove, Out.Values, In.Values),
-            new Origin(InterfaceIds.MainUI, "transition.editor", "apply")));
+        var settings = new TransitionSettings(_length, _stemMove, Out.Values, In.Values);
         SetOpen(false);
+        if (_join is { } join) join.Apply(settings);
+        else _sender.Send(new ChangeTransitionSettings(settings, new Origin(InterfaceIds.MainUI, "transition.editor", "apply")));
     }
 
     public bool HandleKey(Key key, KeyModifiers modifiers)
@@ -151,7 +166,7 @@ public sealed class TransitionEditorViewModel : IModalContent,
             Refresh();
             return;
         }
-        SetOpen(false);
+        if (_join is null) SetOpen(false);   // a join has nothing to do with the transition that ended
     }
 
     void IEventHandler<DeckContentChanged>.Handle(in DeckContentChanged e)
@@ -189,10 +204,11 @@ public sealed class TransitionEditorViewModel : IModalContent,
 
     private void Refresh()
     {
-        Out.IsDeck2 = _fromDeck == 1;
-        In.IsDeck2 = _toDeck == 1;
-        Out.StemsAvailable = _hasStems[_fromDeck];
-        In.StemsAvailable = _hasStems[_toDeck];
+        // A join is planned for whichever deck each song is on that night: the first deck's colours, and stems that may still come.
+        Out.IsDeck2 = _join is null && _fromDeck == 1;
+        In.IsDeck2 = _join is not null || _toDeck == 1;
+        Out.StemsAvailable = _join is not null || _hasStems[_fromDeck];
+        In.StemsAvailable = _join is not null || _hasStems[_toDeck];
         Out.IsEnabled = In.IsEnabled = IsEditable;
         Out.StemMove = In.StemMove = _stemMove;
         foreach (var name in _names) Notify(name);
@@ -200,7 +216,7 @@ public sealed class TransitionEditorViewModel : IModalContent,
 
     private readonly string[] _names =
     [
-        nameof(Title), nameof(IsAuto), nameof(IsFour), nameof(IsEight), nameof(IsSixteen), nameof(IsThirtyTwo), nameof(AutoBars),
+        nameof(Eyebrow), nameof(Title), nameof(IsAuto), nameof(IsFour), nameof(IsEight), nameof(IsSixteen), nameof(IsThirtyTwo), nameof(AutoBars),
         nameof(IsSwitch), nameof(IsRide), nameof(StemsNote), nameof(IsEditable), nameof(CanGoBack), nameof(CanConfirm),
     ];
 
@@ -210,6 +226,8 @@ public sealed class TransitionEditorViewModel : IModalContent,
         IsOpen = open;
         Notify(nameof(IsOpen));
     }
+
+    private int ShownAutoBars => _join is { Settings.Length: TransitionLength.Auto } join ? join.LengthBars : _join is null ? _autoLengthBars : 0;
 
     private string MissingStems(int deck) =>
         "Deck " + Number(deck + 1) + "'s stems are not ready, so they will not move. The start, the markers and the countdown still work.";

@@ -44,4 +44,28 @@ public sealed class McpOptions
 
     /// <summary>How close the deck's BPM must be to the asked one for a tempo change to count as taken.</summary>
     public double TempoToleranceBpm { get; set; } = 0.05;
+
+    /// <summary>The most songs one get_song_details call may ask for.</summary>
+    public int MaxSongDetails { get; set; } = 10;
+
+    /// <summary>The most songs one analyze_songs call may start.</summary>
+    public int MaxAnalyzeSongs { get; set; } = 50;
+
+    /// <summary>The most songs save_set_list accepts.</summary>
+    public int MaxSetSongs { get; set; } = 100;
+
+    /// <summary>How long a set list tool waits for its answer.</summary>
+    public double SetListWaitSeconds { get; set; } = 20;
+
+    /// <summary>The folder screenshots are saved in, beside the socket.</summary>
+    public string ScreenshotFolder { get; set; } = "screenshots";
+
+    /// <summary>What every screenshot's file name starts with; only files named so are cleared away.</summary>
+    public string ScreenshotPrefix { get; set; } = "sholto-";
+
+    /// <summary>How many screenshots are kept; older ones are deleted. The newest always stays.</summary>
+    public int ScreenshotsKept { get; set; } = 10;
+
+    /// <summary>How long a screenshot waits for the window to be drawn and the file written.</summary>
+    public double ScreenshotWaitSeconds { get; set; } = 10;
 }

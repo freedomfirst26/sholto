@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sl="using:Sholto.Interface.MainUI.SetLists"
+             xmlns:s="using:Sholto.Interface.MainUI.Controls.SetLists"
+             x:Class="Sholto.Interface.MainUI.Controls.SetLists.JoinPanel"
+             x:DataType="sl:SetJoinViewModel" Height="152"
+             Focusable="False">
+    <UserControl.Styles>
+        <Style Selector="Button.tool">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SholtoSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+        <!-- Fluent paints these states on the template's presenter; the panel keeps its own colours. -->
+        <Style Selector="Button.tool:pointerover /template/ ContentPresenter, Button.tool:pressed /template/ ContentPresenter, Button.tool:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}"/>
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}"/>
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+        </Style>
+        <Style Selector="Button.tool:pointerover"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+        <Style Selector="Button.tool.lit">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoTransition}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="Button.step">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.step:disabled"><Setter Property="Opacity" Value="0.35"/></Style>
+        <Style Selector="TextBlock.tempo"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+        <Style Selector="TextBlock.tempo.faster"><Setter Property="Foreground" Value="{DynamicResource SholtoStatusOk}"/></Style>
+        <Style Selector="TextBlock.tempo.slower"><Setter Property="Foreground" Value="{DynamicResource SholtoStatusError}"/></Style>
+        <Style Selector="StackPanel.off"><Setter Property="Opacity" Value="0.4"/></Style>
+    </UserControl.Styles>
+    <Panel DataContext="{Binding Panel}">
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="92,28,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Classes.off="{Binding !CanEdit, FallbackValue=False}" IsEnabled="{Binding CanEdit, FallbackValue=False}">
+            <Border Width="148" Height="32" CornerRadius="6" BorderThickness="1" Background="{DynamicResource SholtoSurface}"
+                    BorderBrush="{DynamicResource SholtoBorder}" ToolTip.Tip="The bars from IN to OUT. Auto lets Sholto pick, so both songs' phrases finish together">
+                <Panel>
+                    <Button Name="ShorterButton" Classes="tool step" Content="−" HorizontalAlignment="Left" Click="OnShorterClick"
+                            IsEnabled="{Binding CanShorten, FallbackValue=False}" AutomationProperties.Name="Shorter"/>
+                    <TextBlock Name="JoinLength" Text="{Binding LengthText}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsHitTestVisible="False" Foreground="{DynamicResource SholtoTextBright}"/>
+                    <Button Name="LongerButton" Classes="tool step" Content="+" HorizontalAlignment="Right" Click="OnLongerClick"
+                            IsEnabled="{Binding CanLengthen, FallbackValue=False}" AutomationProperties.Name="Longer"/>
+                </Panel>
+            </Border>
+            <Button Name="EditJoinButton" Classes="tool" Classes.lit="{Binding HasStemMoves, FallbackValue=False}" Width="40" Click="OnEditClick"
+                    ToolTip.Tip="Length and stems of this transition" AutomationProperties.Name="Edit this transition">
+                <Viewbox Width="17" Height="17"><Panel Width="24" Height="24">
+                    <Path Data="{StaticResource TransitionPencilIcon}" Fill="{Binding $parent[Button].Foreground}"/>
+                </Panel></Viewbox>
+            </Button>
+        </StackPanel>
+
+        <!-- How the incoming song fits: its key, whether it mixes, and what its tempo is shifted by. -->
+        <Border Width="194" Height="30" Margin="92,76,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="6" BorderThickness="1"
+                Background="{DynamicResource SholtoSurface}" BorderBrush="{DynamicResource SholtoBorder}">
+            <Panel Margin="9,0">
+                <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Left" Background="Transparent" ToolTip.Tip="{Binding KeyTip}">
+                    <Border Width="34" Height="20" CornerRadius="4" VerticalAlignment="Center" Background="{Binding KeyBrush}"
+                            IsVisible="{Binding KeyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding KeyText}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SholtoKeyChipForeground}"/>
+                    </Border>
+                    <Viewbox Name="KeysMixIcon" Width="12" Height="12" IsVisible="{Binding KeysMix, FallbackValue=False}"><Panel Width="24" Height="24">
+                        <Path Data="{StaticResource SetJoinDoneIcon}" Fill="{DynamicResource SholtoStatusOk}"/>
+                    </Panel></Viewbox>
+                    <Viewbox Name="KeysClashIcon" Width="14" Height="14" IsVisible="{Binding KeysClash, FallbackValue=False}"><Panel Width="24" Height="24">
+                        <Path Data="{StaticResource SetJoinCheckIcon}" Fill="{DynamicResource SholtoStatusWarn}"/>
+                    </Panel></Viewbox>
+                </StackPanel>
+                <TextBlock Name="TempoChange" Classes="tempo" Classes.faster="{Binding IsFaster, FallbackValue=False}" Classes.slower="{Binding IsSlower, FallbackValue=False}"
+                           Text="{Binding TempoText}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           ToolTip.Tip="How much the next song's tempo changes to match"/>
+            </Panel>
+        </Border>
+
+        <s:JoinCanvas Name="SongPair" Margin="308,10,78,10" Picture="{Binding Picture}"
+                      Palette="{DynamicResource SholtoMinimapPalette}" WaveformPalette="{DynamicResource SholtoWaveformPalette}"
+                      StyleStrategy="{DynamicResource SholtoWaveformStyle}" Ink="{DynamicResource SholtoBgDeep}"/>
+        <!-- A song that cannot be drawn: its half shows why. -->
+        <Grid RowDefinitions="*,*" Margin="308,14,78,14" IsHitTestVisible="False">
+            <s:JoinNode Icon="{Binding FromIcon, FallbackValue=Analyse}" IsVisible="{Binding ShowFromIcon, FallbackValue=False}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <s:JoinNode Grid.Row="1" Icon="{Binding ToIcon, FallbackValue=Analyse}" IsVisible="{Binding ShowToIcon, FallbackValue=False}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+    </Panel>
+</UserControl>

@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Sholto.Interface.MainUI.Controls.SetLists"
+             x:Class="Sholto.Interface.MainUI.Controls.SetLists.JoinNode"
+             Name="Node" Focusable="False">
+    <!-- One picture and one colour per kind of join. -->
+    <UserControl.Styles>
+        <Style Selector="s|JoinNode">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Unplanned]">
+            <Setter Property="Glyph" Value="{StaticResource SetJoinUnplannedIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Ready]">
+            <Setter Property="Glyph" Value="{StaticResource SyncLinkLockedGlyph}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Armed]">
+            <Setter Property="Glyph" Value="{StaticResource TransitionClockIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Running]">
+            <Setter Property="Glyph" Value="{StaticResource TransitionMixIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTransition}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Done]">
+            <Setter Property="Glyph" Value="{StaticResource SetJoinDoneIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoStatusOk}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Analyse]">
+            <Setter Property="Glyph" Value="{StaticResource SetJoinAnalyseIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoLoadTrackList}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Tempo]">
+            <Setter Property="Glyph" Value="{StaticResource SetJoinTempoIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoStatusWarn}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Check]">
+            <Setter Property="Glyph" Value="{StaticResource SetJoinCheckIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoStatusWarn}"/>
+        </Style>
+        <Style Selector="s|JoinNode[Icon=Missing]">
+            <Setter Property="Glyph" Value="{StaticResource SetJoinMissingIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoStatusError}"/>
+        </Style>
+        <Style Selector="s|JoinNode[IsOpen=True]">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+        </Style>
+        <Style Selector="s|JoinNode Ellipse"><Setter Property="Fill" Value="{DynamicResource SholtoSurfaceRaised}"/></Style>
+        <Style Selector="s|JoinNode[IsOpen=True] Ellipse"><Setter Property="Fill" Value="{Binding #Node.Foreground}"/></Style>
+        <Style Selector="s|JoinNode Path"><Setter Property="Fill" Value="{Binding #Node.Foreground}"/></Style>
+        <Style Selector="s|JoinNode[IsOpen=True] Path"><Setter Property="Fill" Value="{DynamicResource SholtoBgDeep}"/></Style>
+        <!-- The 24x24 drawing at 60 % of the ring, whatever part of its square the picture fills. -->
+        <Style Selector="s|JoinNode Viewbox"><Setter Property="Margin" Value="4.8"/></Style>
+        <Style Selector="s|JoinNode[IsBare=True]">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+        </Style>
+        <Style Selector="s|JoinNode[IsBare=True] Ellipse"><Setter Property="IsVisible" Value="False"/></Style>
+        <Style Selector="s|JoinNode[IsBare=True] Viewbox"><Setter Property="Margin" Value="0"/></Style>
+    </UserControl.Styles>
+    <Panel>
+        <Ellipse Stroke="{Binding #Node.Foreground}" StrokeThickness="1.6"/>
+        <Viewbox>
+            <Panel Width="24" Height="24"><Path Data="{Binding #Node.Glyph}"/></Panel>
+        </Viewbox>
+    </Panel>
+</UserControl>

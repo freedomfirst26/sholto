@@ -82,7 +82,8 @@ public sealed class TrackLoader(
     }
 
     /// <summary>Load the library track with this file path into a deck, whatever is highlighted or picked. A path the
-    /// library does not hold fails and loads nothing. The guard is skipped when the command says to replace a playing track.</summary>
+    /// library does not hold fails and loads nothing. The guard is skipped when the command says to replace a playing track, and a track that is
+    /// already on is loaded again only when the command says so.</summary>
     public void Handle(in LoadTrackIntoDeck command)
     {
         if (_library.SummaryFor(command.FilePath)?.ToTrack() is not { } track)
@@ -91,7 +92,7 @@ public sealed class TrackLoader(
             return;
         }
         var deck = _decks.DeckFor(command.Deck);
-        if (LeftAlone(deck, command.Deck, track) || (!command.ReplacePlaying && !_guard.Permit(deck, track))) return;
+        if ((!command.Reload && LeftAlone(deck, command.Deck, track)) || (!command.ReplacePlaying && !_guard.Permit(deck, track))) return;
         AcceptLoad(deck, command.Deck, track);
     }
 

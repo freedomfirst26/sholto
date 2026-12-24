@@ -7,6 +7,7 @@ using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Shell;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
@@ -83,6 +84,8 @@ internal sealed class MainViewModelBuilder(DataBus bus, IAppThread appThread, Th
             autoGainChip: null,
             Options.Create(new CuePaneOptions()),
             Options.Create(Features),
-            new FixedMotionPreference(false)).Create();
+            new FixedMotionPreference(false),
+            Features.SetLists ? new SetListViewModelFactory(_bus, _bus, _bus, _appThread, _themes.Context, logs,
+                Features.PhraseTransitions ? new SetPlayViewModel(_bus, _bus, _bus, _appThread, logs.Create("SetPlayView")) : null) : null).Create();
     }
 }

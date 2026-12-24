@@ -84,6 +84,16 @@ public sealed class AdapterEndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task A_screenshot_with_no_window_fails_fast_and_says_why()
+    {
+        using var app = new PumpedAdapter(setLists: false, app: null, screenshots: true);
+
+        var reply = await AskAsync("""{"v":1,"op":"call","name":"screenshot"}""", app);
+
+        Assert.Equal("Sholto has no window to take a picture of", Error(reply));
+    }
+
+    [Fact]
     public async Task Two_calls_at_once_both_complete()
     {
         _app.LoadDeck1();
@@ -121,12 +131,12 @@ public sealed class AdapterEndToEndTests : IDisposable
         [.. (await AskAsync("""{"v":1,"op":"list"}""")).GetProperty("tools").EnumerateArray()];
 
     /// <summary>One connection: writes the line, reads the one line that comes back.</summary>
-    private async Task<JsonElement> AskAsync(string line)
+    private async Task<JsonElement> AskAsync(string line, PumpedAdapter? app = null)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(20));
         using var client = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-        await client.ConnectAsync(new UnixDomainSocketEndPoint(_app.SocketPath), limit.Token);
+        await client.ConnectAsync(new UnixDomainSocketEndPoint((app ?? _app).SocketPath), limit.Token);
         await using var stream = new NetworkStream(client);
         await stream.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), limit.Token);
         using var reader = new StreamReader(stream);

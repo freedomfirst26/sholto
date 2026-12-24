@@ -62,7 +62,8 @@ public sealed class HeadlessInputStackFactory(
         var inspectMode = new InspectMode(_publisher);
         var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
             [InterfaceIds.Controller, InterfaceIds.Keyboard]);
-        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition);
+        _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition,
+            setPlayer: null);
         gatedRegistry.Register<ChangeTransitionSettings>(new ChangeTransitionSettingsCommandHandler(performance.TransitionSettings));
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
         _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);

@@ -25,7 +25,7 @@ internal sealed class TransitionSim
     /// <summary>Where the first downbeat sits in each track.</summary>
     public const double FirstDownbeatSec = 0.5;
 
-    /// <summary>How long each track is, in bars from its first downbeat.</summary>
+    /// <summary>How long each track is by default, in bars from its first downbeat.</summary>
     public const int TrackBars = 70;
 
     private const int SampleRate = 48000;
@@ -40,12 +40,14 @@ internal sealed class TransitionSim
 
     /// <summary>Every line the conductor logged.</summary>
     public RecordingLogFactory Logs { get; } = new();
+    private readonly int _trackBars;
     private int _tracks;
 
     /// <param name="endsA">Where deck A's sections end, in bars; the first starts at bar 0. Null: its sections are unknown.</param>
     /// <param name="endsB">The same for deck B.</param>
-    public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0, int[]? endsA = null, int[]? endsB = null)
+    public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0, int[]? endsA = null, int[]? endsB = null, int trackBars = TrackBars)
     {
+        _trackBars = trackBars;
         Decks = new MagnetSimDecks(Create(0, phaseBarA, endsA ?? []), Create(1, phaseBarB, endsB ?? []));
         SetGrid(0, bpmA, FirstDownbeatSec);
         SetGrid(1, bpmB, FirstDownbeatSec);
@@ -55,13 +57,13 @@ internal sealed class TransitionSim
         Recency = new JogRecency(Clock, Options.Create(new ScratchOptions()));
         Magnet = new MagnetSnapFactory().Create(Decks, Recency, new BeatPositionReader(), Clock, Options.Create(new MagnetismOptions()),
             new RecordingLogFactory().Create("Magnet"), new BarPhaseError(), Magnalock);
-        var bus = new DataBus(new ThrowingFailureSink());
+        var bus = Bus;
         bus.Subscribe(_events);
         bus.Subscribe(SettingsEvents);
         Settings = new TransitionSettingsStore(new TransitionSettingsFactory(options), bus);
         var stems = new TransitionStems(Decks, Settings, new StemTouchWatcher(Decks, options), options);
-        Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
-            new TransitionLengths(Decks, options), stems, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock, options),
+        Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options), PlannedJoins,
+            new TransitionLengths(Decks, new AutoLength(options)), stems, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock, options),
             new TransitionChangedFactory(Bars, options), Clock, bus, options, Logs.Create("Transition"));
         Conductor.Start();
     }
@@ -71,6 +73,12 @@ internal sealed class TransitionSim
 
     /// <summary>Deck B's ports.</summary>
     public ScriptedPorts PortsB => _ports[1];
+
+    /// <summary>Where the conductor publishes.</summary>
+    public DataBus Bus { get; } = new(new ThrowingFailureSink());
+
+    /// <summary>Where a followed set would leave its next join.</summary>
+    public IPlannedJoins PlannedJoins { get; } = new PlannedJoins();
 
     public IDecks Decks { get; }
 
@@ -162,10 +170,10 @@ internal sealed class TransitionSim
     public void SetGrid(int deck, double bpm, double firstDownbeatSec)
     {
         double beat = bpm > 0 ? 60.0 / bpm : 0;
-        int beats = TrackBars * 4;
+        int beats = _trackBars * 4;
         var beatTimes = bpm > 0 ? Enumerable.Range(0, beats).Select(i => firstDownbeatSec + i * beat).ToArray() : [];
-        var downbeats = bpm > 0 ? Enumerable.Range(0, TrackBars).Select(i => firstDownbeatSec + i * 4 * beat).ToArray() : [];
-        double seconds = FirstDownbeatSec + TrackBars * 4 * (60.0 / 124) + 1;
+        var downbeats = bpm > 0 ? Enumerable.Range(0, _trackBars).Select(i => firstDownbeatSec + i * 4 * beat).ToArray() : [];
+        double seconds = FirstDownbeatSec + _trackBars * 4 * (60.0 / 124) + 1;
         int peaks = (int)Math.Ceiling(seconds * SampleRate / SamplesPerPeak);
         var flat = new float[peaks];
         _ports[deck].ScriptedLoading.Analysis.Set(new BasicAnalysis(

@@ -204,6 +204,15 @@ public partial class MainWindow : Window, IKeyboard
         // 1/2=load-deck via our Tunnel+handledEventsToo handler registration.
         if (FocusManager?.GetFocusedElement() is TextBox) return;
 
+        // While a set is shown its own keys act on it, not on the Track List row out of sight. The tempo keys of an
+        // open tune editor stay the deck's.
+        var tunes = vm.EditingDeck is not null && e.Key is (Key.Up or Key.Down);
+        if (vm.ShowSetList && !tunes && vm.SetLists!.HandleKey(e.Key, e.KeyModifiers))
+        {
+            e.Handled = true;
+            return;
+        }
+
         // Spacebar opens search (from anywhere outside an input).
         if (e.Key == Key.Space)
         {

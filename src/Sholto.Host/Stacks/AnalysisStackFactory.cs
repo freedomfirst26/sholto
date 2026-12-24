@@ -62,6 +62,8 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var deferredGridStore = new DeferredGridAdjustmentStore(Grid());
         async Task<IVocalRegionEditStore?> VocalEdits() => (await opened)?.VocalRegionEdits;
         var deferredVocalEdits = new DeferredVocalRegionEditStore(VocalEdits());
+        async Task<IVocalDetectionStore?> VocalDetections() => (await opened)?.VocalDetections;
+        var deferredVocalDetections = new DeferredVocalDetectionStore(VocalDetections());
 
         var reporter = new AnalysisReporter(new[] { AnalysisSteps.Beats });
 
@@ -71,8 +73,9 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
         var detail = new WaveformDetailAnalyzer(bandSplitters, _waveformDetail);
         var keyAnalyzer = new KeyAnalyzer(_keyAnalysis, _background);
         var sectionOptions = new PhraseSectionOptions();
+        var barFeatures = new BarFeatureExtractor(sectionOptions);
         var songSegments = new PhraseSectionAnalyzer(
-            new BarFeatureExtractor(sectionOptions), new PhraseSectionLabeler(sectionOptions), sectionOptions);
+            barFeatures, new PhraseSectionLabeler(sectionOptions), sectionOptions);
         var vocalRegions = new VocalRegionAnalyzer(_vocalRegion, new VocalRegionMeter(_vocalRegion), _logs.Create("Vocals"));
         var beatgridAnalyzer = new BeatgridAnalyzer(beatgridFactory, _beatTempoFitter, new GridHealthFactory(_gridHealth));
 
@@ -95,11 +98,13 @@ public sealed class AnalysisStackFactory(IKeyFactory keyFactory, IBeatTempoFitte
             provider,
             deferredKeyStore,
             deferredVocalEdits,
+            deferredVocalDetections,
             deferredGridStore,
             peaks,
             _keyFactory,
             keyAnalyzer,
             songSegments,
+            barFeatures,
             vocalRegions,
             beatgridFactory);
     }

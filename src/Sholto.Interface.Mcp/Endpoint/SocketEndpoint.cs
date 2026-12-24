@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using Microsoft.Extensions.Options;
 using Sholto.Data.Logging;
 using Sholto.Interface.Mcp.Dispatch;
+using Sholto.Interface.Mcp.Files;
 using Sholto.Interface.Mcp.Tooling;
 using Sholto.Interface.Mcp.Wire;
 
@@ -17,7 +18,6 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
     private const int Backlog = 8;
     private const int ProbeMilliseconds = 250;
     private const UnixFileMode PrivateFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-    private const UnixFileMode PrivateFolder = PrivateFile | UnixFileMode.UserExecute;
 
     private readonly IToolCatalog _catalog = catalog;
     private readonly IToolRunner _runner = runner;
@@ -69,7 +69,7 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
             return $"There is already a file at {path}, and it is not Sholto's.";
         }
 
-        MakePrivateFolder(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        new DirectoryInfo(Path.GetDirectoryName(Path.GetFullPath(path))!).EnsurePrivate();
         if (File.Exists(path))
         {
             if (IsAnswered(path))
@@ -103,18 +103,6 @@ public sealed class SocketEndpoint(IToolCatalog catalog, IToolRunner runner, IWi
         var stop = _stop.Token;
         _ = Task.Run(() => AcceptLoopAsync(listener, stop));
         return null;
-    }
-
-    private void MakePrivateFolder(string folder)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            Directory.CreateDirectory(folder);
-            return;
-        }
-
-        Directory.CreateDirectory(folder, PrivateFolder);
-        File.SetUnixFileMode(folder, PrivateFolder);
     }
 
     /// <summary>Whether a live process owns the socket file. Only an outright refusal means nobody does: a listener too

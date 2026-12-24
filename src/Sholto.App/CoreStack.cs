@@ -9,6 +9,7 @@ using Sholto.App.Browsing.Rekordbox;
 using Sholto.App.Loading;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.SetLists;
 
 namespace Sholto.App;
 
@@ -31,7 +32,8 @@ public sealed class CoreStack(
     ICrateMembershipCache crateMembership,
     IRekordboxImport? rekordboxImport,
     IDeckAutoGain autoGain,
-    IMagnalockSwitch magnalock)
+    IMagnalockSwitch magnalock,
+    SetListStack? setLists)
 {
     public IDecks Decks { get; } = decks;
     public IPlaybackRequests Playback { get; } = playback;
@@ -64,4 +66,7 @@ public sealed class CoreStack(
 
     /// <summary>Whether Magnalock may snap and hold by itself (the chain between the decks).</summary>
     public IMagnalockSwitch Magnalock { get; } = magnalock;
+
+    /// <summary>Set lists: their store, queries, writes and song analysis; null while they are switched off.</summary>
+    public SetListStack? SetLists { get; } = setLists;
 }

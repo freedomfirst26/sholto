@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Timing;
@@ -14,6 +16,7 @@ using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.ProblemReports;
 using Sholto.Data.Recording;
+using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.App.Audio.Dropouts;
@@ -25,16 +28,19 @@ using Sholto.App.Storage.Backup;
 using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Keyboard;
 using Sholto.App;
+using Sholto.App.Decks;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
 using Sholto.App.ProblemReports;
 using Sholto.App.Recording;
+using Sholto.App.SetLists;
 using Sholto.App.Settings;
 using Sholto.App.Storage.Database;
 using Sholto.App.SystemResources;
 using Sholto.Interface.Mcp;
+using Sholto.Interface.MainUI.Capture;
 using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
@@ -142,7 +148,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             batchContext,
             backgroundCommands,
             logs,
-            samplePool);
+            samplePool,
+            options.Feature.Value.SetLists);
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
@@ -185,10 +192,13 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             mixRecordingPaths, bus, appThread, logs);
         bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
         mixRecordingFolder.Start();
+        // SHOLTO_ASSISTANT_SCREENSHOTS=1 → the assistant has a screenshot tool, for working on Sholto itself.
+        bool assistantScreenshots = Environment.GetEnvironmentVariable("SHOLTO_ASSISTANT_SCREENSHOTS") == "1";
         // The AI assistant switch: it answers SetAssistantAccess and owns the MCP adapter. It listens to nobody until
         // SholtoStartup starts it.
         var assistantAccess = new AssistantAccessSwitch(
-            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions),
+            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions,
+                options.Feature.Value.SetLists, assistantScreenshots),
             stack.LibraryDatabase,
             new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.AssistantAccess), appThread, logs.Create("AssistantAccess"))),
             options.Feature.Value.Mcp, bus, logs.Create("AssistantAccess"));
@@ -227,6 +237,9 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             options.ManualLoop, options.MemoryCue,
             // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
             options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, options.Magnetism, samplePool,
+            // Behind Features.SetLists: off, the core builds no set list stack, so nothing handles its commands.
+            options.Feature.Value.SetLists ? options.SetList : null, options.Transition,
+            new SectionLayoutFactory(stack.AnalysisStack.SongSegments, logs.Create("SongProfiles")), stack.AnalysisStack.BarFeatures, TimeProvider.System,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,
@@ -243,6 +256,10 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
+        // The MCP screenshot tool's picture of the window. Not behind Features.Mcp: the AI assistant switch can let an assistant in later.
+        if (assistantScreenshots)
+            bus.Register<CaptureMainWindow, Task<WindowPicture?>>(new MainWindowCapture(
+                () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow));
         var iconFactory = new AppIconFactory();
         var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
         return new AppStack(entities, entities, stack, options,
@@ -250,7 +267,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording),
                 new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
+                new SetPlayerFactory(), logs),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
             assistantAccess, logs);
     }

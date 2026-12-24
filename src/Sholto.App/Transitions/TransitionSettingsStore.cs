@@ -9,11 +9,14 @@ public sealed class TransitionSettingsStore : ITransitionSettingsStore
     private readonly IEventPublisher _publisher;
     private readonly TransitionSettings _defaults;
 
+    // What the transition started from: the defaults, or the join the DJ queued.
+    private TransitionSettings _start;
+
     public TransitionSettingsStore(ITransitionSettingsFactory factory, IEventPublisher publisher)
     {
         _publisher = publisher;
         _defaults = factory.Create();
-        Current = _defaults;
+        Current = _start = _defaults;
         Publish();
     }
 
@@ -24,8 +27,14 @@ public sealed class TransitionSettingsStore : ITransitionSettingsStore
     public void Change(TransitionSettings settings)
     {
         if (!Editable) return;
-        // A length that is not one of the choices (a Command can carry any number) is worked out instead.
-        Current = Enum.IsDefined(settings.Length) ? settings : settings with { Length = TransitionLength.Auto };
+        Current = Known(settings);
+        Publish();
+    }
+
+    public void Plan(TransitionSettings settings)
+    {
+        if (!Editable || Current != _start) return;
+        Current = _start = Known(settings);
         Publish();
     }
 
@@ -37,10 +46,14 @@ public sealed class TransitionSettingsStore : ITransitionSettingsStore
 
     public void Reset()
     {
-        Current = _defaults;
+        Current = _start = _defaults;
         Editable = true;
         Publish();
     }
 
-    private void Publish() => _publisher.Publish(new TransitionSettingsChanged(Current, _defaults, Editable));
+    /// <summary>A length that is not one of the choices (a Command can carry any number) is worked out instead.</summary>
+    private TransitionSettings Known(TransitionSettings settings) =>
+        Enum.IsDefined(settings.Length) ? settings : settings with { Length = TransitionLength.Auto };
+
+    private void Publish() => _publisher.Publish(new TransitionSettingsChanged(Current, _start, Editable));
 }

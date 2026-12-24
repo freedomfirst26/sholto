@@ -28,7 +28,7 @@ public sealed class LibraryToolsTests
 
     public LibraryToolsTests()
     {
-        _tools = new LibraryToolsFactory(_sender, _asker, _snapshot, _replies, Options.Create(new McpOptions())).Create();
+        _tools = new LibraryToolsFactory(_sender, _asker, _snapshot, _replies, Options.Create(new McpOptions()), setLists: true).Create();
         _asker.Answers[typeof(SuggestLoadTarget)] = 1;
         Script(Row(new TrackSummary(Path, "A", "X", TimeSpan.FromMinutes(5))));
     }
@@ -125,6 +125,74 @@ public sealed class LibraryToolsTests
         Assert.Equal(30, Body().GetProperty("found").GetInt32());
         var refusal = Assert.Throws<ToolArgumentException>(() => Invoke("search_library", """{"limit":100}"""));
         Assert.Equal("limit must be a whole number from 1 to 50", refusal.Message);
+    }
+
+    [Fact]
+    public void Search_without_after_track_id_replies_exactly_as_before()
+    {
+        Script(Row(new TrackSummary(Path, "A", "X", TimeSpan.FromMinutes(5)) { TrackId = Guid.Parse(TrackId) }) with { IsReference = true });
+
+        _harness.Finish(Invoke("search_library", """{"for_deck":2}"""));
+
+        Assert.Equal(
+            """{"for_deck":2,"reference_bpm":null,"reference_key":null,"shown":1,"found":1,"tracks":[{"title":"A","artist":"X","bpm":null,"key":null,"duration_seconds":300,"rating":0,"genre":"","tags":[],"file_path":"/m/a.flac","track_id":"0b8f6a52-6f0e-4a55-9d0c-3f1f0a4b7c11","fit":"none","tempo_delta_percent":null,"stems_ready":false,"played":false}]}""",
+            _replies.LastBody);
+    }
+
+    [Fact]
+    public void Search_after_a_song_ranks_against_it_and_leaves_it_out()
+    {
+        var song = Row(new TrackSummary(Path, "A", "X", TimeSpan.FromMinutes(5)) { TrackId = Guid.Parse(TrackId) }) with { IsReference = true };
+        var next = Row(new TrackSummary("/m/b.flac", "B", "X", TimeSpan.FromMinutes(5)));
+        _asker.Answers[typeof(RankTracks)] = Task.FromResult(new RankedTracks([next, song], -1, new KeyRef(9, false), 124, true, []));
+
+        _harness.Finish(Invoke("search_library", $$"""{"query":"b","after_track_id":"{{TrackId}}"}"""));
+
+        var asked = Assert.IsType<RankTracks>(Assert.Single(_asker.Asked));
+        Assert.Equal("b", asked.Query);
+        Assert.Equal(Guid.Parse(TrackId), asked.ReferenceTrackId);
+        var body = Body();
+        Assert.Equal(TrackId, body.GetProperty("after_track_id").GetString());
+        Assert.False(body.TryGetProperty("for_deck", out _));
+        Assert.Equal(124, body.GetProperty("reference_bpm").GetDouble());
+        Assert.Equal(1, body.GetProperty("found").GetInt32());
+        Assert.Equal(1, body.GetProperty("shown").GetInt32());
+        Assert.Equal(["B"], body.GetProperty("tracks").EnumerateArray().Select(track => track.GetProperty("title").GetString()));
+    }
+
+    [Fact]
+    public void Search_after_a_song_the_library_does_not_have_is_an_error()
+    {
+        _harness.Finish(Invoke("search_library", $$"""{"after_track_id":"{{TrackId}}"}"""));
+
+        Assert.Equal(["error:after_track_id is not a song in the library; use a track_id from search_library"], _replies.Calls);
+    }
+
+    [Theory]
+    [InlineData("""{"after_track_id":"0b8f6a52-6f0e-4a55-9d0c-3f1f0a4b7c11","for_deck":1}""", "give after_track_id or for_deck, not both")]
+    [InlineData("""{"after_track_id":"seven"}""", "after_track_id must be the track_id from search_library")]
+    [InlineData("""{"after_track_id":"00000000-0000-0000-0000-000000000000"}""", "after_track_id must be the track_id from search_library")]
+    public void Search_after_a_song_refuses_bad_arguments(string arguments, string message)
+    {
+        var refusal = Assert.Throws<ToolArgumentException>(() => Invoke("search_library", arguments));
+
+        Assert.Equal(message, refusal.Message);
+        Assert.Empty(_asker.Asked);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Search_offers_after_track_id_only_with_set_lists_on(bool setLists)
+    {
+        var search = new LibraryToolsFactory(_sender, _asker, _snapshot, _replies, Options.Create(new McpOptions()), setLists).Create()
+            .Single(tool => tool.Descriptor.Name == "search_library").Descriptor;
+
+        var properties = JsonElement.Parse(search.InputSchema).GetProperty("properties").EnumerateObject().Select(property => property.Name);
+
+        string[] expected = setLists ? ["query", "for_deck", "after_track_id", "limit"] : ["query", "for_deck", "limit"];
+        Assert.Equal(expected, properties);
+        Assert.Equal(setLists, search.Description.Contains("after a given song"));
     }
 
     [Fact]

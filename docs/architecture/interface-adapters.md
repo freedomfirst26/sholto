@@ -53,6 +53,8 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
   4. The bus never says whether a Command worked, so the runner looks at the snapshot on the frame clock: first after two ticks, then on each tick until the state the tool waits for is there or its time is up.
   5. `ToolReplies` writes the state as it is now, or an error saying what did not happen, and the endpoint sends it back as one JSON line.
 
+The `screenshot` tool is the one Query answered by another interface: `MainWindowCapture` in MainUI, registered, like the tool itself, only with the environment switch `SHOLTO_ASSISTANT_SCREENSHOTS=1`. The compositor draws the window on its render thread; the PNG is encoded and written on the thread pool.
+
 ## Known layering exceptions
 
 - `Sholto.Interface.Keyboard` references Avalonia (for key types). The architecture test `NonUiInterfaceAssemblyReferencesNoAvalonia` checks only Controller and Controller.Mappings.
