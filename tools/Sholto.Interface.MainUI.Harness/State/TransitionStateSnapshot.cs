@@ -37,8 +37,14 @@ public sealed class TransitionStateSnapshot
     /// <summary>Whether each deck is playing (index 0 and 1).</summary>
     public IReadOnlyList<bool> Playing { get; init; } = [];
 
-    /// <summary>The settings' shape, Blend or Cut.</summary>
-    public string? Shape { get; init; }
+    /// <summary>From the IN marker to the OUT marker, in bars; 0 while none is under way.</summary>
+    public int LengthBars { get; init; }
+
+    /// <summary>The settings' length: Auto, or a number of bars by name.</summary>
+    public string? Length { get; init; }
+
+    /// <summary>How the picked stems move: Switch or Ride.</summary>
+    public string? StemMove { get; init; }
 
     /// <summary>Whether the editor may still change them: false while mixing.</summary>
     public bool Editable { get; init; }
@@ -49,7 +55,8 @@ public sealed class TransitionStateSnapshot
     /// it passed through, with its <paramref name="settings"/>, over the two decks of <paramref name="decks"/>.</summary>
     public TransitionStateSnapshot(TransitionChanged? latest, IEnumerable<TransitionStage> stages, TransitionSettingsChanged? settings, IDecks decks)
     {
-        Shape = settings?.Current.Shape.ToString();
+        Length = settings?.Current.Length.ToString();
+        StemMove = settings?.Current.StemMove.ToString();
         Editable = settings?.Editable ?? false;
         Playing = [.. Enumerable.Range(0, DeckCount).Select(i => decks.DeckFor(i).Loading.IsPlaying)];
         Stages = [.. stages.Select(s => s.ToString())];
@@ -70,6 +77,7 @@ public sealed class TransitionStateSnapshot
         ToDeck = t.ToDeck;
         FromBar = t.FromBar;
         ToBar = t.ToBar;
+        LengthBars = t.LengthBars;
         BarsToGo = t.BarsToGo;
         BeatsToGo = t.BeatsToGo;
         Why = t.Why.ToString();

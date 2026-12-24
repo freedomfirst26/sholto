@@ -5,29 +5,32 @@ using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Data.Transitions;
-using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.PhraseTransitions;
 
-/// <summary>The transition editor, behind the chip's pencil: Blend or Cut, and what each deck keeps during a blend. It
-/// edits a draft of the App's settings; only Apply sends it. From the phrase line on nothing can be changed, and it
-/// closes itself when the transition is over.</summary>
+/// <summary>The transition editor, behind the chip's pencil: how long the transition lasts, and which stems leave the outgoing
+/// deck and arrive on the incoming one. It edits a draft of the App's settings; only Apply sends it. From the phrase line on
+/// nothing can be changed, and it closes itself when the transition is over.</summary>
 public sealed class TransitionEditorViewModel : IModalContent,
     IEventHandler<TransitionSettingsChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckContentChanged>
 {
+    // Left to right, as the cards stand.
+    private readonly TransitionLength[] _lengths =
+        [TransitionLength.Auto, TransitionLength.Four, TransitionLength.Eight, TransitionLength.Sixteen, TransitionLength.ThirtyTwo];
+
     private readonly ICommandSender _sender;
     private readonly bool[] _hasStems = new bool[2];
     private TransitionSettingsChanged _settings;
-    private TransitionShape _shape;
+    private TransitionLength _length;
+    private TransitionStemMove _stemMove;
+    private int _autoLengthBars;
     private int _fromDeck;
     private int _toDeck = 1;
 
-    public TransitionEditorViewModel(IEventSubscriber subscriber, ICommandSender sender, IKnobScaleFactory scales)
+    public TransitionEditorViewModel(IEventSubscriber subscriber, ICommandSender sender)
     {
         _sender = sender;
-        Out = new TransitionColumnViewModel(scales.TransitionLevel(), isIncoming: false);
-        In = new TransitionColumnViewModel(scales.TransitionLevel(), isIncoming: true) { IsDeck2 = true };
         subscriber.Subscribe<TransitionSettingsChanged>(this);
         subscriber.Subscribe<TransitionChanged>(this);
         subscriber.Subscribe<DeckContentChanged>(this);
@@ -35,13 +38,30 @@ public sealed class TransitionEditorViewModel : IModalContent,
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public TransitionColumnViewModel Out { get; }
+    public TransitionColumnViewModel Out { get; } = new(isIncoming: false);
 
-    public TransitionColumnViewModel In { get; }
+    public TransitionColumnViewModel In { get; } = new(isIncoming: true) { IsDeck2 = true };
 
-    public bool IsBlend => _shape == TransitionShape.Blend;
+    public bool IsAuto => _length == TransitionLength.Auto;
+    public bool IsFour => _length == TransitionLength.Four;
+    public bool IsEight => _length == TransitionLength.Eight;
+    public bool IsSixteen => _length == TransitionLength.Sixteen;
+    public bool IsThirtyTwo => _length == TransitionLength.ThirtyTwo;
 
-    public bool IsCut => _shape == TransitionShape.Cut;
+    public bool IsSwitch => _stemMove == TransitionStemMove.Switch;
+    public bool IsRide => _stemMove == TransitionStemMove.Ride;
+
+    /// <summary>What Auto gives this transition, under the word: "16 bars". Empty before the App has worked it out.</summary>
+    public string AutoBars => _autoLengthBars > 0 ? Number(_autoLengthBars) + " bars" : string.Empty;
+
+    /// <summary>Which stems are missing and what still works; empty when both decks have theirs.</summary>
+    public string StemsNote => (_hasStems[_fromDeck], _hasStems[_toDeck]) switch
+    {
+        (true, true) => string.Empty,
+        (false, false) => "Stems are not ready on either deck, so none will move. The start, the markers and the countdown still work.",
+        (false, true) => MissingStems(_fromDeck),
+        (true, false) => MissingStems(_toDeck),
+    };
 
     /// <summary>False from the phrase line on.</summary>
     public bool IsEditable => _settings.Editable;
@@ -50,7 +70,7 @@ public sealed class TransitionEditorViewModel : IModalContent,
 
     public string Eyebrow => "TRANSITION";
 
-    public string Title => "Deck " + Number(_fromDeck) + " → Deck " + Number(_toDeck);
+    public string Title => "Deck " + Number(_fromDeck + 1) + " → Deck " + Number(_toDeck + 1);
 
     public string? Subtitle => null;
 
@@ -64,7 +84,7 @@ public sealed class TransitionEditorViewModel : IModalContent,
 
     public bool CapturesText => false;
 
-    public string KeyHint => "← → Blend or Cut · drag or scroll a knob · Enter applies · Esc closes";
+    public string KeyHint => "← → length · ↑ ↓ how stems move · Enter applies · Esc closes";
 
     public bool CanGoBack => IsEditable;
 
@@ -77,9 +97,14 @@ public sealed class TransitionEditorViewModel : IModalContent,
         SetOpen(true);
     }
 
-    public void SelectBlend() => Select(TransitionShape.Blend);
+    public void SelectAuto() => Select(TransitionLength.Auto);
+    public void SelectFour() => Select(TransitionLength.Four);
+    public void SelectEight() => Select(TransitionLength.Eight);
+    public void SelectSixteen() => Select(TransitionLength.Sixteen);
+    public void SelectThirtyTwo() => Select(TransitionLength.ThirtyTwo);
 
-    public void SelectCut() => Select(TransitionShape.Cut);
+    public void SelectSwitch() => Select(TransitionStemMove.Switch);
+    public void SelectRide() => Select(TransitionStemMove.Ride);
 
     public void Dismiss() => SetOpen(false);
 
@@ -93,7 +118,7 @@ public sealed class TransitionEditorViewModel : IModalContent,
     public void Confirm()
     {
         if (!CanConfirm) return;
-        _sender.Send(new ChangeTransitionSettings(new TransitionSettings(_shape, Out.Values, In.Values),
+        _sender.Send(new ChangeTransitionSettings(new TransitionSettings(_length, _stemMove, Out.Values, In.Values),
             new Origin(InterfaceIds.MainUI, "transition.editor", "apply")));
         SetOpen(false);
     }
@@ -102,8 +127,10 @@ public sealed class TransitionEditorViewModel : IModalContent,
     {
         switch (key)
         {
-            case Key.Left: case Key.Up: SelectBlend(); return true;
-            case Key.Right: case Key.Down: SelectCut(); return true;
+            case Key.Left: Step(-1); return true;
+            case Key.Right: Step(1); return true;
+            case Key.Up: SelectSwitch(); return true;
+            case Key.Down: SelectRide(); return true;
             default: return false;
         }
     }
@@ -118,8 +145,9 @@ public sealed class TransitionEditorViewModel : IModalContent,
     {
         if (e.Stage is TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running)
         {
-            if (e.FromDeck == _fromDeck && e.ToDeck == _toDeck) return;   // the countdown: nothing here shows it
-            (_fromDeck, _toDeck) = (e.FromDeck, e.ToDeck);
+            // The countdown changes nothing here.
+            if (e.FromDeck == _fromDeck && e.ToDeck == _toDeck && e.AutoLengthBars == _autoLengthBars) return;
+            (_fromDeck, _toDeck, _autoLengthBars) = (e.FromDeck, e.ToDeck, e.AutoLengthBars);
             Refresh();
             return;
         }
@@ -133,18 +161,29 @@ public sealed class TransitionEditorViewModel : IModalContent,
         Refresh();
     }
 
-    private void Select(TransitionShape shape)
+    private void Step(int by) =>
+        Select(_lengths[Math.Clamp(Array.IndexOf(_lengths, _length) + by, 0, _lengths.Length - 1)]);
+
+    private void Select(TransitionLength length)
     {
-        if (!IsEditable || shape == _shape) return;
-        _shape = shape;
+        if (!IsEditable || length == _length) return;
+        _length = length;
+        Refresh();
+    }
+
+    private void Select(TransitionStemMove stemMove)
+    {
+        if (!IsEditable || stemMove == _stemMove) return;
+        _stemMove = stemMove;
         Refresh();
     }
 
     private void Load(TransitionSettings settings)
     {
-        _shape = settings.Shape;
-        Out.Load(settings.Out, _settings.Defaults.Out);
-        In.Load(settings.In, _settings.Defaults.In);
+        _length = settings.Length;
+        _stemMove = settings.StemMove;
+        Out.Load(settings.Out);
+        In.Load(settings.In);
         Refresh();
     }
 
@@ -154,12 +193,16 @@ public sealed class TransitionEditorViewModel : IModalContent,
         In.IsDeck2 = _toDeck == 1;
         Out.StemsAvailable = _hasStems[_fromDeck];
         In.StemsAvailable = _hasStems[_toDeck];
-        Out.IsEnabled = In.IsEnabled = IsEditable && IsBlend;
+        Out.IsEnabled = In.IsEnabled = IsEditable;
+        Out.StemMove = In.StemMove = _stemMove;
         foreach (var name in _names) Notify(name);
     }
 
     private readonly string[] _names =
-        [nameof(Title), nameof(IsBlend), nameof(IsCut), nameof(IsEditable), nameof(CanGoBack), nameof(CanConfirm)];
+    [
+        nameof(Title), nameof(IsAuto), nameof(IsFour), nameof(IsEight), nameof(IsSixteen), nameof(IsThirtyTwo), nameof(AutoBars),
+        nameof(IsSwitch), nameof(IsRide), nameof(StemsNote), nameof(IsEditable), nameof(CanGoBack), nameof(CanConfirm),
+    ];
 
     private void SetOpen(bool open)
     {
@@ -168,7 +211,10 @@ public sealed class TransitionEditorViewModel : IModalContent,
         Notify(nameof(IsOpen));
     }
 
-    private string Number(int deck) => (deck + 1).ToString(CultureInfo.InvariantCulture);
+    private string MissingStems(int deck) =>
+        "Deck " + Number(deck + 1) + "'s stems are not ready, so they will not move. The start, the markers and the countdown still work.";
+
+    private string Number(int n) => n.ToString(CultureInfo.InvariantCulture);
 
     private void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

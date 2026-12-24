@@ -8,7 +8,4 @@ public interface IKnobScaleFactory
 
     /// <summary>Backspin distance, in beats: ticks 0, 1, 2, 4, 8, 16, steps of 0.25.</summary>
     IKnobScale BackspinDistance();
-
-    /// <summary>A transition's EQ level: 0 (off) to 1 (untouched), steps of 0.05.</summary>
-    IKnobScale TransitionLevel();
 }

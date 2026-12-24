@@ -232,18 +232,15 @@ public interface IDeckSession : IDeckPorts
     /// <summary>Channel x crossfade gain, 0 when unmeasured.</summary>
     double EffectiveGain { get; }
 
-    /// <summary>Channel x crossfade gain with an unmeasured fader at unity: what the DJ's mix really lets through.</summary>
-    double MixGain { get; }
-
     /// <summary>Measured and effectively silent.</summary>
     bool IsMuted { get; }
 
     void SetCrossfadeGain(float gain);
 
-    /// <summary>Automation gain 0..1 (default 1), multiplied into the mixer volume on top of the DJ's
-    /// channel x crossfade gain. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or
-    /// <see cref="IsMuted"/>, and raises no change.</summary>
-    double AutomationGain { get; set; }
+    /// <summary>True while a queued deck runs up to its entry (a phrase transition's pre-roll): it plays, but the speakers do
+    /// not get it yet. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or <see cref="IsMuted"/>, and
+    /// raises no change.</summary>
+    bool HeldForStart { get; set; }
 
     bool CueActive { get; set; }
 

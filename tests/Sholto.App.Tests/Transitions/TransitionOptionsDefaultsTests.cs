@@ -20,10 +20,10 @@ public class TransitionOptionsDefaultsTests
         Assert.Equal(1, options.ArmedBlinkBeats);
         Assert.Equal(0.5, options.PreRollBlinkBeats);
         Assert.Equal(2, options.RefusedHoldSec);
-        Assert.Equal(8, options.LengthBars);
-        Assert.Equal(TransitionShape.Blend, options.DefaultShape);
-        Assert.Equal(0.0, options.DefaultInLow);
-        Assert.Equal(1.0, options.ReleaseGlideBeats);
+        Assert.Equal(TransitionLength.Auto, options.DefaultLength);
+        Assert.Equal(TransitionStemMove.Switch, options.DefaultStemMove);
+        Assert.Equal(8, options.FallbackLengthBars);
+        Assert.Equal(0.5, options.StemStayLevel);
         Assert.Equal(1.0 / 127, options.TouchDeadZone);
     }
 }

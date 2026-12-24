@@ -43,6 +43,4 @@ public sealed record WaveformPalette(
     Color GridFitMark,  // debug: the mark under a bar whose beats sit off the grid
     Color VocalClash,   // vocal-clash warning: hatch, edge bars, flag and frame where both decks' vocals overlap
     Color Transition,   // phrase transition: the window and countdown (the theme's "transition", else primary)
-    Color Deck1,        // deck 1's own colour (the theme's "load.deck1"): its level line while a transition mixes
-    Color Deck2,        // deck 2's own colour ("load.deck2")
     IReadOnlyList<Color> Cues); // the eight cue colours, index = (int)CueColour: pink, red, orange, yellow, green, aqua, blue, purple

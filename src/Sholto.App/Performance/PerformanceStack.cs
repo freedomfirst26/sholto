@@ -19,6 +19,6 @@ public sealed class PerformanceStack(
     public IVocalClashMonitor VocalClash { get; } = vocalClash;
     /// <summary>The phrase transition (SHIFT + PLAY); call <see cref="ITransitionConductor.Start"/> after <see cref="VocalClash"/>.</summary>
     public ITransitionConductor Transition { get; } = transition;
-    /// <summary>How the phrase transition sounds; the transition editor changes it.</summary>
+    /// <summary>The phrase transition's length and stems; the transition editor changes it.</summary>
     public ITransitionSettingsStore TransitionSettings { get; } = transitionSettings;
 }

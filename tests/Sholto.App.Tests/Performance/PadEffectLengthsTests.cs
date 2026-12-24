@@ -134,10 +134,6 @@ public class PadEffectLengthsTests
 
         public void SetEq(int band, double value) { }
 
-        public void SetEqCap(int band, double cap) { }
-
-        public double EqPosition(int band) => 0.5;
-
         public void SetFilter(double position) { }
 
         public void SetEcho(bool on) { }

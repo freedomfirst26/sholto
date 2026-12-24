@@ -7,7 +7,7 @@ namespace Sholto.Interface.MainUI.PhraseTransitions;
 public interface ITransitionWindowFactory
 {
     /// <summary>Null unless the transition is Armed, PreRoll or Running and <paramref name="deck"/> is its
-    /// <c>FromDeck</c> or <c>ToDeck</c> (and the deck has a bar grid). The line sits on <c>FromBar</c> (outgoing) or
-    /// <c>ToBar</c> (incoming); the end is the line plus <c>LengthBars</c>.</summary>
-    WaveformTransitionWindow? Create(TransitionChanged t, TransitionShape shape, int deck, DeckBarClock clock);
+    /// <c>FromDeck</c> or <c>ToDeck</c> (and the deck has a bar grid). The IN marker sits on <c>FromBar</c> (outgoing) or
+    /// <c>ToBar</c> (incoming); the OUT marker is <c>LengthBars</c> bars after it.</summary>
+    WaveformTransitionWindow? Create(TransitionChanged t, int deck, DeckBarClock clock);
 }

@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
-using Sholto.Interface.MainUI.Controls;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Tests.Tutorial;
 using Sholto.Interface.MainUI.Views;
@@ -24,28 +23,28 @@ public class TransitionEditorXamlTests
         try
         {
             rig.Editor.Open();
-            screen.Save("transition-editor-blend.png");
+            screen.Save("transition-editor.png");
 
-            Assert.True(view.FindControl<Control>("BlendTick")!.IsVisible);
-            Assert.False(view.FindControl<Control>("CutTick")!.IsVisible);
-            Assert.Equal(6, All<RotaryKnob>(view).Count(k => k.Bounds.Width > 0 && k.Palette is not null));
+            Assert.Equal(["LengthAuto", "StemSwitch"], Chosen(view));
             Assert.Equal(6, All<ToggleButton>(view).Count(t => t.IsEffectivelyEnabled));
-            var off = Assert.Single(All<RotaryKnob>(view), k => k.Classes.Contains("off"));
-            Assert.Equal("LowKnob", off.Name);
-            Assert.Single(All<Viewbox>(view), v => v is { Name: "ComesBack", IsVisible: true });
+            Assert.False(view.FindControl<Control>("StemsNote")!.IsVisible);
 
             All<ToggleButton>(view)[0].IsChecked = false;
             Assert.False(rig.Editor.Out.Vocals);
 
-            view.FindControl<Button>("CutCard")!.Command!.Execute(null);
-            screen.Save("transition-editor-cut.png");
+            view.FindControl<Button>("Length16")!.Command!.Execute(null);
+            view.FindControl<Button>("StemRide")!.Command!.Execute(null);
+            rig.PublishStems(1, ready: false);
+            screen.Save("transition-editor-16.png");
 
-            Assert.True(rig.Editor.IsCut);
-            Assert.True(view.FindControl<Control>("CutTick")!.IsVisible);
-            Assert.DoesNotContain(All<ToggleButton>(view), t => t.IsEffectivelyEnabled);
+            Assert.Equal(["Length16", "StemRide"], Chosen(view));
+            Assert.True(view.FindControl<Control>("StemsNote")!.IsVisible);
+            Assert.Equal(3, All<ToggleButton>(view).Count(t => t.IsEffectivelyEnabled));
         }
         finally { screen.Close(); }
     }
+
+    private IEnumerable<string?> Chosen(Control view) => All<Button>(view).Where(b => b.Classes.Contains("chosen")).Select(b => b.Name);
 
     private List<T> All<T>(Control root) where T : Control => root.GetVisualDescendants().OfType<T>().ToList();
 }

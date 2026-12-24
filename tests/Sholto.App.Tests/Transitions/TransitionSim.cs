@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
+using Sholto.App.Analysis.Analyzers.Segments;
+using Sholto.App.Analysis.Stems;
 using Sholto.App.Decks;
-using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Performance;
 using Sholto.App.Tests.Performance;
@@ -41,9 +42,11 @@ internal sealed class TransitionSim
     public RecordingLogFactory Logs { get; } = new();
     private int _tracks;
 
-    public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0)
+    /// <param name="endsA">Where deck A's sections end, in bars; the first starts at bar 0. Null: its sections are unknown.</param>
+    /// <param name="endsB">The same for deck B.</param>
+    public TransitionSim(double bpmA = 124, double bpmB = 124, int phaseBarA = 0, int phaseBarB = 0, int[]? endsA = null, int[]? endsB = null)
     {
-        Decks = new MagnetSimDecks(Create(0, phaseBarA), Create(1, phaseBarB));
+        Decks = new MagnetSimDecks(Create(0, phaseBarA, endsA ?? []), Create(1, phaseBarB, endsB ?? []));
         SetGrid(0, bpmA, FirstDownbeatSec);
         SetGrid(1, bpmB, FirstDownbeatSec);
         Bars = new DeckBars(Decks);
@@ -56,10 +59,10 @@ internal sealed class TransitionSim
         bus.Subscribe(_events);
         bus.Subscribe(SettingsEvents);
         Settings = new TransitionSettingsStore(new TransitionSettingsFactory(options), bus);
-        var automation = new BlendCutAutomation(Decks, Bars, Settings, new TransitionLanes(new EqualPowerCrossfade()),
-            new TransitionTouchWatcher(Decks, options), new DeckAutomationFactory(Decks), options);
+        var stems = new TransitionStems(Decks, Settings, new StemTouchWatcher(Decks, options), options);
         Conductor = new TransitionConductor(Decks, Bars, new TransitionPlanFactory(Decks, Bars, Lines, options),
-            automation, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock, options), new TransitionChangedFactory(Bars, automation, options), Clock, bus, options, Logs.Create("Transition"));
+            new TransitionLengths(Decks, options), stems, Settings, Magnet, new TakeOverWatch(Decks, Recency, Clock, options),
+            new TransitionChangedFactory(Bars, options), Clock, bus, options, Logs.Create("Transition"));
         Conductor.Start();
     }
 
@@ -91,11 +94,28 @@ internal sealed class TransitionSim
 
     public RecordingHandler<TransitionSettingsChanged> SettingsEvents { get; } = new();
 
-    /// <summary>The automation's EQ caps on <paramref name="deck"/> (0 = A): low, mid, high.</summary>
-    public double[] EqCaps(int deck) => _effects[deck].EqCaps;
+    /// <summary>How often anything set <paramref name="deck"/>'s EQ or filter (0 = A).</summary>
+    public int EqAndFilterWrites(int deck) => _effects[deck].EqAndFilterWrites;
 
-    /// <summary>The automation's stem caps on <paramref name="deck"/>: drums, vocals, instrumental.</summary>
+    /// <summary>The transition's stem caps on <paramref name="deck"/>: drums, vocals, instrumental.</summary>
     public double[] StemCaps(int deck) => _stems[deck].Caps;
+
+    /// <summary><paramref name="deck"/>'s stem switches, as its pads show them: drums, vocals, instrumental.</summary>
+    public bool[] StemsOn(int deck)
+    {
+        var session = Decks.DeckFor(deck);
+        return [session.DrumsActive, session.VocalsActive, session.InstrumentalActive];
+    }
+
+    /// <summary><paramref name="deck"/>'s stems are ready.</summary>
+    public void GiveStems(int deck) => _ports[deck].ScriptedLoading.Analysis.Set(new StemPaths("/stems"));
+
+    /// <summary>What a press of the stem pad does.</summary>
+    public void PressStemPad(int deck, int group)
+    {
+        var session = Decks.DeckFor(deck);
+        session.SwitchStem(group, !session.IsStemActive(group));
+    }
 
     /// <summary>Every relative seek so far: the deck (0 = A) and its seconds.</summary>
     public List<(int Deck, double Seconds)> Seeks { get; } = [];
@@ -175,7 +195,7 @@ internal sealed class TransitionSim
         for (double t = 0; t < seconds; t += 0.016) Step();
     }
 
-    private IDeckSession Create(int deck, int phaseBar)
+    private IDeckSession Create(int deck, int phaseBar, int[] sectionEnds)
     {
         var loopable = new LoopablePorts(new TestDeckFactory().Create());
         _loops[deck] = loopable.SettableLooping;
@@ -188,12 +208,15 @@ internal sealed class TransitionSim
             ports.ScriptedPlayhead.PositionFrames = Math.Max(0, ports.ScriptedPlayhead.PositionFrames + (long)Math.Round(s * SampleRate));
             Seeks.Add((deck, s));
         };
-        var session = new DeckSessionFactory(new FixedDeckFactory(ports), new FixedPhaseSectionAnalyzer(phaseBar), Clock,
+        var session = new DeckSessionFactory(new FixedDeckFactory(ports), new FixedPhaseSectionAnalyzer(phaseBar, Sections(sectionEnds)), Clock,
             new ImmediateAppThread(), new DataBus(new ThrowingFailureSink()), new RecordingLogFactory(), new NullAudioCallbackStamp()).Create(deck);
         session.SetTempoRange(0.16);
         Load(session);
         return session;
     }
+
+    private SongSection[] Sections(int[] ends) =>
+        [.. ends.Select((end, i) => new SongSection(SectionKind.Section, i == 0 ? 0 : ends[i - 1], end - (i == 0 ? 0 : ends[i - 1])))];
 
     private void Load(IDeckSession session)
     {

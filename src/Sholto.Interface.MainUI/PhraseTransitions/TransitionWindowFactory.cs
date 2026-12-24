@@ -6,7 +6,7 @@ namespace Sholto.Interface.MainUI.PhraseTransitions;
 /// <summary>See <see cref="ITransitionWindowFactory"/>.</summary>
 public sealed class TransitionWindowFactory : ITransitionWindowFactory
 {
-    public WaveformTransitionWindow? Create(TransitionChanged t, TransitionShape shape, int deck, DeckBarClock clock)
+    public WaveformTransitionWindow? Create(TransitionChanged t, int deck, DeckBarClock clock)
     {
         if (t.Stage is not (TransitionStage.Armed or TransitionStage.PreRoll or TransitionStage.Running)) return null;
         if (!clock.HasGrid) return null;
@@ -16,6 +16,6 @@ public sealed class TransitionWindowFactory : ITransitionWindowFactory
         int lineBar = outgoing ? t.FromBar : t.ToBar;
         double lineSec = clock.Seconds(lineBar);
         double endSec = clock.Seconds(lineBar + Math.Max(0, t.LengthBars));
-        return new WaveformTransitionWindow(t.Stage, lineSec, endSec, t.BarsToGo, t.BeatsToGo, outgoing, shape, t.LengthBars, t.FromDeck);
+        return new WaveformTransitionWindow(t.Stage, lineSec, endSec, t.BarsToGo, t.BeatsToGo, outgoing);
     }
 }

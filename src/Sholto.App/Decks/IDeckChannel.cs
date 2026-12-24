@@ -3,8 +3,8 @@ using Sholto.Data.Mixer;
 namespace Sholto.App.Decks;
 
 /// <summary>A deck's EQ, filter and trim as the DJ set them: passes each on to the audio and publishes
-/// <see cref="DeckChannelChanged"/> when one really changes. Automation works on the audio side and never comes through
-/// here. Runs on the app thread; allocates nothing.</summary>
+/// <see cref="DeckChannelChanged"/> when one really changes. Only the DJ (or an assistant, for the DJ) sets them; no
+/// transition does. Runs on the app thread; allocates nothing.</summary>
 public interface IDeckChannel
 {
     /// <summary>One EQ band (0 low, 1 mid, 2 high), 0 to 1, 0.5 flat. Any other band does nothing.</summary>

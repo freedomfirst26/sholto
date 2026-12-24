@@ -106,7 +106,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
 
     private const string StarTargetPrefix = "Star:";
 
-    /// <summary>"Transition:Pencil", "Transition:CutCard", "Transition:PrimaryButton": a named button of the countdown chip or its editor.</summary>
+    /// <summary>"Transition:Pencil", "Transition:Length16", "Transition:PrimaryButton": a named button of the countdown chip or its editor.</summary>
     private const string TransitionTargetPrefix = "Transition:";
 
     private const int StarCount = 5;

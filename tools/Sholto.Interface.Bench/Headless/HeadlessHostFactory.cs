@@ -58,8 +58,7 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             Options.Create(new ScratchOptions()),
             Options.Create(new MagnetismOptions()),
             new MasterCueOutput(_crossfade),
-            new NullAppLifecycle(),
-            _crossfade);
+            new NullAppLifecycle());
         var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
         return new HeadlessHost(
             coreFactory,

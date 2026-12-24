@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Commands;
 using Sholto.App.Decks;
-using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -36,8 +35,7 @@ public sealed class HeadlessInputStackFactory(
     IOptions<ScratchOptions> scratch,
     IOptions<MagnetismOptions> magnetism,
     IMasterCueOutput masterCueOutput,
-    IAppLifecycle lifecycle,
-    ICrossfadeCurve crossfade) : IHeadlessInputStackFactory
+    IAppLifecycle lifecycle) : IHeadlessInputStackFactory
 {
     private readonly IEventPublisher _publisher = publisher;
     private readonly IEventSubscriber _subscriber = subscriber;
@@ -51,14 +49,13 @@ public sealed class HeadlessInputStackFactory(
     private readonly IOptions<MagnetismOptions> _magnetism = magnetism;
     private readonly IMasterCueOutput _masterCueOutput = masterCueOutput;
     private readonly IAppLifecycle _lifecycle = lifecycle;
-    private readonly ICrossfadeCurve _crossfade = crossfade;
 
     public PerformanceStack Build(CoreStack core, GestureHost gestures, IAppThread appThread)
     {
         var cueRouting = new CueRouting(core.Decks, _masterCueOutput, _publisher);
         var performance = _performanceFactory.Build(core.Decks, core.Playback, _scratch, _magnetism, Options.Create(new VocalClashOptions()),
             Options.Create(new TransitionOptions()), gestures.Clock,
-            core.ManualLoop, core.Memory, core.Magnalock, _crossfade);
+            core.ManualLoop, core.Memory, core.Magnalock);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
         // handlers are registered through the same gate the app uses.

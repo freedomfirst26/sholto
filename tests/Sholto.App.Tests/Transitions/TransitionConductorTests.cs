@@ -111,7 +111,7 @@ public class TransitionConductorTests
 
         Assert.Equal(TransitionStage.PreRoll, sim.Conductor.Stage);
         Assert.True(sim.B.Loading.IsPlaying);
-        Assert.Equal(0, sim.B.AutomationGain);
+        Assert.True(sim.B.HeldForStart);
         Assert.Equal(0f, sim.B.Mixer.Volume);
         Assert.InRange(sim.Bars.Bar(1), 30 - FrameBars, 30 + FrameBars);
         Assert.True(sim.Magnet.IsLocked);
@@ -126,8 +126,7 @@ public class TransitionConductorTests
 
         Assert.Equal(TransitionStage.Running, sim.Conductor.Stage);
         Assert.Equal(TransitionStage.Running, sim.Last.Stage);
-        Assert.True(sim.B.AutomationGain > 0);
-        Assert.Equal((float)sim.B.AutomationGain, sim.B.Mixer.Volume);
+        Assert.Equal(1f, sim.B.Mixer.Volume);
         Assert.Equal(32, (int)Math.Floor(sim.Bars.Bar(1)));
         double offBars = (sim.Bars.Bar(1) - 32) - (sim.Bars.Bar(0) - 16);
         Assert.True(Math.Abs(offBars) * sim.B.SectionGrid.BarPeriodSec <= 0.005, $"off by {offBars} bars");
@@ -204,7 +203,7 @@ public class TransitionConductorTests
         Assert.Equal(16, sim.Last.FromBar);
         Assert.False(sim.B.Loading.IsPlaying);
         Assert.Equal(cue, sim.B.PlaybackSeconds, 3);
-        Assert.Equal(1, sim.B.AutomationGain);
+        Assert.False(sim.B.HeldForStart);
     }
 
     [Fact]
@@ -220,7 +219,7 @@ public class TransitionConductorTests
         Assert.Equal(0f, sim.B.Mixer.Volume);
         Assert.Equal(1, sim.B.ChannelGain);
         sim.RunUntilA(16);
-        Assert.True(sim.B.Mixer.Volume > 0);
+        Assert.Equal(1f, sim.B.Mixer.Volume);
     }
 
     [Fact]
@@ -274,7 +273,7 @@ public class TransitionConductorTests
         Assert.Equal(TransitionStage.Cancelled, sim.Last.Stage);
         Assert.False(sim.B.Loading.IsPlaying);
         Assert.Equal(cue, sim.B.PlaybackSeconds, 3);
-        Assert.Equal(1, sim.B.AutomationGain);
+        Assert.False(sim.B.HeldForStart);
     }
 
     [Fact]
@@ -331,7 +330,7 @@ public class TransitionConductorTests
 
         Assert.Equal(TransitionStage.Running, sim.Conductor.Stage);
         Assert.True(sim.B.Loading.IsPlaying);
-        Assert.True(sim.B.AutomationGain > 0);
+        Assert.False(sim.B.HeldForStart);
         double offBars = sim.Bars.Bar(1) - (sim.Bars.Bar(0) - 16);
         Assert.True(Math.Abs(offBars) * sim.B.SectionGrid.BarPeriodSec <= 0.005, $"off by {offBars} bars");
     }

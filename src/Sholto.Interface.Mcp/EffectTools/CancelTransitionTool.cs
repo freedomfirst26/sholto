@@ -21,7 +21,7 @@ public sealed class CancelTransitionTool(ICommandSender sender, IAppSnapshot sna
     private readonly IToolReplies _replies = replies;
 
     public ToolDescriptor Descriptor { get; } = new(Name,
-        "Cancel the queued transition before it reaches its phrase line. Does nothing when none is queued or it is already running.",
+        "Cancel the queued transition before its IN marker: the queued deck goes back to its cue and nothing else changes. Does nothing when none is queued or it is already running.",
         Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)

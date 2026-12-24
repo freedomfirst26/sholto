@@ -10,13 +10,16 @@ namespace Sholto.App.Transitions;
 
 /// <summary>See <see cref="ITransitionConductor"/>. Each frame, in order: cancel when the DJ took over; follow
 /// the outgoing deck (re-plan after a jump); start the incoming deck silently <see cref="TransitionOptions.PreRollBars"/>
-/// before the line, tempo- and bar-locked; keep it locked and on its planned bar; hand the line and the window to
-/// the automation; publish <see cref="TransitionChanged"/> when anything shown changed. The settings are locked on the line and
-/// go back to their defaults when the transition is over.
-/// <para>While mixing both decks are heard, so nothing is put back: an outgoing deck that stops or runs out ends the
-/// transition early, a stopped incoming deck, a scratch, a loop or a jump of the outgoing deck cancels it with both decks as
-/// they are, and a jog nudge or a new tempo on the incoming deck only stops the conductor from pulling the decks together
-/// again.</para>
+/// before the line, tempo- and bar-locked; keep it locked and on its planned bar; let it be heard on the line; have
+/// <see cref="ITransitionStems"/> move the picked stems until the OUT marker; publish <see cref="TransitionChanged"/> when
+/// anything shown changed. The length and the settings are locked on the line; the settings go back to their defaults when the
+/// transition is over.
+/// <para>The mix is the DJ's. Volume, crossfader, EQ and filter are never touched, and at the OUT marker the outgoing deck
+/// plays on: the DJ stops it. The one thing kept from the speakers is the pre-roll, sound from before the entry
+/// (<see cref="IDeckSession.HeldForStart"/>).</para>
+/// <para>While mixing both decks are heard, so neither deck's transport is touched: an outgoing deck that stops or runs out ends
+/// the transition early, a stopped incoming deck, a scratch, a loop or a jump of the outgoing deck cancels it, and a jog nudge
+/// or a new tempo on the incoming deck only stops the conductor from pulling the decks together again.</para>
 /// <para>The magnet aligns bar phase only (it wraps at half a bar), so the conductor also checks the incoming deck
 /// is on the right whole bar. When the magnet's lock breaks the conductor re-syncs the incoming deck on the same
 /// frame, so the magnet's own centre-zone snap never gets the dwell it needs to seek the outgoing deck.</para></summary>
@@ -33,7 +36,8 @@ public sealed class TransitionConductor : ITransitionConductor
     private readonly IDecks _decks;
     private readonly IDeckBars _bars;
     private readonly ITransitionPlanFactory _plans;
-    private readonly ITransitionAutomation _automation;
+    private readonly ITransitionLengths _lengths;
+    private readonly ITransitionStems _stems;
     private readonly ITransitionSettingsStore _settings;
     private readonly IMagnetSnap _magnet;
     private readonly ITakeOverWatch _takeOver;
@@ -54,6 +58,9 @@ public sealed class TransitionConductor : ITransitionConductor
 
     private bool _started;
 
+    // From the IN marker to the OUT marker, in bars, and what Auto gives. They follow the editor and the decks until the line.
+    private int _lengthBars, _autoLengthBars;
+
     // While mixing: how far past the line the outgoing deck was on the last frame, and when that was.
     private double _barsIn;
     private DateTime _barsInAt;
@@ -69,15 +76,16 @@ public sealed class TransitionConductor : ITransitionConductor
     private bool _published;
     private TransitionChanged _last;
 
-    public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionAutomation automation, ITransitionSettingsStore settings,
-        IMagnetSnap magnet, ITakeOverWatch takeOver, ITransitionChangedFactory changes, IFrameClock clock, IEventPublisher publisher,
-        IOptions<TransitionOptions> options, ILog log)
+    public TransitionConductor(IDecks decks, IDeckBars bars, ITransitionPlanFactory plans, ITransitionLengths lengths,
+        ITransitionStems stems, ITransitionSettingsStore settings, IMagnetSnap magnet, ITakeOverWatch takeOver,
+        ITransitionChangedFactory changes, IFrameClock clock, IEventPublisher publisher, IOptions<TransitionOptions> options, ILog log)
     {
         _log = log;
         _decks = decks;
         _bars = bars;
         _plans = plans;
-        _automation = automation;
+        _lengths = lengths;
+        _stems = stems;
         _settings = settings;
         _magnet = magnet;
         _takeOver = takeOver;
@@ -168,7 +176,9 @@ public sealed class TransitionConductor : ITransitionConductor
         _takeOver.Baseline(plan);
         _started = false;
         _seekPending = false;
+        FollowLength(plan);
         Info($"plan: deck {plan.ToDeck + 1} in at bar {plan.ToBar}, exit deck {plan.FromDeck + 1} line bar {plan.FromBar}, "
+            + $"out {_lengthBars} bars later, "
             + $"pre-roll from bar {plan.FromBar - _preRollBars}, now bar {_bars.Bar(plan.FromDeck):0.0}");
         Publish();
     }
@@ -186,9 +196,17 @@ public sealed class TransitionConductor : ITransitionConductor
 
     // ---- Frames --------------------------------------------------------------------------------------------
 
+    /// <summary>Until the line: the DJ's length, or the one worked out from the sections as they are now.</summary>
+    private void FollowLength(TransitionPlan plan)
+    {
+        _autoLengthBars = _lengths.AutoBars(plan);
+        _lengthBars = _settings.Current.Length == TransitionLength.Auto ? _autoLengthBars : (int)_settings.Current.Length;
+    }
+
     private void FrameArmed()
     {
         var plan = _plan!;
+        FollowLength(plan);
         if (_takeOver.TookOver(plan, _started))
         {
             Cancel();
@@ -221,6 +239,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private void FramePreRoll()
     {
         var plan = _plan!;
+        FollowLength(plan);
         if (_takeOver.TookOver(plan, _started))
         {
             Cancel();
@@ -251,7 +270,7 @@ public sealed class TransitionConductor : ITransitionConductor
         UpdateSeekPending(plan);
         KeepLocked(plan);
         CheckWholeBar(plan, barA);
-        _automation.Advance(plan, barA - plan.FromBar);
+        _stems.Advance(plan, barA - plan.FromBar, _lengthBars);
     }
 
     private void FrameRunning()
@@ -261,18 +280,21 @@ public sealed class TransitionConductor : ITransitionConductor
         var to = _decks.DeckFor(plan.ToDeck);
         if (!_takeOver.HoldsQueuedTrack(to) || !to.Loading.IsPlaying)
         {
-            LetGo("incoming deck stopped");
+            _stems.GiveBack(plan);   // the outgoing track goes on by itself, whole
+            EndMix(TransitionStage.Cancelled, "incoming deck stopped");
             return;
         }
         if (!from.IsLoaded || !from.Loading.IsPlaying)
         {
-            Finish(plan);   // paused by hand or out of track: the incoming deck has the floor
+            _stems.GiveBack(plan);   // paused by hand or out of track: the incoming deck has the floor
+            EndMix(TransitionStage.Done, "outgoing deck stopped");
             return;
         }
         double barsIn = _bars.Bar(plan.FromDeck) - plan.FromBar;
         if (_takeOver.TookOverMix(plan) || OutgoingJumped(plan, barsIn))
         {
-            LetGo("the DJ took over");
+            _stems.LeaveAsHeard(plan);
+            EndMix(TransitionStage.Cancelled, "the DJ took over");
             return;
         }
         _barsIn = barsIn;
@@ -289,12 +311,16 @@ public sealed class TransitionConductor : ITransitionConductor
         if (!_takeOver.Jogged && !tookTempo) KeepLocked(plan);
         _takeOver.AcceptTempo(plan);
         // A bar placed exactly on the line may read a hair short of it.
-        if (_automation.Advance(plan, Math.Max(0, barsIn))) Finish(plan);
+        _stems.Advance(plan, Math.Max(0, barsIn), _lengthBars);
+        if (barsIn < _lengthBars - _barReadToleranceBars) return;
+        _stems.Arrive(plan);
+        EndMix(TransitionStage.Done, "OUT reached");
     }
 
     private void RunFromLine(double barsIn)
     {
         _settings.Lock();
+        _decks.DeckFor(_plan!.ToDeck).HeldForStart = false;
         _takeOver.BaselineTempo(_plan!);
         _yielded = false;
         _stage = TransitionStage.Running;
@@ -311,27 +337,19 @@ public sealed class TransitionConductor : ITransitionConductor
         return Math.Abs(barsIn - _barsIn - played) > _barToleranceBars;
     }
 
-    private void Finish(TransitionPlan plan)
+    /// <summary>The mix is over: both decks go on as they are, and neither one's volume, EQ or transport was touched.</summary>
+    private void EndMix(TransitionStage stage, string why)
     {
-        _automation.Finish(plan);
+        Info($"{(stage == TransitionStage.Done ? "done" : "let go")}: {why}");
         _settings.Reset();
-        _stage = TransitionStage.Done;
-        Info("done");
-    }
-
-    /// <summary>End a running mix without touching either deck's transport: every automation value back to neutral.</summary>
-    private void LetGo(string why)
-    {
-        Info("let go: " + why);
-        _automation.Abort(_plan!);
-        _settings.Reset();
-        _stage = TransitionStage.Cancelled;
+        _stage = stage;
     }
 
     private void StartPreRoll(TransitionPlan plan, double barB)
     {
         Info($"pre-roll: deck {plan.ToDeck + 1} starts silent at bar {barB:0.0}");
-        _automation.Begin(plan);
+        _stems.Begin(plan);
+        _decks.DeckFor(plan.ToDeck).HeldForStart = true;
         StartIncoming(plan, barB);
         _stage = TransitionStage.PreRoll;
     }
@@ -339,7 +357,7 @@ public sealed class TransitionConductor : ITransitionConductor
     private void StartLate(TransitionPlan plan, double barA)
     {
         Info($"line reached before pre-roll: deck {plan.ToDeck + 1} opened on the line, bar {barA:0.0}");
-        _automation.Begin(plan);
+        _stems.Begin(plan);
         StartIncoming(plan, plan.ToBar + (barA - plan.FromBar));
         RunFromLine(barA - plan.FromBar);
     }
@@ -418,18 +436,21 @@ public sealed class TransitionConductor : ITransitionConductor
         }
     }
 
-    /// <summary>Every automation value back to neutral; an incoming deck the conductor started is paused and put
-    /// back on its cue, unless it now holds another track.</summary>
+    /// <summary>Before the line: an incoming deck the conductor started is paused and put back on its cue, unless it now
+    /// holds another track, and its stems come back. The deck is let out last, once the pre-roll no longer plays.</summary>
     private void Restore(TransitionPlan plan)
     {
-        _automation.Abort(plan);
         if (!_started) return;
         _started = false;
         _seekPending = false;
         var to = _decks.DeckFor(plan.ToDeck);
-        if (!_takeOver.HoldsQueuedTrack(to)) return;
-        if (to.Loading.IsPlaying) to.TogglePlay();
-        SeekTo(to, _takeOver.CueSec);
+        if (_takeOver.HoldsQueuedTrack(to))
+        {
+            if (to.Loading.IsPlaying) to.TogglePlay();
+            SeekTo(to, _takeOver.CueSec);
+        }
+        _stems.GiveBack(plan);
+        to.HeldForStart = false;
     }
 
     private void SeekTo(IDeckSession deck, double seconds) => deck.Transport.SeekRelative(seconds - deck.PlaybackSeconds);
@@ -452,6 +473,6 @@ public sealed class TransitionConductor : ITransitionConductor
     {
         TransitionStage.Idle => _changes.CreateIdle(),
         TransitionStage.Refused => _changes.CreateRefused(_refusedToDeck, _why),
-        _ => _changes.Create(_stage, _plan!),
+        _ => _changes.Create(_stage, _plan!, _lengthBars, _autoLengthBars),
     };
 }

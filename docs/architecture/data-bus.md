@@ -29,7 +29,7 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 
 ## A deck's mixer channel
 
-Each control on a deck's channel is announced by one state Event, so a late subscriber gets the current value. None of them carries what automation takes away on top.
+Each control on a deck's channel is announced by one state Event, so a late subscriber gets the current value. None of them carries a deck held silent while it runs up to a phrase transition's start, or the cap a transition puts on a stem while it rides it; a transition touches nothing else on the channel.
 
 | Event | Carries | Published by |
 |---|---|---|

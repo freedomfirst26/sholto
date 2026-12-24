@@ -119,7 +119,7 @@ public sealed class WaveformControl : Control
     public static readonly StyledProperty<bool> ClashNowProperty =
         AvaloniaProperty.Register<WaveformControl, bool>(nameof(ClashNow));
 
-    /// <summary>The phrase transition as this deck sees it (line, window, countdown), drawn over the clash layer in the
+    /// <summary>The phrase transition as this deck sees it (IN and OUT markers, countdown), drawn over the clash layer in the
     /// theme's transition colour; null draws nothing.</summary>
     public static readonly StyledProperty<WaveformTransitionWindow?> TransitionWindowProperty =
         AvaloniaProperty.Register<WaveformControl, WaveformTransitionWindow?>(nameof(TransitionWindow));
@@ -611,7 +611,7 @@ public sealed class WaveformControl : Control
             new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
             new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _paletteSync.CueColours(p), loopColor, bgColor, live.Edge),
-            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor, _paletteSync.ToSk(p.Deck1), _paletteSync.ToSk(p.Deck2)),
+            new WaveformTransitionLayer(TransitionWindow, _paletteSync.ToSk(p.Transition), bgColor),
             MinimapPalette is { } mp
                 ? new WaveformSectionLayer(Sections, FirstDownbeatSec, BarPeriodSec, _paletteSync.SectionKindColours(mp), bgColor)
                 : default,

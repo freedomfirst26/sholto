@@ -29,7 +29,7 @@ public class TransitionTempoTests
     public void After_a_finished_transition_the_incoming_deck_takes_a_new_tempo_and_keeps_it()
     {
         var sim = Queued();
-        sim.RunUntilA(25);   // the blend ends at bar 24, where deck A stops
+        sim.RunUntilA(25);   // OUT is at bar 24; deck A plays on
         Assert.Equal(TransitionStage.Done, sim.Conductor.Stage);
         Assert.Equal(124, sim.B.EffectiveBpm, HoldNudgeBpm);
 
@@ -41,7 +41,7 @@ public class TransitionTempoTests
     }
 
     [Fact]
-    public void A_bpm_chosen_for_the_incoming_deck_while_mixing_stays_and_the_blend_goes_on()
+    public void A_bpm_chosen_for_the_incoming_deck_while_mixing_stays_and_the_transition_goes_on()
     {
         var sim = Queued();
         sim.RunUntilA(18);
@@ -52,7 +52,6 @@ public class TransitionTempoTests
         Assert.Equal(TransitionStage.Running, sim.Conductor.Stage);
         Assert.Equal(122.5, sim.B.EffectiveBpm, 3);
         Assert.False(sim.Magnet.IsLocked);
-        Assert.InRange(sim.B.AutomationGain, 0.01, 0.99);
     }
 
     [Fact]

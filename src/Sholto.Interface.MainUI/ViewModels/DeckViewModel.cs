@@ -57,7 +57,6 @@ public sealed class DeckViewModel :
     IEventHandler<VocalClashSpansChanged>,
     IEventHandler<VocalClashWarning>,
     IEventHandler<TransitionChanged>,
-    IEventHandler<TransitionSettingsChanged>,
     IEventHandler<DeckKeyLockChanged>,
     IEventHandler<DeckAutoGainChanged>
 {
@@ -149,7 +148,6 @@ public sealed class DeckViewModel :
     // The phrase transition: the App's last word, this deck's window from it, and the other deck's bar grid and
     // playhead for the ride-along (the incoming deck's picture follows the outgoing one while queued).
     private TransitionChanged _transition;
-    private TransitionShape _transitionShape;
     private WaveformTransitionWindow? _transitionWindow;
     private DeckBarClock _peerClock;
     private double _peerSeconds;
@@ -227,7 +225,6 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<DeckFrame>(this);
         subscriber.Subscribe<VocalClashSpansChanged>(this);
         subscriber.Subscribe<VocalClashWarning>(this);
-        subscriber.Subscribe<TransitionSettingsChanged>(this);
         subscriber.Subscribe<TransitionChanged>(this);
         subscriber.Subscribe<DeckKeyLockChanged>(this);
         subscriber.Subscribe<DeckAutoGainChanged>(this);
@@ -381,17 +378,11 @@ public sealed class DeckViewModel :
         UpdateRideAlong();
     }
 
-    void IEventHandler<TransitionSettingsChanged>.Handle(in TransitionSettingsChanged e)
-    {
-        _transitionShape = e.Current.Shape;
-        UpdateTransitionWindow();
-    }
-
     private DeckBarClock OwnClock => new(_sectionMap.FirstDownbeatSec, _sectionMap.BarPeriodSec);
 
     private void UpdateTransitionWindow()
     {
-        var window = _transitionWindows.Create(_transition, _transitionShape, _deck, OwnClock);
+        var window = _transitionWindows.Create(_transition, _deck, OwnClock);
         if (Equals(window, _transitionWindow)) return;
         _transitionWindow = window;
         Notify(nameof(TransitionWindow));
@@ -863,10 +854,10 @@ public sealed class DeckViewModel :
     /// <summary>This deck's phrase-transition window on the waveform; null with none queued or running.</summary>
     public WaveformTransitionWindow? TransitionWindow => _transitionWindow;
 
-    /// <summary>The phrase line in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    /// <summary>The IN marker in this deck's track seconds, for the minimap bracket; null with no window.</summary>
     public double? TransitionLineSec => _transitionWindow?.LineSec;
 
-    /// <summary>The window's end in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    /// <summary>The OUT marker in this deck's track seconds, for the minimap bracket; null with no window.</summary>
     public double? TransitionEndSec => _transitionWindow?.EndSec;
 
     // ---- Song sections (see IDeckSectionMap) --------------------------------------------------

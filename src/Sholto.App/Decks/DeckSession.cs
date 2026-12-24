@@ -513,16 +513,14 @@ public sealed class DeckSession : IDeckSession
 
     public double EffectiveGain => _gain.EffectiveGain;
 
-    public double MixGain => _gain.MixGain;
-
     public bool IsMuted => _gain.IsMuted;
 
     public void SetCrossfadeGain(float gain) => _gain.SetCrossfadeGain(gain);
 
-    public double AutomationGain
+    public bool HeldForStart
     {
-        get => _gain.AutomationGain;
-        set => _gain.AutomationGain = value;
+        get => _gain.HeldForStart;
+        set => _gain.HeldForStart = value;
     }
 
     /// <summary>Headphone cue (PFL) membership: the deck is summed into the ch3-4 headphone mix at full

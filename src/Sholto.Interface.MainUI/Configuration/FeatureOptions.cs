@@ -12,7 +12,7 @@ public sealed class FeatureOptions
     public bool ShowSectionMap { get; set; } = true;
 
     /// <summary>Phrase transitions (SHIFT + PLAY / T queues the paused deck onto the playing deck's next
-    /// phrase line): the conductor, the gesture, the countdown chip between the decks and the guide entry. Off
+    /// phrase line; the DJ does the mix): the conductor, the gesture, the countdown chip between the decks and the guide entry. Off
     /// by default; switch it on with <c>{ "Features": { "PhraseTransitions": true } }</c> in <c>settings.json</c>
     /// in the user config folder (<c>~/.config/sholto</c>, <c>%APPDATA%\sholto</c>), then restart.</summary>
     public bool PhraseTransitions { get; set; }
