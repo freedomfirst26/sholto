@@ -6,6 +6,8 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Download the latest release](https://img.shields.io/github/v/release/freedomfirst26/sholto?label=Download&style=for-the-badge)](https://github.com/freedomfirst26/sholto/releases/latest) [![Website](https://img.shields.io/badge/Website-freedomfirst26.github.io%2Fsholto-1f6feb?style=for-the-badge)](https://freedomfirst26.github.io/sholto/)
 
+**Controllers:** Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> · Pioneer DDJ-400 <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> · [Supported devices](docs/devices.md)
+
 **▶ [See Sholto in action on its website](https://freedomfirst26.github.io/sholto/)**
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
@@ -20,7 +22,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
 | **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
-| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. The DDJ-400 is experimental: built from the maker's published MIDI list, not yet confirmed on a real unit. |
+| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> and it works; the on-screen guide explains every control. The DDJ-400 <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part, and has no on-screen guide. [Supported devices](docs/devices.md) |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
 | **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
 | **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Optional: blend or cut to the next track on the phrase, in time. |
@@ -37,7 +39,9 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
-The Pioneer DDJ-FLX4 is the only controller supported today, and mixing needs it: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without one, the mouse and keyboard search, load, play, set cues and loop.
+Mixing also needs a controller: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without one, the mouse and keyboard search, load, play, set cues and loop.
+
+Made for the Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The DDJ-400 <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part. Any other controller doesn't work. [Supported devices](docs/devices.md).
 
 ### Linux
 
@@ -137,7 +141,9 @@ Two vocals about to sing over each other? Sholto hatches the stretch in red on b
 
 ![The controller guide — the DDJ-FLX4 drawn on screen with the jog wheel selected, and a panel explaining every way of using it](pictures/sholto-faceplate.webp)
 
-Plug in a **Pioneer DDJ-FLX4** (the only controller supported today) and it just works. Click any control, or press it on the real thing, to see what it does.
+Plug in a **Pioneer DDJ-FLX4** <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> and it just works. Click any control, or press it on the real thing, to see what it does.
+
+Got a **DDJ-400** <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental">? It has no drawing yet, and parts may not work. [Try it and tell us what happens](docs/devices.md).
 
 ## And the rest
 
@@ -145,12 +151,12 @@ Beat, tempo and key detection · stem separation, built in (drop the vocal, keep
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · key lock, loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. DDJ-FLX4 supported; [DDJ-400 experimental](docs/ddj-400.md): built from the maker's published MIDI list, not yet confirmed on a real unit. Other controllers are not supported yet; more are planned.
+Runs on **Linux** (64-bit). Made for the **DDJ-FLX4** <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. The **DDJ-400** <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part. [Supported devices](docs/devices.md).
 
 ## Documentation
 
 [The guide](docs/README.md) — every part of the screen and every key ·
-[Features](docs/features.md) · [Install](docs/install.md) · [Themes](docs/themes.md) ·
+[Features](docs/features.md) · [Install](docs/install.md) · [Supported devices](docs/devices.md) · [Themes](docs/themes.md) ·
 [Waveforms](docs/waveforms.md) · [Decks](docs/deck.md) · [Library](docs/library.md) ·
 [What's new](CHANGELOG.md)
 
