@@ -67,18 +67,53 @@ fn text<'a>(step: &'a Value, field: &str) -> Result<&'a str, String> {
         .ok_or_else(|| format!("step without `{field}`: {step}"))
 }
 
-fn effect(step: &Value) -> Result<u32, String> {
+/// `None` for a name the chain does not have.
+fn effect(step: &Value) -> Result<Option<u32>, String> {
     let name = text(step, "effect")?;
-    EFFECTS
+    Ok(EFFECTS
         .iter()
         .position(|&known| known == name)
-        .map(|position| position as u32)
-        .ok_or_else(|| format!("unknown effect {name}"))
+        .map(|position| position as u32))
+}
+
+/// What the C# script player keeps for one deck, as the deck's control code does, and puts on each new track or
+/// stem mix (`Scripts/ScriptPlayer.cs`).
+#[derive(Clone, Copy, Debug)]
+struct Deck {
+    speed: f32,
+    key_lock: bool,
+    stem_gains: [f32; 4],
+    loaded: bool,
+    stems: bool,
+    playing: bool,
+}
+
+impl Default for Deck {
+    fn default() -> Self {
+        Self {
+            speed: 1.0,
+            key_lock: false,
+            stem_gains: [1.0; 4],
+            loaded: false,
+            stems: false,
+            playing: false,
+        }
+    }
+}
+
+/// The speed and Key lock of a deck, again.
+fn resend(engine: &Engine, deck: u32, kept: &Deck) -> Result<(), String> {
+    let (speed, on) = (kept.speed, u32::from(kept.key_lock));
+    // SAFETY: `order` passes a live handle and a null `out_seq`; so does every call below.
+    engine.order(|e, seq| unsafe { sh_deck_set_speed(e, deck, speed, seq) })?;
+    // SAFETY: as above.
+    engine.order(|e, seq| unsafe { sh_deck_set_key_lock(e, deck, on, seq) })
 }
 
 /// Queues one step that is not a render.
 fn order(
     engine: &mut Engine,
+    decks: &mut [Deck],
     sources: &HashMap<String, Source>,
     step: &Value,
 ) -> Result<(), String> {
@@ -86,15 +121,16 @@ fn order(
     match op {
         "set_master_cue" => {
             let on = u32::from(flag(step, "on")?);
-            return engine.order(|e, seq| {
-                // SAFETY: `order` passes a live handle and a null `out_seq`; so does every call below.
-                unsafe { sh_bus_set_master_cue(e, on, seq) }
-            });
+            // SAFETY: as above.
+            return engine.order(|e, seq| unsafe { sh_bus_set_master_cue(e, on, seq) });
         }
         "set_headphone_mix" => {
             let set = u32::from(flag(step, "set")?);
-            let cue = number(step, "cue")? as f32;
-            let master = number(step, "master")? as f32;
+            let (cue, master) = if set == 1 {
+                (number(step, "cue")? as f32, number(step, "master")? as f32)
+            } else {
+                (0.0, 0.0)
+            };
             // SAFETY: as above.
             return engine
                 .order(|e, seq| unsafe { sh_bus_set_headphone_mix(e, set, cue, master, seq) });
@@ -108,19 +144,53 @@ fn order(
             .get(name)
             .ok_or_else(|| format!("unknown source {name}"))
     };
+    let kept = decks
+        .get_mut(deck as usize)
+        .ok_or_else(|| format!("no deck {deck}"))?;
     match op {
         "load_track" => match source("track")? {
-            Source::Track(track) => engine.load_track(deck, track),
+            Source::Track(track) => {
+                engine.load_track(deck, track)?;
+                (kept.stem_gains, kept.loaded) = ([1.0; 4], true);
+                (kept.stems, kept.playing) = (false, false);
+                resend(engine, deck, kept)
+            }
             Source::Stems(_) => Err("load_track takes a source that is not stems".into()),
         },
-        "switch_to_stems" => match source("stems")? {
-            Source::Stems(stems) => engine.switch_to_stems(deck, stems, flag(step, "now")?),
-            Source::Track(_) => Err("switch_to_stems takes stems".into()),
-        },
-        // SAFETY: as above, for each call.
-        "unload" => engine.order(|e, seq| unsafe { sh_deck_unload(e, deck, seq) }),
+        "switch_to_stems" => {
+            match source("stems")? {
+                Source::Stems(stems) => {
+                    let now = flag(step, "now")?;
+                    if now == kept.playing {
+                        return Err("switch_to_stems: `now` must be true exactly when the deck is not playing".into());
+                    }
+                    // Stems over stems is a new mix: every gain starts again.
+                    if kept.stems {
+                        kept.stem_gains = [1.0; 4];
+                    }
+                    resend(engine, deck, kept)?;
+                    for (stem, gain) in (0..).zip(kept.stem_gains) {
+                        // SAFETY: as above.
+                        engine.order(|e, seq| unsafe {
+                            sh_deck_set_stem_gain(e, deck, stem, gain, seq)
+                        })?;
+                    }
+                    (kept.loaded, kept.stems) = (true, true);
+                    engine.switch_to_stems(deck, stems, now)
+                }
+                Source::Track(_) => Err("switch_to_stems takes stems".into()),
+            }
+        }
+        "unload" => {
+            kept.stem_gains = [1.0; 4];
+            (kept.loaded, kept.stems, kept.playing) = (false, false, false);
+            // SAFETY: as above.
+            engine.order(|e, seq| unsafe { sh_deck_unload(e, deck, seq) })
+        }
         "play" => {
-            let playing = u32::from(flag(step, "playing")?);
+            let on = flag(step, "playing")?;
+            kept.playing = on && kept.loaded;
+            let playing = u32::from(on);
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_play(e, deck, playing, seq) })
         }
@@ -131,23 +201,35 @@ fn order(
         }
         "set_speed" => {
             let speed = number(step, "speed")? as f32;
+            kept.speed = speed;
             // SAFETY: as above.
-            engine.order(|e, seq| unsafe { sh_deck_set_speed(e, deck, speed, seq) })
+            engine.order(|e, seq| unsafe { sh_deck_set_speed(e, deck, speed, seq) })?;
+            // A script's speed is the tempo fader's too (amendment 43).
+            // SAFETY: as above.
+            engine.order(|e, seq| unsafe { sh_deck_set_tempo_speed(e, deck, speed, seq) })
         }
         "set_key_lock" => {
-            let on = u32::from(flag(step, "on")?);
+            kept.key_lock = flag(step, "on")?;
+            let on = u32::from(kept.key_lock);
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_set_key_lock(e, deck, on, seq) })
         }
         "set_loop" => {
             let active = u32::from(flag(step, "active")?);
-            let (start, end) = (whole(step, "start_sample")?, whole(step, "end_sample")?);
+            let (start, end) = if active == 1 {
+                (whole(step, "start_sample")?, whole(step, "end_sample")?)
+            } else {
+                (0, 0)
+            };
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_set_loop(e, deck, active, start, end, seq) })
         }
         "set_stem_gain" => {
             let stem = index(step, "stem")?;
             let gain = number(step, "gain")? as f32;
+            if let Some(slot) = kept.stem_gains.get_mut(stem as usize) {
+                *slot = gain;
+            }
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_set_stem_gain(e, deck, stem, gain, seq) })
         }
@@ -162,7 +244,11 @@ fn order(
             engine.order(|e, seq| unsafe { sh_deck_set_cue(e, deck, on, seq) })
         }
         "set_effect_param" => {
-            let (effect, param) = (effect(step)?, index(step, "param")?);
+            // An effect the chain does not have is left alone, as in the C#.
+            let Some(effect) = effect(step)? else {
+                return Ok(());
+            };
+            let param = index(step, "param")?;
             let value = number(step, "value")?;
             // SAFETY: as above.
             engine.order(|e, seq| unsafe {
@@ -176,7 +262,11 @@ fn order(
         }
         "set_grid" => {
             let has_grid = u32::from(flag(step, "has_grid")?);
-            let anchor = number(step, "anchor_sec")?;
+            let anchor = if has_grid == 1 {
+                number(step, "anchor_sec")?
+            } else {
+                0.0
+            };
             let period = number(step, "beat_period_sec")?;
             // SAFETY: as above.
             engine
@@ -186,7 +276,10 @@ fn order(
             let which = if text(step, "effect")? == "all" {
                 SH_ALL_EFFECTS
             } else {
-                effect(step)?
+                let Some(effect) = effect(step)? else {
+                    return Ok(());
+                };
+                effect
             };
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_reset_effect(e, deck, which, seq) })
@@ -218,10 +311,11 @@ pub fn run(script: &Value) -> Result<Rendered, String> {
         samples: Vec::new(),
         state: Vec::new(),
     };
+    let mut kept = vec![Deck::default(); decks as usize];
     let mut buffer = vec![0.0_f32; block as usize * channels as usize];
     for step in script["steps"].as_array().ok_or("no steps")? {
         if step["op"].as_str() != Some("render") {
-            order(&mut engine, &sources, step)?;
+            order(&mut engine, &mut kept, &sources, step)?;
             continue;
         }
         let mut left = whole(step, "frames")?;
@@ -235,6 +329,9 @@ pub fn run(script: &Value) -> Result<Rendered, String> {
             rendered.samples.extend_from_slice(out);
             for deck in 0..decks {
                 let state = engine.deck_state(deck)?;
+                if let Some(deck) = kept.get_mut(deck as usize) {
+                    deck.playing = state.playing;
+                }
                 rendered.state.extend([
                     state.position,
                     f64::from(u8::from(state.playing)),

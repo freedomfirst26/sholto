@@ -173,10 +173,12 @@ impl Deck {
         self.playing = playing && self.loaded();
     }
 
+    /// SoundFlow's player holds a seek to the last frame (amendment 41) and lands on a frame boundary, before the
+    /// provider sees it.
     pub fn seek(&mut self, sample: u64) {
-        if self.loaded() {
-            // The player seeks on a frame boundary.
-            self.source.seek(sample & !1);
+        let length = self.before_handover.unwrap_or(self.length);
+        if self.loaded() && length >= 2 {
+            self.source.seek(sample.min(length - 2) & !1);
         }
     }
 
