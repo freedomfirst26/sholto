@@ -29,6 +29,7 @@ These override `plan.md` where they differ.
 25. **Accepted from W1-C:** `serde_json` as a test-only crate; the licence exception for `unicode-ident` (build time only); the two third-party CI actions, pinned to a commit by W3-P; `stable` in `rust-toolchain.toml` with CI on 1.97.0; a text search that stops allocating types and `std` outside `maths.rs`, in place of the no-`std` target build. The compiler still refuses a plain `Vec`.
 26. **The time-per-block limit and the denormal timing test** (plan section 5) belong to W4-V3.
 27. **The vectors are not committed; GitHub makes and uses them.** This workspace may not download from GitHub's artifact storage, and that limit is not worked around. Instead a CI job exports the vectors and the `native` job, on GitHub, reads them while testing. The same run exports from the commit before the seam (`c8a67abb`) and from the current code on one machine and fails if a byte differs, which is the before and after check for W1-A. W3-X's reference renders work the same way. This replaces "vectors committed" in the plan; amendment 17's rule stands: a missing vector folder in the final pass is a failure.
+28. **Handing over to stems while the deck is not playing:** W3-N1 calls `switch_to_stems` and then `read` with an empty buffer, which performs the handover at once, as the C#'s `HandOverTo(next, now: true)` does. No signature change.
 
 ## State
 
@@ -44,4 +45,5 @@ These override `plan.md` where they differ.
 | W3-P | started |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
-| W2-R3, W2-D | started |
+| W2-R3 | merged; compiles; second read still to do; not run |
+| W2-D | started |
