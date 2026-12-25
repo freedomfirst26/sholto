@@ -40,6 +40,6 @@ These override `plan.md` where they differ.
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-A, W1-X | started; first part of X merged |
 | W3-P | started |
-| W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
+| W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
-| W2-R1, R3, W2-D | started |
+| W2-R3, W2-D | started |
