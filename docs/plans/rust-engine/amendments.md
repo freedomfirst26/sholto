@@ -1,0 +1,17 @@
+# Changes to the plan, and the state of the work
+
+These override `plan.md` where they differ.
+
+1. **Everything stays on `feat/rust-engine`.** The maintainer asked for the whole build on the branch, to try it on his PC later. Nothing from this work lands on `develop` or `main`, including the C#-only packages the plan sends to `develop`.
+2. **The gate was not run first.** The maintainer chose to build and then test. G0 and G1 are still built, so the measurements and the trial happen together.
+3. **Default unchanged.** The C# engine stays the default; the Rust one is chosen by a setting.
+4. **Workflows.** GitHub only starts a manually triggered workflow whose file is on the default branch. `ci.yml` is there, and a run with `--ref <branch>` uses that branch's copy, so new checks go in `ci.yml` as jobs, not in new workflow files. `native-probe.yml` becomes a job in `ci.yml`.
+5. **Who does what in wave 1.** One worker does W1-C and G1 (both own `native/`). One worker does W1-E and G0.
+6. **Work branches** are `feat/rust-engine-<package>`, cut from `feat/rust-engine`. The integrator merges them. Workers do not open pull requests or merge.
+7. **Vectors before the seam.** W1-X's tool merges before W1-A, and the vectors are exported before and after W1-A and compared.
+
+## State
+
+| Package | State |
+|---|---|
+| Wave 1 (A, B, C, E, X) with G0 and G1 | started |
