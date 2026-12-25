@@ -1,8 +1,8 @@
 namespace Sholto.Architecture.Tests;
 
 /// <summary>Pins the default of every option in <c>options-defaults.txt</c>, so a changed default is a decision and shows in
-/// the diff. A new options class needs no test of its own for this. Sholto.Host's own four are not here: this project does
-/// not reference it.</summary>
+/// the diff. A new options class needs no test of its own for this. Two sets are left out: Sholto.Host's own four, because
+/// this project does not reference it, and the controllers' MIDI numbers, which are the makers' facts and not choices.</summary>
 public sealed class OptionsDefaultsTests
 {
     private const string PinnedFile = "options-defaults.txt";
@@ -17,7 +17,9 @@ public sealed class OptionsDefaultsTests
         var pinned = File.ReadAllLines(Path.Combine(_sources.RepoRoot(), "tests", "Sholto.Architecture.Tests", PinnedFile))
             .Where(line => line.Length > 0 && line[0] != '#').ToList();
 
-        var problem = Problem(pinned, _defaults.Of(_assemblies.Production().SelectMany(_assemblies.TypesOf)));
+        var choices = _assemblies.Production().Where(assembly => assembly.GetName().Name != "Sholto.Interface.Controller.Mappings");
+
+        var problem = Problem(pinned, _defaults.Of(choices.SelectMany(_assemblies.TypesOf)));
 
         Assert.True(problem is null, problem);
     }

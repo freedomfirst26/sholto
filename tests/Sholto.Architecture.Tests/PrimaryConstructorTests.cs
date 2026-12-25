@@ -36,6 +36,7 @@ public sealed class PrimaryConstructorTests
 
     [Theory]
     [InlineData("public sealed class Tags\n{\n    private readonly IStore _store;\n    public Tags(IStore store)\n    {\n        _store = store;\n    }\n}", "Tags")]
+    [InlineData("public sealed class Tags\n{\n    public Tags(IStore store) { _store = store; }\n}", "Tags")]
     [InlineData("internal sealed class Tags\n{\n    internal Tags(IOptions<TagOptions> options) => _options = options.Value;\n}", "Tags")]
     [InlineData("public sealed class Tags\n{\n    public Tags(IStore store)\n    {\n        _store = store;\n        _store.Open();\n    }\n}", null)]
     [InlineData("public sealed class Tags\n{\n    internal Tags(IStore store)\n    {\n        _store = store;\n    }\n}", null)]

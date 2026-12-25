@@ -43,10 +43,21 @@ public sealed partial class AssignOnlyConstructorScanner
         var opening = constructor.Groups["rest"].Value.Trim();
         var end = opening switch
         {
-            "{" => code.IndexOf("\n    }", start, StringComparison.Ordinal),
+            "{" => ClosingBrace(code, start),
             "=>" => code.IndexOf(';', start),
             _ => -1,
         };
         return end < 0 ? [] : code[start..end].Split(';').Where(statement => statement.Trim().Length > 0).ToList();
+    }
+
+    private int ClosingBrace(string code, int start)
+    {
+        var depth = 1;
+        for (var i = start; i < code.Length; i++)
+        {
+            if (code[i] == '{') depth++;
+            else if (code[i] == '}' && --depth == 0) return i;
+        }
+        return -1;
     }
 }
