@@ -10,6 +10,11 @@ on:
   push:
     branches: ['release/**']
   workflow_dispatch:
+    inputs:
+      build_only:
+        description: Compile everything and stop, without running any test
+        type: boolean
+        default: false
   workflow_call:      # release.yml runs the same suite before it publishes
 
 permissions:
@@ -49,6 +54,7 @@ jobs:
       # Native Microsoft.Testing.Platform (global.json opts dotnet test into it): every test module of the solution,
       # four at a time (the runner has 4 vCPUs), without the Timing category. A module that hangs for 5 min is dumped.
       - name: Test
+        if: ${{ !inputs.build_only }}
         run: >-
           dotnet test --solution Sholto.slnx -c Release --no-build
           --max-parallel-test-modules 4
@@ -61,6 +67,7 @@ jobs:
       # that loses its last Timing test also passes here silently. Its own results directory, because TRX file names
       # (<assembly>_<tfm>_<arch>.trx) would otherwise overwrite the first pass's.
       - name: Test (Timing)
+        if: ${{ !inputs.build_only }}
         run: >-
           dotnet test --solution Sholto.slnx -c Release --no-build
           --max-parallel-test-modules 1
@@ -70,7 +77,7 @@ jobs:
           --report-trx --results-directory TestResults/timing
 
       - name: Upload test results
-        if: always()
+        if: ${{ !inputs.build_only && (always()) }}
         uses: actions/upload-artifact@v7
         with:
           name: test-results-trx
@@ -79,7 +86,7 @@ jobs:
 
       # Hang dumps run to hundreds of MB, so they are uploaded only when a step failed.
       - name: Upload hang dumps
-        if: failure()
+        if: ${{ !inputs.build_only && (failure()) }}
         uses: actions/upload-artifact@v7
         with:
           name: test-hang-dumps

@@ -9,6 +9,7 @@ These override `plan.md` where they differ.
 5. **Wave 1 runs seven jobs at once.** `native/probe/` (G1) is a standalone crate with its own empty `[workspace]` table and its own copy of what it needs; `native/Cargo.toml` belongs to W1-C and lists `probe` under `exclude`. G1 owns `native/probe/**` and `native/vendor/miniaudio/**` only; W1-C adds the probe's CI job to `ci.yml`.
 6. **Work branches** are `feat/rust-engine-<package>`, cut from `feat/rust-engine`. The integrator merges them. Workers do not open pull requests or merge.
 7. **Vectors before the seam.** W1-X's tool merges before W1-A, and the vectors are exported before and after W1-A and compared.
+8. **No test runs until everything is joined.** The maintainer asked for one large test and fix pass at the end. Workers write their tests with their code but do not run them; they only compile. For C#: `gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true`. For Rust: `cargo check --all-targets`, `cargo clippy`, `cargo fmt`. This overrides every "run the tests" or "test green" line in the plan and in `standing-rules.md`; those checks move to the final pass. Exporting reference vectors (W1-X) is not a test run and still happens, because the port is written against them.
 
 ## State
 
