@@ -264,7 +264,8 @@ pub struct sh_event {
 // ---- borrowed audio ----
 
 /// The library's side of an [`sh_buffer`]. It cannot be copied, and handing it to `EventSender::release` consumes it,
-/// so no slice of it can outlive the release.
+/// so no slice of it can outlive the release. It belongs to one engine: never keep it anywhere that outlives that
+/// engine (a static, a thread local), because destroy ends the loan.
 pub struct BorrowedSamples {
     id: u64,
     samples: *const f32,
@@ -1116,9 +1117,11 @@ pub unsafe extern "C" fn sh_bus_set_headphone_mix(
     master: f32,
     out_seq: *mut u64,
 ) -> i32 {
-    let mix = (set != 0).then(|| HeadphoneMix::new(cue, master));
-    // SAFETY: the caller's promise.
-    unsafe { order(engine, out_seq, OrderKind::HeadphoneMix { mix }) }
+    guard(|| {
+        let mix = (set != 0).then(|| HeadphoneMix::new(cue, master));
+        // SAFETY: the caller's promise.
+        unsafe { order(engine, out_seq, OrderKind::HeadphoneMix { mix }) }
+    })
 }
 
 /// Arming throws away what is still in the recording ring and starts both frame counts again.
@@ -1130,13 +1133,14 @@ pub unsafe extern "C" fn sh_bus_set_headphone_mix(
 pub unsafe extern "C" fn sh_tap_arm(engine: *mut sh_engine, on: u32, out_seq: *mut u64) -> i32 {
     let on = on != 0;
     let body = |engine: &sh_engine| {
-        // Held over the send, so that no read sees the new recording before the old one is cleared.
+        // Held over the send, so that no read falls between the clear and the order.
         let mut tap = lock(&engine.tap);
+        // Before the order is queued: afterwards the sound thread may already be writing the new recording.
+        if on {
+            tap.clear();
+        }
         match engine.send(OrderKind::TapArm { on }) {
             Ok(seq) => {
-                if on {
-                    tap.clear();
-                }
                 // SAFETY: the caller's promise about `out_seq`.
                 unsafe { store(out_seq, seq) };
                 SH_OK
@@ -1321,33 +1325,33 @@ pub unsafe extern "C" fn sh_events_poll(
             return fail(SH_ERR_ARG, "null output");
         }
         let mut events = lock(&engine.events);
-        let mut count = 0u32;
+        let mut written = 0u32;
         let mut put = |event: sh_event| {
-            // SAFETY: called only while `count < capacity`, and `out` is not null then.
-            unsafe { out.add(count as usize).write(event) };
-            count += 1;
-            count
+            // SAFETY: called only while `written < capacity`, and `out` is not null then.
+            unsafe { out.add(written as usize).write(event) };
+            written += 1;
+            written
         };
-        let mut written = 0;
         let flag = |kind| sh_event {
             kind,
             ..sh_event::default()
         };
-        if written < capacity && engine.shared.take_fault_event() {
-            written = put(flag(SH_EV_FAULT));
+        let mut count = 0;
+        if count < capacity && engine.shared.take_fault_event() {
+            count = put(flag(SH_EV_FAULT));
         }
-        if written < capacity && engine.shared.take_device_lost() {
-            written = put(flag(SH_EV_DEVICE_LOST));
+        if count < capacity && engine.shared.take_device_lost() {
+            count = put(flag(SH_EV_DEVICE_LOST));
         }
-        while written < capacity {
+        while count < capacity {
             let Some(event) = events.pop() else { break };
             if event.kind == SH_EV_BUFFER_RELEASED {
                 lock(&engine.host).borrowed.retain(|&id| id != event.a);
             }
-            written = put(event);
+            count = put(event);
         }
         // SAFETY: the caller's promise.
-        unsafe { store(out_count, written) };
+        unsafe { store(out_count, count) };
         SH_OK
     };
     // SAFETY: the caller's promise about `engine`.
