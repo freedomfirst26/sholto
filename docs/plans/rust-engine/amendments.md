@@ -10,9 +10,40 @@ These override `plan.md` where they differ.
 6. **Work branches** are `feat/rust-engine-<package>`, cut from `feat/rust-engine`. The integrator merges them. Workers do not open pull requests or merge.
 7. **Vectors before the seam.** W1-X's tool merges before W1-A, and the vectors are exported before and after W1-A and compared.
 8. **No test runs until everything is joined.** The maintainer asked for one large test and fix pass at the end. Workers write their tests with their code but do not run them; they only compile. For C#: `gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true`. For Rust: `cargo check --all-targets`, `cargo clippy`, `cargo fmt`. This overrides every "run the tests" or "test green" line in the plan and in `standing-rules.md`; those checks move to the final pass. Exporting reference vectors (W1-X) is not a test run and still happens, because the port is written against them.
+9. **Gate row 4 was impossible.** A 5 ms period puts normal wake-ups about 5 ms apart, so "longest gap 5 ms or less" fails on a perfect PC. Three periods are buffered, 15 ms. New marks for the probe: build at 10 ms or less with no late wake-up; do not build over 15 ms or with any late one; in between, repeat once.
+10. **Run E names the controller:** `./sholto-rt-probe --device DDJ-FLX4 --channels 4 --period-ms 5 --minutes 30`, so it measures the FLX4 and not the default output.
+11. **Open before any pull request:** `miniaudio.h` carries its author's address, as published, so the privacy check reports it. The file stays unmodified. The maintainer decides whether vendored third-party files are exempt; nobody changes the check without that.
+12. **Effect ids across the ABI** are the effect's position in the deck chain: 0 trim, 1 eq3, 2 echo, 3 roll, 4 crush, 5 trans, 6 reverb, 7 flanger, 8 filtersweep, 9 filter. Curve is 0 linear, 1 boolean unless the C# enum says otherwise; use the enum's own number.
+13. **The effect table's ranges are not always enforced** by the C# effects (the EQ gain is not clamped). Port what the class does, not the table's range.
+14. **Standing mandate.** The maintainer is away and asked for best-guess decisions that keep the build moving. Decisions made for him are listed here with the reason.
+15. **G0: the system report stays as it is.** The longest stop is in the log line only. Showing it in the report touches the bus and the screens, and the log is what the gate reads.
+16. **G0: load-stall cannot show the listener's cost,** because Bench never starts the reporter. Final pass: compare late callbacks in the real app with timing on and off instead.
+17. **Wave 2 starts before wave 1 ends.** It needs only the Rust skeleton, the arithmetic findings and the vector format, all merged. The vectors themselves arrive later; tests are written against the format and skip with a clear message only while the vector folder is missing. The final pass must run them for real: a skipped vector test counts as a failure there.
+18. **Port notes** go in `docs/plans/rust-engine/port-notes/<package>.md`, one file per package, instead of one shared `PORT-NOTES.md`.
+19. **Oldest Linux: glibc 2.31** (Ubuntu 20.04, Debian 11). The maintainer was not here to choose; this is the widest reach that costs nothing extra to build.
+20. **Maths comes from the system library, through `sholto-dsp::maths`,** not the `libm` crate the plan named. Measured: `libm` differs from .NET in up to 14% of inputs, the system library in none. The module is the only place in the crate that can name `std`, so an allocation elsewhere still fails to compile. With this, level C units should aim for level A on one machine; the tolerance stays C because another C library may round differently.
+21. **Varispeed must be bit-identical (level A),** since W1-B reached it with a scalar copy.
+22. **Denormals: as today, in both places.** On the sound card thread the C# engine already runs with flush-to-zero and denormals-are-zero, because miniaudio sets them; W3-N2 keeps that. Offline rendering (`sh_render` from a test or the CLI) runs without them, like today's offline renders, so the bit-for-bit comparison is like for like. `sh_render` itself never touches the CPU's flags.
+23. **Percentiles for the timing summary** are worked out on the C# side (W3-N3) from the histogram snapshot, reusing `CallbackTimingSnapshot`.
+24. **A known oddity is kept.** With an effect mix other than 1, the trans gate works out each 256-frame piece from the same playhead, so its timing inside a buffer is slightly off. The C# does it, so the Rust does too: the trial is about hearing no difference. Note it as a bug for both engines later.
+25. **Accepted from W1-C:** `serde_json` as a test-only crate; the licence exception for `unicode-ident` (build time only); the two third-party CI actions, pinned to a commit by W3-P; `stable` in `rust-toolchain.toml` with CI on 1.97.0; a text search that stops allocating types and `std` outside `maths.rs`, in place of the no-`std` target build. The compiler still refuses a plain `Vec`.
+26. **The time-per-block limit and the denormal timing test** (plan section 5) belong to W4-V3.
+27. **The vectors are not committed; GitHub makes and uses them.** This workspace may not download from GitHub's artifact storage, and that limit is not worked around. Instead a CI job exports the vectors and the `native` job, on GitHub, reads them while testing. The same run exports from the commit before the seam (`c8a67abb`) and from the current code on one machine and fails if a byte differs, which is the before and after check for W1-A. W3-X's reference renders work the same way. This replaces "vectors committed" in the plan; amendment 17's rule stands: a missing vector folder in the final pass is a failure.
+28. **Handing over to stems while the deck is not playing:** W3-N1 calls `switch_to_stems` and then `read` with an empty buffer, which performs the handover at once, as the C#'s `HandOverTo(next, now: true)` does. No signature change.
 
 ## State
 
 | Package | State |
 |---|---|
-| Wave 1 (A, B, C, E, X) with G0 and G1 | started |
+| G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
+| G0 | merged; compiles; its tests wait for the final pass |
+| W1-E | merged; compiles; its test waits for the final pass |
+| W1-B | merged; compiles; scripts never rendered yet |
+| W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
+| W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
+| W1-A | started |
+| W3-P | started |
+| W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
+| W2-R2 | merged; compared with the C# by a second reader; not run |
+| W2-R3 | merged; compiles; second read still to do; not run |
+| W2-D | started |

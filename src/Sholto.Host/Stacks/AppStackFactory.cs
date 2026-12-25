@@ -228,7 +228,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             : new NoPipeWireXrunMonitor();
         // The audio callback timing: logged once a minute, watched for late callbacks, and readable on demand (the system report asks).
         var timingReporter = new AudioTimingSourceReporter(new DropoutWatchingTimingReporter(
-            new AudioTimingReporter(options.AudioTiming, logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
+            new AudioTimingReporter(options.AudioTiming, new RuntimeStopWatcher(), logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
         bus.Register<GetAudioTiming, AudioTimingReading>(new AudioTimingQueryHandler(timingReporter));
         var coreFactory = new CoreFactory(
             stack.TrackScanner, stack.AnalysisStack.KeyStore, stack.ToolStack.StemCache, stack.AnalysisStack.Reporter,

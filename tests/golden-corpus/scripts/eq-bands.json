@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "eq-bands",
+  "description": "Each EQ band killed in turn, then high boosted.",
+  "level": "exact",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 0, "value": 0.0},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 0, "value": 1.0},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 1, "value": 0.0},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 1, "value": 1.0},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 2, "value": 0.0},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 2, "value": 2.0},
+    {"op": "render", "frames": 5760}
+  ]
+}

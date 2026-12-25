@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "two-decks",
+  "description": "Two decks playing at different speeds, one unloaded mid-way.",
+  "level": "exact",
+  "decks": 2,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 96000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01},
+    "b": {"kind": "tones", "seed": 2, "frames": 96000, "partials": [{"hz": 160, "amp": 0.22}, {"hz": 1800, "amp": 0.18}, {"hz": 6000, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "load_track", "deck": 1, "track": "b"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "play", "deck": 1, "playing": true},
+    {"op": "set_speed", "deck": 1, "speed": 0.94},
+    {"op": "render", "frames": 12000},
+    {"op": "unload", "deck": 0},
+    {"op": "render", "frames": 4800},
+    {"op": "load_track", "deck": 0, "track": "b"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "render", "frames": 4800}
+  ]
+}

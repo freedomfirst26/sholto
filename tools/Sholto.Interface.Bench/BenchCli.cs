@@ -36,6 +36,7 @@ namespace Sholto.Interface.Bench;
 /// <param name="channelTest">Plays a tone on one output channel of a 4-channel device.</param>
 /// <param name="autoGain">Proves auto gain levels two tracks of different loudness.</param>
 /// <param name="loadStall">Measures whether loading a track and its stems on one deck stalls the other deck's audio.</param>
+/// <param name="exportVectors">Writes the reference vectors the Rust sound engine is checked against.</param>
 internal sealed class BenchCli(
     IScenarioFactory scenarioFactory,
     IOfflineRenderer offlineRenderer,
@@ -50,7 +51,8 @@ internal sealed class BenchCli(
     IPhrasesCommand phrases,
     Channels.IChannelTestCommand channelTest,
     AutoGain.IAutoGainCommand autoGain,
-    LoadStall.ILoadStallCommand loadStall)
+    LoadStall.ILoadStallCommand loadStall,
+    Vectors.IExportVectorsCommand exportVectors)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -77,6 +79,7 @@ internal sealed class BenchCli(
                 "channel-test" => channelTest.Run(args[1..]),
                 "autogain" => autoGain.Run(args[1..]),
                 "load-stall" => loadStall.Run(args[1..]),
+                "export-vectors" => exportVectors.Run(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -120,6 +123,7 @@ internal sealed class BenchCli(
               autogain   --track <a> --track2 <b> --out-dir <dir> [--duration 20]   (measures both with the app's loudness analyser,
                           plays each through a deck with auto gain off then on, measures the WAVs with ffmpeg ebur128;
                           exit 0 when the two land within 1 LU with auto gain on)
+              export-vectors --out <dir>   (writes the sound units' inputs and outputs for the Rust port to check itself against)
               latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 

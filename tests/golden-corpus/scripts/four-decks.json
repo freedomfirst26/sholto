@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "four-decks",
+  "description": "Four decks on a four-channel device, an odd block size.",
+  "level": "exact",
+  "decks": 4,
+  "channels": 4,
+  "block_frames": 441,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 48000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01},
+    "b": {"kind": "tones", "seed": 2, "frames": 48000, "partials": [{"hz": 160, "amp": 0.22}, {"hz": 1800, "amp": 0.18}, {"hz": 6000, "amp": 0.1}], "noise": 0.01},
+    "c": {"kind": "noise", "seed": 5, "frames": 48000, "amp": 0.1},
+    "d": {"kind": "clicks", "bpm": 174, "frames": 48000, "amp": 0.8}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "load_track", "deck": 1, "track": "b"},
+    {"op": "load_track", "deck": 2, "track": "c"},
+    {"op": "load_track", "deck": 3, "track": "d"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "play", "deck": 1, "playing": true},
+    {"op": "play", "deck": 2, "playing": true},
+    {"op": "play", "deck": 3, "playing": true},
+    {"op": "set_cue", "deck": 2, "on": true},
+    {"op": "set_speed", "deck": 1, "speed": 1.07},
+    {"op": "set_speed", "deck": 3, "speed": -1.0},
+    {"op": "seek", "deck": 3, "sample": 60000},
+    {"op": "render", "frames": 10000},
+    {"op": "set_master_gain", "deck": 2, "gain": 0.0},
+    {"op": "set_key_lock", "deck": 1, "on": true},
+    {"op": "render", "frames": 10000}
+  ]
+}
