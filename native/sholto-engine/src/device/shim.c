@@ -16,9 +16,11 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 
+#include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <sys/syscall.h>
+#include <time.h>
 #include <unistd.h>
 
 /* The sound thread: fill `frames * channels` floats. */
@@ -38,15 +40,27 @@ typedef struct shd {
     int has_device;
 } shd;
 
+/* Flush-to-zero and denormals-are-zero, for every thread that plays in real time: the device callback and the test
+ * loop. Returns what was set before, to be given back to shd_denormals_restore on the same thread. */
+unsigned int shd_denormals_off(void)
+{
+    return ma_disable_denormals();
+}
+
+void shd_denormals_restore(unsigned int previous)
+{
+    ma_restore_denormals(previous);
+}
+
 static void shd_data(ma_device* device, void* output, const void* input, ma_uint32 frames)
 {
     shd* s = (shd*)device->pUserData;
     (void)input;
     /* miniaudio has already set flush-to-zero and denormals-are-zero here (ma_device__handle_data_callback, as
      * noDisableDenormals is off). Set again so that the engine does not depend on it; both put back what they found. */
-    unsigned int previous = ma_disable_denormals();
+    unsigned int previous = shd_denormals_off();
     s->fill(s->user, (float*)output, frames, device->playback.channels);
-    ma_restore_denormals(previous);
+    shd_denormals_restore(previous);
 }
 
 static void shd_notification(const ma_device_notification* notification)
@@ -186,4 +200,14 @@ int shd_open(shd* s, uint32_t index, uint32_t channels, uint32_t sample_rate, ui
 uint64_t shd_thread_id(void)
 {
     return (uint64_t)syscall(SYS_gettid);
+}
+
+/* Sleeps until CLOCK_MONOTONIC (the clock of sh_now_ticks) reaches `nanoseconds`; returns at once if it has. */
+void shd_sleep_until(uint64_t nanoseconds)
+{
+    struct timespec until;
+    until.tv_sec = (time_t)(nanoseconds / 1000000000u);
+    until.tv_nsec = (long)(nanoseconds % 1000000000u);
+    while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &until, NULL) == EINTR) {
+    }
 }
