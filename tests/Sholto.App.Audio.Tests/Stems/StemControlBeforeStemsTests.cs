@@ -11,7 +11,7 @@ public class StemControlBeforeStemsTests
 {
     private const int Frames = 256;
 
-    private readonly StemControl _stems = new(() => null);
+    private readonly StemControl _stems = new(new RecordingDeckPlayback());
 
     [Fact]
     public void A_group_muted_before_the_stems_arrive_is_silent_when_they_do()

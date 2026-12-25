@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
@@ -98,8 +99,8 @@ internal sealed class SectionsOnADeck
             new VocalRegionAnalyzer(vocals, new VocalRegionMeter(vocals), logs.Create("Deck")), reporter,
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         return new DeckFactory(decoder, stems, reporter, analyses, new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), grids,
-            new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), new DeckEffectFactoryBuilder().Build().Chain,
-            new PlaybackProviderFactoryBuilder().Build(), appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
+            new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), new SoundFlowDeckPlaybackFactory(new DeckEffectFactoryBuilder().Build().Chain,
+                new PlaybackProviderFactoryBuilder().Build(), decoder, logs), appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             Options.Create(new StemMixtureOptions()), logs).Create();
     }
 }
