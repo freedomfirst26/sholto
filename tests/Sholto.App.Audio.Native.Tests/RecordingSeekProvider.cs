@@ -1,5 +1,6 @@
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
+using SoundFlow.Metadata.Models;
 
 namespace Sholto.App.Audio.Native.Tests;
 
@@ -14,6 +15,7 @@ internal sealed class RecordingSeekProvider(int length) : ISoundDataProvider
     public SampleFormat SampleFormat => SampleFormat.F32;
     public int SampleRate => 48000;
     public bool IsDisposed { get; private set; }
+    public SoundFormatInfo? FormatInfo => null;
     public event EventHandler<EventArgs>? EndOfStreamReached { add { } remove { } }
     public event EventHandler<PositionChangedEventArgs>? PositionChanged { add { } remove { } }
     public int ReadBytes(Span<float> buffer) => 0;
