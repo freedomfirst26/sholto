@@ -1,9 +1,11 @@
 # Unit vector format (frozen, format 1)
 
+`<corpus>` is `tests/golden-corpus`; the vectors folder is made by the export and is not committed.
+
 Reference inputs and outputs recorded from the C# classes. A Rust unit must reproduce them. They are written by
 
 ```bash
-dotnet run --project tools/Sholto.Interface.Bench -c Release -- export-vectors --out tests/golden-corpus/vectors
+dotnet run --project tools/Sholto.Interface.Bench -c Release -- export-vectors --out <corpus>/vectors
 ```
 
 and two runs on one machine give identical bytes. Never edit them by hand.
@@ -11,9 +13,9 @@ and two runs on one machine give identical bytes. Never edit them by hand.
 ## Files
 
 ```
-tests/golden-corpus/vectors/<unit>/index.json
-tests/golden-corpus/vectors/<unit>/<name>.in.f32     input signals
-tests/golden-corpus/vectors/<unit>/<case>.out.f32    everything one case produced, end to end
+<corpus>/vectors/<unit>/index.json
+<corpus>/vectors/<unit>/<name>.in.f32     input signals
+<corpus>/vectors/<unit>/<case>.out.f32    everything one case produced, end to end
 ```
 
 `.f32` files are raw little-endian IEEE-754 float32 with no header. Stereo signals are interleaved L, R.

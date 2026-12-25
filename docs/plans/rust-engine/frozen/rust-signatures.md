@@ -73,5 +73,5 @@ mod no_alloc;
 
 `lib.rs` declares every module as a file that exists: `abi`, `queue`, `state`, `events`, `fault` (W2-D); `deck`,
 `chain`, `engine`, `render`, `control/` (W3-N1); `device/` (W3-N2). `unsafe` is allowed in `abi` and `device` only.
-`build.rs` includes `src/device/build.rs` (W3-N2's place for compiling miniaudio with `cc`, already a
+`build.rs` includes `native/sholto-engine/build.rs` (W3-N2's place for compiling miniaudio with `cc`, already a
 build-dependency) and is where W2-D runs `csbindgen`. `rtrb`, `libm` and the test crates are declared.

@@ -11,7 +11,7 @@ public sealed class SoundFlowDeckPlaybackFactory(
     IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> effectFactories,
     IPlaybackProviderFactory providers,
     IAudioFileDecoder decoder,
-    ILogFactory logs) : IDeckPlaybackFactory
+    ILogFactory logs) : ISoundFlowDeckPlaybackFactory
 {
     private readonly IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> _effectFactories = effectFactories;
     private readonly IPlaybackProviderFactory _providers = providers;
