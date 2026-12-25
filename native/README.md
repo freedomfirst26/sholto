@@ -4,7 +4,7 @@ The app still plays through its C# engine unless told otherwise. Nothing here is
 
 | Folder | What it is |
 |---|---|
-| `sholto-dsp` | All per-sample code. No `std`, no allocator, no `unsafe`. |
+| `sholto-dsp` | All per-sample code. No allocator, no `unsafe`, `std` only for maths. |
 | `sholto-engine` | The engine and its C interface; builds `libsholto_engine.so`. The only crate with `unsafe`. |
 | `sholto-engine-cli` | Plays scenario scripts to WAV with no sound card and no .NET. |
 | `test-harness` | The allocation check that tests include. |
@@ -21,11 +21,11 @@ The toolchain is named in `rust-toolchain.toml` at the root of the repository; C
 
 | Rule | Enforced by |
 |---|---|
-| No allocation in sound code | `sholto-dsp` is `no_std` and never names `alloc`, so there is nothing to allocate with. CI builds it for a target with no `std` and fails on any `extern crate` in it. Engine code is run under `test-harness/no_alloc.rs`, which aborts the test process. |
-| No locks, files or threads | `sholto-dsp` has no `std`, so none exist there. For the engine's callback a RealtimeSanitizer job is planned; it is not in place yet. |
+| No allocation in sound code | `sholto-dsp` is `no_std` and never names `alloc`, so there is nothing to allocate with. Only its maths module reaches `std`, and CI fails on an allocating type or another `extern crate` anywhere in it. Engine code is run under `test-harness/no_alloc.rs`, which aborts the test process. |
+| No locks, files or threads | `sholto-dsp` is `no_std` outside its maths module, so none exist there. For the engine's callback a RealtimeSanitizer job is planned; it is not in place yet. |
 | No panics | Clippy denies indexing, `unwrap`, `expect`, `panic`, `todo` and `unreachable` in `sholto-dsp` and in the engine's render and device modules. The C interface catches what is left. |
 | No call into .NET | The C interface takes no function pointers. |
-| Same result on every machine | Maths comes from the `libm` crate. No fused multiply-add: `clippy.toml` denies `mul_add`, and a test pins that the compiler does not fuse on its own. |
+| Same result on every machine | Maths functions come from the system library, as .NET's do, through `sholto-dsp`'s `maths` module. No fused multiply-add: `clippy.toml` denies `mul_add`, and a test pins that the compiler does not fuse on its own. |
 | `unsafe` only where needed | Forbidden in `sholto-dsp`; denied in `sholto-engine` outside its `abi` and `device` modules. |
 | Permissive licences only | `cargo deny check` (`deny.toml`). |
 
