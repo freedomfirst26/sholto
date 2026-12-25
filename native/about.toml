@@ -4,3 +4,13 @@ targets = ["x86_64-unknown-linux-gnu"]
 ignore-build-dependencies = true
 ignore-dev-dependencies = true
 private = { ignore = true }
+
+# libm's LICENSE.txt holds several licences in one file, which cargo-about cannot read: it would print an MIT text with
+# the copyright holder left blank. Take the whole file, copyright lines included. The checksum fails the run when an
+# update of the crate changes the file: read it again, then update the checksum.
+[libm.clarify]
+license = "MIT"
+
+[[libm.clarify.files]]
+path = "LICENSE.txt"
+checksum = "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"

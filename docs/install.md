@@ -89,7 +89,8 @@ Sholto's system report (the status dot) has a **Real-time audio** line with the 
 
 The archive holds the `Sholto` program, `sholto-setup` (the installer), `sholto-stems` (the stem
 separator), `sholto-mcp` (what an AI assistant starts to reach Sholto), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`,
-`THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon).
+`THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon). It also holds `libsholto_engine.so`,
+an [experimental sound engine](#the-experimental-rust-sound-engine) that is off unless you ask for it.
 
 ### Option 3 — build from source
 
@@ -102,7 +103,20 @@ dotnet run -c Release --project src/Sholto.Host
 
 `install.sh` installs .NET, builds Sholto, its stem separator and `sholto-setup` into
 `dist/linux-x64`, then hands over to `sholto-setup` for everything else. It is safe to re-run and
-works on modern Ubuntu, Mint, Pop!_OS, and Debian.
+works on modern Ubuntu, Mint, Pop!_OS, and Debian. If Rust is already on your computer it also builds the
+experimental sound engine below; if not, it says so and carries on.
+
+#### The experimental Rust sound engine
+
+Sholto has a second sound engine, written in the Rust programming language. It is **experimental** and **off by
+default**: Sholto plays through its built-in engine, as always, and you need to do nothing.
+
+- The release download already holds it. Building from source makes it only if Rust is installed
+  (get it from <https://rustup.rs>), and `install.sh` puts it in `dist/linux-x64`, beside the `Sholto` it built there.
+- To try it, start Sholto from a terminal with the setting in front, for example
+  `SHOLTO_AUDIO_ENGINE=native ~/sholto/Sholto` (from source: `SHOLTO_AUDIO_ENGINE=native dist/linux-x64/Sholto`).
+  Start it without the setting to go back.
+- With the file `libsholto_engine.so` missing or deleted, Sholto uses the built-in engine.
 
 ## Run it
 
@@ -175,6 +189,7 @@ tracks and folders you used are in the logs**. Nothing is sent: open an issue at
   into `~/.local/share/sholto/models`.
 - Being in the PipeWire real-time group (see **Real-time audio** above), so
   the sound doesn't drop out under load. Not required to run; the installer offers it.
+- Nothing new for the experimental Rust sound engine: it uses the same sound system as the rest of Sholto.
 - A normal **Linux desktop** (X11 or Wayland) and a working **sound system**
   (PipeWire, PulseAudio, or ALSA).
 
@@ -185,6 +200,9 @@ tracks and folders you used are in the logs**. Nothing is sent: open an issue at
   and finds beats, on the processor. `sholto-setup` installs it by itself when it finds an NVIDIA driver 580
   or newer (it does not ask), into `~/.local/share/sholto/gpu`; it checks every file it downloads, and leaves
   a pack you already have alone if a download fails. `--no-gpu` skips it.
+- **Rust** — only when building from source. Without it you do not get the
+  [experimental sound engine](#the-experimental-rust-sound-engine), and nothing else changes.
+  `sholto-setup` does not install it.
 
 **Stem separation is built in** — no extra program to install. The first time Sholto separates a
 track it downloads Meta's htdemucs weights (84 MB) from Meta's own server and prepares them on

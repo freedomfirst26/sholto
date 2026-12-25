@@ -31,6 +31,10 @@ concurrency:
 
 jobs:
   build-and-test:
+    # After the native job, for the Rust library it built. It runs even when that job failed, without the library: the
+    # C# engine is the default and everything here must work with the library missing.
+    needs: native
+    if: ${{ !cancelled() }}
     timeout-minutes: 15
     # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
@@ -47,6 +51,14 @@ jobs:
           python3 site/check.py
 
       - uses: ./.github/actions/setup-sholto
+
+      # Put where a local `cargo build --release` leaves it, so a test project looks in one place on every machine.
+      - name: Fetch the Rust sound engine
+        if: needs.native.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: libsholto_engine
+          path: native/target/release
 
       - name: Build
         run: dotnet build Sholto.slnx -c Release -nologo
@@ -95,7 +107,7 @@ jobs:
 
   # The Rust sound engine (native/). Its own job: it needs no .NET.
   native:
-    timeout-minutes: 20
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     env:
       # The exact release. rust-toolchain.toml only says "stable"; change both together.
@@ -107,7 +119,8 @@ jobs:
       - name: Rust toolchain
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
 
-      - uses: Swatinem/rust-cache@v2
+      # v2 (the commit that tag named on 2026-12-25)
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           workspaces: native
 
@@ -141,20 +154,53 @@ jobs:
             echo "NativeMethods.g.cs is out of date: build native/ and commit it"; exit 1
           fi
 
-      - name: Test
-        if: ${{ !inputs.build_only }}
-        run: cargo test --manifest-path native/Cargo.toml --workspace
+      # The next four steps are the ones release.yml runs: change both together. They come before the tests, so a
+      # failing test still leaves a library to try.
+      - name: Zig, to build for an older C library
+        run: pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
 
-      - name: Licences and advisories
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          manifest-path: native/Cargo.toml
+      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own.
+      - name: Build the library for older systems
+        run: >-
+          cargo zigbuild --release --locked --manifest-path native/Cargo.toml -p sholto-engine
+          --target x86_64-unknown-linux-gnu.2.31
+
+      - name: The library needs no C library newer than 2.31
+        run: |
+          lib=native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
+          objdump -p "$lib" | grep NEEDED
+          versions=$(objdump -T "$lib" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sed 's/GLIBC_//' | sort -uV)
+          if [ -z "$versions" ]; then echo "::error::no C library versions found, so nothing was checked"; exit 1; fi
+          highest=$(echo "$versions" | tail -n 1)
+          echo "newest C library version required: $highest"
+          if [ "$(printf '%s\n2.31\n' "$highest" | sort -V | tail -n 1)" != 2.31 ]; then
+            objdump -T "$lib" | grep -F "GLIBC_$highest"
+            echo "::error::the library needs C library $highest; the oldest supported is 2.31"; exit 1
+          fi
+
+      - name: Licences of the Rust libraries
+        run: |
+          cargo install --locked cargo-about --version 0.9.3 --features cli
+          cargo about generate --locked --fail --config native/about.toml \
+            --manifest-path native/sholto-engine/Cargo.toml native/about.hbs -o "$RUNNER_TEMP/rust-licences.md"
+          grep '^Used by' "$RUNNER_TEMP/rust-licences.md"
 
       - name: Upload the library
         uses: actions/upload-artifact@v7
         with:
           name: libsholto_engine
-          path: native/target/release/libsholto_engine.so
+          path: native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
+          if-no-files-found: error
+
+      - name: Test
+        if: ${{ !inputs.build_only }}
+        run: cargo test --manifest-path native/Cargo.toml --workspace
+
+      - name: Licences and advisories
+        # v2 (the commit that tag named on 2026-12-25)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa
+        with:
+          manifest-path: native/Cargo.toml
 
   # The stand-alone sound card probe (native/probe, its own workspace). Does nothing where the folder is absent.
   native-probe:
@@ -175,7 +221,7 @@ jobs:
         if: steps.probe.outputs.present
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
-          pip3 install --break-system-packages cargo-zigbuild ziglang
+          pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
 
       - name: Format and lint
         if: steps.probe.outputs.present
