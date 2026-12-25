@@ -67,7 +67,7 @@ fn a_seek_while_paused_is_reported_at_once_and_taken_on_a_frame() {
     assert_eq!(engine.state(0).position, 2000.0);
     engine.seek(0, u64::MAX);
     engine.render(64);
-    assert_eq!(engine.state(0).position, 96_000.0);
+    assert_eq!(engine.state(0).position, 95_998.0, "the last frame");
 }
 
 #[test]
@@ -89,6 +89,37 @@ fn the_end_of_a_track_stops_the_deck_and_is_reported_once() {
     );
     engine.render(256);
     assert!(engine.events().is_empty());
+    // PLAY again, still at the end, ends again.
+    engine.play(0, true);
+    engine.render(256);
+    assert_eq!(engine.events().len(), 1);
+    assert!(!engine.state(0).playing);
+}
+
+/// A second of a flat track behind the beat gate, with what `order` sends first.
+fn gated(order: impl FnOnce(&Engine)) -> Vec<f32> {
+    let mut engine = Engine::new();
+    engine.load(0, flat(48_000, 0.3));
+    // SAFETY: a live handle.
+    engine.order(|e| unsafe { sh_deck_set_grid(e, 0, 1, 0.0, 0.5, NULL) });
+    engine.effect(0, 5, 0, 1.0);
+    order(&engine);
+    engine.play(0, true);
+    (0..10).flat_map(|_| engine.render(4800)).collect()
+}
+
+#[test]
+fn the_beat_gate_follows_the_tempo_faders_speed() {
+    let tempo = |speed: f32| {
+        move |engine: &Engine| {
+            // SAFETY: a live handle.
+            engine.order(|e| unsafe { sh_deck_set_tempo_speed(e, 0, speed, NULL) });
+        }
+    };
+    let plain = gated(|_| {});
+    assert!(gated(tempo(1.0)) == plain, "1 is the default");
+    assert!(gated(tempo(f32::NAN)) == plain, "a not-a-number is ignored");
+    assert!(gated(tempo(2.0)) != plain);
 }
 
 #[test]
