@@ -288,8 +288,8 @@ fn order(
     }
 }
 
-/// Runs the script's steps on a fresh engine.
-pub fn run(script: &Value) -> Result<Rendered, String> {
+/// Runs the script's steps on a fresh engine. `folder` is the script's own, for the files its sources name.
+pub fn run(script: &Value, folder: &Path) -> Result<Rendered, String> {
     if script["version"].as_u64() != Some(1) {
         return Err("not a version 1 script".into());
     }
@@ -303,7 +303,7 @@ pub fn run(script: &Value) -> Result<Rendered, String> {
         .as_object()
         .ok_or("no sources")?
         .iter()
-        .map(|(name, source)| Ok((name.clone(), sources::generate(source)?)))
+        .map(|(name, source)| Ok((name.clone(), sources::generate(source, folder)?)))
         .collect::<Result<HashMap<_, _>, String>>()?;
     let mut engine = Engine::new(decks, block)?;
     let mut rendered = Rendered {
@@ -364,7 +364,8 @@ pub fn play_file(script: &Path, out: &Path) -> Result<(), String> {
     let named = |path: &Path, error: &dyn std::fmt::Display| format!("{}: {error}", path.display());
     let json = std::fs::read(script).map_err(|e| named(script, &e))?;
     let json: Value = serde_json::from_slice(&json).map_err(|e| named(script, &e))?;
-    let rendered = run(&json)?;
+    let folder = script.parent().unwrap_or(Path::new("."));
+    let rendered = run(&json, folder)?;
     write_wav(out, &rendered).map_err(|e| named(out, &e))?;
     let raw = out.with_extension("f32");
     let bytes: Vec<u8> = rendered
@@ -426,8 +427,8 @@ mod tests {
         let scripts = corpus();
         assert!(!scripts.is_empty());
         for (path, script) in scripts {
-            let first = run(&script).unwrap_or_else(|e| panic!("{path}: {e}"));
-            let again = run(&script).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let first = run(&script, Path::new(CORPUS)).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let again = run(&script, Path::new(CORPUS)).unwrap_or_else(|e| panic!("{path}: {e}"));
             let frames = first.samples.len() as u64 / u64::from(first.channels);
             assert_eq!(frames, rendered_frames(&script), "{path}");
             let bits = |r: &Rendered| r.samples.iter().map(|s| s.to_bits()).collect::<Vec<_>>();

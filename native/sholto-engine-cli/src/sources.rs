@@ -1,6 +1,8 @@
 //! The generators of `docs/plans/rust-engine/frozen/script-format.md`: integer and IEEE basic operations only, so the
-//! C# player makes the same bits. All sources are interleaved stereo.
+//! C# player makes the same bits. All sources are interleaved stereo. The one source that is not generated, `wav`, reads
+//! a file (an addition to version 1, for real music).
 
+use std::path::Path;
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -97,8 +99,72 @@ fn real(source: &Value, field: &str) -> Result<f64, String> {
         .ok_or_else(|| format!("source without a number `{field}`"))
 }
 
-/// One generator that makes a track.
-fn track(source: &Value) -> Result<Vec<f32>, String> {
+/// The samples of a 16-bit PCM, stereo, 48 kHz WAV file, each the integer divided by 32768. The division is by a power
+/// of two, so it is exact and `ScriptWavReader` in the C# player makes the same bits. Anything else is refused.
+pub fn wav(bytes: &[u8]) -> Result<Vec<f32>, String> {
+    let u16_at = |data: &[u8], at: usize| {
+        data.get(at..at + 2)
+            .and_then(|b| <[u8; 2]>::try_from(b).ok())
+            .map(u16::from_le_bytes)
+    };
+    let u32_at = |data: &[u8], at: usize| {
+        data.get(at..at + 4)
+            .and_then(|b| <[u8; 4]>::try_from(b).ok())
+            .map(u32::from_le_bytes)
+    };
+    if bytes.get(0..4) != Some(b"RIFF".as_slice()) || bytes.get(8..12) != Some(b"WAVE".as_slice()) {
+        return Err("not a WAV file".into());
+    }
+    let (mut format, mut data) = (None, None);
+    let mut at = 12;
+    while at + 8 <= bytes.len() && (format.is_none() || data.is_none()) {
+        let size = u32_at(bytes, at + 4).ok_or("cut short")? as usize;
+        let body = (at + 8)
+            .checked_add(size)
+            .and_then(|end| bytes.get(at + 8..end))
+            .ok_or("a chunk runs past the end of the file")?;
+        match bytes.get(at..at + 4) {
+            Some(b"fmt ") if format.is_none() => format = Some(body),
+            Some(b"data") if data.is_none() => data = Some(body),
+            _ => {}
+        }
+        // A chunk of odd length is followed by one byte of padding.
+        at += 8 + size + (size & 1);
+    }
+    let format = format.ok_or("no fmt chunk")?;
+    let data = data.ok_or("no data chunk")?;
+    let shape = (
+        u16_at(format, 0),
+        u16_at(format, 2),
+        u32_at(format, 4),
+        u16_at(format, 14),
+    );
+    if shape != (Some(1), Some(2), Some(SAMPLE_RATE as u32), Some(16)) {
+        return Err("only 16-bit PCM, stereo, 48000 Hz is read".into());
+    }
+    if data.is_empty() || data.len() % 4 != 0 {
+        return Err("the data is empty or not whole stereo frames".into());
+    }
+    if data.len() as u64 / 4 > MAX_FRAMES {
+        return Err("a source is too long".into());
+    }
+    Ok(data
+        .chunks_exact(2)
+        .filter_map(|b| <[u8; 2]>::try_from(b).ok())
+        .map(|b| f32::from(i16::from_le_bytes(b)) / 32768.0)
+        .collect())
+}
+
+/// One generator, or a file, that makes a track. `folder` is the script's own, for a file's relative path.
+fn track(source: &Value, folder: &Path) -> Result<Vec<f32>, String> {
+    if source["kind"].as_str() == Some("wav") {
+        let path = source["path"].as_str().ok_or("wav without a path")?;
+        let path = folder.join(path);
+        return std::fs::read(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| wav(&bytes))
+            .map_err(|e| format!("{}: {e}", path.display()));
+    }
     let frames = whole(source, "frames")?;
     if frames > MAX_FRAMES {
         return Err("a source is too long".into());
@@ -130,15 +196,15 @@ fn track(source: &Value) -> Result<Vec<f32>, String> {
     }
 }
 
-pub fn generate(source: &Value) -> Result<Source, String> {
+pub fn generate(source: &Value, folder: &Path) -> Result<Source, String> {
     if source["kind"].as_str() != Some("stems") {
-        return Ok(Source::Track(Arc::new(track(source)?)));
+        return Ok(Source::Track(Arc::new(track(source, folder)?)));
     }
     let parts = source["parts"]
         .as_array()
         .ok_or("stems without parts")?
         .iter()
-        .map(|part| track(part).map(Arc::new))
+        .map(|part| track(part, folder).map(Arc::new))
         .collect::<Result<Vec<_>, _>>()?;
     let parts: [Arc<Vec<f32>>; 4] = parts
         .try_into()
@@ -182,6 +248,47 @@ mod tests {
     fn stems_need_four_parts() {
         let source =
             serde_json::json!({"kind": "stems", "parts": [{"kind": "silence", "frames": 1}]});
-        assert!(generate(&source).is_err());
+        assert!(generate(&source, Path::new(".")).is_err());
+    }
+
+    /// A WAV file of these samples, with an odd-length chunk before the data to be stepped over.
+    fn wav_file(channels: u16, rate: u32, samples: &[i16]) -> Vec<u8> {
+        let mut out = b"RIFF\0\0\0\0WAVEfmt ".to_vec();
+        out.extend(16_u32.to_le_bytes());
+        out.extend(1_u16.to_le_bytes());
+        out.extend(channels.to_le_bytes());
+        out.extend(rate.to_le_bytes());
+        out.extend((rate * u32::from(channels) * 2).to_le_bytes());
+        out.extend((channels * 2).to_le_bytes());
+        out.extend(16_u16.to_le_bytes());
+        out.extend(b"LIST\x03\0\0\0abc\0data");
+        out.extend((samples.len() as u32 * 2).to_le_bytes());
+        out.extend(samples.iter().flat_map(|s| s.to_le_bytes()));
+        out
+    }
+
+    #[test]
+    fn a_wav_sample_is_the_integer_over_32768() {
+        let samples = wav(&wav_file(2, 48_000, &[0, 1, -32768, 32767])).expect("readable");
+        let bits: Vec<u32> = samples.iter().map(|s| s.to_bits()).collect();
+        assert_eq!(bits, [0, 0x3800_0000, 0xBF80_0000, 0x3F7F_FE00]);
+    }
+
+    #[test]
+    fn a_wav_of_another_shape_or_cut_short_is_refused() {
+        assert!(wav(&wav_file(1, 48_000, &[0, 0])).is_err());
+        assert!(wav(&wav_file(2, 44_100, &[0, 0])).is_err());
+        assert!(wav(&wav_file(2, 48_000, &[0])).is_err());
+        assert!(wav(&wav_file(2, 48_000, &[])).is_err());
+        let whole = wav_file(2, 48_000, &[0, 0]);
+        assert!(wav(&whole[..whole.len() - 1]).is_err());
+        assert!(wav(b"not a wave").is_err());
+        assert!(
+            generate(
+                &serde_json::json!({"kind": "wav", "path": "no-such-file.wav"}),
+                Path::new(".")
+            )
+            .is_err()
+        );
     }
 }

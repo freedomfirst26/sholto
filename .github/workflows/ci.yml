@@ -15,6 +15,10 @@ on:
         description: Compile everything and stop, without running any test
         type: boolean
         default: false
+      same_sound:
+        description: Render the scenario scripts and the song on both sound engines and compare them
+        type: boolean
+        default: false
   workflow_call:      # release.yml runs the same suite before it publishes
 
 permissions:
@@ -141,6 +145,93 @@ jobs:
           name: unit-vectors
           path: ${{ runner.temp }}/vectors
           if-no-files-found: error
+
+  # Both sound engines play the same orders, and their output is compared: the scripts of the corpus, then a few minutes of
+  # real music. Only when asked for by hand: gh workflow run ci.yml --ref <branch> -f same_sound=true
+  same-sound:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.same_sound }}
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    env:
+      CORPUS: tests/golden-corpus
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-sholto
+
+      - name: numpy, for the comparison
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install --quiet numpy==2.5.3
+          echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
+
+      - name: Make the song's audio
+        run: python3 "$CORPUS/song/make_song.py"
+
+      - name: Build the C# player
+        run: dotnet build tools/Sholto.Interface.Bench -c Release -nologo
+
+      - name: Build the Rust player
+        run: cargo build --release --manifest-path native/Cargo.toml -p sholto-engine-cli
+
+      # A script that fails to render does not stop the others; its missing files fail the comparison.
+      - name: Render on the C# engine
+        if: ${{ !cancelled() }}
+        run: |
+          bench=(dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- play-script)
+          "${bench[@]}" "$CORPUS/scripts" --out "$RUNNER_TEMP/reference" || echo "::warning::the C# player failed on a script"
+          "${bench[@]}" "$CORPUS/song/song.json" --out "$RUNNER_TEMP/reference-song" || echo "::warning::the C# player failed on the song"
+
+      - name: Render on the Rust engine
+        if: ${{ !cancelled() }}
+        run: |
+          cli=native/target/release/sholto-engine-cli
+          mkdir -p "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/candidate-song"
+          for script in "$CORPUS"/scripts/*.json; do
+            name=$(basename "$script" .json)
+            if [ "$name" = script.schema ]; then continue; fi
+            "$cli" play "$script" --out "$RUNNER_TEMP/candidate/$name.wav" || echo "::warning::the Rust player failed on $name"
+          done
+          "$cli" play "$CORPUS/song/song.json" --out "$RUNNER_TEMP/candidate-song/song.wav" \
+            || echo "::warning::the Rust player failed on the song"
+
+      - name: Compare the scripts
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/same_sound.py" scripts "$CORPUS/scripts"
+          "$RUNNER_TEMP/reference" "$RUNNER_TEMP/candidate"
+
+      - name: Compare the song
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/same_sound.py" song "$CORPUS/song/song.json"
+          "$RUNNER_TEMP/reference-song" "$RUNNER_TEMP/candidate-song"
+
+      - name: Clips to listen to
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/make_clips.py" "$CORPUS/song/song.json"
+          "$RUNNER_TEMP/reference-song/song.f32" "$RUNNER_TEMP/candidate-song/song.f32"
+          --out "$RUNNER_TEMP/clips"
+
+      - name: Upload the clips
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: same-sound-clips
+          path: ${{ runner.temp }}/clips
+          if-no-files-found: warn
+
+      - name: Upload the script renders
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: same-sound-renders
+          path: |
+            ${{ runner.temp }}/reference
+            ${{ runner.temp }}/candidate
+          if-no-files-found: warn
 
   # The Rust sound engine (native/). Its own job: it needs no .NET.
   native:
