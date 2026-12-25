@@ -23,6 +23,8 @@ These override `plan.md` where they differ.
 19. **Oldest Linux: glibc 2.31** (Ubuntu 20.04, Debian 11). The maintainer was not here to choose; this is the widest reach that costs nothing extra to build.
 20. **Maths comes from the system library, through `sholto-dsp::maths`,** not the `libm` crate the plan named. Measured: `libm` differs from .NET in up to 14% of inputs, the system library in none. The module is the only place in the crate that can name `std`, so an allocation elsewhere still fails to compile. With this, level C units should aim for level A on one machine; the tolerance stays C because another C library may round differently.
 21. **Varispeed must be bit-identical (level A),** since W1-B reached it with a scalar copy.
+22. **Denormals: as today, in both places.** On the sound card thread the C# engine already runs with flush-to-zero and denormals-are-zero, because miniaudio sets them; W3-N2 keeps that. Offline rendering (`sh_render` from a test or the CLI) runs without them, like today's offline renders, so the bit-for-bit comparison is like for like. `sh_render` itself never touches the CPU's flags.
+23. **Percentiles for the timing summary** are worked out on the C# side (W3-N3) from the histogram snapshot, reusing `CallbackTimingSnapshot`.
 
 ## State
 
@@ -32,5 +34,6 @@ These override `plan.md` where they differ.
 | G0 | merged; compiles; its tests wait for the final pass |
 | W1-E | merged; compiles; its test waits for the final pass |
 | W1-A, W1-B, W1-C, W1-X | started; first parts of B, C and X merged |
+| W2-R6, W2-R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
-| W2-R1, W2-R3 to R7, W2-D | started |
+| W2-R1, R3, R4, R5, W2-D | started |
