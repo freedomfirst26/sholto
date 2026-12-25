@@ -1,5 +1,6 @@
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Decks;
+using Sholto.App.Library;
 using Sholto.App.Lifecycle;
 using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
@@ -38,9 +39,11 @@ public class InputStackRegistrationTests
     private static DeckSessionRig Analysed(int index)
     {
         var ports = new ScriptedPorts(new TestDeckFactory().Create());
+        var rig = new DeckSessionRig(ports, index);
+        rig.Session.LoadTrack(new Track("/music/made-up.mp3", "Made up", "", TimeSpan.FromMinutes(3)), "/music/made-up.mp3", []);
         ports.ScriptedLoading.Analysis.Set(new BasicAnalysis(
             new WaveformPeaks(Min: [-0.5f], Max: [0.5f], Low: [0.1f], Mid: [0.2f], High: [0.3f], SamplesPerPeak: 1024, SampleRate: 48000),
             Bpm: 128, BeatTimes: [], DownbeatTimes: []));
-        return new DeckSessionRig(ports, index);
+        return rig;
     }
 }

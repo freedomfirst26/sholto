@@ -68,7 +68,7 @@ public sealed class DjControlInpulse300MappingTests() : HerculesNumarkDeviceTest
         .Light(deck, LightFunction.LoopOut, 0x91 + deck, 0x0A))
     // Deck 1 only: the sources disagree on the channel of deck 2's buttons with SHIFT.
     .Press(0x94, 0x07, new ControllerEvent.ShiftPlayPressed(0))
-    .Press(0x94, 0x06, new ControllerEvent.TransportCuePressed(0, Shifted: true))
+    .Hold(0x94, 0x06, down => new ControllerEvent.TransportCuePressed(0, Shifted: true, down))
     .Press(0x94, 0x05, new ControllerEvent.CycleTempoRange(0))
     .Hold(0x94, 0x08, down => new ControllerEvent.JogTouch(0, down))
     .Press(0x94, 0x09, new ControllerEvent.CueLoopCall(0, CallDirection.Previous))

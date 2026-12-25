@@ -49,6 +49,11 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
     /// <summary>Either deck's SHIFT is down. The FLX4 firmware remaps only its own deck's buttons, so Shift on one
     /// side and a press on the other arrives as the plain note.</summary>
     private bool IsAnyShiftHeld() => _shiftHeld[0] || _shiftHeld[1];
+
+    /// <summary>The edge of the wheel, not its top. A wheel that cannot tell the two apart leaves it to the touch sensor.</summary>
+    private bool IsRing(ControllerEvent.JogRotated jog) =>
+        jog.Source == JogSource.SideRing || (jog.Source == JogSource.ByTouch && !IsPlatterTouched(jog.Deck));
+
     public bool IsPlatterTouched(int deck) => deck is 0 or 1 && _platterTouched[deck];
 
     /// <summary>Resolve one event. Returns null when the event carries no gesture —
@@ -130,10 +135,9 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
             case ControllerEvent.HotCuePad hc:
                 // Shift + pad deletes. Shifted comes from the wire (the firmware remaps the chord to its
                 // own notes); the held-state check is the fallback. A release is always the plain press's
-                // second edge, so a preview started unshifted still ends if Shift went down meanwhile; a
-                // shifted release means nothing.
-                if (!hc.Pressed)
-                    return hc.Shifted ? null : new Gesture(GestureIds.PadHotCuePress, hc.Deck, evt);
+                // second edge, also when it arrives shifted because Shift went down meanwhile, so a preview
+                // started unshifted still ends. (The release of a Shift + pad never gets here: see HeldControls.)
+                if (!hc.Pressed) return new Gesture(GestureIds.PadHotCuePress, hc.Deck, evt);
                 return new Gesture(
                     hc.Shifted || IsAnyShiftHeld() ? GestureIds.PadHotCueDelete : GestureIds.PadHotCuePress,
                     hc.Deck, evt);
@@ -268,7 +272,7 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
             // ---- jog wheel
             case ControllerEvent.JogRotated j:
                 return new Gesture(
-                    j.Source == JogSource.SideRing ? GestureIds.JogRingTurn
+                    IsRing(j)                      ? GestureIds.JogRingTurn
                     : IsShiftHeld(j.Deck)          ? GestureIds.JogTopShiftTurn
                     :                                GestureIds.JogTopTurn,
                     j.Deck, evt);

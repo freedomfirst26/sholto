@@ -1,7 +1,7 @@
+using Sholto.Interface.Controller.Gestures;
 using Sholto.Interface.Controller.Mappings.MixtrackProFx;
 using Sholto.Interface.Controller.Mappings.NumarkDj;
 using Sholto.Interface.Controller.Midi;
-using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Controller.Tests.HerculesNumark;
 
@@ -9,19 +9,28 @@ namespace Sholto.Interface.Controller.Tests.HerculesNumark;
 public class NumarkWheelTouchTests
 {
     private readonly NumarkDjMapping _mapping = new(new MixtrackProFxOptions());
+    private readonly GestureRecognizer _recognizer = new(phraseTransitions: true);
 
     [Fact]
     public void A_turn_is_the_platters_while_a_hand_is_on_that_deck_and_the_edges_otherwise()
     {
-        Assert.Equal(new ControllerEvent.JogRotated(0, 2, JogSource.SideRing), Turn(channel: 1, value: 1));
+        Assert.Equal((GestureIds.JogRingTurn, 0), Turn(channel: 1));
 
-        _mapping.Translate(new NoteEvent(1, 0x06, 127, IsDown: true));
-        Assert.Equal(new ControllerEvent.JogRotated(0, -2, JogSource.TopPlatter), Turn(channel: 1, value: 127));
-        Assert.Equal(new ControllerEvent.JogRotated(1, 2, JogSource.SideRing), Turn(channel: 2, value: 1));
+        Touch(isDown: true);
+        Assert.Equal((GestureIds.JogTopTurn, 0), Turn(channel: 1));
+        Assert.Equal((GestureIds.JogRingTurn, 1), Turn(channel: 2));
 
-        _mapping.Translate(new NoteEvent(1, 0x06, 0, IsDown: false));
-        Assert.Equal(new ControllerEvent.JogRotated(0, 2, JogSource.SideRing), Turn(channel: 1, value: 1));
+        Touch(isDown: false);
+        Assert.Equal((GestureIds.JogRingTurn, 0), Turn(channel: 1));
     }
 
-    private ControllerEvent? Turn(int channel, int value) => _mapping.Translate(new CcEvent(channel, 0x06, value));
+    private (string, int) Turn(int channel) => Recognize(_mapping.Translate(new CcEvent(channel, 0x06, 1)));
+
+    private void Touch(bool isDown) => Recognize(_mapping.Translate(new NoteEvent(1, 0x06, isDown ? 127 : 0, isDown)));
+
+    private (string, int) Recognize(ControllerEvent? evt)
+    {
+        var gesture = _recognizer.Recognize(evt!, DateTime.UnixEpoch)!.Value;
+        return (gesture.Id, gesture.Deck);
+    }
 }

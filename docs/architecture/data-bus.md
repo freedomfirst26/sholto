@@ -27,6 +27,15 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 - **A.** `DataBus.Send` is synchronous: the Command handler runs on the sender's thread (the UI thread) before `Send` returns.
 - **Every flow** returns through the bus as Events.
 
+## Commands for a deck
+
+A Command that acts on a deck is an `IDeckCommand` (`int Deck`); one that is held down and let go is also an `IHoldCommand` (`IsRelease`). The core gates the first kind on whether the deck is ready ([Application core](application-core.md#is-the-deck-ready)); a release always runs.
+
+| Event | Kind | Says |
+|---|---|---|
+| `DeckNotReady` | fact | A Command was refused, and why: empty, loading, load failed, no stems |
+| `DeckPlayWaitingChanged` | state | PLAY is kept for the track that is loading, with the blink's phase |
+
 ## A deck's mixer channel
 
 Each control on a deck's channel is announced by one state Event, so a late subscriber gets the current value. None of them carries a deck held silent while it runs up to a phrase transition's start, or the cap a transition puts on a stem while it rides it; a transition touches nothing else on the channel.

@@ -6,8 +6,8 @@ namespace Sholto.Interface.Controller.Mappings.Shared;
 /// <summary>What a pad does, once a device mapping has worked out which pad of which page it is. It knows no wire
 /// number, so every controller with these pages gives its pads the same jobs.
 /// <para>HOT CUE and PAD FX1 pads 1 to 7 act on both edges; every other pad acts on its press only. With Shift only
-/// HOT CUE (it deletes the cue) and BEAT JUMP (pads 7 and 8 change the jump size) mean anything, but a PAD FX1 pad
-/// still held when Shift goes down releases as a shifted pad, and that must let go of the effect. KEYBOARD and
+/// HOT CUE (it deletes the cue) and BEAT JUMP (pads 7 and 8 change the jump size) mean anything, but a HOT CUE or PAD
+/// FX1 pad still held when Shift goes down releases as a shifted pad, and that must let go of the preview or the effect. KEYBOARD and
 /// PAD FX2 pads have no job.</para></summary>
 public sealed class PadJobs(PadJobOptions options)
 {
@@ -16,7 +16,7 @@ public sealed class PadJobs(PadJobOptions options)
     /// <summary>The event of pad <paramref name="pad"/> (0-7) of <paramref name="page"/>, or null when it means nothing.</summary>
     public ControllerEvent? Translate(int deck, PadPage page, int pad, bool shifted, bool isDown) => page switch
     {
-        PadPage.HotCue => shifted && !isDown ? null : new ControllerEvent.HotCuePad(deck, pad, shifted, isDown),
+        PadPage.HotCue => new ControllerEvent.HotCuePad(deck, pad, shifted, isDown),
         PadPage.PadFx1 => shifted && isDown ? null : Hold(deck, pad, isDown),
         _ when !isDown => null,
         PadPage.BeatJump => pad < _o.BeatJumpBeats.Length

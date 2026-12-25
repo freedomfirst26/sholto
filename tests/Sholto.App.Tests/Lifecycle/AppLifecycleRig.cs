@@ -112,8 +112,9 @@ internal sealed class AppLifecycleRig
         Lifecycle = new AppLifecycle(
             Database, Library.Library, DeckMemory, new NullDeckHotCues(), new NullDeckCuePoint(), GridFollower, rekordboxImport ? RekordboxImport : null, setLists ? SetListStores : null,
             new SettingsRestorer(
-                Database, ThemePreference, WaveformStylePreference, BackspinTimePreference, BackspinDistancePreference,
-                BackspinFeel, appThread, Library.Bus, Logs),
+                SavedChoice(ThemePreference, "Theme"), SavedChoice(WaveformStylePreference, "WaveformStyle"),
+                SavedChoice(BackspinTimePreference, "BackspinTime"), SavedChoice(BackspinDistancePreference, "BackspinDistance"),
+                BackspinFeel, Library.Bus),
             new KeyLockSettings(new DeckPair(Library.Deck1, Library.Deck2),
                 [SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "0", "KeyLock"), SavedSwitch(SettingsKeys.KeyLockDeckPrefix + "1", "KeyLock")]),
             new AutoGainSettings(AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
@@ -131,8 +132,9 @@ internal sealed class AppLifecycleRig
         Library.Bus.Subscribe(WaveformStyleFound);
     }
 
-    private PersistedSwitch SavedSwitch(string key, string logName) =>
-        new(new PersistedChoice(new SettingPreference(Database, key), _appThread, Logs.Create(logName)));
+    private PersistedSwitch SavedSwitch(string key, string logName) => new(SavedChoice(new SettingPreference(Database, key), logName));
+
+    private PersistedChoice SavedChoice(ISettingPreference preference, string logName) => new(preference, _appThread, Logs.Create(logName));
 
     public const string ControllerCard = "DDJ-FLX4 Analog";
 

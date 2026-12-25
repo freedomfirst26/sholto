@@ -508,4 +508,24 @@ public class ControllerFeedbackTests
     {
         public void Report(in HandlerFailure failure) => throw failure.Exception;
     }
+
+    [Fact]
+    public void PLAY_blinks_while_the_deck_waits_for_its_track_and_beat_sync_stays_dark()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Stopped, false));
+
+        _bus.Publish(new DeckPlayWaitingChanged(0, true, true));
+        Assert.True(_surface.Play[0]);
+        Assert.False(_surface.BeatSync[0]);
+        _bus.Publish(new DeckPlayWaitingChanged(0, true, false));
+        Assert.False(_surface.Play[0]);
+
+        _bus.Publish(new DeckPlayWaitingChanged(0, true, true));
+        _bus.Publish(new DeckPlayWaitingChanged(0, false, false));
+        Assert.False(_surface.Play[0]);
+
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
+        Assert.True(_surface.Play[0]);
+    }
 }

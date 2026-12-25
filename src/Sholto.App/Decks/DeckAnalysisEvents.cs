@@ -45,6 +45,13 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
         _subscribedAnalysis.VocalRegionsReady += OnVocalRegionsReady;
     }
 
+    public void Refresh()
+    {
+        if (_loading.Analysis.Basic is not null) ApplyBasicReady();
+        if (_loading.Analysis.Get<KeyAnalysis>() is not null) RaiseKeyReady();
+        if (_loading.Analysis.Get<StemPaths>() is not null) RaiseStemsReady();
+    }
+
     public void ClearLayout()
     {
         _layout = _sectionLayouts.Empty();

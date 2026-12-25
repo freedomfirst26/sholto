@@ -10,8 +10,6 @@ internal sealed class ReloadLogCuePoint(List<string> log) : IDeckCuePoint
 
     public void Attach(ICuePointStore store) { }
     public void Press(int deck, bool pressed) { }
-    public bool LatchPreview(int deck) => false;
-
     public Task ReloadAsync(int deck)
     {
         _log.Add($"cue point {deck}");

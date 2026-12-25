@@ -4,6 +4,8 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Loading;
+using Sholto.App.Decks.Previews;
+using Sholto.App.Decks.Readiness;
 using Sholto.App.Library;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
@@ -40,9 +42,21 @@ public interface IDeckSession : IDeckPorts
     /// <see cref="RestoreKeyLock"/>. The lifecycle remembers it per deck.</summary>
     event Action<bool>? KeyLockChosen;
 
+    /// <summary>A scratch, brake or hold ended for a reason that was not the platter's own (a track landed, a hot cue took the
+    /// deck): whoever drives the platter lets go too. Raised by <see cref="EndScratch"/>.</summary>
+    event Action? ScratchEnded;
+
     // ---- Load ---------------------------------------------------------------------------------
+    /// <summary>What the deck holds: the one place to ask whether it is ready.</summary>
+    DeckContents Contents { get; }
+
+    /// <summary>The track whose title the deck shows: during a load, the one on its way.</summary>
     Track? LoadedTrack { get; }
     DeckLoadState LoadState { get; }
+
+    /// <summary><see cref="Contents"/> is <see cref="DeckContents.Loaded"/>: title, sound, cues and grid all belong to
+    /// <see cref="LoadedTrack"/>. False from the moment a load begins, even while the old track still plays (that is
+    /// <see cref="IDeckPorts.Loading"/>'s <c>IsLoaded</c>: a track is in the player).</summary>
     bool IsLoaded { get; }
     bool HasAnalysis { get; }
     bool HasStems { get; }
@@ -66,6 +80,8 @@ public interface IDeckSession : IDeckPorts
         LoadTrack(track, filePath, exact, bpmMultiplier);
     }
 
+    /// <summary>The load begun last will not land. The deck goes back to the track that was on it before, as if the load had never
+    /// been asked for; with none it is left <see cref="DeckContents.Failed"/>.</summary>
     void LoadFailed();
 
     void Unload();
@@ -87,6 +103,20 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>Play, or pause; refused (silently) on the first press until the deck CanPlay.</summary>
     void TogglePlay();
+
+    /// <summary>PLAY was pressed while a track loads: it starts the moment it lands.</summary>
+    bool PlayWaiting { get; }
+
+    /// <summary>PLAY while a track loads: wait for it, or stop waiting. Another load, an undo or a failed load stops it too.
+    /// Nothing happens when no track is loading.</summary>
+    void TogglePlayWaiting();
+
+    /// <summary>The per-frame tick of a deck with nothing in the player, in place of <see cref="SyncPlayPosition"/>: only the
+    /// waiting blink moves. Allocates nothing.</summary>
+    void SyncPlayWaiting();
+
+    /// <summary>The held button, if any, that is playing this stopped deck.</summary>
+    IDeckPreview Preview { get; }
 
     /// <summary>The per-frame tick: follow the audio deck's transport and position, then advance the
     /// end-of-track flash from the frame clock. Allocates nothing.</summary>
@@ -221,6 +251,15 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>A PLAY press is spinning the deck down to a stop, as a turntable does; <see cref="IsScratching"/> is true too.</summary>
     bool IsBraking { get; set; }
+
+    /// <summary>The scratch in flight was told by PLAY to end with the deck stopped: the brake, or a stop asked for while a hand or
+    /// a spin had the record. The deck counts as a stopped one that is still moving.</summary>
+    bool IsStopping { get; set; }
+
+    /// <summary>End the scratch in flight now, whatever the platter does, with the deck playing on or standing still, and raise
+    /// <see cref="ScratchEnded"/>. Nothing happens when there is none.</summary>
+    void EndScratch(bool keepPlaying);
+
     double MagneticGlowSec { get; set; }
 
     // ---- Mixer, cue, echo ---------------------------------------------------------------------

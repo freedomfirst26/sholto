@@ -190,6 +190,8 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             analysisRun: _analysisRun,
             effectFactories: effectFactories,
             resetForNewTrack: _grid.ResetForNewTrack,
+            gridSnapshot: _grid.TakeSnapshot,
+            restoreGrid: _grid.Restore,
             exitLoop: _loops.ExitLoop,
             attachModifiers: _mixer.AttachModifiers,
             reapplyGain: _mixer.ReapplyGain,
@@ -301,6 +303,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <summary>See <see cref="DeckScratch"/>.</summary>
     public void EndScratch() => _scratch.EndScratch();
 
+    /// <summary>See <see cref="DeckScratch"/>.</summary>
+    public void EndScratch(bool keepPlaying) => _scratch.EndScratch(keepPlaying);
+
     // Read provider.Position (raw samples consumed) directly. Source rate now
     // matches the engine rate (see AudioFileDecoder.TargetSampleRate) so this is
     // equivalent to SoundPlayer.Time, but staying on Position keeps us correct
@@ -329,6 +334,9 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <summary>Announce "a new track is about to load". See
     /// <see cref="TrackLoading.BeginLoad"/>.</summary>
     public void BeginLoad(string filePath) => _loading.BeginLoad(filePath);
+
+    /// <inheritdoc/>
+    public bool CancelLoad() => _loading.CancelLoad();
 
     /// <summary>Reset every audio-side control to its neutral state — EQ
     /// bands to unity, filter to bypass, stems to full volume, active

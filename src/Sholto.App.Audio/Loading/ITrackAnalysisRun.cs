@@ -35,6 +35,14 @@ internal interface ITrackAnalysisRun
     /// process is killed) and any result it still delivers is dropped.</summary>
     TrackAnalysis Analysis { get; set; }
 
+    /// <summary>What the current track's analysis has found so far, to hand to <see cref="Restore"/> if the track replacing it
+    /// never lands. App thread.</summary>
+    AnalysisSnapshot TakeSnapshot();
+
+    /// <summary>The track <paramref name="before"/> was taken of is the deck's again; supersedes any run in flight, as assigning
+    /// <see cref="Analysis"/> does. App thread.</summary>
+    void Restore(AnalysisSnapshot before);
+
     /// <summary>Run BPM + key analysis on this track in the background. Decodes
     /// the file once and feeds both pipelines, then drops the decoded buffer.
     /// Called by <see cref="TrackLoading.LoadStreaming"/>; safe to call

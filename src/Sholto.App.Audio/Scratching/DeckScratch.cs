@@ -84,7 +84,11 @@ internal sealed class DeckScratch(
     /// deck's own <see cref="Deck.PlaybackSpeed"/> (the tempo fader),
     /// and restore whichever play/pause state the deck was in before the
     /// scratch began. No-op if no scratch is in flight.</summary>
-    public void EndScratch()
+    public void EndScratch() => EndScratch(_wasPlayingBeforeScratch);
+
+    /// <summary>As <see cref="EndScratch()"/>, for a caller that knows better what comes next: PLAY may have been pressed
+    /// with the hand on the record. A deck started here only to be heard is left running when it is to play on.</summary>
+    public void EndScratch(bool keepPlaying)
     {
         if (!_scratching) return;
         _scratching = false;
@@ -104,9 +108,14 @@ internal sealed class DeckScratch(
         if (player is not null)
             player.Seek(TimeSpan.FromSeconds(
                 _positionFrames() / (double)AudioFileDecoder.TargetSampleRate));
-        if (!_wasPlayingBeforeScratch) player?.Pause();
+        if (!keepPlaying) player?.Pause();
         _loopWrapSuspended(false);
     }
 
-    public void ResetForNewTrack() => _scratching = false;
+    public void ResetForNewTrack()
+    {
+        if (!_scratching) return;
+        _scratching = false;
+        _loopWrapSuspended(false);
+    }
 }

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App;
 using Sholto.App.Commands;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Readiness;
 using Sholto.App.Lifecycle;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
@@ -58,21 +59,23 @@ public sealed class HeadlessInputStackFactory(
             core.ManualLoop, core.Memory, core.Magnalock);
 
         // Inspect is App state; Bench commands always run (only Controller/Keyboard are gated), but the
-        // handlers are registered through the same gate the app uses.
+        // handlers are registered through the same gates the app uses.
         var inspectMode = new InspectMode(_publisher);
-        var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
-            [InterfaceIds.Controller, InterfaceIds.Keyboard]);
+        var gatedRegistry = new ReadinessGatedCommandRegistry(
+            new InspectGatedCommandRegistry(_registry, inspectMode, _publisher, [InterfaceIds.Controller, InterfaceIds.Keyboard]),
+            new DeckReadiness(core.Decks, _publisher), new DeckCommandPolicies());
         _handlersFactory.Register(gatedRegistry, _queryRegistry, core, cueRouting, inspectMode, performance.Platter, _lifecycle, performance.Transition,
             setPlayer: null);
         gatedRegistry.Register<ChangeTransitionSettings>(new ChangeTransitionSettingsCommandHandler(performance.TransitionSettings));
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
-        _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
 
         cueRouting.Start();
         var feedback = new ControllerFeedback(gestures.Surface, _subscriber, new LoopLightBlinker(gestures.Surface, gestures.Clock));
         feedback.Subscribe();
 
-        _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock).Start();
+        var controllerInput = _controllerInputFactory.Create(gestures.Surface, _sender, appThread, gestures.Clock);
+        controllerInput.Start();
+        _subscriber.Subscribe<InspectModeChanged>(controllerInput);
 
         gestures.Start(performance);
         return performance;

@@ -34,6 +34,9 @@ internal sealed class ScriptedLoading(ITrackLoading inner, IAnalysisProvider? an
     {
     }
 
+    /// <summary>A track that was in the player before the load is still there.</summary>
+    public bool CancelLoad() => IsLoaded;
+
     public void LoadStreaming(string filePath) => IsLoaded = true;
 
     public void Load(string filePath, float[] stereoSamples, int sampleRate) => IsLoaded = true;

@@ -93,6 +93,7 @@ public sealed class UiHost(
         var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade)
         {
             OnUiAction = driver.Handle,
+            Sessions = app.Core.Decks,
         };
         runner.Run(scenario);
 

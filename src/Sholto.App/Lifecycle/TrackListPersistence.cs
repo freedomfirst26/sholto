@@ -40,6 +40,8 @@ public sealed class TrackListPersistence(
     private bool _changedBeforePersisting;
     private bool _trackListFirstLaunch;
     private Task _trackListRestored = Task.CompletedTask;
+    // The write in flight, if any: the next one waits for it, so the list on disk is always the newest. App thread only.
+    private Task _lastSave = Task.CompletedTask;
 
     public Task Restored => _trackListRestored;
 
@@ -147,14 +149,15 @@ public sealed class TrackListPersistence(
             _trackList.Entries.Select(e => new SavedTrackListEntry(e.Path, [.. e.SourceKeys])).ToList(),
             _trackList.Sources.Select(s => new SavedTrackListSource(s.Key, s.Kind, s.Name)).ToList(),
             _trackList.SortColumn, _trackList.SortAscending));
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await _trackListPreference.SetAsync(json);
-            }
-            catch (Exception ex) { _log.Error($"persist failed: {ex.Message}"); }
-        });
+        var previous = _lastSave;
+        _lastSave = Task.Run(() => SaveAfterAsync(previous, json));
+    }
+
+    private async Task SaveAfterAsync(Task previous, string json)
+    {
+        await previous;
+        try { await _trackListPreference.SetAsync(json); }
+        catch (Exception ex) { _log.Error($"persist failed: {ex.Message}"); }
     }
 
     // First launch: once the first scan is done and the new songs are filed, load the "All Tracks" crate.

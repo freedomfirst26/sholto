@@ -17,8 +17,8 @@ public sealed class ScratchState
     public DateTime LastTickAt = DateTime.MinValue;
     /// <summary>Time of the last frame's flush, for the smoother's dt.</summary>
     public DateTime LastFlushAt = DateTime.MinValue;
-    /// <summary>Whether the deck was playing when the platter was grabbed: the release coast's resting rate
-    /// (forward speed vs stop).</summary>
+    /// <summary>Whether the deck plays on when the platter lets go: it was playing when it was grabbed, or PLAY was pressed since.
+    /// The release coast's resting rate (forward speed vs stop).</summary>
     public bool WasPlaying;
     /// <summary>True once the hand has left and the release (or a pause-brake) is running; the release is handled exactly once,
     /// on the tick this flips true.</summary>
@@ -31,8 +31,6 @@ public sealed class ScratchState
     public bool Following;
     /// <summary>Seconds the smoothed speed has stayed settled (forward band or stopped) while following.</summary>
     public double SettleSec;
-    /// <summary>Deceleration of the vinyl brake's friction branch (rate-units/s); set when a brake starts.</summary>
-    public double Decel;
     /// <summary>Time constant of the dying tail for this coast: the brake's tail, set when a brake starts.</summary>
     public double TailTau;
     /// <summary>True while a vinyl-brake pause is in flight: when the coast reaches rest, the deck is paused

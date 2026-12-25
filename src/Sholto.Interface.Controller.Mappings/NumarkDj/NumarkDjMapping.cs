@@ -24,8 +24,6 @@ public sealed class NumarkDjMapping : IControllerMapping
     private readonly PadJobs _padJobs;
     private readonly CentreDetentScale _centred = new();
     private readonly SignedStep _step = new();
-    // The wheel sends one message for its top and its edge, so the touch sensor tells the two apart. MIDI thread only.
-    private readonly bool[] _touched = new bool[2];
 
     public NumarkDjMapping(NumarkDjOptions options)
     {
@@ -57,16 +55,12 @@ public sealed class NumarkDjMapping : IControllerMapping
         // Held controls: both edges matter.
         if (msg.Key == _o.DeckShiftNote) return new ControllerEvent.DeckShift(deck, msg.IsDown);
         if (msg.Key == _o.CueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: false, msg.IsDown);
-        if (msg.Key == _o.JogTouchNote)
-        {
-            _touched[deck] = msg.IsDown;
-            return new ControllerEvent.JogTouch(deck, msg.IsDown);
-        }
+        if (msg.Key == _o.ShiftCueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: true, msg.IsDown);
+        if (msg.Key == _o.JogTouchNote) return new ControllerEvent.JogTouch(deck, msg.IsDown);
 
         if (!msg.IsDown) return null;
         if (msg.Key == _o.PlayNote) return new ControllerEvent.PlayPressed(deck);
         if (msg.Key == _o.ShiftPlayNote) return new ControllerEvent.ShiftPlayPressed(deck);
-        if (msg.Key == _o.ShiftCueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: true);
         if (msg.Key == _o.SyncNote) return new ControllerEvent.BeatSyncPressed(deck);
         if (msg.Key == _o.HeadphoneCueNote) return new ControllerEvent.CueToggle(deck);
         if (msg.Key == _o.KeyLockNote) return new ControllerEvent.KeyShiftPad(deck, 0, Pressed: true);
@@ -119,10 +113,9 @@ public sealed class NumarkDjMapping : IControllerMapping
     {
         if (msg.Control == _o.JogControl)
         {
+            // The wheel sends one message for its top and its edge: the touch sensor tells the two apart.
             int steps = _step.ToDelta(msg.Value);
-            return steps == 0
-                ? null
-                : new ControllerEvent.JogRotated(deck, steps * _o.JogTicksPerStep, _touched[deck] ? JogSource.TopPlatter : JogSource.SideRing);
+            return steps == 0 ? null : new ControllerEvent.JogRotated(deck, steps * _o.JogTicksPerStep, JogSource.ByTouch);
         }
         if (msg.Control == _o.ChannelVolumeControl) return new ControllerEvent.ChannelVolumeMoved(deck, msg.Value / MaxValue);
         if (msg.Control == _o.FilterControl) return new ControllerEvent.FilterMoved(deck, msg.Value / MaxValue);

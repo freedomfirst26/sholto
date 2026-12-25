@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
+using Sholto.App.Decks.Readiness;
 using Sholto.App.Library;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
@@ -24,7 +25,8 @@ public sealed class LoadUndo : ILoadUndo, IFrameTickHandler
     }
 
     public LoadRecord Capture(IDeckSession deck, Track incoming) =>
-        new(deck.Index, deck.LoadedTrack, deck.PlayPosition, incoming, _clock.Now);
+        // A track that is itself still loading has no position yet: the playhead is the one before it's.
+        new(deck.Index, deck.LoadedTrack, deck.Contents == DeckContents.LoadingOverOld ? 0 : deck.PlayPosition, incoming, _clock.Now);
 
     public void Commit(LoadRecord record) => _record = record;
 
@@ -34,6 +36,11 @@ public sealed class LoadUndo : ILoadUndo, IFrameTickHandler
         var live = _clock.Now < record.At.AddSeconds(_windowSeconds);
         Clear();
         return live ? record : null;
+    }
+
+    public void Forget(int deck)
+    {
+        if (_record?.Deck == deck) Clear();
     }
 
     public void OnFrame(DateTime now)

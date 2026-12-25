@@ -144,12 +144,14 @@ More: [deck.md](deck.md).
 Plug it in and it works. Click the controller icon in the top bar for a picture of
 your DDJ-FLX4 with every knob, pad and button explained, including the Shift
 combinations. Press anything on the real controller and the guide lights up the
-matching control, without touching your decks. Controls Sholto doesn't use are
+matching control, without touching your decks. Anything you were holding when it opened is let go. Controls Sholto doesn't use are
 left uncoloured, so you can see at a glance what's live.
 
 Close the guide (Esc, or its × button) and it shrinks into the controller icon, which pulses so you know where to reopen it; with your desktop's animations off it just fades.
 
 **The CUE button.** The big CUE next to PLAY works like Rekordbox. Paused away from the deck's cue point, press it to set the cue point right there (snapped to the nearest beat). Paused on the cue point, hold it to play from there; let go and the deck jumps back and pauses (press **PLAY** while holding to keep playing). While playing, press it to jump back to the cue point and pause. Until you set one, the cue point is the track's first downbeat. It is saved with the track, shows as an orange marker on the waveform and the overview, and the button blinks when the deck is paused away from the cue point and lights when it is on it. **SHIFT** + CUE still restarts the track from the beginning. The HOT CUE pads are separate and untouched.
+
+**PLAY while a track loads.** Press it on a stopped deck and it blinks until the new track lands, then starts it. Press it again to cancel. More in [the deck page](deck.md#play-pause-and-the-brake).
 
 **SHIFT + PLAY.** On the paused deck while the other deck plays, it queues that deck to start on the playing deck's next phrase, in time (the countdown shows between the decks and on both waveforms, and the PLAY button blinks). You do the mix. Press it again to cancel. Any other time it is the same as **PLAY**. See **Phrase-queued start** above. **SHIFT** on either deck counts, so it works even when your hand is on the other deck's SHIFT.
 

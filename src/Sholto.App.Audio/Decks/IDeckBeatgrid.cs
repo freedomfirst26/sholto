@@ -44,6 +44,6 @@ public interface IDeckBeatgrid
     /// <summary>Set the grid from two clicked downbeat points.</summary>
     void SetGridFromTwoPoints(double tA, double tB);
 
-    /// <summary>Reset the grid to madmom's detection.</summary>
+    /// <summary>Reset the grid to madmom's detection. Nothing happens (and nothing is saved) before a detection has landed.</summary>
     void ResetGrid();
 }

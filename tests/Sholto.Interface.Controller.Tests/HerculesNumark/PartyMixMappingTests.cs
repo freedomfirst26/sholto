@@ -14,7 +14,7 @@ public sealed class PartyMixMappingTests() : HerculesNumarkDeviceTests(new Numar
         .Press(0x90 + deck, 0x02, new ControllerEvent.BeatSyncPressed(deck))
         .Pads(0x94 + deck, 0x14, 4, deck, PadPage.HotCue)
         .Press(0x9F, 0x02 + deck, new ControllerEvent.LoadToDeck(deck))
-        .Control(0xB0 + deck, 0x06, v => e.Wheel(deck, v, 6, JogSource.SideRing))
+        .Control(0xB0 + deck, 0x06, v => e.Wheel(deck, v, 6, JogSource.ByTouch))
         .Control(0xB0 + deck, 0x09, v => new ControllerEvent.TempoMoved(deck, 1.0 - e.Centred(v)))
         .Control(0xB0 + deck, 0x17, v => new ControllerEvent.TrimMoved(deck, e.Centred(v)))
         .Control(0xB0 + deck, 0x18, v => new ControllerEvent.EqMoved(deck, EqBand.High, e.Centred(v)))
