@@ -56,6 +56,7 @@ These override `plan.md` where they differ.
 52. **An odd loop end stops the deck in both engines.** The app only sends even positions, so it stays as it is and goes on the list of oddities for the maintainer.
 53. **The fuzz job runs on every test run of the branch for now.** Whether it should also run before a release is the maintainer's call, before this branch merges.
 54. **The soak needs a sound thread that .NET cannot stop.** A thread started from C# waits for the garbage collector after every call into Rust, so it would measure the pause it is there to rule out. The engine gets two test-only calls, `sh_test_loop_start` and `sh_test_loop_stop`, which run it on a plain Rust thread at the block's pace. They share the device's rules: one sound thread at a time.
+55. **The setting in the app wins only when the environment variable is absent.** `SHOLTO_AUDIO_ENGINE` stays for tests and for getting out of trouble. A change takes effect at the next start, as swapping engines under a playing deck is not worth the risk in a trial.
 
 ## State
 
@@ -78,4 +79,4 @@ These override `plan.md` where they differ.
 | W3-N2 | merged; compiles; reviewed; never run on a real card |
 | W3-X | merged; all 44 scripts rendered twice on the C# engine with equal bytes |
 | W3-N1 | merged; compiles; core read against the C#; not run |
-| W3-N3 | started |
+| W3-N3 | merged; compiles; reviewed; `SHOLTO_AUDIO_ENGINE=native` picks the engine; not run |
