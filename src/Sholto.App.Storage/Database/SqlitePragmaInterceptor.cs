@@ -40,7 +40,7 @@ internal sealed class SqlitePragmaInterceptor : DbConnectionInterceptor
     {
         using var cmd = connection.CreateCommand();
         cmd.CommandText =
-            $"PRAGMA busy_timeout={BusyTimeoutMs}; PRAGMA journal_mode=DELETE; PRAGMA synchronous=NORMAL;";
+            $"PRAGMA busy_timeout={BusyTimeoutMs}; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;";
         cmd.ExecuteNonQuery();
     }
 }
