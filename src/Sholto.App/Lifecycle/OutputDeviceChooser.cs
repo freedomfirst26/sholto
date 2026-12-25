@@ -29,17 +29,30 @@ public sealed class OutputDeviceChooser(
     private TaskCompletionSource<string?>? _deviceAnswer;
     // The device master really plays on, from the last route the audio output reported (app thread only). Null until the engine starts.
     private string? _masterDevice;
-    // One device choice at a time, from listing the devices until the answer has been applied: the startup sequence and the menu
-    // ask from different threads, and listing takes a while before anything is asked. Awaited, never blocked on.
-    private readonly SemaphoreSlim _choosing = new(1, 1);
+    // The last device choice in line (app thread only). One at a time, from listing the devices until the answer has been
+    // applied: listing takes a while before anything is asked, so the startup sequence and the menu could otherwise overlap.
+    private Task _lastChoice = Task.CompletedTask;
     // The menu's latest change (app thread only): a second click while it runs adds nothing.
     private Task _change = Task.CompletedTask;
 
-    public async Task StartAudioAsync(Task beforeAsking)
+    public Task StartAudioAsync(Task beforeAsking) => InTurnAsync(() => ChooseAndStartAsync(beforeAsking));
+
+    /// <summary>Joins the line on the app thread, waits for the choice before it, then runs its own.</summary>
+    private async Task InTurnAsync(Func<Task> choice)
     {
-        await _choosing.WaitAsync().ConfigureAwait(false);
-        try { await ChooseAndStartAsync(beforeAsking).ConfigureAwait(false); }
-        finally { _choosing.Release(); }
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var before = await _appThread.InvokeAsync(() =>
+        {
+            var last = _lastChoice;
+            _lastChoice = done.Task;
+            return last;
+        }).ConfigureAwait(false);
+        try
+        {
+            await before.ConfigureAwait(false);
+            await choice().ConfigureAwait(false);
+        }
+        finally { done.SetResult(); }
     }
 
     private async Task ChooseAndStartAsync(Task beforeAsking)
@@ -93,10 +106,8 @@ public sealed class OutputDeviceChooser(
 
     private async Task ChangeOutputDeviceAsync()
     {
-        await _choosing.WaitAsync().ConfigureAwait(false);
-        try { await ChooseAndSwitchAsync().ConfigureAwait(false); }
+        try { await InTurnAsync(ChooseAndSwitchAsync).ConfigureAwait(false); }
         catch (Exception ex) { _log.Error($"changing the output device failed: {ex.Message}"); }
-        finally { _choosing.Release(); }
     }
 
     private async Task ChooseAndSwitchAsync()
