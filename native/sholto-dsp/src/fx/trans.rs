@@ -1,5 +1,4 @@
 //! `Effects/TransEffect.cs`.
-#![allow(dead_code)] // Until the unit is ported.
 
 use crate::Effect;
 
@@ -11,6 +10,11 @@ pub const BEATS_PARAM: u32 = 1;
 pub const MIN_BEATS: f64 = 1.0 / 16.0;
 pub const MAX_BEATS: f64 = 1.0;
 pub const DEFAULT_BEATS: f64 = 0.25;
+
+/// Length of a gate edge, so there are no clicks.
+const EDGE_RAMP_SECONDS: f64 = 0.003;
+/// The gate is open for the first half of each cycle.
+const OPEN_FRACTION: f64 = 0.5;
 
 pub const PARAMS: &[EffectParam] = &[
     EffectParam {
@@ -80,10 +84,18 @@ impl TransControl {
         self.settings
     }
 
+    /// `None` for an id that is not this half's. A not-a-number switches on, and as a length means the default,
+    /// as in the C#.
     pub fn apply(&mut self, param: u32, value: f64) -> Option<TransSettings> {
-        // To port.
-        let _ = (param, value);
-        None
+        match param {
+            ENABLED_PARAM => self.settings.on = value != 0.0,
+            BEATS_PARAM => {
+                let beats = if value.is_nan() { DEFAULT_BEATS } else { value };
+                self.settings.beats = beats.clamp(MIN_BEATS, MAX_BEATS);
+            }
+            _ => return None,
+        }
+        Some(self.settings)
     }
 
     /// No anchor, or no period, means [`DEFAULT_GRID`].
@@ -105,10 +117,17 @@ impl TransControl {
     }
 }
 
+/// A beat gate: the sound plays for the first half of every cycle and is cut for the second. With a clock the
+/// cycles are locked to the grid; without one the gate runs free at the grid's beat period.
 pub struct Trans {
     sample_rate: u32,
     settings: TransSettings,
     clock: Option<TransClock>,
+    /// The most the gate's gain moves in one frame.
+    edge_step: f32,
+    gain: f32,
+    /// Where the free-running gate has got to, in beats.
+    free_beats: f64,
 }
 
 impl Trans {
@@ -117,6 +136,9 @@ impl Trans {
             sample_rate,
             settings,
             clock: None,
+            edge_step: (1.0 / (EDGE_RAMP_SECONDS * f64::from(sample_rate)).max(1.0)) as f32,
+            gain: 1.0,
+            free_beats: 0.0,
         }
     }
 
@@ -132,12 +154,73 @@ impl Trans {
 
 impl Effect for Trans {
     fn process(&mut self, buf: &mut [f32], channels: usize) {
-        // To port.
-        let _ = (buf, channels);
+        if channels == 0 {
+            return;
+        }
+        let on = self.settings.on;
+        let frames = buf.len() / channels;
+        let grid = self.settings.grid;
+        let speed = f64::from(self.clock.map_or(1.0, |clock| clock.speed));
+        let beats_per_frame = speed / (f64::from(self.sample_rate) * grid.beat_period_sec);
+
+        let start_beats = match self.clock {
+            None => {
+                let start = self.free_beats;
+                self.free_beats += frames as f64 * beats_per_frame;
+                start
+            }
+            // The playhead is read after the player has consumed the buffer.
+            Some(clock) => {
+                let start_sec = (clock.position_frames as f64 - frames as f64 * speed)
+                    / f64::from(self.sample_rate);
+                (start_sec - grid.anchor_sec) / grid.beat_period_sec
+            }
+        };
+
+        if !on && self.gain >= 1.0 {
+            return; // settled open: pass-through
+        }
+
+        let length = self.settings.beats;
+        let cycle = start_beats / length;
+        let mut phase = cycle - libm::floor(cycle);
+        let phase_step = beats_per_frame / length;
+        let mut gain = self.gain;
+        let step = self.edge_step;
+
+        for frame in buf.chunks_exact_mut(channels) {
+            let target: f32 = if !on || phase < OPEN_FRACTION {
+                1.0
+            } else {
+                0.0
+            };
+            let delta = target - gain;
+            gain += if delta > step {
+                step
+            } else if delta < -step {
+                -step
+            } else {
+                delta
+            };
+
+            for sample in frame {
+                *sample *= gain;
+            }
+
+            phase += phase_step;
+            if phase >= 1.0 {
+                phase -= 1.0;
+            } else if phase < 0.0 {
+                phase += 1.0;
+            }
+        }
+
+        self.gain = gain;
     }
 
     fn reset_state(&mut self) {
-        // To port.
+        self.gain = 1.0;
+        self.free_beats = 0.0;
     }
 
     fn skip_at_mix_zero(&self) -> bool {
