@@ -50,10 +50,12 @@ public sealed class NativeAudio
         IThreadScheduling scheduling,
         IRealtimeKit realtimeKit,
         IFrameClock frameClock,
+        IAppThread appThread,
         IEventPublisher events)
     {
         var promoter = new NativeThreadPromoter(scheduling, realtimeKit, priority, _log);
         frameClock.Subscribe(new NativeEventPump(_session, _decks.Built, promoter, events, _log), PumpOrder);
-        return new NativeAudioEngineFactory(_session, _decks, output, timing, timingReporter, events, _log);
+        return new NativeAudioEngineFactory(_session, _decks, output, timing, timingReporter,
+            new AppThreadEventPublisher(appThread, events), _log);
     }
 }
