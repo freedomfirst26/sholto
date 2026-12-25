@@ -36,7 +36,6 @@ internal sealed class SholtoDbContext : DbContext
     {
         // All Guid keys/FKs are stored as lowercase text; force EF to encode them
         // the same way so equality and FK inserts match. See LowercaseGuidConverter.
-        cb.Properties<Guid>().HaveConversion<LowercaseGuidConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder mb)

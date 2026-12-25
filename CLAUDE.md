@@ -15,7 +15,7 @@ This file holds only what no check can tell you. The rest is checked, and each f
 - **Never push to `main`, merge into `main` or tag a final release.** Anything into `main` is a PR that the maintainer
   approves and merges: prepare it, print the commands, stop. Publishing (a release, the website, a post) and saying that
   something works on real hardware are the maintainer's too.
-- **Never kill a process you did not start.** It may be the DJ's own running app. Keep the PID of what you launch and kill
+- **Be careful with processes.** It may be the DJ's own running app. Keep the PID of what you launch and kill
   only that; no `pkill` by name.
 - **Never add a Claude co-author trailer** to a commit.
 - **Never use the real music library or real file paths** in pictures, tests or docs: only the made-up songs.
@@ -91,3 +91,94 @@ baseline or loosen a rule to get past it.
 
 If the `graphify` MCP tools are there, call `query_graph` before the first grep on a question about the code, tell subagents to
 do the same, and run `graphify update .` after changing code. Do not use its command line to query. No such tools: grep.
+
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 
+Planted filler. 

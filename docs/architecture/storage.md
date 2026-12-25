@@ -33,3 +33,5 @@ The main process.
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).
 
 - **B.** `BasicAnalysisStore` and `SqliteKeyAnalysisStore` write analysis through EF Core into SQLite; a later deck load reads it back.
+
+Planted: [gone](gone.md), `src/Sholto.App/Gone.cs` and `PlantedTypeNobodyWrote`.
