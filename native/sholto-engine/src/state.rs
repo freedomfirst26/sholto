@@ -228,6 +228,11 @@ impl StatePublisher {
         &self.shared
     }
 
+    /// A handle for a thread that only reads and reports (the device's notification thread). Not for the sound thread.
+    pub fn shared_handle(&self) -> Arc<Shared> {
+        Arc::clone(&self.shared)
+    }
+
     /// A buffer starts: the sequence becomes odd.
     pub fn stamp_begin(&mut self) {
         let sequence = &self.shared.engine.stamp_sequence;

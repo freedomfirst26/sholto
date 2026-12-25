@@ -55,6 +55,11 @@ pub enum OrderKind {
         deck: u32,
         speed: f32,
     },
+    /// The tempo fader's speed, which the beat gate follows: a scratch moves only `Speed`.
+    TempoSpeed {
+        deck: u32,
+        speed: f32,
+    },
     KeyLock {
         deck: u32,
         on: bool,
@@ -138,6 +143,7 @@ impl OrderKind {
             | Self::Play { deck, .. }
             | Self::Seek { deck, .. }
             | Self::Speed { deck, .. }
+            | Self::TempoSpeed { deck, .. }
             | Self::KeyLock { deck, .. }
             | Self::Loop { deck, .. }
             | Self::StemGain { deck, .. }

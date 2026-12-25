@@ -36,6 +36,7 @@ using Sholto.Interface.Bench.LoadStall;
 using Sholto.Interface.Bench.Phrases;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
+using Sholto.Interface.Bench.Scripts;
 using Sholto.Interface.Bench.Sound;
 using Sholto.Interface.Bench.Stems;
 using Sholto.Interface.Bench.Vectors;
@@ -140,6 +141,7 @@ internal static class Program
                 new SingleChannelToneFactory(), Console.Out),
             autoGain,
             loadStall,
-            new ExportVectorsCommand(new VectorExporterFactory().Create(), Console.Out)).Run(args);
+            new ExportVectorsCommand(new VectorExporterFactory().Create(), Console.Out),
+            new PlayScriptCommandFactory(logs).Create(Console.Out)).Run(args);
     }
 }

@@ -71,6 +71,12 @@ impl Engine {
         unsafe { sh_deck_load_track(self.0, 0, buffer, std::ptr::null_mut()) }
     }
 
+    fn unload(&self) {
+        // SAFETY: a live handle.
+        let code = unsafe { sh_deck_unload(self.0, 0, std::ptr::null_mut()) };
+        assert_eq!(code, SH_OK);
+    }
+
     fn poll(&self) -> Vec<sh_event> {
         let mut events = [sh_event::default(); 512];
         let mut count = 0;
@@ -183,7 +189,10 @@ fn a_loan_ends_with_its_release_event() {
     assert_eq!(engine.load(7, &samples), SH_OK);
     assert_eq!(engine.load(7, &samples), SH_ERR_ARG, "the id is still out");
     assert_eq!(engine.render(16).0, SH_OK);
-    // Applied is not released: the id stays taken until the event is read.
+    assert!(engine.poll().is_empty(), "the deck is still using it");
+    engine.unload();
+    assert_eq!(engine.render(16).0, SH_OK);
+    // Let go is not released: the id stays taken until the event is read.
     assert_eq!(engine.load(7, &samples), SH_ERR_ARG);
     let released: Vec<(u32, u64)> = engine.poll().iter().map(|e| (e.kind, e.a)).collect();
     assert_eq!(released, [(SH_EV_BUFFER_RELEASED, 7)]);
@@ -225,6 +234,9 @@ fn stems_are_lent_all_or_none() {
             SH_OK
         );
     }
+    engine.render(16);
+    assert!(engine.poll().is_empty(), "the deck is still using them");
+    engine.unload();
     engine.render(16);
     let ids: Vec<u64> = engine.poll().iter().map(|e| e.a).collect();
     assert_eq!(ids, [1, 2, 3, 4]);
@@ -268,20 +280,39 @@ fn render_refuses_a_block_it_was_not_built_for() {
     assert_eq!(engine.render(0).0, SH_OK);
 }
 
-#[test]
-fn the_device_is_refused_until_it_is_built_and_render_still_works_after() {
-    let engine = Engine::new();
-    let config = sh_device_config {
+/// A device config naming a card that no machine has, so the answer does not depend on where this runs.
+fn no_such_card() -> sh_device_config {
+    let mut name = [0; 256];
+    for (to, from) in name.iter_mut().zip(b"no such card") {
+        *to = *from;
+    }
+    sh_device_config {
         struct_size: size_of::<sh_device_config>() as u32,
-        name: [0; 256],
+        name,
         channels: 2,
         period_ms: 20,
         periods: 3,
-    };
+    }
+}
+
+#[test]
+fn a_device_that_cannot_be_opened_leaves_the_engine_able_to_render() {
+    let engine = Engine::new();
     // SAFETY: a live handle and a live local.
     unsafe {
-        assert_eq!(sh_device_start(engine.0, &config), SH_ERR_DEVICE);
+        assert_eq!(sh_device_start(engine.0, &no_such_card()), SH_ERR_DEVICE);
         assert_eq!(sh_device_stop(engine.0), SH_OK);
     }
     assert_eq!(engine.render(16).0, SH_OK);
+}
+
+#[test]
+fn a_device_is_refused_for_an_engine_at_another_rate() {
+    let config = sh_engine_config {
+        sample_rate: 44_100,
+        ..Default::default()
+    };
+    let engine = Engine::with(config).expect("another rate works without a device");
+    // SAFETY: a live handle and a live local.
+    unsafe { assert_eq!(sh_device_start(engine.0, &no_such_card()), SH_ERR_ARG) };
 }

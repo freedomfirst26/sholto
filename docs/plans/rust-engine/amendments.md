@@ -34,6 +34,22 @@ These override `plan.md` where they differ.
 30. **`devices` in the CLI** is written by W3-N1, which owns the CLI, calling what W3-N2 provides through the C interface.
 31. **A speed pass, W4-V5, after the same-sound run.** The maintainer asked for the Rust engine to be as fast as possible. It times each unit and a full four-deck block against the C# engine on one machine, then makes the slow ones faster (explicit vectors, less copying) with the output bits unchanged. The target is the longest pause first, then the average. No multiple is promised: the C# already runs vector code, and the earlier measurement found a gap of 1.2 to 3.7 times.
 32. **Every existing sound test gets a Rust equivalent (W4-T).** The maintainer asked for it. A table lists each C# test that covers code with a Rust copy, and its Rust test or the reason there is none (it tests C# that stays). Rust conventions: unit tests in a `tests` module beside the code, behaviour tests in `tests/`, tables of cases as plain loops or small macros with a named case, `proptest` for ranges, `criterion`-style timing only in the speed pass. No C# test is removed while the C# engine exists.
+33. **Ownership:** `engine_hooks.rs` belongs to W3-N1 and `device_hooks.rs` to W3-N2. Effect curve numbers are the C# enum's: 0 linear, 1 logarithmic, 2 boolean (corrects amendment 12).
+34. **The seam passed an independent review:** no change in sound or behaviour found. One test gap to close before the final pass: nothing proves that the real `SoundFlowDeckPlayback.SetLoop` builds the loop tail (the tests' stand-in does it itself). W4-V4 adds that test, in C#.
+35. **A sound card runs at 48000 Hz only.** The engine refuses to start one at another rate, which would play at the wrong speed. Other rates still work for offline renders.
+36. **No silent fallback for the sound card.** With no sound system, or a name that is not there, starting fails and the C# side (W3-N3) decides: it tries the default device, as today, and otherwise tells the DJ.
+37. **After a stop and start,** the first callback gap must not count the stopped time (W3-N1 resets the timing when the thread id changes).
+38. **W3-N3 also owns** `AppStackFactory.cs`, `SholtoStack.cs`, one new notice in `Sholto.Data` if no existing one fits, and its own additions to the architecture tests. The plan had missed that the engine is chosen in `AppStackFactory`. With the C# engine selected, what is built and its order must not change.
+39. **CI for the comparison:** a `vectors` job exports from this commit and from `c8a67abb` on one machine and fails on any difference; `native` reads the result when it tests, and fails if a comparison says its data is missing. Exporting also happens on compile-only runs: it is not a test run, and it is what proves the seam.
+40. **Before this branch ever merges into `develop`:** drop the export from `c8a67abb`, and decide whether `native` should be a required check, because a failing `native` no longer stops `build-and-test`.
+41. **A seek past the end lands on the last frame.** The unit clamps to the track's length, as the C# provider does, but SoundFlow's player clamps to one frame less before it gets there, and what the DJ hears is that. The engine's deck layer (W3-N1) clamps to `length - 2`; the unit stays as it is.
+42. **End of track** is one event per block in which a deck started playing and ended stopped, `playing` becomes 0, and PLAY pressed again at the very end counts again, as recorded from the C# engine.
+43. **`set_speed` is also the trans gate's tempo speed** when it comes from a script; in the app W3-N3 keeps the gate on the tempo fader's speed, never a scratch's, as `SetTempoSpeed` asks.
+44. **One call added to the C interface:** `sh_deck_set_tempo_speed`. The trans gate follows the tempo fader, never a scratch, and `sh_deck_set_speed` carries both. W3-N1 adds it; the version stays 1, because nothing has shipped.
+45. **A real song through both engines (W4-S).** The maintainer asked for it. Besides the short scripts, a few minutes of real music (CC0) go through both engines with the same moves: tempo, key lock, scratch, loop, EQ, filter, each effect, stems, both decks mixed. The result is a table of the largest and average difference, and a pair of files he can listen to.
+46. **W4-V2 and W4-V3 start before the engine is finished:** they are written against the frozen interface and compiled, and run only in the final pass. The setting in the app (W5-T) follows W3-N3. Until the maintainer has tried the engine, it gets no line in the README, the CHANGELOG or the features page.
+47. **Two interface tests were written against the empty engine** and expected a lent buffer back at once. The real engine keeps it until an unload or a new track, which is right; the tests now say so.
+48. **The echo's tempo rule lives in the engine:** it takes the deck's tempo when switched on and follows it only while on, as `DeckMixer` does in C#. So `includeEcho` needs no place in the interface.
 
 ## State
 
@@ -45,11 +61,15 @@ These override `plan.md` where they differ.
 | W1-B | merged; compiles; scripts never rendered yet |
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
-| W4-T | started with the sound units; the engine-level ones follow W3-N1 |
-| W1-A | merged; compiles; under review; bytes to be compared on GitHub |
-| W3-P | started |
+| W4-V2, W4-V3 | started |
+| W4-T | sound units written; engine-level ones started |
+| W1-A | merged; compiles; reviewed, no problem found; 253 vector files byte-identical before and after (run 51848070209) |
+| W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
 | W2-R3 | merged; compared with the C# by a second reader; not run |
-| W2-D | merged up to its tests; its author is on the last read |
-| W3-N1, W3-N2, W3-N3, W3-X | started |
+| W2-D | merged; compiles; the C# declarations compile alone; not run |
+| W3-N2 | merged; compiles; reviewed; never run on a real card |
+| W3-X | merged; all 44 scripts rendered twice on the C# engine with equal bytes |
+| W3-N1 | merged; compiles; core read against the C#; not run |
+| W3-N3 | started |
