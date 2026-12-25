@@ -30,6 +30,8 @@ These override `plan.md` where they differ.
 26. **The time-per-block limit and the denormal timing test** (plan section 5) belong to W4-V3.
 27. **The vectors are not committed; GitHub makes and uses them.** This workspace may not download from GitHub's artifact storage, and that limit is not worked around. Instead a CI job exports the vectors and the `native` job, on GitHub, reads them while testing. The same run exports from the commit before the seam (`c8a67abb`) and from the current code on one machine and fails if a byte differs, which is the before and after check for W1-A. W3-X's reference renders work the same way. This replaces "vectors committed" in the plan; amendment 17's rule stands: a missing vector folder in the final pass is a failure.
 28. **Handing over to stems while the deck is not playing:** W3-N1 calls `switch_to_stems` and then `read` with an empty buffer, which performs the handover at once, as the C#'s `HandOverTo(next, now: true)` does. No signature change.
+29. **Wave 3 starts on the pushed C interface and seam** while their authors finish checking. The interface is frozen (`frozen/abi.md`). A separate reviewer reads the seam, because it is the one change to today's engine that nobody else has compared.
+30. **`devices` in the CLI** is written by W3-N1, which owns the CLI, calling what W3-N2 provides through the C interface.
 
 ## State
 
@@ -41,9 +43,10 @@ These override `plan.md` where they differ.
 | W1-B | merged; compiles; scripts never rendered yet |
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
-| W1-A | started |
+| W1-A | merged; compiles; under review; bytes to be compared on GitHub |
 | W3-P | started |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
-| W2-R3 | merged; compiles; second read still to do; not run |
-| W2-D | started |
+| W2-R3 | merged; compared with the C# by a second reader; not run |
+| W2-D | merged up to its tests; its author is on the last read |
+| W3-N1, W3-N2, W3-N3, W3-X | started |
