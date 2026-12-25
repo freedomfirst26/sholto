@@ -113,7 +113,11 @@ impl Biquad {
 }
 
 /// Q of each Butterworth section; two cascaded make a Linkwitz-Riley fourth-order crossover.
-const BUTTERWORTH_Q: f32 = core::f32::consts::FRAC_1_SQRT_2;
+///
+/// The digits are the C#'s: as an f32 they are one step above `FRAC_1_SQRT_2`, which is audible to nobody and changes
+/// the last bit of two samples in three.
+#[allow(clippy::approx_constant)]
+const BUTTERWORTH_Q: f32 = 0.7071068;
 
 /// One-pole gain smoothing coefficient: about 5 ms to 63 % of a step.
 const GAIN_SMOOTH_ALPHA: f32 = 0.00045;
