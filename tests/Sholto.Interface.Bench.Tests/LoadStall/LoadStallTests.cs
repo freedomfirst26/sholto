@@ -1,3 +1,5 @@
+using Sholto.Interface.Bench.LoadStall;
+
 namespace Sholto.Interface.Bench.Tests.LoadStall;
 
 /// <summary>Deck 1 plays while deck 2 loads a 5-minute track and switches to its stems, again and again: the playing deck's
