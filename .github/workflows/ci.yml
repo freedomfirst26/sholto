@@ -104,9 +104,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # x86_64-unknown-none has no std: building the sound code for it proves it needs none.
       - name: Rust toolchain
-        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy -t x86_64-unknown-none
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -118,11 +117,16 @@ jobs:
       - name: Lint
         run: cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
 
-      - name: Sound code has no std and no allocator
+      # sholto-dsp is no_std. Only maths.rs may reach std (for the system's maths library); nothing may reach an
+      # allocator. (lib.rs names std for its unit tests.)
+      - name: Sound code has no allocator
         run: |
-          cargo build --manifest-path native/Cargo.toml -p sholto-dsp --target x86_64-unknown-none
-          if grep -rnE 'extern +crate +alloc' native/sholto-dsp/src; then
-            echo "sholto-dsp must not use an allocator"; exit 1
+          cd native/sholto-dsp/src
+          if grep -rnE 'extern +crate +alloc|(std|alloc)::(vec|boxed|string|collections|rc|sync)|(Vec|Box|String)::|(vec|format)!' .; then
+            echo "sholto-dsp must not allocate"; exit 1
+          fi
+          if grep -rnE 'extern +crate +std' . | grep -vE '^\./(maths|lib)\.rs:'; then
+            echo "only maths.rs may name std"; exit 1
           fi
 
       - name: Build
