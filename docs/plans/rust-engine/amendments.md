@@ -15,11 +15,15 @@ These override `plan.md` where they differ.
 11. **Open before any pull request:** `miniaudio.h` carries its author's address, as published, so the privacy check reports it. The file stays unmodified. The maintainer decides whether vendored third-party files are exempt; nobody changes the check without that.
 12. **Effect ids across the ABI** are the effect's position in the deck chain: 0 trim, 1 eq3, 2 echo, 3 roll, 4 crush, 5 trans, 6 reverb, 7 flanger, 8 filtersweep, 9 filter. Curve is 0 linear, 1 boolean unless the C# enum says otherwise; use the enum's own number.
 13. **The effect table's ranges are not always enforced** by the C# effects (the EQ gain is not clamped). Port what the class does, not the table's range.
+14. **Standing mandate.** The maintainer is away and asked for best-guess decisions that keep the build moving. Decisions made for him are listed here with the reason.
+15. **G0: the system report stays as it is.** The longest stop is in the log line only. Showing it in the report touches the bus and the screens, and the log is what the gate reads.
+16. **G0: load-stall cannot show the listener's cost,** because Bench never starts the reporter. Final pass: compare late callbacks in the real app with timing on and off instead.
 
 ## State
 
 | Package | State |
 |---|---|
 | G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
+| G0 | merged; compiles; its tests wait for the final pass |
 | W1-E | merged; compiles; its test waits for the final pass |
-| W1-A, W1-B, W1-C, W1-X, G0 | started |
+| W1-A, W1-B, W1-C, W1-X | started |
