@@ -105,8 +105,47 @@ jobs:
           path: TestResults/**/*.dmp
           if-no-files-found: ignore
 
+  # What today's C# sound engine puts out, unit by unit, for the Rust copy to be compared with. Made here and handed on as an
+  # artifact, not committed. The same machine also exports from the commit before the C# sound code was put behind its
+  # interfaces (c8a67abb): that change promised not to alter one sample, and any difference fails the job.
+  vectors:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-sholto
+
+      - name: Export from this commit
+        run: >-
+          dotnet run --project tools/Sholto.Interface.Bench -c Release --
+          export-vectors --out "$RUNNER_TEMP/vectors"
+
+      - name: Export from before the sound interfaces
+        run: |
+          git worktree add "$RUNNER_TEMP/before" c8a67abb
+          cd "$RUNNER_TEMP/before"
+          dotnet run --project tools/Sholto.Interface.Bench -c Release -- export-vectors --out "$RUNNER_TEMP/vectors-before"
+
+      - name: Not one byte may differ
+        run: |
+          lscpu | grep 'Model name'
+          diff -r "$RUNNER_TEMP/vectors-before" "$RUNNER_TEMP/vectors"
+          echo "$(find "$RUNNER_TEMP/vectors" -type f | wc -l) files, all equal"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unit-vectors
+          path: ${{ runner.temp }}/vectors
+          if-no-files-found: error
+
   # The Rust sound engine (native/). Its own job: it needs no .NET.
   native:
+    needs: vectors
+    if: ${{ !cancelled() }}
     timeout-minutes: 25
     runs-on: ubuntu-24.04
     env:
@@ -192,9 +231,23 @@ jobs:
           path: native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
           if-no-files-found: error
 
+      - name: Fetch what the C# engine puts out
+        if: ${{ !inputs.build_only }}
+        uses: actions/download-artifact@v8
+        with:
+          name: unit-vectors
+          path: tests/golden-corpus/vectors
+
+      # A comparison that could not find its data prints "vectors missing" and passes, so that it can be compiled and run
+      # anywhere. Here the data is there, so that line is a failure.
       - name: Test
         if: ${{ !inputs.build_only }}
-        run: cargo test --manifest-path native/Cargo.toml --workspace
+        run: |
+          set -o pipefail
+          cargo test --manifest-path native/Cargo.toml --workspace --no-fail-fast -- --nocapture 2>&1 | tee "$RUNNER_TEMP/native-tests.log"
+          if grep -i "vectors missing" "$RUNNER_TEMP/native-tests.log"; then
+            echo "a comparison with the C# engine did not run"; exit 1
+          fi
 
       - name: Licences and advisories
         # v2 (the commit that tag named on 2026-12-25)
