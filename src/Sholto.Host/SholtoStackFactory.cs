@@ -53,9 +53,12 @@ public sealed class SholtoStackFactory(
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
     IBufferPool<float> samplePool,
-    bool setLists) : ISholtoStackFactory
+    bool setLists,
+    IDeckPlaybackFactory? nativeDecks = null) : ISholtoStackFactory
 {
     private readonly bool _setLists = setLists;
+    // The native engine's decks when it is the one chosen and usable; otherwise the C# engine's are built here.
+    private readonly IDeckPlaybackFactory? _nativeDecks = nativeDecks;
     // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
     private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IBackgroundWork _background = background;
@@ -143,7 +146,7 @@ public sealed class SholtoStackFactory(
             analysisStack.BeatgridFactory,
             // The ordered post-mix effect chain is decided here at the
             // composition root, not inside Deck/DeckFactory. See DeckEffectFactory.
-            new SoundFlowDeckPlaybackFactory(
+            _nativeDecks ?? new SoundFlowDeckPlaybackFactory(
                 new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _padEffectOptions).DeckChain,
                 // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
                 new PlaybackProviderFactory(_loopOptions, _varispeedOptions,

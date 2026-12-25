@@ -20,6 +20,11 @@ public sealed class EnvironmentOptionsFactory(Func<string, string?> env) : IEnvi
 
     public AudioPriorityOptions AudioPriority() => new() { Enabled = _env("SHOLTO_AUDIO_PRIORITY") != "0" };
 
+    public AudioEngineOptions AudioEngine() => new()
+    {
+        Engine = _env("SHOLTO_AUDIO_ENGINE") == "native" ? AudioEngineKind.Native : AudioEngineKind.Managed,
+    };
+
     public AudioOutputOptions AudioOutput()
     {
         var options = new AudioOutputOptions();

@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Audio\Sholto.App.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.App.Audio.Native\Sholto.App.Audio.Native.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.BeatTracking\Sholto.App.BeatTracking.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Dsp\Sholto.App.Dsp.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.ExternalTools\Sholto.App.ExternalTools.csproj" />
