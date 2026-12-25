@@ -1,7 +1,26 @@
 //! Key lock: `TimeStretch/KeyLockStretcher.cs`.
-#![allow(dead_code)] // Until the unit is ported.
+//!
+//! Random-access WSOLA (waveform-similarity overlap-add). Every hop (half a grain) it takes one grain of
+//! `window_frames` frames from the source, starting at a whole frame within `search_frames` of the rounded nominal
+//! playhead, chosen so that its first half best matches what would naturally have followed the previous grain at 1x.
+//! The grains overlap-add under a periodic Hann window, which sums to one at a half-window hop. The nominal playhead
+//! advances by exactly the speed per output frame, so it never drifts from the vinyl path's; grains are copied at whole
+//! frames, so the stretched path never interpolates.
+//!
+//! The search adds `f64` sums in exactly the C#'s order. Do not reorder or vectorise them.
 
-use crate::{GrainSource, Samples, SetupError, Stretcher};
+use crate::{GrainSource, Samples, SetupError, Stretcher, maths};
+
+// "No previous grain" (fresh, or after a reset). It is a sentinel, not an `Option`, because the C#'s is: a playhead
+// that rounds to this very frame (minus infinity) leaves the stretcher thinking it has no previous grain.
+const NO_GRAIN: i64 = i64::MIN;
+
+// Sum of squares (mono L+R over one hop) below which the previous grain's continuation counts as silence: nothing to
+// line up with, so the grain is taken at the nominal playhead.
+const SILENCE_ENERGY: f64 = 1e-9;
+
+// A candidate this quiet cannot be scored (division by ~0); it is skipped.
+const MIN_CANDIDATE_ENERGY: f64 = 1e-12;
 
 /// `KeyLockOptions` (what the sound side reads of it), with its defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -30,8 +49,12 @@ impl KeyLockParams {
         self.window_frames / 2
     }
 
+    // Fine lags reach one coarse step past the search range either way, and each compares one hop.
     fn region_frames(&self) -> usize {
-        2 * self.search_frames + 2 * self.correlation_decimation + self.hop()
+        self.search_frames
+            .saturating_mul(2)
+            .saturating_add(self.correlation_decimation.saturating_mul(2))
+            .saturating_add(self.hop())
     }
 }
 
@@ -39,6 +62,218 @@ impl KeyLockParams {
 pub struct KeyLockStretcher<S> {
     params: KeyLockParams,
     memory: S,
+    /// Frames of the current hop already played; equal to the hop when a new one is due.
+    ring_read: usize,
+    /// Start frame of the previous grain, or [`NO_GRAIN`].
+    prev_start: i64,
+}
+
+/// The working memory, cut into the C#'s arrays.
+struct Buffers<'a> {
+    /// Periodic Hann, `W` frames.
+    window: &'a mut [f32],
+    /// `W` stereo frames read from the source.
+    grain: &'a mut [f32],
+    /// Second half of the previous grain, windowed (`H` stereo frames).
+    tail: &'a mut [f32],
+    /// The hop being played out (`H` stereo frames).
+    ring: &'a mut [f32],
+    /// Stereo read of the search region (never shorter than one hop).
+    scratch: &'a mut [f32],
+    /// Mono (L+R) of the search region.
+    mono: &'a mut [f32],
+    /// Mono (L+R) of the previous grain's natural continuation (`H` frames).
+    reference: &'a mut [f32],
+}
+
+impl<'a> Buffers<'a> {
+    fn carve(params: &KeyLockParams, memory: &'a mut [f32]) -> Option<Self> {
+        let (w, h, region) = (params.window_frames, params.hop(), params.region_frames());
+        let (window, rest) = memory.split_at_mut_checked(w)?;
+        let (grain, rest) = rest.split_at_mut_checked(2 * w)?;
+        let (tail, rest) = rest.split_at_mut_checked(2 * h)?;
+        let (ring, rest) = rest.split_at_mut_checked(2 * h)?;
+        let (scratch, rest) = rest.split_at_mut_checked(2 * region.max(h))?;
+        let (mono, rest) = rest.split_at_mut_checked(region)?;
+        let (reference, _) = rest.split_at_mut_checked(h)?;
+        Some(Self {
+            window,
+            grain,
+            tail,
+            ring,
+            scratch,
+            mono,
+            reference,
+        })
+    }
+
+    /// Makes the next hop in `ring` and returns the start frame of the grain it took.
+    fn produce_hop(
+        &mut self,
+        params: &KeyLockParams,
+        src: &mut dyn GrainSource,
+        position_frames: f64,
+        prev_start: i64,
+    ) -> i64 {
+        let hop = params.hop();
+        // Ties go to even, as `Math.Round`; the cast saturates and takes not-a-number to 0, as .NET's does.
+        let nominal = libm::rint(position_frames) as i64;
+        let mut start = nominal;
+        let first = prev_start == NO_GRAIN;
+
+        // The C#'s `long` arithmetic wraps here and in the search; it must not panic.
+        if !first && self.load_reference(src, prev_start.wrapping_add(hop as i64)) >= SILENCE_ENERGY
+        {
+            start = self.search(params, src, nominal);
+        }
+
+        src.read_frames(start, self.grain);
+        // Both halves are a hop of stereo frames: `grain` is a whole (even) window.
+        let Some((head, back)) = self.grain.split_at_checked(2 * hop) else {
+            return start;
+        };
+        let Some((rising, falling)) = self.window.split_at_checked(hop) else {
+            return start;
+        };
+
+        if first {
+            // Nothing to overlap with: the first hop is the source itself, with no fade-in dip.
+            for (r, &g) in self.ring.iter_mut().zip(head) {
+                *r = g;
+            }
+        } else {
+            let frames = self
+                .ring
+                .chunks_exact_mut(2)
+                .zip(self.tail.chunks_exact(2))
+                .zip(head.chunks_exact(2))
+                .zip(rising);
+            for (((ring, tail), grain), &w) in frames {
+                if let ([rl, rr], [tl, tr], [gl, gr]) = (ring, tail, grain) {
+                    *rl = tl + gl * w;
+                    *rr = tr + gr * w;
+                }
+            }
+        }
+        let frames = self
+            .tail
+            .chunks_exact_mut(2)
+            .zip(back.chunks_exact(2))
+            .zip(falling);
+        for ((tail, grain), &w) in frames {
+            if let ([tl, tr], [gl, gr]) = (tail, grain) {
+                *tl = gl * w;
+                *tr = gr * w;
+            }
+        }
+        start
+    }
+
+    /// Reads the previous grain's natural 1x continuation (one hop from `target`) as mono into `reference`; returns
+    /// its energy.
+    fn load_reference(&mut self, src: &mut dyn GrainSource, target: i64) -> f64 {
+        let hop = self.reference.len();
+        let Some(stereo) = self.scratch.get_mut(..2 * hop) else {
+            return 0.0;
+        };
+        src.read_frames(target, stereo);
+        let mut energy = 0.0_f64;
+        for (reference, frame) in self.reference.iter_mut().zip(stereo.chunks_exact(2)) {
+            if let [l, r] = frame {
+                let v = l + r;
+                *reference = v;
+                energy += f64::from(v) * f64::from(v);
+            }
+        }
+        energy
+    }
+
+    /// The grain start within `search_frames` of `nominal` whose first hop best matches `reference` (normalised
+    /// cross-correlation): a decimated coarse pass, then a full-rate pass one coarse step either side of its winner.
+    fn search(&mut self, params: &KeyLockParams, src: &mut dyn GrainSource, nominal: i64) -> i64 {
+        let hop = self.reference.len();
+        let region = self.mono.len();
+        let d = params.correlation_decimation;
+        let region_start = nominal
+            .wrapping_sub(params.search_frames as i64)
+            .wrapping_sub(d as i64);
+        let Some(stereo) = self.scratch.get_mut(..2 * region) else {
+            return nominal;
+        };
+        src.read_frames(region_start, stereo);
+        for (mono, frame) in self.mono.iter_mut().zip(stereo.chunks_exact(2)) {
+            if let [l, r] = frame {
+                *mono = l + r;
+            }
+        }
+        let mono: &[f32] = self.mono;
+        let reference: &[f32] = self.reference;
+
+        let taps = hop / d;
+        let first_offset = d; // region offset of lag nominal - search_frames
+        let coarse_count = 2 * params.search_frames / d + 1;
+
+        let mut energy = 0.0_f64;
+        for &v in mono.iter().skip(first_offset).step_by(d).take(taps) {
+            energy += f64::from(v) * f64::from(v);
+        }
+
+        let mut coarse_best = None;
+        let mut best_score = f64::NEG_INFINITY;
+        for k in 0..coarse_count {
+            let offset = first_offset + k * d;
+            if k > 0 {
+                // Slide the strided energy one coarse step: drop the frame that left, add the one that entered.
+                // Both are inside the region: the last coarse offset plus a hop ends `d` frames short of it.
+                let leaving = mono.get(offset - d).copied().unwrap_or(0.0);
+                let entering = mono.get(offset + (taps - 1) * d).copied().unwrap_or(0.0);
+                let slid = energy + f64::from(entering) * f64::from(entering)
+                    - f64::from(leaving) * f64::from(leaving);
+                // `Math.Max(0, slid)`: a not-a-number stays one, and minus zero becomes zero.
+                energy = if slid <= 0.0 { 0.0 } else { slid };
+            }
+            if energy < MIN_CANDIDATE_ENERGY {
+                continue;
+            }
+
+            let mut cross = 0.0_f64;
+            let candidate = mono.iter().skip(offset).step_by(d);
+            for (&r, &v) in reference.iter().step_by(d).zip(candidate).take(taps) {
+                cross += f64::from(r) * f64::from(v);
+            }
+            let score = cross / maths::sqrt(energy);
+            if score > best_score {
+                best_score = score;
+                coarse_best = Some(offset);
+            }
+        }
+        let Some(coarse_best) = coarse_best else {
+            return nominal;
+        };
+
+        // A coarse winner is at least `d`, so this cannot go below 0.
+        let fine_from = coarse_best.saturating_sub(d);
+        let fine_to = (region - hop).min(coarse_best + d);
+        let mut fine_best = coarse_best;
+        best_score = f64::NEG_INFINITY;
+        for offset in fine_from..=fine_to {
+            let mut cross = 0.0_f64;
+            let mut e = 0.0_f64;
+            for (&r, &v) in reference.iter().zip(mono.iter().skip(offset)) {
+                cross += f64::from(r) * f64::from(v);
+                e += f64::from(v) * f64::from(v);
+            }
+            if e < MIN_CANDIDATE_ENERGY {
+                continue;
+            }
+            let score = cross / maths::sqrt(e);
+            if score > best_score {
+                best_score = score;
+                fine_best = offset;
+            }
+        }
+        region_start.wrapping_add(fine_best as i64)
+    }
 }
 
 impl<S: Samples> KeyLockStretcher<S> {
@@ -46,7 +281,13 @@ impl<S: Samples> KeyLockStretcher<S> {
     /// mono region and reference hop.
     pub fn memory_len(params: &KeyLockParams) -> usize {
         let (window, hop, region) = (params.window_frames, params.hop(), params.region_frames());
-        window + 2 * window + 2 * hop + 2 * hop + 2 * region.max(hop) + region + hop
+        // Saturating, so that an absurd option is `MemoryTooSmall` rather than an overflow.
+        window
+            .saturating_mul(3)
+            .saturating_add(hop.saturating_mul(4))
+            .saturating_add(region.max(hop).saturating_mul(2))
+            .saturating_add(region)
+            .saturating_add(hop)
     }
 
     pub fn new(params: &KeyLockParams, mut memory: S) -> Result<Self, SetupError> {
@@ -58,20 +299,29 @@ impl<S: Samples> KeyLockStretcher<S> {
         {
             return Err(SetupError::BadParameter);
         }
-        if memory.as_mut().len() < Self::memory_len(params) {
+        let Some(used) = memory.as_mut().get_mut(..Self::memory_len(params)) else {
             return Err(SetupError::MemoryTooSmall);
+        };
+        // The C#'s arrays start at zero; lent memory may not.
+        used.fill(0.0);
+        // The window leads the memory. The cosine is taken in `f64` and only the result rounded to `f32`.
+        for (n, w) in used.iter_mut().take(window).enumerate() {
+            let phase = 2.0 * core::f64::consts::PI * n as f64 / window as f64;
+            *w = (0.5 - 0.5 * maths::cos(phase)) as f32;
         }
-        // To port: the Hann window.
         Ok(Self {
             params: *params,
             memory,
+            ring_read: params.hop(),
+            prev_start: NO_GRAIN,
         })
     }
 }
 
 impl<S: Samples> Stretcher for KeyLockStretcher<S> {
     fn reset(&mut self) {
-        // To port.
+        self.prev_start = NO_GRAIN;
+        self.ring_read = self.params.hop();
     }
 
     fn render(
@@ -82,8 +332,36 @@ impl<S: Samples> Stretcher for KeyLockStretcher<S> {
         start_speed: f32,
         end_speed: f32,
     ) -> usize {
-        // To port.
-        let _ = (src, out, position_frames, start_speed, end_speed);
-        0
+        let frames = out.len() / 2;
+        let end = src.frame_count() as i64 - 1;
+        // A not-a-number playhead is not "at the end": it renders, as in the C#.
+        if frames == 0 || *position_frames >= end as f64 {
+            return 0;
+        }
+        let hop = self.params.hop();
+        // `new` checked the length, so this only fails if the lender's slice shrank.
+        let Some(mut buffers) = Buffers::carve(&self.params, self.memory.as_mut()) else {
+            return 0;
+        };
+
+        for (i, frame) in out.chunks_exact_mut(2).enumerate() {
+            if self.ring_read == hop {
+                self.prev_start =
+                    buffers.produce_hop(&self.params, src, *position_frames, self.prev_start);
+                self.ring_read = 0;
+            }
+            if let Some(ready) = buffers.ring.chunks_exact(2).nth(self.ring_read) {
+                frame.copy_from_slice(ready);
+            }
+            self.ring_read += 1;
+
+            // Same per-frame step as the providers' ramped reads.
+            let step = start_speed + (end_speed - start_speed) * ((i + 1) as f32 / frames as f32);
+            *position_frames += f64::from(step);
+            if *position_frames >= end as f64 {
+                return i + 1;
+            }
+        }
+        frames
     }
 }
