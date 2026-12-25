@@ -70,7 +70,7 @@ namespace Sholto.App.Audio.Native
         internal static extern int sh_engine_create(sh_engine_config* config, sh_engine** @out);
 
         /// <summary>
-        ///  Stops the device and frees the engine. Every buffer is given back by the time it returns; no release events follow.
+        ///  Stops the device (or the test loop) and frees the engine. Every buffer is given back by the time it returns; no release events follow.
         ///
         ///  # Safety
         ///
@@ -108,6 +108,30 @@ namespace Sholto.App.Audio.Native
         /// </summary>
         [DllImport(__DllName, EntryPoint = "sh_device_stop", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         internal static extern int sh_device_stop(sh_engine* engine);
+
+        /// <summary>
+        ///  **For tests only; the app never calls it.** Runs the engine on a plain thread of normal priority, with no sound
+        ///  card: one buffer of `frames` frames and `channels` channels (2 or 4) every `frames / sample_rate` seconds, thrown
+        ///  away. It takes the sound side as `sh_device_start` does, so until `sh_test_loop_stop`, `sh_render`,
+        ///  `sh_device_start` and a second start return `SH_ERR_STATE`. `audio_thread_id` stays 0.
+        ///
+        ///  # Safety
+        ///
+        ///  `engine` as for every call.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "sh_test_loop_start", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern int sh_test_loop_start(sh_engine* engine, uint frames, uint channels);
+
+        /// <summary>
+        ///  **For tests only; the app never calls it.** Stops the loop of `sh_test_loop_start` and waits for its thread;
+        ///  `SH_ERR_STATE` if none is running.
+        ///
+        ///  # Safety
+        ///
+        ///  `engine` as for every call.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "sh_test_loop_stop", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern int sh_test_loop_stop(sh_engine* engine);
 
         /// <summary>
         ///  Renders `frames` frames of `channels` interleaved channels into `interleaved`, by the path the device uses.

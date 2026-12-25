@@ -32,4 +32,7 @@ unsafe extern "C" {
         user: *mut c_void,
     ) -> c_int;
     pub fn shd_thread_id() -> u64;
+    pub fn shd_denormals_off() -> u32;
+    pub fn shd_denormals_restore(previous: u32);
+    pub fn shd_sleep_until(nanoseconds: u64);
 }
