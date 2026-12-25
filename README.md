@@ -10,6 +10,13 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
 
+## Testers wanted
+
+**Got a Pioneer DDJ-FLX4 and a Linux computer?** Install Sholto, mix two of your own songs, and
+[tell us what worked and what got in the way](https://github.com/freedomfirst26/sholto/issues/new?template=tester.yml). Ten minutes is plenty, and "I got stuck installing it" is just as useful.
+
+Have a different controller? Only the FLX4 works in today's download. [Tell us which one you have](https://github.com/freedomfirst26/sholto/issues/new?template=tester.yml) so we know what to test next.
+
 ## Features
 
 | Feature | What it does |
@@ -37,7 +44,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
-The Pioneer DDJ-FLX4 is the only controller supported today, and it is optional; everything works from the mouse and keyboard.
+The Pioneer DDJ-FLX4 is the only controller supported today, and mixing needs it: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without it, the mouse and keyboard search, load, play, set cues and loop. The download is about 470 MB.
 
 ### Linux
 
