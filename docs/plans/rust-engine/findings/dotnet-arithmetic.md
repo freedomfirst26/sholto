@@ -69,6 +69,10 @@ Default, AVX-512 off, AVX2 off, FMA off, intrinsics off and tiered compilation o
 
 The .NET results were identical under every configuration above, and with `GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA,-AVX512F` (I did not confirm that the setting changed which code glibc ran). Another glibc version was **not** tried. So compare the two engines on the same machine; `Characterisation/MathFResultTests.cs` will show if a CI machine disagrees.
 
+## Double precision (`Math.*`)
+
+The setup code of the EQ, limiter, filter sweep, key lock window, reverb and gain curves uses `Math.Sin`, `Cos`, `Exp`, `Tan`, `Pow`. Rust `std` against the `libm` crate, 2,000,000 inputs each (`sin`, `cos`, `tan`, `exp`, `log`, `pow(10, x)`): the `f64` results differ in 1% to 10% of inputs, but **none differed after rounding to `f32`**. A value that goes straight to `f32` is therefore safe with either. One that goes through more `f64` arithmetic first (biquad coefficient normalisation) could still differ in the last bit; that was not measured. (This compares Rust with Rust; that Rust `std` equals .NET was shown here only for `sin`, through the kernel tables.)
+
 ## Traps when translating (measured)
 
 | Expression | C# | Rust, obvious spelling |
