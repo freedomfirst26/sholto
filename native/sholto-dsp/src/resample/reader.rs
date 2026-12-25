@@ -288,8 +288,20 @@ fn filter_frame<K: AsRef<[f32]>>(
 /// Eight weights from the fine table, at `base`, `base + step`, ... `None` if a position is outside it.
 #[inline]
 fn stretched_weights(fine: &[f32], base: f32, step: f32, last: f32) -> Option<[f32; LANES]> {
-    let [a, b, c, d] = weights4(fine, base, step, last, f32x4::from_array([0.0, 1.0, 2.0, 3.0]))?;
-    let [e, f, g, h] = weights4(fine, base, step, last, f32x4::from_array([4.0, 5.0, 6.0, 7.0]))?;
+    let [a, b, c, d] = weights4(
+        fine,
+        base,
+        step,
+        last,
+        f32x4::from_array([0.0, 1.0, 2.0, 3.0]),
+    )?;
+    let [e, f, g, h] = weights4(
+        fine,
+        base,
+        step,
+        last,
+        f32x4::from_array([4.0, 5.0, 6.0, 7.0]),
+    )?;
     Some([a, b, c, d, e, f, g, h])
 }
 

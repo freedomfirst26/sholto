@@ -63,6 +63,7 @@ These override `plan.md` where they differ.
 59. **A click hides in the C# seek fade at buffers under 256 frames** (`tests/golden-corpus/results/oddities.md`). Copied, not fixed: both engines get the fix together, before the delay is ever lowered that far.
 60. **A dying tail is slow only offline.** Without the processor's flush-to-zero a tail block took 8 times a loud one (188 against 23 us, still 7 % of the time there is). On a sound card flush-to-zero is on, as in the C# engine, and that is where the limit is now measured. The effects are not changed: adding flushes would break the bit-for-bit match.
 61. **The trial is `docs/plans/rust-engine/trial.md`**, with a fixed mix (`tools/mcp-demo/two_deck_mix.py`) the maintainer can run on each engine and only listen to.
+62. **The speed pass** (`port-notes/w4-v5.md`): key lock, reverb and the stretched read are faster, with every output bit the same. The stretched read uses the `wide` crate, a safe wrapper of the processor's vectors, so `sholto-dsp` still forbids `unsafe`. It brings two small libraries into the sound code; the maintainer may prefer without, at 30 to 45 % more time in that one loop.
 
 ## State
 

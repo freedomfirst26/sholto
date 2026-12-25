@@ -358,6 +358,7 @@ the copy of this file that is in the archive.
 |---|---|---|
 | libm 0.2.16 (<https://github.com/rust-lang/libm>) | maths functions | MIT |
 | rtrb 0.4.1 (<https://github.com/mgeier/rtrb>) | queue between the app and the sound thread | MIT OR Apache-2.0 |
+| wide 1.8.0 (<https://github.com/Lokathor/wide>), with bytemuck 1.25.2 | four numbers at a time in the tempo change | Zlib OR Apache-2.0 OR MIT |
 | The Rust standard library (<https://github.com/rust-lang/rust>) | built into every Rust library | MIT OR Apache-2.0; used under the Apache License 2.0, reproduced above |
 | miniaudio 0.11.24 (<https://github.com/mackron/miniaudio>, unmodified, in `native/vendor/miniaudio`) | opens the sound card | Unlicense OR MIT-0; used under the Unlicense, below |
 
