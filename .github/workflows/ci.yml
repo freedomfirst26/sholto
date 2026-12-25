@@ -1,204 +1,67 @@
+# TEMPORARY, never merge: renders the scenario corpus on the C# engine twice and prints the hashes.
 name: CI
-
-# Build and test on Linux only, but only before code reaches main: PRs into main, pushes to
-# release/** (release candidates), and by hand (gh workflow run ci.yml --ref <branch>). No runs for
-# develop or feature branches.
-# release.yml keeps its own v* tag trigger for releases.
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: ['release/**']
   workflow_dispatch:
-    inputs:
-      build_only:
-        description: Compile everything and stop, without running any test
-        type: boolean
-        default: false
-  workflow_call:      # release.yml runs the same suite before it publishes
 
 permissions:
   contents: read
 
 env:
-  # Microsoft.Testing.Platform sends telemetry unless told not to.
   TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
 jobs:
-  build-and-test:
+  references:
     timeout-minutes: 15
-    # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
-
     steps:
       - uses: actions/checkout@v7
-
-      # Seconds, and needs no build: the tests of the repository's own scripts, and the website's links and weights.
-      - name: Scripts and website
-        run: |
-          python3 -m unittest discover -s tools/privacy
-          python3 -m unittest discover -s tools/ship
-          python3 -m unittest discover -s tools/dev
-          python3 site/check.py
-
       - uses: ./.github/actions/setup-sholto
-
       - name: Build
-        run: dotnet build Sholto.slnx -c Release -nologo
-
-      # Native Microsoft.Testing.Platform (global.json opts dotnet test into it): every test module of the solution,
-      # four at a time (the runner has 4 vCPUs), without the Timing category. A module that hangs for 5 min is dumped.
-      - name: Test
-        if: ${{ !inputs.build_only }}
-        run: >-
-          dotnet test --solution Sholto.slnx -c Release --no-build
-          --max-parallel-test-modules 4
-          --filter-not-trait "Category=Timing"
-          --hangdump --hangdump-timeout 5m
-          --report-trx --results-directory TestResults
-
-      # Tests that assert or log wall-clock time run alone: one module at a time, one test at a time, so other tests do
-      # not take their CPU. Exit code 8 is "zero tests ran": most modules have no Timing test. Accepted cost: a module
-      # that loses its last Timing test also passes here silently. Its own results directory, because TRX file names
-      # (<assembly>_<tfm>_<arch>.trx) would otherwise overwrite the first pass's.
-      - name: Test (Timing)
-        if: ${{ !inputs.build_only }}
-        run: >-
-          dotnet test --solution Sholto.slnx -c Release --no-build
-          --max-parallel-test-modules 1
-          --filter-trait "Category=Timing" --parallel none
-          --ignore-exit-code 8
-          --hangdump --hangdump-timeout 5m
-          --report-trx --results-directory TestResults/timing
-
-      - name: Upload test results
-        if: ${{ !inputs.build_only && (always()) }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results-trx
-          path: TestResults/**/*.trx
-          if-no-files-found: ignore
-
-      # Hang dumps run to hundreds of MB, so they are uploaded only when a step failed.
-      - name: Upload hang dumps
-        if: ${{ !inputs.build_only && (failure()) }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-hang-dumps
-          path: TestResults/**/*.dmp
-          if-no-files-found: ignore
-
-  # The Rust sound engine (native/). Its own job: it needs no .NET.
-  native:
-    timeout-minutes: 20
-    runs-on: ubuntu-24.04
-    env:
-      # The exact release. rust-toolchain.toml only says "stable"; change both together.
-      RUSTUP_TOOLCHAIN: '1.97.0'
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Rust toolchain
-        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: native
-
-      - name: Format
-        run: cargo fmt --all --manifest-path native/Cargo.toml --check
-
-      - name: Lint
-        run: cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
-
-      # sholto-dsp is no_std. Only maths.rs may reach std (for the system's maths library); nothing may reach an
-      # allocator. (lib.rs names std for its unit tests.)
-      - name: Sound code has no allocator
+        run: dotnet build tools/Sholto.Interface.Bench/Sholto.Interface.Bench.csproj -c Release -nologo
+      - name: Render twice
         run: |
-          cd native/sholto-dsp/src
-          if grep -rnE 'extern +crate +alloc|(std|alloc)::(vec|boxed|string|collections|rc|sync)|(Vec|Box|String)::|(vec|format)!' .; then
-            echo "sholto-dsp must not allocate"; exit 1
-          fi
-          if grep -rnE 'extern +crate +std' . | grep -vE '^\./(maths|lib)\.rs:'; then
-            echo "only maths.rs may name std"; exit 1
-          fi
-
-      - name: Build
-        run: cargo build --release --manifest-path native/Cargo.toml --workspace
-
-      # build.rs writes the C# declarations; what is committed must be what it writes.
-      - name: C# declarations are current
+          status=0
+          for run in first second; do
+            dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- \
+              play-script tests/golden-corpus/scripts --out "$RUNNER_TEMP/$run" > "$RUNNER_TEMP/$run.log" 2>&1 || status=1
+          done
+          grep -vE '^\[|: loaded |handover|stem-mix' "$RUNNER_TEMP/first.log" || true
+          echo "--- second run, last lines"; tail -n 3 "$RUNNER_TEMP/second.log"
+          echo "--- compare"
+          diff -rq "$RUNNER_TEMP/first" "$RUNNER_TEMP/second" && echo "both runs identical" || { echo "RUNS DIFFER"; status=1; }
+          echo "--- sha256"
+          (cd "$RUNNER_TEMP/first" && sha256sum * && du -cb * | tail -1)
+          exit $status
+      - name: Summarise
+        if: always()
         run: |
-          changed=$(git status --porcelain -- src/Sholto.App.Audio.Native/NativeMethods.g.cs)
-          if [ -n "$changed" ]; then
-            git diff -- src/Sholto.App.Audio.Native/NativeMethods.g.cs
-            echo "NativeMethods.g.cs is out of date: build native/ and commit it"; exit 1
-          fi
-
-      - name: Test
-        if: ${{ !inputs.build_only }}
-        run: cargo test --manifest-path native/Cargo.toml --workspace
-
-      - name: Licences and advisories
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          manifest-path: native/Cargo.toml
-
-      - name: Upload the library
-        uses: actions/upload-artifact@v7
-        with:
-          name: libsholto_engine
-          path: native/target/release/libsholto_engine.so
-
-  # The stand-alone sound card probe (native/probe, its own workspace). Does nothing where the folder is absent.
-  native-probe:
-    timeout-minutes: 15
-    runs-on: ubuntu-24.04
-    env:
-      RUSTUP_TOOLCHAIN: '1.97.0'
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Is there a probe
-        id: probe
-        run: |
-          if [ -f native/probe/Cargo.toml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
-
-      - name: Rust toolchain and zig
-        if: steps.probe.outputs.present
-        run: |
-          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
-          pip3 install --break-system-packages cargo-zigbuild ziglang
-
-      - name: Format and lint
-        if: steps.probe.outputs.present
-        working-directory: native/probe
-        run: |
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-
-      - name: Test
-        if: ${{ steps.probe.outputs.present && !inputs.build_only }}
-        working-directory: native/probe
-        run: cargo test
-
-      # Built against C library 2.31, so it runs on older systems than the runner.
-      - name: Build
-        if: steps.probe.outputs.present
-        working-directory: native/probe
-        run: cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
-
-      - name: Upload the probe
-        if: steps.probe.outputs.present
-        uses: actions/upload-artifact@v7
-        with:
-          name: sholto-rt-probe
-          path: native/probe/target/x86_64-unknown-linux-gnu/release/sholto-rt-probe
-          if-no-files-found: error
+          cat > "$RUNNER_TEMP/summary.py" <<'PY'
+          import array, glob, json, math, os, sys
+          out, scripts = sys.argv[1], sys.argv[2]
+          for path in sorted(glob.glob(os.path.join(out, '*.f32'))):
+              name = os.path.basename(path)[:-4]
+              j = json.load(open(os.path.join(scripts, name + '.json')))
+              a = array.array('f'); a.frombytes(open(path, 'rb').read())
+              s = array.array('d'); s.frombytes(open(path[:-4] + '.state.f64', 'rb').read())
+              frames = sum(x['frames'] for x in j['steps'] if x['op'] == 'render')
+              bad = sum(1 for v in a if not math.isfinite(v))
+              peak = max((abs(v) for v in a if math.isfinite(v)), default=0)
+              n = j['decks'] * 5
+              last = [s[len(s) - n + d * 5:len(s) - n + d * 5 + 4].tolist() for d in range(j['decks'])]
+              print(f"{name}: samples {len(a)}/{frames * j['channels']} blocks {len(s) // n} peak {peak:.4f} nonfinite {bad} last(pos,playing,loaded,ends) {last}")
+          PY
+          python3 -I "$RUNNER_TEMP/summary.py" "$RUNNER_TEMP/first" tests/golden-corpus/scripts
+          echo "--- seek and end-of-track positions per block"
+          python3 -I - "$RUNNER_TEMP/first" <<'PY'
+          import array, os, sys
+          for name in ('seek-declick', 'end-of-track-forward', 'end-of-track-stems', 'handover-paused'):
+              s = array.array('d'); s.frombytes(open(os.path.join(sys.argv[1], name + '.state.f64'), 'rb').read())
+              seen, previous = [], None
+              for i in range(0, len(s), 5):
+                  key = (s[i + 1], s[i + 2], s[i + 3])
+                  jump = previous is None or key != previous[1] or abs(s[i] - previous[0] - 1024) > 1
+                  if jump: seen.append((i // 5, s[i], key))
+                  previous = (s[i], key)
+              print(name, seen[:30])
+          PY
