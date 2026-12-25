@@ -22,7 +22,7 @@ cc = "1.2"
 csbindgen = "1.9.8"
 # The command-line player.
 hound = "3.5.1"
-serde_json = "1.0"
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
 # Tests only. Default features would switch the allocation check off in release builds.
 assert_no_alloc = { version = "1.1.2", default-features = false }
 proptest = { version = "1", default-features = false, features = ["std"] }
