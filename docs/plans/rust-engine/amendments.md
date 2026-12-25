@@ -66,25 +66,23 @@ These override `plan.md` where they differ.
 62. **The speed pass** (`port-notes/w4-v5.md`): key lock, reverb and the stretched read are faster, with every output bit the same. The stretched read uses the `wide` crate, a safe wrapper of the processor's vectors, so `sholto-dsp` still forbids `unsafe`. It brings two small libraries into the sound code; the maintainer may prefer without, at 30 to 45 % more time in that one loop.
 63. **After the speed pass** (four decks on stems with Key lock, means of 4 runs, this cloud machine): 5.8 % of the time in C#, 2.7 % in Rust; with every effect 6.7 % against 3.9 %. Longest wait between blocks over 150 s with .NET busy: 168 ms and 25 late in C#; 24 ms and 2 late, then 6.3 ms and none, in Rust (6.5 ms with .NET idle). The one 24 ms wait did not repeat; both ran at normal priority on two shared cores, so the machine is the likely cause, but that is not proven. The app asks for real-time priority.
 
-## State
+## State: built and tested, waiting for the maintainer
 
-| Package | State |
+Every package is merged. Run 51862443321, on the last change to any code, passed in full.
+
+| Check | Result |
 |---|---|
-| G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
-| G0 | merged; compiles; its tests wait for the final pass |
-| W1-E | merged; compiles; its test waits for the final pass |
-| W1-B | merged; compiles; scripts never rendered yet |
-| W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
-| W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
-| W4-V2 | merged; compiles; two faults it found are fixed; not run |
-| W4-T | merged; every C# sound test has a Rust equivalent, a reason to stay in C#, or a place in the speed pass; not run |
-| W1-A | merged; compiles; reviewed, no problem found; 253 vector files byte-identical before and after (run 51848070209) |
-| W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
-| W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
-| W2-R2 | merged; compared with the C# by a second reader; not run |
-| W2-R3 | merged; compared with the C# by a second reader; not run |
-| W2-D | merged; compiles; the C# declarations compile alone; not run |
-| W3-N2 | merged; compiles; reviewed; never run on a real card |
-| W3-X | merged; all 44 scripts rendered twice on the C# engine with equal bytes |
-| W3-N1 | merged; compiles; core read against the C#; not run |
-| W3-N3 | merged; compiles; reviewed; `SHOLTO_AUDIO_ENGINE=native` picks the engine; not run |
+| C# tests | 7,781 passed, 0 failed, 1 skipped; timing tests 19 of 19 |
+| Rust tests | 430 passed, 0 failed |
+| The same sound on both engines | 44 of 44 scenarios and the 172 s song, every sample, on two machines |
+| Random and hostile input | no fault in about 390 million frames, nor in the fuzz targets' short runs |
+| Speed and pauses | amendments 57, 60, 62 and 63 |
+
+Not done yet:
+
+- **Nothing has played on a real sound card.** `trial.md` is for that, and the maintainer does it.
+- The 8-hour soak and hour-long fuzzing. The longest soak so far is 150 seconds.
+- `release.yml` and `install.sh` have only been read, not run.
+- The Settings row has not been looked at.
+
+Before this branch goes to `develop`: amendments 11 (an e-mail address in miniaudio's header), 40 (the export from `c8a67abb`, and whether `native` is a required check) and 53 (fuzzing before a release), and removing `docs/plans/rust-engine`.
