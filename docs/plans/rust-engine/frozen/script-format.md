@@ -33,7 +33,7 @@ There is no level B: the sinc read is reachable bit for bit (`findings/dotnet-ar
 ## Orders
 
 Names follow the draft C ABI (`sh_deck_<op>`, `sh_bus_<op>`). Buffers are named sources instead of pointers, and
-effects are named by id instead of number (the number is for the ABI to fix).
+effects are named by id instead of number (the ABI number is the position in the chain table below, from 0).
 
 | `op` | Fields | Notes |
 |---|---|---|
@@ -65,7 +65,7 @@ The recording tap, device orders and events other than end of track are not in s
 
 ### Effects and parameters
 
-Listed in chain order. Every effect also has `100` = Mix (0 to 1, default 1).
+Listed in chain order (trim = 0 to filter = 9). The ranges are the effect table's; not every effect class enforces them. Every effect also has `100` = Mix (0 to 1, default 1).
 
 | `effect` | `param`: name, range, default |
 |---|---|
