@@ -103,6 +103,12 @@ left sample, then one for the right, frame by frame.
 
 **`silence`**: zeros.
 
+**`wav`** (an addition, for real music; no script in `scripts/` uses it): `path` names a WAV file, relative to the folder
+the script is in. The file must be RIFF/WAVE, format tag 1 (PCM), 16 bits, 2 channels, 48000 Hz, with at least one
+frame, whole frames only, at most ten minutes; anything else, or a missing file, is an error. Each sample is the signed
+little-endian 16-bit integer converted to `f32` and divided by `32768.0`, which is exact, so both players make the same
+bits. There is no `frames` field: the length is the file's. A `wav` may also be a part of `stems`.
+
 **`stems`**: four sources in the order drums, vocals, bass, other. Each part has its own seed and length.
 
 **Check value.** `tones`, seed 1, partials (110, 0.22), (1200, 0.18), (7500, 0.10), noise 0.01: the first six `f32`

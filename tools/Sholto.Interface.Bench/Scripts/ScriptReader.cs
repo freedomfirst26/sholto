@@ -15,6 +15,7 @@ public sealed class ScriptReader : IScriptReader
 
         var script = new ScriptDocument(
             root.GetProperty("name").GetString() ?? throw new InvalidDataException("the script has no name"),
+            Path.GetDirectoryName(Path.GetFullPath(path)) ?? throw new InvalidDataException("the script has no folder"),
             root.GetProperty("decks").GetInt32(),
             root.GetProperty("channels").GetInt32(),
             root.GetProperty("block_frames").GetInt32(),

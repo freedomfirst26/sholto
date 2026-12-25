@@ -31,6 +31,6 @@ public sealed class PlayScriptCommandFactory(ILogFactory logs)
         var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions { Enabled = false }),
             Options.Create(new GainStagingOptions()));
         var rigs = new ManagedScriptRigFactory(playbacks, routers, new SoundFlowDeckFormat());
-        return new PlayScriptCommand(new ScriptReader(), new ScriptPlayer(rigs, new ScriptSignals(), new SeekTimeFinder()), output);
+        return new PlayScriptCommand(new ScriptReader(), new ScriptPlayer(rigs, new ScriptSignals(), new ScriptWavReader(), new SeekTimeFinder()), output);
     }
 }

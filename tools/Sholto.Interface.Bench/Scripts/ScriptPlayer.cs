@@ -17,12 +17,14 @@ namespace Sholto.Interface.Bench.Scripts;
 /// <para><b>End of track.</b> The SoundFlow backend never raises <c>EndOfTrack</c>; its player stops by itself when its
 /// source runs out. The count in the state file is therefore of blocks a deck began playing and ended stopped.</para>
 /// </remarks>
-public sealed class ScriptPlayer(IScriptRigFactory rigs, IScriptSignals signals, ISeekTimeFinder seekTimes) : IScriptPlayer
+public sealed class ScriptPlayer(IScriptRigFactory rigs, IScriptSignals signals, IScriptWavReader wavs, ISeekTimeFinder seekTimes)
+    : IScriptPlayer
 {
     private const int SampleRate = 48000;
 
     private readonly IScriptRigFactory _rigs = rigs;
     private readonly IScriptSignals _signals = signals;
+    private readonly IScriptWavReader _wavs = wavs;
     private readonly ISeekTimeFinder _seekTimes = seekTimes;
 
     public void Play(ScriptDocument script, Stream samples, Stream state)
@@ -65,7 +67,7 @@ public sealed class ScriptPlayer(IScriptRigFactory rigs, IScriptSignals signals,
         {
             case "load_track":
                 deck.ResetStemGains();
-                playback.LoadTrack(new AudioSamples(new PooledBuffer<float>(Signal(Source(script, Text(step, "track")))), SampleRate, 2));
+                playback.LoadTrack(new AudioSamples(new PooledBuffer<float>(Signal(script, Source(script, Text(step, "track")))), SampleRate, 2));
                 playback.SetSpeed(deck.Speed);
                 playback.SetKeyLock(deck.KeyLock);
                 break;
@@ -131,7 +133,7 @@ public sealed class ScriptPlayer(IScriptRigFactory rigs, IScriptSignals signals,
     {
         var playback = deck.Playback;
         var source = Source(script, Text(step, "stems"));
-        var parts = source.GetProperty("parts").EnumerateArray().Select(Signal).ToArray();
+        var parts = source.GetProperty("parts").EnumerateArray().Select(part => Signal(script, part)).ToArray();
         if (parts.Length != 4) throw new InvalidDataException("a stems source has four parts");
 
         // The backend decides for itself from whether the deck is playing; a script that says otherwise asks for
@@ -188,9 +190,11 @@ public sealed class ScriptPlayer(IScriptRigFactory rigs, IScriptSignals signals,
     private JsonElement Source(ScriptDocument script, string name) =>
         script.Sources.TryGetValue(name, out var source) ? source : throw new InvalidDataException($"no source named '{name}'");
 
-    private float[] Signal(JsonElement source)
+    private float[] Signal(ScriptDocument script, JsonElement source)
     {
         string kind = Text(source, "kind");
+        // A file's length is its own; only the generators are told one. A relative path is relative to the script.
+        if (kind == "wav") return _wavs.Read(Path.Combine(script.Folder, Text(source, "path")));
         int frames = source.GetProperty("frames").GetInt32();
         return kind switch
         {

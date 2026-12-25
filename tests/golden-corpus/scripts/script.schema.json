@@ -47,18 +47,22 @@
       "type": "object", "additionalProperties": false, "required": ["kind", "frames"],
       "properties": { "kind": { "const": "silence" }, "frames": { "$ref": "#/$defs/frames" } }
     },
+    "wav": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "path"],
+      "properties": { "kind": { "const": "wav" }, "path": { "type": "string" } }
+    },
     "stems": {
       "type": "object", "additionalProperties": false, "required": ["kind", "parts"],
       "properties": {
         "kind": { "const": "stems" },
         "parts": {
           "type": "array", "minItems": 4, "maxItems": 4,
-          "items": { "oneOf": [{ "$ref": "#/$defs/tones" }, { "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/clicks" }, { "$ref": "#/$defs/silence" }] }
+          "items": { "oneOf": [{ "$ref": "#/$defs/tones" }, { "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/clicks" }, { "$ref": "#/$defs/silence" }, { "$ref": "#/$defs/wav" }] }
         }
       }
     },
     "source": {
-      "oneOf": [{ "$ref": "#/$defs/tones" }, { "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/clicks" }, { "$ref": "#/$defs/silence" }, { "$ref": "#/$defs/stems" }]
+      "oneOf": [{ "$ref": "#/$defs/tones" }, { "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/clicks" }, { "$ref": "#/$defs/silence" }, { "$ref": "#/$defs/wav" }, { "$ref": "#/$defs/stems" }]
     },
     "step": {
       "oneOf": [
