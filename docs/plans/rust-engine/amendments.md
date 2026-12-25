@@ -18,6 +18,9 @@ These override `plan.md` where they differ.
 14. **Standing mandate.** The maintainer is away and asked for best-guess decisions that keep the build moving. Decisions made for him are listed here with the reason.
 15. **G0: the system report stays as it is.** The longest stop is in the log line only. Showing it in the report touches the bus and the screens, and the log is what the gate reads.
 16. **G0: load-stall cannot show the listener's cost,** because Bench never starts the reporter. Final pass: compare late callbacks in the real app with timing on and off instead.
+17. **Wave 2 starts before wave 1 ends.** It needs only the Rust skeleton, the arithmetic findings and the vector format, all merged. The vectors themselves arrive later; tests are written against the format and skip with a clear message only while the vector folder is missing. The final pass must run them for real: a skipped vector test counts as a failure there.
+18. **Port notes** go in `docs/plans/rust-engine/port-notes/<package>.md`, one file per package, instead of one shared `PORT-NOTES.md`.
+19. **Oldest Linux: glibc 2.31** (Ubuntu 20.04, Debian 11). The maintainer was not here to choose; this is the widest reach that costs nothing extra to build.
 
 ## State
 
@@ -26,4 +29,5 @@ These override `plan.md` where they differ.
 | G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
 | G0 | merged; compiles; its tests wait for the final pass |
 | W1-E | merged; compiles; its test waits for the final pass |
-| W1-A, W1-B, W1-C, W1-X | started |
+| W1-A, W1-B, W1-C, W1-X | started; first parts of B, C and X merged |
+| W2-R1 to R7, W2-D | started |
