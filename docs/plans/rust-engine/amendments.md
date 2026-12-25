@@ -21,6 +21,8 @@ These override `plan.md` where they differ.
 17. **Wave 2 starts before wave 1 ends.** It needs only the Rust skeleton, the arithmetic findings and the vector format, all merged. The vectors themselves arrive later; tests are written against the format and skip with a clear message only while the vector folder is missing. The final pass must run them for real: a skipped vector test counts as a failure there.
 18. **Port notes** go in `docs/plans/rust-engine/port-notes/<package>.md`, one file per package, instead of one shared `PORT-NOTES.md`.
 19. **Oldest Linux: glibc 2.31** (Ubuntu 20.04, Debian 11). The maintainer was not here to choose; this is the widest reach that costs nothing extra to build.
+20. **Maths comes from the system library, through `sholto-dsp::maths`,** not the `libm` crate the plan named. Measured: `libm` differs from .NET in up to 14% of inputs, the system library in none. The module is the only place in the crate that can name `std`, so an allocation elsewhere still fails to compile. With this, level C units should aim for level A on one machine; the tolerance stays C because another C library may round differently.
+21. **Varispeed must be bit-identical (level A),** since W1-B reached it with a scalar copy.
 
 ## State
 

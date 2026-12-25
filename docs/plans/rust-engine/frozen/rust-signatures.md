@@ -51,9 +51,10 @@ pub fn sinc_read<K: AsRef<[f32]>, W: Samples>(kernel: &SincKernel<K>, work: &mut
 ## Copying .NET's arithmetic
 
 - `Math.Round` rounds halves to even: use `libm::rint`, never `round`.
-- `MathF` functions call the C library's `f32` functions. `libm`'s `f32` versions can differ in the last bit; check
-  against the table from the characterisation tests, and consider computing in `f64` and rounding once
-  (as `fx::tempo::five_ms_gain_alpha` does).
+- `Math`/`MathF` functions (`Tanh`, `Tan`, `Exp`, `Log`, `Pow`, `Sin`, `Cos`, `Sqrt`): call `crate::maths`, which uses
+  the same system library as .NET and matches it bit for bit. Never the `libm` crate for these. `libm` stays for
+  `rint`, `ceil`, `floor` and `fabs`, which are exact.
+- `MathF.Max`/`Min` return a not-a-number from either side: `maths::maxf`/`minf`, not `f32::max`/`min`.
 - `Math.Clamp` passes a not-a-number through; `f32::clamp` does too, `max`/`min` chains do not.
 - No `mul_add` (denied by `native/clippy.toml`).
 

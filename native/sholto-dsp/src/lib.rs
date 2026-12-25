@@ -1,6 +1,6 @@
 //! All of Sholto's per-sample sound code.
 //!
-//! There is no `std` and no allocator: every unit is handed its working memory when it is built (anything that is
+//! There is no allocator, and no `std` outside `maths`: every unit is handed its working memory when it is built (anything that is
 //! `AsRef`/`AsMut` of a slice, so a borrowed slice in a test and a boxed slice in the engine both work), and says how
 //! much it needs through an associated `*_len` function.
 //!
@@ -23,6 +23,7 @@ extern crate std;
 pub mod bus;
 pub mod fx;
 pub mod grain;
+pub mod maths;
 pub mod resample;
 pub mod source;
 pub mod stretch;

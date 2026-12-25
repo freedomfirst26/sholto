@@ -28,5 +28,5 @@ pub fn flush_denormals(state: &mut [f32]) {
 }
 
 pub fn db_to_gain(db: f64) -> f64 {
-    libm::pow(10.0, db / 20.0)
+    crate::maths::pow(10.0, db / 20.0)
 }
