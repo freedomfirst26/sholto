@@ -50,6 +50,7 @@ These override `plan.md` where they differ.
 46. **W4-V2 and W4-V3 start before the engine is finished:** they are written against the frozen interface and compiled, and run only in the final pass. The setting in the app (W5-T) follows W3-N3. Until the maintainer has tried the engine, it gets no line in the README, the CHANGELOG or the features page.
 47. **Two interface tests were written against the empty engine** and expected a lent buffer back at once. The real engine keeps it until an unload or a new track, which is right; the tests now say so.
 48. **The echo's tempo rule lives in the engine:** it takes the deck's tempo when switched on and follows it only while on, as `DeckMixer` does in C#. So `includeEcho` needs no place in the interface.
+49. **The comparison is prepared before the engine switch is finished:** the CI job for the 44 scripts (W4-V1) and the real-song script (W4-S) need only the finished engine and the C# script player. They are run in the final pass.
 
 ## State
 
