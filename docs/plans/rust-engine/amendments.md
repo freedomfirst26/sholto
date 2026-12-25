@@ -26,6 +26,8 @@ These override `plan.md` where they differ.
 22. **Denormals: as today, in both places.** On the sound card thread the C# engine already runs with flush-to-zero and denormals-are-zero, because miniaudio sets them; W3-N2 keeps that. Offline rendering (`sh_render` from a test or the CLI) runs without them, like today's offline renders, so the bit-for-bit comparison is like for like. `sh_render` itself never touches the CPU's flags.
 23. **Percentiles for the timing summary** are worked out on the C# side (W3-N3) from the histogram snapshot, reusing `CallbackTimingSnapshot`.
 24. **A known oddity is kept.** With an effect mix other than 1, the trans gate works out each 256-frame piece from the same playhead, so its timing inside a buffer is slightly off. The C# does it, so the Rust does too: the trial is about hearing no difference. Note it as a bug for both engines later.
+25. **Accepted from W1-C:** `serde_json` as a test-only crate; the licence exception for `unicode-ident` (build time only); the two third-party CI actions, pinned to a commit by W3-P; `stable` in `rust-toolchain.toml` with CI on 1.97.0; a text search that stops allocating types and `std` outside `maths.rs`, in place of the no-`std` target build. The compiler still refuses a plain `Vec`.
+26. **The time-per-block limit and the denormal timing test** (plan section 5) belong to W4-V3.
 
 ## State
 
@@ -35,7 +37,9 @@ These override `plan.md` where they differ.
 | G0 | merged; compiles; its tests wait for the final pass |
 | W1-E | merged; compiles; its test waits for the final pass |
 | W1-B | merged; compiles; scripts never rendered yet |
-| W1-A, W1-C, W1-X | started; first parts of C and X merged |
+| W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
+| W1-A, W1-X | started; first part of X merged |
+| W3-P | started |
 | W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
 | W2-R1, R3, W2-D | started |
