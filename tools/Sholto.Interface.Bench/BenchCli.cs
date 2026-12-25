@@ -37,6 +37,7 @@ namespace Sholto.Interface.Bench;
 /// <param name="autoGain">Proves auto gain levels two tracks of different loudness.</param>
 /// <param name="loadStall">Measures whether loading a track and its stems on one deck stalls the other deck's audio.</param>
 /// <param name="exportVectors">Writes the reference vectors the Rust sound engine is checked against.</param>
+/// <param name="playScript">Plays engine scenario scripts, for comparing the two sound engines.</param>
 internal sealed class BenchCli(
     IScenarioFactory scenarioFactory,
     IOfflineRenderer offlineRenderer,
@@ -52,7 +53,8 @@ internal sealed class BenchCli(
     Channels.IChannelTestCommand channelTest,
     AutoGain.IAutoGainCommand autoGain,
     LoadStall.ILoadStallCommand loadStall,
-    Vectors.IExportVectorsCommand exportVectors)
+    Vectors.IExportVectorsCommand exportVectors,
+    Scripts.IPlayScriptCommand playScript)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -80,6 +82,7 @@ internal sealed class BenchCli(
                 "autogain" => autoGain.Run(args[1..]),
                 "load-stall" => loadStall.Run(args[1..]),
                 "export-vectors" => exportVectors.Run(args[1..]),
+                "play-script" => playScript.Run(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -124,6 +127,8 @@ internal sealed class BenchCli(
                           plays each through a deck with auto gain off then on, measures the WAVs with ffmpeg ebur128;
                           exit 0 when the two land within 1 LU with auto gain on)
               export-vectors --out <dir>   (writes the sound units' inputs and outputs for the Rust port to check itself against)
+              play-script <script.json | folder> --out <dir> [--engine managed|native]   (plays engine scenario scripts and writes
+                          <name>.f32 and <name>.state.f64 for each, to compare with the Rust command line tool's)
               latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 
