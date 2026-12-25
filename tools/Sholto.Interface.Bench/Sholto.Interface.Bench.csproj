@@ -33,6 +33,7 @@
     <ProjectReference Include="..\..\src\Sholto.Music\Sholto.Music.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Audio\Sholto.App.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.App.Audio.Native\Sholto.App.Audio.Native.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.BeatTracking\Sholto.App.BeatTracking.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Dsp\Sholto.App.Dsp.csproj" />
@@ -47,6 +48,13 @@
          rendering (Bench builds its own deck format in BenchDeckFactory.DeckFormat,
          so it needs SoundFlow's types directly). Version pinned to match Sholto.App.Audio. -->
     <PackageReference Include="SoundFlow" Version="1.4.2" />
+  </ItemGroup>
+
+  <!-- The Rust engine's library, for the commands' engine native option, when it has been built (cargo build release, in
+       native). Without it those commands fail with a message saying so. Copied on to projects that reference this one. -->
+  <ItemGroup>
+    <None Include="..\..\native\target\release\libsholto_engine.so" Condition="Exists('..\..\native\target\release\libsholto_engine.so')"
+          Link="libsholto_engine.so" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

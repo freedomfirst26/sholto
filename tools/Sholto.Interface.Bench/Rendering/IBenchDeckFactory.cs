@@ -1,5 +1,6 @@
 using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Playback;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -17,4 +18,7 @@ public interface IBenchDeckFactory : IDeckFactory
 
     /// <summary>The concrete Deck, not wrapped in its ports.</summary>
     Deck CreateDeck();
+
+    /// <summary>The same Deck over <paramref name="playback"/>, for an engine that builds its own.</summary>
+    Deck CreateDeck(IDeckPlayback playback);
 }

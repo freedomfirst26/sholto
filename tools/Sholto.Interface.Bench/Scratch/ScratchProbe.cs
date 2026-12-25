@@ -1,6 +1,5 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Output;
-using Sholto.App.Audio.Recording;
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Analysis.Stems;
@@ -53,6 +52,8 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         var track = _ramp.Build(trackFrames);
 
         var render = _hosts.Create().OpenRender();
+        // Declared first, so it goes after the session has unloaded its decks.
+        using var engine = render.Engine;
         using var session = render.Session;
         var deck = session.Deck1;
         // Through the deck session, as a real load goes: the core works the platter only on a track it knows of.
@@ -70,7 +71,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         deck.Play();
         float playSpeed = deck.PlaybackSpeed;
 
-        var router = _routers.Create(render.Engine, format, [session.Deck1.EngineDeck(), session.Deck2.EngineDeck()], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        var bus = engine.CreateOutput(format, [session.Deck1, session.Deck2], _routers);
         var gestures = session.Gestures;
         var clock = gestures.Clock;
         var start = clock.Now;
@@ -116,8 +117,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
             }
             else
             {
-                Array.Clear(buffer);
-                router.Process(buffer, channels);
+                bus.Render(buffer, channels);
                 for (int f = 0; f < wind.AudioBufferFrames; f++) output.Add(buffer[f * channels]);
                 nextAudio += bufferMs;
             }

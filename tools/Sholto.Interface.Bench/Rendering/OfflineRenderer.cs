@@ -1,11 +1,9 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
-using Sholto.App.Audio.Recording;
 using Sholto.App.Dsp;
-using SoundComponent = SoundFlow.Abstracts.SoundComponent;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.Scenario;
 
 namespace Sholto.Interface.Bench.Rendering;
@@ -30,24 +28,24 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
 
     public void Render(
         IReadOnlyList<Deck> decks,
-        SfEngine engine,
+        IBenchEngine engine,
         AudioFormat deviceFormat,
         TimeSpan duration,
         string outWavPath)
     {
-        var router = routerFactory.Create(engine, deviceFormat, [.. decks.Select(d => d.EngineDeck())], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        var output = engine.CreateOutput(deviceFormat, decks, routerFactory);
         using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         long totalFrames = (long)(duration.TotalSeconds * deviceFormat.SampleRate);
-        RenderFrames(router, writer, totalFrames, deviceFormat.Channels);
+        RenderFrames(output, writer, totalFrames, deviceFormat.Channels);
     }
 
     /// <summary>Pulls exactly <paramref name="frameCount"/> frames from
-    /// <paramref name="router"/> and appends them to <paramref name="writer"/>.
+    /// <paramref name="output"/> and appends them to <paramref name="writer"/>.
     /// Factored out of <see cref="Render"/> so a scenario's "wait N seconds" step
     /// can render incrementally between other steps (load/gain/crossfader changes
     /// take effect between calls) instead of only ever rendering one fixed span
     /// up front.</summary>
-    public void RenderFrames(SoundComponent router, WavWriter writer, long frameCount, int channels)
+    public void RenderFrames(IBenchOutput output, WavWriter writer, long frameCount, int channels)
     {
         var buffer = new float[FramesPerBuffer * channels];
         long framesWritten = 0;
@@ -55,10 +53,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
         {
             int frames = (int)Math.Min(FramesPerBuffer, frameCount - framesWritten);
             var span = buffer.AsSpan(0, frames * channels);
-            // The router ADDS its mix into the span, so a reused buffer must be
-            // zeroed first or every buffer is a running sum of all before it.
-            span.Clear();
-            router.Process(span, channels);
+            output.Render(span, channels);
             writer.WriteInterleaved(span);
             framesWritten += frames;
         }
@@ -73,12 +68,12 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
     /// are unloaded before it returns or throws, so no source file is left open.</summary>
     public void RenderScenario(BenchScenario scenario, AudioFormat deviceFormat, string outWavPath)
     {
-        var engine = benchDeck.CreateEngine();
+        using var engine = benchDeck.CreateEngine();
         var deck1 = benchDeck.Create(engine);
         var deck2 = benchDeck.Create(engine);
         try
         {
-            var router = routerFactory.Create(engine, deviceFormat, [deck1.EngineDeck(), deck2.EngineDeck()], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+            var output = engine.CreateOutput(deviceFormat, [deck1, deck2], routerFactory);
             using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
 
             var runner = new Scenario.ScenarioRunner(
@@ -86,7 +81,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
                 advance: span =>
                 {
                     long frames = (long)(span.TotalSeconds * deviceFormat.SampleRate);
-                    RenderFrames(router, writer, frames, deviceFormat.Channels);
+                    RenderFrames(output, writer, frames, deviceFormat.Channels);
                 },
                 crossfade);
             runner.Run(scenario);

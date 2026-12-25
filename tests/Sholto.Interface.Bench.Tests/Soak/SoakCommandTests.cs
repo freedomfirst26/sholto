@@ -25,6 +25,19 @@ public sealed class SoakCommandTests
     }
 
     [Fact]
+    [Trait("Category", "Timing")]
+    public void TwoMinutes_OfEveryLoad_OnTheRustEngine_HaveNoFaultNoDroppedOrderAndNoLongGap()
+    {
+        new NativeLibraryGate().SkipWithoutIt();
+
+        int exit = _command.Run(["--engine", "native", "--decks", "4", "--minutes", "2", "--load", "all"]);
+
+        Assert.True(exit == 0, _output.ToString());
+        Assert.Contains("[Track control, end]", _output.ToString());
+        Assert.Contains("[Track, end]", _output.ToString());
+    }
+
+    [Fact]
     public void AnEngineThatIsNotThere_IsReported_AndNothingRuns()
     {
         Assert.Equal(1, _command.Run(["--engine", "absent"]));

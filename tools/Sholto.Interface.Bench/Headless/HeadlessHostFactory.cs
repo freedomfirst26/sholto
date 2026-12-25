@@ -48,7 +48,7 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
     public IHeadlessHost Create()
     {
         var bus = new DataBus(new BenchHandlerFailureSink());
-        var coreFactory = new HeadlessCoreFactory(_benchDeck, _deckFactory, _decoder, bus, new ManualFrameClock(), _appThread, _logs);
+        var coreFactory = new HeadlessCoreFactory(_benchDeck, _decoder, bus, new ManualFrameClock(), _appThread, _logs);
         var stackFactory = new HeadlessInputStackFactory(
             bus, bus, bus, bus, bus,
             new CommandHandlersFactory(_appThread, bus, new NullHintCounter(), Options.Create(new GlanceOptions()), _logs,
