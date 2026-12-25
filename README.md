@@ -22,6 +22,13 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 Experimental means nobody has confirmed it on a real unit yet, and it needs a version newer than v1.5.1.
 [What works on each, and how to test yours](docs/devices.md).
 
+## Testers wanted
+
+**Got a Pioneer DDJ-FLX4 and a Linux computer?** Install Sholto, mix two of your own songs, and
+[tell us what worked and what got in the way](https://github.com/freedomfirst26/sholto/issues/new?template=tester.yml). Ten minutes is plenty, and "I got stuck installing it" is just as useful.
+
+Have a different controller? Only the FLX4 works in today's download. [Tell us which one you have](https://github.com/freedomfirst26/sholto/issues/new?template=tester.yml) so we know what to test next.
+
 ## Features
 
 | Feature | What it does |
