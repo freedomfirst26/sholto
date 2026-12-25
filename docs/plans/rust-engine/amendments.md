@@ -40,6 +40,12 @@ These override `plan.md` where they differ.
 36. **No silent fallback for the sound card.** With no sound system, or a name that is not there, starting fails and the C# side (W3-N3) decides: it tries the default device, as today, and otherwise tells the DJ.
 37. **After a stop and start,** the first callback gap must not count the stopped time (W3-N1 resets the timing when the thread id changes).
 38. **W3-N3 also owns** `AppStackFactory.cs`, `SholtoStack.cs`, one new notice in `Sholto.Data` if no existing one fits, and its own additions to the architecture tests. The plan had missed that the engine is chosen in `AppStackFactory`. With the C# engine selected, what is built and its order must not change.
+39. **CI for the comparison:** a `vectors` job exports from this commit and from `c8a67abb` on one machine and fails on any difference; `native` reads the result when it tests, and fails if a comparison says its data is missing. Exporting also happens on compile-only runs: it is not a test run, and it is what proves the seam.
+40. **Before this branch ever merges into `develop`:** drop the export from `c8a67abb`, and decide whether `native` should be a required check, because a failing `native` no longer stops `build-and-test`.
+41. **A seek past the end lands on the last frame.** The unit clamps to the track's length, as the C# provider does, but SoundFlow's player clamps to one frame less before it gets there, and what the DJ hears is that. The engine's deck layer (W3-N1) clamps to `length - 2`; the unit stays as it is.
+42. **End of track** is one event per block in which a deck started playing and ended stopped, `playing` becomes 0, and PLAY pressed again at the very end counts again, as recorded from the C# engine.
+43. **`set_speed` is also the trans gate's tempo speed** when it comes from a script; in the app W3-N3 keeps the gate on the tempo fader's speed, never a scratch's, as `SetTempoSpeed` asks.
+44. **One call added to the C interface:** `sh_deck_set_tempo_speed`. The trans gate follows the tempo fader, never a scratch, and `sh_deck_set_speed` carries both. W3-N1 adds it; the version stays 1, because nothing has shipped.
 
 ## State
 
@@ -53,10 +59,11 @@ These override `plan.md` where they differ.
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
 | W4-T | started with the sound units; the engine-level ones follow W3-N1 |
 | W1-A | merged; compiles; reviewed, no problem found; bytes to be compared on GitHub |
-| W3-P | started |
+| W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
 | W2-R3 | merged; compared with the C# by a second reader; not run |
 | W2-D | merged; compiles; the C# declarations compile alone; not run |
 | W3-N2 | merged; compiles; reviewed; never run on a real card |
-| W3-N1, W3-N3, W3-X | started |
+| W3-X | merged; all 44 scripts rendered twice on the C# engine with equal bytes |
+| W3-N1, W3-N3 | started |
