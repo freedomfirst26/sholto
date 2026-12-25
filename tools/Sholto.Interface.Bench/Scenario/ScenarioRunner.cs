@@ -1,5 +1,7 @@
 using Sholto.App.Audio.Decks;
+using Sholto.App.Decks;
 using Sholto.App.Dsp;
+using Sholto.App.Library;
 using Sholto.Music;
 
 namespace Sholto.Interface.Bench.Scenario;
@@ -39,6 +41,10 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
     /// for something this host cannot do, not have it vanish quietly.</summary>
     public Action<ScenarioAction>? OnUiAction { get; init; }
 
+    /// <summary>The core's deck sessions, for a host that has a core: a "load" goes through them, or the core would not know its
+    /// deck holds a track and would refuse everything that needs one. Null loads the bare deck.</summary>
+    public IDecks? Sessions { get; init; }
+
     public void Run(BenchScenario scenario)
     {
         foreach (var action in scenario.Actions) Execute(action);
@@ -51,7 +57,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
             case "load":
             {
                 var deck = DeckFor(a.Deck!.Value);
-                deck.LoadStreaming(a.Track!);
+                Load(a.Deck.Value, deck, a.Track!);
                 _channelGain[a.Deck.Value] = (float)(a.Value ?? 1.0);
                 ApplyVolume(a.Deck.Value);
                 deck.Play();
@@ -111,6 +117,13 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
                 // not a bad scenario file.
                 throw new InvalidOperationException($"unhandled scenario action \"{a.Action}\" — ScenarioFactory should have rejected this");
         }
+    }
+
+    private void Load(int deckId, Deck deck, string filePath)
+    {
+        if (Sessions is { } sessions)
+            sessions.DeckFor(deckId - 1).LoadStreaming(new Track(filePath, Path.GetFileNameWithoutExtension(filePath), "", TimeSpan.Zero), filePath);
+        else deck.LoadStreaming(filePath);
     }
 
     private Deck DeckFor(int id) =>
