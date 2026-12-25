@@ -1,7 +1,8 @@
 namespace Sholto.Architecture.Tests;
 
 /// <summary>Today's known breaks of one rule, frozen. A break that is not listed fails, and so does an entry that is no
-/// longer a break, so the list can only shrink. The rule and the fix are written into the failure: for most rules that
+/// longer a break, so the list can only shrink. An entry covers its whole file or type: a second break of the same kind in there
+/// goes unnoticed. The rule and the fix are written into the failure: for most rules that
 /// message is the only place they are written down.</summary>
 public sealed class ShrinkingBaseline(string rule, string fix, params string[] entries)
 {
