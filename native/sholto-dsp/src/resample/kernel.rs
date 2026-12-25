@@ -1,4 +1,4 @@
-use crate::{Samples, SetupError};
+use crate::{Samples, SetupError, maths};
 
 /// `VarispeedOptions`, with its defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -34,6 +34,10 @@ impl VarispeedParams {
     }
 }
 
+/// The C# clamps the cutoff to this range.
+const MIN_CUTOFF: f64 = 0.1;
+const MAX_CUTOFF: f64 = 1.0;
+
 /// The kernel's tables, built once and shared read-only by every deck.
 /// One block of memory holds, in order: rows ((phases + 1) * taps), row deltas (phases * taps), fine (taps * phases + 2).
 pub struct SincKernel<S> {
@@ -54,13 +58,23 @@ impl<S: AsRef<[f32]>> SincKernel<S> {
     where
         S: Samples,
     {
-        if tables.as_mut().len() < Self::table_len(params) {
-            return Err(SetupError::MemoryTooSmall);
-        }
-        // To port: the three tables of SincKernel.cs.
+        let (taps, phases) = (params.taps(), params.phases());
+        let block = tables
+            .as_mut()
+            .get_mut(..Self::table_len(params))
+            .ok_or(SetupError::MemoryTooSmall)?;
+        // The memory may arrive dirty: the C#'s arrays start at zero, and the fine table's guard relies on it.
+        block.fill(0.0);
+        let (rows, rest) = block
+            .split_at_mut_checked((phases + 1) * taps)
+            .ok_or(SetupError::MemoryTooSmall)?;
+        let (row_deltas, fine) = rest
+            .split_at_mut_checked(phases * taps)
+            .ok_or(SetupError::MemoryTooSmall)?;
+        Window::new(params).fill(rows, row_deltas, fine, taps, phases);
         Ok(Self {
-            taps: params.taps(),
-            phases: params.phases(),
+            taps,
+            phases,
             tables,
         })
     }
@@ -94,4 +108,95 @@ impl<S: AsRef<[f32]>> SincKernel<S> {
     fn part(&self, from: usize, len: usize) -> &[f32] {
         self.tables.as_ref().get(from..from + len).unwrap_or(&[])
     }
+}
+
+/// The windowed sinc the tables are sampled from. All in f64, in the C#'s order of operations.
+struct Window {
+    cutoff: f64,
+    beta: f64,
+    half: usize,
+}
+
+impl Window {
+    fn new(params: &VarispeedParams) -> Self {
+        let beta = params.sinc_kaiser_beta;
+        Self {
+            // Like Math.Clamp, f64::clamp passes a not-a-number through.
+            cutoff: params.sinc_cutoff.clamp(MIN_CUTOFF, MAX_CUTOFF),
+            // Math.Max(0.0, beta): a not-a-number stays one, and -0.0 becomes 0.0.
+            beta: if beta.is_nan() || beta > 0.0 {
+                beta
+            } else {
+                0.0
+            },
+            half: params.taps() / 2,
+        }
+    }
+
+    fn fill(
+        &self,
+        rows: &mut [f32],
+        row_deltas: &mut [f32],
+        fine: &mut [f32],
+        taps: usize,
+        phases: usize,
+    ) {
+        let half = self.half as f64;
+        // The last element is the zero guard and is left alone.
+        for (j, value) in fine.iter_mut().take(taps * phases + 1).enumerate() {
+            *value = self.h(j as f64 / phases as f64 - half) as f32;
+        }
+
+        for (p, row) in rows.chunks_exact_mut(taps).enumerate() {
+            let weight = |k: usize| {
+                let from_first = (k as i64 - self.half as i64 + 1) as f64;
+                self.h(from_first - p as f64 / phases as f64)
+            };
+            // The C# keeps the row in a double[]. There is no allocator here, so each weight is computed twice; the
+            // function is pure, so the second pass gives the same bits.
+            let mut sum = 0.0;
+            for k in 0..taps {
+                sum += weight(k);
+            }
+            for (k, value) in row.iter_mut().enumerate() {
+                *value = (weight(k) / sum) as f32;
+            }
+        }
+
+        let next_rows = rows.iter().skip(taps);
+        for ((delta, next), this) in row_deltas.iter_mut().zip(next_rows).zip(rows.iter()) {
+            *delta = next - this;
+        }
+    }
+
+    /// The windowed sinc at `d` source frames from the read position.
+    fn h(&self, d: f64) -> f64 {
+        let r = d / self.half as f64;
+        if r <= -1.0 || r >= 1.0 {
+            return 0.0;
+        }
+        let x = core::f64::consts::PI * self.cutoff * d;
+        let sinc = if libm::fabs(x) < 1e-12 {
+            1.0
+        } else {
+            maths::sin(x) / x
+        };
+        let window = bessel_i0(self.beta * maths::sqrt(1.0 - r * r)) / bessel_i0(self.beta);
+        self.cutoff * sinc * window
+    }
+}
+
+/// Zeroth-order modified Bessel function of the first kind (power series).
+fn bessel_i0(x: f64) -> f64 {
+    let mut sum = 1.0;
+    let mut term = 1.0;
+    let quarter = x * x / 4.0;
+    for k in 1..64_u32 {
+        term *= quarter / (f64::from(k) * f64::from(k));
+        sum += term;
+        if term < sum * 1e-17 {
+            break;
+        }
+    }
+    sum
 }

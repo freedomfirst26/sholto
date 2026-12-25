@@ -16,9 +16,27 @@ impl GrainSource for StereoGrainSource<'_> {
         self.interleaved.len() / 2
     }
 
+    /// Any `start_frame` is safe, out to the ends of `i64`: what is outside the track is silence.
     fn read_frames(&mut self, start_frame: i64, dst: &mut [f32]) {
-        // To port.
-        let _ = start_frame;
+        let frames = (dst.len() / 2) as i64;
+        let first = start_frame.max(0);
+        // Wraps as the C#'s long does; a wrapped end is before `first`.
+        let last = start_frame
+            .wrapping_add(frames)
+            .min(self.frame_count() as i64);
         dst.fill(0.0);
+        if last <= first {
+            return;
+        }
+
+        let lead = first.wrapping_sub(start_frame) as usize * 2;
+        let count = (last - first) as usize * 2;
+        let from = first as usize * 2;
+        if let (Some(dst), Some(src)) = (
+            dst.get_mut(lead..lead + count),
+            self.interleaved.get(from..from + count),
+        ) {
+            dst.copy_from_slice(src);
+        }
     }
 }
