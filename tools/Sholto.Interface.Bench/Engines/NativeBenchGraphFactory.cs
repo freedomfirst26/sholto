@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Timing;
