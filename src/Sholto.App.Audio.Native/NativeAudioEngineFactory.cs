@@ -18,7 +18,7 @@ internal sealed class NativeAudioEngineFactory(
     IOptions<AudioTimingOptions> timing,
     IAudioTimingReporter timingReporter,
     IEventPublisher events,
-    ILog log) : IAudioEngineFactory
+    ILog log) : INativeAudioEngineFactory
 {
     private readonly NativeEngineSession _session = session;
     private readonly NativeDeckPlaybackFactory _decks = decks;

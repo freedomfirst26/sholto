@@ -3,7 +3,7 @@ using Sholto.App.Audio.Recording;
 namespace Sholto.App.Audio.Native;
 
 /// <summary>See <see cref="NativeTapRing"/>.</summary>
-internal sealed class NativeTapRingFactory(NativeMixRecorder recorder) : IStereoSampleRingFactory
+internal sealed class NativeTapRingFactory(NativeMixRecorder recorder) : INativeTapRingFactory
 {
     private readonly NativeMixRecorder _recorder = recorder;
 

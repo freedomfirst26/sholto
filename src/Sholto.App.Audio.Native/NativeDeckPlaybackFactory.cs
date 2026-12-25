@@ -8,7 +8,7 @@ namespace Sholto.App.Audio.Native;
 internal sealed class NativeDeckPlaybackFactory(
     NativeEngineSession session,
     IDeckEffectCatalog catalog,
-    ILog log) : IDeckPlaybackFactory
+    ILog log) : INativeDeckPlaybackFactory
 {
     private readonly NativeEngineSession _session = session;
     private readonly IDeckEffectCatalog _catalog = catalog;
