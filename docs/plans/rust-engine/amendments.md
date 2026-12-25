@@ -10,9 +10,13 @@ These override `plan.md` where they differ.
 6. **Work branches** are `feat/rust-engine-<package>`, cut from `feat/rust-engine`. The integrator merges them. Workers do not open pull requests or merge.
 7. **Vectors before the seam.** W1-X's tool merges before W1-A, and the vectors are exported before and after W1-A and compared.
 8. **No test runs until everything is joined.** The maintainer asked for one large test and fix pass at the end. Workers write their tests with their code but do not run them; they only compile. For C#: `gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true`. For Rust: `cargo check --all-targets`, `cargo clippy`, `cargo fmt`. This overrides every "run the tests" or "test green" line in the plan and in `standing-rules.md`; those checks move to the final pass. Exporting reference vectors (W1-X) is not a test run and still happens, because the port is written against them.
+9. **Gate row 4 was impossible.** A 5 ms period puts normal wake-ups about 5 ms apart, so "longest gap 5 ms or less" fails on a perfect PC. Three periods are buffered, 15 ms. New marks for the probe: build at 10 ms or less with no late wake-up; do not build over 15 ms or with any late one; in between, repeat once.
+10. **Run E names the controller:** `./sholto-rt-probe --device DDJ-FLX4 --channels 4 --period-ms 5 --minutes 30`, so it measures the FLX4 and not the default output.
+11. **Open before any pull request:** `miniaudio.h` carries its author's address, as published, so the privacy check reports it. The file stays unmodified. The maintainer decides whether vendored third-party files are exempt; nobody changes the check without that.
 
 ## State
 
 | Package | State |
 |---|---|
-| Wave 1 (A, B, C, E, X) with G0 and G1 | started |
+| G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
+| W1-A, W1-B, W1-C, W1-E, W1-X, G0 | started |
