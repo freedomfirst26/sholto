@@ -1,3 +1,5 @@
+use wide::f32x4;
+
 use crate::{GrainSource, Samples, SetupError, maths};
 
 use super::{SincKernel, VarispeedParams};
@@ -283,6 +285,30 @@ fn filter_frame<K: AsRef<[f32]>>(
     Some((sum(&acc_l), sum(&acc_r)))
 }
 
+/// Eight weights from the fine table, at `base`, `base + step`, ... `None` if a position is outside it.
+#[inline]
+fn stretched_weights(fine: &[f32], base: f32, step: f32, last: f32) -> Option<[f32; LANES]> {
+    let [a, b, c, d] = weights4(fine, base, step, last, f32x4::from_array([0.0, 1.0, 2.0, 3.0]))?;
+    let [e, f, g, h] = weights4(fine, base, step, last, f32x4::from_array([4.0, 5.0, 6.0, 7.0]))?;
+    Some([a, b, c, d, e, f, g, h])
+}
+
+/// Four lanes side by side, each operation the C#'s: maxps then minps (the second operand when either is not a number),
+/// truncate, then the blend of two neighbours in the table.
+#[inline]
+fn weights4(fine: &[f32], base: f32, step: f32, last: f32, lanes: f32x4) -> Option<[f32; 4]> {
+    let raw = f32x4::splat(base) + lanes * f32x4::splat(step);
+    let x = raw.fast_max(f32x4::ZERO).fast_min(f32x4::splat(last));
+    let j = x.fast_trunc_int();
+    let f = x - f32x4::from_i32x4(j);
+    let [a, b, c, d] = j.to_array();
+    let pair = |at: i32| fine.get(at as u32 as usize..)?.first_chunk::<2>();
+    let (&[a0, a1], &[b0, b1], &[c0, c1], &[d0, d1]) = (pair(a)?, pair(b)?, pair(c)?, pair(d)?);
+    let w0 = f32x4::from_array([a0, b0, c0, d0]);
+    let w1 = f32x4::from_array([a1, b1, c1, d1]);
+    Some((w0 + f * (w1 - w0)).to_array())
+}
+
 /// One frame faster than 1x: the kernel stretched by `width` (cutoff divided by it), read from the fine table eight
 /// taps at a time, normalised by its weight sum so DC still passes exactly. Taps past the kernel's ends clamp onto
 /// its zero ends. `None` if the position is outside the window.
@@ -308,24 +334,12 @@ fn filter_stretched_frame<K: AsRef<[f32]>>(
     let mut acc_w = [0.0_f32; LANES];
     let mut acc_l = [0.0_f32; LANES];
     let mut acc_r = [0.0_f32; LANES];
-    'vectors: for k in (0..usize::try_from(count).ok()?).step_by(LANES) {
+    for k in (0..usize::try_from(count).ok()?).step_by(LANES) {
         let base = x0 + k as f32 * per_frame;
-        let mut w = [0.0_f32; LANES];
-        for (lane, weight) in w.iter_mut().enumerate() {
-            let raw = base + lane as f32 * per_frame;
-            // maxps then minps: the second operand when either is not a number, or both are zero.
-            let low = if raw > 0.0 { raw } else { 0.0 };
-            let x = if low < fine_last { low } else { fine_last };
-            let j = x as i32;
-            let f = x - j as f32;
-            // Every index is inside the table already (clamped above); should one ever not be, these eight taps weigh 0.
-            if j as u32 as usize > last_row {
-                continue 'vectors;
-            }
-            let j = j as usize;
-            let (&w0, &w1) = (fine.get(j)?, fine.get(j + 1)?);
-            *weight = w0 + f * (w1 - w0);
-        }
+        // Every index is inside the table already (clamped); should one ever not be, these eight taps weigh 0.
+        let Some(w) = stretched_weights(fine, base, per_frame, fine_last) else {
+            continue;
+        };
         let from = usize::try_from(first + k as i64).ok()?;
         let left = left.get(from..from.checked_add(LANES)?)?;
         let right = right.get(from..from.checked_add(LANES)?)?;

@@ -7,7 +7,8 @@
 //! advances by exactly the speed per output frame, so it never drifts from the vinyl path's; grains are copied at whole
 //! frames, so the stretched path never interpolates.
 //!
-//! The search adds `f64` sums in exactly the C#'s order. Do not reorder or vectorise them.
+//! The search adds each `f64` sum in exactly the C#'s order: never reorder or split one. The sums of neighbouring lags
+//! are independent, so they are run side by side, one vector lane each.
 
 use crate::{GrainSource, Samples, SetupError, Stretcher, maths};
 
@@ -21,6 +22,10 @@ const SILENCE_ENERGY: f64 = 1e-9;
 
 // A candidate this quiet cannot be scored (division by ~0); it is skipped.
 const MIN_CANDIDATE_ENERGY: f64 = 1e-12;
+
+// Lags the search scores side by side, in its coarse and its full-rate pass.
+const COARSE_LANES: usize = 8;
+const FINE_LANES: usize = 8;
 
 /// `KeyLockOptions` (what the sound side reads of it), with its defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -213,39 +218,65 @@ impl<'a> Buffers<'a> {
         let first_offset = d; // region offset of lag nominal - search_frames
         let coarse_count = 2 * params.search_frames / d + 1;
 
+        // The coarse pass reads every `d`th frame. Gathered side by side (in `scratch`, whose stereo read is done
+        // with), the frames of one lag are neighbours and so are the same frame of neighbouring lags.
+        let (packed_mono, packed_rest) = self.scratch.split_at_mut(region);
+        for (packed, &v) in packed_mono
+            .iter_mut()
+            .zip(mono.iter().skip(first_offset).step_by(d))
+        {
+            *packed = v;
+        }
+        for (packed, &r) in packed_rest.iter_mut().zip(reference.iter().step_by(d)) {
+            *packed = r;
+        }
+        // The last coarse offset plus a hop ends `d` frames short of the region, so both ranges are inside it.
+        let (Some(lags), Some(packed_reference)) = (
+            packed_mono.get(..coarse_count - 1 + taps),
+            packed_rest.get(..taps),
+        ) else {
+            return nominal;
+        };
+
         let mut energy = 0.0_f64;
-        for &v in mono.iter().skip(first_offset).step_by(d).take(taps) {
+        for &v in lags.iter().take(taps) {
             energy += f64::from(v) * f64::from(v);
         }
 
         let mut coarse_best = None;
         let mut best_score = f64::NEG_INFINITY;
-        for k in 0..coarse_count {
-            let offset = first_offset + k * d;
+        let mut consider = |k: usize, cross: f64| {
             if k > 0 {
                 // Slide the strided energy one coarse step: drop the frame that left, add the one that entered.
-                // Both are inside the region: the last coarse offset plus a hop ends `d` frames short of it.
-                let leaving = mono.get(offset - d).copied().unwrap_or(0.0);
-                let entering = mono.get(offset + (taps - 1) * d).copied().unwrap_or(0.0);
+                let leaving = lags.get(k - 1).copied().unwrap_or(0.0);
+                let entering = lags.get(k + taps - 1).copied().unwrap_or(0.0);
                 let slid = energy + f64::from(entering) * f64::from(entering)
                     - f64::from(leaving) * f64::from(leaving);
                 // `Math.Max(0, slid)`: a not-a-number stays one, and minus zero becomes zero.
                 energy = if slid <= 0.0 { 0.0 } else { slid };
             }
             if energy < MIN_CANDIDATE_ENERGY {
-                continue;
-            }
-
-            let mut cross = 0.0_f64;
-            let candidate = mono.iter().skip(offset).step_by(d);
-            for (&r, &v) in reference.iter().step_by(d).zip(candidate).take(taps) {
-                cross += f64::from(r) * f64::from(v);
+                return;
             }
             let score = cross / maths::sqrt(energy);
             if score > best_score {
                 best_score = score;
-                coarse_best = Some(offset);
+                coarse_best = Some(first_offset + k * d);
             }
+        };
+        let mut k = 0;
+        while k + COARSE_LANES <= coarse_count {
+            for (lane, &cross) in cross_sums::<COARSE_LANES>(packed_reference, lags, k)
+                .iter()
+                .enumerate()
+            {
+                consider(k + lane, cross);
+            }
+            k += COARSE_LANES;
+        }
+        for k in k..coarse_count {
+            let [cross] = cross_sums::<1>(packed_reference, lags, k);
+            consider(k, cross);
         }
         let Some(coarse_best) = coarse_best else {
             return nominal;
@@ -256,24 +287,66 @@ impl<'a> Buffers<'a> {
         let fine_to = (region - hop).min(coarse_best + d);
         let mut fine_best = coarse_best;
         best_score = f64::NEG_INFINITY;
-        for offset in fine_from..=fine_to {
-            let mut cross = 0.0_f64;
-            let mut e = 0.0_f64;
-            for (&r, &v) in reference.iter().zip(mono.iter().skip(offset)) {
-                cross += f64::from(r) * f64::from(v);
-                e += f64::from(v) * f64::from(v);
-            }
+        let mut consider = |offset: usize, cross: f64, e: f64| {
             if e < MIN_CANDIDATE_ENERGY {
-                continue;
+                return;
             }
             let score = cross / maths::sqrt(e);
             if score > best_score {
                 best_score = score;
                 fine_best = offset;
             }
+        };
+        let mut offset = fine_from;
+        while offset + FINE_LANES <= fine_to + 1 {
+            let (cross, e) = cross_and_energy::<FINE_LANES>(reference, mono, offset);
+            for (lane, (&cross, &e)) in cross.iter().zip(e.iter()).enumerate() {
+                consider(offset + lane, cross, e);
+            }
+            offset += FINE_LANES;
+        }
+        for offset in offset..=fine_to {
+            let ([cross], [e]) = cross_and_energy::<1>(reference, mono, offset);
+            consider(offset, cross, e);
         }
         region_start.wrapping_add(fine_best as i64)
     }
+}
+
+/// The cross-correlation of `reference` with the lags `from..from + N` of `signal`: lane `n` is
+/// `sum(reference[i] * signal[from + n + i])`, added in order of `i`. `signal` must reach
+/// `from + N - 1 + reference.len()`; a shorter one ends the sums early.
+fn cross_sums<const N: usize>(reference: &[f32], signal: &[f32], from: usize) -> [f64; N] {
+    let mut cross = [0.0_f64; N];
+    let windows = signal.get(from..).unwrap_or_default().windows(N);
+    for (&r, window) in reference.iter().zip(windows) {
+        if let Some(window) = window.first_chunk::<N>() {
+            for (cross, &v) in cross.iter_mut().zip(window) {
+                *cross += f64::from(r) * f64::from(v);
+            }
+        }
+    }
+    cross
+}
+
+/// [`cross_sums`], with the energy of each lag beside it.
+fn cross_and_energy<const N: usize>(
+    reference: &[f32],
+    signal: &[f32],
+    from: usize,
+) -> ([f64; N], [f64; N]) {
+    let mut cross = [0.0_f64; N];
+    let mut energy = [0.0_f64; N];
+    let windows = signal.get(from..).unwrap_or_default().windows(N);
+    for (&r, window) in reference.iter().zip(windows) {
+        if let Some(window) = window.first_chunk::<N>() {
+            for ((cross, energy), &v) in cross.iter_mut().zip(energy.iter_mut()).zip(window) {
+                *cross += f64::from(r) * f64::from(v);
+                *energy += f64::from(v) * f64::from(v);
+            }
+        }
+    }
+    (cross, energy)
 }
 
 impl<S: Samples> KeyLockStretcher<S> {

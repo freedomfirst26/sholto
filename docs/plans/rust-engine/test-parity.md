@@ -490,7 +490,7 @@ No tolerance in a W4-T test is looser than the C# one. These are the differences
 | `Stem_gains_apply_while_stretched` | 1 | Rust (existing) | `dsp/source_key_lock.rs::stem_gains_apply_while_stretched` |
 | `Loop_wrap_while_stretched_is_continuous` | 1 | Rust (existing) | `dsp/source_loops.rs::a_wrap_while_stretched_is_continuous` |
 | `Key_locked_read_allocates_nothing` | 2 | Rust (existing) | `dsp/source_no_alloc.rs::a_deck_allocates_nothing` |
-| `Four_stems_stretched_cost_under_5_percent` | 1 | speed pass (W4-V5) | a wall-clock budget; timing belongs to the speed pass (amendments 31, 32) |
+| `Four_stems_stretched_cost_under_5_percent` | 1 | Rust (W4-V5) | `dsp/time_costs.rs::four_stems_stretched_cost_under_5_percent` (release only) |
 
 ### Sholto.App.Audio.Tests/Loading/LoadOverOldTrackTests.cs
 
@@ -899,7 +899,7 @@ No tolerance in a W4-T test is looser than the C# one. These are the differences
 | C# test | cases | status | Rust test, or why not |
 |---|---:|---|---|
 | `A_pitched_tone_loses_under_half_a_dB_and_keeps_SINAD_above_80_dB` | 18 | Rust (W4-T) | `dsp/parity_sinc.rs::a_pitched_tone_loses_under_half_a_db_and_keeps_sinad_above_80_db` |
-| `A_callback_costs_under_5_percent_of_its_budget` | 5 | speed pass (W4-V5) | a wall-clock budget; timing belongs to the speed pass (amendments 31, 32) |
+| `A_callback_costs_under_5_percent_of_its_budget` | 5 | Rust (W4-V5) | `dsp/time_costs.rs::a_sinc_callback_costs_under_5_percent_of_its_budget` (release only) |
 | `The_sinc_read_allocates_nothing` | 3 | Rust (W4-T) | `dsp/parity_sinc.rs::the_sinc_read_allocates_nothing` |
 
 ### Sholto.App.Audio.Tests/StemAnalysisStageGateTests.cs
