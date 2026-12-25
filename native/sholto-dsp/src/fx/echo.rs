@@ -1,8 +1,9 @@
 //! `Effects/EchoEffect.cs`.
-#![allow(dead_code)] // Until the unit is ported.
 
 use crate::{Effect, Samples, SetupError};
 
+use super::smooth::{flush_denormal, smooth_toward};
+use super::tempo::{beats_to_samples, five_ms_gain_alpha};
 use super::{DEFAULT_BPM, EffectParam, MIX_PARAM, ParamCurve};
 
 pub const ID: &str = "echo";
@@ -11,6 +12,11 @@ pub const BEATS_PARAM: u32 = 1;
 pub const MIN_BEATS: f64 = 0.125;
 pub const MAX_BEATS: f64 = 4.0;
 pub const DEFAULT_BEATS: f64 = 0.5;
+
+/// The character of the delay; not adjustable.
+const FEEDBACK: f32 = 0.55;
+const WET: f32 = 0.5;
+const DRY: f32 = 1.0;
 
 pub const PARAMS: &[EffectParam] = &[
     EffectParam {
@@ -31,6 +37,11 @@ pub const PARAMS: &[EffectParam] = &[
     },
     MIX_PARAM,
 ];
+
+/// `(int)(sampleRate * CapacitySeconds)` with 4 s.
+fn capacity_frames(sample_rate: u32) -> usize {
+    sample_rate as usize * 4
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EchoSettings {
@@ -57,17 +68,26 @@ impl EchoControl {
     }
 
     pub fn settings(&self) -> EchoSettings {
-        // To port: what `OnTimingChanged` computes.
         EchoSettings {
             on: self.enabled,
-            delay_samples: 1,
+            delay_samples: beats_to_samples(
+                self.beats,
+                self.bpm,
+                self.sample_rate,
+                capacity_frames(self.sample_rate),
+            ),
         }
     }
 
+    /// `None` for an id that is not this half's. A not-a-number switches on, and as a length gives one frame,
+    /// as in the C#.
     pub fn apply(&mut self, param: u32, value: f64) -> Option<EchoSettings> {
-        // To port.
-        let _ = (param, value);
-        None
+        match param {
+            ENABLED_PARAM => self.enabled = value != 0.0,
+            BEATS_PARAM => self.beats = value.clamp(MIN_BEATS, MAX_BEATS),
+            _ => return None,
+        }
+        Some(self.settings())
     }
 
     /// Zero or less means [`DEFAULT_BPM`].
@@ -83,17 +103,25 @@ impl EchoControl {
     }
 }
 
+/// A feedback delay line per channel, its time locked to the tempo. Switched off it takes no new input but the
+/// tail keeps ringing. A change of length moves the read position at once; the jumps are small enough in practice.
 pub struct Echo<S> {
     sample_rate: u32,
     channels: usize,
     settings: EchoSettings,
+    /// One line of [`Echo::capacity_frames`] per channel, one after the other.
     memory: S,
+    /// Shared by every channel's line.
+    write_pos: usize,
+    /// The on/off switch, ramped over about 5 ms.
+    input_gain: f32,
+    gain_alpha: f32,
 }
 
 impl<S: Samples> Echo<S> {
     /// Frames of one channel's line: 4 s.
     pub fn capacity_frames(sample_rate: u32) -> usize {
-        sample_rate as usize * 4
+        capacity_frames(sample_rate)
     }
 
     pub fn memory_len(sample_rate: u32, channels: usize) -> usize {
@@ -109,11 +137,15 @@ impl<S: Samples> Echo<S> {
         if memory.as_mut().len() < Self::memory_len(sample_rate, channels) {
             return Err(SetupError::MemoryTooSmall);
         }
+        memory.as_mut().fill(0.0);
         Ok(Self {
             sample_rate,
             channels,
             settings,
             memory,
+            write_pos: 0,
+            input_gain: 0.0,
+            gain_alpha: five_ms_gain_alpha(sample_rate),
         })
     }
 
@@ -124,12 +156,53 @@ impl<S: Samples> Echo<S> {
 
 impl<S: Samples> Effect for Echo<S> {
     fn process(&mut self, buf: &mut [f32], channels: usize) {
-        // To port.
-        let _ = (buf, channels);
+        let capacity = capacity_frames(self.sample_rate);
+        if channels == 0 || capacity == 0 {
+            return;
+        }
+        // The control half already holds the delay to this range.
+        let delay = self.settings.delay_samples.min(capacity - 1).max(1);
+        let target_gain = if self.settings.on { 1.0 } else { 0.0 };
+        let line_count = self.channels.max(1);
+        let mut gain = self.input_gain;
+        let mut write_pos = self.write_pos;
+        let memory = self.memory.as_mut();
+
+        for frame in buf.chunks_exact_mut(channels) {
+            gain = smooth_toward(gain, target_gain, self.gain_alpha);
+
+            let read_pos = if write_pos >= delay {
+                write_pos - delay
+            } else {
+                write_pos + capacity - delay
+            };
+
+            let lines = memory.chunks_exact_mut(capacity).take(line_count);
+            for (line, sample) in lines.zip(frame.iter_mut()) {
+                let input = *sample;
+                let delayed = line.get(read_pos).copied().unwrap_or(0.0);
+
+                // The feedback runs whether on or not: that is the tail. Only new input is gated.
+                if let Some(slot) = line.get_mut(write_pos) {
+                    *slot = flush_denormal(input * gain + delayed * FEEDBACK);
+                }
+                *sample = input * DRY + delayed * WET;
+            }
+
+            write_pos += 1;
+            if write_pos >= capacity {
+                write_pos = 0;
+            }
+        }
+
+        self.write_pos = write_pos;
+        self.input_gain = gain;
     }
 
     fn reset_state(&mut self) {
-        // To port.
+        self.input_gain = 0.0;
+        self.write_pos = 0;
+        self.memory.as_mut().fill(0.0);
     }
 
     fn skip_at_mix_zero(&self) -> bool {
