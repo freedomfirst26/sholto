@@ -26,9 +26,10 @@ This file holds only what no check can tell you. The rest is checked, and each f
 - Builds, tests, refactors and fixes run in cloud sessions. The desktop does only what needs the maintainer's PC: the live
   music library, audio hardware and the controller.
 - `develop` is the integration and default branch. Cut `<type>/<topic>` from it (cloud sessions: `claude/*`), commit as you go.
-- Land on `develop` by PR with a merge commit. Nobody reviews it and no CI runs, so do not wait. A desktop agent opens and
-  merges its own PR, then deletes its branch and worktree; a cloud session does so only if its brief says to (`gh pr` is
-  refused there: use `gh api`), and otherwise leaves its pushed branch to the desktop.
+- Land on `develop` by PR with a merge commit. Nobody reviews it and CI does not build it (only the quick `privacy` check
+  runs), so do not wait. A desktop agent opens and merges its own PR, then deletes its branch and worktree; a cloud session
+  does so only if its brief says to (`gh pr` is refused there: use `gh api`), and otherwise leaves its pushed branch to the
+  desktop.
 - CI runs only before `main`. For a risky change start it by hand: `gh workflow run ci.yml --ref <branch>`. Do not use it to
   find compile errors.
 - Plans, specs and test logs live on the feature branch only, and come off before it lands.
