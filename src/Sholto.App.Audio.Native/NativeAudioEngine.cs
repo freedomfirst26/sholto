@@ -88,8 +88,9 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
                 _log.Warn("native engine had stopped on a fault; starting a new one");
                 _session.Restart();
             }
+            // There is one already, unless replacing a faulted one failed last time.
+            _session.Create();
             var engine = _session.Handle;
-            if (engine == 0) throw new InvalidOperationException("the native engine has been closed");
 
             var status = _session.Api.ListDevices(engine, out var devices);
             if (status != NativeMethods.SH_OK)

@@ -71,14 +71,14 @@ internal sealed class NativeEventPump(
                 break;
             case NativeMethods.SH_EV_FAULT:
                 _log.Error($"native engine fault: {faultText}");
-                _events.Publish(new AudioEngineNotice("The sound engine stopped. Choose the audio output again to restart it."));
+                _events.Publish(new AudioEngineNotice("The sound engine stopped. Switch to another audio output, or restart Sholto."));
                 break;
             case NativeMethods.SH_EV_ORDER_DROPPED:
                 _log.Warn($"native engine dropped order {e.a} for deck {e.deck + 1}");
                 break;
             case NativeMethods.SH_EV_DEVICE_LOST:
                 _log.Warn("native engine: the sound card was lost");
-                _events.Publish(new AudioEngineNotice("The sound card was disconnected. Choose the audio output again."));
+                _events.Publish(new AudioEngineNotice("The sound card was disconnected. Choose another audio output, or restart Sholto."));
                 break;
         }
     }
