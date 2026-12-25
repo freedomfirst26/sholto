@@ -29,10 +29,11 @@ public sealed class OutputDeviceChooser(
     private TaskCompletionSource<string?>? _deviceAnswer;
     // The device master really plays on, from the last route the audio output reported (app thread only). Null until the engine starts.
     private string? _masterDevice;
-    // One device question at a time, from the moment it is wanted until its answer has been applied. The startup sequence and the
-    // menu ask from different threads, and listing the devices takes a while before anything is asked. Never waited on with a
-    // thread: the menu gives up when it is taken, the startup sequence awaits it.
+    // One device choice at a time, from listing the devices until the answer has been applied: the startup sequence and the menu
+    // ask from different threads, and listing takes a while before anything is asked. Awaited, never blocked on.
     private readonly SemaphoreSlim _choosing = new(1, 1);
+    // The menu's latest change (app thread only): a second click while it runs adds nothing.
+    private Task _change = Task.CompletedTask;
 
     public async Task StartAudioAsync(Task beforeAsking)
     {
@@ -82,12 +83,17 @@ public sealed class OutputDeviceChooser(
 
     /// <summary>Menu entry point: ask which device master should play through and switch to it. Nothing
     /// happens if the user cancels or picks the device already in use. The controller's card, when connected,
-    /// is offered first; if it is the only device connected there is nothing to offer and master stays on it.</summary>
-    public void Handle(in ChangeOutputDevice command) => _ = ChangeOutputDeviceAsync();
+    /// is offered first; if it is the only device connected there is nothing to offer and master stays on it. Ignored while a
+    /// question is open or the last click is still being handled; while audio is starting it waits its turn.</summary>
+    public void Handle(in ChangeOutputDevice command)
+    {
+        if (_deviceAnswer is not null || !_change.IsCompleted) return;
+        _change = ChangeOutputDeviceAsync();
+    }
 
     private async Task ChangeOutputDeviceAsync()
     {
-        if (!_choosing.Wait(0)) return;   // already asking
+        await _choosing.WaitAsync().ConfigureAwait(false);
         try { await ChooseAndSwitchAsync().ConfigureAwait(false); }
         catch (Exception ex) { _log.Error($"changing the output device failed: {ex.Message}"); }
         finally { _choosing.Release(); }
