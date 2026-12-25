@@ -1,33 +1,29 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
-using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.Playback;
 
 namespace Sholto.App.Audio.Scratching;
 
 /// <summary>
-/// A deck's platter scratch: owns the two scratch flags and drives the shared
-/// <see cref="IVarispeedProvider"/> from platter velocity. Deck arbitrates tempo
-/// against it through <see cref="IsScratching"/>. A scratch always sounds like vinyl: the provider's Key lock is
+/// A deck's platter scratch: owns the two scratch flags and drives the deck's
+/// <see cref="IDeckPlayback"/> speed from platter velocity. Deck arbitrates tempo
+/// against it through <see cref="IsScratching"/>. A scratch always sounds like vinyl: Key lock is
 /// switched off on grab and handed back (<c>keyLock</c>) on release. Runs on the app thread; no
 /// locks, and the accessor delegates are built once by Deck.
 /// </summary>
 internal sealed class DeckScratch(
-    Func<IVarispeedProvider?> varispeed,
-    Func<SoundFlow.Components.SoundPlayer?> player,
-    Func<bool> isPlaying,
+    IDeckPlayback playback,
     Func<float> playbackSpeed,
     Func<long> positionFrames,
     Action<bool> loopWrapSuspended,
     Func<bool> keyLock) : IDeckScratchControl
 {
-    private readonly Func<IVarispeedProvider?> _varispeed = varispeed;
-    private readonly Func<SoundFlow.Components.SoundPlayer?> _player = player;
-    private readonly Func<bool> _isPlaying = isPlaying;
+    private readonly IDeckPlayback _playback = playback;
     private readonly Func<float> _playbackSpeed = playbackSpeed;
     private readonly Func<long> _positionFrames = positionFrames;
     // A scratch overrides an active loop's wrap while it lasts (true on grab, false once the deck is handed back).
     private readonly Action<bool> _loopWrapSuspended = loopWrapSuspended;
-    // The deck's own Key lock, handed back to the provider on release.
+    // The deck's own Key lock, handed back to the playback on release.
     private readonly Func<bool> _keyLock = keyLock;
 
     // While active, the deck's effective playback rate is driven directly by
@@ -47,7 +43,7 @@ internal sealed class DeckScratch(
     /// has swapped in a real provider. Orchestrator checks this before routing
     /// a top-platter tick into <see cref="ScratchRate"/>; when false it falls
     /// back to the old silent-seek jog behaviour.</summary>
-    public bool CanScratch => _varispeed() is not null;
+    public bool CanScratch => _playback.CanScratch;
 
     /// <summary>Drive the deck's playback rate directly from platter velocity:
     /// <paramref name="rate"/> is a signed multiple of unity (1.0 = normal
@@ -65,19 +61,17 @@ internal sealed class DeckScratch(
     /// play/pause state the deck was actually in.</para></summary>
     public void ScratchRate(double rate)
     {
-        var vp = _varispeed();
-        var player = _player();
-        if (vp is null || player is null) return;
+        if (!_playback.CanScratch || !_playback.IsLoaded) return;
         if (!_scratching)
         {
             _scratching = true;
-            _wasPlayingBeforeScratch = _isPlaying();
+            _wasPlayingBeforeScratch = _playback.IsPlaying;
             _loopWrapSuspended(true);
-            if (!_wasPlayingBeforeScratch) player.Play();
+            if (!_wasPlayingBeforeScratch) _playback.Play();
             // Scratches, backspins and brakes are vinyl, whatever Key lock says.
-            vp.SetKeyLock(false);
+            _playback.SetKeyLock(false);
         }
-        vp.SetSpeed((float)rate);
+        _playback.SetSpeed((float)rate);
     }
 
     /// <summary>Release the platter: hand the provider's speed back to the
@@ -92,9 +86,8 @@ internal sealed class DeckScratch(
     {
         if (!_scratching) return;
         _scratching = false;
-        var vp = _varispeed();
-        vp?.SetSpeed(_playbackSpeed());
-        vp?.SetKeyLock(_keyLock());
+        _playback.SetSpeed(_playbackSpeed());
+        _playback.SetKeyLock(_keyLock());
         // Resync the SoundPlayer's INTERNAL clock to where the scratch actually
         // left the provider. The player's _rawSamplePosition only advances by
         // frames rendered in real time — a scratch moves the provider's cursor
@@ -104,11 +97,10 @@ internal sealed class DeckScratch(
         // quantize, minimap click) would yank playback back to where the scratch
         // began. A same-place Seek here re-bases both clocks onto the provider's
         // true position (the providers' 256-frame declick fade makes it silent).
-        var player = _player();
-        if (player is not null)
-            player.Seek(TimeSpan.FromSeconds(
+        if (_playback.IsLoaded)
+            _playback.Seek(TimeSpan.FromSeconds(
                 _positionFrames() / (double)AudioFileDecoder.TargetSampleRate));
-        if (!keepPlaying) player?.Pause();
+        if (!keepPlaying) _playback.Pause();
         _loopWrapSuspended(false);
     }
 

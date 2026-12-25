@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Microsoft.Extensions.Options;
@@ -69,7 +70,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         deck.Play();
         float playSpeed = deck.PlaybackSpeed;
 
-        var router = _routers.Create(render.Engine, format, [session.Deck1, session.Deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        var router = _routers.Create(render.Engine, format, [session.Deck1.EngineDeck(), session.Deck2.EngineDeck()], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         var gestures = session.Gestures;
         var clock = gestures.Clock;
         var start = clock.Now;

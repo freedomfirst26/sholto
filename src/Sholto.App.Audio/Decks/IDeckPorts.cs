@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Scratching;
@@ -21,5 +22,5 @@ public interface IDeckPorts
     IDeckScratch Scratch { get; }
     IDeckPlayhead Playhead { get; }
     IDeckReset Reset { get; }
-    IEngineDeck Engine { get; }
+    IDeckPlayback Playback { get; }
 }

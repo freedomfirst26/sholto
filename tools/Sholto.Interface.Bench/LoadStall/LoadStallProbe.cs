@@ -125,7 +125,7 @@ public sealed class LoadStallProbe(
         var deck = _benchDeck.Create(engine);
         try
         {
-            var router = _routers.Create(engine, _format, [deck], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+            var router = _routers.Create(engine, _format, [deck.EngineDeck()], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             var track = _decoder.DecodeInto(fixture.LoadedTrack, _samplePool);
             track.Samples.Retain();
             deck.Load(fixture.LoadedTrack, track);
@@ -166,7 +166,7 @@ public sealed class LoadStallProbe(
         var deck2 = _benchDeck.Create(engine);
         try
         {
-            return run(_routers.Create(engine, _format, [deck1, deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null), deck1, deck2);
+            return run(_routers.Create(engine, _format, [deck1.EngineDeck(), deck2.EngineDeck()], masterCueActive: false, new NullMasterTap(), headphoneMix: null), deck1, deck2);
         }
         finally
         {

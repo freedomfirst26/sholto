@@ -38,7 +38,7 @@ internal sealed class SectionsOnADeck
         using var engine = new MiniAudioEngine();
         var appThread = new SingleThreadAppThread();
         var ports = Deck(new BasicAnalysisAsStored(stored), grids, appThread);
-        ports.Engine.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
+        ports.Playback.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
 
         var bus = new DataBus(new ThrowingFailureSink());
         var sections = new PhraseSectionOptions();

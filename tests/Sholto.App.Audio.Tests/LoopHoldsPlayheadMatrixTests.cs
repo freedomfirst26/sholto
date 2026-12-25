@@ -41,7 +41,7 @@ public class LoopHoldsPlayheadMatrixTests
         double beat = 60.0 / Bpm;
         var beats = Enumerable.Range(0, (int)((TrackSeconds - FirstBeatSec) / beat)).Select(i => FirstBeatSec + i * beat).ToArray();
         _analysis.Set(new BasicAnalysis(null!, Bpm, beats, beats.Where((_, i) => i % 4 == 0).ToArray()));
-        _looping = new DeckLooping(() => _stems, () => _analysis, () => _stems.Position / 2, () => samples / 2,
+        _looping = new DeckLooping(new RecordingDeckPlayback(() => _stems), () => _analysis, () => _stems.Position / 2, () => samples / 2,
             Options.Create(new LoopOptions()), new RecordingLogFactory().Create("Deck"));
     }
 

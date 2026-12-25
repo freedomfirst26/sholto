@@ -6,6 +6,7 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Output;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Resampling;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
@@ -32,7 +33,7 @@ namespace Sholto.App.Audio.Stems;
 /// four arrays are required to be the same length; the
 /// constructor truncates to <c>min(lengths)</c> if they differ.
 /// </summary>
-public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider, IHandoverTarget
+public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider, IHandoverTarget, IPreparedStems
 {
     public const int StemCount = 4;
     public const int Drums = 0, Vocals = 1, Bass = 2, Other = 3;

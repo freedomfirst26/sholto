@@ -8,7 +8,7 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Lifecycle;
-using SoundFlow.Structs;
+using Sholto.App.Audio.Playback;
 using Sholto.Host.Platform;
 using Sholto.Host.Stacks;
 
@@ -49,7 +49,7 @@ public sealed class SholtoStack(
     ITrackScanner trackScanner,
     AnalysisStack analysisStack,
     IDeckFactory deckFactory,
-    AudioFormat deckFormat,
+    SoundFlowDeckFormat deckFormat,
     ITagRecency tagRecency,
     ICrossfadeCurve crossfade,
     ILibrarySearch librarySearch,
@@ -74,7 +74,7 @@ public sealed class SholtoStack(
     public ITrackScanner TrackScanner { get; } = trackScanner;
     public AnalysisStack AnalysisStack { get; } = analysisStack;
     public IDeckFactory DeckFactory { get; } = deckFactory;
-    public AudioFormat DeckFormat { get; } = deckFormat;
+    public SoundFlowDeckFormat DeckFormat { get; } = deckFormat;
     public ITagRecency TagRecency { get; } = tagRecency;
     public ICrossfadeCurve Crossfade { get; } = crossfade;
     public ILibrarySearch LibrarySearch { get; } = librarySearch;

@@ -1,6 +1,7 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
@@ -110,8 +111,9 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         beatgrids: _beatgrids,
         // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
         // trim -> EQ -> pad FX -> COLOR filter.
-        effectFactories: new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _padEffects).DeckChain,
-        playbackProviders: _playbackProviders,
+        playback: new SoundFlowDeckPlayback(
+            new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _padEffects).DeckChain,
+            _playbackProviders, decoder, _logs.Create("Deck")),
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),
         keyLockOptions: _keyLock,

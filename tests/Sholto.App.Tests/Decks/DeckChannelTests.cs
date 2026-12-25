@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Decks;
 using Sholto.App.Library;
@@ -205,7 +206,7 @@ public sealed class DeckChannelTests
         _deck1.BeginLoad(SomeTrack);
         _bus.Send(new SetEq(0, 0, 0, Knob));
         _bus.Send(new SetFilter(0, 1, Knob));
-        _ports1.Engine.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
+        _ports1.Playback.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
 
         _deck1.LoadTrack(SomeTrack, SomeTrack.FilePath, new float[8]);
 

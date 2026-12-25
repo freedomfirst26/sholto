@@ -1,5 +1,5 @@
 using Sholto.App.Audio.Decks;
-using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Playback;
 
 namespace Sholto.App.Audio.Stems;
 
@@ -17,18 +17,11 @@ namespace Sholto.App.Audio.Stems;
 /// are still being made is not lost: <see cref="ApplyTo"/> hands them all to the
 /// provider before it plays.
 ///
-/// The live <see cref="StemMixDataProvider"/> is rebuilt on every
-/// Load/LoadStreaming/SwitchToStemMode and owned by <see cref="TrackLoading"/>
-/// (see its class doc) — this component takes it as a narrow accessor
-/// delegate rather than a back-reference to Deck, same as every sibling
-/// component. <see cref="ApplyGroupGain"/> only ever calls
-/// <see cref="StemMixDataProvider.SetGain"/>, which does its own
-/// <c>Volatile.Write</c> publication for the audio callback — this class adds
-/// no locking, allocation, or virtual dispatch of its own on that path.
+/// The audio itself is behind <see cref="IDeckPlayback"/>: a gain sent while the deck has no stems is dropped there.
 /// </summary>
-internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : IStemControl
+internal sealed class StemControl(IDeckPlayback playback) : IStemControl
 {
-    private readonly Func<StemMixDataProvider?> _stemProvider = stemProvider;
+    private readonly IDeckPlayback _playback = playback;
 
     private readonly bool[]  _groupActive = { true, true, true };
     private readonly float[] _groupLevel  = { 1f, 1f, 1f };
@@ -62,30 +55,34 @@ internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : ISt
         ApplyGroupGain(group);
     }
 
-    /// <summary>Give a freshly built provider every group's current gain before it plays: the stems may arrive after the DJ
+    /// <summary>Give freshly prepared stems every group's current gain before they play: the stems may arrive after the DJ
     /// muted or turned one down, or while a transition holds a cap. Not on <see cref="IStemControl"/>; only Deck calls this.</summary>
-    internal void ApplyTo(StemMixDataProvider provider)
+    internal void ApplyTo(IPreparedStems prepared)
     {
-        for (int g = 0; g < 3; g++) SetGroupGain(provider, g);
+        for (int g = 0; g < 3; g++) SetGroupGain(prepared, g);
     }
 
-    private void ApplyGroupGain(int group)
-    {
-        if (_stemProvider() is { } stemProvider) SetGroupGain(stemProvider, group);
-    }
+    private void ApplyGroupGain(int group) => SetGroupGain(null, group);
 
-    private void SetGroupGain(StemMixDataProvider stemProvider, int group)
+    private void SetGroupGain(IPreparedStems? prepared, int group)
     {
         float gain = _groupActive[group] ? _groupLevel[group] * _groupCap[group] : 0f;
         switch (group)
         {
-            case 0: stemProvider.SetGain(StemMixDataProvider.Drums,  gain); break;
-            case 1: stemProvider.SetGain(StemMixDataProvider.Vocals, gain); break;
+            case 0: SetStemGain(prepared, StemMixDataProvider.Drums, gain); break;
+            case 1: SetStemGain(prepared, StemMixDataProvider.Vocals, gain); break;
             default:
-                stemProvider.SetGain(StemMixDataProvider.Bass,  gain);
-                stemProvider.SetGain(StemMixDataProvider.Other, gain);
+                SetStemGain(prepared, StemMixDataProvider.Bass, gain);
+                SetStemGain(prepared, StemMixDataProvider.Other, gain);
                 break;
         }
+    }
+
+    // To the prepared stems when there are some, else to the deck.
+    private void SetStemGain(IPreparedStems? prepared, int stem, float gain)
+    {
+        if (prepared is null) _playback.SetStemGain(stem, gain);
+        else prepared.SetGain(stem, gain);
     }
 
     /// <summary>Reset all 3 groups to unmuted/unity (a transition's cap stays, for the transition to release), as part of
