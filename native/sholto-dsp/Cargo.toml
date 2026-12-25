@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 libm.workspace = true
+wide = { version = "1.8.0", default-features = false }
 
 [dev-dependencies]
 assert_no_alloc.workspace = true
