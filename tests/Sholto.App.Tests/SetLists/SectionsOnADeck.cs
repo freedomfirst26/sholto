@@ -1,4 +1,3 @@
-using Sholto.App.Audio.Playback;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
@@ -13,6 +12,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Decks;
