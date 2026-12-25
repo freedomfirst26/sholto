@@ -38,6 +38,7 @@ using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Bench.Sound;
 using Sholto.Interface.Bench.Stems;
+using Sholto.Interface.Bench.Vectors;
 using Sholto.Interface.Controller;
 using Sholto.Interface.Controller.Mappings;
 using Sholto.Interface.Controller.Model;
@@ -138,6 +139,7 @@ internal static class Program
             new ChannelTestCommand(new ChannelTestArgumentsFactory(), new MiniAudioPlaybackEngineFactory(), new PlaybackDevicePicker(),
                 new SingleChannelToneFactory(), Console.Out),
             autoGain,
-            loadStall).Run(args);
+            loadStall,
+            new ExportVectorsCommand(new VectorExporterFactory().Create(), Console.Out)).Run(args);
     }
 }
