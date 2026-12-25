@@ -66,7 +66,8 @@ internal sealed class NativeEventPump(
         switch (e.kind)
         {
             case NativeMethods.SH_EV_END_OF_TRACK:
-                if (e.deck < _decks.Count) _decks[(int)e.deck].RaiseEndOfTrack();
+                foreach (var deck in _decks)
+                    if (deck.Index == e.deck) deck.RaiseEndOfTrack();
                 break;
             case NativeMethods.SH_EV_FAULT:
                 _log.Error($"native engine fault: {faultText}");

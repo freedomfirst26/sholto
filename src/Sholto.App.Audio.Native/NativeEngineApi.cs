@@ -136,6 +136,14 @@ internal sealed unsafe class NativeEngineApi : INativeEngineApi
         return status;
     }
 
+    public int SetTempoSpeed(nint engine, int deck, float speed, out ulong seq)
+    {
+        ulong number = 0;
+        int status = NativeMethods.sh_deck_set_tempo_speed((sh_engine*)engine, (uint)deck, speed, &number);
+        seq = number;
+        return status;
+    }
+
     public int SetLoop(nint engine, int deck, bool active, long start, long end, out ulong seq)
     {
         ulong number = 0;

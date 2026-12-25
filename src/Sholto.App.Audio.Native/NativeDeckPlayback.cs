@@ -21,16 +21,13 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
 {
     private const int StemCount = 4;
     private const int MixParam = 100;
-    private const double DefaultBpm = 128;
 
     private readonly NativeEngineSession _session;
     private readonly int _deck;
     private readonly IDeckEffectCatalog _catalog;
     private readonly SoundFlowSeekRounding _rounding;
-    private readonly EchoTempoHold _echoHold;
     private readonly ILog _log;
     private readonly List<IDeckEffectInfo> _effectList;
-    private readonly int _echo;
     private IReadOnlyList<IDeckEffectInfo> _effects = [];
 
     // What is on the deck.
@@ -56,10 +53,6 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
     private bool _cue;
     private readonly Dictionary<(int Effect, int Param), double> _params = [];
     private double? _tempo;
-    private double _sentBpm = DefaultBpm;
-    private double _echoBpm = DefaultBpm;
-    private double _echoBeats;
-    private double _sentEchoBeats;
     private (bool Has, double Anchor, double Period)? _grid;
     private float _tempoSpeed = 1f;
 
@@ -68,18 +61,18 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
     private bool _capturedPlaying;
 
     public NativeDeckPlayback(NativeEngineSession session, int deck, IDeckEffectCatalog catalog,
-        SoundFlowSeekRounding rounding, EchoTempoHold echoHold, ILog log)
+        SoundFlowSeekRounding rounding, ILog log)
     {
         _session = session;
         _deck = deck;
         _catalog = catalog;
         _rounding = rounding;
-        _echoHold = echoHold;
         _log = log;
         _effectList = [.. catalog.Entries.Select(e => new NativeDeckEffectInfo(e))];
-        _echo = IndexOf(DeckEffectIds.Echo);
-        _echoBeats = _sentEchoBeats = Row(_echo, BeatSyncedEffect.BeatsParamId)?.Default ?? 0.5;
     }
+
+    /// <summary>The deck's number in the engine, from 0.</summary>
+    internal int Index => _deck;
 
     public event Action? EffectsAttached;
 
@@ -120,9 +113,6 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
     public double DurationSeconds => _loaded ? _rounding.Duration(_length, _session.SampleRate) : 0.0;
 
     public IReadOnlyList<IDeckEffectInfo> Effects => _effects;
-
-    /// <summary>The tempo fader's speed. The C interface has no call for it (see the class that sends the others).</summary>
-    internal float TempoSpeed => _tempoSpeed;
 
     internal void RaiseEndOfTrack() => EndOfTrack?.Invoke();
 
@@ -306,35 +296,32 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
         {
             int effect = IndexOf(effectId);
             if (_effects.Count == 0 || effect < 0) return;
-            if (effect == _echo && paramId == BeatSyncedEffect.BeatsParamId)
-            {
-                var row = Row(effect, paramId);
-                _echoBeats = row is { } range ? Math.Clamp(value, range.Min, range.Max) : value;
-                SendEchoBeats(always: true);
-                return;
-            }
             if (paramId != MixParam && Row(effect, paramId) is null) return;
             _params[(effect, paramId)] = value;
             SendParam(effect, paramId, value);
         }
     }
 
+    /// <summary><paramref name="includeEcho"/> is not sent: the engine keeps the echo's rule itself (it takes the latest
+    /// tempo when switched on and follows it only while on, as <c>DeckMixer</c> asks).</summary>
     public void SetEffectTempo(double bpm, bool includeEcho)
     {
         lock (_session.Gate)
         {
             if (_effects.Count == 0) return;
             _tempo = bpm;
-            _sentBpm = bpm > 0 ? bpm : DefaultBpm;
-            if (includeEcho) _echoBpm = _sentBpm;
-            SendEchoBeats(always: false);
             SendTempo(bpm);
         }
     }
 
-    /// <summary>Kept, not sent: the C interface has no call for the fader's speed, so the engine's beat gate has only
-    /// the speed of <c>sh_deck_set_speed</c> to go by, which during a scratch is the scratch's.</summary>
-    public void SetTempoSpeed(float speed) => _tempoSpeed = speed;
+    public void SetTempoSpeed(float speed)
+    {
+        lock (_session.Gate)
+        {
+            _tempoSpeed = speed;
+            SendTempoSpeed();
+        }
+    }
 
     public void SetGrid(double? anchorSec, double beatPeriodSec)
     {
@@ -384,23 +371,11 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
         var engine = _session.Handle;
         _session.Check(_session.Api.SetMasterGain(engine, _deck, _masterGain, out _), "master gain");
         _session.Check(_session.Api.SetCue(engine, _deck, _cue, out _), "cue");
+        SendTempoSpeed();
+        // The tempo before the settings: an effect switched on takes the latest one.
+        if (_tempo is { } bpm) SendTempo(bpm);
         foreach (var ((effect, param), value) in _params) SendParam(effect, param, value);
-        if (_effects.Count > 0)
-        {
-            _sentEchoBeats = Row(_echo, BeatSyncedEffect.BeatsParamId)?.Default ?? _echoBeats;
-            // The held echo tempo first, then the one the others have.
-            if (_tempo is { } bpm)
-            {
-                SendTempo(_echoBpm);
-                SendEchoBeats(always: false);
-                SendTempo(bpm);
-            }
-            else
-            {
-                SendEchoBeats(always: false);
-            }
-            if (_grid is not null) SendGrid();
-        }
+        SendGrid();
 
         if (!_loaded) return;
         var stems = _hasStems ? _heldStems[^1] : null;
@@ -526,6 +501,12 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
             _session.Check(_session.Api.SetEffectParam(_session.Handle, _deck, effect, param, value, out _), "effect setting");
     }
 
+    private void SendTempoSpeed()
+    {
+        if (_session.Handle != 0)
+            _session.Check(_session.Api.SetTempoSpeed(_session.Handle, _deck, _tempoSpeed, out _), "tempo speed");
+    }
+
     private void SendTempo(double bpm)
     {
         if (_session.Handle != 0)
@@ -536,14 +517,6 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
     {
         if (_session.Handle != 0 && _grid is { } grid)
             _session.Check(_session.Api.SetGrid(_session.Handle, _deck, grid.Has, grid.Anchor, grid.Period, out _), "grid");
-    }
-
-    private void SendEchoBeats(bool always)
-    {
-        var beats = _echoHold.Beats(_echoBeats, _echoBpm, _sentBpm, _session.SampleRate);
-        if (!always && beats.Equals(_sentEchoBeats)) return;
-        _sentEchoBeats = beats;
-        SendParam(_echo, BeatSyncedEffect.BeatsParamId, beats);
     }
 
     private bool PlayingNow()

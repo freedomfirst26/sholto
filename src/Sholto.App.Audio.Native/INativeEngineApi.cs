@@ -25,6 +25,8 @@ internal interface INativeEngineApi
     int Seek(nint engine, int deck, long sample, out ulong seq);
     int SetSpeed(nint engine, int deck, float speed, out ulong seq);
     int SetKeyLock(nint engine, int deck, bool on, out ulong seq);
+    /// <summary>The tempo fader's speed, which the beat gate follows; never a scratch's.</summary>
+    int SetTempoSpeed(nint engine, int deck, float speed, out ulong seq);
     int SetLoop(nint engine, int deck, bool active, long start, long end, out ulong seq);
     int SetStemGain(nint engine, int deck, int stem, float gain, out ulong seq);
     int SetMasterGain(nint engine, int deck, float gain, out ulong seq);
