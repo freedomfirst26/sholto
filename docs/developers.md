@@ -56,9 +56,63 @@ The line worth remembering: if it makes a sound, it belongs in `Sholto.App.Audio
 other, in `Sholto.Host`.
 
 
+## The Rust sound engine
+
+A second sound engine lives in `native/`. It is **experimental** and **off by default**: the app plays through its C#
+engine unless started with `SHOLTO_AUDIO_ENGINE=native`, and nothing here is needed to build or run Sholto. How it fits:
+[audio engine](architecture/audio-engine.md#two-engines).
+
+| Folder | What it is |
+|---|---|
+| `native/sholto-dsp` | All per-sample code. No allocator, no `unsafe`. |
+| `native/sholto-engine` | The engine and its C interface; builds `libsholto_engine.so`. |
+| `native/sholto-engine-cli` | Plays scenario scripts to WAV with no sound card and no .NET. |
+| `native/probe` | `sholto-rt-probe`, which measures whether a PC can run the sound callback at a small buffer. Its own workspace; see [its README](../native/probe/README.md). |
+| `native/vendor/miniaudio` | The sound card library, unmodified. |
+| `native/test-harness` | The check that sound code does not allocate, included by tests. |
+
+`just native` builds the library and copies it beside the app's Debug build; `just native-test` runs the format check,
+the lints and the Rust tests. The toolchain is named in `rust-toolchain.toml`; CI and releases fix the exact version,
+in `.github/workflows/ci.yml` and `.github/actions/setup-sholto/action.yml` (change them together).
+
+The library that ships is built with cargo-zigbuild for C library (glibc) 2.31, so it loads on Ubuntu 20.04, Debian 11
+and newer. CI and the release fail if it needs anything newer. It is one file beside the Sholto program; delete it and
+Sholto uses the C# engine.
+
+### Getting the library and the probe from CI
+
+Every CI run uploads both, built for glibc 2.31: the artifact `libsholto_engine` (the library) and the artifact
+`sholto-rt-probe` (the probe). CI does not run for a work branch by itself, so start a run, wait for it, then download
+(or use the run's page on GitHub, under Artifacts):
+
+```bash
+gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true
+gh run list --repo freedomfirst26/sholto --workflow ci.yml --branch <branch> --limit 3
+gh run download <run-id> --repo freedomfirst26/sholto -n libsholto_engine -D ~/sholto-native
+gh run download <run-id> --repo freedomfirst26/sholto -n sholto-rt-probe -D ~/sholto-native
+chmod +x ~/sholto-native/sholto-rt-probe
+```
+
+To try the library, copy it beside the program you run (for a Debug build, into
+`src/Sholto.Host/bin/Debug/net10.0/`) and start that with `SHOLTO_AUDIO_ENGINE=native`. The library and the app must
+come from the same commit. How to run the probe, with Sholto closed: [its README](../native/probe/README.md#run).
+
+### Regenerating the C# declarations
+
+The C# side calls the library through declarations in `NativeMethods.g.cs`, written from the Rust source by the
+library's build script. Do not edit that file: change the Rust, build `native/`, and commit what the build wrote. CI
+fails when the committed file differs from what a build writes.
+
+### Comparing the two engines
+
+The scenario scripts in `tests/golden-corpus/scripts` (see [the corpus](../tests/golden-corpus/README.md)) are run on
+both engines: the C# engine's renders are the reference, and the Rust renders are compared with them, bit for bit or
+within 1e-4 as each script declares. The commands that play and compare the scripts are **not in place yet**
+(`sholto-engine-cli` has none so far); put them here when they are.
+
 ## Cloud sessions
 
-Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
+Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does, and installs the Rust toolchain of `rust-toolchain.toml` if the image cannot run it. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
 
 ## On the maintainer's PC
 
