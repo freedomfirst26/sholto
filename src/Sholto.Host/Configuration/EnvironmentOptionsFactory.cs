@@ -23,6 +23,7 @@ public sealed class EnvironmentOptionsFactory(Func<string, string?> env) : IEnvi
     public AudioEngineOptions AudioEngine() => new()
     {
         Engine = _env("SHOLTO_AUDIO_ENGINE") == "native" ? AudioEngineKind.Native : AudioEngineKind.Managed,
+        SetByVariable = !string.IsNullOrEmpty(_env("SHOLTO_AUDIO_ENGINE")),
     };
 
     public AudioOutputOptions AudioOutput()
