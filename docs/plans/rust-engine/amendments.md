@@ -39,6 +39,7 @@ These override `plan.md` where they differ.
 35. **A sound card runs at 48000 Hz only.** The engine refuses to start one at another rate, which would play at the wrong speed. Other rates still work for offline renders.
 36. **No silent fallback for the sound card.** With no sound system, or a name that is not there, starting fails and the C# side (W3-N3) decides: it tries the default device, as today, and otherwise tells the DJ.
 37. **After a stop and start,** the first callback gap must not count the stopped time (W3-N1 resets the timing when the thread id changes).
+38. **W3-N3 also owns** `AppStackFactory.cs`, `SholtoStack.cs`, one new notice in `Sholto.Data` if no existing one fits, and its own additions to the architecture tests. The plan had missed that the engine is chosen in `AppStackFactory`. With the C# engine selected, what is built and its order must not change.
 
 ## State
 
