@@ -55,8 +55,17 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
 
 The `screenshot` tool is the one Query answered by another interface: `MainWindowCapture` in MainUI, registered, like the tool itself, only with the environment switch `SHOLTO_ASSISTANT_SCREENSHOTS=1`. The compositor draws the window on its render thread; the PNG is encoded and written on the thread pool.
 
+## Drawing and themes
+
+- **Heavy pictures** (waveform peaks, EQ colours) are worked out on a background thread and posted to the UI thread, then drawn on the render thread.
+- **A custom control** draws in `Render(DrawingContext)`, gives its size in `MeasureOverride`, and asks to be drawn again with `AffectsRender` or `InvalidateVisual`. Use plain `DrawingContext` calls. The main waveform's `WaveformBlitOperation` is the one Skia draw operation: others did not show up in nested layouts.
+- **An Avalonia `Grid` does not clip** a child to its cell, and a later child paints over an earlier one, also across rows. If a control has a size and claims to be visible but is not on screen, look for a later one on top of it. F12 opens DevTools in a Debug build.
+- **Colours** come from the theme: a theme's JSON, then `Themes/defaults.json`, then what `WaveformPaletteFactory` and `MinimapPaletteFactory` derive from the core colours. A new key is optional and gets its default in `defaults.json`, not in every bundled theme. The keys are described in the comment of `SholtoThemeFactory`; named waveform presets are in `Themes/waveform-presets.json`; a user's own themes are in `~/.config/sholto/themes/` ([themes.md](../themes.md)).
+- In XAML use the `{DynamicResource Sholto…}` brushes, which `MainWindow` publishes from the current theme. A control takes its colours from its `Palette` property and draws nothing until that arrives. See-through versions are made in code with `WithAlpha`, not stored as keys.
+- The drawing of the real controller (`DdjFlx4Colors.axaml`) is not theme data and keeps its own colours.
+
 ## Known layering exceptions
 
-- `Sholto.Interface.Keyboard` references Avalonia (for key types). The architecture test `NonUiInterfaceAssemblyReferencesNoAvalonia` checks only Controller and Controller.Mappings.
+- `Sholto.Interface.Keyboard` references Avalonia (for key types). The architecture test `NonUiInterfaceAssemblyReferencesNoAvalonia` checks only Controller, Controller.Mappings and Mcp.
 - `Sholto.Interface.MainUI` references its sibling adapters: Controller, Controller.Mappings, Keyboard, Faceplate and Faceplate.Devices.
 - `Sholto.Interface.Controller.Mappings` and `Sholto.Interface.Faceplate.Devices` have no test project of their own.

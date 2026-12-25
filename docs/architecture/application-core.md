@@ -22,7 +22,7 @@ The headless core that handles Commands on the UI thread. It owns the two decks,
 
 The main process, the UI thread.
 
-- `Sholto.App`: The UI thread, lent through `IAppThread`. It takes no locks.
+- `Sholto.App`: The UI thread, lent through `IAppThread`. It takes no locks, except in the few classes that share something with a background thread (`AppThreadTests` lists them).
 - `Sholto.App.Library`: Called from the UI thread; `TrackScanner` reads the files on the thread pool.
 - `Sholto.App.Settings`: Whichever thread calls it.
 

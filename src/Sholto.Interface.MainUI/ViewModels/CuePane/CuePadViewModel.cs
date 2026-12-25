@@ -20,10 +20,10 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     private double _firstDownbeatSec;
     private double _barPeriodSec;
 
-    public int Index => index;
+    public int Index { get; } = index;
 
     /// <summary>1-8, as printed on the controller.</summary>
-    public int Number => index + 1;
+    public int Number => Index + 1;
 
     public bool IsSet => _cue is not null;
     public bool IsEmpty => _cue is null;
@@ -40,7 +40,7 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     {
         if (_cue is null) return;
         var next = IsPlayMode ? HotCueTriggerMode.Hold : HotCueTriggerMode.Play;
-        _sender.Send(new SetHotCueMode(_deck, index, next, Ui("mode")));
+        _sender.Send(new SetHotCueMode(_deck, Index, next, Ui("mode")));
     }
     public string Name => _cue?.Name ?? "";
     public bool HasName => !string.IsNullOrEmpty(_cue?.Name);
@@ -75,7 +75,7 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     {
         if (_cue is not { } cue)
         {
-            if (_canSet) _sender.Send(new SetHotCueAtPlayhead(_deck, index, Ui("set")));
+            if (_canSet) _sender.Send(new SetHotCueAtPlayhead(_deck, Index, Ui("set")));
             return;
         }
         Open(cue.Name, cue.Colour);
@@ -91,12 +91,12 @@ public sealed class CuePadViewModel(int deck, int index, ICommandSender sender, 
     protected override void Apply(CueColour colour, string name)
     {
         if (_cue is not { } cue || (cue.Colour == colour && (cue.Name ?? "") == name)) return;
-        _sender.Send(new UpdateHotCue(_deck, index, colour, name, Ui("edit")));
+        _sender.Send(new UpdateHotCue(_deck, Index, colour, name, Ui("edit")));
     }
 
     public void Delete()
     {
-        if (_cue is not null) _sender.Send(new DeleteHotCue(_deck, index, Ui("delete")));
+        if (_cue is not null) _sender.Send(new DeleteHotCue(_deck, Index, Ui("delete")));
         Close();
     }
 

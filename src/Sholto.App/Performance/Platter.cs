@@ -8,25 +8,15 @@ namespace Sholto.App.Performance;
 
 /// <summary>Routes platter commands: loop-lock check, then scratch or silent seek, then mark the deck as
 /// jogged — all in one place. Runs at ~100 Hz on the app thread: no allocation, no LINQ, no closures.</summary>
-public sealed class Platter : IPlatter
+public sealed class Platter(IDecks decks, IScratchEngine scratch, IJogSeek seek, IJogRecencyWriter recency,
+    IOptions<ScratchOptions> options, IManualLoopControl manualLoop) : IPlatter
 {
-    private readonly IDecks _decks;
-    private readonly IScratchEngine _scratch;
-    private readonly IJogSeek _seek;
-    private readonly IJogRecencyWriter _recency;
-    private readonly ScratchOptions _options;
-    private readonly IManualLoopControl _manualLoop;
-
-    public Platter(IDecks decks, IScratchEngine scratch, IJogSeek seek, IJogRecencyWriter recency,
-                   IOptions<ScratchOptions> options, IManualLoopControl manualLoop)
-    {
-        _manualLoop = manualLoop;
-        _decks = decks;
-        _scratch = scratch;
-        _seek = seek;
-        _recency = recency;
-        _options = options.Value;
-    }
+    private readonly IDecks _decks = decks;
+    private readonly IScratchEngine _scratch = scratch;
+    private readonly IJogSeek _seek = seek;
+    private readonly IJogRecencyWriter _recency = recency;
+    private readonly ScratchOptions _options = options.Value;
+    private readonly IManualLoopControl _manualLoop = manualLoop;
 
     /// <summary>The platter's touch sensor, both edges. <see cref="TouchPlatter.Shifted"/> is the
     /// interface's Shift state: Shift + touch is the silent fast-search, not a grab. While the deck is in loop

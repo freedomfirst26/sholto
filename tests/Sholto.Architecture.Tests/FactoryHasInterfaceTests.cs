@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Sholto.Architecture.Tests;
 
-/// <summary>CLAUDE.md: a factory is an XFactory behind an IXFactory interface. Every src class named XFactory must list
+/// <summary>A factory is an XFactory behind an IXFactory interface. Every src class named XFactory must list
 /// IXFactory in its base list, unless it is in <see cref="Allowed"/>.</summary>
 public sealed partial class FactoryHasInterfaceTests
 {
@@ -23,7 +23,8 @@ public sealed partial class FactoryHasInterfaceTests
         var offenders = Factories().Where(f => !f.HasInterface && !Allowed.Contains(f.Name)).Select(f => f.Description).ToList();
 
         Assert.True(offenders.Count == 0,
-            "Every XFactory class implements IXFactory; these do not:\n" + string.Join("\n", offenders));
+            "A factory is a collaborator, so a test can swap it: every XFactory class implements IXFactory.\n"
+            + "Fix: add the interface in a file beside it and let callers take the interface. These have none:\n" + string.Join("\n", offenders));
     }
 
     [Fact]

@@ -39,5 +39,18 @@ coverage:
 run:
     dotnet run --project src/Sholto.Host/Sholto.Host.csproj
 
+# Build, then make sure what is on disk really is the new code (before `dotnet run --no-build` or a screenshot)
+fresh:
+    dotnet build src/Sholto.Host/Sholto.Host.csproj -nologo
+    python3 tools/dev/check_fresh.py
+
+# The rules of the code base, checked: layers, naming, options, colours, documents. Read the failure: it says what to do.
+rules:
+    dotnet test --project tests/Sholto.Architecture.Tests -c Release
+
+# Is this branch ready to land? Run before the final push.
+ready:
+    python3 tools/ship/check_branch.py
+
 watch:
     dotnet watch --project src/Sholto.Host/Sholto.Host.csproj run

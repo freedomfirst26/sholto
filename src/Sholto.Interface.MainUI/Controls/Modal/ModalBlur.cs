@@ -14,6 +14,7 @@ public sealed class ModalBlur(IOptions<ModalBlurOptions> options, Control conten
 {
     private const double FrameMilliseconds = 16;
 
+    private readonly Control _content = content;
     private readonly double _target = Math.Max(0, options.Value.BlurRadius);
     private readonly int _fadeMilliseconds = Math.Max(0, options.Value.FadeMilliseconds);
     private readonly Stopwatch _clock = new();
@@ -57,6 +58,6 @@ public sealed class ModalBlur(IOptions<ModalBlurOptions> options, Control conten
     private void Apply(double radius)
     {
         Radius = radius;
-        content.Effect = radius > 0.01 ? new BlurEffect { Radius = radius } : null;
+        _content.Effect = radius > 0.01 ? new BlurEffect { Radius = radius } : null;
     }
 }

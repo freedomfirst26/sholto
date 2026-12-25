@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Sholto.Architecture.Tests;
 
-/// <summary>CLAUDE.md: no statics except extension methods and what the language or a framework forces. Every
+/// <summary>No statics except extension methods and what the language or a framework forces. Every
 /// other static method, field or property in the production assemblies must be in <see cref="Allowed"/>.</summary>
 public sealed class NoStaticsTests
 {
@@ -22,7 +22,8 @@ public sealed class NoStaticsTests
         var offenders = Found().Where(hit => !Allowed.Contains(hit)).ToList();
 
         Assert.True(offenders.Count == 0,
-            "Statics are forbidden (extension methods and framework-forced members excepted). Offenders:\n" + string.Join("\n", offenders));
+            "No statics, except extension methods, const, and what the language or a framework forces (Main, Avalonia property registrations, EF migrations, P/Invoke).\n"
+            + "Fix: make it an instance member and take the collaborator through the constructor; something built once comes from an injected factory. Offenders:\n" + string.Join("\n", offenders));
     }
 
     [Fact]
@@ -87,7 +88,7 @@ public sealed class NoStaticsTests
             if (method.IsSpecialName || IsGenerated(method) || method.Name.Contains('<')) continue;
             if (method.IsDefined(typeof(ExtensionAttribute), false)) continue;
             if (IsAvaloniaAccessor(method)) continue;
-            // A P/Invoke extern must be static; the framework forces it (CLAUDE.md names P/Invoke externs).
+            // A P/Invoke extern must be static; the framework forces it.
             if ((method.Attributes & MethodAttributes.PinvokeImpl) != 0) continue;
             yield return method.Name;
         }

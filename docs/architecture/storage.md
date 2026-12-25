@@ -20,6 +20,14 @@ The main process.
 
 - `Sholto.App.Storage`: Whichever thread calls it: the UI thread for most services, the `sholto-bg-N` threads for analysis writes. SQLite runs in WAL mode.
 
+## Conventions
+
+- Ids are stored as lowercase text (`LowercaseGuidConverter`). An id written in another case is not found again, which once lost analysis between restarts.
+- `SqlitePragmaInterceptor` sets WAL and a busy timeout on every connection, so several analysis writers can wait for each other. Shared cache mode brings the lock errors back.
+- The library is `~/.local/share/sholto/library.db`. Migrations run at start-up, after a backup.
+
+`DatabaseConventionsTests` and `BannedCodeTests` check the first two.
+
 ## Runtime flows
 
 Flows A (controller to audio), B (library scan to storage) and C (stem separation) are summarised in the [overview](README.md#runtime-flows).

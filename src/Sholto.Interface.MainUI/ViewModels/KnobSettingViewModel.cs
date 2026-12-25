@@ -6,29 +6,20 @@ namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>One knob card in the Settings overlay: a value that snaps to its scale, shows at once and is sent
 /// to the App; the App's own value is shown with <see cref="Show"/> and never sent back.</summary>
-public sealed class KnobSettingViewModel : INotifyPropertyChanged
+public sealed class KnobSettingViewModel(IKnobScale scale, double defaultValue, string format, string unit, Action<double> send)
+    : INotifyPropertyChanged
 {
-    private readonly string _format;
-    private readonly string _unit;
-    private readonly Action<double> _send;
-    private double _value;
+    private readonly string _format = format;
+    private readonly string _unit = unit;
+    private readonly Action<double> _send = send;
+    private double _value = defaultValue;
     private bool _isActive;
-
-    public KnobSettingViewModel(IKnobScale scale, double defaultValue, string format, string unit, Action<double> send)
-    {
-        Scale = scale;
-        Default = defaultValue;
-        _format = format;
-        _unit = unit;
-        _send = send;
-        _value = defaultValue;
-    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public IKnobScale Scale { get; }
+    public IKnobScale Scale { get; } = scale;
 
-    public double Default { get; }
+    public double Default { get; } = defaultValue;
 
     public double Value
     {
