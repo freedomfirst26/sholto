@@ -28,4 +28,9 @@ impl EngineCore {
     pub fn render(&mut self, io: &mut SoundIo, out: &mut [f32], channels: usize) -> u64 {
         render::render(&mut self.engine, io, out, channels)
     }
+
+    /// Forgets when the last buffer arrived: the next one records no gap. No allocation.
+    pub fn restart_timing(&mut self) {
+        self.engine.restart_timing();
+    }
 }

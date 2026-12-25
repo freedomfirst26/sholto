@@ -12,6 +12,9 @@ use crate::deck::{Deck, Kernel, source_params};
 use crate::events::{EventSender, TapWriter};
 use crate::queue::{Order, OrderKind};
 
+/// `now_ticks` counts nanoseconds.
+const TICKS_PER_SECOND: u64 = 1_000_000_000;
+
 pub type Limiter = PeakLimiter<Mem, Box<[i64]>>;
 
 /// The C#'s router grows its scratch for any buffer and processes it in one piece; this is how long a buffer the
@@ -31,6 +34,8 @@ pub struct Engine {
     pub bus_applied: u64,
     /// `None` when timing is off.
     pub timing: Option<TimingRecorder>,
+    sample_rate: u32,
+    late_multiple: f64,
     /// The most frames rendered in one piece.
     pub block_frames: usize,
 }
@@ -68,8 +73,9 @@ impl Engine {
             .map(|number| Deck::new(number, config, block_frames))
             .collect::<Result<Vec<_>, _>>()?
             .into_boxed_slice();
+        let late_multiple = config.options.timing_late_multiple;
         let timing = (config.options.timing_enabled != 0)
-            .then(|| TimingRecorder::new(rate, 1_000_000_000, config.options.timing_late_multiple));
+            .then(|| TimingRecorder::new(rate, TICKS_PER_SECOND, late_multiple));
         Ok(Self {
             decks,
             kernel,
@@ -80,8 +86,17 @@ impl Engine {
             cue_limiter: new_limiter()?,
             bus_applied: 0,
             timing,
+            sample_rate: rate,
+            late_multiple,
             block_frames,
         })
+    }
+
+    /// The next buffer records no gap since the one before.
+    pub fn restart_timing(&mut self) {
+        if let Some(timing) = &mut self.timing {
+            *timing = TimingRecorder::new(self.sample_rate, TICKS_PER_SECOND, self.late_multiple);
+        }
     }
 
     /// Applies one order. It returns false when the order could not be applied, which the checks made on the host's
