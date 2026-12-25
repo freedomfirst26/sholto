@@ -10,10 +10,6 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
 
-> **Known problem in v1.5.0:** on some computers (processors with AVX-512, such as many 10th and 11th generation Intel laptops and AMD Ryzen 7000 and newer), Sholto closes when you pause a deck that is playing faster than its original speed. The fix is ready and comes in v1.5.1. Until then, start Sholto from a terminal with:
->
-> `DOTNET_EnableAVX512F=0 DOTNET_EnableAVX512=0 ~/sholto/Sholto`
-
 ## Controllers
 
 | Controller | Status |
@@ -23,7 +19,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Hercules** Inpulse 200, 300, 500, Starlight | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
 | **Numark** Mixtrack Pro FX, Mixtrack Platinum FX, Party Mix | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
 
-Experimental means nobody has confirmed it on a real unit yet, and it needs a version newer than v1.5.0.
+Experimental means nobody has confirmed it on a real unit yet, and it needs a version newer than v1.5.1.
 [What works on each, and how to test yours](docs/devices.md).
 
 ## Features

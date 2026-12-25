@@ -1,7 +1,7 @@
 # Supported devices
 
 Sholto is made for the Pioneer DDJ-FLX4. Support for seventeen more from Pioneer, Hercules and
-Numark is experimental and needs a version newer than v1.5.0. Any other controller, including a generic MIDI one or an MK2
+Numark is experimental and needs a version newer than v1.5.1. Any other controller, including a generic MIDI one or an MK2
 version of one listed here, doesn't work.
 
 | Device | Status&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What to expect |
