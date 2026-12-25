@@ -73,8 +73,10 @@ public sealed class LoadStallProbe(
                     var clock = Stopwatch.StartNew();
                     LoadWithStems(deck2, fixture);
                     double loadMs = clock.Elapsed.TotalMilliseconds;
-                    output.Tick();
                     Thread.Sleep(_options.SettleTime);
+                    // Once the engine has had time to take the load: an engine with an event queue hands the replaced
+                    // track's arrays back here, as the app's frame tick does, so the next load can reuse them.
+                    output.Tick();
                     var after = _gc.Take();
                     samples.Add(new LoadStallSample(i, i <= _options.WarmupLoads, loadMs, (after.TotalPause - before.TotalPause).TotalMilliseconds,
                         after.Gen0 - before.Gen0, after.Gen1 - before.Gen1, after.Gen2 - before.Gen2,
