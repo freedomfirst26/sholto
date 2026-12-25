@@ -268,20 +268,39 @@ fn render_refuses_a_block_it_was_not_built_for() {
     assert_eq!(engine.render(0).0, SH_OK);
 }
 
-#[test]
-fn the_device_is_refused_until_it_is_built_and_render_still_works_after() {
-    let engine = Engine::new();
-    let config = sh_device_config {
+/// A device config naming a card that no machine has, so the answer does not depend on where this runs.
+fn no_such_card() -> sh_device_config {
+    let mut name = [0; 256];
+    for (to, from) in name.iter_mut().zip(b"no such card") {
+        *to = *from;
+    }
+    sh_device_config {
         struct_size: size_of::<sh_device_config>() as u32,
-        name: [0; 256],
+        name,
         channels: 2,
         period_ms: 20,
         periods: 3,
-    };
+    }
+}
+
+#[test]
+fn a_device_that_cannot_be_opened_leaves_the_engine_able_to_render() {
+    let engine = Engine::new();
     // SAFETY: a live handle and a live local.
     unsafe {
-        assert_eq!(sh_device_start(engine.0, &config), SH_ERR_DEVICE);
+        assert_eq!(sh_device_start(engine.0, &no_such_card()), SH_ERR_DEVICE);
         assert_eq!(sh_device_stop(engine.0), SH_OK);
     }
     assert_eq!(engine.render(16).0, SH_OK);
+}
+
+#[test]
+fn a_device_is_refused_for_an_engine_at_another_rate() {
+    let config = sh_engine_config {
+        sample_rate: 44_100,
+        ..Default::default()
+    };
+    let engine = Engine::with(config).expect("another rate works without a device");
+    // SAFETY: a live handle and a live local.
+    unsafe { assert_eq!(sh_device_start(engine.0, &no_such_card()), SH_ERR_ARG) };
 }

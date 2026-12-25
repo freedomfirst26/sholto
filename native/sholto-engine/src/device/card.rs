@@ -5,10 +5,7 @@ use std::ptr::NonNull;
 
 use crate::abi::{SH_ERR_DEVICE, sh_device_config, sh_device_info};
 use crate::device::ffi::{self, FillFn, GoneFn, RawCard};
-use crate::device::{Backend, DeviceError};
-
-/// The C# engine's `EngineAudio.SampleRate`. `sh_device_config` carries no rate.
-const SAMPLE_RATE: u32 = 48_000;
+use crate::device::{Backend, DeviceError, SAMPLE_RATE};
 
 /// Dropping it stops the device and joins its thread.
 pub struct Card {

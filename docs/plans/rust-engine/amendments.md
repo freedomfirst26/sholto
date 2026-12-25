@@ -36,6 +36,9 @@ These override `plan.md` where they differ.
 32. **Every existing sound test gets a Rust equivalent (W4-T).** The maintainer asked for it. A table lists each C# test that covers code with a Rust copy, and its Rust test or the reason there is none (it tests C# that stays). Rust conventions: unit tests in a `tests` module beside the code, behaviour tests in `tests/`, tables of cases as plain loops or small macros with a named case, `proptest` for ranges, `criterion`-style timing only in the speed pass. No C# test is removed while the C# engine exists.
 33. **Ownership:** `engine_hooks.rs` belongs to W3-N1 and `device_hooks.rs` to W3-N2. Effect curve numbers are the C# enum's: 0 linear, 1 logarithmic, 2 boolean (corrects amendment 12).
 34. **The seam passed an independent review:** no change in sound or behaviour found. One test gap to close before the final pass: nothing proves that the real `SoundFlowDeckPlayback.SetLoop` builds the loop tail (the tests' stand-in does it itself). W4-V4 adds that test, in C#.
+35. **A sound card runs at 48000 Hz only.** The engine refuses to start one at another rate, which would play at the wrong speed. Other rates still work for offline renders.
+36. **No silent fallback for the sound card.** With no sound system, or a name that is not there, starting fails and the C# side (W3-N3) decides: it tries the default device, as today, and otherwise tells the DJ.
+37. **After a stop and start,** the first callback gap must not count the stopped time (W3-N1 resets the timing when the thread id changes).
 
 ## State
 
@@ -54,4 +57,5 @@ These override `plan.md` where they differ.
 | W2-R2 | merged; compared with the C# by a second reader; not run |
 | W2-R3 | merged; compared with the C# by a second reader; not run |
 | W2-D | merged; compiles; the C# declarations compile alone; not run |
-| W3-N1, W3-N2, W3-N3, W3-X | started |
+| W3-N2 | merged; compiles; reviewed; never run on a real card |
+| W3-N1, W3-N3, W3-X | started |

@@ -12,6 +12,9 @@ pub use card::Card;
 pub use direct::DirectCallback;
 pub use running::Running;
 
+/// The C# engine's `EngineAudio.SampleRate`, and the only rate a device is opened at: `sh_device_config` carries none.
+pub const SAMPLE_RATE: u32 = 48_000;
+
 /// A status code and its text.
 pub type DeviceError = (i32, String);
 
