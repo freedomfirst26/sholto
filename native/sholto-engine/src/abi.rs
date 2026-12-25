@@ -402,6 +402,11 @@ impl sh_engine {
 
     /// Queues an order that carries no buffer, through the control side.
     fn send(&self, asked: OrderKind) -> Result<u64, i32> {
+        self.send_after(asked, || {})
+    }
+
+    /// As [`Self::send`], running `prepare` once the order is sure to be taken and before it is queued.
+    fn send_after(&self, asked: OrderKind, prepare: impl FnOnce()) -> Result<u64, i32> {
         let deck = asked.deck();
         if let Some(deck) = deck {
             self.check_deck(deck)?;
@@ -413,6 +418,7 @@ impl sh_engine {
         if !host.orders.has_room(room) {
             return Err(queue_full());
         }
+        prepare();
         let mut batch = Batch::new();
         host.control.translate(asked, &mut batch);
         host.orders
@@ -1156,11 +1162,14 @@ pub unsafe extern "C" fn sh_tap_arm(engine: *mut sh_engine, on: u32, out_seq: *m
     let body = |engine: &sh_engine| {
         // Held over the send, so that no read falls between the clear and the order.
         let mut tap = lock(&engine.tap);
-        // Before the order is queued: afterwards the sound thread may already be writing the new recording.
-        if on {
-            tap.clear();
-        }
-        match engine.send(OrderKind::TapArm { on }) {
+        // Before the order is queued: afterwards the sound thread may already be writing the new recording. Not when the
+        // order is refused: the recording made so far stays.
+        let clear = || {
+            if on {
+                tap.clear();
+            }
+        };
+        match engine.send_after(OrderKind::TapArm { on }, clear) {
             Ok(seq) => {
                 // SAFETY: the caller's promise about `out_seq`.
                 unsafe { store(out_seq, seq) };

@@ -17,6 +17,9 @@ use crate::abi::sh_engine_config;
 /// The channels of a deck's chain (`SoundFlowDeckFormat`).
 pub const DECK_CHANNELS: usize = 2;
 
+/// No music is near this. A faster tempo would send the sweeps' phases to infinity, where the C# throws.
+const MAX_BPM: f64 = 100_000.0;
+
 pub struct EffectControls {
     pub trim: TrimControl,
     pub eq: EqControl,
@@ -76,6 +79,8 @@ impl EffectControls {
     /// The new tempo for every tempo-synced effect. The echo takes it only while it is on: an echo that is off may be
     /// ringing out, and its read position must not move (`DeckMixer.PushTempo`).
     pub fn tempo(&mut self, bpm: f64) -> [Option<EffectSettings>; 5] {
+        // A tempo that cannot be one is taken as an unknown tempo, which each effect reads as the default.
+        let bpm = if bpm <= MAX_BPM { bpm } else { 0.0 };
         self.bpm = bpm;
         let echo = self
             .echo

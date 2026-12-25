@@ -50,6 +50,12 @@ These override `plan.md` where they differ.
 46. **W4-V2 and W4-V3 start before the engine is finished:** they are written against the frozen interface and compiled, and run only in the final pass. The setting in the app (W5-T) follows W3-N3. Until the maintainer has tried the engine, it gets no line in the README, the CHANGELOG or the features page.
 47. **Two interface tests were written against the empty engine** and expected a lent buffer back at once. The real engine keeps it until an unload or a new track, which is right; the tests now say so.
 48. **The echo's tempo rule lives in the engine:** it takes the deck's tempo when switched on and follows it only while on, as `DeckMixer` does in C#. So `includeEcho` needs no place in the interface.
+49. **The comparison is prepared before the engine switch is finished:** the CI job for the 44 scripts (W4-V1) and the real-song script (W4-S) need only the finished engine and the C# script player. They are run in the final pass.
+50. **An impossible tempo (over 100,000 BPM, or not a number) counts as unknown**, so the effects use their default. The C# engine would throw there; the app never sends one. Found by reading in W4-V2.
+51. **A refused "start recording" keeps the recording made so far.** The first version cleared it before knowing the order would be taken. Found by W4-V2.
+52. **An odd loop end stops the deck in both engines.** The app only sends even positions, so it stays as it is and goes on the list of oddities for the maintainer.
+53. **The fuzz job runs on every test run of the branch for now.** Whether it should also run before a release is the maintainer's call, before this branch merges.
+54. **The soak needs a sound thread that .NET cannot stop.** A thread started from C# waits for the garbage collector after every call into Rust, so it would measure the pause it is there to rule out. The engine gets two test-only calls, `sh_test_loop_start` and `sh_test_loop_stop`, which run it on a plain Rust thread at the block's pace. They share the device's rules: one sound thread at a time.
 
 ## State
 
@@ -61,8 +67,8 @@ These override `plan.md` where they differ.
 | W1-B | merged; compiles; scripts never rendered yet |
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
-| W4-V2, W4-V3 | started |
-| W4-T | sound units written; engine-level ones started |
+| W4-V2 | merged; compiles; two faults it found are fixed; not run |
+| W4-T | merged; every C# sound test has a Rust equivalent, a reason to stay in C#, or a place in the speed pass; not run |
 | W1-A | merged; compiles; reviewed, no problem found; 253 vector files byte-identical before and after (run 51848070209) |
 | W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
