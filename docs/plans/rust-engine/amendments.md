@@ -46,6 +46,7 @@ These override `plan.md` where they differ.
 42. **End of track** is one event per block in which a deck started playing and ended stopped, `playing` becomes 0, and PLAY pressed again at the very end counts again, as recorded from the C# engine.
 43. **`set_speed` is also the trans gate's tempo speed** when it comes from a script; in the app W3-N3 keeps the gate on the tempo fader's speed, never a scratch's, as `SetTempoSpeed` asks.
 44. **One call added to the C interface:** `sh_deck_set_tempo_speed`. The trans gate follows the tempo fader, never a scratch, and `sh_deck_set_speed` carries both. W3-N1 adds it; the version stays 1, because nothing has shipped.
+45. **A real song through both engines (W4-S).** The maintainer asked for it. Besides the short scripts, a few minutes of real music (CC0) go through both engines with the same moves: tempo, key lock, scratch, loop, EQ, filter, each effect, stems, both decks mixed. The result is a table of the largest and average difference, and a pair of files he can listen to.
 
 ## State
 
@@ -58,7 +59,7 @@ These override `plan.md` where they differ.
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
 | W4-T | started with the sound units; the engine-level ones follow W3-N1 |
-| W1-A | merged; compiles; reviewed, no problem found; bytes to be compared on GitHub |
+| W1-A | merged; compiles; reviewed, no problem found; 253 vector files byte-identical before and after (run 51848070209) |
 | W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
