@@ -32,8 +32,14 @@ public sealed class PerformanceTick(
 
         _magnet.Update();
 
-        if (_decks.Deck1.Loading.IsLoaded) _decks.Deck1.SyncPlayPosition();
-        if (_decks.Deck2.Loading.IsLoaded) _decks.Deck2.SyncPlayPosition();
+        Sync(_decks.Deck1);
+        Sync(_decks.Deck2);
+    }
+
+    private void Sync(IDeckSession deck)
+    {
+        if (deck.Loading.IsLoaded) deck.SyncPlayPosition();
+        else deck.SyncPlayWaiting();
     }
 
     /// <summary>The clock cannot unsubscribe; stop ticking instead.</summary>

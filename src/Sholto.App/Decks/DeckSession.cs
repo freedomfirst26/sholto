@@ -14,6 +14,8 @@ using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.Timing;
+using Sholto.App.Decks.Previews;
+using Sholto.App.Decks.Readiness;
 using Sholto.App.Library;
 using Sholto.Data.Decks;
 using Sholto.Data.Loading;
@@ -43,18 +45,21 @@ public sealed class DeckSession : IDeckSession
     private readonly IDeckHeldEffects _heldEffects;
     private readonly IAudioCallbackStamp _callbackStamp;
 
-    private Track? _loadedTrack;
-    private DeckLoadState _loadState = DeckLoadState.Idle;
+    private readonly IDeckHolding _holding;
+    // The load state last announced, so a move that does not change it (a second load over the first) is not announced again.
+    private DeckLoadState _announcedLoadState = DeckLoadState.Idle;
 
     private bool _isScrubbing;
     private bool _isScratching;
     private double _magneticGlowSec = -1;
 
-    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckChannel channel, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents, IDeckHeldEffects heldEffects,
+    public DeckSession(int index, IDeckPorts ports, IDeckGain gain, IDeckStemMix stemMix, IDeckChannel channel, IDeckTuneEditor tuneEditor, IDeckTempoControl tempoControl, IDeckPlayPhase playPhase, IDeckAnalysisEvents analysisEvents, IDeckHeldEffects heldEffects, IDeckHolding holding, IDeckPreview preview,
         IAppThread appThread, IEventPublisher publisher, ILog log, IAudioCallbackStamp callbackStamp)
     {
         _callbackStamp = callbackStamp;
         Index = index;
+        _holding = holding;
+        Preview = preview;
         _ports = ports;
         _gain = gain;
         _gain.Changed += Raise;
@@ -95,6 +100,7 @@ public sealed class DeckSession : IDeckSession
     public event Action<DeckLoadState>? LoadStateChanged;
     public event Action<string, double>? BpmMultiplierChosen;
     public event Action<bool>? KeyLockChosen;
+    public event Action? ScratchEnded;
 
     private void Raise(DeckChange change) => Changed?.Invoke(change);
 
@@ -131,27 +137,26 @@ public sealed class DeckSession : IDeckSession
     private void RaiseCue() => Raise(DeckChange.Cue);
 
     // ---- Load ----------------------------------------------------------------------------------
-    public Track? LoadedTrack
+    public DeckContents Contents => _holding.Contents;
+
+    public IDeckPreview Preview { get; }
+
+    public Track? LoadedTrack => _holding.Track;
+
+    /// <summary>Lifecycle state of this deck's track: <see cref="Contents"/> as the interfaces see it.
+    /// <see cref="LoadStateChanged"/> carries the typed transition for consumers that prefer one specific signal.</summary>
+    public DeckLoadState LoadState => _holding.LoadState;
+
+    private void AnnounceLoadState()
     {
-        get => _loadedTrack;
-        private set { _loadedTrack = value; Raise(DeckChange.LoadedTrack); }
+        var state = LoadState;
+        if (_announcedLoadState == state) return;
+        _announcedLoadState = state;
+        Raise(DeckChange.LoadState);
+        LoadStateChanged?.Invoke(state);
     }
 
-    /// <summary>Lifecycle state of this deck's track. <see cref="LoadStateChanged"/> carries the typed
-    /// transition for consumers that prefer one specific signal.</summary>
-    public DeckLoadState LoadState
-    {
-        get => _loadState;
-        private set
-        {
-            if (_loadState == value) return;
-            _loadState = value;
-            Raise(DeckChange.LoadState);
-            LoadStateChanged?.Invoke(value);
-        }
-    }
-
-    public bool IsLoaded => Loading.IsLoaded;
+    public bool IsLoaded => Contents == DeckContents.Loaded;
 
     public TrackAnalysis Analysis => Loading.Analysis;
 
@@ -167,10 +172,37 @@ public sealed class DeckSession : IDeckSession
     /// <summary>True when the deck is allowed to start playback. Gated on basic analysis being available:
     /// play is denied until the beat grid / BPM are known, because every downstream feature (magnet, sync,
     /// beat-jump, EffectiveBpm display) assumes that data exists.</summary>
-    public bool CanPlay => LoadState == DeckLoadState.Loaded && HasAnalysis;
+    public bool CanPlay => IsLoaded && HasAnalysis;
 
-    /// <summary>Mark the in-progress load as failed (decode error etc.).</summary>
-    public void LoadFailed() => LoadState = DeckLoadState.Failed;
+    /// <summary>The load did not come off (decode error etc.). A track that was on the deck before is still in the player, perhaps
+    /// still playing, so the deck becomes its again in every respect: title, cues, grid and file. With none the deck keeps the
+    /// failed title and holds nothing else.</summary>
+    public void LoadFailed()
+    {
+        _playPhase.Waiting = false;
+        if (Contents == DeckContents.LoadingOverOld && Loading.CancelLoad())
+        {
+            double bpmMultiplier = _holding.GiveBack();
+            _analysisEvents.Rebind();
+            Raise(DeckChange.LoadedTrack);
+            AnnounceLoadState();
+            _tempoControl.RestoreMultiplier(bpmMultiplier);
+            IsPlaying = Loading.IsPlaying;
+            _analysisEvents.Refresh();
+        }
+        else
+        {
+            EndScratch(keepPlaying: false);
+            Loading.Unload();
+            _holding.Fail();
+            _analysisEvents.Rebind();
+            AnnounceLoadState();
+            IsPlaying = false;
+            PlayPosition = 0;
+        }
+        Raise(DeckChange.IsLoaded);
+        Raise(DeckChange.AnalysisReset);
+    }
 
     /// <summary>Update the deck for the incoming track immediately, before audio samples have been
     /// decoded. Clears stale analysis-derived state so the deck doesn't show the previous track's data under
@@ -178,7 +210,10 @@ public sealed class DeckSession : IDeckSession
     /// <see cref="LoadTrack"/> lands.</summary>
     public void BeginLoad(Track track, double bpmMultiplier = 1.0)
     {
-        LoadState = DeckLoadState.Loading;
+        _holding.Begin(track, overOld: Loading.IsLoaded, _tempoControl.BpmMultiplier);
+        _playPhase.Waiting = false;   // PLAY was pressed for a track that is no longer coming
+        Preview.End();
+        AnnounceLoadState();
         _tempoControl.ClearMagnet();  // fresh track, no magnet activity yet
         // Reset every per-deck control so a new track starts with a clean signal path: no carryover from
         // what the previous track was doing (EQ kills, filter sweeps, attenuated stems, active loop, muted
@@ -193,7 +228,7 @@ public sealed class DeckSession : IDeckSession
         // Loading.Analysis was just replaced with a fresh instance; hook onto it so the new track's
         // analyses reach this session, not the previous track's stale subscription.
         _analysisEvents.Rebind();
-        LoadedTrack = track;
+        Raise(DeckChange.LoadedTrack);
         _tempoControl.RestoreMultiplier(bpmMultiplier);
         IsPlaying = false;
         PlayPosition = 0;
@@ -207,16 +242,9 @@ public sealed class DeckSession : IDeckSession
     /// event lands.</summary>
     public void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0)
     {
+        EndScratch(keepPlaying: false);
         Loading.LoadStreaming(filePath);
-        _channel.Reapply();
-        _analysisEvents.Rebind();
-        LoadedTrack = track;
-        LoadState = DeckLoadState.Loaded;
-        _tempoControl.RestoreMultiplier(bpmMultiplier);
-        IsPlaying = false;
-        PlayPosition = 0;
-        Raise(DeckChange.IsLoaded);
-        Raise(DeckChange.AnalysisReset);
+        Land(track, bpmMultiplier);
     }
 
     public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0) =>
@@ -225,13 +253,25 @@ public sealed class DeckSession : IDeckSession
 
     public void LoadTrack(Track track, string filePath, AudioSamples audio, double bpmMultiplier = 1.0)
     {
+        // A brake or a hand still on the old track has nothing left to act on, and must not start the new one.
+        EndScratch(keepPlaying: false);
         Loading.Load(filePath, audio);
+        Land(track, bpmMultiplier);
+    }
+
+    /// <summary>The track is in the player: the deck is its. It starts at once when PLAY was pressed while it loaded.</summary>
+    private void Land(Track track, double bpmMultiplier)
+    {
+        bool playNow = _playPhase.Waiting;
+        _playPhase.Waiting = false;
+        Preview.End();
         _channel.Reapply();
-        // Loading.Load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
+        // The load replaces TrackAnalysis again (in case the caller skipped BeginLoad). Resubscribe so
         // per-type events from the new instance reach the session.
         _analysisEvents.Rebind();
-        LoadedTrack = track;
-        LoadState = DeckLoadState.Loaded;
+        _holding.Land(track);
+        Raise(DeckChange.LoadedTrack);
+        AnnounceLoadState();
         // Apply any persisted half / double override for this track. RestoreMultiplier does not raise
         // BpmMultiplierChosen: this came from disk, not the user.
         _tempoControl.RestoreMultiplier(bpmMultiplier);
@@ -239,13 +279,20 @@ public sealed class DeckSession : IDeckSession
         PlayPosition = 0;
         Raise(DeckChange.IsLoaded);
         Raise(DeckChange.AnalysisReset);
+        if (!playNow) return;
+        Transport.Play();
+        IsPlaying = Loading.IsPlaying;
     }
 
     public void Unload()
     {
+        _playPhase.Waiting = false;
+        Preview.End();
+        EndScratch(keepPlaying: false);
         Loading.Unload();
-        LoadedTrack = null;
-        LoadState = DeckLoadState.Idle;
+        _holding.Clear();
+        Raise(DeckChange.LoadedTrack);
+        AnnounceLoadState();
         _tempoControl.ClearMagnet();
         IsPlaying = false;
         PlayPosition = 0;
@@ -268,6 +315,13 @@ public sealed class DeckSession : IDeckSession
     {
         get => _playPhase.PlayPosition;
         set => _playPhase.PlayPosition = value;
+    }
+
+    public bool PlayWaiting => _playPhase.Waiting;
+
+    public void TogglePlayWaiting()
+    {
+        if (Contents is DeckContents.Loading or DeckContents.LoadingOverOld) _playPhase.Waiting = !_playPhase.Waiting;
     }
 
     public double PlaybackSeconds => Playhead.PositionFrames / (double)AudioFileDecoder.TargetSampleRate;
@@ -297,6 +351,8 @@ public sealed class DeckSession : IDeckSession
         PublishAnchoredPosition();
         _playPhase.UpdateFlash();
     }
+
+    public void SyncPlayWaiting() => _playPhase.UpdateFlash();
 
     public long AnchorTicks { get; private set; }
 
@@ -475,6 +531,19 @@ public sealed class DeckSession : IDeckSession
     }
 
     public bool IsBraking { get; set; }
+
+    public bool IsStopping { get; set; }
+
+    public void EndScratch(bool keepPlaying)
+    {
+        if (!IsScratching) return;
+        Scratch.EndScratch(keepPlaying);
+        IsScratching = false;
+        IsBraking = false;
+        IsStopping = false;
+        ScratchEnded?.Invoke();
+        IsPlaying = Loading.IsPlaying;
+    }
 
     /// <summary>True while a platter scratch is in flight on this deck (including the ~100 ms release decay
     /// back to rest); set by the scratch engine (<see cref="IsScrubbing"/> is the jog seek's). Gates

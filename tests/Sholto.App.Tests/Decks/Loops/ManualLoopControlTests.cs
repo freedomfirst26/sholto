@@ -449,4 +449,20 @@ public class ManualLoopControlTests
 
         Assert.Equal(10.02, rig.Deck1.PlaybackSeconds, 3);
     }
+
+    [Fact]
+    public void Loop_in_pressed_while_a_new_track_loads_leaves_nothing_on_the_new_track()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, playheadSec: 10);
+        rig.Deck1.BeginLoad(ManualLoopRig.Bravo);
+
+        rig.Control.PressIn(0);
+        rig.Deck1.LoadTrack(ManualLoopRig.Bravo, ManualLoopRig.Bravo.FilePath, []);
+        rig.Park(20);
+        rig.Control.PressOut(0);
+
+        Assert.Null(rig.LastEdit.PendingInSec);
+        Assert.Empty(rig.Recording.Engages);
+    }
 }

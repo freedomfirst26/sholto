@@ -9,6 +9,7 @@ using Sholto.Data.Transitions;
 using Sholto.Interface.Controller;
 using Sholto.App;
 using Sholto.App.Commands;
+using Sholto.App.Decks.Readiness;
 using Sholto.App.Lifecycle;
 using Sholto.App.Memory;
 using Sholto.App.Mixer;
@@ -62,12 +63,14 @@ public sealed class InputStackFactory(
             options.Transition, clock,
             core.ManualLoop, core.Memory, core.Magnalock);
 
-        // Inspect mode is App state. Every command handler is registered through the gate, so while
-        // Inspect is on the controller's and keyboard's commands are echoed (CommandReceived), not run;
-        // MainUI, Faceplate and Bench commands always run. The interfaces know nothing about it.
+        // Every command handler is registered through two gates. Inspect mode is App state: while it is on the
+        // controller's and keyboard's commands are echoed (CommandReceived), not run; MainUI, Faceplate and Bench
+        // commands always run. The interfaces know nothing about it. Behind it, a deck command runs only when its deck is
+        // ready for it (DeckCommandPolicies says what each one needs).
         var inspectMode = new InspectMode(_publisher);
-        var gatedRegistry = new InspectGatedCommandRegistry(_registry, inspectMode, _publisher,
-            [InterfaceIds.Controller, InterfaceIds.Keyboard]);
+        var gatedRegistry = new ReadinessGatedCommandRegistry(
+            new InspectGatedCommandRegistry(_registry, inspectMode, _publisher, [InterfaceIds.Controller, InterfaceIds.Keyboard]),
+            new DeckReadiness(core.Decks, _publisher), new DeckCommandPolicies());
         // A followed set hands its joins to the phrase transition, so it needs that switched on too; building a set does not.
         var setPlayer = core.SetLists is { } setLists && options.Feature.Value.PhraseTransitions
             ? _setPlayerFactory.Create(core.Decks, performance.PlannedJoins, core.Loader, setLists.Reader, clock, _publisher, options.SetList, _logs)
@@ -90,8 +93,6 @@ public sealed class InputStackFactory(
         gatedRegistry.Register<SetTempoBpm>(new SetTempoBpmHandler(core.Decks, performance.Magnet));
         // The magnet's link flips become a bus event (the chain icon between the decks follows it).
         _ = new MagnetLinkPublisher(performance.Magnet, _publisher);
-        // Leaving Inspect releases any scratch touch it stranded.
-        _subscriber.Subscribe<InspectModeChanged>(performance.Scratch);
         // While any deck plays, keep the GC out of blocking full collections: a track or stems loading on one deck must
         // not freeze the audio callback (and so the other, playing deck) for longer than its buffer.
         _subscriber.Subscribe<DeckPlayStateChanged>(new PlayingDecksGcLatency(new GcLatencyPolicy()));
@@ -106,7 +107,10 @@ public sealed class InputStackFactory(
         // Both input interfaces always send commands on the one bus; the gate above decides what happens
         // to them. The keyboard sends synchronously on the UI thread so Handled is set before the
         // view's key handling continues; the controller hops from the MIDI thread via the app thread.
-        _controllerInputFactory.Create(surface, _sender, appThread, clock).Start();
+        var controllerInput = _controllerInputFactory.Create(surface, _sender, appThread, clock);
+        controllerInput.Start();
+        // Opening the guide lets go of every control the DJ is holding: its real release would only be explained, not run.
+        _subscriber.Subscribe<InspectModeChanged>(controllerInput);
         _keyboardInputFactory.Create(keyboard, _sender).Start();
 
         return new InputStack(performance, feedback, setPlayer);

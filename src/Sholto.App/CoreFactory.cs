@@ -135,7 +135,7 @@ public sealed class CoreFactory(
         var magnalock = new MagnalockSwitch(_publisher, _magnetismOptions);
         magnalock.Start();
         var manualLoop = new ManualLoopControl(decks, snap, savedLoopBeats, _publisher, _manualLoopOptions, _logs.Create("ManualLoop"));
-        return new CoreStack(decks, new PlaybackRequests(decks, hotCues, cuePoint), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
+        return new CoreStack(decks, new PlaybackRequests(decks), new MixerSession(decks, _crossfade, _publisher), library, memory, hotCues, cuePoint, loader,
             new BackspinFeel(_publisher), searchPick, trackList, trackListAnalysis,
             manualLoop, gridFollower, membership, rekordboxImport, autoGain, magnalock, setLists);
     }

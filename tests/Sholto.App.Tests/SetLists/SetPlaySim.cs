@@ -133,8 +133,9 @@ internal sealed class SetPlaySim : ICommandHandler<LoadTrackIntoDeck>
     public void Fail(int deck)
     {
         var session = Decks.Decks.DeckFor(deck);
+        var path = session.LoadedTrack!.FilePath;   // read first: a failed load gives the deck back to the track before it
         session.LoadFailed();
-        Player.Handle(new TrackLoadFailed(deck, session.LoadedTrack!.FilePath, "x"));
+        Player.Handle(new TrackLoadFailed(deck, path, "x"));
     }
 
     void ICommandHandler<LoadTrackIntoDeck>.Handle(in LoadTrackIntoDeck command)

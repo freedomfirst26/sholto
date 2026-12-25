@@ -91,8 +91,9 @@ public sealed class AppLifecycleFactory(
         return new AppLifecycle(
             _database, core.Library, core.Memory, core.HotCues, core.CuePoint, core.GridFollower, core.RekordboxImport, core.SetLists?.Stores,
             new SettingsRestorer(
-                _database, _themePreference, _waveformStylePreference, _backspinTimePreference, _backspinDistancePreference,
-                core.BackspinFeel, _appThread, _publisher, _logs),
+                SavedChoice(_themePreference, "Theme"), SavedChoice(_waveformStylePreference, "WaveformStyle"),
+                SavedChoice(_backspinTimePreference, "BackspinTime"), SavedChoice(_backspinDistancePreference, "BackspinDistance"),
+                core.BackspinFeel, _publisher),
             new KeyLockSettings(core.Decks, [.. Enumerable.Range(0, IDecks.Count).Select(KeyLockSwitch)]),
             new AutoGainSettings(core.AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
             new MagnalockSettings(core.Magnalock, SavedSwitch(SettingsKeys.Magnalock, "Magnalock")),
@@ -109,5 +110,8 @@ public sealed class AppLifecycleFactory(
         SavedSwitch(SettingsKeys.KeyLockDeckPrefix + deck.ToString(CultureInfo.InvariantCulture), "KeyLock");
 
     private IPersistedSwitch SavedSwitch(string key, string logName) =>
-        new PersistedSwitch(new PersistedChoice(new SettingPreference(_database, key), _appThread, _logs.Create(logName)));
+        new PersistedSwitch(SavedChoice(new SettingPreference(_database, key), logName));
+
+    private IPersistedChoice SavedChoice(ISettingPreference preference, string logName) =>
+        new PersistedChoice(preference, _appThread, _logs.Create(logName));
 }

@@ -22,6 +22,9 @@ public sealed class DeckPlayPhase(int index, IFrameClock clock, IEventPublisher 
     private PlayPhase _lastPlayState = PlayPhase.Stopped;
     private bool _flashOn;
     private DateTime _endingSince;
+    private bool _waiting;
+    private bool _waitFlashOn;
+    private DateTime _waitingSince;
 
     public event Action<DeckChange>? Changed;
 
@@ -59,6 +62,19 @@ public sealed class DeckPlayPhase(int index, IFrameClock clock, IEventPublisher 
         }
     }
 
+    public bool Waiting
+    {
+        get => _waiting;
+        set
+        {
+            if (_waiting == value) return;
+            _waiting = value;
+            _waitingSince = _clock.Now;
+            _waitFlashOn = value;
+            PublishWaiting();
+        }
+    }
+
     /// <summary>Recompute the play phase after a trigger (play/pause OR position crossing the near-end
     /// threshold). On a change: stamp the moment Ending began (the flash phase counts from it), and tell the
     /// view model and the bus.</summary>
@@ -79,23 +95,39 @@ public sealed class DeckPlayPhase(int index, IFrameClock clock, IEventPublisher 
         }
 
         Changed?.Invoke(DeckChange.PlayState);
-        PublishCurrent();
+        PublishPhase();
     }
 
     /// <summary>The single end-of-track flash: lit for the first <see cref="FlashHalfPeriodMs"/> after
     /// Ending began, then alternating. The phase is a pure function of the frame clock, so the controller
-    /// light and the disc ring (both fed from here) cannot drift apart. Allocation-free.</summary>
+    /// light and the disc ring (both fed from here) cannot drift apart. A deck waiting for its track blinks the same way.
+    /// Allocation-free.</summary>
     public void UpdateFlash()
     {
-        if (_lastPlayState != PlayPhase.Ending) return;
-        var elapsedMs = Math.Max(0, (_clock.Now - _endingSince).TotalMilliseconds);
-        var on = ((long)(elapsedMs / FlashHalfPeriodMs) & 1L) == 0;
-        if (on == _flashOn) return;
-        _flashOn = on;
+        if (_waiting && IsLit(_waitingSince) != _waitFlashOn)
+        {
+            _waitFlashOn = !_waitFlashOn;
+            PublishWaiting();
+        }
+        if (_lastPlayState != PlayPhase.Ending || IsLit(_endingSince) == _flashOn) return;
+        _flashOn = !_flashOn;
         Changed?.Invoke(DeckChange.EndFlash);
-        PublishCurrent();
+        PublishPhase();
     }
 
-    public void PublishCurrent() =>
+    /// <summary>Whether a blink that began at <paramref name="since"/> is in a lit half now.</summary>
+    private bool IsLit(DateTime since) =>
+        ((long)(Math.Max(0, (_clock.Now - since).TotalMilliseconds) / FlashHalfPeriodMs) & 1L) == 0;
+
+    public void PublishCurrent()
+    {
+        PublishPhase();
+        PublishWaiting();
+    }
+
+    private void PublishPhase() =>
         _publisher.Publish(new DeckPlayStateChanged(_index, _lastPlayState, EndFlashOn));
+
+    private void PublishWaiting() =>
+        _publisher.Publish(new DeckPlayWaitingChanged(_index, _waiting, _waitFlashOn));
 }

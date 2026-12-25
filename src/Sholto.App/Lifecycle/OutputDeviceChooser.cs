@@ -29,8 +29,19 @@ public sealed class OutputDeviceChooser(
     private TaskCompletionSource<string?>? _deviceAnswer;
     // The device master really plays on, from the last route the audio output reported (app thread only). Null until the engine starts.
     private string? _masterDevice;
+    // One device question at a time, from the moment it is wanted until its answer has been applied. The startup sequence and the
+    // menu ask from different threads, and listing the devices takes a while before anything is asked. Never waited on with a
+    // thread: the menu gives up when it is taken, the startup sequence awaits it.
+    private readonly SemaphoreSlim _choosing = new(1, 1);
 
     public async Task StartAudioAsync(Task beforeAsking)
+    {
+        await _choosing.WaitAsync().ConfigureAwait(false);
+        try { await ChooseAndStartAsync(beforeAsking).ConfigureAwait(false); }
+        finally { _choosing.Release(); }
+    }
+
+    private async Task ChooseAndStartAsync(Task beforeAsking)
     {
         // P7: the devices are listed before the database is awaited.
         var allDevices = await Task.Run(() => _outputEnumerator.EnumerateOutputs()).ConfigureAwait(false);
@@ -76,8 +87,14 @@ public sealed class OutputDeviceChooser(
 
     private async Task ChangeOutputDeviceAsync()
     {
-        if (_deviceAnswer is not null) return;  // already asking
+        if (!_choosing.Wait(0)) return;   // already asking
+        try { await ChooseAndSwitchAsync().ConfigureAwait(false); }
+        catch (Exception ex) { _log.Error($"changing the output device failed: {ex.Message}"); }
+        finally { _choosing.Release(); }
+    }
 
+    private async Task ChooseAndSwitchAsync()
+    {
         // The controller's sound card first — see StartAudioAsync's comment.
         var allDevices = await Task.Run(() => _outputEnumerator.EnumerateOutputs()).ConfigureAwait(false);
         var devices = ControllerFirst(allDevices);

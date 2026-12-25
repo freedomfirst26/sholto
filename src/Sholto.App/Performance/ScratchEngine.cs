@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Sholto.Data.Logging;
-using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.App.Decks;
 
@@ -36,27 +35,57 @@ public sealed class ScratchEngine : IScratchEngine
         _velocityOverdueMin = TimeSpan.FromSeconds(_options.VelocityOverdueMinSec);
         _log = log;
         _requests.BrakePauseRequested += OnBrakePauseRequested;
+        _decks.Deck1.ScratchEnded += ForgetDeck1;
+        _decks.Deck2.ScratchEnded += ForgetDeck2;
     }
 
     public ScratchState StateOf(int deck) => deck == 0 ? _state1 : _state2;
 
-    public void Dispose() => _requests.BrakePauseRequested -= OnBrakePauseRequested;
+    public void Dispose()
+    {
+        _requests.BrakePauseRequested -= OnBrakePauseRequested;
+        _decks.Deck1.ScratchEnded -= ForgetDeck1;
+        _decks.Deck2.ScratchEnded -= ForgetDeck2;
+    }
+
+    private void ForgetDeck1() => Forget(_state1);
+
+    private void ForgetDeck2() => Forget(_state2);
+
+    /// <summary>The deck's scratch is over, ended here or by someone else (a track landed, a hot cue took the deck): the platter is
+    /// idle. A hand still resting on it is remembered, and grabs again when it next moves or lands.</summary>
+    private void Forget(ScratchState st)
+    {
+        st.Active = false;
+        st.PauseAtEnd = false;
+        st.Coasting = false;
+        st.Following = false;
+        st.SettleSec = 0;
+        st.LastFlushAt = DateTime.MinValue;
+        st.Ticks.Clear();
+    }
 
     private void OnBrakePauseRequested(int deck)
     {
         var st = StateOf(deck);
         var session = _decks.DeckFor(deck);
 
-        if (st.Active && st.PauseAtEnd)
+        if (st.Active && st.PauseAtEnd && !st.Touching)
         {
             // Second press mid-brake: cancel — hand the provider back at normal
             // speed and keep playing (press-pause-press = "changed my mind").
-            session.Scratch.EndScratch();
-            session.IsScratching = false;
-            session.IsBraking = false;
-            st.Active = false;
+            session.EndScratch(keepPlaying: true);
+            return;
+        }
+
+        if (st.Active && !st.WasPlaying)
+        {
+            // A stopped record under the hand (or one PLAY had just told to stop): the motor is on again, and the
+            // record plays when the hand lifts.
             st.PauseAtEnd = false;
-            st.LastFlushAt = DateTime.MinValue;
+            st.WasPlaying = true;
+            session.IsBraking = false;
+            session.IsStopping = false;
             return;
         }
 
@@ -68,6 +97,7 @@ public sealed class ScratchEngine : IScratchEngine
             // friction are left untouched; only the landing changes.
             st.PauseAtEnd = true;
             st.WasPlaying = false;   // coast target → 0 (rest), not forward speed
+            session.IsStopping = true;
             return;
         }
 
@@ -76,30 +106,11 @@ public sealed class ScratchEngine : IScratchEngine
         st.PauseAtEnd = true;
         st.WasPlaying = false;              // coast target = 0 (spin down to a stop)
         st.Velocity = session.Tempo.PlaybackSpeed;
-        st.Decel = 1.0 / _options.BrakeSeconds;      // unity → 0 in ~BrakeSeconds
         st.TailTau = _options.CoastTailTauSec;
         st.LastTickAt = DateTime.MinValue;  // no "recent ticks" → straight to the coast branch
         session.IsScratching = true;         // suppress magnetism during the brake
         session.IsBraking = true;
-    }
-
-    /// <summary>Inspect mode ended: repair any platter grab it stranded. Turning Inspect on needs nothing here.</summary>
-    public void Handle(in InspectModeChanged e)
-    {
-        if (!e.On) ReleaseStrandedTouches();
-    }
-
-    /// <summary>While the guide is open the Inspect gate echoes the controller's commands instead of running
-    /// them, so if a hand was already resting on a top platter when Inspect opened, the eventual lift never
-    /// reaches <see cref="Touch"/>. That leaves <see cref="ScratchState.Touching"/> stuck true forever:
-    /// <see cref="Tick"/> keeps treating the hand as "on" and writes <c>ScratchRate(0)</c> every frame,
-    /// silencing that deck until the platter is touched and released again in Play mode. Called when Inspect
-    /// ends, so a lift that never arrived is treated as if it just had; the normal release-decay path takes
-    /// it from there. Deliberately touches nothing else in the state (velocity, decel, coasting).</summary>
-    public void ReleaseStrandedTouches()
-    {
-        if (_state1.Active) _state1.Touching = false;
-        if (_state2.Active) _state2.Touching = false;
+        session.IsStopping = true;
     }
 
     public void Touch(int deck, bool touching, bool shifted)
@@ -213,7 +224,7 @@ public sealed class ScratchEngine : IScratchEngine
         {
             // Let go. The deck resumes from exactly where the hand left it: no momentum is added, so the
             // platter's own motion (the controller keeps ticking while it free-spins) is the only spin there is.
-            // A pause-brake arrives here already Coasting and runs the constant-friction branch below.
+            // A pause-brake arrives here already Coasting and eases down below.
             double target = st.WasPlaying ? session.Tempo.PlaybackSpeed : 0.0;
             if (!st.Coasting)
             {
@@ -221,25 +232,11 @@ public sealed class ScratchEngine : IScratchEngine
                 st.Velocity = target;
             }
 
-            double glideTarget = target;
-            double gap = Math.Abs(st.Velocity - glideTarget);
-            if (gap > _options.CoastKnee)
-            {
-                // Fast phase: constant friction, real momentum.
-                double step = st.Decel * dt;
-                if (st.Velocity < glideTarget) st.Velocity = Math.Min(glideTarget, st.Velocity + step);
-                else                           st.Velocity = Math.Max(glideTarget, st.Velocity - step);
-            }
-            else
-            {
-                // Tail: below the knee, ease exponentially into rest — the last
-                // stretch of a backspin draws out and dies away instead of
-                // stopping on a dime.
-                double a = 1 - Math.Exp(-dt / st.TailTau);
-                st.Velocity += (glideTarget - st.Velocity) * a;
-            }
+            // Ease exponentially into rest: the brake draws out and dies away instead of stopping on a dime.
+            double a = 1 - Math.Exp(-dt / st.TailTau);
+            st.Velocity += (target - st.Velocity) * a;
 
-            if (Math.Abs(st.Velocity - glideTarget) < 0.02)
+            if (Math.Abs(st.Velocity - target) < 0.02)
                 FinishCoast(deck, st, session);
             else
             {
@@ -253,21 +250,12 @@ public sealed class ScratchEngine : IScratchEngine
     /// <summary>END of a coast: hand the provider back, pause if a brake was in flight, and tidy up.</summary>
     private void FinishCoast(int deck, ScratchState st, IDeckSession session)
     {
-        session.Scratch.EndScratch();
-        if (st.PauseAtEnd)
-        {
-            // Vinyl brake finished: the platter has "stopped" — now pause.
-            session.Transport.Pause();
-            st.PauseAtEnd = false;
-        }
-        session.IsScratching = false;
-        session.IsBraking = false;
-        st.Active = false;
-        st.Coasting = false;
-        st.Following = false;
-        st.SettleSec = 0;
-        st.LastFlushAt = DateTime.MinValue;
-        st.Ticks.Clear();
+        // One answer to "does it play on?", kept here: what the deck was doing when it was grabbed, or what PLAY said since.
+        bool stop = st.PauseAtEnd;
+        session.EndScratch(keepPlaying: st.WasPlaying && !stop);
+        Forget(st);
+        // Vinyl brake finished: the platter has "stopped" — now pause.
+        if (stop) session.Transport.Pause();
         // A scratch is NOT a jog: expire the jog-recency stamps so the
         // magnetic Quantize() (armed by "recently jogged, now idle")
         // doesn't fire ~180 ms after release and SeekRelative the deck
