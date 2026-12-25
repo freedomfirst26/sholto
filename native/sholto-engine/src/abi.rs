@@ -316,6 +316,7 @@ struct Host {
 pub struct sh_engine {
     shared: Arc<Shared>,
     deck_count: u32,
+    sample_rate: u32,
     max_block_frames: u32,
     host: Mutex<Host>,
     events: Mutex<EventReader>,
@@ -366,6 +367,7 @@ impl sh_engine {
         Ok(Self {
             shared,
             deck_count: config.deck_count,
+            sample_rate: config.sample_rate,
             max_block_frames: config.max_block_frames,
             host: Mutex::new(Host {
                 orders: order_writer,
@@ -694,6 +696,9 @@ pub unsafe extern "C" fn sh_device_start(
         let config = unsafe { config.read() };
         if !matches!(config.channels, 2 | 4) || !config.name.contains(&0) {
             return fail(SH_ERR_ARG, "bad device config");
+        }
+        if engine.sample_rate != crate::device::SAMPLE_RATE {
+            return fail(SH_ERR_ARG, "a device runs at 48000 Hz only");
         }
         if let Err(code) = engine.check_running() {
             return code;
