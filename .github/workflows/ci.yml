@@ -92,3 +92,109 @@ jobs:
           name: test-hang-dumps
           path: TestResults/**/*.dmp
           if-no-files-found: ignore
+
+  # The Rust sound engine (native/). Its own job: it needs no .NET.
+  native:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    env:
+      # The exact release. rust-toolchain.toml only says "stable"; change both together.
+      RUSTUP_TOOLCHAIN: '1.97.0'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # x86_64-unknown-none has no std: building the sound code for it proves it needs none.
+      - name: Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy -t x86_64-unknown-none
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+
+      - name: Format
+        run: cargo fmt --all --manifest-path native/Cargo.toml --check
+
+      - name: Lint
+        run: cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
+
+      - name: Sound code has no std and no allocator
+        run: |
+          cargo build --manifest-path native/Cargo.toml -p sholto-dsp --target x86_64-unknown-none
+          if grep -rnE 'extern +crate +alloc' native/sholto-dsp/src; then
+            echo "sholto-dsp must not use an allocator"; exit 1
+          fi
+
+      - name: Build
+        run: cargo build --release --manifest-path native/Cargo.toml --workspace
+
+      # build.rs writes the C# declarations; what is committed must be what it writes.
+      - name: C# declarations are current
+        run: |
+          changed=$(git status --porcelain -- src/Sholto.App.Audio.Native/NativeMethods.g.cs)
+          if [ -n "$changed" ]; then
+            git diff -- src/Sholto.App.Audio.Native/NativeMethods.g.cs
+            echo "NativeMethods.g.cs is out of date: build native/ and commit it"; exit 1
+          fi
+
+      - name: Test
+        if: ${{ !inputs.build_only }}
+        run: cargo test --manifest-path native/Cargo.toml --workspace
+
+      - name: Licences and advisories
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: native/Cargo.toml
+
+      - name: Upload the library
+        uses: actions/upload-artifact@v7
+        with:
+          name: libsholto_engine
+          path: native/target/release/libsholto_engine.so
+
+  # The stand-alone sound card probe (native/probe, its own workspace). Does nothing where the folder is absent.
+  native-probe:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: '1.97.0'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Is there a probe
+        id: probe
+        run: |
+          if [ -f native/probe/Cargo.toml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Rust toolchain and zig
+        if: steps.probe.outputs.present
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
+          pip3 install --break-system-packages cargo-zigbuild ziglang
+
+      - name: Format and lint
+        if: steps.probe.outputs.present
+        working-directory: native/probe
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        if: ${{ steps.probe.outputs.present && !inputs.build_only }}
+        working-directory: native/probe
+        run: cargo test
+
+      # Built against C library 2.31, so it runs on older systems than the runner.
+      - name: Build
+        if: steps.probe.outputs.present
+        working-directory: native/probe
+        run: cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
+
+      - name: Upload the probe
+        if: steps.probe.outputs.present
+        uses: actions/upload-artifact@v7
+        with:
+          name: sholto-rt-probe
+          path: native/probe/target/x86_64-unknown-linux-gnu/release/sholto-rt-probe
+          if-no-files-found: error
