@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "varispeed-ramps",
+  "description": "The sinc read: speeds either side of 1x, parked at 0, and fast both ways, changing every few blocks.",
+  "level": "exact",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "seek", "deck": 0, "sample": 96000},
+    {"op": "set_speed", "deck": 0, "speed": 0.5},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 0.97},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 1.0001},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 1.06},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 2.5},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 8.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 0.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": -0.3},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": -4.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": -8.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 3.5},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 1.0},
+    {"op": "render", "frames": 2048}
+  ]
+}

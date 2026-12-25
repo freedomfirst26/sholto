@@ -51,6 +51,8 @@ One fixed vector, `[1e8, 1, -1e8, 1, 3, 1e7, -1e7, 0.5]`: `Vector256.Sum` = 3 ev
 a=b=1+2^-12, c=-(1+2^-11): a*b+c=0, fused=5.9604645E-08; fused results seen scalar=0 vector256=0 of 200000
 ```
 
+In the reader itself: a lane-by-lane C# copy of both filters matched `PolyphaseSincReader` in all 1,024 samples at speeds 0.97, 1.0001, -0.5, 2.5 and -1.5, and the same copy with `MathF.FusedMultiplyAdd` differed in 372 to 944 of them (`Characterisation/ScalarSincRead.cs`).
+
 ## The reader in every configuration
 
 Default, AVX-512 off, AVX2 off, FMA off, intrinsics off and tiered compilation off all produced the same bytes: 44,710 output frames (SHA-256 starts `2E775A5CE0A5CD2E`), kernel tables (`798952B4C089FB2F`). The reader is written with `Vector256` throughout, so a machine without AVX2 runs the same lane arithmetic.

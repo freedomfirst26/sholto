@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "handover-playing",
+  "description": "Track to stems while playing, at 1x and pitched.",
+  "level": "exact",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01},
+    "s": {"kind": "stems", "parts": [{"kind": "clicks", "bpm": 128, "frames": 144000, "amp": 0.5}, {"kind": "tones", "seed": 11, "frames": 144000, "partials": [{"hz": 440, "amp": 0.12}, {"hz": 880, "amp": 0.06}], "noise": 0.0}, {"kind": "tones", "seed": 12, "frames": 144000, "partials": [{"hz": 55, "amp": 0.2}, {"hz": 110, "amp": 0.08}], "noise": 0.0}, {"kind": "noise", "seed": 13, "frames": 144000, "amp": 0.05}]}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "render", "frames": 4800},
+    {"op": "switch_to_stems", "deck": 0, "stems": "s", "now": false},
+    {"op": "render", "frames": 9600},
+    {"op": "set_speed", "deck": 0, "speed": 1.05},
+    {"op": "render", "frames": 4800}
+  ]
+}

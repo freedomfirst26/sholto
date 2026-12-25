@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "trim-and-auto-gain",
+  "description": "TRIM below, at and above centre, then auto gain both ways.",
+  "level": "maths",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "render", "frames": 2400},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 1, "value": 0.2},
+    {"op": "render", "frames": 4800},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 1, "value": 0.0},
+    {"op": "render", "frames": 2400},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 1, "value": 0.5},
+    {"op": "render", "frames": 2400},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 1, "value": 1.0},
+    {"op": "render", "frames": 4800},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 1, "value": 0.5},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 2, "value": -6.0},
+    {"op": "render", "frames": 4800},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 2, "value": 6.0},
+    {"op": "render", "frames": 4800},
+    {"op": "set_effect_param", "deck": 0, "effect": "trim", "param": 2, "value": 100.0},
+    {"op": "render", "frames": 4800}
+  ]
+}

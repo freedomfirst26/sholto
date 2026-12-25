@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sholto engine scenario script, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name", "description", "level", "decks", "channels", "block_frames", "sources", "steps"],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "level": { "enum": ["exact", "maths"] },
+    "decks": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "channels": { "enum": [2, 4] },
+    "block_frames": { "type": "integer", "minimum": 1, "maximum": 4096 },
+    "sources": { "type": "object", "additionalProperties": { "$ref": "#/$defs/source" } },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "deck": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "sample": { "type": "integer", "minimum": 0 },
+    "frames": { "type": "integer", "minimum": 1 },
+    "number": { "oneOf": [{ "type": "number" }, { "enum": ["nan", "inf", "-inf"] }] },
+    "effect": { "enum": ["trim", "eq3", "echo", "roll", "crush", "trans", "reverb", "flanger", "filtersweep", "filter"] },
+    "tones": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "seed", "frames", "partials", "noise"],
+      "properties": {
+        "kind": { "const": "tones" }, "seed": { "type": "integer", "minimum": 0 }, "frames": { "$ref": "#/$defs/frames" },
+        "noise": { "type": "number", "minimum": 0 },
+        "partials": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["hz", "amp"],
+            "properties": { "hz": { "type": "integer", "minimum": 1, "maximum": 24000 }, "amp": { "type": "number", "minimum": 0 } }
+          }
+        }
+      }
+    },
+    "noise": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "seed", "frames", "amp"],
+      "properties": { "kind": { "const": "noise" }, "seed": { "type": "integer", "minimum": 0 }, "frames": { "$ref": "#/$defs/frames" }, "amp": { "type": "number", "minimum": 0 } }
+    },
+    "clicks": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "bpm", "frames", "amp"],
+      "properties": { "kind": { "const": "clicks" }, "bpm": { "type": "number", "minimum": 20, "maximum": 400 }, "frames": { "$ref": "#/$defs/frames" }, "amp": { "type": "number", "minimum": 0 } }
+    },
+    "silence": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "frames"],
+      "properties": { "kind": { "const": "silence" }, "frames": { "$ref": "#/$defs/frames" } }
+    },
+    "stems": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "parts"],
+      "properties": {
+        "kind": { "const": "stems" },
+        "parts": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": { "oneOf": [{ "$ref": "#/$defs/tones" }, { "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/clicks" }, { "$ref": "#/$defs/silence" }] }
+        }
+      }
+    },
+    "source": {
+      "oneOf": [{ "$ref": "#/$defs/tones" }, { "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/clicks" }, { "$ref": "#/$defs/silence" }, { "$ref": "#/$defs/stems" }]
+    },
+    "step": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["op", "frames"], "properties": { "op": { "const": "render" }, "frames": { "$ref": "#/$defs/frames" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "track"], "properties": { "op": { "const": "load_track" }, "deck": { "$ref": "#/$defs/deck" }, "track": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "stems", "now"], "properties": { "op": { "const": "switch_to_stems" }, "deck": { "$ref": "#/$defs/deck" }, "stems": { "type": "string" }, "now": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck"], "properties": { "op": { "const": "unload" }, "deck": { "$ref": "#/$defs/deck" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "playing"], "properties": { "op": { "const": "play" }, "deck": { "$ref": "#/$defs/deck" }, "playing": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "sample"], "properties": { "op": { "const": "seek" }, "deck": { "$ref": "#/$defs/deck" }, "sample": { "$ref": "#/$defs/sample" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "speed"], "properties": { "op": { "const": "set_speed" }, "deck": { "$ref": "#/$defs/deck" }, "speed": { "$ref": "#/$defs/number" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "on"], "properties": { "op": { "const": "set_key_lock" }, "deck": { "$ref": "#/$defs/deck" }, "on": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "active", "start_sample", "end_sample"], "properties": { "op": { "const": "set_loop" }, "deck": { "$ref": "#/$defs/deck" }, "active": { "type": "boolean" }, "start_sample": { "$ref": "#/$defs/sample" }, "end_sample": { "$ref": "#/$defs/sample" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "stem", "gain"], "properties": { "op": { "const": "set_stem_gain" }, "deck": { "$ref": "#/$defs/deck" }, "stem": { "type": "integer", "minimum": 0, "maximum": 3 }, "gain": { "type": "number" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "gain"], "properties": { "op": { "const": "set_master_gain" }, "deck": { "$ref": "#/$defs/deck" }, "gain": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "on"], "properties": { "op": { "const": "set_cue" }, "deck": { "$ref": "#/$defs/deck" }, "on": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "effect", "param", "value"], "properties": { "op": { "const": "set_effect_param" }, "deck": { "$ref": "#/$defs/deck" }, "effect": { "$ref": "#/$defs/effect" }, "param": { "type": "integer", "minimum": 0 }, "value": { "$ref": "#/$defs/number" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "bpm"], "properties": { "op": { "const": "set_effect_tempo" }, "deck": { "$ref": "#/$defs/deck" }, "bpm": { "$ref": "#/$defs/number" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "has_grid", "anchor_sec", "beat_period_sec"], "properties": { "op": { "const": "set_grid" }, "deck": { "$ref": "#/$defs/deck" }, "has_grid": { "type": "boolean" }, "anchor_sec": { "$ref": "#/$defs/number" }, "beat_period_sec": { "$ref": "#/$defs/number" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "deck", "effect"], "properties": { "op": { "const": "reset_effect" }, "deck": { "$ref": "#/$defs/deck" }, "effect": { "enum": ["all", "trim", "eq3", "echo", "roll", "crush", "trans", "reverb", "flanger", "filtersweep", "filter"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "on"], "properties": { "op": { "const": "set_master_cue" }, "on": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "set", "cue", "master"], "properties": { "op": { "const": "set_headphone_mix" }, "set": { "type": "boolean" }, "cue": { "type": "number", "minimum": 0, "maximum": 1 }, "master": { "type": "number", "minimum": 0, "maximum": 1 } } }
+      ]
+    }
+  }
+}
