@@ -45,6 +45,7 @@ These override `plan.md` where they differ.
 41. **A seek past the end lands on the last frame.** The unit clamps to the track's length, as the C# provider does, but SoundFlow's player clamps to one frame less before it gets there, and what the DJ hears is that. The engine's deck layer (W3-N1) clamps to `length - 2`; the unit stays as it is.
 42. **End of track** is one event per block in which a deck started playing and ended stopped, `playing` becomes 0, and PLAY pressed again at the very end counts again, as recorded from the C# engine.
 43. **`set_speed` is also the trans gate's tempo speed** when it comes from a script; in the app W3-N3 keeps the gate on the tempo fader's speed, never a scratch's, as `SetTempoSpeed` asks.
+44. **One call added to the C interface:** `sh_deck_set_tempo_speed`. The trans gate follows the tempo fader, never a scratch, and `sh_deck_set_speed` carries both. W3-N1 adds it; the version stays 1, because nothing has shipped.
 
 ## State
 
