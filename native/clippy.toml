@@ -1,0 +1,12 @@
+allow-indexing-slicing-in-tests = true
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# A fused multiply-add rounds once where the C# engine rounds twice.
+disallowed-methods = [
+    { path = "f32::mul_add", reason = "fused multiply-add changes the output bits" },
+    { path = "f64::mul_add", reason = "fused multiply-add changes the output bits" },
+    { path = "libm::fma", reason = "fused multiply-add changes the output bits" },
+    { path = "libm::fmaf", reason = "fused multiply-add changes the output bits" },
+]
