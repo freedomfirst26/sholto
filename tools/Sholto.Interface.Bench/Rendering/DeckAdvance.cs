@@ -27,7 +27,7 @@ public sealed class DeckAdvance(IBenchDeckFactory deckFactory) : IDeckAdvance
             int frames = (int)Math.Min(FramesPerBuffer, totalFrames - framesDone);
             var span2 = scratch.AsSpan(0, frames * channels);
             foreach (var deck in deckList)
-                deck.Component.Process(span2, channels);
+                deck.Component().Process(span2, channels);
             framesDone += frames;
         }
     }

@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Loading;
@@ -26,5 +27,5 @@ internal sealed class F9BeatgridPorts(IDeckPorts inner, IDeckBeatgrid beatgrid) 
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckPlayhead Playhead => _inner.Playhead;
     public IDeckReset Reset => _inner.Reset;
-    public IEngineDeck Engine => _inner.Engine;
+    public IDeckPlayback Playback => _inner.Playback;
 }

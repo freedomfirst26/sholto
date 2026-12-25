@@ -19,8 +19,9 @@ public sealed class DeckMixerTempoEffectTests
         var spy = new TempoSpyEffect(new EffectOutputStage(_s.Format));
         chain.Add(spy);
         float speed = 1f;
-        var mixer = new DeckMixer(() => new TrackAnalysis(), () => speed);
-        mixer.AttachModifiers(chain);
+        var playback = new ChainPlaybackBuilder().Build();
+        var mixer = new DeckMixer(playback, () => new TrackAnalysis(), () => speed);
+        playback.AttachModifiers(chain);
 
         speed = 1.5f;
         mixer.OnPlaybackSpeedChanged(speed);

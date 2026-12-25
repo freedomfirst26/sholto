@@ -26,7 +26,7 @@ public class DeckLoopingLogTests
         double[] downbeats = beats.Where((_, i) => i % 4 == 0).ToArray();
         analysis.Set(new BasicAnalysis(null!, 120, beats, downbeats));
         var looping = new DeckLooping(
-            stemProvider: () => stems,
+            playback: new RecordingDeckPlayback(() => stems),
             analysis: () => analysis,
             positionFrames: () => 0,
             sampleCount: () => Frames,

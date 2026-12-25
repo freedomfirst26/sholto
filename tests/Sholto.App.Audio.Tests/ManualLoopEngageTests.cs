@@ -24,7 +24,7 @@ public class ManualLoopEngageTests
     {
         var beats = Enumerable.Range(0, (int)(TrackSeconds * 2)).Select(i => i * 0.5).ToArray();
         _analysis.Set(new BasicAnalysis(null!, 120, beats, beats.Where((_, i) => i % 4 == 0).ToArray()));
-        var looping = new DeckLooping(() => withStems ? _stems : null, () => _analysis, () => Rate,
+        var looping = new DeckLooping(new RecordingDeckPlayback(() => withStems ? _stems : null), () => _analysis, () => Rate,
             () => (long)(TrackSeconds * Rate), Options.Create(new LoopOptions()), new RecordingLogFactory().Create("Deck"));
         looping.LoopChanged += _changes.Add;
         return looping;

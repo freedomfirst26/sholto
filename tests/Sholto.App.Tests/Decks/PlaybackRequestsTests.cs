@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Loading;
@@ -30,7 +31,7 @@ public class PlaybackRequestsTests
         public IDeckScratch Scratch => this;
         public IDeckPlayhead Playhead => _inner.Playhead;
         public IDeckReset Reset => _inner.Reset;
-        public IEngineDeck Engine => _inner.Engine;
+        public IDeckPlayback Playback => _inner.Playback;
 
         public bool CanScratch => _canScratch;
         public void ScratchRate(double rate) { }

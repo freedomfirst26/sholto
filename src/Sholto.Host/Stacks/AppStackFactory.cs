@@ -248,9 +248,9 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
             stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter, callbackStamp), logs, mixRecorder,
-                options.AudioOutput, timingReporter),
+                options.AudioOutput, timingReporter, stack.DeckFormat),
                 [stack.FlacStrategy],
-            stack.PipeWireRouter, stack.DeckFormat, masterCueOutput, stack.ToolStack.Check, appThread, bus,
+            stack.PipeWireRouter, masterCueOutput, stack.ToolStack.Check, appThread, bus,
             // The two environment overrides and the legacy default stem root, read here and nowhere else.
             Environment.GetEnvironmentVariable("SHOLTO_MUSIC_DIR"),
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),

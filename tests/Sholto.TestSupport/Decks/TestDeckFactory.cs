@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis;
 using Microsoft.Extensions.Options;
@@ -31,6 +32,8 @@ internal sealed class TestDeckFactory : IDeckFactory
 {
     private readonly IPlaybackProviderFactory _providers;
     private readonly bool _liveChain;
+    // Null: the SoundFlow playback over _providers.
+    private readonly IDeckPlaybackFactory? _playbacks;
 
     /// <summary>Decks whose providers are the real ones at default options.</summary>
     public TestDeckFactory()
@@ -41,6 +44,13 @@ internal sealed class TestDeckFactory : IDeckFactory
     public TestDeckFactory(IPlaybackProviderFactory providers)
     {
         _providers = providers;
+    }
+
+    /// <summary>Decks over a playback the test supplies.</summary>
+    public TestDeckFactory(IDeckPlaybackFactory playbacks)
+        : this()
+    {
+        _playbacks = playbacks;
     }
 
     /// <param name="liveChain">True builds the deck with the app's own chain (<see cref="DeckEffectFactory.DeckChain"/>: TRIM
@@ -70,7 +80,9 @@ internal sealed class TestDeckFactory : IDeckFactory
                 ? Task.FromResult(finds(track))
                 : throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
             new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
-            _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
+            _playbacks ?? new SoundFlowDeckPlaybackFactory(
+                _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain,
+                _providers, decoder, new RecordingLogFactory()),
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             Options.Create(new StemMixtureOptions()),
             new RecordingLogFactory());

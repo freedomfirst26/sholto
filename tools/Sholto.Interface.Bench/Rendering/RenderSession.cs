@@ -31,10 +31,10 @@ public sealed class RenderSession : IDisposable
     private readonly int _channels;
     private bool _disposed;
 
-    public RenderSession(IOfflineRenderer renderer, ICueOutputRouterFactory routerFactory, IReadOnlyList<IMixSource> sources, SfEngine engine, AudioFormat deviceFormat, string outWavPath)
+    public RenderSession(IOfflineRenderer renderer, ICueOutputRouterFactory routerFactory, IReadOnlyList<Deck> decks, SfEngine engine, AudioFormat deviceFormat, string outWavPath)
     {
         _renderer = renderer;
-        _router = routerFactory.Create(engine, deviceFormat, sources, masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        _router = routerFactory.Create(engine, deviceFormat, [.. decks.Select(d => d.EngineDeck())], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         _writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         _sampleRate = deviceFormat.SampleRate;
         _channels = deviceFormat.Channels;

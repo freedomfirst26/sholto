@@ -183,7 +183,7 @@ public class LoopMinimumLengthTests
             var beats = Enumerable.Range(0, (int)(TrackSeconds / beat)).Select(i => i * beat).ToArray();
             _analysis.Set(new BasicAnalysis(null!, tempo, beats, beats.Where((_, i) => i % 4 == 0).ToArray()));
         }
-        var looping = new DeckLooping(() => _stems, () => _analysis, () => _stems.Position / 2, () => TrackSamples / 2,
+        var looping = new DeckLooping(new RecordingDeckPlayback(() => _stems), () => _analysis, () => _stems.Position / 2, () => TrackSamples / 2,
             Options.Create(options ?? new LoopOptions()), new RecordingLogFactory().Create("Deck"));
         looping.LoopChanged += _changes.Add;
         return looping;

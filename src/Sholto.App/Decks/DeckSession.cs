@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
@@ -125,7 +126,7 @@ public sealed class DeckSession : IDeckSession
     public IDeckScratch Scratch => _ports.Scratch;
     public IDeckPlayhead Playhead => _ports.Playhead;
     public IDeckReset Reset => _ports.Reset;
-    public IEngineDeck Engine => _ports.Engine;
+    public IDeckPlayback Playback => _ports.Playback;
 
     // ---- Port events, marshalled onto the app thread -------------------------------------------
     private void OnLoopChanged(LoopRegion? _) => _appThread.Post(RaiseLoop);

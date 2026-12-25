@@ -29,13 +29,13 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
     internal const int FramesPerBuffer = 4096;
 
     public void Render(
-        IReadOnlyList<IMixSource> sources,
+        IReadOnlyList<Deck> decks,
         SfEngine engine,
         AudioFormat deviceFormat,
         TimeSpan duration,
         string outWavPath)
     {
-        var router = routerFactory.Create(engine, deviceFormat, sources, masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        var router = routerFactory.Create(engine, deviceFormat, [.. decks.Select(d => d.EngineDeck())], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
         using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         long totalFrames = (long)(duration.TotalSeconds * deviceFormat.SampleRate);
         RenderFrames(router, writer, totalFrames, deviceFormat.Channels);
@@ -78,7 +78,7 @@ public sealed class OfflineRenderer(IBenchDeck benchDeck, ICrossfadeCurve crossf
         var deck2 = benchDeck.Create(engine);
         try
         {
-            var router = routerFactory.Create(engine, deviceFormat, [deck1, deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+            var router = routerFactory.Create(engine, deviceFormat, [deck1.EngineDeck(), deck2.EngineDeck()], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
             using var writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
 
             var runner = new Scenario.ScenarioRunner(

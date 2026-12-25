@@ -231,8 +231,9 @@ public sealed class EffectResetTests(ITestOutputHelper output)
     private static (DeckMixer mixer, IReadOnlyList<SoundModifier> chain) NewMixer()
     {
         var chain = new DeckEffectFactoryBuilder().Build().Chain.Select(f => f(null!, Format)).ToList();
-        var mixer = new DeckMixer(() => new TrackAnalysis(), () => 1f);
-        mixer.AttachModifiers(chain);
+        var playback = new ChainPlaybackBuilder().Build();
+        var mixer = new DeckMixer(playback, () => new TrackAnalysis(), () => 1f);
+        playback.AttachModifiers(chain);
         return (mixer, chain);
     }
 

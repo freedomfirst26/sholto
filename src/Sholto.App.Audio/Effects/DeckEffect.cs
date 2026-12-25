@@ -6,14 +6,11 @@ namespace Sholto.App.Audio.Effects;
 
 /// <summary>
 /// Base for a deck effect that is addressable by a string id and a small set
-/// of numeric parameters, rather than only by C# type. <see cref="DeckMixer.AttachModifiers"/>
-/// still picks out the 3 hardware-bound effects (EQ/filter/echo) by type for
-/// their named methods (<c>SetEq</c>/<c>SetFilter</c>/<c>SetEcho</c>) — that
-/// lookup is unchanged and stays the hardware path. This is the ADDITIONAL
-/// seam: any effect that is a <see cref="DeckEffect"/>, including one a
-/// hardcoded type-lookup could never reach (e.g. a fourth effect added later
-/// to <see cref="DeckEffectFactory"/>), becomes controllable via
-/// <see cref="IDeckEffects.SetParam"/> once it's built into the chain.
+/// of numeric parameters, rather than only by C# type: any effect that is a
+/// <see cref="DeckEffect"/>, including a fourth one added later to
+/// <see cref="DeckEffectFactory"/>, becomes controllable via
+/// <see cref="IDeckEffects.SetParam"/> once it's built into the chain. EQ, filter
+/// and echo are driven the same way, by their ids.
 ///
 /// Deliberately minimal: identity, parameter metadata, a setter, a wet/dry Mix
 /// and an audio-thread-owned reset. No <c>IsEngaged</c> — that needs its own

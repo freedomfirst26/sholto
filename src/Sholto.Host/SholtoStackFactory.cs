@@ -6,6 +6,7 @@ using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.Data.Logging;
@@ -20,8 +21,6 @@ using Sholto.App.Library;
 using Sholto.App.Settings;
 using Sholto.App.Storage;
 using Sholto.App.Lifecycle;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 using Sholto.Host.Platform;
 using Sholto.Host.Stacks;
 
@@ -102,13 +101,8 @@ public sealed class SholtoStackFactory(
         var naudioDecoding = new NAudioDecoding();
         // The one deck format (48 kHz stereo F32): FLAC decodes straight to it, and
         // AudioEngine attaches every deck with it — carried on the stack for both.
-        var deckFormat = new AudioFormat
-        {
-            SampleRate = AudioFileDecoder.TargetSampleRate,
-            Channels = 2,
-            Format = SampleFormat.F32,
-        };
-        var flacStrategy = new FlacDecodeStrategy(deckFormat);
+        var deckFormat = new SoundFlowDeckFormat();
+        var flacStrategy = new FlacDecodeStrategy(deckFormat.Value);
         var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext);
         // ffmpeg first for MP3, WAV/AIFF and FLAC (stems included), in-process decoders as
         // fallbacks; see AudioDecoderFactory for the lineup and why.
@@ -149,10 +143,12 @@ public sealed class SholtoStackFactory(
             analysisStack.BeatgridFactory,
             // The ordered post-mix effect chain is decided here at the
             // composition root, not inside Deck/DeckFactory. See DeckEffectFactory.
-            new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _padEffectOptions).DeckChain,
-            // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
-            new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
-                new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
+            new SoundFlowDeckPlaybackFactory(
+                new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _padEffectOptions).DeckChain,
+                // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
+                new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
+                    new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
+                decoder, _logs),
             _appThread,
             _loopOptions,
             _keyLockOptions,
