@@ -59,7 +59,7 @@ public class Ddj400MappingInputTests
         Assert.Equal(new ControllerEvent.JogTouch(deck, true), Down(channel, 0x67));
         Assert.Equal(new ControllerEvent.JogTouch(deck, false), Up(channel, 0x67));
         Assert.Equal(new ControllerEvent.TransportCuePressed(deck, Shifted: false, Pressed: false), Up(channel, 0x0C));
-        Assert.Null(Up(channel, 0x48));
+        Assert.Equal(new ControllerEvent.TransportCuePressed(deck, Shifted: true, Pressed: false), Up(channel, 0x48));
     }
 
     [Theory]
@@ -101,14 +101,14 @@ public class Ddj400MappingInputTests
     [Theory]
     [InlineData(8, 9, 0)]
     [InlineData(10, 11, 1)]
-    public void Hot_cue_pads_report_both_edges_and_only_the_press_with_shift(int channel, int shiftChannel, int deck)
+    public void Hot_cue_pads_report_both_edges_also_with_shift(int channel, int shiftChannel, int deck)
     {
         for (var pad = 0; pad < 8; pad++)
         {
             Assert.Equal(new ControllerEvent.HotCuePad(deck, pad, Shifted: false, Pressed: true), Down(channel, pad));
             Assert.Equal(new ControllerEvent.HotCuePad(deck, pad, Shifted: false, Pressed: false), Up(channel, pad));
             Assert.Equal(new ControllerEvent.HotCuePad(deck, pad, Shifted: true, Pressed: true), Down(shiftChannel, pad));
-            Assert.Null(Up(shiftChannel, pad));
+            Assert.Equal(new ControllerEvent.HotCuePad(deck, pad, Shifted: true, Pressed: false), Up(shiftChannel, pad));
         }
     }
 

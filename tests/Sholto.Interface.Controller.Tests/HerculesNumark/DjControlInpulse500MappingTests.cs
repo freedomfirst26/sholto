@@ -25,7 +25,7 @@ public sealed class DjControlInpulse500MappingTests() : HerculesNumarkDeviceTest
         .Press(0x91 + deck, 0x0A, new ControllerEvent.LoopOut(deck))
         .Press(0x91 + deck, 0x2C, new ControllerEvent.Reloop(deck, ExitsRunningLoop: true))
         .Press(0x94 + deck, 0x07, new ControllerEvent.ShiftPlayPressed(deck))
-        .Press(0x94 + deck, 0x06, new ControllerEvent.TransportCuePressed(deck, Shifted: true))
+        .Hold(0x94 + deck, 0x06, down => new ControllerEvent.TransportCuePressed(deck, Shifted: true, down))
         .Press(0x94 + deck, 0x05, new ControllerEvent.CycleTempoRange(deck))
         .Hold(0x94 + deck, 0x08, down => new ControllerEvent.JogTouch(deck, down))
         .Press(0x94 + deck, 0x09, new ControllerEvent.LoopAdjust(deck, LoopEdge.In))

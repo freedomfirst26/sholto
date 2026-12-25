@@ -71,12 +71,13 @@ public class PioneerDdjMapping : IControllerMapping
         if (msg.Key == _o.DeckShiftNote) return new ControllerEvent.DeckShift(deck, msg.IsDown);
         // Both notes are the same hand on the same platter, so one that lands before SHIFT and lifts during it lets go.
         if (msg.Key == _o.JogTouchNote || msg.Key == _o.JogTouchShiftNote) return new ControllerEvent.JogTouch(deck, msg.IsDown);
-        if (msg.Key == _o.TransportCueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: false, msg.IsDown);
+        // CUE too: with SHIFT down it has its own note, also when it was pressed before SHIFT and is only let go now.
+        if (msg.Key == _o.TransportCueNote || msg.Key == _o.ShiftCueNote)
+            return new ControllerEvent.TransportCuePressed(deck, Shifted: msg.Key == _o.ShiftCueNote, msg.IsDown);
 
         // Everything else acts on its press only. BEAT SYNC too: where a long press has its own message, the "press" one may
         // come on release.
         if (!msg.IsDown) return null;
-        if (msg.Key == _o.ShiftCueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: true);
         if (msg.Key == _o.PlayNote) return new ControllerEvent.PlayPressed(deck);
         if (msg.Key == _o.ShiftPlayNote) return new ControllerEvent.ShiftPlayPressed(deck);
         if (msg.Key == _o.HeadphoneCueNote) return new ControllerEvent.CueToggle(deck);
@@ -123,7 +124,7 @@ public class PioneerDdjMapping : IControllerMapping
     }
 
     private ControllerEvent? TranslatePad(int deck, PadPage page, int pad, bool shifted, bool isDown) =>
-        shifted && page == PadPage.HotCue && !_o.ShiftedHotCuePadsAreClear
+        shifted && isDown && page == PadPage.HotCue && !_o.ShiftedHotCuePadsAreClear
             ? null
             : _padJobs.Translate(deck, page, pad, shifted, isDown);
 

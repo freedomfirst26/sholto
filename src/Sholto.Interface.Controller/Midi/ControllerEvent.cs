@@ -153,14 +153,13 @@ public abstract record ControllerEvent
 
     /// <summary>FLX-4 CUE transport button. The firmware sends ch=1/2 0x0C for a plain press (NoteOn) and release
     /// (NoteOff) and remaps the Shift chord to 0x48 (like Shift + BEAT SYNC), so <paramref name="Shifted"/> comes
-    /// from the wire. Both edges of the plain button matter (CUE previews while held); only the press of the
-    /// Shift chord is reported. Passes straight through the Controller. Plain CUE sets and uses the deck's cue point;
+    /// from the wire. Both edges matter (CUE previews while held); a release may come shifted when SHIFT went down after CUE. Passes straight through the Controller. Plain CUE sets and uses the deck's cue point;
     /// Shift + CUE restarts the deck's track from the beginning.</summary>
     public record TransportCuePressed(int Deck, bool Shifted, bool Pressed = true) : ControllerEvent;
 
     /// <summary>HOT CUE page pad (<paramref name="Pad"/> 0-7), both edges. <paramref name="Shifted"/> comes from
-    /// the wire: the firmware sends Shift + pad on its own note range, and sends no release for it
-    /// that the mapping reports.</summary>
+    /// the wire: the firmware sends Shift + pad on its own note range, also the release of a pad that was pressed
+    /// before Shift.</summary>
     public record HotCuePad(int Deck, int Pad, bool Shifted, bool Pressed) : ControllerEvent;
 
     /// <summary>BEAT JUMP page pad press (<paramref name="Pad"/> 0-7): move the playhead

@@ -68,14 +68,17 @@ public sealed class MidiManager(IControllerMappings mappings, IMidiPortOpener op
             var raw = _opener.Open(mapping.DeviceNameMatch);
             if (raw is null) continue;
 
+            // Everything is in place before the port may speak: a loss reported by a port that is not recorded yet would
+            // leave a dead one recorded as live, and nothing would ever retry.
             _mapping = mapping;
+            _port = raw;
             raw.MessageReceived += OnRawMidi;
             raw.Disconnected += OnDeviceLost;
-            _port = raw;
             _log.Write(LogLevel.Info, $"connected to {mapping.DeviceNameMatch} (mapping: {mapping.GetType().Name})");
             var init = mapping.StartupInit();
             if (init is not null) raw.Send(init);
             Connected?.Invoke();
+            raw.Start();
             return true;
         }
         return false;

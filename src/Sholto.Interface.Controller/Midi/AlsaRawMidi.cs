@@ -11,7 +11,7 @@ public sealed class AlsaRawMidi : IRawMidiPort
 {
     private readonly FileStream _stream;
     private readonly CancellationTokenSource _cts = new();
-    private readonly Task _reader;
+    private Task _reader = Task.CompletedTask;
     private readonly ILog _log;
 
     public event Action<byte, byte, byte>? MessageReceived; // status, data1, data2
@@ -27,8 +27,9 @@ public sealed class AlsaRawMidi : IRawMidiPort
     {
         _stream = stream;
         _log = log;
-        _reader = Task.Run(ReadLoop);
     }
+
+    public void Start() => _reader = Task.Run(ReadLoop);
 
     /// <summary>Write raw MIDI bytes to the controller (LED updates, device
     /// startup init, etc.).</summary>
