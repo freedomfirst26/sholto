@@ -32,6 +32,7 @@ These override `plan.md` where they differ.
 28. **Handing over to stems while the deck is not playing:** W3-N1 calls `switch_to_stems` and then `read` with an empty buffer, which performs the handover at once, as the C#'s `HandOverTo(next, now: true)` does. No signature change.
 29. **Wave 3 starts on the pushed C interface and seam** while their authors finish checking. The interface is frozen (`frozen/abi.md`). A separate reviewer reads the seam, because it is the one change to today's engine that nobody else has compared.
 30. **`devices` in the CLI** is written by W3-N1, which owns the CLI, calling what W3-N2 provides through the C interface.
+31. **A speed pass, W4-V5, after the same-sound run.** The maintainer asked for the Rust engine to be as fast as possible. It times each unit and a full four-deck block against the C# engine on one machine, then makes the slow ones faster (explicit vectors, less copying) with the output bits unchanged. The target is the longest pause first, then the average. No multiple is promised: the C# already runs vector code, and the earlier measurement found a gap of 1.2 to 3.7 times.
 
 ## State
 
