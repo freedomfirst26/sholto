@@ -61,6 +61,7 @@ These override `plan.md` where they differ.
 57. **First measurements** (four decks on stems, this cloud machine, `langbench/both`): longest wait between blocks with .NET busy 144 and 162 ms in C#, 6.4 and 4.8 ms in Rust; late blocks 7 and 8 against none; processor 5.2 % against 4.3 %, with every effect 6.3 % against 4.5 %. Before the speed pass.
 58. **First runs.** 40 of 44 scenarios matched bit for bit at once; the other four and part of the song came from one constant in the EQ (`0.7071068f` is one float above `1/sqrt(2)`). With it, 44 of 44 and all 172 seconds of the song are identical, on this machine. Five Rust tests failed and all five expected something the C# does not do; they were corrected to the C#'s behaviour, none loosened except that a filter's tail below 1e-16 may differ with the buffer length.
 59. **A click hides in the C# seek fade at buffers under 256 frames** (`tests/golden-corpus/results/oddities.md`). Copied, not fixed: both engines get the fix together, before the delay is ever lowered that far.
+60. **A dying tail is slow only offline.** Without the processor's flush-to-zero a tail block took 8 times a loud one (188 against 23 us, still 7 % of the time there is). On a sound card flush-to-zero is on, as in the C# engine, and that is where the limit is now measured. The effects are not changed: adding flushes would break the bit-for-bit match.
 
 ## State
 

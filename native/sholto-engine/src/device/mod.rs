@@ -12,7 +12,10 @@ mod thread;
 pub use card::Card;
 pub use direct::DirectCallback;
 pub use running::Running;
-pub(crate) use thread::{DenormalsOff, sleep_until};
+/// Public for the timing tests, which have to run as the sound thread does.
+#[doc(hidden)]
+pub use thread::DenormalsOff;
+pub(crate) use thread::sleep_until;
 
 /// The C# engine's `EngineAudio.SampleRate`, and the only rate a device is opened at: `sh_device_config` carries none.
 pub const SAMPLE_RATE: u32 = 48_000;

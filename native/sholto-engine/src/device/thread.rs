@@ -5,14 +5,15 @@ use std::marker::PhantomData;
 use crate::device::ffi;
 
 /// Flush-to-zero and denormals-are-zero on this thread, as in the device callback, until dropped.
-pub(crate) struct DenormalsOff {
+pub struct DenormalsOff {
     previous: u32,
     /// The setting is the thread's, so the value must not move to another.
     _this_thread: PhantomData<*const ()>,
 }
 
 impl DenormalsOff {
-    pub(crate) fn new() -> Self {
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
         Self {
             // SAFETY: changes only this thread's float control, and returns what it was.
             previous: unsafe { ffi::shd_denormals_off() },
