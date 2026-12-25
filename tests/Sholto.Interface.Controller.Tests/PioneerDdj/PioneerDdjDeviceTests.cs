@@ -137,7 +137,7 @@ public abstract class PioneerDdjDeviceTests
                 {
                     if (_padJobs.Translate(deck, page, pad, shifted: false, isDown) is { } plain)
                         notes.Add((_expected.PadChannels[deck], first + pad), plain);
-                    if (page == PadPage.HotCue && !_expected.ShiftDeletesHotCues) continue;
+                    if (isDown && page == PadPage.HotCue && !_expected.ShiftDeletesHotCues) continue;
                     if (_padJobs.Translate(deck, page, pad, shifted: true, isDown) is not { } shifted) continue;
                     notes.Add(_expected.PadShiftChannels.Length > 0
                         ? (_expected.PadShiftChannels[deck], first + pad)
@@ -188,6 +188,7 @@ public abstract class PioneerDdjDeviceTests
     private Dictionary<int, ControllerEvent> DeckReleases(int deck) => new()
     {
         [0x0C] = new ControllerEvent.TransportCuePressed(deck, Shifted: false, Pressed: false),
+        [0x48] = new ControllerEvent.TransportCuePressed(deck, Shifted: true, Pressed: false),
         [0x3F] = new ControllerEvent.DeckShift(deck, false),
         [0x36] = new ControllerEvent.JogTouch(deck, false),
         [0x67] = new ControllerEvent.JogTouch(deck, false),

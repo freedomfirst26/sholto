@@ -63,6 +63,7 @@ public sealed class HeadlessHost(
         var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade)
         {
             OnUiAction = session.Driver.Handle,
+            Sessions = session.Core.Decks,
         };
         runner.Run(scenario);
 
@@ -81,6 +82,7 @@ public sealed class HeadlessHost(
         var runner = new ScenarioRunner(decks, advance: span => gestures.Clock.Advance(render.Advance(span)), _crossfade)
         {
             OnUiAction = session.Driver.Handle,
+            Sessions = session.Core.Decks,
         };
         runner.Run(scenario);
 

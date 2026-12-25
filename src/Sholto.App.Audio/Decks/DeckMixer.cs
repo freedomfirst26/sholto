@@ -192,16 +192,18 @@ internal sealed class DeckMixer(Func<TrackAnalysis> analysis, Func<float> playba
     public void SetEcho(bool on)
     {
         if (_echo is null) return;
+        // Marked on before the tempo is pushed: PushTempo skips an echo that is off, and the echo must have the deck's tempo
+        // before it is heard, not keep the 128 default (or the last track's) until something else changes.
+        EchoActive = on;
         if (on) PushTempo();
         _echo.SetEnabled(on);
-        EchoActive = on;
     }
 
     /// <summary>Re-derive the effective BPM (source analysis BPM × live
     /// playback speed — 128 default if analysis hasn't landed yet) and push
     /// it to every tempo-consuming effect. The echo is pushed only while
-    /// <see cref="EchoActive"/> — same "only when engaged" behaviour as
-    /// before this was generalised. Every other tempo target in
+    /// <see cref="EchoActive"/>, so a tempo change never moves the read cursor under
+    /// a tail that is ringing out; <see cref="SetEcho"/> pushes it on every press. Every other tempo target in
     /// <see cref="_tempoTargets"/> is pushed
     /// unconditionally: unlike the echo it has no persistent "engaged" state
     /// worth gating on (the roll is only ever live for the instant a pad is held),

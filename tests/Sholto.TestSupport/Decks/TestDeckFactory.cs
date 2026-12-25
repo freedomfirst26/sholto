@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Analysis;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
@@ -50,6 +51,9 @@ internal sealed class TestDeckFactory : IDeckFactory
         _liveChain = liveChain;
     }
 
+    /// <summary>What basic analysis finds in a track these decks load; null (the default) makes it throw, as a deck that is never analysed does.</summary>
+    public Func<DecodedTrack, BasicAnalysis>? Finds { get; init; }
+
     public IDeckPorts Create()
     {
         var decoder = new AudioFileDecoder([]);
@@ -62,8 +66,9 @@ internal sealed class TestDeckFactory : IDeckFactory
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         var decks = new DeckFactory(
             decoder, stemStage, reporter,
-            new AnalysisProvider((_, _) =>
-                throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
+            new AnalysisProvider((track, _) => Finds is { } finds
+                ? Task.FromResult(finds(track))
+                : throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
             new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
             _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),

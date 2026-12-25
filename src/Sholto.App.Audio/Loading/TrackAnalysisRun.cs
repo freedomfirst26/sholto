@@ -139,6 +139,17 @@ internal sealed class TrackAnalysisRun(
     private Task<IBasicAnalysisRequest> BeginBasic(string filePath, CancellationToken ct) =>
         Task.Run(() => AnalysisProvider.Begin(filePath, ct));
 
+    /// <inheritdoc/>
+    public AnalysisSnapshot TakeSnapshot() => new(_analysis, _detectedVocals, _vocalsPath);
+
+    /// <inheritdoc/>
+    public void Restore(AnalysisSnapshot before)
+    {
+        Analysis = before.Analysis;
+        _detectedVocals = before.DetectedVocals;
+        _vocalsPath = before.VocalsPath;
+    }
+
     /// <summary>Starts the stem run now if stems may overlap basic analysis; null means they follow basic.</summary>
     private async Task<Task<StemAnalysis>?> StartStemsIfOverlapAsync(string filePath, CancellationToken ct)
     {

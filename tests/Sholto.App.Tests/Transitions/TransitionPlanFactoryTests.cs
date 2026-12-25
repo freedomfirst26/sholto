@@ -56,7 +56,7 @@ public class TransitionPlanFactoryTests
         var sim = new TransitionSim();
         sim.PlaceA(10.0);
         sim.PlaceB(0);
-        sim.PortsB.ScriptedLoading.IsLoaded = false;
+        sim.B.Unload();
         AssertRefused(sim, TransitionRefusal.NotLoaded);
     }
 

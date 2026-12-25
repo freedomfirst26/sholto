@@ -4,40 +4,14 @@ using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
-using Sholto.App.Tests.Library;
-using Sholto.Data.Cues;
 using Sholto.App.Decks;
-using Sholto.App.Library.Markers;
 
 namespace Sholto.App.Tests.Decks;
 
-/// <summary>PLAY presses through <see cref="PlaybackRequests"/>: a hot-cue preview in progress is latched and nothing
+/// <summary>PLAY presses through <see cref="PlaybackRequests"/>: a CUE or hot-cue preview in progress is latched and nothing
 /// else happens; with no preview, a playing scratch-capable deck brakes and any other deck toggles play.</summary>
 public class PlaybackRequestsTests
 {
-    /// <summary>Hot cues whose preview state the test sets; records each latch asked for.</summary>
-    private sealed class LatchingHotCues : IDeckHotCues
-    {
-        public bool Previewing { get; set; }
-        public List<int> Latches { get; } = [];
-
-        public void Attach(IHotCueStore store) { }
-        public void Press(int deck, int pad, bool pressed) { }
-        public void Delete(int deck, int pad) { }
-        public void SetMode(int deck, int pad, HotCueTriggerMode mode) { }
-        public void SetAtPlayhead(int deck, int pad) { }
-        public void Update(int deck, int pad, Sholto.Data.Mixer.CueColour colour, string? name) { }
-        public Task ReloadAsync(int deck) => Task.CompletedTask;
-
-        public bool LatchPreview(int deck)
-        {
-            Latches.Add(deck);
-            if (!Previewing) return false;
-            Previewing = false;
-            return true;
-        }
-    }
-
     /// <summary>Scripted ports whose scratch control can say it is scratch-capable.</summary>
     private sealed class ScratchablePorts(ScriptedPorts inner, bool canScratch) : IDeckPorts, IDeckScratch
     {
@@ -61,20 +35,21 @@ public class PlaybackRequestsTests
         public bool CanScratch => _canScratch;
         public void ScratchRate(double rate) { }
         public void EndScratch() { }
+        public void EndScratch(bool keepPlaying) { }
     }
 
-    private readonly LatchingHotCues _hotCues = new();
     private readonly List<int> _brakes = [];
     private ScriptedPorts _ports = null!;
+    private IDeckSession _deck = null!;
     private PlaybackRequests _playback = null!;
 
     private void Build(bool canScratch, bool playing)
     {
         _ports = new ScriptedPorts(new TestDeckFactory().Create());
         _ports.ScriptedLoading.IsPlaying = playing;
-        var deck1 = new DeckSessionRig(new ScratchablePorts(_ports, canScratch)).Session;
+        _deck = new DeckSessionRig(new ScratchablePorts(_ports, canScratch)).Session;
         var deck2 = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create())).Session;
-        _playback = new PlaybackRequests(new DeckPair(deck1, deck2), _hotCues, new NullDeckCuePoint());
+        _playback = new PlaybackRequests(new DeckPair(_deck, deck2));
         _playback.BrakePauseRequested += _brakes.Add;
     }
 
@@ -84,11 +59,11 @@ public class PlaybackRequestsTests
     public void PLAY_during_a_preview_latches_it_and_neither_toggles_nor_brakes(bool canScratch)
     {
         Build(canScratch, playing: true);
-        _hotCues.Previewing = true;
+        _deck.Preview.TakeForPad(0);
 
         _playback.OnPlayPressed(0);
 
-        Assert.Equal([0], _hotCues.Latches);
+        Assert.False(_deck.Preview.IsOn);
         Assert.Empty(_brakes);
         Assert.Equal(0, _ports.Spy.TogglePlayCalls);
         Assert.True(_ports.ScriptedLoading.IsPlaying);
@@ -101,7 +76,6 @@ public class PlaybackRequestsTests
 
         _playback.OnPlayPressed(0);
 
-        Assert.Equal([0], _hotCues.Latches);
         Assert.Equal([0], _brakes);
         Assert.Equal(0, _ports.Spy.TogglePlayCalls);
     }

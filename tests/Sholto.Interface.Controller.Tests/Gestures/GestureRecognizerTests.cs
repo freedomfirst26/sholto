@@ -154,7 +154,7 @@ public class GestureRecognizerTests
         Assert.Equal(GestureIds.PadHotCuePress, go(new ControllerEvent.HotCuePad(0, 1, false, true))!.Value.Id);
         Assert.Equal(GestureIds.PadHotCuePress, go(new ControllerEvent.HotCuePad(0, 1, false, false))!.Value.Id);
         Assert.Equal(GestureIds.PadHotCueDelete, go(new ControllerEvent.HotCuePad(0, 1, true, true))!.Value.Id);
-        Assert.Null(go(new ControllerEvent.HotCuePad(0, 1, true, false)));
+        Assert.Equal(GestureIds.PadHotCuePress, go(new ControllerEvent.HotCuePad(0, 1, true, false))!.Value.Id);
     }
 
     [Fact]

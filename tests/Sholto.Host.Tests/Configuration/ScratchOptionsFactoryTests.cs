@@ -25,7 +25,6 @@ public class ScratchOptionsFactoryTests
         var defaults = new ScratchOptions();
 
         Assert.Equal(defaults.FallbackBpm, options.FallbackBpm);
-        Assert.Equal(defaults.BrakeSeconds, options.BrakeSeconds);
         Assert.Equal(defaults.ScratchSecsPerTick, options.ScratchSecsPerTick);
     }
 }

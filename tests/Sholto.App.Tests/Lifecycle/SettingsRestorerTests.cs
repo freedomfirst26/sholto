@@ -247,4 +247,27 @@ public class SettingsRestorerTests
         Assert.Null(rig.Settings.Peek(SettingsKeys.BackspinTimeSeconds));
         Assert.Null(rig.Settings.Peek(SettingsKeys.BackspinDistanceBeats));
     }
+
+    // ---- Order of the writes ----------------------------------------------------------------------
+
+    [Fact]
+    public async Task Two_quick_theme_choices_are_saved_in_the_order_they_were_made()
+    {
+        var rig = new AppLifecycleRig(musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.Theme, "Tokyo Night");
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.ThemeFound.Received.Count == 1);
+        await rig.OnAppThreadAsync(() => { });   // the restore is over
+        var first = rig.Settings.HoldNextWrite(SettingsKeys.Theme);
+        var landed = rig.Settings.WritesOf(SettingsKeys.Theme);
+
+        rig.Lifecycle.Handle(new ChooseTheme("Serato", Answer));
+        await Task.Delay(50);   // the first write is under way
+        rig.Lifecycle.Handle(new ChooseTheme("Rekordbox", Answer));
+        await Task.Delay(100);
+        first.SetResult();
+
+        await Eventually(() => rig.Settings.WritesOf(SettingsKeys.Theme) == landed + 2);
+        Assert.Equal("Rekordbox", rig.Settings.Peek(SettingsKeys.Theme));
+    }
 }

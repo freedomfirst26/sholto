@@ -88,15 +88,14 @@ public sealed class DdjFlx4Mapping : IControllerMapping
             return null;
         }
 
-        // CUE transport button: both edges of the plain note (it plays from the cue point while held); the Shift
-        // chord arrives on its own note and only its press means anything. Above the press-only filter below.
+        // CUE transport button: both edges (it plays from the cue point while held). The Shift chord arrives on its own
+        // note, and so may the release of a plain CUE when Shift went down meanwhile. Above the press-only filter below.
         if ((msg.Key == _o.TransportCueNote || msg.Key == _o.ShiftCueNote)
             && (msg.Channel == _o.Deck0Channel || msg.Channel == _o.Deck1Channel))
         {
             int deck = msg.Channel == _o.Deck0Channel ? 0 : 1;
             bool shifted = msg.Key == _o.ShiftCueNote;
-            if (!msg.IsDown) return shifted ? null : new ControllerEvent.TransportCuePressed(deck, false, Pressed: false);
-            return new ControllerEvent.TransportCuePressed(deck, shifted);
+            return new ControllerEvent.TransportCuePressed(deck, shifted, msg.IsDown);
         }
 
         // Everything else is a press-only action — ignore the release edge so the

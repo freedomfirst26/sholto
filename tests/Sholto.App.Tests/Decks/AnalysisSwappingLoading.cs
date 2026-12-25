@@ -36,6 +36,8 @@ internal sealed class AnalysisSwappingLoading(ITrackLoading inner) : ITrackLoadi
         Analysis = new TrackAnalysis();
     }
 
+    public bool CancelLoad() => _inner.CancelLoad();
+
     public void LoadStreaming(string filePath)
     {
         _inner.LoadStreaming(filePath);

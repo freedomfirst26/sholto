@@ -86,6 +86,8 @@ internal sealed class TrackLoading : ITrackLoading
     // through" section. None of these is a back-reference to Deck or to a
     // sibling's concrete type.
     private readonly Action _resetForNewTrack;
+    private readonly Func<BeatgridSnapshot> _gridSnapshot;
+    private readonly Action<BeatgridSnapshot> _restoreGrid;
     private readonly Action _exitLoop;
     private readonly Action<IReadOnlyList<SoundModifier>> _attachModifiers;
     private readonly Action _reapplyGain;
@@ -101,6 +103,8 @@ internal sealed class TrackLoading : ITrackLoading
         ITrackAnalysisRun analysisRun,
         IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> effectFactories,
         Action resetForNewTrack,
+        Func<BeatgridSnapshot> gridSnapshot,
+        Action<BeatgridSnapshot> restoreGrid,
         Action exitLoop,
         Action<IReadOnlyList<SoundModifier>> attachModifiers,
         Action reapplyGain,
@@ -114,6 +118,8 @@ internal sealed class TrackLoading : ITrackLoading
         _analysisRun = analysisRun;
         _effectFactories = effectFactories;
         _resetForNewTrack = resetForNewTrack;
+        _gridSnapshot = gridSnapshot;
+        _restoreGrid = restoreGrid;
         _exitLoop = exitLoop;
         _attachModifiers = attachModifiers;
         _reapplyGain = reapplyGain;
@@ -156,6 +162,8 @@ internal sealed class TrackLoading : ITrackLoading
     // Current track's file path — captured at Load / LoadStreaming so grid
     // adjustments can be persisted per-track via GridAdjustmentPut.
     private string? _currentFilePath;
+    // What BeginLoad cleared about the track still in the player, kept until the new one lands (or is given up: CancelLoad).
+    private ReplacedTrack? _replaced;
 
     // Stem playback: when stems are available we swap the SoundPlayer's data provider
     // to a StemMixDataProvider that owns the 4 decoded stem buffers and mixes them
@@ -234,6 +242,8 @@ internal sealed class TrackLoading : ITrackLoading
     /// <inheritdoc/>
     public void BeginLoad(string filePath)
     {
+        // Only the first of several loads in a row clears a track that was really there.
+        if (_player is not null) _replaced ??= new ReplacedTrack(_analysisRun.TakeSnapshot(), _gridSnapshot());
         _analysisRun.Analysis = new TrackAnalysis();
         _analysisRun.Prestart(filePath);
         // Fresh track: drop the previous track's detection + adjustment so a
@@ -242,6 +252,28 @@ internal sealed class TrackLoading : ITrackLoading
         // via ApplyGridAdjustment once its detection lands.
         _resetForNewTrack();
         AnalysisUpdated?.Invoke();
+    }
+
+    /// <inheritdoc/>
+    public bool CancelLoad()
+    {
+        if (_replaced is not { } replaced || _currentFilePath is not { } path) return false;
+        _replaced = null;
+        if (StemsLoaded && replaced.Analysis.Analysis.Basic is not null)
+        {
+            _analysisRun.Restore(replaced.Analysis);
+            _restoreGrid(replaced.Grid);
+        }
+        else
+        {
+            // Its analysis was still running when the load cut it off: start it again. What had finished comes from the caches.
+            _analysisRun.Analysis = new TrackAnalysis();
+            if (_track is { } audio) _analysisRun.KickOffAnalysis(path, audio);
+            else _analysisRun.KickOffAnalysisFor(path);
+        }
+        _log.Info($"load given up: {Path.GetFileName(path)} is still on the deck");
+        AnalysisUpdated?.Invoke();
+        return true;
     }
 
     /// <inheritdoc/>
@@ -368,6 +400,9 @@ internal sealed class TrackLoading : ITrackLoading
     /// which on a long DJ set produces noticeable RAM creep across track changes.</summary>
     private void TearDownPlayers()
     {
+        // The track in the player goes, and its loop with it: nothing of it may carry over to the next one.
+        _replaced = null;
+        _exitLoop();
         if (_player is not null)
         {
             _player.Stop();
@@ -451,8 +486,9 @@ internal sealed class TrackLoading : ITrackLoading
     {
         TearDownPlayers();
         _sampleCount = 0;
+        _currentFilePath = null;
         _analysisRun.Analysis = new TrackAnalysis();
-        _exitLoop();
+        _resetForNewTrack();
         // Stem state lives inside StemMixDataProvider; TearDownPlayers drops the
         // reference, so the next track loads with all stems audible by default.
         AnalysisUpdated?.Invoke();

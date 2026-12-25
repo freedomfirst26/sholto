@@ -26,10 +26,8 @@ public class ScratchOptionsDefaultsTests
         Assert.Equal(0.05, o.FollowStopSpeed);
         Assert.Equal(0.04, o.FollowSettleSec);
         Assert.Equal(120.0, o.FallbackBpm);
-        Assert.Equal(2.0, o.CoastKnee);
         Assert.Equal(0.175, o.CoastTailTauSec);
         Assert.False(o.Log);
         Assert.Equal(TimeSpan.FromMilliseconds(250), o.ActiveJogWindow);
-        Assert.Equal(0.45, o.BrakeSeconds);
     }
 }

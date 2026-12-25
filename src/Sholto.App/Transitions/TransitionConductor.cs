@@ -299,7 +299,8 @@ public sealed class TransitionConductor : ITransitionConductor
             EndMix(TransitionStage.Cancelled, "incoming deck stopped");
             return;
         }
-        if (!from.IsLoaded || !from.Loading.IsPlaying)
+        // The player, not the deck: a track loading over the outgoing one does not silence it before it lands.
+        if (!from.Loading.IsLoaded || !from.Loading.IsPlaying)
         {
             _stems.GiveBack(plan);   // paused by hand or out of track: the incoming deck has the floor
             EndMix(TransitionStage.Done, "outgoing deck stopped");

@@ -3,6 +3,7 @@ using Sholto.App.Audio.Recording;
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Library;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 
@@ -37,6 +38,8 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
     private readonly ScratchOptions _scratch = scratch.Value;
     private readonly ScratchProbeOptions _options = options.Value;
 
+    private const string ProbeTrack = "scratch-probe";
+
     // Fixed seed: a jittered run is the same every time.
     private const int JitterSeed = 20261220;
 
@@ -51,7 +54,8 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         var render = _hosts.Create().OpenRender();
         using var session = render.Session;
         var deck = session.Deck1;
-        deck.Load("scratch-probe", track, rate);
+        // Through the deck session, as a real load goes: the core works the platter only on a track it knows of.
+        session.Core.Decks.Deck1.LoadTrack(new Track(ProbeTrack, ProbeTrack, "", TimeSpan.FromSeconds(_options.TrackSeconds)), ProbeTrack, track);
         if (wind.Stems)
         {
             var silent = new float[track.Length];

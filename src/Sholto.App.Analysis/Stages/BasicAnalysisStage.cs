@@ -51,11 +51,18 @@ public sealed class BasicAnalysisStage(
         Begin(track.FilePath, ct).CompleteAsync(track);
 
     /// <summary>Mark the beat step as running and return at once. The beat analyser works on the decoded samples,
-    /// so it starts in <see cref="IBasicAnalysisRequest.CompleteAsync"/>, not here.</summary>
+    /// so it starts in <see cref="IBasicAnalysisRequest.CompleteAsync"/>, not here. A request that is cancelled before then
+    /// (the track was replaced, or could not be decoded) is never completed, so the cancellation itself takes the step back:
+    /// otherwise its row would say "analysing" for good.</summary>
     public IBasicAnalysisRequest Begin(string filePath, CancellationToken ct = default)
     {
         _reporter.Running(filePath, AnalysisSteps.Beats);
-        return new BasicAnalysisRequest(track => CompleteAsync(track, ct));
+        var abandoned = ct.Register(() => _reporter.Cancelled(filePath, AnalysisSteps.Beats));
+        return new BasicAnalysisRequest(track =>
+        {
+            abandoned.Dispose();   // from here on CompleteAsync reports how it ends
+            return CompleteAsync(track, ct);
+        });
     }
 
     private async Task<BasicAnalysis> CompleteAsync(DecodedTrack track, CancellationToken ct)

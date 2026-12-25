@@ -66,6 +66,73 @@ public class LoopWrapSuspendTests
         Assert.Null(_stems.ActiveLoop);
     }
 
+    private void Change(DeckLooping looping, string how)
+    {
+        switch (how)
+        {
+            case "halve": looping.HalveLoop(); break;
+            case "double": looping.DoubleLoop(); break;
+            case "shift": looping.ShiftLoop(0.01); break;
+            case "resize": looping.ResizeLoop(1, 2.5, 3); break;
+        }
+    }
+
+    [Theory]
+    [InlineData("halve")]
+    [InlineData("double")]
+    [InlineData("shift")]
+    [InlineData("resize")]
+    public void Changing_the_loop_while_scratching_does_not_switch_the_wrap_back_on_under_the_hand(string how)
+    {
+        var looping = MakeWithFourBeatLoop();
+        var before = looping.ActiveLoop;
+        looping.SetWrapSuspended(true);
+
+        Change(looping, how);
+
+        Assert.NotEqual(before, looping.ActiveLoop);
+        Assert.Null(_stems.ActiveLoop);
+
+        _positionFrames = 5 * Rate / 4;   // inside every one of them
+        if (how == "halve") _positionFrames = Rate / 2;
+        looping.SetWrapSuspended(false);
+
+        Assert.NotNull(looping.ActiveLoop);
+        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);   // the release puts the changed loop in
+    }
+
+    [Fact]
+    public void A_loop_started_while_scratching_wraps_only_once_the_hand_lets_go()
+    {
+        var looping = MakeWithFourBeatLoop();
+        looping.ExitLoop();
+        looping.SetWrapSuspended(true);
+
+        looping.EnableBeatLoop(1);
+
+        Assert.NotNull(looping.ActiveLoop);
+        Assert.Null(_stems.ActiveLoop);
+
+        looping.SetWrapSuspended(false);
+
+        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
+    }
+
+    [Fact]
+    public void A_loop_started_while_scratching_and_still_ahead_is_kept_for_the_playhead_to_run_into()
+    {
+        var looping = MakeWithFourBeatLoop();
+        looping.ExitLoop();
+        looping.SetWrapSuspended(true);
+        looping.EngageLoop(4, 6, 4);
+        _positionFrames = 3L * Rate;
+
+        looping.SetWrapSuspended(false);
+
+        Assert.NotNull(looping.ActiveLoop);
+        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
+    }
+
     [Fact]
     public void Suspending_with_no_loop_does_nothing()
     {

@@ -20,7 +20,7 @@ public sealed class DjControlStarlightMappingTests() : HerculesNumarkDeviceTests
         .Hold(0x91 + deck, 0x08, down => new ControllerEvent.JogTouch(deck, down))
         .Press(0x91 + deck, 0x0C, new ControllerEvent.CueToggle(deck))
         .Press(0x94 + deck, 0x07, new ControllerEvent.ShiftPlayPressed(deck))
-        .Press(0x94 + deck, 0x06, new ControllerEvent.TransportCuePressed(deck, Shifted: true))
+        .Hold(0x94 + deck, 0x06, down => new ControllerEvent.TransportCuePressed(deck, Shifted: true, down))
         .Press(0x94 + deck, 0x05, new ControllerEvent.CycleTempoRange(deck))
         .Hold(0x94 + deck, 0x08, down => new ControllerEvent.JogTouch(deck, down))
         .Pads(0x96 + deck, 0x00, 4, deck, PadPage.HotCue)

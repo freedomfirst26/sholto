@@ -62,6 +62,8 @@ public sealed class TrackLoader(
 
     // Decks whose track was re-analysed since it was loaded: they still show the old beats until it is loaded again. App thread.
     private readonly HashSet<int> _outdated = [];
+    // The same, for the track still in the player while another loads over it: it holds again if that load fails.
+    private readonly HashSet<int> _outdatedBehindLoad = [];
 
     public event Action<int, Track>? Accepted;
 
@@ -70,7 +72,7 @@ public sealed class TrackLoader(
     private Track? ResolveTrack(bool usePick = true) => usePick && _pick.Active ? _pick.PickedTrack : _library.SelectedTrack;
 
     /// <summary>Load the highlighted library track into a deck: show it at once, decode off the app thread,
-    /// then hand the samples to the deck. A failed decode leaves the deck usable. The controller never touches
+    /// then hand the samples to the deck. A failed decode gives the deck back to the track it had. The controller never touches
     /// search, so its LOAD takes the library highlight even while search is open; other interfaces load the pick.</summary>
     public void Handle(in LoadSelectedIntoDeck command)
     {
@@ -135,6 +137,8 @@ public sealed class TrackLoader(
         if (record.Previous is null)
         {
             _generations[record.Deck] = _generations.GetValueOrDefault(record.Deck) + 1;
+            _outdated.Remove(record.Deck);
+            _outdatedBehindLoad.Remove(record.Deck);
             deck.Unload();
         }
         else
@@ -150,7 +154,7 @@ public sealed class TrackLoader(
         var mult = _library.GetBpmMultiplierFor(track.FilePath);
         var generation = _generations.GetValueOrDefault(deckIndex) + 1;
         _generations[deckIndex] = generation;
-        _outdated.Remove(deckIndex);
+        if (_outdated.Remove(deckIndex)) _outdatedBehindLoad.Add(deckIndex);
         deck.BeginLoad(track, mult);
         _ = DecodeAndLoadAsync(deck, deckIndex, track, mult, generation, seekTo);
         return generation;
@@ -184,6 +188,7 @@ public sealed class TrackLoader(
             try
             {
                 deck.LoadTrack(track, track.FilePath, audio, mult);
+                _outdatedBehindLoad.Remove(deckIndex);
                 if (seekTo is { } fraction) deck.Transport.SeekToFraction(fraction);
             }
             catch (Exception ex)
@@ -197,10 +202,13 @@ public sealed class TrackLoader(
     /// <summary>A newer load has begun on this deck, so this one's result must not touch it. App thread.</summary>
     private bool IsSuperseded(int deckIndex, int generation) => _generations[deckIndex] != generation;
 
-    /// <summary>The deck stays usable; say so, so an interface can tell the user. App thread.</summary>
+    /// <summary>The load never happened, as far as the deck goes: it keeps the track it had, and there is nothing to undo. Say
+    /// so, so an interface can tell the user. App thread.</summary>
     private void FailLoad(IDeckSession deck, int deckIndex, Track track)
     {
         deck.LoadFailed();
+        _undo.Forget(deckIndex);
+        if (_outdatedBehindLoad.Remove(deckIndex)) _outdated.Add(deckIndex);
         _publisher.Publish(new TrackLoadFailed(deckIndex, track.FilePath, track.Title));
     }
 

@@ -159,7 +159,7 @@ public class DeckHotCuesTests
         _rig.HotCues.Press(0, 1, true);   // preview from the cue at 10 s
         _rig.Park(10.7);
 
-        Assert.True(_rig.HotCues.LatchPreview(0));
+        Assert.True(_rig.Deck1.Preview.Latch());
         Assert.True(_rig.Deck1.IsPlaying);
         Assert.Equal(1, _rig.Transports[0].TogglePlayCalls);
 
@@ -175,7 +175,7 @@ public class DeckHotCuesTests
     [Fact]
     public void After_a_latch_the_next_PLAY_press_pauses_as_usual()
     {
-        var playback = new PlaybackRequests(new DeckPair(_rig.Deck1, _rig.Deck2), _rig.HotCues, new NullDeckCuePoint());
+        var playback = new PlaybackRequests(new DeckPair(_rig.Deck1, _rig.Deck2));
         var brakes = new List<int>();
         playback.BrakePauseRequested += brakes.Add;
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
@@ -201,7 +201,7 @@ public class DeckHotCuesTests
     }
 
     [Fact]
-    public void LatchPreview_with_no_preview_in_progress_returns_false_and_changes_nothing()
+    public void Latching_with_no_preview_in_progress_returns_false_and_changes_nothing()
     {
         _rig.Load(HotCueRig.Alpha, playheadSec: 10);
         _rig.HotCues.Press(0, 1, true);   // sets pad 1
@@ -209,8 +209,8 @@ public class DeckHotCuesTests
         _rig.SetPlaying(true);
         _rig.HotCues.Press(0, 1, true);   // jump while playing: not a preview
 
-        Assert.False(_rig.HotCues.LatchPreview(0));
-        Assert.False(_rig.HotCues.LatchPreview(1));
+        Assert.False(_rig.Deck1.Preview.Latch());
+        Assert.False(_rig.Deck2.Preview.Latch());
         Assert.True(_rig.Deck1.IsPlaying);
         Assert.Equal(0, _rig.Transports[0].TogglePlayCalls);
     }
@@ -225,7 +225,7 @@ public class DeckHotCuesTests
         _rig.Park(30);
         _rig.HotCues.Press(0, 1, true);
 
-        Assert.False(_rig.HotCues.LatchPreview(1));   // the other deck has no preview
+        Assert.False(_rig.Deck2.Preview.Latch());   // the other deck has no preview
         _rig.Park(10.7);
         _rig.HotCues.Press(0, 1, false);
 

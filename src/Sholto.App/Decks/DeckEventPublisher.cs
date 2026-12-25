@@ -11,6 +11,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Stems;
 using Sholto.Data.VocalClash;
 using Sholto.App.Browsing;
+using Sholto.App.Decks.Readiness;
 
 namespace Sholto.App.Decks;
 
@@ -107,7 +108,8 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
 
     private void PublishContent() =>
         _publisher.Publish(new DeckContentChanged(
-            _session.Index, Project(_session.LoadedTrack), _session.LoadState, _session.IsLoaded,
+            _session.Index, Project(_session.LoadedTrack), _session.LoadState,
+            _session.Contents is DeckContents.Loaded or DeckContents.LoadingOverOld,
             Project(_session.Analysis)));
 
     private DeckTrack? Project(Track? t) =>

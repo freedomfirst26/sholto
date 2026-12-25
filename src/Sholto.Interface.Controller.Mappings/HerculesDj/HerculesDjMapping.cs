@@ -87,10 +87,11 @@ public sealed class HerculesDjMapping : IControllerMapping
     {
         // The same hand on the same wheel, so one that lands before SHIFT and lifts during it lets go.
         if (msg.Key == _o.JogTouchNote) return new ControllerEvent.JogTouch(deck, msg.IsDown);
+        // CUE too: pressed before SHIFT and let go during it, its release comes on this channel.
+        if (msg.Key == _o.CueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: true, msg.IsDown);
 
         if (!msg.IsDown) return null;
         if (msg.Key == _o.PlayNote) return new ControllerEvent.ShiftPlayPressed(deck);
-        if (msg.Key == _o.CueNote) return new ControllerEvent.TransportCuePressed(deck, Shifted: true);
         if (msg.Key == _o.SyncNote) return new ControllerEvent.CycleTempoRange(deck);
         if (msg.Key == _o.ShiftCallPreviousNote) return new ControllerEvent.CueLoopCall(deck, CallDirection.Previous);
         if (msg.Key == _o.ShiftCallNextNote) return new ControllerEvent.CueLoopCall(deck, CallDirection.Next);
