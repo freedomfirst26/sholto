@@ -32,4 +32,5 @@ These override `plan.md` where they differ.
 | G0 | merged; compiles; its tests wait for the final pass |
 | W1-E | merged; compiles; its test waits for the final pass |
 | W1-A, W1-B, W1-C, W1-X | started; first parts of B, C and X merged |
-| W2-R1 to R7, W2-D | started |
+| W2-R2 | merged; compared with the C# by a second reader; not run |
+| W2-R1, W2-R3 to R7, W2-D | started |
