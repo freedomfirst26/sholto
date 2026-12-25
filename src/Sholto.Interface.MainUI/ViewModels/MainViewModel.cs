@@ -45,6 +45,7 @@ public sealed class MainViewModel :
     IEventHandler<TrackAddedToCrate>,
     IEventHandler<TrackListSavedAsCrate>,
     IEventHandler<TrackLoadFailed>,
+    IEventHandler<DeckNotReady>,
     IEventHandler<SystemCheckReported>,
     IEventHandler<TrackListAnalysisProgressChanged>,
     IEventHandler<AutoGainChanged>
@@ -188,6 +189,19 @@ public sealed class MainViewModel :
     /// <summary>A track could not be loaded: the deck stays usable; say so.</summary>
     void IEventHandler<TrackLoadFailed>.Handle(in TrackLoadFailed e) =>
         _toast.Show($"Couldn't load {e.Title} · Deck {e.Deck + 1}");
+
+    /// <summary>A press the deck was not ready for: say what is missing, once while it shows (a turned knob asks many times).</summary>
+    void IEventHandler<DeckNotReady>.Handle(in DeckNotReady e)
+    {
+        var text = e.Reason switch
+        {
+            DeckNotReadyReason.Empty => $"Deck {e.Deck + 1} is empty",
+            DeckNotReadyReason.LoadFailed => $"Deck {e.Deck + 1} has no song: it couldn't be loaded",
+            DeckNotReadyReason.NoStems => $"Deck {e.Deck + 1} has no stems yet: loops need them",
+            _ => $"Deck {e.Deck + 1} is still loading",
+        };
+        if (_toast.Toast != text) _toast.Show(text);
+    }
 
     /// <summary>The top bar's record button and elapsed time.</summary>
     public MixRecordingViewModel MixRecording { get; }
@@ -614,6 +628,7 @@ public sealed class MainViewModel :
         subscriber.Subscribe<TrackAddedToCrate>(this);
         subscriber.Subscribe<TrackListSavedAsCrate>(this);
         subscriber.Subscribe<TrackLoadFailed>(this);
+        subscriber.Subscribe<DeckNotReady>(this);
         subscriber.Subscribe<SystemCheckReported>(this);
         subscriber.Subscribe<TrackListAnalysisProgressChanged>(this);
     }
