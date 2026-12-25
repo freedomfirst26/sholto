@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "limiter-driven-hard",
+  "description": "Two loud decks, stems boosted and EQ up, hard into the limiter, then released.",
+  "level": "exact",
+  "decks": 2,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 3, "frames": 96000, "partials": [{"hz": 55, "amp": 0.9}, {"hz": 1000, "amp": 0.6}, {"hz": 5000, "amp": 0.4}], "noise": 0.2},
+    "b": {"kind": "tones", "seed": 4, "frames": 96000, "partials": [{"hz": 57, "amp": 0.9}, {"hz": 1100, "amp": 0.6}, {"hz": 5200, "amp": 0.4}], "noise": 0.2}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "load_track", "deck": 1, "track": "b"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "play", "deck": 1, "playing": true},
+    {"op": "render", "frames": 4800},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 0, "value": 2.0},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 1, "value": 2.0},
+    {"op": "set_effect_param", "deck": 0, "effect": "eq3", "param": 2, "value": 2.0},
+    {"op": "set_effect_param", "deck": 1, "effect": "eq3", "param": 0, "value": 2.0},
+    {"op": "set_effect_param", "deck": 1, "effect": "eq3", "param": 1, "value": 2.0},
+    {"op": "set_effect_param", "deck": 1, "effect": "eq3", "param": 2, "value": 2.0},
+    {"op": "render", "frames": 14400},
+    {"op": "set_master_gain", "deck": 0, "gain": 0.0},
+    {"op": "set_master_gain", "deck": 1, "gain": 0.0},
+    {"op": "render", "frames": 14400}
+  ]
+}
