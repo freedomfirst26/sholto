@@ -41,6 +41,30 @@ Flows A (controller to audio), B (library scan to storage) and C (stem separatio
   5. When the DJ stops the outgoing deck, `SetPlayer` moves on, and `TempoSettle` eases the new song back to its own tempo if the conductor had matched it and the DJ has not changed it since.
   No part of this writes a volume, crossfader, EQ or filter.
 
+## Is the deck ready?
+
+`DeckHolding` owns what a deck holds (`DeckContents`), and nothing else moves it:
+
+| State | Means |
+|---|---|
+| `Empty` | No track |
+| `Loading` | Decoding onto a deck that had none |
+| `LoadingOverOld` | Decoding while the previous track is still in the player, where it may go on playing |
+| `Loaded` | One track in every respect |
+| `Failed` | Nothing in the player, only the failed title. A failed load over an old track gives the deck back to that track instead (`Loaded`) |
+
+`DeckCommandPolicies` gives every `IDeckCommand` one policy, and `ReadinessGatedCommandRegistry` applies it on the bus, so no handler asks. A deck Command with no policy does not register, and `DeckCommandReadinessTests` runs every one of them in every state.
+
+| Policy | Runs | Examples |
+|---|---|---|
+| `Always` | In every state | Faders, EQ, tempo, Key lock, held effects, loading |
+| `Remember` | From `Loading` on; applied when the track lands | PLAY, stem mutes, solo and levels |
+| `WhileHeard` | On a loaded deck, or while the old track plays on; otherwise dropped silently | The platter |
+| `NeedsTrack` | Only when `Loaded` | Cues, jumps, sync, grid edits |
+| `NeedsStems` | Only when `Loaded` with stems | Starting a loop |
+
+A refused Command changes nothing and publishes `DeckNotReady`. Releases always run. `DeckPreview` is the one owner of "a held button is playing this deck": CUE, a hot-cue pad, or nobody.
+
 ## Known layering exceptions
 
 - `Sholto.App.Settings` has no test project.
