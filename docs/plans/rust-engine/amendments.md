@@ -13,10 +13,13 @@ These override `plan.md` where they differ.
 9. **Gate row 4 was impossible.** A 5 ms period puts normal wake-ups about 5 ms apart, so "longest gap 5 ms or less" fails on a perfect PC. Three periods are buffered, 15 ms. New marks for the probe: build at 10 ms or less with no late wake-up; do not build over 15 ms or with any late one; in between, repeat once.
 10. **Run E names the controller:** `./sholto-rt-probe --device DDJ-FLX4 --channels 4 --period-ms 5 --minutes 30`, so it measures the FLX4 and not the default output.
 11. **Open before any pull request:** `miniaudio.h` carries its author's address, as published, so the privacy check reports it. The file stays unmodified. The maintainer decides whether vendored third-party files are exempt; nobody changes the check without that.
+12. **Effect ids across the ABI** are the effect's position in the deck chain: 0 trim, 1 eq3, 2 echo, 3 roll, 4 crush, 5 trans, 6 reverb, 7 flanger, 8 filtersweep, 9 filter. Curve is 0 linear, 1 boolean unless the C# enum says otherwise; use the enum's own number.
+13. **The effect table's ranges are not always enforced** by the C# effects (the EQ gain is not clamped). Port what the class does, not the table's range.
 
 ## State
 
 | Package | State |
 |---|---|
 | G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
-| W1-A, W1-B, W1-C, W1-E, W1-X, G0 | started |
+| W1-E | merged; compiles; its test waits for the final pass |
+| W1-A, W1-B, W1-C, W1-X, G0 | started |
