@@ -59,8 +59,10 @@ public sealed class ScriptCorpusTests
     {
         using var schema = JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, SchemaFile)));
         using var script = JsonDocument.Parse(
-            $$"""{ "version": 1, "name": "x", "description": "x", "level": "exact", "decks": 1, "channels": 2,
-                    "block_frames": 512, "sources": {}, "steps": [ {{step}} ] }""");
+            $$"""
+            { "version": 1, "name": "x", "description": "x", "level": "exact", "decks": 1, "channels": 2,
+              "block_frames": 512, "sources": {}, "steps": [ {{step}} ] }
+            """);
 
         Assert.NotEmpty(new JsonSchemaValidator(schema.RootElement).Validate(script.RootElement));
     }
