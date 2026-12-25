@@ -39,8 +39,8 @@ pub fn sinc_read<K: AsRef<[f32]>, W: Samples>(kernel: &SincKernel<K>, work: &mut
   The plan's signature gained these type parameters and nothing else.
 - **Track audio is never stored.** It is lent per call (`source::Audio`, the grain sources' constructors), so the engine
   holds no self-borrow. A slice is exactly the track's length, never a longer pooled buffer.
-- **An effect has two halves.** `XxxControl` (`apply(param, value) -> Option<XxxSettings>`, `set_tempo`, `set_grid`,
-  `reset`) may run on any thread; `Xxx::set(settings)` hands the value to the sound half. `fx::EffectSettings` wraps any
+- **An effect has two halves.** a `*Control` type (`apply(param, value) -> Option<…Settings>`, `set_tempo`, `set_grid`,
+  `reset`) may run on any thread; the effect's `set(settings)` hands the value to the sound half. `fx::EffectSettings` wraps any
   of them for an order. `MIX_PARAM_ID` (100) goes to `OutputStage::set_mix`, never to a control. A reset is the
   control's `reset()` (where it has one) plus `OutputStage::request_reset`.
 - **Effect ids across the boundary** are `fx::EffectKind`'s numbers, in chain order.
