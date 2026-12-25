@@ -146,7 +146,7 @@ jobs:
   native:
     needs: vectors
     if: ${{ !cancelled() }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     runs-on: ubuntu-24.04
     env:
       # The exact release. rust-toolchain.toml only says "stable"; change both together.
@@ -254,6 +254,44 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa
         with:
           manifest-path: native/Cargo.toml
+
+      # The fuzzer's byte streams, without nightly, for three minutes instead of the few seeds of an everyday run.
+      - name: Seeded fuzz streams, long run
+        if: ${{ !cancelled() && !inputs.build_only }}
+        env:
+          SHOLTO_FUZZ_SECONDS: '180'
+        run: cargo test --release --locked --manifest-path native/fuzz/Cargo.toml -- --nocapture
+
+  # A short run of each fuzz target. cargo-fuzz needs nightly, so this is the one job that does not use the release above.
+  fuzz-smoke:
+    if: ${{ !inputs.build_only }}
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: 'nightly-2026-12-20'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust toolchain and cargo-fuzz
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo install --locked cargo-fuzz --version 0.13.2
+
+      - name: Fuzz
+        working-directory: native
+        run: |
+          for target in orders tame buffers; do
+            cargo fuzz run "$target" -- -max_total_time=60 -timeout=60 -max_len=4096
+          done
+
+      - name: Upload the inputs that failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-failures
+          path: native/fuzz/artifacts
+          if-no-files-found: ignore
 
   # The stand-alone sound card probe (native/probe, its own workspace). Does nothing where the folder is absent.
   native-probe:
