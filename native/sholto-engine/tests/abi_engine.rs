@@ -71,6 +71,12 @@ impl Engine {
         unsafe { sh_deck_load_track(self.0, 0, buffer, std::ptr::null_mut()) }
     }
 
+    fn unload(&self) {
+        // SAFETY: a live handle.
+        let code = unsafe { sh_deck_unload(self.0, 0, std::ptr::null_mut()) };
+        assert_eq!(code, SH_OK);
+    }
+
     fn poll(&self) -> Vec<sh_event> {
         let mut events = [sh_event::default(); 512];
         let mut count = 0;
@@ -183,7 +189,10 @@ fn a_loan_ends_with_its_release_event() {
     assert_eq!(engine.load(7, &samples), SH_OK);
     assert_eq!(engine.load(7, &samples), SH_ERR_ARG, "the id is still out");
     assert_eq!(engine.render(16).0, SH_OK);
-    // Applied is not released: the id stays taken until the event is read.
+    assert!(engine.poll().is_empty(), "the deck is still using it");
+    engine.unload();
+    assert_eq!(engine.render(16).0, SH_OK);
+    // Let go is not released: the id stays taken until the event is read.
     assert_eq!(engine.load(7, &samples), SH_ERR_ARG);
     let released: Vec<(u32, u64)> = engine.poll().iter().map(|e| (e.kind, e.a)).collect();
     assert_eq!(released, [(SH_EV_BUFFER_RELEASED, 7)]);
@@ -225,6 +234,9 @@ fn stems_are_lent_all_or_none() {
             SH_OK
         );
     }
+    engine.render(16);
+    assert!(engine.poll().is_empty(), "the deck is still using them");
+    engine.unload();
     engine.render(16);
     let ids: Vec<u64> = engine.poll().iter().map(|e| e.a).collect();
     assert_eq!(ids, [1, 2, 3, 4]);

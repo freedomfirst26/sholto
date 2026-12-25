@@ -48,6 +48,8 @@ These override `plan.md` where they differ.
 44. **One call added to the C interface:** `sh_deck_set_tempo_speed`. The trans gate follows the tempo fader, never a scratch, and `sh_deck_set_speed` carries both. W3-N1 adds it; the version stays 1, because nothing has shipped.
 45. **A real song through both engines (W4-S).** The maintainer asked for it. Besides the short scripts, a few minutes of real music (CC0) go through both engines with the same moves: tempo, key lock, scratch, loop, EQ, filter, each effect, stems, both decks mixed. The result is a table of the largest and average difference, and a pair of files he can listen to.
 46. **W4-V2 and W4-V3 start before the engine is finished:** they are written against the frozen interface and compiled, and run only in the final pass. The setting in the app (W5-T) follows W3-N3. Until the maintainer has tried the engine, it gets no line in the README, the CHANGELOG or the features page.
+47. **Two interface tests were written against the empty engine** and expected a lent buffer back at once. The real engine keeps it until an unload or a new track, which is right; the tests now say so.
+48. **The echo's tempo rule lives in the engine:** it takes the deck's tempo when switched on and follows it only while on, as `DeckMixer` does in C#. So `includeEcho` needs no place in the interface.
 
 ## State
 
@@ -60,7 +62,7 @@ These override `plan.md` where they differ.
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
 | W4-V2, W4-V3 | started |
-| W4-T | started with the sound units; the engine-level ones follow W3-N1 |
+| W4-T | sound units written; engine-level ones started |
 | W1-A | merged; compiles; reviewed, no problem found; 253 vector files byte-identical before and after (run 51848070209) |
 | W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
@@ -69,4 +71,5 @@ These override `plan.md` where they differ.
 | W2-D | merged; compiles; the C# declarations compile alone; not run |
 | W3-N2 | merged; compiles; reviewed; never run on a real card |
 | W3-X | merged; all 44 scripts rendered twice on the C# engine with equal bytes |
-| W3-N1, W3-N3 | started |
+| W3-N1 | merged; compiles; core read against the C#; not run |
+| W3-N3 | started |
