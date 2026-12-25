@@ -88,6 +88,11 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     public event Action<bool>? GridNudgedChanged;
     /// <inheritdoc/>
     public event Action<Beatgrid, Beatgrid>? GridAdjusted;
+
+    // Counts tracks: a store read that comes back after the deck went on to another one is recognised by it. The file path alone
+    // cannot tell, because it only changes once the new track lands.
+    private int _trackNumber;
+
     private void SetGridNudged(bool v)
     {
         if (IsGridNudged == v) return;
@@ -129,6 +134,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     /// itself calls this, via its concrete field.</summary>
     internal void ResetForNewTrack()
     {
+        _trackNumber++;
         _detectedBasic = null;
         _detected = _emptyGrid;
         _effective = _emptyGrid;
@@ -136,6 +142,23 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         _offsetSec = 0.0;
         _matchedGrid = null;
         SetGridNudged(false);
+    }
+
+    /// <summary>Everything <see cref="ResetForNewTrack"/> clears, to put back if the new track never lands.</summary>
+    internal BeatgridSnapshot TakeSnapshot() => new(_detectedBasic, _detected, _effective, _bpmOverride, _offsetSec, _matchedGrid, IsGridNudged);
+
+    /// <summary>The track <paramref name="before"/> was taken of is the deck's again. Publishes nothing: the analysis it goes with
+    /// carries the grid already.</summary>
+    internal void Restore(BeatgridSnapshot before)
+    {
+        _trackNumber++;
+        _detectedBasic = before.DetectedBasic;
+        _detected = before.Detected;
+        _effective = before.Effective;
+        _bpmOverride = before.BpmOverride;
+        _offsetSec = before.OffsetSec;
+        _matchedGrid = before.MatchedGrid;
+        SetGridNudged(before.IsNudged);
     }
 
     /// <summary>Store madmom's freshly-detected analysis as the immutable
@@ -164,6 +187,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         // (fast, local) DB read returns. Capture the path so a track swap
         // mid-fetch can't apply the wrong track's adjustment.
         string? path = _currentFilePath();
+        int track = _trackNumber;
         RegenerateGrid();
 
         if (path is not null)
@@ -171,15 +195,15 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
             try
             {
                 var adj = await _gridStore.TryGetAsync(path, BeatgridAnalyzer.GridVersion);
-                // Bail if the user swapped tracks while we were reading.
-                if (path != _currentFilePath()) return;
+                // Bail if the user swapped tracks, or only began to, while we were reading.
+                if (!IsCurrent(path, track)) return;
                 if (adj is not null)
                 {
                     ApplyGridAdjustment(adj.BpmOverride, adj.OffsetSec);
-                    await RecoverMatchedGridAsync(path);
+                    await RecoverMatchedGridAsync(path, track);
                 }
                 else
-                    await ApplyImportedGridAsync(path);
+                    await ApplyImportedGridAsync(path, track);
             }
             catch (Exception ex)
             {
@@ -188,14 +212,17 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
         }
     }
 
+    /// <summary>The deck still holds the track a store read was started for.</summary>
+    private bool IsCurrent(string path, int track) => track == _trackNumber && path == _currentFilePath();
+
     /// <summary>Turn a steady-tempo grid imported from another library (rekordbox) into this track's ordinary saved
     /// adjustment, the first time its analysis lands with no adjustment of the DJ's own. The imported first downbeat
     /// becomes the offset from the detected anchor; a BPM equal to the detected one is no override. Does not raise
     /// <see cref="GridAdjusted"/>: imported cues are audio positions and must stay where they are.</summary>
-    private async Task ApplyImportedGridAsync(string path)
+    private async Task ApplyImportedGridAsync(string path, int track)
     {
         var imp = await _gridStore.TryGetImportedAsync(path);
-        if (imp is not { } grid || path != _currentFilePath()) return;
+        if (imp is not { } grid || !IsCurrent(path, track)) return;
         double? bpmOverride = Math.Abs(grid.Bpm - _detected.Bpm) < SameBpmTolerance ? null : grid.Bpm;
         double offsetSec = grid.DownbeatSec - _detected.AnchorSec;
         ApplyGridAdjustment(bpmOverride, offsetSec);
@@ -207,7 +234,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     /// <summary>Work out <see cref="_matchedGrid"/> for an adjustment saved in an earlier session, which kept only the
     /// override and the offset: a downbeat moved by more than a bar came from two clicked points; a tempo nearer the
     /// imported one than the detected one started from the import; anything else is BPM steps and nudges.</summary>
-    private async Task RecoverMatchedGridAsync(string path)
+    private async Task RecoverMatchedGridAsync(string path, int track)
     {
         if (_bpmOverride is not { } bpm) return;   // the detected tempo: nothing to tell apart
         var loaded = _effective;
@@ -217,7 +244,7 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
             return;
         }
         var imp = await _gridStore.TryGetImportedAsync(path);
-        if (imp is not { } grid || path != _currentFilePath() || _matchedGrid is not null) return;
+        if (imp is not { } grid || !IsCurrent(path, track) || _matchedGrid is not null) return;
         if (Math.Abs(bpm - grid.Bpm) < Math.Abs(bpm - _detected.Bpm))
             _matchedGrid = loaded.AtBpm(grid.Bpm).PivotedAt(grid.DownbeatSec);
     }
@@ -340,6 +367,8 @@ internal sealed class DeckBeatgrid : IDeckBeatgrid
     /// <inheritdoc/>
     public void ResetGrid()
     {
+        // No detected grid: nothing to reset, and until a new track lands the current path is still the previous track's.
+        if (_detectedBasic is null) return;
         var before = _effective;
         _bpmOverride = null;
         _offsetSec = 0.0;

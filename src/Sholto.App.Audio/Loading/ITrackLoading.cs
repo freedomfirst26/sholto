@@ -26,6 +26,11 @@ public interface ITrackLoading
     /// may overlap) so it runs while the file decodes.</summary>
     void BeginLoad(string filePath);
 
+    /// <summary>The track <see cref="BeginLoad"/> announced is not coming. When the previous track is still in the player it is the
+    /// deck's again, with its analysis and beatgrid as they were, and this returns true; its sound is never touched. False, and
+    /// nothing changes, when there is no such track.</summary>
+    bool CancelLoad();
+
     /// <summary>
     /// Start playback from <paramref name="filePath"/> via SoundFlow's
     /// <c>ChunkedDataProvider</c>. Audio is playable within ~100 ms (file

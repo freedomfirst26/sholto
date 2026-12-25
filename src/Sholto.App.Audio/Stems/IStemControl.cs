@@ -12,7 +12,7 @@ public interface IStemControl
 {
     /// <summary>Mute/unmute one of the 3 UI groups (drums / vocals / instrumental).
     /// Independent from <see cref="SetStemGroupLevel"/>: gain = active × level.
-    /// Lock-free.</summary>
+    /// Remembered while the stems are still being made, and applied when they arrive. Lock-free.</summary>
     void SetStemGroup(int group, bool active);
 
     /// <summary>Continuous stem-group attenuator driven by Shift
@@ -21,7 +21,8 @@ public interface IStemControl
     /// centre to 1.0). A small bottom dead zone is hard-zero (≤0.08 → 0,
     /// 0.08–1.0 → linear ramp, ≥1.0 → unity / no boost). Independent from <see cref="SetStemGroup"/>: turning the knob
     /// while pad-muted updates the stored level silently; mute stays in
-    /// effect. Unmuting then brings the stem back at the stored level.</summary>
+    /// effect. Unmuting then brings the stem back at the stored level. Remembered while the stems are still being
+    /// made, as <see cref="SetStemGroup"/> is.</summary>
     void SetStemGroupLevel(int group, double level);
 
     /// <summary>Cap one group while a phrase transition rides it: 0..1, 1 = no cap. Gain = (active ? curved level : 0) × cap, so a cap

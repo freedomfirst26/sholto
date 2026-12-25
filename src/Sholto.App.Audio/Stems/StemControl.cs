@@ -13,6 +13,10 @@ namespace Sholto.App.Audio.Stems;
 /// silent and the user has to turn the knob to hear anything (the knob is the
 /// source of truth for "where this stem should live").
 ///
+/// Every setting is stored first and applied second, so one made while the stems
+/// are still being made is not lost: <see cref="ApplyTo"/> hands them all to the
+/// provider before it plays.
+///
 /// The live <see cref="StemMixDataProvider"/> is rebuilt on every
 /// Load/LoadStreaming/SwitchToStemMode and owned by <see cref="TrackLoading"/>
 /// (see its class doc) — this component takes it as a narrow accessor
@@ -33,7 +37,7 @@ internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : ISt
     /// <inheritdoc/>
     public void SetStemGroup(int group, bool active)
     {
-        if (_stemProvider() is null || (uint)group >= 3) return;
+        if ((uint)group >= 3) return;
         _groupActive[group] = active;
         ApplyGroupGain(group);
     }
@@ -41,7 +45,7 @@ internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : ISt
     /// <inheritdoc/>
     public void SetStemGroupLevel(int group, double level)
     {
-        if (_stemProvider() is null || (uint)group >= 3) return;
+        if ((uint)group >= 3) return;
         float curved;
         if (level <= 0.08)      curved = 0f;
         else if (level >= 1.0)  curved = 1f;
@@ -58,8 +62,8 @@ internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : ISt
         ApplyGroupGain(group);
     }
 
-    /// <summary>Give a freshly built provider every group's current gain before it plays: the stems may arrive while a
-    /// transition holds a cap. Not on <see cref="IStemControl"/>; only Deck calls this.</summary>
+    /// <summary>Give a freshly built provider every group's current gain before it plays: the stems may arrive after the DJ
+    /// muted or turned one down, or while a transition holds a cap. Not on <see cref="IStemControl"/>; only Deck calls this.</summary>
     internal void ApplyTo(StemMixDataProvider provider)
     {
         for (int g = 0; g < 3; g++) SetGroupGain(provider, g);
@@ -86,10 +90,7 @@ internal sealed class StemControl(Func<StemMixDataProvider?> stemProvider) : ISt
 
     /// <summary>Reset all 3 groups to unmuted/unity (a transition's cap stays, for the transition to release), as part of
     /// <see cref="Deck.ResetControls"/>. Not on <see cref="IStemControl"/> —
-    /// only Deck calls this, and it bypasses the null-provider guard the
-    /// public setters use (matching <c>ResetControls</c>'s original direct
-    /// field writes, which applied unconditionally; <see cref="ApplyGroupGain"/>
-    /// itself still no-ops when there's no live stem provider).</summary>
+    /// only Deck calls this.</summary>
     internal void Reset()
     {
         for (int g = 0; g < 3; g++)

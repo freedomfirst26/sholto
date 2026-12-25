@@ -51,7 +51,10 @@ internal sealed class DeckLooping(
 
     private LoopRegion? _activeLoop;
     private double? _activeLoopBeats;
+    // A hand or a spinning platter has the playhead: no wrap reaches the provider until it lets go.
     private bool _wrapSuspended;
+    // The running loop was set while the wrap was held off, so a playhead before it has not left it: it has yet to arrive.
+    private bool _setWhileSuspended;
 
     /// <inheritdoc/>
     public LoopRegion? ActiveLoop => _activeLoop;
@@ -191,9 +194,7 @@ internal sealed class DeckLooping(
         stemProvider.BuildLoopTail(outSample);
 
         var region = new LoopRegion(inSample, outSample);
-        _activeLoop = region;
-        _activeLoopBeats = bars * (double)CommonTime.BeatsPerBar;
-        stemProvider.SetLoop(region);
+        Start(stemProvider, region, bars * (double)CommonTime.BeatsPerBar);
         double actualLen = (outSample - inSample) / 2.0 / AudioFileDecoder.TargetSampleRate;
         double expectedLen = bars * secondsPerBar;
         _log.Info($"loop ON [{_mode}]: {bars} bars @ {bpm:F1} BPM, {inSec:F3}s → {outSec:F3}s, length {actualLen:F3}s (expected {expectedLen:F3}s, source: {source})");
@@ -213,10 +214,9 @@ internal sealed class DeckLooping(
         // Keep loop-out frame-aligned (stereo, so even).
         newLen &= ~1L;
         var next = new LoopRegion(r.StartSample, r.StartSample + newLen);
-        _activeLoop = next;
         _activeLoopBeats /= 2;
         stemProvider.BuildLoopTail(next.EndSample);
-        stemProvider.SetLoop(next);
+        Publish(stemProvider, next);
         _log.Info($"loop ½×: now {next.LengthSamples} samples");
         LoopChanged?.Invoke(next);
     }
@@ -245,11 +245,10 @@ internal sealed class DeckLooping(
         if (clamped) newOut = maxSample;
         if (newOut <= r.StartSample) return;
         var next = new LoopRegion(r.StartSample, newOut & ~1L);
-        _activeLoop = next;
         // Cut short by the track's end, the loop is no longer a whole number of the grid's beats.
         _activeLoopBeats = clamped ? null : _activeLoopBeats * 2;
         stemProvider.BuildLoopTail(next.EndSample);
-        stemProvider.SetLoop(next);
+        Publish(stemProvider, next);
         _log.Info($"loop 2×: now {next.LengthSamples} samples");
         LoopChanged?.Invoke(next);
     }
@@ -263,7 +262,7 @@ internal sealed class DeckLooping(
         if (_activeLoop is null) return;
         _activeLoop = null;
         _activeLoopBeats = null;
-        _wrapSuspended = false;
+        _setWhileSuspended = false;
         _stemProvider()?.SetLoop(null);
         _log.Info("loop OFF");
         LoopChanged?.Invoke(null);
@@ -278,9 +277,7 @@ internal sealed class DeckLooping(
 
         // Tail before region, as EnableBeatLoop: the audio thread never sees a loop without its tail.
         stemProvider.BuildLoopTail(region.EndSample);
-        _activeLoop = region;
-        _activeLoopBeats = lengthBeats;
-        if (!_wrapSuspended) stemProvider.SetLoop(region);
+        Start(stemProvider, region, lengthBeats);
         _log.Info($"loop ON [manual]: {startSec:F3}s → {region.EndSample / 2.0 / AudioFileDecoder.TargetSampleRate:F3}s" +
                   (lengthBeats is { } beats ? $", {beats:0.###} beats" : ""));
         LoopChanged?.Invoke(region);
@@ -294,12 +291,26 @@ internal sealed class DeckLooping(
         if (TryRegion(startSec, endSec, "resize") is not { } region) return;
 
         stemProvider.BuildLoopTail(region.EndSample);
-        _activeLoop = region;
         _activeLoopBeats = lengthBeats;
-        // A scratch holding the wrap off keeps holding it off; its release puts the new region in.
-        if (!_wrapSuspended) stemProvider.SetLoop(region);
+        Publish(stemProvider, region);
         _log.Info($"loop resized: now {region.LengthSamples} samples");
         LoopChanged?.Invoke(region);
+    }
+
+    /// <summary>A new loop starts running.</summary>
+    private void Start(StemMixDataProvider stemProvider, LoopRegion region, double? lengthBeats)
+    {
+        _activeLoopBeats = lengthBeats;
+        _setWhileSuspended = _wrapSuspended;
+        Publish(stemProvider, region);
+    }
+
+    /// <summary>The one place a running loop's region is kept and handed to the audio (its tail is built already). While a scratch
+    /// holds the wrap off the audio gets nothing: the release puts the region in.</summary>
+    private void Publish(StemMixDataProvider stemProvider, LoopRegion region)
+    {
+        _activeLoop = region;
+        if (!_wrapSuspended) stemProvider.SetLoop(region);
     }
 
     /// <summary>The loop region for track seconds <paramref name="startSec"/>–<paramref name="endSec"/>, the end
@@ -325,20 +336,22 @@ internal sealed class DeckLooping(
 
     /// <summary>A platter scratch or backspin overrides the loop wrap while it lasts: <paramref name="suspended"/>
     /// true stops the provider wrapping (the loop stays active and shown). On release (false) the wrap returns if the
-    /// playhead is still inside the loop; if the scratch left it, the loop is exited rather than yanking playback back.</summary>
+    /// playhead is still inside the loop; if the scratch left it, the loop is exited rather than yanking playback back. A
+    /// loop set during the scratch that starts ahead of the playhead is kept: playback runs into it.</summary>
     public void SetWrapSuspended(bool suspended)
     {
+        if (_wrapSuspended == suspended) return;
+        _wrapSuspended = suspended;
         if (_activeLoop is not { } region) return;
         if (suspended)
         {
-            _wrapSuspended = true;
             _stemProvider()?.SetLoop(null);
             return;
         }
-        if (!_wrapSuspended) return;
-        _wrapSuspended = false;
+        bool yetToArrive = _setWhileSuspended;
+        _setWhileSuspended = false;
         long pos = _positionFrames() * 2; // loop bounds are interleaved samples
-        if (pos >= region.StartSample && pos < region.EndSample) _stemProvider()?.SetLoop(region);
+        if (pos < region.EndSample && (pos >= region.StartSample || yetToArrive)) _stemProvider()?.SetLoop(region);
         else ExitLoop();
     }
 
@@ -359,8 +372,7 @@ internal sealed class DeckLooping(
         if (newIn < 0 || newOut > maxSample) return;
         stemProvider.BuildLoopTail(newOut);
         var nextRegion = new LoopRegion(newIn, newOut);
-        _activeLoop = nextRegion;
-        stemProvider.SetLoop(nextRegion);
+        Publish(stemProvider, nextRegion);
         LoopChanged?.Invoke(nextRegion);
     }
 
