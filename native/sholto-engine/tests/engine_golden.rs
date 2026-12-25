@@ -200,15 +200,17 @@ fn scratch() {
     session.advance(0.15);
     session.engine.speed(0, 2.0);
     session.advance(0.15);
-    // `EndScratch`: the fader's speed, Key lock back, and a seek to where the scratch left the deck, through the
-    // player's single-precision seconds.
+    // `EndScratch`: the fader's speed, Key lock back, and a seek to where the scratch left the deck. The time goes
+    // through ticks of 100 ns, and SoundFlow's player turns it back into a sample in single precision, truncating.
     session.engine.speed(0, 1.0);
     session.engine.key_lock(0, true);
     let frame = session.engine.state(0).position as u64 / 2;
-    let seconds = (frame as f64 / 48_000.0) as f32;
-    session
-        .engine
-        .seek(0, (seconds * 48_000.0 * 2.0) as u64 & !1);
+    let ticks = (frame as f64 / 48_000.0 * 1e7) as u64;
+    let seconds = (ticks as f64 / 1e7) as f32;
+    let state = session.engine.state(0);
+    let duration = (state.length / 2) as f32 / 48_000.0;
+    let sample = (seconds / duration * state.length as f32) as u64 & !1;
+    session.engine.seek(0, sample);
     session.advance(0.1);
     session.compare("scratch.wav", 0.0);
 }
