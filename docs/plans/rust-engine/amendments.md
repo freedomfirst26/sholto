@@ -10,9 +10,26 @@ These override `plan.md` where they differ.
 6. **Work branches** are `feat/rust-engine-<package>`, cut from `feat/rust-engine`. The integrator merges them. Workers do not open pull requests or merge.
 7. **Vectors before the seam.** W1-X's tool merges before W1-A, and the vectors are exported before and after W1-A and compared.
 8. **No test runs until everything is joined.** The maintainer asked for one large test and fix pass at the end. Workers write their tests with their code but do not run them; they only compile. For C#: `gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true`. For Rust: `cargo check --all-targets`, `cargo clippy`, `cargo fmt`. This overrides every "run the tests" or "test green" line in the plan and in `standing-rules.md`; those checks move to the final pass. Exporting reference vectors (W1-X) is not a test run and still happens, because the port is written against them.
+9. **Gate row 4 was impossible.** A 5 ms period puts normal wake-ups about 5 ms apart, so "longest gap 5 ms or less" fails on a perfect PC. Three periods are buffered, 15 ms. New marks for the probe: build at 10 ms or less with no late wake-up; do not build over 15 ms or with any late one; in between, repeat once.
+10. **Run E names the controller:** `./sholto-rt-probe --device DDJ-FLX4 --channels 4 --period-ms 5 --minutes 30`, so it measures the FLX4 and not the default output.
+11. **Open before any pull request:** `miniaudio.h` carries its author's address, as published, so the privacy check reports it. The file stays unmodified. The maintainer decides whether vendored third-party files are exempt; nobody changes the check without that.
+12. **Effect ids across the ABI** are the effect's position in the deck chain: 0 trim, 1 eq3, 2 echo, 3 roll, 4 crush, 5 trans, 6 reverb, 7 flanger, 8 filtersweep, 9 filter. Curve is 0 linear, 1 boolean unless the C# enum says otherwise; use the enum's own number.
+13. **The effect table's ranges are not always enforced** by the C# effects (the EQ gain is not clamped). Port what the class does, not the table's range.
+14. **Standing mandate.** The maintainer is away and asked for best-guess decisions that keep the build moving. Decisions made for him are listed here with the reason.
+15. **G0: the system report stays as it is.** The longest stop is in the log line only. Showing it in the report touches the bus and the screens, and the log is what the gate reads.
+16. **G0: load-stall cannot show the listener's cost,** because Bench never starts the reporter. Final pass: compare late callbacks in the real app with timing on and off instead.
+17. **Wave 2 starts before wave 1 ends.** It needs only the Rust skeleton, the arithmetic findings and the vector format, all merged. The vectors themselves arrive later; tests are written against the format and skip with a clear message only while the vector folder is missing. The final pass must run them for real: a skipped vector test counts as a failure there.
+18. **Port notes** go in `docs/plans/rust-engine/port-notes/<package>.md`, one file per package, instead of one shared `PORT-NOTES.md`.
+19. **Oldest Linux: glibc 2.31** (Ubuntu 20.04, Debian 11). The maintainer was not here to choose; this is the widest reach that costs nothing extra to build.
+20. **Maths comes from the system library, through `sholto-dsp::maths`,** not the `libm` crate the plan named. Measured: `libm` differs from .NET in up to 14% of inputs, the system library in none. The module is the only place in the crate that can name `std`, so an allocation elsewhere still fails to compile. With this, level C units should aim for level A on one machine; the tolerance stays C because another C library may round differently.
+21. **Varispeed must be bit-identical (level A),** since W1-B reached it with a scalar copy.
 
 ## State
 
 | Package | State |
 |---|---|
-| Wave 1 (A, B, C, E, X) with G0 and G1 | started |
+| G1 | merged; never run on a sound device; the glibc 2.31 build not tried |
+| G0 | merged; compiles; its tests wait for the final pass |
+| W1-E | merged; compiles; its test waits for the final pass |
+| W1-A, W1-B, W1-C, W1-X | started; first parts of B, C and X merged |
+| W2-R1 to R7, W2-D | started |
