@@ -57,6 +57,8 @@ These override `plan.md` where they differ.
 53. **The fuzz job runs on every test run of the branch for now.** Whether it should also run before a release is the maintainer's call, before this branch merges.
 54. **The soak needs a sound thread that .NET cannot stop.** A thread started from C# waits for the garbage collector after every call into Rust, so it would measure the pause it is there to rule out. The engine gets two test-only calls, `sh_test_loop_start` and `sh_test_loop_stop`, which run it on a plain Rust thread at the block's pace. They share the device's rules: one sound thread at a time.
 55. **The setting in the app wins only when the environment variable is absent.** `SHOLTO_AUDIO_ENGINE` stays for tests and for getting out of trouble. A change takes effect at the next start, as swapping engines under a playing deck is not worth the risk in a trial.
+56. **After a crash on the Rust engine, or a start that never ended properly, the next start uses the C# engine once** and says so. A power cut counts too, as a crash in the library may leave no trace.
+57. **First measurements** (four decks on stems, this cloud machine, `langbench/both`): longest wait between blocks with .NET busy 144 and 162 ms in C#, 6.4 and 4.8 ms in Rust; late blocks 7 and 8 against none; processor 5.2 % against 4.3 %, with every effect 6.3 % against 4.5 %. Before the speed pass.
 
 ## State
 
