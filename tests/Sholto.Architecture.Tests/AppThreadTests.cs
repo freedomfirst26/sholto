@@ -13,7 +13,6 @@ public sealed partial class AppThreadTests
         "PersistedChoice.cs",
         "ResourceMonitor.cs",
         "Session.cs",
-        "SettingsRestorer.cs",
         "SongProfileCache.cs",
         "TutorialProgressStore.cs");
 
