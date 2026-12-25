@@ -51,6 +51,24 @@ jobs:
       - name: Build
         run: dotnet build Sholto.slnx -c Release -nologo
 
+      # Temporary, on the export branch only: write the reference vectors twice, compare, and hand them over.
+      - name: Export unit vectors
+        if: ${{ inputs.build_only }}
+        run: |
+          lscpu | grep 'Model name'
+          dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- export-vectors --out "$RUNNER_TEMP/vectors-1"
+          dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- export-vectors --out "$RUNNER_TEMP/vectors-2"
+          diff -r "$RUNNER_TEMP/vectors-1" "$RUNNER_TEMP/vectors-2"
+          du -sh "$RUNNER_TEMP/vectors-1"
+
+      - name: Upload unit vectors
+        if: ${{ inputs.build_only }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-vectors
+          path: ${{ runner.temp }}/vectors-1
+          if-no-files-found: error
+
       # Native Microsoft.Testing.Platform (global.json opts dotnet test into it): every test module of the solution,
       # four at a time (the runner has 4 vCPUs), without the Timing category. A module that hangs for 5 min is dumped.
       - name: Test
