@@ -62,7 +62,7 @@ These override `plan.md` where they differ.
 | W1-C | merged; compiles on CI, with the probe for glibc 2.31 |
 | W1-X | merged; exports on GitHub twice with equal bytes (22 units, 9 MB); contents not looked at |
 | W4-V2, W4-V3 | started |
-| W4-T | sound units written; engine-level ones started |
+| W4-T | merged; every C# sound test has a Rust equivalent, a reason to stay in C#, or a place in the speed pass; not run |
 | W1-A | merged; compiles; reviewed, no problem found; 253 vector files byte-identical before and after (run 51848070209) |
 | W3-P | merged; compiles on CI; the library needs glibc 2.30 at most; `release.yml` and `install.sh` only read, not run |
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
