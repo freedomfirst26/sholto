@@ -64,6 +64,7 @@ These override `plan.md` where they differ.
 60. **A dying tail is slow only offline.** Without the processor's flush-to-zero a tail block took 8 times a loud one (188 against 23 us, still 7 % of the time there is). On a sound card flush-to-zero is on, as in the C# engine, and that is where the limit is now measured. The effects are not changed: adding flushes would break the bit-for-bit match.
 61. **The trial is `docs/plans/rust-engine/trial.md`**, with a fixed mix (`tools/mcp-demo/two_deck_mix.py`) the maintainer can run on each engine and only listen to.
 62. **The speed pass** (`port-notes/w4-v5.md`): key lock, reverb and the stretched read are faster, with every output bit the same. The stretched read uses the `wide` crate, a safe wrapper of the processor's vectors, so `sholto-dsp` still forbids `unsafe`. It brings two small libraries into the sound code; the maintainer may prefer without, at 30 to 45 % more time in that one loop.
+63. **After the speed pass** (four decks on stems with Key lock, means of 4 runs, this cloud machine): 5.8 % of the time in C#, 2.7 % in Rust; with every effect 6.7 % against 3.9 %. Longest wait between blocks over 150 s with .NET busy: 168 ms and 25 late in C#; 24 ms and 2 late, then 6.3 ms and none, in Rust (6.5 ms with .NET idle). The one 24 ms wait did not repeat; both ran at normal priority on two shared cores, so the machine is the likely cause, but that is not proven. The app asks for real-time priority.
 
 ## State
 
