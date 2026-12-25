@@ -255,6 +255,11 @@ jobs:
         with:
           manifest-path: native/Cargo.toml
 
+      # Ignored in debug builds, where they would measure the wrong thing.
+      - name: Time limits
+        if: ${{ !cancelled() && !inputs.build_only }}
+        run: cargo test --release --locked --manifest-path native/Cargo.toml -p sholto-engine --test time_per_block --test time_denormals -- --nocapture
+
       # The fuzzer's byte streams, without nightly, for three minutes instead of the few seeds of an everyday run.
       - name: Seeded fuzz streams, long run
         if: ${{ !cancelled() && !inputs.build_only }}

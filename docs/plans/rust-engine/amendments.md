@@ -55,6 +55,7 @@ These override `plan.md` where they differ.
 51. **A refused "start recording" keeps the recording made so far.** The first version cleared it before knowing the order would be taken. Found by W4-V2.
 52. **An odd loop end stops the deck in both engines.** The app only sends even positions, so it stays as it is and goes on the list of oddities for the maintainer.
 53. **The fuzz job runs on every test run of the branch for now.** Whether it should also run before a release is the maintainer's call, before this branch merges.
+54. **The soak needs a sound thread that .NET cannot stop.** A thread started from C# waits for the garbage collector after every call into Rust, so it would measure the pause it is there to rule out. The engine gets two test-only calls, `sh_test_loop_start` and `sh_test_loop_stop`, which run it on a plain Rust thread at the block's pace. They share the device's rules: one sound thread at a time.
 
 ## State
 
