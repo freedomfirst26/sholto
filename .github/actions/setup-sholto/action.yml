@@ -1,5 +1,5 @@
 name: Set up Sholto
-description: .NET 10, ffmpeg, the NuGet cache and the beat model. Run actions/checkout first; a local action needs the checkout.
+description: .NET 10, the Rust toolchain, ffmpeg, the NuGet cache and the beat model. Run actions/checkout first; a local action needs the checkout.
 
 inputs:
   model-dir:
@@ -13,6 +13,16 @@ runs:
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '10.0.x'
+
+    # For the Rust sound engine (native/). The same release as ci.yml's native jobs: change them together. Exported so that
+    # later steps of the job use it instead of the "stable" in rust-toolchain.toml.
+    - name: Set up Rust
+      shell: bash
+      env:
+        TOOLCHAIN: '1.97.0'
+      run: |
+        rustup toolchain install "$TOOLCHAIN" --profile minimal
+        echo "RUSTUP_TOOLCHAIN=$TOOLCHAIN" >> "$GITHUB_ENV"
 
     # ubuntu-24.04 runners have no ffmpeg, and the stem worker's tests decode real files with it. Only the ffmpeg
     # package (it brings ffprobe) and what it depends on, as in tools/cloud/setup.sh.
