@@ -24,15 +24,11 @@ impl EngineCore {
         })
     }
 
-    /// One buffer: apply the waiting orders, render, publish. It must not allocate, lock, block or panic. The caller
-    /// (`SoundSide::render`) does the stamp, the callback count, the tap counts and the fault handling.
-    pub fn render(&mut self, io: &mut SoundIo, out: &mut [f32], _channels: usize) {
-        if io.state.shared().take_test_panic() {
-            #[allow(clippy::panic)]
-            {
-                panic!("test panic in the sound path");
-            }
-        }
+    /// One buffer: apply the waiting orders, render, publish the decks (and peaks, timing), and feed `io.tap` with the
+    /// finished buffer. It must not allocate, lock, block or panic. Returns the number of the last bus or tap order
+    /// applied so far; the caller (`SoundSide::render`) publishes it after the tap counts, and also does the stamp, the
+    /// callback count and the fault handling.
+    pub fn render(&mut self, io: &mut SoundIo, out: &mut [f32], _channels: usize) -> u64 {
         for _ in 0..io.orders.available() {
             let Some(order) = io.orders.pop() else { break };
             let deck = order.kind.deck();
@@ -56,7 +52,7 @@ impl EngineCore {
             io.state
                 .publish_deck(deck, &DeckSnapshot::default(), *applied);
         }
-        io.state.publish_bus(self.bus_applied);
+        self.bus_applied
     }
 }
 

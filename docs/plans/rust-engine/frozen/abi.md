@@ -96,8 +96,8 @@ raises it (compare-and-swap) and the host takes it (`Interlocked.Exchange` with 
 | Block | Fields written each buffer by |
 |---|---|
 | deck: `applied_seq`, `position_bits`, `playing`, `loaded`, `length_samples`, `stretched`, `peak_bits` | the engine's render |
-| engine: `stamp_*`, `callbacks`, `tap_*`, `faulted` | the guarded render around it |
-| engine: `applied_seq`, `over_deadline`, `late`, `deadline_micros`, `orders_dropped` | the engine's render |
+| engine: `stamp_*`, `callbacks`, `tap_*`, `applied_seq` (after `tap_*`), `faulted` | the guarded render around it |
+| engine: `over_deadline`, `late`, `deadline_micros`, `orders_dropped` | the engine's render |
 | engine: `audio_thread_id` | the device callback |
 
 ## Events
