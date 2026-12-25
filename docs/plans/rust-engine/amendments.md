@@ -6,7 +6,7 @@ These override `plan.md` where they differ.
 2. **The gate was not run first.** The maintainer chose to build and then test. G0 and G1 are still built, so the measurements and the trial happen together.
 3. **Default unchanged.** The C# engine stays the default; the Rust one is chosen by a setting.
 4. **Workflows.** GitHub only starts a manually triggered workflow whose file is on the default branch. `ci.yml` is there, and a run with `--ref <branch>` uses that branch's copy, so new checks go in `ci.yml` as jobs, not in new workflow files. `native-probe.yml` becomes a job in `ci.yml`.
-5. **Who does what in wave 1.** One worker does W1-C and G1 (both own `native/`). One worker does W1-E and G0.
+5. **Wave 1 runs seven jobs at once.** `native/probe/` (G1) is a standalone crate with its own empty `[workspace]` table and its own copy of what it needs; `native/Cargo.toml` belongs to W1-C and lists `probe` under `exclude`. G1 owns `native/probe/**` and `native/vendor/miniaudio/**` only; W1-C adds the probe's CI job to `ci.yml`.
 6. **Work branches** are `feat/rust-engine-<package>`, cut from `feat/rust-engine`. The integrator merges them. Workers do not open pull requests or merge.
 7. **Vectors before the seam.** W1-X's tool merges before W1-A, and the vectors are exported before and after W1-A and compared.
 
