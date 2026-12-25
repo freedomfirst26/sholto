@@ -59,14 +59,36 @@ fn a_seek_fades_from_the_last_frame_over_256_frames() {
     rig.deck.load(track.len() as u64);
     rig.track(&track, 100);
     rig.deck.seek(4_000);
-    // Over two buffers, so the fade has to resume.
+    let (_, out) = rig.track(&track, 300);
+    for (f, frame) in out.chunks_exact(2).enumerate() {
+        let expected = if f < 256 {
+            let t = 1.0_f32 - (256 - f) as f32 / 256.0;
+            0.25_f32 + (-0.5_f32 - 0.25) * t
+        } else {
+            -0.5
+        };
+        assert_eq!(frame, [expected, expected], "frame {f}");
+    }
+}
+
+/// The C#'s oddity, kept (oddities.md): a fade cut by the end of a buffer goes on with the same ramp, but from the last
+/// frame it put out instead of the last one before the seek, which steps.
+#[test]
+fn a_seek_fade_over_two_buffers_goes_on_from_its_own_last_frame() {
+    let mut track = vec![0.25; 4_000];
+    track.extend(vec![-0.5; 4_000]);
+    let mut rig = Rig::new();
+    rig.deck.load(track.len() as u64);
+    rig.track(&track, 100);
+    rig.deck.seek(4_000);
     let (_, first) = rig.track(&track, 100);
     let (_, second) = rig.track(&track, 200);
     let out: Vec<f32> = first.into_iter().chain(second).collect();
     for (f, frame) in out.chunks_exact(2).enumerate() {
         let expected = if f < 256 {
             let t = 1.0_f32 - (256 - f) as f32 / 256.0;
-            0.25_f32 + (-0.5_f32 - 0.25) * t
+            let from = if f < 100 { 0.25_f32 } else { out[198] };
+            from + (-0.5_f32 - from) * t
         } else {
             -0.5
         };

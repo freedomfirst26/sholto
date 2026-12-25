@@ -1,6 +1,6 @@
 //! Rendering in one block equals rendering in several, where the engine promises it: everything is set before the first
 //! render and then left alone, and nothing in use works by the buffer. Left out, each because the C# does it by the
-//! buffer: the beat gate (amendment 24), effect resets, a speed change between renders (it ramps over one buffer), an
+//! buffer: the beat gate (amendment 24), effect resets, a seek's fade cut by the end of a buffer (oddities.md), a speed change between renders (it ramps over one buffer), an
 //! EQ put back to unity (it fades over one buffer), Key lock inside a loop, a loop set ahead of the playhead, and a
 //! limiter that is reducing.
 
@@ -154,6 +154,9 @@ fn setup(decks: &[DeckSetup]) -> Vec<Op> {
     ops
 }
 
+/// Rendered in one piece first, so that the fade of the opening seek is over before the cuts begin.
+const OPENING: u32 = 256;
+
 /// The output as bits, and the decks at the end.
 fn render(ops: &[Op], blocks: &[u32], channels: u32) -> (Vec<u32>, Vec<DeckNow>) {
     let config = sh_engine_config {
@@ -178,6 +181,13 @@ fn render(ops: &[Op], blocks: &[u32], channels: u32) -> (Vec<u32>, Vec<DeckNow>)
         .map(|s| s.to_bits())
         .collect();
     (bits, decks)
+}
+
+/// A filter ringing out into silence has its state set to 0 at the end of a buffer once it is small enough
+/// (`FlushBelow`), as in the C#, so the very end of a tail does depend on the buffers: 320 dB down.
+fn both_inaudible(a: u32, b: u32) -> bool {
+    const FLOOR: f32 = 1e-16;
+    f32::from_bits(a).abs() < FLOOR && f32::from_bits(b).abs() < FLOOR
 }
 
 /// The block lengths: the cuts applied to the whole, in turn, until it is used up.
@@ -206,9 +216,11 @@ proptest! {
         channels in prop_oneof![Just(2_u32), Just(4_u32)],
     ) {
         let ops = setup(&decks);
-        let whole = render(&ops, &[total], channels);
-        let pieces = render(&ops, &split(total, &cuts), channels);
-        let differs = whole.0.iter().zip(&pieces.0).position(|(a, b)| a != b);
+        let whole = render(&ops, &[OPENING, total], channels);
+        let mut cut = vec![OPENING];
+        cut.extend(split(total, &cuts));
+        let pieces = render(&ops, &cut, channels);
+        let differs = whole.0.iter().zip(&pieces.0).position(|(&a, &b)| a != b && !both_inaudible(a, b));
         prop_assert_eq!((whole.0.len(), differs), (pieces.0.len(), None), "first difference");
         prop_assert_eq!(whole.1, pieces.1);
     }

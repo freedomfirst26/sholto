@@ -273,7 +273,10 @@ fn effects_reach_the_sound_and_a_reset_switches_them_off() {
     for band in 0..3 {
         engine.effect(0, 1, band, 0.0);
     }
-    engine.render(4800);
+    // The gains take about 46 ms to fall by a factor of e.
+    for _ in 0..3 {
+        engine.render(4800);
+    }
     assert!(peak(&engine.render(480)) < 0.01);
     // SAFETY: a live handle.
     engine.order(|e| unsafe { sh_deck_reset_effect(e, 0, SH_ALL_EFFECTS, NULL) });
@@ -308,7 +311,8 @@ fn echo_tail_end(enable_before_tempo: bool) -> usize {
     engine.render(4800);
     engine.play(0, false);
     // Stops short of the second repeat.
-    let tail = engine.render(7000);
+    let mut tail = engine.render(3500);
+    tail.extend(engine.render(3500));
     let left: Vec<f32> = tail.chunks(2).map(|frame| frame[0]).collect();
     left.iter()
         .rposition(|&s| s != 0.0)

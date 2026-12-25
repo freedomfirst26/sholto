@@ -63,8 +63,9 @@ fn stems_take_any_start_frame() {
         let expected: Vec<f32> = (0..4).map(|j| (2 + (first - 2 + j) % 4) as f32).collect();
         assert_eq!(left(&mut source, start, 4), expected, "{start}");
     }
-    // Wraps past the top of i64 part way through, as the C#'s long does.
-    assert_eq!(left(&mut source, i64::MAX, 4)[1..], [0.0; 3]);
+    // The run to loop-out is read whole; only the frame after it is counted from past the top of i64, as the C#'s long
+    // does.
+    assert_eq!(left(&mut source, i64::MAX, 4), [3.0, 4.0, 5.0, 0.0]);
 }
 
 #[test]
