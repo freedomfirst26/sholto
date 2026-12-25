@@ -1,0 +1,16 @@
+[package]
+name = "sholto-engine-cli"
+description = "Plays scenario scripts through Sholto's engine, with no sound card and no .NET"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sholto-engine.workspace = true
+hound.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
