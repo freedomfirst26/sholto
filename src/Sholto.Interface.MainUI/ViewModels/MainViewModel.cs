@@ -47,6 +47,7 @@ public sealed class MainViewModel :
     IEventHandler<TrackLoadFailed>,
     IEventHandler<DeckNotReady>,
     IEventHandler<SystemCheckReported>,
+    IEventHandler<AudioEngineNotice>,
     IEventHandler<TrackListAnalysisProgressChanged>,
     IEventHandler<AutoGainChanged>
 {
@@ -202,6 +203,10 @@ public sealed class MainViewModel :
         };
         if (_toast.Toast != text) _toast.Show(text);
     }
+
+    /// <summary>Something about the sound engine: say it, and offer the Settings panel, which keeps it.</summary>
+    void IEventHandler<AudioEngineNotice>.Handle(in AudioEngineNotice e) =>
+        _toast.Show(e.Message, "Open Settings", OpenSettings);
 
     /// <summary>The top bar's record button and elapsed time.</summary>
     public MixRecordingViewModel MixRecording { get; }
@@ -630,6 +635,7 @@ public sealed class MainViewModel :
         subscriber.Subscribe<TrackLoadFailed>(this);
         subscriber.Subscribe<DeckNotReady>(this);
         subscriber.Subscribe<SystemCheckReported>(this);
+        subscriber.Subscribe<AudioEngineNotice>(this);
         subscriber.Subscribe<TrackListAnalysisProgressChanged>(this);
     }
 
