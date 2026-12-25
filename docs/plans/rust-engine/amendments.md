@@ -34,6 +34,7 @@ These override `plan.md` where they differ.
 30. **`devices` in the CLI** is written by W3-N1, which owns the CLI, calling what W3-N2 provides through the C interface.
 31. **A speed pass, W4-V5, after the same-sound run.** The maintainer asked for the Rust engine to be as fast as possible. It times each unit and a full four-deck block against the C# engine on one machine, then makes the slow ones faster (explicit vectors, less copying) with the output bits unchanged. The target is the longest pause first, then the average. No multiple is promised: the C# already runs vector code, and the earlier measurement found a gap of 1.2 to 3.7 times.
 32. **Every existing sound test gets a Rust equivalent (W4-T).** The maintainer asked for it. A table lists each C# test that covers code with a Rust copy, and its Rust test or the reason there is none (it tests C# that stays). Rust conventions: unit tests in a `tests` module beside the code, behaviour tests in `tests/`, tables of cases as plain loops or small macros with a named case, `proptest` for ranges, `criterion`-style timing only in the speed pass. No C# test is removed while the C# engine exists.
+33. **Ownership:** `engine_hooks.rs` belongs to W3-N1 and `device_hooks.rs` to W3-N2. Effect curve numbers are the C# enum's: 0 linear, 1 logarithmic, 2 boolean (corrects amendment 12).
 
 ## State
 
@@ -51,5 +52,5 @@ These override `plan.md` where they differ.
 | W2-R1, W2-R4 to R7 | merged; compared with the C# by a second reader; not run |
 | W2-R2 | merged; compared with the C# by a second reader; not run |
 | W2-R3 | merged; compared with the C# by a second reader; not run |
-| W2-D | merged up to its tests; its author is on the last read |
+| W2-D | merged; compiles; the C# declarations compile alone; not run |
 | W3-N1, W3-N2, W3-N3, W3-X | started |
