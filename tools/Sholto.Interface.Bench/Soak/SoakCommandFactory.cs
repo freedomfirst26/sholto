@@ -10,6 +10,7 @@ using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Audio.Timing;
 using Sholto.App.Memory;
 using Sholto.Data.Logging;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.LoadStall;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scripts;
@@ -34,8 +35,12 @@ public sealed class SoakCommandFactory(ILogFactory logs)
         var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
         var managed = new ManagedSoakEngineFactory(playbacks, routers, new SoundFlowDeckFormat(), new MonotonicSleeper());
 
-        // The native engine joins here, once it has a render loop on a thread of its own (see ISoakEngine).
-        var engines = new Dictionary<string, Func<SoakShape, ISoakEngine>> { ["managed"] = managed.Create };
+        var native = new NativeSoakEngineFactory(new NativeBenchLibraryFactory().Create(), _logs);
+        var engines = new Dictionary<string, Func<SoakShape, ISoakEngine>>
+        {
+            ["managed"] = managed.Create,
+            ["native"] = native.Create,
+        };
         var runner = new SoakRunner(new SoakPresser(new SoakTracks(new ScriptSignals(), options), options),
             new SoakAllocator(options), new GcMeter(), new RuntimeStopWatcher(), new GcLatencyPolicy(), options);
         return new SoakCommand(engines, runner, new SoakJudge(options), options, output);

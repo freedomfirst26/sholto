@@ -1,7 +1,6 @@
-using SoundComponent = SoundFlow.Abstracts.SoundComponent;
 using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 using Sholto.App.Audio.Decks;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.Scenario;
 
 namespace Sholto.Interface.Bench.Rendering;
@@ -9,11 +8,11 @@ namespace Sholto.Interface.Bench.Rendering;
 /// <summary>Renders decks to a WAV file with no audio device involved.</summary>
 public interface IOfflineRenderer
 {
-    void Render(IReadOnlyList<Deck> decks, SfEngine engine, AudioFormat deviceFormat, TimeSpan duration, string outWavPath);
+    void Render(IReadOnlyList<Deck> decks, IBenchEngine engine, AudioFormat deviceFormat, TimeSpan duration, string outWavPath);
 
     void RenderScenario(BenchScenario scenario, AudioFormat deviceFormat, string outWavPath);
 
     /// <summary>Pulls exactly <paramref name="frameCount"/> frames from
-    /// <paramref name="router"/> (a <c>CueOutputRouter</c>) into <paramref name="writer"/>.</summary>
-    void RenderFrames(SoundComponent router, WavWriter writer, long frameCount, int channels);
+    /// <paramref name="output"/> into <paramref name="writer"/>.</summary>
+    void RenderFrames(IBenchOutput output, WavWriter writer, long frameCount, int channels);
 }

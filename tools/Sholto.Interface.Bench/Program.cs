@@ -31,11 +31,13 @@ using Sholto.Interface.Bench.Beats;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Channels;
 using Sholto.Interface.Bench.Controller;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.LoadStall;
 using Sholto.Interface.Bench.Phrases;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
+using Sholto.Interface.Bench.Scratch;
 using Sholto.Interface.Bench.Scripts;
 using Sholto.Interface.Bench.Sound;
 using Sholto.Interface.Bench.Stems;
@@ -125,6 +127,13 @@ internal static class Program
             new LoadStallFixtureWriter(new SyntheticTrackWriter(), new StemManifestFile()),
             loadStallOptions, Console.Out);
 
+        var probeOptions = Options.Create(new ScratchProbeOptions());
+        var scratchProbe = new ScratchProbe(new HeadlessHostFactory(benchDeck, deckFactory, decoder, deckAdvance, appThread, crossfade, logs),
+            routers, deckFactory, new PositionRamp(), new HandScriptFactory(), new ScratchMeter(probeOptions),
+            Options.Create(new ScratchOptions()), probeOptions);
+
+        var engineArgument = new EngineArgument();
+
         return new BenchCli(
             new ScenarioFactory(),
             offlineRenderer,
@@ -142,6 +151,12 @@ internal static class Program
             autoGain,
             loadStall,
             new ExportVectorsCommand(new VectorExporterFactory().Create(), Console.Out),
-            new PlayScriptCommandFactory(logs).Create(Console.Out)).Run(args);
+            new PlayScriptCommandFactory(logs).Create(Console.Out),
+            new Soak.SoakCommandFactory(logs).Create(Console.Out),
+            new ScratchCommand(scratchProbe,
+                new NativeScratchProbeFactory(decoder, analysisProvider, appThread, logs).Create,
+                engineArgument, Console.Out),
+            new NativeBenchGraphFactory(decoder, analysisProvider, appThread, crossfade, logs, Console.Out),
+            engineArgument).Run(args);
     }
 }

@@ -88,7 +88,14 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
     public IDeckPorts Create() => new DeckPorts(CreateDeck());
 
     /// <summary>The concrete Deck, for Bench (a composition root) which needs internals and AttachEngine.</summary>
-    public Deck CreateDeck() => new(
+    public Deck CreateDeck() => CreateDeck(
+        // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
+        // trim -> EQ -> pad FX -> COLOR filter.
+        new SoundFlowDeckPlaybackFactory(
+            new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _padEffects).DeckChain,
+            _playbackProviders, decoder, _logs).Create(0));
+
+    public Deck CreateDeck(IDeckPlayback playback) => new(
         decoder,
         // stemStep.IsAvailable is false (NoOpStemAnalysisStep), the same path a
         // stem worker-less machine takes. Never reached anyway: Deck.LoadStreaming's
@@ -109,11 +116,7 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
         gridStore: new NullGridAdjustmentStore(),
         keyAnalyzer: new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())),
         beatgrids: _beatgrids,
-        // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
-        // trim -> EQ -> pad FX -> COLOR filter.
-        playback: new SoundFlowDeckPlayback(
-            new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _padEffects).DeckChain,
-            _playbackProviders, decoder, _logs.Create("Deck")),
+        playback: playback,
         appThread: appThread,
         loopOptions: Options.Create(new LoopOptions()),
         keyLockOptions: _keyLock,

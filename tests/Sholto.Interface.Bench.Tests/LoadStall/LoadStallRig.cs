@@ -10,6 +10,7 @@ using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Timing;
 using Sholto.App.Memory;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.LoadStall;
 using Sholto.Interface.Bench.Rendering;
 
@@ -30,6 +31,11 @@ public sealed class LoadStallRig : IDisposable
             new AnalysisProvider((_, _) => throw new NotSupportedException("the load-stall scenario models cached analysis")),
             Options.Create(new WaveformBandOptions()), new Sholto.Data.Timing.ImmediateAppThread(), new RecordingLogFactory(),
             new PreparedKeyAnalysisStore());
+        NativeProbe = new LoadStallProbe(new BenchDeck(new NativeBenchEngineFactory(deckFactory, decoder, new RecordingLogFactory())), decoder,
+            new StemDecoder(decoder, new PoolBackgroundWork(), pool, new StemManifestFile()),
+            new CheckedStemMixtureBalancer(new StemMixtureBalancer(), new StemMixtureCheck(Options.Create(new StemMixtureOptions())), new RecordingLogFactory().Create("Deck")),
+            new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
+            new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(), new GcMeter(), pool, Options.Create(Settings));
         Probe = new LoadStallProbe(new BenchDeck(deckFactory), decoder, new StemDecoder(decoder, new PoolBackgroundWork(), pool, new StemManifestFile()),
             new CheckedStemMixtureBalancer(new StemMixtureBalancer(), new StemMixtureCheck(Options.Create(new StemMixtureOptions())), new RecordingLogFactory().Create("Deck")),
             new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
@@ -40,6 +46,8 @@ public sealed class LoadStallRig : IDisposable
 
     public LoadStallOptions Settings { get; } = new();
     public LoadStallProbe Probe { get; }
+    /// <summary>The same scenario on the Rust engine, over the same tracks.</summary>
+    public LoadStallProbe NativeProbe { get; }
     public LoadStallFixture Fixture { get; }
 
     public void Dispose()
