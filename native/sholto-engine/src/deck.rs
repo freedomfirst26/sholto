@@ -181,10 +181,14 @@ impl Deck {
     }
 
     pub fn set_speed(&mut self, speed: f32) {
+        self.source.set_speed(speed);
+    }
+
+    /// What the beat gate follows. It stays across loads, as the C# playback's does.
+    pub fn set_tempo_speed(&mut self, speed: f32) {
         if !speed.is_nan() {
             self.tempo_speed = speed;
         }
-        self.source.set_speed(speed);
     }
 
     pub fn set_key_lock(&mut self, on: bool) {

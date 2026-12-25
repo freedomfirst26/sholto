@@ -137,6 +137,7 @@ impl Engine {
             OrderKind::Play { playing, .. } => deck.play(playing),
             OrderKind::Seek { sample, .. } => deck.seek(sample),
             OrderKind::Speed { speed, .. } => deck.set_speed(speed),
+            OrderKind::TempoSpeed { speed, .. } => deck.set_tempo_speed(speed),
             OrderKind::KeyLock { on, .. } => deck.set_key_lock(on),
             OrderKind::Loop { bounds, .. } => deck.set_loop(bounds),
             OrderKind::StemGain { stem, gain, .. } => deck.set_stem_gain(stem, gain),

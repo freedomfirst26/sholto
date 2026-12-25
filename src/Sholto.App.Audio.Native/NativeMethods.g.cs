@@ -180,6 +180,16 @@ namespace Sholto.App.Audio.Native
         internal static extern int sh_deck_set_speed(sh_engine* engine, uint deck, float speed, ulong* out_seq);
 
         /// <summary>
+        ///  The tempo fader's speed, which the beat gate follows. It starts at 1; a not-a-number is ignored.
+        ///
+        ///  # Safety
+        ///
+        ///  As [`sh_deck_unload`].
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "sh_deck_set_tempo_speed", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern int sh_deck_set_tempo_speed(sh_engine* engine, uint deck, float speed, ulong* out_seq);
+
+        /// <summary>
         ///  # Safety
         ///
         ///  As [`sh_deck_unload`].
