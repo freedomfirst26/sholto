@@ -42,6 +42,9 @@ These override `plan.md` where they differ.
 38. **W3-N3 also owns** `AppStackFactory.cs`, `SholtoStack.cs`, one new notice in `Sholto.Data` if no existing one fits, and its own additions to the architecture tests. The plan had missed that the engine is chosen in `AppStackFactory`. With the C# engine selected, what is built and its order must not change.
 39. **CI for the comparison:** a `vectors` job exports from this commit and from `c8a67abb` on one machine and fails on any difference; `native` reads the result when it tests, and fails if a comparison says its data is missing. Exporting also happens on compile-only runs: it is not a test run, and it is what proves the seam.
 40. **Before this branch ever merges into `develop`:** drop the export from `c8a67abb`, and decide whether `native` should be a required check, because a failing `native` no longer stops `build-and-test`.
+41. **A seek past the end lands on the last frame.** The unit clamps to the track's length, as the C# provider does, but SoundFlow's player clamps to one frame less before it gets there, and what the DJ hears is that. The engine's deck layer (W3-N1) clamps to `length - 2`; the unit stays as it is.
+42. **End of track** is one event per block in which a deck started playing and ended stopped, `playing` becomes 0, and PLAY pressed again at the very end counts again, as recorded from the C# engine.
+43. **`set_speed` is also the trans gate's tempo speed** when it comes from a script; in the app W3-N3 keeps the gate on the tempo fader's speed, never a scratch's, as `SetTempoSpeed` asks.
 
 ## State
 
@@ -61,4 +64,5 @@ These override `plan.md` where they differ.
 | W2-R3 | merged; compared with the C# by a second reader; not run |
 | W2-D | merged; compiles; the C# declarations compile alone; not run |
 | W3-N2 | merged; compiles; reviewed; never run on a real card |
-| W3-N1, W3-N3, W3-X | started |
+| W3-X | merged; all 44 scripts rendered twice on the C# engine with equal bytes |
+| W3-N1, W3-N3 | started |
