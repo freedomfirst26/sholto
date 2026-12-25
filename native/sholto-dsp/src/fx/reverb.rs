@@ -1,8 +1,11 @@
-//! `Effects/ReverbEffect.cs`.
-#![allow(dead_code)] // Until the unit is ported.
+//! `Effects/ReverbEffect.cs`: a Freeverb-style room. Per channel, eight parallel damped comb filters feed four series
+//! all-passes. Switching it off gates only the input into the combs (over about 5 ms), so the tail rings out; the dry
+//! sound always passes.
 
 use crate::{Effect, Samples, SetupError};
 
+use super::smooth::flush_denormal;
+use super::tempo::five_ms_gain_alpha;
 use super::{DEFAULT_BPM, EffectParam, MIX_PARAM, ParamCurve};
 
 pub const ID: &str = "reverb";
@@ -19,6 +22,7 @@ pub const REFERENCE_RATE: f64 = 44100.0;
 pub const COMB_TUNING: [usize; COMBS] = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617];
 pub const ALLPASS_TUNING: [usize; ALLPASSES] = [556, 441, 341, 225];
 pub const STEREO_SPREAD: usize = 23;
+const ALLPASS_GAIN: f32 = 0.5;
 
 /// The reverb's part of `PadEffectOptions`, with its defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -98,18 +102,37 @@ impl ReverbControl {
         }
     }
 
+    /// Each comb's feedback is `10^(-3 len / (RT60 fs))`, so every comb falls 60 dB in the same time.
     pub fn settings(&self) -> ReverbSettings {
-        // To port: what `OnTimingChanged` computes.
+        let rt60 = self.decay_seconds();
+        let mut comb_feedback = [0.0; MAX_CHANNELS * COMBS];
+        let channels = self.channels.clamp(1, MAX_CHANNELS);
+        for (channel, combs) in comb_feedback
+            .chunks_exact_mut(COMBS)
+            .take(channels)
+            .enumerate()
+        {
+            for (feedback, &tuning) in combs.iter_mut().zip(COMB_TUNING.iter()) {
+                let len = line_len(tuning, channel, self.sample_rate) as f64;
+                let gain =
+                    crate::maths::pow(10.0, -3.0 * len / (rt60 * f64::from(self.sample_rate)));
+                *feedback = gain as f32;
+            }
+        }
         ReverbSettings {
             on: self.enabled,
-            comb_feedback: [0.0; MAX_CHANNELS * COMBS],
+            comb_feedback,
         }
     }
 
+    /// `None` for a parameter that is not the effect's own. A not-a-number length stays one, as `Math.Clamp` leaves it.
     pub fn apply(&mut self, param: u32, value: f64) -> Option<ReverbSettings> {
-        // To port.
-        let _ = (param, value);
-        None
+        match param {
+            ENABLED_PARAM => self.enabled = value != 0.0,
+            BEATS_PARAM => self.beats = value.clamp(MIN_BEATS, MAX_BEATS),
+            _ => return None,
+        }
+        Some(self.settings())
     }
 
     /// Zero or less means [`DEFAULT_BPM`].
@@ -126,18 +149,54 @@ impl ReverbControl {
 
     /// The tail's length now: the beats at this tempo, held to the params' range.
     pub fn decay_seconds(&self) -> f64 {
-        (self.beats * 60.0 / self.bpm)
-            .max(self.params.min_seconds)
-            .min(self.params.max_seconds)
+        let seconds = self.beats * 60.0 / self.bpm;
+        // Not `f64::clamp`, which panics on bounds that C# lets through (a not-a-number).
+        if seconds < self.params.min_seconds {
+            self.params.min_seconds
+        } else if seconds > self.params.max_seconds {
+            self.params.max_seconds
+        } else {
+            seconds
+        }
     }
 }
 
 pub struct Reverb<S> {
-    sample_rate: u32,
     channels: usize,
-    params: ReverbParams,
     settings: ReverbSettings,
     memory: S,
+    /// Where each comb line starts and how long it is, `[channel * COMBS + comb]`.
+    combs: [Line; MAX_CHANNELS * COMBS],
+    /// `[channel * ALLPASSES + allpass]`.
+    allpasses: [Line; MAX_CHANNELS * ALLPASSES],
+    /// Frames of all the lines together; the combs' damping stores follow them.
+    lines_len: usize,
+    damp: f32,
+    wet_gain: f32,
+    input_scale: f32,
+    gain_alpha: f32,
+    input_gain: f32,
+}
+
+/// One delay line inside the working memory.
+#[derive(Clone, Copy, Default)]
+struct Line {
+    start: usize,
+    len: usize,
+    pos: usize,
+}
+
+impl Line {
+    fn slot<'a>(&self, memory: &'a mut [f32]) -> Option<&'a mut f32> {
+        memory.get_mut(self.start + self.pos)
+    }
+
+    fn advance(&mut self) {
+        self.pos += 1;
+        if self.pos == self.len {
+            self.pos = 0;
+        }
+    }
 }
 
 impl<S: Samples> Reverb<S> {
@@ -162,19 +221,51 @@ impl<S: Samples> Reverb<S> {
         settings: ReverbSettings,
         mut memory: S,
     ) -> Result<Self, SetupError> {
-        if channels > MAX_CHANNELS {
+        // C#'s `Math.Clamp` of the decay time throws on crossed bounds.
+        if channels > MAX_CHANNELS || params.min_seconds > params.max_seconds {
             return Err(SetupError::BadParameter);
         }
         if memory.as_mut().len() < Self::memory_len(sample_rate, channels) {
             return Err(SetupError::MemoryTooSmall);
         }
-        Ok(Self {
-            sample_rate,
+        let channels = channels.max(1);
+        let mut combs = [Line::default(); MAX_CHANNELS * COMBS];
+        let mut allpasses = [Line::default(); MAX_CHANNELS * ALLPASSES];
+        let mut start = 0;
+        let mut place = |line: &mut Line, tuning: usize, channel: usize| {
+            let len = line_len(tuning, channel, sample_rate);
+            *line = Line { start, len, pos: 0 };
+            start += len;
+        };
+        for (channel, lines) in combs.chunks_exact_mut(COMBS).take(channels).enumerate() {
+            for (line, &tuning) in lines.iter_mut().zip(COMB_TUNING.iter()) {
+                place(line, tuning, channel);
+            }
+        }
+        for (channel, lines) in allpasses
+            .chunks_exact_mut(ALLPASSES)
+            .take(channels)
+            .enumerate()
+        {
+            for (line, &tuning) in lines.iter_mut().zip(ALLPASS_TUNING.iter()) {
+                place(line, tuning, channel);
+            }
+        }
+        let mut reverb = Self {
             channels,
-            params,
             settings,
             memory,
-        })
+            combs,
+            allpasses,
+            lines_len: start,
+            damp: params.damping.clamp(0.0, 1.0) as f32,
+            wet_gain: params.wet_gain as f32,
+            input_scale: params.input_gain as f32 / channels as f32,
+            gain_alpha: five_ms_gain_alpha(sample_rate),
+            input_gain: 0.0,
+        };
+        reverb.reset_state();
+        Ok(reverb)
     }
 
     pub fn set(&mut self, settings: ReverbSettings) {
@@ -184,12 +275,70 @@ impl<S: Samples> Reverb<S> {
 
 impl<S: Samples> Effect for Reverb<S> {
     fn process(&mut self, buf: &mut [f32], channels: usize) {
-        // To port.
-        let _ = (buf, channels);
+        if channels == 0 {
+            return;
+        }
+        let target: f32 = if self.settings.on { 1.0 } else { 0.0 };
+        let mut gain = self.input_gain;
+        let damp = self.damp;
+        let undamp = 1.0 - self.damp;
+        let channel_count = channels.min(self.channels);
+        let memory = self.memory.as_mut();
+        let Some((lines, rest)) = memory.split_at_mut_checked(self.lines_len) else {
+            return;
+        };
+        for frame in buf.chunks_exact_mut(channels) {
+            gain += (target - gain) * self.gain_alpha;
+            let mut sum = 0.0_f32;
+            for &sample in frame.iter().take(channel_count) {
+                sum += sample;
+            }
+            let input = sum * self.input_scale * gain;
+
+            let banks = self
+                .combs
+                .chunks_exact_mut(COMBS)
+                .zip(self.allpasses.chunks_exact_mut(ALLPASSES))
+                .zip(rest.chunks_exact_mut(COMBS))
+                .zip(self.settings.comb_feedback.chunks_exact(COMBS));
+            for (sample, (((combs, allpasses), stores), feedbacks)) in
+                frame.iter_mut().take(channel_count).zip(banks)
+            {
+                let mut acc = 0.0_f32;
+                for ((comb, store), &feedback) in
+                    combs.iter_mut().zip(stores.iter_mut()).zip(feedbacks)
+                {
+                    if let Some(slot) = comb.slot(lines) {
+                        let out = *slot;
+                        let damped = flush_denormal(out * undamp + *store * damp);
+                        *store = damped;
+                        *slot = input + damped * feedback;
+                        acc += out;
+                    }
+                    comb.advance();
+                }
+
+                for allpass in allpasses.iter_mut() {
+                    if let Some(slot) = allpass.slot(lines) {
+                        let delayed = *slot;
+                        *slot = acc + delayed * ALLPASS_GAIN;
+                        acc = delayed - acc;
+                    }
+                    allpass.advance();
+                }
+
+                *sample += acc * self.wet_gain;
+            }
+        }
+        self.input_gain = gain;
     }
 
     fn reset_state(&mut self) {
-        // To port.
+        self.input_gain = 0.0;
+        self.memory.as_mut().fill(0.0);
+        for line in self.combs.iter_mut().chain(self.allpasses.iter_mut()) {
+            line.pos = 0;
+        }
     }
 
     fn skip_at_mix_zero(&self) -> bool {
