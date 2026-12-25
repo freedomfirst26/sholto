@@ -64,8 +64,10 @@ Tests in `tests/Sholto.Architecture.Tests` enforce these:
 | `MusicLayerTests` | `Sholto.Music` references nothing but the runtime and holds no state: only const classes and read-only structs of numbers |
 | `HeadlessCoreTests` | every `Sholto.App*` assembly references no Avalonia and no `Sholto.Interface.*` |
 | `InterfaceLayerTests` | `Sholto.Interface.*` reference no `Sholto.App.*`, and inside Sholto only `Data`, `Music` and each other; Controller, Controller.Mappings and Mcp reference no Avalonia; Bench references no Avalonia, no MainUI, no Host |
+| `MessageKindTests` | every Command, Query and Event is a readonly record struct in `Sholto.Data` |
+| `AppThreadTests` | `Sholto.App` takes no locks, apart from the few classes it lists |
 
-The same project also checks code conventions (no statics, one type per file, namespace matches folder, factory naming). Not enforced by a test: the order between App projects (for example Storage to Analysis) and Keyboard's use of Avalonia.
+The same project also checks the code conventions and that these documents name only what exists; each failure says what to do. Not enforced by a test: the order between App projects (for example Storage to Analysis) and Keyboard's use of Avalonia.
 
 ## Runtime flows
 
@@ -87,7 +89,7 @@ Each layer page lists the flows that pass through it.
 
 ## Threads
 
-- **UI thread:** the one app thread. The bus runs here, and the core assumes a single thread and takes no locks. It is lent to the App through `IAppThread` and `IFrameClock`, which MainUI implements over the Avalonia dispatcher.
+- **UI thread:** the one app thread. The bus runs here, and the core assumes a single thread: only the few classes that share something with a background thread take a lock (`AppThreadTests` lists them). It is lent to the App through `IAppThread` and `IFrameClock`, which MainUI implements over the Avalonia dispatcher.
 - **Real-time audio thread:** mixes decks. Promoted through rtkit. Stays on its own thread.
 - **`sholto-bg-N` threads:** analysis, at idle priority. A Track List analysis starts no new song while a deck plays. Beat tracking for a deck load runs on the shared thread pool instead, because the DJ is waiting for it.
 - **Controller reader task:** reads raw MIDI and posts onto the UI thread.

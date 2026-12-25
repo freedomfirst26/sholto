@@ -1,6 +1,5 @@
 <Project>
-  <!-- Shared assembly + licence metadata for every project in the solution.
-       Keeps the licence id and copyright in one place instead of six csproj files. -->
+  <!-- Assembly and licence metadata, and the compiler rules, for every project in the solution. -->
   <PropertyGroup>
     <Product>Sholto</Product>
     <Authors>freedomfirst26</Authors>
@@ -11,5 +10,8 @@
          v0.1.0 and v0.2.0 were PolyForm Noncommercial 1.0.0, v0.3.0 and v1.0.0 were BUSL-1.1).
          See LICENSE and THIRD-PARTY-NOTICES.md. -->
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <!-- A primary constructor parameter that is both stored in a field and used directly (CS9124, CS9107): two copies of one
+         value. Use the field. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CS9124;CS9107</WarningsAsErrors>
   </PropertyGroup>
 </Project>

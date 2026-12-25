@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Sholto.Architecture.Tests;
 
-/// <summary>CLAUDE.md: a type that constructs things is a Factory or Builder, never an XParser, XMapper, XConverter,
+/// <summary>A type that constructs things is a Factory or Builder, never an XParser, XMapper, XConverter,
 /// XMaker, XCreator, XProvider or XJson. Every other src type whose name ends in one of those suffixes must be in
 /// <see cref="Allowed"/>.</summary>
 public sealed partial class BannedSuffixTests

@@ -143,13 +143,12 @@ Without an RC, skip the two `git diff` lines.
 
 # 6. After the release is published
 
-**Website: start it by hand, from `main`.** `pages.yml` is meant to run when a release is published, but it did not for
-v1.4.0, v1.4.1 or v1.4.2: `release.yml` publishes with GitHub's own workflow token, and GitHub starts no other
-workflow from that. A run from any other branch is skipped.
+**Website: it publishes itself.** The last job of `release.yml` starts `pages.yml` on `main` after a full release. Look that
+it went green; start it by hand if it did not run. A run from any other branch is skipped.
 
 ```bash
-gh run list --workflow pages.yml --limit 3    # did it start by itself this time?
-gh workflow run pages.yml --ref main          # if not
+gh run list --workflow pages.yml --limit 3    # started by the release?
+gh workflow run pages.yml --ref main          # only if not
 gh run watch                                  # then open https://freedomfirst26.github.io/sholto/ and check it
 ```
 

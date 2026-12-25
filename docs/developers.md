@@ -24,7 +24,7 @@ a track. The dependency rules and the layer map are in
 
 | Project | What lives there |
 |---|---|
-| `src/Sholto.Interface.MainUI` | Everything you see, and the one place everything is wired together. Views and view models, the custom-drawn waveform and minimap, themes, keyboard handling, and the routing that turns a gesture into a deck action. The composition root is `Sholto.Host`, not this project. No audio processing and no analysis maths lives here. |
+| `src/Sholto.Interface.MainUI` | Everything you see. Views and view models, the custom-drawn waveform and minimap, and themes. It is a library: the exe that wires everything together is `Sholto.Host`. No audio processing and no analysis maths lives here. |
 | `src/Sholto.App.Audio` | Everything you hear. The decks, the mixer, EQ, filter, echo and beat-repeat, loops, tempo and pitch, stem muting, headphone cue routing, and the file decoders that turn mp3/FLAC/WAV/AIFF/M4A into 48 kHz stereo samples. It owns the audio engine and the audio thread, and knows nothing about windows, view models or themes. |
 | `src/Sholto.App.Analysis` | What a track *is*: waveform peaks, beatgrid and BPM, musical key, song sections, vocal regions, stem descriptions — plus the interfaces through which those results get cached, stored and computed. Pure computation and plain types. It never plays audio, never draws, and never opens the database itself. |
 | `src/Sholto.App.Storage` | The database. SQLite and EF Core: the schema, its migrations, and the tables behind analysed tracks, crates, tags, markers, BPM and grid overrides, and settings. This is the disk — the saved copy of everything — not the music collection. |
@@ -32,7 +32,7 @@ a track. The dependency rules and the layer map are in
 | `src/Sholto.Interface.Controller` | The physical controller. MIDI in and out over ALSA, the DDJ-FLX4 button and knob mapping, the LEDs, and the recognizer that turns a raw press into a named gesture like "hold shift and turn the jog". The rest of the app talks to it in gesture names and never sees a note number. |
 | `src/Sholto.Interface.Faceplate` | The controller guide drawn on screen — the picture of the device, the chips, and the JSON that describes what every control does. It describes; it never decides. Pressing something on the real unit is resolved by `Sholto.Interface.Controller`, and the two are joined only by the gesture's name. |
 | `src/Sholto.App.Dsp` | Signal-processing primitives shared by analysis and playback: the low/mid/high crossover frequencies, and the constant-power crossfade curve used when mixing between decks. The crossover frequencies live here so the colours on the waveform can never drift away from what the EQ knobs actually cut. |
-| `src/Sholto.App.ExternalTools` | The arm's-length boundary to the separate programs — finding the stem worker (shipped beside Sholto) and ffmpeg, starting them, reading their output, following their progress, and reporting what came back. It is the only place in Sholto that starts another process. |
+| `src/Sholto.App.ExternalTools` | The arm's-length boundary to the stem worker (shipped beside Sholto): finding it and ffmpeg, starting it, following its progress, and reporting what came back. The audio engine starts ffmpeg and the PipeWire tools itself. |
 | `src/Sholto.Host` | The exe (assembly `Sholto`) and the composition root: startup, the stack factories that build and wire every other project once, options and crash logging. The only shipped project that references both the core and the interfaces. |
 | `src/Sholto.App` | The headless core: decks, command handlers, mixer, library session, Glance search, cue routing and lifecycle. The source of truth for domain state; it uses no UI toolkit. |
 | `src/Sholto.Data` | The bus: Commands, Queries, Events, `DataBus` and the contracts for the app thread, frame clock and logging. Records, enums and interfaces only; it references nothing. |
@@ -51,15 +51,32 @@ a track. The dependency rules and the layer map are in
 | `tools/Sholto.Interface.Bench` | **A development tool, not part of the app you install.** It renders the decks to a WAV file with no sound card and scripts a controller with no window, so things you could previously only judge by ear — audio dropping out, a backspin jolting — become numbers a test can check. |
 | `tools/Sholto.Interface.MainUI.Harness` | **A development tool, not part of the app you install.** It drives the real window with no screen (keys, clicks, screenshots), so things you could previously only judge by eye become something a test can check. |
 
-The line between `Sholto.App` and `Sholto.Audio` is the one worth remembering: if it
-makes a sound, it belongs in `Sholto.Audio`; if it shows you something, responds to you,
-or decides which objects get built and plugged into each other, it belongs in
-`Sholto.App`.
+The line worth remembering: if it makes a sound, it belongs in `Sholto.App.Audio`; if it decides what the decks do, in
+`Sholto.App`; if it shows you something or listens to you, in an interface; if it builds objects and plugs them into each
+other, in `Sholto.Host`.
 
 
 ## Cloud sessions
 
 Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
+
+## On the maintainer's PC
+
+Only for an agent or developer at the desktop, with a screen, the sound card and the controller.
+
+- **Start it and keep its PID:** `src/Sholto.Host/bin/Debug/net10.0/Sholto & APP=$!`, later `kill $APP`. Another Sholto that is already running belongs to the DJ: leave it (`pgrep -af Sholto` shows them). `MSBuild.dll` and `VBCSCompiler` are the build server; leave those too.
+- **Do not judge by an old build.** `just fresh` builds and then checks every project's dll against its source. `dotnet run --no-build` runs whatever is there.
+- **A picture of the window**, wherever it is (it is often on the second monitor; the focused window is usually your terminal):
+
+  ```bash
+  IFS=, read x y w h <<< "$(wmctrl -lG | awk '/[[:space:]]Sholto$/{print $3","$4","$5","$6}')"
+  ffmpeg -y -f x11grab -video_size ${w}x${h} -i :0.0+${x},${y} -frames:v 1 shot.png -loglevel error
+  ```
+
+  The MainUI harness needs no screen and is usually the better way ([below](#documentation-screenshots)).
+- **Proof of sound:** with the controller connected, audio goes to the DDJ-FLX4. Record that sink's monitor (`pactl list sinks short`), not the default one.
+- **Music folder not reachable** in the log: the drive is not mounted. `udisksctl mount -b /dev/sda2` needs no sudo.
+- **Working notes** stay outside the repository, in Claude's home folder: `~/.claude/plans/sholto.md` for findings that outlive a branch, and one file per branch in `~/.claude/branches/` (what it changes, how to tell it is done, what was found, what is open).
 
 ## Personal details check
 
@@ -79,6 +96,19 @@ Without the variable only the general patterns apply, and the workflow says so i
 python3 tools/privacy/check_private_info.py scan        # every tracked file
 python3 -m unittest discover -s tools/privacy           # its tests
 ```
+
+## Checks
+
+| Run | It checks | Also run by |
+|---|---|---|
+| `dotnet test --project tests/Sholto.Architecture.Tests -c Release` (`just rules`) | the layers, the code conventions, the changelog's shape, and every link, path and type these documents name | the full suite, so CI |
+| `python3 tools/ship/check_branch.py` (`just ready`) | a branch before its final push: up to date, no working papers, no co-author trailer, no personal details; and it asks about the changelog, the guide and pictures | nobody: run it |
+| `python3 tools/dev/check_fresh.py` (`just fresh`) | that the build on disk is made from the source on disk | nobody: run it |
+| `python3 site/check.py` | the website: links, weights, social cards, sitemap | CI |
+
+A rule belongs in a check whenever a check can hold it; `CLAUDE.md` is read by every agent in every session and is for the
+rest. A rule with old breaks gets a `ShrinkingBaseline`: the known ones are listed, a new one fails, and a fixed one has to
+leave the list. Plant a break in the test itself, so it is known to bite.
 
 ## Feature flags
 
