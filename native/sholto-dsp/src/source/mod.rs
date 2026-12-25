@@ -1,6 +1,10 @@
 //! A deck's source: `Scratching/ScratchDataProvider.cs`, `Stems/StemMixDataProvider.cs` with its loop and fade
 //! helpers, and `Output/HandoverFeed.cs`.
 mod deck;
+mod fade_in;
+mod loop_crossfade;
+mod loop_tails;
+mod stem_sum;
 
 pub use deck::DeckSource;
 
