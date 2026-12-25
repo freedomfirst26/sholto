@@ -112,3 +112,19 @@ raises it (compare-and-swap) and the host takes it (`Interlocked.Exchange` with 
 
 Releases, ends of track and dropped orders arrive in the order the sound thread sent them; fault and device lost are
 reported ahead of them.
+
+## Addition, 2026-12-25: the test loop (amendment 54)
+
+Two calls for tests only; the app never calls them. No struct or existing signature changes, so the version stays 1.
+
+| Function | Ownership |
+|---|---|
+| `sh_test_loop_start(engine, frames, channels)` | The engine owns a thread of normal priority that renders one buffer every `frames / sample_rate` seconds and throws it away, until stop or destroy. |
+| `sh_test_loop_stop(engine)` | The thread has left the engine when it returns; `SH_ERR_STATE` if none ran (unlike `sh_device_stop`). |
+
+- One sound thread at a time: while the loop runs, `sh_render`, `sh_device_start` and a second start return
+  `SH_ERR_STATE`.
+- `SH_ERR_ARG`: `frames` 0 or above `max_block_frames`, `channels` other than 2 or 4. `SH_ERR_FAULTED` on a faulted
+  engine.
+- `audio_thread_id` is 0 while it runs, and the timing restarts. Denormals are flushed, as on the device thread.
+- A loop more than one period late starts counting again from now, without rendering the missed buffers.

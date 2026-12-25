@@ -22,6 +22,7 @@ use crate::fault::{fail, guard, guard_or, last_error_ptr};
 use crate::queue::{self, Batch, MAX_BATCH, ORDER_CAPACITY, OrderKind, OrderWriter};
 use crate::sound::{SoundIo, SoundSide};
 use crate::state::Shared;
+use crate::test_loop::TestLoop;
 
 // ---- version and limits ----
 
@@ -321,10 +322,12 @@ pub struct sh_engine {
     host: Mutex<Host>,
     events: Mutex<EventReader>,
     tap: Mutex<TapReader>,
-    /// `None` while a device has it.
+    /// `None` while a device or the test loop has it.
     sound: Mutex<Option<Box<SoundSide>>>,
-    /// Lock order: `device`, then `sound`; `events` or `tap`, then `host`.
+    /// Lock order: `device` or `test_loop`, then `sound`; `events` or `tap`, then `host`.
     device: Mutex<DeviceHooks>,
+    /// For tests: the sound thread that stands in for a device.
+    test_loop: Mutex<Option<TestLoop>>,
 }
 
 const _: () = {
@@ -378,6 +381,7 @@ impl sh_engine {
             tap: Mutex::new(tap_reader),
             sound: Mutex::new(Some(Box::new(SoundSide::new(core, io)))),
             device: Mutex::new(DeviceHooks::new()),
+            test_loop: Mutex::new(None),
         })
     }
 
@@ -624,7 +628,7 @@ pub unsafe extern "C" fn sh_engine_create(
     })
 }
 
-/// Stops the device and frees the engine. Every buffer is given back by the time it returns; no release events follow.
+/// Stops the device (or the test loop) and frees the engine. Every buffer is given back by the time it returns; no release events follow.
 ///
 /// # Safety
 ///
@@ -640,6 +644,8 @@ pub unsafe extern "C" fn sh_engine_destroy(engine: *mut sh_engine) -> i32 {
         // The device thread leaves the callback before the sound side, and the buffers in it, are dropped.
         let sound = lock(&engine.device).stop();
         drop(sound);
+        let test_loop = lock(&engine.test_loop).take();
+        drop(test_loop.and_then(TestLoop::stop));
         drop(engine);
         SH_OK
     })
@@ -711,7 +717,10 @@ pub unsafe extern "C" fn sh_device_start(
         }
         let mut device = lock(&engine.device);
         let Some(sound) = lock(&engine.sound).take() else {
-            return fail(SH_ERR_STATE, "the device is already running");
+            return fail(
+                SH_ERR_STATE,
+                "the device or the test loop is already running",
+            );
         };
         match device.start(&config, sound) {
             Ok(()) => SH_OK,
@@ -737,6 +746,74 @@ pub unsafe extern "C" fn sh_device_stop(engine: *mut sh_engine) -> i32 {
         if let Some(sound) = device.stop() {
             *lock(&engine.sound) = Some(sound);
         }
+        SH_OK
+    };
+    // SAFETY: the caller's promise about `engine`.
+    unsafe { with_engine(engine, body) }
+}
+
+// ---- test loop ----
+
+/// **For tests only; the app never calls it.** Runs the engine on a plain thread of normal priority, with no sound
+/// card: one buffer of `frames` frames and `channels` channels (2 or 4) every `frames / sample_rate` seconds, thrown
+/// away. It takes the sound side as `sh_device_start` does, so until `sh_test_loop_stop`, `sh_render`,
+/// `sh_device_start` and a second start return `SH_ERR_STATE`. `audio_thread_id` stays 0.
+///
+/// # Safety
+///
+/// `engine` as for every call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sh_test_loop_start(
+    engine: *mut sh_engine,
+    frames: u32,
+    channels: u32,
+) -> i32 {
+    let body = |engine: &sh_engine| {
+        if frames == 0 || frames > engine.max_block_frames || !matches!(channels, 2 | 4) {
+            return fail(SH_ERR_ARG, "bad block size");
+        }
+        if let Err(code) = engine.check_running() {
+            return code;
+        }
+        let mut test_loop = lock(&engine.test_loop);
+        let Some(sound) = lock(&engine.sound).take() else {
+            return fail(
+                SH_ERR_STATE,
+                "the device or the test loop is already running",
+            );
+        };
+        match TestLoop::start(sound, frames, channels, engine.sample_rate) {
+            Ok(started) => {
+                *test_loop = Some(started);
+                SH_OK
+            }
+            Err((sound, text)) => {
+                *lock(&engine.sound) = Some(sound);
+                fail(SH_ERR_STATE, &text)
+            }
+        }
+    };
+    // SAFETY: the caller's promise about `engine`.
+    unsafe { with_engine(engine, body) }
+}
+
+/// **For tests only; the app never calls it.** Stops the loop of `sh_test_loop_start` and waits for its thread;
+/// `SH_ERR_STATE` if none is running.
+///
+/// # Safety
+///
+/// `engine` as for every call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sh_test_loop_stop(engine: *mut sh_engine) -> i32 {
+    let body = |engine: &sh_engine| {
+        let mut test_loop = lock(&engine.test_loop);
+        let Some(running) = test_loop.take() else {
+            return fail(SH_ERR_STATE, "no test loop is running");
+        };
+        let Some(sound) = running.stop() else {
+            return fail(SH_ERR_PANIC, "the test loop's thread died");
+        };
+        *lock(&engine.sound) = Some(sound);
         SH_OK
     };
     // SAFETY: the caller's promise about `engine`.
@@ -780,7 +857,7 @@ pub unsafe extern "C" fn sh_render(
             }
         };
         let Some(sound) = slot.as_mut() else {
-            return fail(SH_ERR_STATE, "the device is running");
+            return fail(SH_ERR_STATE, "the device or the test loop is running");
         };
         match sound.render(out, channels as usize) {
             SH_OK => SH_OK,
