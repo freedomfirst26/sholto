@@ -27,6 +27,7 @@ public interface IEnvironmentOptionsFactory
     /// from 5 to 200.</summary>
     AudioOutputOptions AudioOutput();
 
-    /// <summary>The C# engine, or the Rust one when <c>SHOLTO_AUDIO_ENGINE</c> is <c>native</c>.</summary>
+    /// <summary>The C# engine, or the Rust one when <c>SHOLTO_AUDIO_ENGINE</c> is <c>native</c>;
+    /// <see cref="AudioEngineOptions.SetByVariable"/> when it is set at all.</summary>
     AudioEngineOptions AudioEngine();
 }

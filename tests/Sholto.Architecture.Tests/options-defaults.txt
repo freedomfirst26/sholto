@@ -122,6 +122,7 @@ Sholto.App.Audio.Mixing.GainStagingOptions.LimiterCeilingDb = -1
 Sholto.App.Audio.Mixing.GainStagingOptions.LimiterLookaheadMs = 1.5
 Sholto.App.Audio.Mixing.GainStagingOptions.LimiterReleaseMs = 80
 Sholto.App.Audio.Output.AudioEngineOptions.Engine = Managed
+Sholto.App.Audio.Output.AudioEngineOptions.SetByVariable = False
 Sholto.App.Audio.Output.AudioOutputOptions.PeriodMs = 20
 Sholto.App.Audio.Output.AudioOutputOptions.Periods = 3
 Sholto.App.Audio.Recording.MixRecordingOptions.DrainIntervalMs = 50

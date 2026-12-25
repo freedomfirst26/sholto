@@ -53,6 +53,7 @@ using Sholto.Host.AssistantAccess;
 using Sholto.Host.Configuration;
 using Sholto.Host.Crash;
 using Sholto.Host.Logging;
+using Sholto.Host.SoundEngine;
 
 namespace Sholto.Host.Stacks;
 
@@ -66,6 +67,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
 
     private readonly ICrashLogLocator _logsFolder = logsFolder;
     private readonly StartFacts _start = start ?? new StartFacts("unknown", "unknown", new LastRun(false, []));
+    // Without the start facts (tests, the designer) the DJ's saved choice of sound engine is not read.
+    private readonly bool _readsSavedEngine = start is not null;
 
     public AppStack Create()
     {
@@ -125,8 +128,16 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
         // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
         // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
         var samplePool = new BufferPool<float>(options.BufferPool);
-        // SHOLTO_AUDIO_ENGINE=native: the Rust engine, if its library will do. The C# engine otherwise.
-        var native = options.AudioEngine.Value.Engine == AudioEngineKind.Native
+        var storage = new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs);
+        // Which sound engine: SHOLTO_AUDIO_ENGINE when set, else the switch in Settings, read before the database is opened
+        // because the decks are built for one engine or the other.
+        var engineMarker = new RustEngineRunMarker(_logsFolder, logs.Create("AudioEngine"));
+        var engineStart = new SoundEngineSelector(engineMarker).Select(options.AudioEngine.Value,
+            _readsSavedEngine ? storage.ReadSetting(SettingsKeys.RustSoundEngine) : null, _start.LastRun);
+        if (engineStart.SkippedAfterCrash)
+            logs.Create("AudioEngine").Warn("the last run on the Rust sound engine did not end properly: using the C# engine this once");
+        // The Rust engine, if it is wanted and its library will do. The C# engine otherwise.
+        var native = engineStart.UseRust
             ? new NativeAudioFactory(options.GainStaging, options.Varispeed, options.KeyLock, options.Loop, options.Trim,
                 options.EffectDrive, options.PadEffect, options.AudioTiming, options.MixRecording, logs).Create()
             : null;
@@ -143,7 +154,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
                 batchPauser),
             new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, options.VocalRegion, backgroundWork, logs),
             beatTracking.Analyzer,
-            new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs),
+            storage,
             appThread,
             options.Loop,
             options.Varispeed,
@@ -163,7 +174,19 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
         if (native?.Refusal is { } refusal)
+        {
+            engineMarker.Clear();
             bus.Publish(new AudioEngineNotice(refusal));
+        }
+        if (engineStart.SkippedAfterCrash)
+            bus.Publish(new AudioEngineNotice(
+                "Sholto did not close properly last time it ran on the Rust sound engine, so this time it is using its usual one."));
+        var rustPlaying = native?.Audio is not null;
+        var soundEngine = new SoundEngineSwitch(engineStart, rustPlaying,
+            new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.RustSoundEngine), appThread, logs.Create("AudioEngine"))),
+            bus);
+        bus.Register(soundEngine);
+        soundEngine.Announce();
         // Settings ▸ Save a problem report…: a zip of the logs, made only when the DJ asks and never sent.
         if (_start.LastRun.Crashed)
             bus.Publish(new LastRunCrashed());
@@ -176,7 +199,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
                     new LogFileKind(CrashLogNotice.SearchPattern, options.ProblemReport.Value.CrashLogs),
                     new LogFileKind(new RunErrorFileNames().SearchPattern, options.ProblemReport.Value.ErrorOutputs),
                 ]),
-                systemSummary, new PersonalDetailsFilter(home, Environment.UserName),
+                new SoundEngineSummary(systemSummary, rustPlaying), new PersonalDetailsFilter(home, Environment.UserName),
                 new ReportFolders(home, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)),
                 TimeProvider.System, options.ProblemReport),
             bus, appThread, logs));

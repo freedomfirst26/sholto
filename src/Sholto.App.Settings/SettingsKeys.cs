@@ -47,4 +47,6 @@ public sealed class SettingsKeys
     public const string MixRecordingFolder = "mix_recording_folder";
     // Whether an AI assistant may connect (the switch in Settings): "1" on or "0" off; absent = settings.json's Features.Mcp (on).
     public const string AssistantAccess = "assistant_access";
+    // The experimental Rust sound engine (the switch in Settings): "1" on or "0" off; absent = off. Read at start.
+    public const string RustSoundEngine = "rust_sound_engine";
 }

@@ -22,6 +22,7 @@ public sealed class LastRunRecovery(ICrashLogLocator logsFolder, IRunErrorFileNa
     public LastRun Recover()
     {
         var crashed = false;
+        var unclean = false;
         var notes = new List<string>();
         foreach (var path in Files())
         {
@@ -30,11 +31,13 @@ public sealed class LastRunRecovery(ICrashLogLocator logsFolder, IRunErrorFileNa
                 if (!_names.TryRead(path, out var run))
                     continue;
                 crashed |= Recover(path, run, notes);
+                // With or without error text: a crash inside a system library leaves none.
+                unclean |= !run.ClosedNormally;
             }
             catch (IOException) { /* in use by a Sholto that is still running, or gone since we listed it */ }
             catch (Exception e) { notes.Add($"could not read {Path.GetFileName(path)}: {e.Message}"); }
         }
-        return new LastRun(crashed, notes);
+        return new LastRun(crashed, notes, unclean);
     }
 
     private IReadOnlyList<string> Files()
