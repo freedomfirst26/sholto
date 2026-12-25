@@ -930,6 +930,22 @@ pub unsafe extern "C" fn sh_deck_set_speed(
     unsafe { order(engine, out_seq, OrderKind::Speed { deck, speed }) }
 }
 
+/// The tempo fader's speed, which the beat gate follows. It starts at 1; a not-a-number is ignored.
+///
+/// # Safety
+///
+/// As [`sh_deck_unload`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sh_deck_set_tempo_speed(
+    engine: *mut sh_engine,
+    deck: u32,
+    speed: f32,
+    out_seq: *mut u64,
+) -> i32 {
+    // SAFETY: the caller's promise.
+    unsafe { order(engine, out_seq, OrderKind::TempoSpeed { deck, speed }) }
+}
+
 /// # Safety
 ///
 /// As [`sh_deck_unload`].

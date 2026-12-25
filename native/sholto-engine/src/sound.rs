@@ -76,5 +76,7 @@ impl SoundSide {
     /// The device callback publishes its Linux thread id here on its first call.
     pub fn set_audio_thread_id(&mut self, id: u64) {
         self.io.state.set_audio_thread_id(id);
+        // A device is starting: the time it was stopped is not a gap between callbacks.
+        self.core.restart_timing();
     }
 }

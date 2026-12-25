@@ -44,7 +44,7 @@ The C# project that compiles the generated file needs `AllowUnsafeBlocks`. The c
 | `sh_deck_load_track(engine, deck, track, out_seq)` | On `SH_OK` the samples are lent until the release event for `track.id`. |
 | `sh_deck_switch_to_stems(engine, deck, stems, now, out_seq)` | The 4-struct array is copied; on `SH_OK` all four buffers are lent, each under its own id; on failure none. |
 | `sh_deck_unload(engine, deck, out_seq)` | Nothing is lent; the deck's buffers come back as events once the sound thread lets go. |
-| `sh_deck_play`, `sh_deck_seek`, `sh_deck_set_speed`, `sh_deck_set_key_lock`, `sh_deck_set_loop`, `sh_deck_set_stem_gain`, `sh_deck_set_master_gain`, `sh_deck_set_cue` | Values are copied; nothing is lent. |
+| `sh_deck_play`, `sh_deck_seek`, `sh_deck_set_speed`, `sh_deck_set_tempo_speed`, `sh_deck_set_key_lock`, `sh_deck_set_loop`, `sh_deck_set_stem_gain`, `sh_deck_set_master_gain`, `sh_deck_set_cue` | Values are copied; nothing is lent. |
 | `sh_deck_set_effect_param`, `sh_deck_set_effect_tempo`, `sh_deck_set_grid`, `sh_deck_reset_effect` | Values are copied; nothing is lent. `effect` is the chain position: 0 trim, 1 eq3, 2 echo, 3 roll, 4 crush, 5 trans, 6 reverb, 7 flanger, 8 filtersweep, 9 filter; reset also takes `SH_ALL_EFFECTS`. |
 | `sh_bus_set_master_cue`, `sh_bus_set_headphone_mix` | Values are copied. `set` 0 means the MIX knob was never turned. |
 | `sh_tap_arm(engine, on, out_seq)` | The engine owns the recording ring; arming empties it and restarts its counts. |
