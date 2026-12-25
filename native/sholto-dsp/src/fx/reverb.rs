@@ -23,6 +23,8 @@ pub const COMB_TUNING: [usize; COMBS] = [1116, 1188, 1277, 1356, 1422, 1491, 155
 pub const ALLPASS_TUNING: [usize; ALLPASSES] = [556, 441, 341, 225];
 pub const STEREO_SPREAD: usize = 23;
 const ALLPASS_GAIN: f32 = 0.5;
+/// Frames worked on at a time.
+const BLOCK_FRAMES: usize = 64;
 
 /// The reverb's part of `PadEffectOptions`, with its defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -187,15 +189,93 @@ struct Line {
 }
 
 impl Line {
-    fn slot<'a>(&self, memory: &'a mut [f32]) -> Option<&'a mut f32> {
-        memory.get_mut(self.start + self.pos)
-    }
-
-    fn advance(&mut self) {
-        self.pos += 1;
-        if self.pos == self.len {
+    /// The next `len` slots must not pass the end of the line.
+    fn advance_by(&mut self, len: usize) {
+        self.pos += len;
+        if self.pos >= self.len {
             self.pos = 0;
         }
+    }
+
+    /// Runs `signal` through this line as an all-pass, in place.
+    fn run_allpass(&mut self, memory: &mut [f32], mut signal: &mut [f32]) {
+        while !signal.is_empty() {
+            let run = signal.len().min(self.len - self.pos);
+            let from = self.start + self.pos;
+            let Some(slots) = memory.get_mut(from..from + run) else {
+                return;
+            };
+            let Some((head, tail)) = signal.split_at_mut_checked(run) else {
+                return;
+            };
+            for (slot, sample) in slots.iter_mut().zip(head) {
+                let delayed = *slot;
+                *slot = *sample + delayed * ALLPASS_GAIN;
+                *sample = delayed - *sample;
+            }
+            self.advance_by(run);
+            signal = tail;
+        }
+    }
+}
+
+/// Feeds `input` to one channel's damped combs side by side and adds their outputs to `sums`, the first comb first. Each comb's
+/// damping is a chain from frame to frame; side by side the chains overlap in the processor.
+#[allow(clippy::too_many_arguments)]
+fn run_combs(
+    combs: &mut [Line; COMBS],
+    stores: &mut [f32; COMBS],
+    feedbacks: &[f32; COMBS],
+    memory: &mut [f32],
+    mut input: &[f32],
+    mut sums: &mut [f32],
+    damp: f32,
+    undamp: f32,
+) {
+    while !input.is_empty() {
+        // Up to the first of the lines to wrap.
+        let run = combs
+            .iter()
+            .fold(input.len(), |run, comb| run.min(comb.len - comb.pos));
+        let ranges = combs.map(|comb| comb.start + comb.pos..comb.start + comb.pos + run);
+        let Ok([a, b, c, d, e, f, g, h]) = memory.get_disjoint_mut(ranges) else {
+            return;
+        };
+        let Some((now, later)) = input.split_at_checked(run) else {
+            return;
+        };
+        let Some((head, tail)) = sums.split_at_mut_checked(run) else {
+            return;
+        };
+        let slots = a
+            .iter_mut()
+            .zip(b)
+            .zip(c)
+            .zip(d)
+            .zip(e)
+            .zip(f)
+            .zip(g)
+            .zip(h);
+        for ((&x, sum), (((((((a, b), c), d), e), f), g), h)) in now.iter().zip(head).zip(slots) {
+            let outs = [*a, *b, *c, *d, *e, *f, *g, *h];
+            let mut damped = [0.0_f32; COMBS];
+            for ((damped, &out), &store) in damped.iter_mut().zip(&outs).zip(stores.iter()) {
+                let v = out * undamp + store * damp;
+                *damped = flush_denormal(v);
+            }
+            let mut back = [0.0_f32; COMBS];
+            for ((back, &damped), &feedback) in back.iter_mut().zip(&damped).zip(feedbacks) {
+                *back = x + damped * feedback;
+            }
+            *stores = damped;
+            [*a, *b, *c, *d, *e, *f, *g, *h] = back;
+            *sum = outs.iter().fold(*sum, |acc, &out| acc + out);
+        }
+        for comb in combs.iter_mut() {
+            comb.advance_by(run);
+        }
+        input = later;
+        sums = tail;
     }
 }
 
@@ -287,47 +367,52 @@ impl<S: Samples> Effect for Reverb<S> {
         let Some((lines, rest)) = memory.split_at_mut_checked(self.lines_len) else {
             return;
         };
-        for frame in buf.chunks_exact_mut(channels) {
-            gain += (target - gain) * self.gain_alpha;
-            let mut sum = 0.0_f32;
-            for &sample in frame.iter().take(channel_count) {
-                sum += sample;
+        // A block at a time, so that each delay line is walked over in one go: what one line holds never depends on
+        // another, and the combs' outputs are still added in the combs' order.
+        for block in buf.chunks_mut(BLOCK_FRAMES * channels) {
+            let frames = block.len() / channels;
+            let mut input = [0.0_f32; BLOCK_FRAMES];
+            for (input, frame) in input.iter_mut().zip(block.chunks_exact(channels)) {
+                gain += (target - gain) * self.gain_alpha;
+                let mut sum = 0.0_f32;
+                for &sample in frame.iter().take(channel_count) {
+                    sum += sample;
+                }
+                *input = sum * self.input_scale * gain;
             }
-            let input = sum * self.input_scale * gain;
+            let Some(input) = input.get(..frames) else {
+                return;
+            };
 
             let banks = self
                 .combs
                 .chunks_exact_mut(COMBS)
                 .zip(self.allpasses.chunks_exact_mut(ALLPASSES))
                 .zip(rest.chunks_exact_mut(COMBS))
-                .zip(self.settings.comb_feedback.chunks_exact(COMBS));
-            for (sample, (((combs, allpasses), stores), feedbacks)) in
-                frame.iter_mut().take(channel_count).zip(banks)
-            {
-                let mut acc = 0.0_f32;
-                for ((comb, store), &feedback) in
-                    combs.iter_mut().zip(stores.iter_mut()).zip(feedbacks)
-                {
-                    if let Some(slot) = comb.slot(lines) {
-                        let out = *slot;
-                        let damped = flush_denormal(out * undamp + *store * damp);
-                        *store = damped;
-                        *slot = input + damped * feedback;
-                        acc += out;
-                    }
-                    comb.advance();
-                }
-
+                .zip(self.settings.comb_feedback.chunks_exact(COMBS))
+                .take(channel_count);
+            for (channel, (((combs, allpasses), stores), feedbacks)) in banks.enumerate() {
+                let mut sums = [0.0_f32; BLOCK_FRAMES];
+                let Some(sums) = sums.get_mut(..frames) else {
+                    return;
+                };
+                let (Some(combs), Some(stores), Some(feedbacks)) = (
+                    combs.first_chunk_mut::<COMBS>(),
+                    stores.first_chunk_mut::<COMBS>(),
+                    feedbacks.first_chunk::<COMBS>(),
+                ) else {
+                    return;
+                };
+                run_combs(combs, stores, feedbacks, lines, input, sums, damp, undamp);
                 for allpass in allpasses.iter_mut() {
-                    if let Some(slot) = allpass.slot(lines) {
-                        let delayed = *slot;
-                        *slot = acc + delayed * ALLPASS_GAIN;
-                        acc = delayed - acc;
-                    }
-                    allpass.advance();
+                    allpass.run_allpass(lines, sums);
                 }
 
-                *sample += acc * self.wet_gain;
+                for (frame, &acc) in block.chunks_exact_mut(channels).zip(sums.iter()) {
+                    if let Some(sample) = frame.get_mut(channel) {
+                        *sample += acc * self.wet_gain;
+                    }
+                }
             }
         }
         self.input_gain = gain;
