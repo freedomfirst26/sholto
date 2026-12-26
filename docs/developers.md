@@ -116,7 +116,7 @@ leave the list. Plant a break in the test itself, so it is known to bite.
 
 `{ "Features": { "Mcp": false } }` in the same file makes Sholto start with the AI assistant connection off (it is on by default). It is only the starting value: once the switch in Settings ▸ Settings… has been used, the switch decides. See the next section, and [Bring your own AI](bring-your-own-ai.md) for what a DJ does with it.
 
-`{ "Features": { "SetLists": true } }` turns on set lists (off by default). Sets are built through an AI assistant, so the AI assistant switch must be on too (it is unless you turned it off). Following a set while you play needs the phrase transitions, which are on unless you turned them off. See [Set lists](#set-lists).
+`{ "Features": { "SetLists": false } }` turns off set lists (on by default). Sets are built through an AI assistant, so the AI assistant switch must be on too (it is unless you turned it off). Following a set while you play needs the phrase transitions, which are on unless you turned them off. See [Set lists](#set-lists).
 
 ## Driving Sholto from Claude Code (MCP)
 
@@ -128,7 +128,7 @@ Claude Code can work the Sholto window that is open on your desktop: search the 
 
 With an installed Sholto it is one command: see [Connect an AI assistant](install.md#connect-an-ai-assistant-optional). To work on the bridge itself, build your own:
 
-1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` and `start_set_list` are refused if `~/.config/sholto/settings.json` has `{ "Features": { "PhraseTransitions": false } }`, and the [set list](#set-lists) tools are there only with `"SetLists": true`.
+1. Check that **AI assistant** is on in Settings ▸ Settings…. `queue_transition` and `start_set_list` are refused if `~/.config/sholto/settings.json` has `{ "Features": { "PhraseTransitions": false } }`, and the [set list](#set-lists) tools are gone with `"SetLists": false`.
 
 2. Build the bridge, from the repo root. Keep it outside the repo: Claude Code leaves it running, and a running program in a build folder makes builds stale.
 
@@ -148,7 +148,7 @@ To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part
 
 ### The tools
 
-`connection_status` is answered by the bridge; the other 31 come from the app, plus nine more with `Features.SetLists` on ([below](#set-lists)) and `screenshot` with [its own switch](#screenshots). Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
+`connection_status` is answered by the bridge; the other 31 come from the app, plus nine more for set lists unless `Features.SetLists` is off ([below](#set-lists)) and `screenshot` with [its own switch](#screenshots). Decks are 1 and 2, pads 1 to 8, and a `?` marks an optional input. Claude Code shows the names as `mcp__sholto__<name>`.
 
 | Tool | Inputs | What it does |
 |---|---|---|
@@ -190,13 +190,7 @@ Ratings and tags go into Sholto's library database; no tool writes to an audio f
 
 A **set list** is a saved running order: a named list of songs, with a **join** between each two neighbours. A join says which bar the outgoing song leaves on, which bar the incoming one enters on, the length and stems of the transition (the same choices as the transition editor) and an optional note. It is not a crate (a box of songs in no order) and not the Track List (tonight's one working list). You talk and Claude builds; the set list screen shows the result, and there the DJ can move or remove songs, change joins and follow the set while playing ([Playing and mixing](features.md#playing-and-mixing)).
 
-Turn the flag on in `~/.config/sholto/settings.json`, keeping whatever else is in the file, then restart Sholto. The AI assistant switch in Settings ▸ Settings… must be on, as it is from the start.
-
-```json
-{ "Features": { "SetLists": true } }
-```
-
-Then ask, for example, "Build me a warm-up called Harbour Friday. Start with Pressure Systems, stay around 124, 16-bar joins, and drop the outgoing vocals."
+They are on from the start, and so is the AI assistant switch in Settings ▸ Settings… that they need. Ask, for example, "Build me a warm-up called Harbour Friday. Start with Pressure Systems, stay around 124, 16-bar joins, and drop the outgoing vocals."
 
 **Bars count from 0**, the first downbeat, in every tool: the bar a DJ calls 97 is 96 here. A bar is 4 beats.
 

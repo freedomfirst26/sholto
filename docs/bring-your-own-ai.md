@@ -18,20 +18,16 @@ You bring the assistant. Sholto has none inside, and nothing connects until you 
 
 It is made with **MCP**, an open standard that lets an AI assistant use other programs.
 
-<!-- BYO-AI launch: replace this split with one short intro, and move the "Coming soon" section's examples up into "What to ask for" -->
-**What works today**
+**What it can do**
 
 - Find songs in your library that suit the one on a deck.
 - Get songs ready: named hot cues, tags and star ratings.
 - Load, sync, start and loop the decks, for your next song, to practise a mix or to test Sholto.
+- [Talk a set list into shape](#talk-your-set-into-shape): your songs, in the order you describe, with the joins planned.
 
 It comes with Sholto. [Connecting your assistant](#connecting-your-assistant) takes one command, and a switch in Settings turns it off.
 
-**Coming soon**
-
-- [Talking a set list into shape](#coming-soon-talk-your-set-into-shape): your songs, in the order you describe, with the joins planned.
-
-## What to ask for today
+## What to ask for
 
 Copy any of these and change the names. You don't need special wording. Songs need analysing first: until Sholto has worked out a song's beats and key, your assistant has little to go on.
 
@@ -52,6 +48,16 @@ It loads each song on a deck and sets named hot cues at the drops Sholto found. 
 > Load Low Tide on deck 1 and Glass Harbour on deck 2, match their tempo and start the first one. I'll bring the second in on the phrase. Tell me how I did.
 
 Dance music moves in blocks of 8, 16 or 32 bars, called phrases. Your assistant sets the two songs up and hands over to you. Afterwards it reads where the decks are, and can work out whether you came in on the phrase or some beats early or late. For anything finer, watch the [phase meter](deck.md#phase-meter) between the decks.
+
+### Talk your set into shape
+
+You pick the songs, then say how the set should run. Your assistant puts them in that order and plans the **joins**. A join is where two songs meet: the bar one leaves on, the bar the next comes in on, how many bars you have for the mix, and which stems drop out or come in.
+
+1. **Put your songs in a set.** *"Put my #friday songs in a set called Harbour Friday."* They appear in Sholto as a set list. Nothing is added that you didn't ask for.
+2. **Say how it should run.** *"Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart."* You say which song is the peak: Sholto knows a song's tempo, key and sections, but not how it feels in a room. You do.
+3. **Change your mind.** Drag a song or click a join to change it by hand, or say it: *"I moved Low Tide to open. Redo the joins around it."*
+4. **Ask what would fit.** *"What would fit between Night Ferry and Paper Satellites?"* You get a few songs from your own library. Pick one and it goes in. If you like none of them, nothing changes.
+5. **Play it.** Press START, then PLAY. Load each next song with LOAD NEXT and queue it with SHIFT + PLAY: Sholto starts it on the bar you planned. **You do the mix.** Nothing plays or fades by itself.
 
 ### For developers and testers
 
@@ -93,20 +99,6 @@ Sholto refuses to replace a song that is playing, jump around in it, or delete a
 
 ## Privacy
 
-<!-- BYO-AI launch: add set lists to what the assistant reads -->
 - **Nothing connects until you connect it.** Sholto listens for an assistant on this computer, but never looks for one or contacts one. With the switch off, nothing listens.
 - **Only this computer.** Other computers, other users and web pages can't reach it. While it is on, programs you run under your own login can.
-- **Sholto sends nothing over the internet for this. Your assistant may.** Most assistants run on their maker's servers, so what yours reads from Sholto goes there: song titles, artists, genres, tags and ratings, what is on your decks, and where the files are on your computer, which can include your user name. The music itself is not sent. That company's privacy policy covers the rest.
-
-## Coming soon: talk your set into shape
-
-<!-- BYO-AI launch: this whole section moves up into "What to ask for" and loses its "not in Sholto yet" line; the set-list pictures, once retaken, go in here -->
-This is switched off in Sholto while we finish it, and it may change before it arrives. To try it early, see [Set lists](developers.md#set-lists).
-
-You pick the songs, then say how the set should run. Your assistant puts them in that order and plans the **joins**. A join is where two songs meet: the bar one leaves on, the bar the next comes in on, how many bars you have for the mix, and which stems drop out or come in.
-
-1. **Put your songs in a set.** *"Put my #friday songs in a set called Harbour Friday."* They appear in Sholto as a set list. Nothing is added that you didn't ask for.
-2. **Say how it should run.** *"Open slow. Night Ferry is my peak, put it fourth. Keep the two vocals apart."* You say which song is the peak: Sholto knows a song's tempo, key and sections, but not how it feels in a room. You do.
-3. **Change your mind.** Drag a song or click a join to change it by hand, or say it: *"I moved Low Tide to open. Redo the joins around it."*
-4. **Ask what would fit.** *"What would fit between Night Ferry and Paper Satellites?"* You get a few songs from your own library. Pick one and it goes in. If you like none of them, nothing changes.
-5. **Play it.** Press START, then PLAY. Load each next song with LOAD NEXT and queue it with SHIFT + PLAY: Sholto starts it on the bar you planned. **You do the mix.** Nothing plays or fades by itself.
+- **Sholto sends nothing over the internet for this. Your assistant may.** Most assistants run on their maker's servers, so what yours reads from Sholto goes there: song titles, artists, genres, tags and ratings, your set lists, what is on your decks, and where the files are on your computer, which can include your user name. The music itself is not sent. That company's privacy policy covers the rest.

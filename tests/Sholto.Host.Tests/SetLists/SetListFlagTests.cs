@@ -18,7 +18,7 @@ public sealed class SetListFlagTests : IDisposable
     /// <summary>The AI assistant switch can let an assistant in later, so the picture does not depend on Features.Mcp.</summary>
     [Theory]
     [InlineData("{}", null, false)]
-    [InlineData("""{ "Features": { "SetLists": true } }""", null, false)]
+    [InlineData("""{ "Features": { "SetLists": false } }""", null, false)]
     [InlineData("{}", "1", true)]
     [InlineData("""{ "Features": { "Mcp": false } }""", "1", true)]
     public void The_window_picture_can_be_asked_for_only_with_its_environment_switch(string settings, string? environment, bool answered)
@@ -32,10 +32,10 @@ public sealed class SetListFlagTests : IDisposable
     }
 
     [Fact]
-    public void Set_lists_are_off_until_settings_json_turns_them_on()
+    public void Set_lists_are_on_until_settings_json_turns_them_off()
     {
-        Assert.False(Compose("{}").Options.Feature.Value.SetLists);
-        Assert.True(Compose("""{ "Features": { "SetLists": true } }""").Options.Feature.Value.SetLists);
+        Assert.True(Compose("{}").Options.Feature.Value.SetLists);
+        Assert.False(Compose("""{ "Features": { "SetLists": false } }""").Options.Feature.Value.SetLists);
     }
 
     /// <summary>The app reads settings.json from the user's config folder, so that is this test's own while it is built.</summary>

@@ -20,7 +20,7 @@ public class SetListWindowTests
     [Fact]
     public async Task With_the_flag_off_nothing_of_set_lists_is_there()
     {
-        var rig = await TrackListDragRig.CreateAsync();
+        var rig = await TrackListDragRig.CreateAsync(features: new FeatureOptions { SetLists = false });
         Assert.Null(rig.Vm.SetLists);
         rig.Window.Show();
         try
