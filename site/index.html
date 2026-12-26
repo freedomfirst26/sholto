@@ -58,7 +58,7 @@
         <p class="lede">The Linux DJ app with stems built in, made for the Pioneer DDJ-FLX4. A free alternative to Rekordbox and Serato, <em>free for everyone, paid gigs included.</em></p>
         <div class="ctas">
           <a class="lk" href="#install"><span>⤓ Install</span><span class="kc">⏎</span></a>
-          <a class="lk ghost" href="https://github.com/freedomfirst26/sholto"><span>Source on GitHub</span></a>
+          <a class="lk ghost" data-goatcounter-click="github" href="https://github.com/freedomfirst26/sholto"><span>Source on GitHub</span></a>
           <a class="lk ghost" href="#testers"><span>Testers wanted</span></a>
         </div>
         <div class="facts" aria-label="At a glance">
@@ -397,7 +397,7 @@
           <div class="head"><span class="dot" style="background:var(--ok)"></span>Install · Linux · Terminal · Ubuntu, Mint, Pop!_OS or Debian</div>
           <div class="cmd">
             <pre id="cmd"><span class="p">$ </span>curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash</pre>
-            <button class="copybtn" type="button" data-copy="cmd"><span>Copy</span></button>
+            <button class="copybtn" type="button" data-copy="cmd" data-goatcounter-click="copy-install"><span>Copy</span></button>
           </div>
           <ol class="steps">
             <li><span class="n">1</span>Fetches the installer, <code>sholto-setup</code>, which finds the newest release on GitHub and downloads it into <code>~/sholto</code>.</li>
@@ -408,7 +408,7 @@
           <p>Next time, open <strong>Sholto</strong> from your app menu, or run <code>~/sholto/Sholto</code> in a terminal.</p>
           <details class="alt">
             <summary>Download it by hand</summary>
-            <p>Get <a href="https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-linux-x64.tar.gz">sholto-linux-x64.tar.gz</a>, then:</p>
+            <p>Get <a data-goatcounter-click="download" href="https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-linux-x64.tar.gz">sholto-linux-x64.tar.gz</a>, then:</p>
             <pre>mkdir -p ~/sholto
 tar -xzf ~/Downloads/sholto-linux-x64.tar.gz -C ~/sholto
 cd ~/sholto
@@ -435,7 +435,7 @@ dotnet run -c Release --project src/Sholto.Host</pre>
           </dl>
           <div class="trust">
             <a class="chip" data-version-link href="https://github.com/freedomfirst26/sholto/releases/latest">Latest release</a>
-            <a class="chip" href="https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-linux-x64.tar.gz">⤓ Linux .tar.gz</a>
+            <a class="chip" data-goatcounter-click="download" href="https://github.com/freedomfirst26/sholto/releases/latest/download/sholto-linux-x64.tar.gz">⤓ Linux .tar.gz</a>
             <a class="chip" href="https://github.com/freedomfirst26/sholto/blob/main/CHANGELOG.md">What’s new</a>
             <a class="chip" href="https://github.com/freedomfirst26/sholto/blob/main/get-sholto.sh">Read the Linux script</a>
           </div>
@@ -507,5 +507,7 @@ dotnet run -c Release --project src/Sholto.Host</pre>
 <script src="main.js" defer></script>
 <script src="ai-demo.js" defer></script>
 <script src="set-demo.js" defer></script>
+<!-- Counts page views and download clicks: no cookies, nothing that identifies a visitor (goatcounter.com). -->
+<script data-goatcounter="https://sholto.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

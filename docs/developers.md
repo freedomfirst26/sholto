@@ -293,6 +293,10 @@ scenarios at once; set `JOBS` to change that. Name scenarios after the work fold
 
 ## The website
 
+Every page counts its views with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data). It also counts
+clicks on what carries `data-goatcounter-click`: the download, the Copy button of the install command and the GitHub links.
+A new page needs the same script tag before `</body>`.
+
 `site/` is the static site that `pages.yml` publishes to https://freedomfirst26.github.io/sholto/
 on each full release (`release.yml` starts it on `main` as its last job; by hand: `gh workflow run pages.yml --ref main`):
 the home page plus four search landing pages (`rekordbox-linux.html`,
