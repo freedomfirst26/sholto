@@ -49,7 +49,7 @@ Before the final push, in this order (the `ship-feature` skill has the details):
 
 1. **Changelog**, for a change a DJ would notice: one or two plain lines in `CHANGELOG.md` under `## Unreleased`, in New,
    Improved, Fixed or Housekeeping. Not for refactors, tests or dev docs.
-2. **Docs.** A new feature gets its bullet in `docs/features.md` and a few words in its row of the README's `## Features`
+2. **Docs.** A new feature gets its bullet in `docs/features.md`, its row in `docs/feature-map.md` and a few words in its row of the README's `## Features`
    table. A new shortcut or control also goes in the guide's keyboard table (`docs/README.md`). A new dependency the user
    must install goes in "What it needs" (`docs/install.md`) and in `SetupOptions` and `IRuntimeDependencies`. Write for someone
    who is not technical, and claim only what works.
@@ -84,6 +84,7 @@ baseline or loosen a rule to get past it.
 
 | For | Read |
 |---|---|
+| Planning a feature, or saying what Sholto has or lacks | [docs/feature-map.md](docs/feature-map.md) |
 | Any project: what it owns, its threads and flows | [docs/architecture/README.md](docs/architecture/README.md), then the layer's page |
 | Drawing, themes, colours | [docs/architecture/interface-adapters.md](docs/architecture/interface-adapters.md#drawing-and-themes) |
 | Seeing, hearing or driving the app on the maintainer's PC | [docs/developers.md](docs/developers.md#on-the-maintainers-pc) |
