@@ -622,6 +622,25 @@
         <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}" CuePane="{Binding $parent[Window].DataContext.CuePane1}"/>
         <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}" CuePane="{Binding $parent[Window].DataContext.CuePane2}"/>
 
+        <!-- A load onto a playing deck waits for a second press: a solid plate and a frame on the deck that would be
+             replaced, so it reads from an arm's length. The search overlay covers the decks and carries its own copy. -->
+        <Border x:Name="LoadWarningDeck1" Grid.Row="2" IsHitTestVisible="False" IsVisible="{Binding ShowLoadWarningOnDeck1}"
+                BorderBrush="{DynamicResource SholtoStatusWarn}" BorderThickness="5">
+            <Border Background="{DynamicResource SholtoStatusWarn}" CornerRadius="8" Padding="28,14" Margin="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding LoadFeedback.WarningText}" FontSize="28" FontWeight="Bold" TextWrapping="Wrap"
+                           TextAlignment="Center" Foreground="{DynamicResource SholtoBgDeep}"/>
+            </Border>
+        </Border>
+        <Border x:Name="LoadWarningDeck2" Grid.Row="4" IsHitTestVisible="False" IsVisible="{Binding ShowLoadWarningOnDeck2}"
+                BorderBrush="{DynamicResource SholtoStatusWarn}" BorderThickness="5">
+            <Border Background="{DynamicResource SholtoStatusWarn}" CornerRadius="8" Padding="28,14" Margin="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding LoadFeedback.WarningText}" FontSize="28" FontWeight="Bold" TextWrapping="Wrap"
+                           TextAlignment="Center" Foreground="{DynamicResource SholtoBgDeep}"/>
+            </Border>
+        </Border>
+
         <!-- The sync strip between the decks: the chain (Magnalock's switch: slashed when off, open when on, closed on a
              green disc when locked), the phase meter (the offset gauge) and the offset in ms. The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
@@ -857,17 +876,6 @@
     <modal:ModalShell Modal="{Binding Tutorial.Menu}">
         <modal:ModalShell.Body><v:TourMenuOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
-
-    <!-- The load warning outside the overlay, so a controller LOAD onto a playing deck still shows it. -->
-    <Border IsVisible="{Binding ShowLoadWarning}"
-            HorizontalAlignment="Center" VerticalAlignment="Bottom"
-            Margin="24,0,24,90" Padding="16,10"
-            Background="{DynamicResource SholtoStatusWarnTint}"
-            BorderBrush="{DynamicResource SholtoStatusWarn}" BorderThickness="1"
-            CornerRadius="6" IsHitTestVisible="False">
-        <TextBlock Text="{Binding LoadFeedback.WarningText}" FontSize="14" TextWrapping="Wrap"
-                   Foreground="{DynamicResource SholtoStatusWarn}"/>
-    </Border>
 
     <!-- Brief bottom-centre toast (e.g. "Added to Warmup Set"). -->
     <!-- A toast with an action (a saved recording: open its folder) takes clicks and says so on a second line;
