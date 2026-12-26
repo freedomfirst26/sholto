@@ -244,7 +244,7 @@
           "id": "padmode.sampler.press",
           "verb": "press",
           "layer": "plain",
-          "result": "Switches this deck's pads to the SAMPLER page. On this page, pads 1-3 mute the vocals, instrumental and drums and pads 5-7 solo them; pads 4 and 8 do nothing. With [[deck.shift]] held, it switches to the KEY SHIFT page instead, where pad 1 turns Key lock on and off; the other pads do nothing."
+          "result": "Switches this deck's pads to the SAMPLER page. On this page, pads 1-3 mute the vocals, instrumental and drums and pads 5-7 solo them; pads 4 and 8 do nothing. With [[deck.shift]] held, it switches to the KEY SHIFT page instead, where pad 1 turns Key lock on and off, pads 2 and 3 move the key down and up a semitone and pad 4 puts it back."
         }
       ]
     },
@@ -369,6 +369,12 @@
           "verb": "press",
           "layer": "page.beatloop",
           "result": "Starts a 1/2-beat loop, snapped to the beat. While a loop of another length is running, it changes that loop to this length from the same start; while a loop of this length is running, it ends it. You reach the BEAT LOOP page with [[deck.shift]] + [[deck.padmode.beatjump]]. All eight pads stay lit."
+        },
+        {
+          "id": "pad.keyshift.down",
+          "verb": "press",
+          "layer": "page.keyshift",
+          "result": "Moves this deck's key down one semitone, up to 6 from its own; the tempo stays. The key chip on screen shows the key you hear. Always lit. You reach the KEY SHIFT page with [[deck.shift]] + [[deck.padmode.sampler]]."
         }
       ]
     },
@@ -428,6 +434,12 @@
           "verb": "press",
           "layer": "page.beatloop",
           "result": "Starts a 1-beat loop, snapped to the beat. While a loop of another length is running, it changes that loop to this length from the same start; while a loop of this length is running, it ends it. You reach the BEAT LOOP page with [[deck.shift]] + [[deck.padmode.beatjump]]. All eight pads stay lit."
+        },
+        {
+          "id": "pad.keyshift.up",
+          "verb": "press",
+          "layer": "page.keyshift",
+          "result": "Moves this deck's key up one semitone, up to 6 from its own; the tempo stays. The key chip on screen shows the key you hear. Always lit. You reach the KEY SHIFT page with [[deck.shift]] + [[deck.padmode.sampler]]."
         }
       ]
     },
@@ -478,6 +490,12 @@
           "verb": "press",
           "layer": "page.beatloop",
           "result": "Starts a 2-beat loop, snapped to the beat. While a loop of another length is running, it changes that loop to this length from the same start; while a loop of this length is running, it ends it. You reach the BEAT LOOP page with [[deck.shift]] + [[deck.padmode.beatjump]]. All eight pads stay lit."
+        },
+        {
+          "id": "pad.keyshift.reset",
+          "verb": "press",
+          "layer": "page.keyshift",
+          "result": "Puts this deck back in its own key. The pad is lit while the key is shifted. You reach the KEY SHIFT page with [[deck.shift]] + [[deck.padmode.sampler]]."
         }
       ]
     },

@@ -21,6 +21,8 @@ public sealed class DeckTuningCommandHandlers(IDecks decks) :
     ICommandHandler<CloseTuneEditor>,
     ICommandHandler<ClickGrid>,
     ICommandHandler<ToggleKeyLock>,
+    ICommandHandler<ShiftKey>,
+    ICommandHandler<ResetKeyShift>,
     ICommandHandler<EraseVocalRegion>,
     ICommandHandler<RestoreVocalRegions>
 {
@@ -53,6 +55,11 @@ public sealed class DeckTuningCommandHandlers(IDecks decks) :
     /// <summary>The deck raises <see cref="DeckChange.KeyLock"/> (and so <see cref="DeckKeyLockChanged"/> on the bus)
     /// only when the value changes.</summary>
     public void Handle(in ToggleKeyLock command) => _decks.DeckFor(command.Deck).ToggleKeyLock();
+
+    /// <summary>The deck raises <see cref="DeckChange.KeyShift"/> only when the key moves (not at its limit).</summary>
+    public void Handle(in ShiftKey command) => _decks.DeckFor(command.Deck).ShiftKey(command.Semitones);
+
+    public void Handle(in ResetKeyShift command) => _decks.DeckFor(command.Deck).ResetKeyShift();
 
     /// <summary>The deck's vocal-edit port saves the edit and re-sets the bars; the waveform and the vocal-clash forecast
     /// follow from the resulting vocal-regions change.</summary>

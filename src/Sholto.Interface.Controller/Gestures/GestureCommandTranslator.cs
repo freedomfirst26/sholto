@@ -158,6 +158,14 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                 var keyLock = (ControllerEvent.KeyShiftPad)g.Source;
                 _sender.Send(new ToggleKeyLock(deck, By(PadControl(keyLock.Pad), g.Id, deck)));
                 break;
+            case GestureIds.PadKeyShiftDown:
+            case GestureIds.PadKeyShiftUp:
+                _sender.Send(new ShiftKey(deck, g.Id == GestureIds.PadKeyShiftUp ? 1 : -1,
+                    By(PadControl(((ControllerEvent.KeyShiftPad)g.Source).Pad), g.Id, deck)));
+                break;
+            case GestureIds.PadKeyShiftReset:
+                _sender.Send(new ResetKeyShift(deck, By(PadControl(((ControllerEvent.KeyShiftPad)g.Source).Pad), g.Id, deck)));
+                break;
             case GestureIds.PadEcho:
                 _sender.Send(new HoldEcho(deck, ((ControllerEvent.EchoHold)g.Source).Pressed, By("deck.pad.1", g.Id, deck)));
                 break;

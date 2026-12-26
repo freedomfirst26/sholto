@@ -36,6 +36,9 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
     private const int BeatJumpDoublePad = 7;
     /// <summary>The KEY SHIFT pad (0-based) that toggles Key lock: pad 1.</summary>
     private const int KeyLockPad = 0;
+    private const int KeyDownPad = 1;
+    private const int KeyUpPad = 2;
+    private const int KeyResetPad = 3;
 
     private readonly bool[] _shiftHeld = new bool[2];
     private readonly bool[] _platterTouched = new bool[2];
@@ -163,9 +166,18 @@ internal sealed class GestureRecognizer(bool phraseTransitions) : IGestureRecogn
                     _ => GestureIds.PadStemSoloInstrumental,
                 }, ss.Deck, evt);
 
-            // KEY SHIFT page: only pad 1 has a job (Key lock), and only its press.
+            // KEY SHIFT page: pad 1 is Key lock, pads 2-4 move the key down, up and back; only their press counts.
+            case ControllerEvent.KeyShiftPad { Pressed: false }:
+                return null;
             case ControllerEvent.KeyShiftPad ks:
-                return ks.Pad == KeyLockPad && ks.Pressed ? new Gesture(GestureIds.PadKeyLockToggle, ks.Deck, evt) : null;
+                return ks.Pad switch
+                {
+                    KeyLockPad => new Gesture(GestureIds.PadKeyLockToggle, ks.Deck, evt),
+                    KeyDownPad => new Gesture(GestureIds.PadKeyShiftDown, ks.Deck, evt),
+                    KeyUpPad => new Gesture(GestureIds.PadKeyShiftUp, ks.Deck, evt),
+                    KeyResetPad => new Gesture(GestureIds.PadKeyShiftReset, ks.Deck, evt),
+                    _ => null,
+                };
 
             case ControllerEvent.EchoHold eh:
                 return new Gesture(GestureIds.PadEcho, eh.Deck, evt);

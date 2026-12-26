@@ -59,6 +59,13 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
     private int _keyLock;
     public void SetKeyLock(bool on) => Volatile.Write(ref _keyLock, on ? 1 : 0);
 
+    // Key shift in semitones, set lock-free from any thread; read once per buffer. _lastShift is what the
+    // previous buffer played at (audio thread only), and _pitched the grain source it is heard through.
+    private int _keyShift;
+    private int _lastShift;
+    private PitchedGrainSource? _pitched;   // let go with the track on Dispose
+    public void SetKeyShift(int semitones) => Volatile.Write(ref _keyShift, semitones);
+
     /// <summary>The Key lock last asked for through <see cref="SetKeyLock"/> (what the deck wants, not
     /// whether this buffer stretched).</summary>
     internal bool KeyLockRequested => Volatile.Read(ref _keyLock) != 0;
@@ -138,6 +145,7 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
         _reader = reader;
+        _pitched = new PitchedGrainSource(_grainSource, reader);
     }
 
     // — ISoundDataProvider —
@@ -187,11 +195,18 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         // Key lock: stretch whenever it is on, the speed is off unity and both
         // ends of this buffer's ramp are inside the stretch range. A seek or a
         // change of path forgets the stretcher's last grain and declicks.
+        // A shifted key is stretched at unity too, and what the stretcher sees is the speed of the shifted source.
+        int shift = Volatile.Read(ref _keyShift);
+        var pitched = _pitched;
+        if (pitched is null) return 0;
+        if (shift != _lastShift) pitched.SetSemitones(shift);
+        double pitch = shift == 0 ? 1.0 : pitched.Ratio;
         bool stretched = Volatile.Read(ref _keyLock) != 0
-            && !(startSpeed == 1f && speed == 1f)
-            && InKeyLockRange(startSpeed) && InKeyLockRange(speed);
-        if (seeked || stretched != _lastStretched)
+            && (shift != 0 || !(startSpeed == 1f && speed == 1f))
+            && InKeyLockRange((float)(startSpeed / pitch)) && InKeyLockRange((float)(speed / pitch));
+        if (seeked || stretched != _lastStretched || shift != _lastShift)
         {
+            _lastShift = shift;
             _stretcher.Reset();
             Volatile.Write(ref _fadeRemaining, FadeFrames);
             _lastStretched = stretched;
@@ -206,7 +221,17 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         {
             // Pitch held, tempo moved: grains read near a playhead that advances
             // by exactly the speed per frame (see KeyLockStretcher).
-            written = _stretcher.Render(grains, buffer[..(outFrames * 2)], ref srcFrame, startSpeed, speed);
+            if (shift == 0)
+            {
+                written = _stretcher.Render(grains, buffer[..(outFrames * 2)], ref srcFrame, startSpeed, speed);
+            }
+            else
+            {
+                double pitchedFrame = srcFrame / pitch;
+                written = _stretcher.Render(pitched, buffer[..(outFrames * 2)], ref pitchedFrame,
+                    (float)(startSpeed / pitch), (float)(speed / pitch));
+                srcFrame = pitchedFrame * pitch;
+            }
         }
         else if (startSpeed == 1f && speed == 1f)
         {
@@ -277,5 +302,6 @@ public sealed class ScratchDataProvider : ISoundDataProvider, IVarispeedProvider
         IsDisposed = true;
         Volatile.Write(ref _buffer, null);
         Volatile.Write(ref _grainSource, null);
+        Volatile.Write(ref _pitched, null);
     }
 }

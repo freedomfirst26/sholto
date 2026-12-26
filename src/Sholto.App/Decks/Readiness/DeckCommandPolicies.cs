@@ -29,6 +29,8 @@ public sealed class DeckCommandPolicies
         [typeof(SetTempo)] = DeckCommandPolicy.Always,
         [typeof(CycleTempoRange)] = DeckCommandPolicy.Always,
         [typeof(ToggleKeyLock)] = DeckCommandPolicy.Always,
+        [typeof(ShiftKey)] = DeckCommandPolicy.Always,
+        [typeof(ResetKeyShift)] = DeckCommandPolicy.Always,
         [typeof(SelectPadPage)] = DeckCommandPolicy.Always,
         [typeof(HalveBeatJump)] = DeckCommandPolicy.Always,
         [typeof(DoubleBeatJump)] = DeckCommandPolicy.Always,

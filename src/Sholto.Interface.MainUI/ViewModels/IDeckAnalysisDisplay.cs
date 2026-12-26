@@ -44,7 +44,10 @@ public interface IDeckAnalysisDisplay
 
     bool HasKey { get; }
 
-    /// <summary>Camelot code for the loaded track (e.g. "8B"), or empty if key analysis hasn't completed.</summary>
+    /// <summary>Semitones the deck's key is shifted by: <see cref="Camelot"/> and <see cref="KeyBrush"/> show the key heard.</summary>
+    int KeyShift { get; set; }
+
+    /// <summary>Camelot code the loaded track sounds in (e.g. "8B"), or empty if key analysis hasn't completed.</summary>
     string Camelot { get; }
 
     /// <summary>Avalonia brush coloured by the Camelot key: used to tint the deck's key chip so the same

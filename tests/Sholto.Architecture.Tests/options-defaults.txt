@@ -142,6 +142,7 @@ Sholto.App.Audio.Tempo.VarispeedOptions.SincKaiserBeta = 9
 Sholto.App.Audio.Tempo.VarispeedOptions.SincPhases = 256
 Sholto.App.Audio.Tempo.VarispeedOptions.SincTaps = 32
 Sholto.App.Audio.TimeStretch.KeyLockOptions.CorrelationDecimation = 4
+Sholto.App.Audio.TimeStretch.KeyLockOptions.MaxKeyShiftSemitones = 6
 Sholto.App.Audio.TimeStretch.KeyLockOptions.MaxSpeed = 2
 Sholto.App.Audio.TimeStretch.KeyLockOptions.MinSpeed = 0.5
 Sholto.App.Audio.TimeStretch.KeyLockOptions.OnByDefault = True

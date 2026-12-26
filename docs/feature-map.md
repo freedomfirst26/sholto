@@ -28,7 +28,7 @@ the detail is in [features.md](features.md). It describes the code on this branc
 | Slip mode | No | |
 | Reverse, censor | No | Only by turning the platter backwards |
 | Instant doubles | No | The same track can be loaded on both decks by hand |
-| Key shift | No | The KEY SHIFT pad page only switches Key lock |
+| Key shift | Yes | ±6 semitones, from the KEY SHIFT pads. Controller only |
 | Quantize switch | No | Cues and loops always snap to the beat |
 | Four decks | No | |
 | Timecode vinyl (DVS) | No | |

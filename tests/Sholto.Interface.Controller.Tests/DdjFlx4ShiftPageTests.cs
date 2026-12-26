@@ -123,10 +123,10 @@ public class DdjFlx4ShiftPageTests
     }
 
     [Fact]
-    public void Key_shift_pads_two_to_eight_send_no_command_on_either_edge_with_or_without_shift()
+    public void Key_shift_pads_five_to_eight_send_no_command_on_either_edge_with_or_without_shift()
     {
         foreach (var channel in new[] { 8, 9, 10, 11 })
-            for (var note = 0x71; note < 0x78; note++)
+            for (var note = 0x74; note < 0x78; note++)
             {
                 Assert.Empty(_flx4.Send(channel, note));
                 Assert.Empty(_flx4.Send(channel, note, down: false));
@@ -151,7 +151,8 @@ public class DdjFlx4ShiftPageTests
                 Assert.Equal(PadLight.On, surface.Pads[deck, (int)PadPage.BeatLoop, pad]);
                 Assert.Equal(PadLight.Off, surface.Pads[deck, (int)PadPage.Keyboard, pad]);
                 Assert.Equal(PadLight.Off, surface.Pads[deck, (int)PadPage.PadFx2, pad]);
-                Assert.Equal(PadLight.Off, surface.Pads[deck, (int)PadPage.KeyShift, pad]);
+                // Key down and key up are lit; Key lock and the way back follow their state.
+                Assert.Equal(pad is 1 or 2 ? PadLight.On : PadLight.Off, surface.Pads[deck, (int)PadPage.KeyShift, pad]);
             }
     }
 

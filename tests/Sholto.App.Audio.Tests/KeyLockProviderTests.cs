@@ -100,6 +100,62 @@ public class KeyLockProviderTests
         Assert.True(Math.Abs(hz - 1000 * speed) <= 2, $"{kind} at {speed}x: {hz:F2} Hz");
     }
 
+    public static TheoryData<string, int, float> Shifts => new()
+    {
+        { "scratch", 2, 1f }, { "scratch", -3, 1f }, { "scratch", 6, 1.05f }, { "scratch", -6, 0.95f },
+        { "stems", 2, 1f }, { "stems", -3, 1f }, { "stems", 6, 1.05f }, { "stems", -6, 0.95f },
+    };
+
+    [Theory]
+    [MemberData(nameof(Shifts))]
+    public void A_key_shift_moves_the_pitch_and_not_the_tempo(string kind, int semitones, float speed)
+    {
+        var provider = Make(kind, _signals.SineFrames(4 * Rate, 1000), keyLock: true);
+        Vp(provider).SetSpeed(speed);
+        Vp(provider).SetKeyShift(semitones);
+        int buffers = 2 * Rate / BufferFrames;
+        var left = ReadLeft(provider, buffers);
+
+        double wanted = 1000 * Math.Pow(2, semitones / 12.0);
+        double hz = _meter.DominantHz(left.AsSpan(SkipFrames), Rate, 600, 1600);
+        Assert.True(Math.Abs(hz - wanted) <= 4, $"{kind} {semitones:+0;-0} at {speed}x: {hz:F2} Hz, wanted {wanted:F2}");
+
+        double frames = buffers * BufferFrames * (double)speed;
+        Assert.InRange(provider.Position / 2.0, frames - 2, frames + 2);
+    }
+
+    [Theory]
+    [MemberData(nameof(Providers))]
+    public void Taking_a_key_shift_away_is_bit_exact_again_and_never_clicks(string kind)
+    {
+        var track = _signals.SineFrames(4 * Rate, 1000);
+        var provider = Make(kind, track, keyLock: true);
+        float natural = MaxStep(ReadLeft(provider, 10));
+        Vp(provider).SetKeyShift(4);
+        var shifted = ReadLeft(provider, 20);
+        Vp(provider).SetKeyShift(0);
+        var back = ReadLeft(provider, 20);
+
+        // A sine a third higher steps 1.26 times further; a click would step many times that.
+        Assert.True(MaxStep(shifted) < 2 * natural, $"{kind}: {MaxStep(shifted)} against {natural}");
+        Assert.True(MaxStep(back) < 2 * natural, $"{kind}: {MaxStep(back)} against {natural}");
+        int end = provider.Position / 2;
+        for (int i = 0; i < BufferFrames; i++)
+            Assert.Equal(track[2 * (end - BufferFrames + i)], back[^(BufferFrames - i)]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Providers))]
+    public void A_shifted_deck_with_key_lock_off_plays_as_vinyl(string kind)
+    {
+        // What a scratch does: the deck turns the provider's Key lock off for as long as the hand is on the record.
+        var provider = Make(kind, _signals.SineFrames(4 * Rate, 1000), keyLock: false);
+        Vp(provider).SetKeyShift(5);
+        var left = ReadLeft(provider, 2 * Rate / BufferFrames);
+
+        Assert.InRange(_meter.DominantHz(left.AsSpan(SkipFrames), Rate, 600, 1600), 998, 1002);
+    }
+
     [Theory]
     [MemberData(nameof(Providers))]
     public void Ramping_speed_while_stretched_keeps_position_exact(string kind)

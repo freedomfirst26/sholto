@@ -19,6 +19,7 @@ public sealed class DeckSnapshot(int deck)
     /// <summary>EQ, filter and trim, whoever set them; null until the app has announced them.</summary>
     public DeckChannelChanged? Channel { get; set; }
     public DeckKeyLockChanged KeyLock { get; set; }
+    public DeckKeyShiftChanged KeyShift { get; set; }
     public DeckLoopChanged Loop { get; set; }
     public DeckCuePointChanged CuePoint { get; set; }
     public DeckSectionsChanged Sections { get; set; } = new(deck, [], default!, 0, 0, 0);

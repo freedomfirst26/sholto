@@ -42,6 +42,8 @@ public class DeckCommandReadinessTests
         [typeof(SetTempo)] = Always,
         [typeof(CycleTempoRange)] = Always,
         [typeof(ToggleKeyLock)] = Always,
+        [typeof(ShiftKey)] = Always,
+        [typeof(ResetKeyShift)] = Always,
         [typeof(SelectPadPage)] = Always,
         [typeof(HalveBeatJump)] = Always,
         [typeof(DoubleBeatJump)] = Always,

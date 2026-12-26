@@ -56,4 +56,6 @@ public enum DeckChange
     Volume,
     /// <summary>Key lock turned on or off.</summary>
     KeyLock,
+    /// <summary>The key was shifted, or put back.</summary>
+    KeyShift,
 }

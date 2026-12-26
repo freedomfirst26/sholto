@@ -16,6 +16,10 @@ changed at the decks, not which class moved.
 - **Save a problem report.** Settings ▸ Save a problem report… puts the recent logs, any crash logs and a few lines about your computer in one zip in your Downloads folder, ready to attach to an issue. Your user name and home folder are replaced, but the names of tracks you used are in the logs. Nothing is sent by itself.
 - **Set lists, built by talking to your AI assistant.** Ask for a set and your assistant picks songs that fit, plans the bar each one leaves and enters on, how many bars you have for the mix and which stems move, and saves the running order. The switch at the top left of the Track List shows the set: drag a song to move it, click a join to change it by hand. Press START when you play and Sholto keeps track of where you are; **LOAD NEXT** puts the next song on the free deck, and SHIFT + PLAY brings it in on its planned bar, with the same IN and OUT markers, countdown and editor as any timed start. Nothing plays, loads or fades by itself: you do the mix. They are on from the start; [connect your assistant](https://github.com/freedomfirst26/sholto/blob/main/docs/install.md#connect-an-ai-assistant-optional) to build one.
 
+- **Key shift: move a song into a key that fits.** On the KEY SHIFT pads (SHIFT + SAMPLER), pad 2 takes the key down a
+  semitone, pad 3 up and pad 4 back, at most 6 either way, without changing the tempo. The key chip shows the key you hear,
+  and search ranks songs against it.
+
 ### Improved
 
 - **You can't miss the warning before a playing song is replaced.** Loading onto a deck that is playing puts a bright frame

@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.TimeStretch;
 
 namespace Sholto.App.Audio.Tempo;
 
@@ -78,6 +79,30 @@ internal sealed class DeckTempo : IDeckTempo
             KeyLockChanged?.Invoke(value);
         }
     }
+
+    /// <summary>The most <see cref="KeyShift"/> may be either way.</summary>
+    public int MaxKeyShift { get; init; } = new KeyLockOptions().MaxKeyShiftSemitones;
+
+    /// <summary>Raised when <see cref="KeyShift"/> changes, carrying the new value.</summary>
+    public event Action<int>? KeyShiftChanged;
+
+    private int _keyShift;
+
+    /// <inheritdoc/>
+    public int KeyShift
+    {
+        get => _keyShift;
+        set
+        {
+            int clamped = Math.Clamp(value, -MaxKeyShift, MaxKeyShift);
+            if (_keyShift == clamped) return;
+            _keyShift = clamped;
+            KeyShiftChanged?.Invoke(clamped);
+        }
+    }
+
+    /// <summary>Whether the tempo leaves the key alone: Key lock is on, or the key is shifted.</summary>
+    public bool HoldsKey => _keyLock || _keyShift != 0;
 
     private void RecomputePlaybackSpeed()
     {

@@ -59,6 +59,7 @@ public sealed class DeckViewModel :
     IEventHandler<VocalClashWarning>,
     IEventHandler<TransitionChanged>,
     IEventHandler<DeckKeyLockChanged>,
+    IEventHandler<DeckKeyShiftChanged>,
     IEventHandler<DeckAutoGainChanged>
 {
     private readonly int _deck;
@@ -232,6 +233,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<VocalClashWarning>(this);
         subscriber.Subscribe<TransitionChanged>(this);
         subscriber.Subscribe<DeckKeyLockChanged>(this);
+        subscriber.Subscribe<DeckKeyShiftChanged>(this);
         subscriber.Subscribe<DeckAutoGainChanged>(this);
     }
 
@@ -418,6 +420,17 @@ public sealed class DeckViewModel :
         _keyLockOn = e.On;
         Notify(nameof(KeyLockOn));
         Notify(nameof(KeyLockTip));
+    }
+
+    void IEventHandler<DeckKeyShiftChanged>.Handle(in DeckKeyShiftChanged e)
+    {
+        if (e.Deck != _deck || e.Semitones == _display.KeyShift) return;
+        _display.KeyShift = e.Semitones;
+        Notify(nameof(IsKeyShifted));
+        Notify(nameof(KeyShiftText));
+        Notify(nameof(KeyShiftTip));
+        Notify(nameof(Camelot));
+        Notify(nameof(KeyBrush));
     }
 
     void IEventHandler<DeckAutoGainChanged>.Handle(in DeckAutoGainChanged e)
@@ -802,6 +815,19 @@ public sealed class DeckViewModel :
     public bool KeyLockOn => _keyLockOn;
 
     public string KeyLockTip => _keyLockOn ? "Key lock: on" : "Key lock: off";
+
+    /// <summary>The deck plays above or below its track's own key.</summary>
+    public bool IsKeyShifted => _display.KeyShift != 0;
+
+    /// <summary>"+2" or "−1", beside the key chip while the key is shifted.</summary>
+    public string KeyShiftText => _display.KeyShift switch
+    {
+        > 0 => $"+{_display.KeyShift}",
+        < 0 => $"\u2212{-_display.KeyShift}",
+        _ => "",
+    };
+
+    public string KeyShiftTip => IsKeyShifted ? $"Key shifted by {KeyShiftText} semitones. Pad 4 of the KEY SHIFT page puts it back." : "";
 
     // The auto gain the App last said this deck plays at; null until it says.
     private DeckAutoGainChanged? _autoGain;

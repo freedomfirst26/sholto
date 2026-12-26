@@ -28,4 +28,12 @@ public interface IVarispeedProvider
     /// Lock-free and safe from any thread, like <see cref="SetSpeed"/>.
     /// </summary>
     void SetKeyLock(bool on);
+
+    /// <summary>
+    /// Play this many semitones above (or below) the track's own key, at any
+    /// speed. Heard only while Key lock is on (<see cref="SetKeyLock"/>): a
+    /// scratch turns that off and so plays as plain vinyl. 0 is the track's own
+    /// key. Lock-free and safe from any thread.
+    /// </summary>
+    void SetKeyShift(int semitones);
 }

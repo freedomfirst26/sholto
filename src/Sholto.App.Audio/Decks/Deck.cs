@@ -84,7 +84,11 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IStemMixtureBalancer stemMixture,
         ILog log)
     {
-        _pitch = new DeckTempo { KeyLock = keyLockOptions.Value.OnByDefault };
+        _pitch = new DeckTempo
+        {
+            KeyLock = keyLockOptions.Value.OnByDefault,
+            MaxKeyShift = keyLockOptions.Value.MaxKeyShiftSemitones,
+        };
         _loops = new DeckLooping(
             stemProvider: () => Loading.StemProvider,
             analysis: () => Loading.Analysis,
@@ -125,7 +129,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             playbackSpeed: () => _pitch.PlaybackSpeed,
             positionFrames: () => PositionFrames,
             loopWrapSuspended: _loops.SetWrapSuspended,
-            keyLock: () => _pitch.KeyLock);
+            keyLock: () => _pitch.HoldsKey);
 
         _pitch.PlaybackSpeedChanged += speed =>
         {
@@ -134,9 +138,15 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         };
         // Key lock is arbitrated the same way: a scratch plays as vinyl, and
         // DeckScratch hands the deck's Key lock back on release.
-        _pitch.KeyLockChanged += on =>
+        _pitch.KeyLockChanged += _ =>
         {
-            if (!_scratch.IsScratching) VarispeedProvider?.SetKeyLock(on);
+            if (!_scratch.IsScratching) VarispeedProvider?.SetKeyLock(_pitch.HoldsKey);
+        };
+        // The shift itself can go to the provider at any time: it is only heard while Key lock is.
+        _pitch.KeyShiftChanged += semitones =>
+        {
+            VarispeedProvider?.SetKeyShift(semitones);
+            if (!_scratch.IsScratching) VarispeedProvider?.SetKeyLock(_pitch.HoldsKey);
         };
         // Echo tempo-tracking's other half: BPM can land seconds after the
         // echo is switched on (analysis is async), so also re-derive on every
@@ -196,7 +206,8 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             attachModifiers: _mixer.AttachModifiers,
             reapplyGain: _mixer.ReapplyGain,
             playbackSpeed: () => _pitch.PlaybackSpeed,
-            keyLock: () => _pitch.KeyLock && !_scratch.IsScratching,
+            keyLock: () => _pitch.HoldsKey && !_scratch.IsScratching,
+            keyShift: () => _pitch.KeyShift,
             resetScratching: _scratch.ResetForNewTrack,
             log: log);
         _loading.AnalysisUpdated += () => AnalysisUpdated?.Invoke();
@@ -277,6 +288,13 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     {
         get => _pitch.KeyLock;
         set => _pitch.KeyLock = value;
+    }
+
+    /// <summary>Key shift in semitones; see <see cref="IDeckTempo.KeyShift"/>.</summary>
+    public int KeyShift
+    {
+        get => _pitch.KeyShift;
+        set => _pitch.KeyShift = value;
     }
 
     // — Mixer / output — extracted to DeckMixer (see field doc

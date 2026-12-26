@@ -77,6 +77,13 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     private int _keyLock;
     public void SetKeyLock(bool on) => Volatile.Write(ref _keyLock, on ? 1 : 0);
 
+    // Key shift in semitones, set lock-free from any thread; read once per buffer. _lastShift is what the
+    // previous buffer played at (audio thread only), and _pitched the grain source it is heard through.
+    private int _keyShift;
+    private int _lastShift;
+    private PitchedGrainSource? _pitched;   // let go with the track on Dispose
+    public void SetKeyShift(int semitones) => Volatile.Write(ref _keyShift, semitones);
+
     /// <summary>The Key lock last asked for through <see cref="SetKeyLock"/> (what the deck wants, not
     /// whether this buffer stretched).</summary>
     internal bool KeyLockRequested => Volatile.Read(ref _keyLock) != 0;
@@ -206,6 +213,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         _keyLockMinSpeed = keyLockOptions.Value.MinSpeed;
         _keyLockMaxSpeed = keyLockOptions.Value.MaxSpeed;
         _reader = reader;
+        _pitched = new PitchedGrainSource(_grainSource, reader);
     }
 
     /// <summary>Set a stem's gain (0 = mute, 1 = unity). Lock-free.</summary>
@@ -291,11 +299,18 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         // Key lock: stretch whenever it is on, the speed is off unity and both
         // ends of this buffer's ramp are inside the stretch range. A seek or a
         // change of path forgets the stretcher's last grain and declicks.
+        // A shifted key is stretched at unity too, and what the stretcher sees is the speed of the shifted source.
+        int shift = Volatile.Read(ref _keyShift);
+        var pitched = _pitched;
+        if (pitched is null) return 0;
+        if (shift != _lastShift) pitched.SetSemitones(shift);
+        double pitch = shift == 0 ? 1.0 : pitched.Ratio;
         bool stretched = Volatile.Read(ref _keyLock) != 0
-            && !(startSpeed == 1f && speed == 1f)
-            && InKeyLockRange(startSpeed) && InKeyLockRange(speed);
-        if (seeked || carried || stretched != _lastStretched)
+            && (shift != 0 || !(startSpeed == 1f && speed == 1f))
+            && InKeyLockRange((float)(startSpeed / pitch)) && InKeyLockRange((float)(speed / pitch));
+        if (seeked || carried || stretched != _lastStretched || shift != _lastShift)
         {
+            _lastShift = shift;
             _stretcher.Reset();
             _fadeIn.Arm();
             _lastStretched = stretched;
@@ -306,7 +321,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
 
         if (stretched)
         {
-            written = ReadStretched(buffer, outFrames, startSpeed, speed, g0, g1, g2, g3, grains,
+            written = ReadStretched(buffer, outFrames, startSpeed, speed, pitch, g0, g1, g2, g3, grains, pitched,
                 looping, loopStartSnap, loopEndSnap);
             if (written == 0) EndOfStreamReached?.Invoke(this, EventArgs.Empty);
             _fadeIn.Apply(buffer[..(written * 2)]);
@@ -373,8 +388,8 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
     /// inside the loop, grains read through it (<see cref="StemMixGrainSource"/> maps past loop-out back to
     /// loop-in and crossfades the seam), and the playhead wraps by whole periods after each render; the vinyl
     /// path's wrap crossfade tail is not used here. Returns frames written.</summary>
-    private int ReadStretched(Span<float> buffer, int outFrames, float startSpeed, float speed,
-        float g0, float g1, float g2, float g3, StemMixGrainSource grains,
+    private int ReadStretched(Span<float> buffer, int outFrames, float startSpeed, float speed, double pitch,
+        float g0, float g1, float g2, float g3, StemMixGrainSource grains, PitchedGrainSource pitched,
         bool looping, long loopStart, long loopEnd)
     {
         double pos = Volatile.Read(ref _position);
@@ -389,8 +404,19 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         {
             // Resume the buffer's ramp where the last render left it.
             float from = startSpeed + (speed - startSpeed) * (written / (float)outFrames);
-            int produced = _stretcher.Render(grains, buffer.Slice(written * 2, (outFrames - written) * 2),
-                ref srcFrame, from, speed);
+            var rest = buffer.Slice(written * 2, (outFrames - written) * 2);
+            int produced;
+            if (pitch == 1.0)
+            {
+                produced = _stretcher.Render(grains, rest, ref srcFrame, from, speed);
+            }
+            else
+            {
+                // A shifted key: the same mix, read through the pitched source on its own time line.
+                double pitchedFrame = srcFrame / pitch;
+                produced = _stretcher.Render(pitched, rest, ref pitchedFrame, (float)(from / pitch), (float)(speed / pitch));
+                srcFrame = pitchedFrame * pitch;
+            }
             written += produced;
 
             bool wrapped = false;
@@ -539,6 +565,7 @@ public sealed class StemMixDataProvider : ISoundDataProvider, IVarispeedProvider
         // Volatile to publish the null reliably across threads.
         Volatile.Write(ref _stems, null);
         Volatile.Write(ref _grainSource, null);
+        Volatile.Write(ref _pitched, null);
         Volatile.Write(ref _loopTail, null);
     }
 }

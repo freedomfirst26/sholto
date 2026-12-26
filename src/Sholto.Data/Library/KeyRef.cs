@@ -16,6 +16,9 @@ public readonly record struct KeyRef(int PitchClass, bool IsMajor)
         }
     }
 
+    /// <summary>This key moved up (or down, when negative) by semitones; the mode stays.</summary>
+    public KeyRef Shifted(int semitones) => this with { PitchClass = ((PitchClass + semitones) % 12 + 12) % 12 };
+
     /// <summary>Format this key's Camelot code, e.g. (PitchClass=0, IsMajor=true) → "8B".</summary>
     public string ToCamelot() => $"{CamelotNumber}{(IsMajor ? "B" : "A")}";
 }

@@ -173,6 +173,8 @@ public sealed class CommandHandlersFactory(IAppThread appThread, IEventPublisher
         registry.Register<ClickGrid>(tuning);
         // Key lock flipped per deck; the lifecycle remembers it.
         registry.Register<ToggleKeyLock>(tuning);
+        registry.Register<ShiftKey>(tuning);
+        registry.Register<ResetKeyShift>(tuning);
         registry.Register<EraseVocalRegion>(tuning);
         registry.Register<RestoreVocalRegions>(tuning);
 

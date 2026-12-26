@@ -20,6 +20,9 @@ public readonly record struct Key(int PitchClass, bool IsMajor)
     /// <summary>This key's Camelot wheel position, 1-12 (the numeric part of <see cref="ToCamelot"/>).</summary>
     public int CamelotNumber => new KeyRef(PitchClass, IsMajor).CamelotNumber;
 
+    /// <summary>This key moved up (or down, when negative) by semitones; the mode stays.</summary>
+    public Key Shifted(int semitones) => this with { PitchClass = new KeyRef(PitchClass, IsMajor).Shifted(semitones).PitchClass };
+
     /// <summary>
     /// Harmonic compatibility class between two keys, judged on the Camelot wheel —
     /// mirroring how Rekordbox / Mixed In Key visualise it. See <see cref="HarmonicMatchResult"/>.

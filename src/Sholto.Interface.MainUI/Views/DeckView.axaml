@@ -329,6 +329,10 @@
                                        FontSize="13" FontWeight="Bold"
                                        Foreground="{DynamicResource SholtoKeyChipForeground}"/>
                         </Border>
+                        <!-- Key shift: how far the deck plays from its own key; the chip before it shows the key heard. -->
+                        <TextBlock x:Name="KeyShiftText" Text="{Binding KeyShiftText}" IsVisible="{Binding IsKeyShifted}"
+                                   ToolTip.Tip="{Binding KeyShiftTip}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SholtoAccent}"/>
                         <!-- Key lock, beside the key chip: a closed padlock in the accent while on, an open one
                              muted while off. Shown whenever a track is loaded, even before the key lands. Click
                              (or K / Shift + K) flips it; the App answers with DeckKeyLockChanged. -->

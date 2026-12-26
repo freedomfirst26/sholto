@@ -229,6 +229,23 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
 
     public void RestoreKeyLock(bool on) => ApplyKeyLock(on);
 
+    // ---- Key shift -----------------------------------------------------------------------------
+
+    public int KeyShift => _tempo.KeyShift;
+
+    public void ShiftKey(int semitones) => ApplyKeyShift(_tempo.KeyShift + semitones);
+
+    public void ResetKeyShift() => ApplyKeyShift(0);
+
+    private void ApplyKeyShift(int semitones)
+    {
+        int before = _tempo.KeyShift;
+        _tempo.KeyShift = semitones;
+        if (_tempo.KeyShift == before) return;
+        _log.Info($"key shift -> {_tempo.KeyShift:+0;-0;0}");
+        Changed?.Invoke(DeckChange.KeyShift);
+    }
+
     /// <summary>Writes the tempo model and raises <see cref="DeckChange.KeyLock"/>; false when it was already so.</summary>
     private bool ApplyKeyLock(bool on)
     {

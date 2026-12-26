@@ -29,7 +29,9 @@ public sealed class DeckAnalysisDisplay(WaveformPeaks noPeaks, IThemeContext the
     public bool HasKey => LoadedKey is not null;
     public string Camelot => LoadedKey?.ToCamelot() ?? "";
 
-    private KeyRef? LoadedKey => _analysis?.Key;
+    public int KeyShift { get; set; }
+
+    private KeyRef? LoadedKey => _analysis?.Key?.Shifted(KeyShift);
 
     public Avalonia.Media.IBrush KeyBrush
     {

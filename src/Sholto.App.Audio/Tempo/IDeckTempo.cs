@@ -33,4 +33,9 @@ public interface IDeckTempo
     /// <summary>Key lock: change the tempo without changing the key. A deck starts at
     /// <see cref="KeyLockOptions.OnByDefault"/>. Never changes <see cref="PlaybackSpeed"/>; it only decides whether that speed shifts the pitch.</summary>
     bool KeyLock { get; set; }
+
+    /// <summary>Key shift: how many semitones above or below its own key the track plays, 0 for its own. Kept within
+    /// ±<see cref="KeyLockOptions.MaxKeyShiftSemitones"/>. While it is not 0 the tempo never moves the key, whatever
+    /// <see cref="KeyLock"/> says. Never changes <see cref="PlaybackSpeed"/>.</summary>
+    int KeyShift { get; set; }
 }

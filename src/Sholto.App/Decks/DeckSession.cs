@@ -167,7 +167,7 @@ public sealed class DeckSession : IDeckSession
     /// <summary>True once Separated stems have landed for this track.</summary>
     public bool HasStems => Analysis.Get<StemPaths>() is not null;
 
-    public Key? LoadedKey => Analysis.Get<KeyAnalysis>()?.Key;
+    public Key? LoadedKey => Analysis.Get<KeyAnalysis>()?.Key?.Shifted(KeyShift);
 
     /// <summary>True when the deck is allowed to start playback. Gated on basic analysis being available:
     /// play is denied until the beat grid / BPM are known, because every downstream feature (magnet, sync,
@@ -215,6 +215,7 @@ public sealed class DeckSession : IDeckSession
         Preview.End();
         AnnounceLoadState();
         _tempoControl.ClearMagnet();  // fresh track, no magnet activity yet
+        _tempoControl.ResetKeyShift(); // and in its own key
         // Reset every per-deck control so a new track starts with a clean signal path: no carryover from
         // what the previous track was doing (EQ kills, filter sweeps, attenuated stems, active loop, muted
         // pads). The audio side is wiped in Reset.ResetControls; the toggles + level state below are reset
@@ -294,6 +295,7 @@ public sealed class DeckSession : IDeckSession
         Raise(DeckChange.LoadedTrack);
         AnnounceLoadState();
         _tempoControl.ClearMagnet();
+        _tempoControl.ResetKeyShift();
         IsPlaying = false;
         PlayPosition = 0;
         Raise(DeckChange.IsLoaded);
@@ -458,6 +460,12 @@ public sealed class DeckSession : IDeckSession
     public void ToggleKeyLock() => _tempoControl.ToggleKeyLock();
 
     public void RestoreKeyLock(bool on) => _tempoControl.RestoreKeyLock(on);
+
+    public int KeyShift => _tempoControl.KeyShift;
+
+    public void ShiftKey(int semitones) => _tempoControl.ShiftKey(semitones);
+
+    public void ResetKeyShift() => _tempoControl.ResetKeyShift();
 
     // ---- Grid edit, tune editor ----------------------------------------------------------------
     public bool GridEditActive => _tuneEditor.GridEditActive;

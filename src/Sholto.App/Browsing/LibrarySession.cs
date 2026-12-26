@@ -63,6 +63,8 @@ public sealed class LibrarySession : ILibrarySession
         _tagsLog = tagsLog;
 
         _wiring.DeckAnalysisApplied += RefreshHarmonyReference;
+        _decks.Deck1.Changed += OnDeckChanged;
+        _decks.Deck2.Changed += OnDeckChanged;
     }
 
     public event Action<IReadOnlyList<TrackSummary>>? RowsChanged
@@ -354,10 +356,15 @@ public sealed class LibrarySession : ILibrarySession
         RefreshHarmonyReference();
     }
 
+    private void OnDeckChanged(DeckChange change)
+    {
+        if (change == DeckChange.KeyShift) RefreshHarmonyReference();
+    }
+
     public void RefreshHarmonyReference()
     {
-        var anchorAnalysis = _decks.Deck1.Analysis.Get<KeyAnalysis>() ?? _decks.Deck2.Analysis.Get<KeyAnalysis>();
-        var anchor = anchorAnalysis?.Key;
+        var anchorDeck = _decks.Deck1.Analysis.Get<KeyAnalysis>() is not null ? _decks.Deck1 : _decks.Deck2;
+        var anchor = anchorDeck.LoadedKey;   // as it sounds: a shifted deck mixes with other songs
         if (anchor == HarmonyReferenceKey) return;
         HarmonyReferenceKey = anchor;
         HarmonyReferenceChanged?.Invoke(anchor);

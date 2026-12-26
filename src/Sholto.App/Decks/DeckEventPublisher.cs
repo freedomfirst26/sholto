@@ -38,6 +38,7 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
         PublishMarkers();
         PublishMix();
         PublishKeyLock();
+        PublishKeyShift();
         PublishFrame();
         _session.Changed += OnChanged;
     }
@@ -96,6 +97,9 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
                 break;
             case DeckChange.KeyLock:
                 PublishKeyLock();
+                break;
+            case DeckChange.KeyShift:
+                PublishKeyShift();
                 break;
         }
     }
@@ -164,6 +168,8 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
     private void PublishMarkers() => _publisher.Publish(new DeckMarkersChanged(_session.Index, _session.MarkerSecs));
 
     private void PublishKeyLock() => _publisher.Publish(new DeckKeyLockChanged(_session.Index, _session.KeyLock));
+
+    private void PublishKeyShift() => _publisher.Publish(new DeckKeyShiftChanged(_session.Index, _session.KeyShift));
 
     private void PublishMix() =>
         _publisher.Publish(new DeckMixChanged(

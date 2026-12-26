@@ -135,7 +135,7 @@ public interface IDeckSession : IDeckPorts
     // ---- Analysis, markers, segments ----------------------------------------------------------
     TrackAnalysis Analysis { get; }
 
-    /// <summary>Typed key of the loaded track, or null until key analysis lands.</summary>
+    /// <summary>The key the loaded track sounds in, key shift included, or null until key analysis lands.</summary>
     Key? LoadedKey { get; }
 
     double SourceBpm { get; }
@@ -210,6 +210,15 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>Key lock from disk: changes the deck, never raises <see cref="KeyLockChosen"/>.</summary>
     void RestoreKeyLock(bool on);
+
+    /// <summary>Key shift: semitones above or below the track's own key. A new track starts at 0.</summary>
+    int KeyShift { get; }
+
+    /// <summary>Moves the key by this many semitones; raises <see cref="DeckChange.KeyShift"/> when it changes.</summary>
+    void ShiftKey(int semitones);
+
+    /// <summary>Back to the track's own key.</summary>
+    void ResetKeyShift();
 
     // ---- Grid, tune editor --------------------------------------------------------------------
     bool GridEditActive { get; }

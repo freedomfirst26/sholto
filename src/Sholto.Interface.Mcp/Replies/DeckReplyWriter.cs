@@ -60,8 +60,9 @@ internal sealed class DeckReplyWriter
         json.WriteRounded("bpm", deck.Tempo.EffectiveBpm);
         json.WriteRounded("source_bpm", deck.Tempo.SourceBpm);
         json.WriteRounded("tempo_range_percent", deck.Tempo.TempoRange * 100);
-        json.WriteString("key", deck.Content.Analysis?.Key?.ToCamelot());
+        json.WriteString("key", deck.Content.Analysis?.Key?.Shifted(deck.KeyShift.Semitones).ToCamelot());
         json.WriteBoolean("key_lock", deck.KeyLock.On);
+        if (deck.KeyShift.Semitones != 0) json.WriteNumber("key_shift_semitones", deck.KeyShift.Semitones);
     }
 
     private void WriteMix(Utf8JsonWriter json, DeckSnapshot deck)

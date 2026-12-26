@@ -22,6 +22,9 @@ public sealed class KeyLockOptions
     /// <summary>Fastest speed Key lock stretches at; above it the deck plays as vinyl.</summary>
     public double MaxSpeed { get; set; } = 2.0;
 
+    /// <summary>The most a deck's key can be shifted, up or down, in semitones. The further, the rougher it sounds.</summary>
+    public int MaxKeyShiftSemitones { get; set; } = 6;
+
     /// <summary>Whether a deck starts with Key lock on before any remembered setting applies.</summary>
     public bool OnByDefault { get; set; } = true;
 }

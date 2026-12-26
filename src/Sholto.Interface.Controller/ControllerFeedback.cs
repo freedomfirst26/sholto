@@ -29,7 +29,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
       IEventHandler<DeckCueLightChanged>, IEventHandler<DeckLoopChanged>, IEventHandler<DeckContentChanged>,
-      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>,
+      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>, IEventHandler<DeckKeyShiftChanged>,
       IEventHandler<DeckPlayWaitingChanged>
 {
     private const int Decks = 2;
@@ -46,6 +46,9 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private const int DarkPad = 7;       // PAD FX1 pad 8 does nothing
     private const int SoloPadBase = 4;   // pads 5-7 solo vocals / instrumental / drums
     private const int KeyLockPad = 0;    // KEY SHIFT pad 1
+    private const int KeyDownPad = 1;    // KEY SHIFT pad 2
+    private const int KeyUpPad = 2;      // KEY SHIFT pad 3
+    private const int KeyResetPad = 3;   // KEY SHIFT pad 4
     // Stem index (0 drums, 1 vocals, 2 instrumental) -> its pad offset: pad 1 is vocals, 2 instrumental, 3 drums.
     private int PadOfStem(int stem) => (stem + 2) % Stems;
 
@@ -56,6 +59,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     private readonly bool[] _loaded = new bool[Decks];
     private readonly bool[,] _stemLit = new bool[Decks, StemMuteChanged.StemsPerDeck];
     private readonly bool[] _keyLock = new bool[Decks];
+    private readonly bool[] _keyShifted = new bool[Decks];
     private readonly PadLight[,] _hotCueLight = new PadLight[Decks, PadsPerPage];
     private readonly bool[] _headphoneCue = new bool[Decks];
     private readonly bool[] _transportCue = new bool[Decks];
@@ -88,12 +92,14 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Add(_subscriber.Subscribe<DeckLevelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<TransitionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckKeyLockChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckKeyShiftChanged>(this));
         // Nothing publishes the pads that are always lit, so paint them here (and again on a reconnect,
         // which resubscribes).
         for (var deck = 0; deck < Decks; deck++)
         {
             PaintStaticPads(deck);
             PaintKeyLockPad(deck);
+            PaintKeyResetPad(deck);
         }
         _loopLights.Start();
     }
@@ -112,6 +118,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             PaintSamplerPads(deck);
             PaintStaticPads(deck);
             PaintKeyLockPad(deck);
+            PaintKeyResetPad(deck);
             _surface.SetHeadphoneCueLight(deck, _headphoneCue[deck]);
             _surface.SetTransportCueLight(deck, _transportCue[deck]);
             _surface.SetPadPage(deck, _padPage[deck]);
@@ -242,6 +249,13 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _loopLights.Stop();
     }
 
+    public void Handle(in DeckKeyShiftChanged e)
+    {
+        if (!InRange(e.Deck)) return;
+        _keyShifted[e.Deck] = e.Semitones != 0;
+        PaintKeyResetPad(e.Deck);
+    }
+
     private void PaintHotCuePads(int deck)
     {
         for (var pad = 0; pad < PadsPerPage; pad++)
@@ -250,6 +264,10 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
 
     private void PaintKeyLockPad(int deck) =>
         _surface.SetPadLight(deck, PadPage.KeyShift, KeyLockPad, _keyLock[deck] ? PadLight.On : PadLight.Off);
+
+    /// <summary>Lit while the key is shifted: press it to go back.</summary>
+    private void PaintKeyResetPad(int deck) =>
+        _surface.SetPadLight(deck, PadPage.KeyShift, KeyResetPad, _keyShifted[deck] ? PadLight.On : PadLight.Off);
 
     /// <summary>Pads 1-3 are lit while their stem is audible, pads 5-7 while it is the only audible one,
     /// pads 4 and 8 stay dark.</summary>
@@ -270,8 +288,8 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     }
 
     /// <summary>The pads no event drives: the echo, roll, crush, trans, reverb, flanger and filter pads are always lit, and so is every BEAT JUMP and BEAT LOOP
-    /// pad; every pad of the pages with no job (KEYBOARD, PAD FX2) is dark, and so are KEY SHIFT pads 2-8
-    /// (pad 1 follows Key lock, see <see cref="PaintKeyLockPad"/>).</summary>
+    /// pad; every pad of the pages with no job (KEYBOARD, PAD FX2) is dark, and so are KEY SHIFT pads 5-8.
+    /// Its pads 2 and 3 (key down, key up) are lit; pad 1 follows Key lock and pad 4 the shift.</summary>
     private void PaintStaticPads(int deck)
     {
         _surface.SetPadLight(deck, PadPage.PadFx1, EchoPad, PadLight.On);
@@ -288,7 +306,8 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             _surface.SetPadLight(deck, PadPage.BeatLoop, pad, PadLight.On);
             _surface.SetPadLight(deck, PadPage.Keyboard, pad, PadLight.Off);
             _surface.SetPadLight(deck, PadPage.PadFx2, pad, PadLight.Off);
-            if (pad != KeyLockPad) _surface.SetPadLight(deck, PadPage.KeyShift, pad, PadLight.Off);
+            if (pad is not (KeyLockPad or KeyResetPad))
+                _surface.SetPadLight(deck, PadPage.KeyShift, pad, pad is KeyDownPad or KeyUpPad ? PadLight.On : PadLight.Off);
         }
     }
 

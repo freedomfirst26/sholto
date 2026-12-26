@@ -11,7 +11,7 @@ using Sholto.Interface.Controller.Tests.Pipeline;
 namespace Sholto.Interface.Controller.Tests;
 
 /// <summary>KEY SHIFT page (Shift + SAMPLER): pad 1 (note 0x70 on the deck's pad channel) toggles that deck's
-/// Key lock and is lit while it is on; pads 2-8 do nothing and stay dark.</summary>
+/// Key lock and is lit while it is on; pads 2-4 shift the key (<see cref="KeyShiftPadTests"/>); pads 5-8 do nothing and stay dark.</summary>
 public class KeyLockPadTests
 {
     private static readonly DateTime T0 = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -55,14 +55,11 @@ public class KeyLockPadTests
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
     [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
-    public void Pads_two_to_eight_send_no_command(int pad)
+    public void Pads_five_to_eight_send_no_command(int pad)
     {
         Assert.Empty(_flx4.Send(_o.PadDeck0Channel, _o.PadKeyShiftNoteBase + pad));
         Assert.Empty(_flx4.Send(_o.PadDeck1Channel, _o.PadKeyShiftNoteBase + pad));
@@ -85,7 +82,7 @@ public class KeyLockPadTests
     }
 
     [Fact]
-    public void Key_shift_pads_two_to_eight_stay_dark_with_key_lock_on()
+    public void Key_shift_pads_four_to_eight_stay_dark_with_key_lock_on()
     {
         var surface = new RecordingControlSurface();
         var bus = new DataBus(new ThrowingFailureSink());
@@ -97,7 +94,7 @@ public class KeyLockPadTests
         feedback.Reapply();
 
         for (var deck = 0; deck < 2; deck++)
-            for (var pad = 1; pad < 8; pad++)
+            for (var pad = 3; pad < 8; pad++)
                 Assert.Equal(PadLight.Off, surface.Pads[deck, (int)PadPage.KeyShift, pad]);
     }
 

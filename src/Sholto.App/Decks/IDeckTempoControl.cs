@@ -73,4 +73,14 @@ public interface IDeckTempoControl
     /// <summary>Apply a Key lock state that came from disk, not the user: raises <see cref="DeckChange.KeyLock"/>
     /// when the value changes, never <see cref="KeyLockChosen"/>.</summary>
     void RestoreKeyLock(bool on);
+
+    /// <summary>Semitones above or below the track's own key; 0 is its own.</summary>
+    int KeyShift { get; }
+
+    /// <summary>Moves the key by this many semitones, up to the deck's limit. Raises <see cref="DeckChange.KeyShift"/>
+    /// when it changes.</summary>
+    void ShiftKey(int semitones);
+
+    /// <summary>Back to the track's own key.</summary>
+    void ResetKeyShift();
 }
