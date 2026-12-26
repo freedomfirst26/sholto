@@ -93,6 +93,19 @@ public sealed class MainViewModel :
     /// overlay carries its own copy.</summary>
     public bool ShowLoadWarning => LoadFeedback.HasWarning && !Glance.IsOpen;
 
+    /// <summary>The load warning lies across the deck it is about.</summary>
+    public bool ShowLoadWarningOnDeck1 => ShowLoadWarning && LoadFeedback.WarningDeck == 0;
+
+    /// <summary>See <see cref="ShowLoadWarningOnDeck1"/>.</summary>
+    public bool ShowLoadWarningOnDeck2 => ShowLoadWarning && LoadFeedback.WarningDeck == 1;
+
+    private void NotifyLoadWarning()
+    {
+        Notify(nameof(ShowLoadWarning));
+        Notify(nameof(ShowLoadWarningOnDeck1));
+        Notify(nameof(ShowLoadWarningOnDeck2));
+    }
+
     /// <summary>Load the currently-selected library row into the given deck. Used by Enter in the search
     /// overlay AND by the 1 / 2 hotkeys / FLX-4 LOAD buttons (which send the same command): the headless
     /// track loader does the work.</summary>
@@ -602,11 +615,11 @@ public sealed class MainViewModel :
         {
             if (e.PropertyName != nameof(GlanceViewModel.IsOpen)) return;
             Notify(nameof(IsSearchOpen));
-            Notify(nameof(ShowLoadWarning));
+            NotifyLoadWarning();
         };
         LoadFeedback.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(LoadFeedbackViewModel.HasWarning)) Notify(nameof(ShowLoadWarning));
+            if (e.PropertyName == nameof(LoadFeedbackViewModel.HasWarning)) NotifyLoadWarning();
         };
         WireOutputPicker();
 
