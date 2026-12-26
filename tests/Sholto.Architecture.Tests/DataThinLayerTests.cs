@@ -46,7 +46,7 @@ public sealed class DataThinLayerTests
         // Guards the detector against going vacuous: the plumbing it exempts is exactly what it must catch,
         // and a plain positional record must still pass.
         Assert.Equal("class that is not a record", ProblemWith(Named("DataBus")));
-        Assert.Equal("record with methods: ToCamelot", ProblemWith(Named("KeyRef")));
+        Assert.Equal("record with methods: Shifted, ToCamelot", ProblemWith(Named("KeyRef")));
         Assert.Null(ProblemWith(Named("DeckSection")));
     }
 

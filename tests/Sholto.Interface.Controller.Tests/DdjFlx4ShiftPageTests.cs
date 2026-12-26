@@ -216,13 +216,13 @@ public class DdjFlx4ShiftPageTests
         feedback.Subscribe();
         midi.Sent.Clear();
 
-        bus.Publish(new PadPageChanged(1, PadPage.KeyShift));
+        bus.Publish(new PadPageChanged(1, PadPage.PadFx2));
 
         var cmp = new BytesComparer();
-        Assert.Contains(new byte[] { 0x91, 0x6F, 0x7F }, midi.Sent, cmp);
+        Assert.Contains(new byte[] { 0x91, 0x6B, 0x7F }, midi.Sent, cmp);
         for (var pad = 0; pad < 8; pad++)
-            Assert.Contains(new byte[] { 0x99, (byte)(0x70 + pad), 0x00 }, midi.Sent, cmp);
-        Assert.DoesNotContain(midi.Sent, b => b.Length == 3 && b[0] == 0x99 && b[1] is >= 0x70 and <= 0x77 && b[2] != 0x00);
+            Assert.Contains(new byte[] { 0x99, (byte)(0x50 + pad), 0x00 }, midi.Sent, cmp);
+        Assert.DoesNotContain(midi.Sent, b => b.Length == 3 && b[0] == 0x99 && b[1] is >= 0x50 and <= 0x57 && b[2] != 0x00);
     }
 
     [Fact]

@@ -474,7 +474,7 @@ public class GestureRecognizerTests
         Feed(new ControllerEvent.StemSolo(0, 0));
         Feed(new ControllerEvent.StemSolo(0, 1));
         Feed(new ControllerEvent.StemSolo(0, 2));
-        Feed(new ControllerEvent.KeyShiftPad(0, 0, true));
+        for (var pad = 0; pad < 4; pad++) Feed(new ControllerEvent.KeyShiftPad(0, pad, true));
         Feed(new ControllerEvent.BeatLoopToggle(0, 4));
         Feed(new ControllerEvent.Reloop(0));
         Feed(new ControllerEvent.LoopIn(0));
