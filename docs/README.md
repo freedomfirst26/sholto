@@ -2,7 +2,7 @@
 
 Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 
-**Other pages:** [Install](install.md) · [Supported devices](devices.md) · [Features](features.md) · [Decks](deck.md) ·
+**Other pages:** [Install](install.md) · [Supported devices](devices.md) · [Features](features.md) · [Feature map](feature-map.md) · [Decks](deck.md) ·
 [Library](library.md) · [Search](search.md) · [Themes](themes.md) · [Waveforms](waveforms.md) ·
 [Bring your own AI](bring-your-own-ai.md) · [Licence](license.md) · [For developers](developers.md) · [Architecture](architecture/README.md)
 
