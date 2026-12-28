@@ -1,0 +1,5 @@
+# The Rust toolchain for native/. "stable" rather than a number because some build sandboxes can only use the toolchain
+# already installed; CI pins the exact release with RUSTUP_TOOLCHAIN in .github/workflows/ci.yml. Change both together.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

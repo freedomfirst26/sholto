@@ -5,6 +5,7 @@
     <Project Path="src/Sholto.Interface.MainUI/Sholto.Interface.MainUI.csproj" />
     <Project Path="src/Sholto.Host/Sholto.Host.csproj" />
     <Project Path="src/Sholto.App.Audio/Sholto.App.Audio.csproj" />
+    <Project Path="src/Sholto.App.Audio.Native/Sholto.App.Audio.Native.csproj" />
     <Project Path="src/Sholto.App.BeatTracking/Sholto.App.BeatTracking.csproj" />
     <Project Path="src/Sholto.Interface.Controller/Sholto.Interface.Controller.csproj" />
     <Project Path="src/Sholto.Interface.Controller.Mappings/Sholto.Interface.Controller.Mappings.csproj" />
@@ -28,6 +29,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Sholto.App.Analysis.Tests/Sholto.App.Analysis.Tests.csproj" />
     <Project Path="tests/Sholto.App.Audio.Golden/Sholto.App.Audio.Golden.csproj" />
+    <Project Path="tests/Sholto.App.Audio.Native.Tests/Sholto.App.Audio.Native.Tests.csproj" />
     <Project Path="tests/Sholto.App.Audio.Tests/Sholto.App.Audio.Tests.csproj" />
     <Project Path="tests/Sholto.App.BeatTracking.Tests/Sholto.App.BeatTracking.Tests.csproj" />
     <Project Path="tests/Sholto.App.ExternalTools.Tests/Sholto.App.ExternalTools.Tests.csproj" />

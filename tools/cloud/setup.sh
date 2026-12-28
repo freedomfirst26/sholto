@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs what Sholto needs in a Claude Code cloud session (Ubuntu 24.04) that the image lacks:
-# the .NET 10 SDK, ffmpeg (the real-tool tests) and the beat model (the beat-tracker golden tests).
+# the .NET 10 SDK, ffmpeg (the real-tool tests), the beat model (the beat-tracker golden tests) and the Rust toolchain
+# that rust-toolchain.toml names (the sound engine in native/).
 # It mirrors .github/workflows/ci.yml. Run by the SessionStart hook in .claude/settings.json.
 # Does nothing outside a cloud session. Idempotent: a second run only checks. Always exits 0.
 set -uo pipefail
@@ -42,10 +43,27 @@ if [ ! -f "$model" ]; then
   fi
 fi
 
+# The Rust toolchain the repository pins (rust-toolchain.toml), for native/. An image that already runs it is left alone.
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+have_rust() { (cd "$repo" && cargo clippy --version && cargo fmt --version) >/dev/null 2>&1; }
+if ! have_rust; then
+  if ! command -v rustup >/dev/null 2>&1; then
+    log "installing rustup from the Ubuntu archive"
+    $SUDO apt-get update -qq >&2 || log "apt-get update reported errors; trying the install anyway"
+    $SUDO apt-get install -y -qq --no-install-recommends rustup >&2 || log "apt-get install of rustup failed"
+  fi
+  if command -v rustup >/dev/null 2>&1; then
+    channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$repo/rust-toolchain.toml")"
+    rustup toolchain install "${channel:-stable}" --profile minimal -c rustfmt -c clippy >&2 || log "rustup toolchain install failed"
+  fi
+fi
+rust="Rust missing (native/ cannot be built)"
+have_rust && rust="$(cd "$repo" && rustc --version | awk '{print "rust " $2}')"
+
 if ! have_sdk; then
   echo "NO-DOTNET: tools/cloud/setup.sh could not install the .NET 10 SDK from the Ubuntu archive"
   exit 0
 fi
 ff="ffmpeg missing"; have_ffmpeg && ff="ffmpeg $(ffmpeg -version 2>/dev/null | awk 'NR==1{print $3}')"
-echo "cloud setup: dotnet $(dotnet --version), $ff, $beat"
+echo "cloud setup: dotnet $(dotnet --version), $ff, $beat, $rust"
 exit 0

@@ -20,6 +20,8 @@ using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.App.Audio.Dropouts;
+using Sholto.App.Audio.Native;
+using Sholto.Data.Health;
 using Sholto.App.Audio.Recording;
 using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.ExternalTools.Processes;
@@ -51,6 +53,7 @@ using Sholto.Host.AssistantAccess;
 using Sholto.Host.Configuration;
 using Sholto.Host.Crash;
 using Sholto.Host.Logging;
+using Sholto.Host.SoundEngine;
 
 namespace Sholto.Host.Stacks;
 
@@ -64,6 +67,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
 
     private readonly ICrashLogLocator _logsFolder = logsFolder;
     private readonly StartFacts _start = start ?? new StartFacts("unknown", "unknown", new LastRun(false, []));
+    // Without the start facts (tests, the designer) the DJ's saved choice of sound engine is not read.
+    private readonly bool _readsSavedEngine = start is not null;
 
     public AppStack Create()
     {
@@ -110,8 +115,9 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             options.BackgroundWork, linux ? new LinuxBackgroundToolProbe(Environment.GetEnvironmentVariable) : new NoBackgroundToolProbe());
         var batchPauser = new BatchProcessPauser(playbackActivity, batchContext,
             linux ? new LinuxProcessTreeSignaller() : new NullProcessTreeSignaller(), options.BackgroundWork, logs.Create("Batch"));
-        var audioPromoter = new AudioThreadPromoter(threadScheduling,
-            linux ? new RtkitRealtimeKit() : new NullRealtimeKit(), options.AudioPriority, logs.Create("AudioPriority"));
+        IRealtimeKit realtimeKit = linux ? new RtkitRealtimeKit() : new NullRealtimeKit();
+        var audioPromoter = new AudioThreadPromoter(threadScheduling, realtimeKit, options.AudioPriority,
+            logs.Create("AudioPriority"));
         // One stamp: the audio callback writes it, the deck sessions read it to anchor the playhead in time.
         var callbackStamp = new AudioCallbackStamp();
         // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
@@ -122,6 +128,19 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
         // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
         // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
         var samplePool = new BufferPool<float>(options.BufferPool);
+        var storage = new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs);
+        // Which sound engine: SHOLTO_AUDIO_ENGINE when set, else the switch in Settings, read before the database is opened
+        // because the decks are built for one engine or the other.
+        var engineMarker = new RustEngineRunMarker(_logsFolder, logs.Create("AudioEngine"));
+        var engineStart = new SoundEngineSelector(engineMarker).Select(options.AudioEngine.Value,
+            _readsSavedEngine ? storage.ReadSetting(SettingsKeys.RustSoundEngine) : null, _start.LastRun);
+        if (engineStart.SkippedAfterCrash)
+            logs.Create("AudioEngine").Warn("the last run on the Rust sound engine did not end properly: using the C# engine this once");
+        // The Rust engine, if it is wanted and its library will do. The C# engine otherwise.
+        var native = engineStart.UseRust
+            ? new NativeAudioFactory(options.GainStaging, options.Varispeed, options.KeyLock, options.Loop, options.Trim,
+                options.EffectDrive, options.PadEffect, options.AudioTiming, options.MixRecording, logs).Create()
+            : null;
         var stackFactory = new SholtoStackFactory(
             new ExternalToolStackFactory(
                 new ExternalToolFinderFactory(),
@@ -135,7 +154,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
                 batchPauser),
             new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, options.VocalRegion, backgroundWork, logs),
             beatTracking.Analyzer,
-            new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs),
+            storage,
             appThread,
             options.Loop,
             options.Varispeed,
@@ -149,10 +168,25 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             backgroundCommands,
             logs,
             samplePool,
-            options.Feature.Value.SetLists);
+            options.Feature.Value.SetLists,
+            native?.Audio?.Decks);
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
+        if (native?.Refusal is { } refusal)
+        {
+            engineMarker.Clear();
+            bus.Publish(new AudioEngineNotice(refusal));
+        }
+        if (engineStart.SkippedAfterCrash)
+            bus.Publish(new AudioEngineNotice(
+                "Sholto did not close properly last time it ran on the Rust sound engine, so this time it is using its usual one."));
+        var rustPlaying = native?.Audio is not null;
+        var soundEngine = new SoundEngineSwitch(engineStart, rustPlaying,
+            new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.RustSoundEngine), appThread, logs.Create("AudioEngine"))),
+            bus);
+        bus.Register(soundEngine);
+        soundEngine.Announce();
         // Settings ▸ Save a problem report…: a zip of the logs, made only when the DJ asks and never sent.
         if (_start.LastRun.Crashed)
             bus.Publish(new LastRunCrashed());
@@ -165,7 +199,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
                     new LogFileKind(CrashLogNotice.SearchPattern, options.ProblemReport.Value.CrashLogs),
                     new LogFileKind(new RunErrorFileNames().SearchPattern, options.ProblemReport.Value.ErrorOutputs),
                 ]),
-                systemSummary, new PersonalDetailsFilter(home, Environment.UserName),
+                new SoundEngineSummary(systemSummary, rustPlaying), new PersonalDetailsFilter(home, Environment.UserName),
                 new ReportFolders(home, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)),
                 TimeProvider.System, options.ProblemReport),
             bus, appThread, logs));
@@ -203,7 +237,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.AssistantAccess), appThread, logs.Create("AssistantAccess"))),
             options.Feature.Value.Mcp, bus, logs.Create("AssistantAccess"));
         bus.Register(assistantAccess);
-        var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
+        var mixRecording = new MixRecording(native?.Audio?.MixRecorder ?? mixRecorder,
+            native?.Audio?.RecordingRings ?? new StereoSampleRingFactory(options.MixRecording),
             mixRecordingPaths, mixRecordingFolder, new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
         // CPU and memory headroom for the top bar's resources dot. Only Linux can be read; elsewhere the null sampler never
@@ -228,7 +263,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             : new NoPipeWireXrunMonitor();
         // The audio callback timing: logged once a minute, watched for late callbacks, and readable on demand (the system report asks).
         var timingReporter = new AudioTimingSourceReporter(new DropoutWatchingTimingReporter(
-            new AudioTimingReporter(options.AudioTiming, logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
+            new AudioTimingReporter(options.AudioTiming, new RuntimeStopWatcher(), logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
         bus.Register<GetAudioTiming, AudioTimingReading>(new AudioTimingQueryHandler(timingReporter));
         var coreFactory = new CoreFactory(
             stack.TrackScanner, stack.AnalysisStack.KeyStore, stack.ToolStack.StemCache, stack.AnalysisStack.Reporter,
@@ -247,10 +282,12 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             new FolderCheck(options.AnalysisFolder), stack.OutputDevicePreference,
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
-            stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter, callbackStamp), logs, mixRecorder,
-                options.AudioOutput, timingReporter),
+            stack.OutputEnumerator, native?.Audio?.CreateEngineFactory(options.AudioOutput, options.AudioTiming, timingReporter, options.AudioPriority,
+                threadScheduling, realtimeKit, frameClock, appThread, bus)
+                ?? new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter, callbackStamp), logs, mixRecorder,
+                options.AudioOutput, timingReporter, stack.DeckFormat),
                 [stack.FlacStrategy],
-            stack.PipeWireRouter, stack.DeckFormat, masterCueOutput, stack.ToolStack.Check, appThread, bus,
+            stack.PipeWireRouter, masterCueOutput, stack.ToolStack.Check, appThread, bus,
             // The two environment overrides and the legacy default stem root, read here and nowhere else.
             Environment.GetEnvironmentVariable("SHOLTO_MUSIC_DIR"),
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),
@@ -261,7 +298,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
             bus.Register<CaptureMainWindow, Task<WindowPicture?>>(new MainWindowCapture(
                 () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow));
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs,
+            native?.Audio?.CallbackStamp ?? callbackStamp);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),

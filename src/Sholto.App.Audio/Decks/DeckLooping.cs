@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Loading;
-using Sholto.App.Audio.Stems;
+using Sholto.App.Audio.Playback;
 using Sholto.Data.Logging;
 using Sholto.Music;
 
@@ -12,20 +12,19 @@ namespace Sholto.App.Audio.Decks;
 /// path — the chunked / raw provider paths log and no-op until wrap support
 /// lands there too (unchanged from the pre-extraction behaviour).
 ///
-/// Loops are read on the audio thread (via the stem provider's own lock-free
-/// state), but every member here runs on the UI/MIDI thread that mutates them —
+/// Loops are read on the audio thread (behind <see cref="IDeckPlayback"/>, lock-free), but every member here runs on the UI/MIDI thread that mutates them —
 /// nothing here is on the audio callback path, so the accessor-delegate
 /// indirection below costs nothing that wasn't already being paid as a field
 /// read on <c>Deck</c>.
 ///
-/// Deck owns the data these methods read (the live stem provider, the current
+/// Deck owns the data these methods read (the current
 /// analysis, playback position, sample count) because all of it is also read
 /// by Deck's other components (playback, beatgrid). Rather than back-reference
 /// Deck itself — which would let this class reach into arbitrary Deck state —
 /// Deck hands in narrow accessor delegates for exactly what loop logic needs.
 /// </summary>
 internal sealed class DeckLooping(
-    Func<StemMixDataProvider?> stemProvider,
+    IDeckPlayback playback,
     Func<TrackAnalysis> analysis,
     Func<long> positionFrames,
     Func<long> sampleCount,
@@ -40,7 +39,7 @@ internal sealed class DeckLooping(
     /// the beats it stands for, and must still count as them.</summary>
     private const double MinBeatsSlack = 0.99;
 
-    private readonly Func<StemMixDataProvider?> _stemProvider = stemProvider;
+    private readonly IDeckPlayback _playback = playback;
     private readonly Func<TrackAnalysis> _analysis = analysis;
     private readonly Func<long> _positionFrames = positionFrames;
     private readonly Func<long> _sampleCount = sampleCount;
@@ -51,7 +50,7 @@ internal sealed class DeckLooping(
 
     private LoopRegion? _activeLoop;
     private double? _activeLoopBeats;
-    // A hand or a spinning platter has the playhead: no wrap reaches the provider until it lets go.
+    // A hand or a spinning platter has the playhead: no wrap reaches the audio until it lets go.
     private bool _wrapSuspended;
     // The running loop was set while the wrap was held off, so a playhead before it has not left it: it has yet to arrive.
     private bool _setWhileSuspended;
@@ -76,8 +75,7 @@ internal sealed class DeckLooping(
     public void EnableBeatLoop(int bars)
     {
         if (_activeLoop is not null) { ExitLoop(); return; }
-        var stemProvider = _stemProvider();
-        if (stemProvider is null) { _log.Warn("loop: stems not loaded — ignored"); return; }
+        if (!_playback.HasStems) { _log.Warn("loop: stems not loaded — ignored"); return; }
         var downbeats = _analysis().Basic?.DownbeatTimes;
         if (downbeats is null || downbeats.Length < 2)
         {
@@ -187,14 +185,8 @@ internal sealed class DeckLooping(
             return;
         }
 
-        // Build the wrap-crossfade tail BEFORE publishing the loop region, so
-        // the audio thread can't see a loop active without a tail to fade
-        // with. (SetLoop publishes the region as one immutable snapshot, and
-        // BuildLoopTail's Volatile.Write completes before that publish.)
-        stemProvider.BuildLoopTail(outSample);
-
         var region = new LoopRegion(inSample, outSample);
-        Start(stemProvider, region, bars * (double)CommonTime.BeatsPerBar);
+        Start(region, bars * (double)CommonTime.BeatsPerBar);
         double actualLen = (outSample - inSample) / 2.0 / AudioFileDecoder.TargetSampleRate;
         double expectedLen = bars * secondsPerBar;
         _log.Info($"loop ON [{_mode}]: {bars} bars @ {bpm:F1} BPM, {inSec:F3}s → {outSec:F3}s, length {actualLen:F3}s (expected {expectedLen:F3}s, source: {source})");
@@ -206,8 +198,7 @@ internal sealed class DeckLooping(
     /// No-op if not looping.</summary>
     public void HalveLoop()
     {
-        var stemProvider = _stemProvider();
-        if (_activeLoop is null || stemProvider is null) return;
+        if (_activeLoop is null || !_playback.HasStems) return;
         var r = _activeLoop.Value;
         long newLen = r.LengthSamples / 2;
         if (newLen < MinLoopLengthSamples || IsBelowHalvingFloor(newLen)) { _log.Info("loop: at minimum length"); return; }
@@ -215,8 +206,7 @@ internal sealed class DeckLooping(
         newLen &= ~1L;
         var next = new LoopRegion(r.StartSample, r.StartSample + newLen);
         _activeLoopBeats /= 2;
-        stemProvider.BuildLoopTail(next.EndSample);
-        Publish(stemProvider, next);
+        Publish(next);
         _log.Info($"loop ½×: now {next.LengthSamples} samples");
         LoopChanged?.Invoke(next);
     }
@@ -235,8 +225,7 @@ internal sealed class DeckLooping(
     /// not looping.</summary>
     public void DoubleLoop()
     {
-        var stemProvider = _stemProvider();
-        if (_activeLoop is null || stemProvider is null) return;
+        if (_activeLoop is null || !_playback.HasStems) return;
         var r = _activeLoop.Value;
         long newLen = r.LengthSamples * 2;
         long maxSample = _sampleCount() * 2;
@@ -247,8 +236,7 @@ internal sealed class DeckLooping(
         var next = new LoopRegion(r.StartSample, newOut & ~1L);
         // Cut short by the track's end, the loop is no longer a whole number of the grid's beats.
         _activeLoopBeats = clamped ? null : _activeLoopBeats * 2;
-        stemProvider.BuildLoopTail(next.EndSample);
-        Publish(stemProvider, next);
+        Publish(next);
         _log.Info($"loop 2×: now {next.LengthSamples} samples");
         LoopChanged?.Invoke(next);
     }
@@ -263,7 +251,7 @@ internal sealed class DeckLooping(
         _activeLoop = null;
         _activeLoopBeats = null;
         _setWhileSuspended = false;
-        _stemProvider()?.SetLoop(null);
+        _playback.SetLoop(null);
         _log.Info("loop OFF");
         LoopChanged?.Invoke(null);
     }
@@ -271,13 +259,10 @@ internal sealed class DeckLooping(
     /// <inheritdoc/>
     public void EngageLoop(double startSec, double endSec, double? lengthBeats)
     {
-        var stemProvider = _stemProvider();
-        if (stemProvider is null) { _log.Warn("loop: stems not loaded — ignored"); return; }
+        if (!_playback.HasStems) { _log.Warn("loop: stems not loaded — ignored"); return; }
         if (TryRegion(startSec, endSec, "engage") is not { } region) return;
 
-        // Tail before region, as EnableBeatLoop: the audio thread never sees a loop without its tail.
-        stemProvider.BuildLoopTail(region.EndSample);
-        Start(stemProvider, region, lengthBeats);
+        Start(region, lengthBeats);
         _log.Info($"loop ON [manual]: {startSec:F3}s → {region.EndSample / 2.0 / AudioFileDecoder.TargetSampleRate:F3}s" +
                   (lengthBeats is { } beats ? $", {beats:0.###} beats" : ""));
         LoopChanged?.Invoke(region);
@@ -286,31 +271,29 @@ internal sealed class DeckLooping(
     /// <inheritdoc/>
     public void ResizeLoop(double startSec, double endSec, double? lengthBeats)
     {
-        var stemProvider = _stemProvider();
-        if (_activeLoop is null || stemProvider is null) return;
+        if (_activeLoop is null || !_playback.HasStems) return;
         if (TryRegion(startSec, endSec, "resize") is not { } region) return;
 
-        stemProvider.BuildLoopTail(region.EndSample);
         _activeLoopBeats = lengthBeats;
-        Publish(stemProvider, region);
+        Publish(region);
         _log.Info($"loop resized: now {region.LengthSamples} samples");
         LoopChanged?.Invoke(region);
     }
 
     /// <summary>A new loop starts running.</summary>
-    private void Start(StemMixDataProvider stemProvider, LoopRegion region, double? lengthBeats)
+    private void Start(LoopRegion region, double? lengthBeats)
     {
         _activeLoopBeats = lengthBeats;
         _setWhileSuspended = _wrapSuspended;
-        Publish(stemProvider, region);
+        Publish(region);
     }
 
-    /// <summary>The one place a running loop's region is kept and handed to the audio (its tail is built already). While a scratch
+    /// <summary>The one place a running loop's region is kept and handed to the audio. While a scratch
     /// holds the wrap off the audio gets nothing: the release puts the region in.</summary>
-    private void Publish(StemMixDataProvider stemProvider, LoopRegion region)
+    private void Publish(LoopRegion region)
     {
         _activeLoop = region;
-        if (!_wrapSuspended) stemProvider.SetLoop(region);
+        if (!_wrapSuspended) _playback.SetLoop(region);
     }
 
     /// <summary>The loop region for track seconds <paramref name="startSec"/>–<paramref name="endSec"/>, the end
@@ -335,7 +318,7 @@ internal sealed class DeckLooping(
     }
 
     /// <summary>A platter scratch or backspin overrides the loop wrap while it lasts: <paramref name="suspended"/>
-    /// true stops the provider wrapping (the loop stays active and shown). On release (false) the wrap returns if the
+    /// true stops the audio wrapping (the loop stays active and shown). On release (false) the wrap returns if the
     /// playhead is still inside the loop; if the scratch left it, the loop is exited rather than yanking playback back. A
     /// loop set during the scratch that starts ahead of the playhead is kept: playback runs into it.</summary>
     public void SetWrapSuspended(bool suspended)
@@ -345,13 +328,13 @@ internal sealed class DeckLooping(
         if (_activeLoop is not { } region) return;
         if (suspended)
         {
-            _stemProvider()?.SetLoop(null);
+            _playback.SetLoop(null);
             return;
         }
         bool yetToArrive = _setWhileSuspended;
         _setWhileSuspended = false;
         long pos = _positionFrames() * 2; // loop bounds are interleaved samples
-        if (pos < region.EndSample && (pos >= region.StartSample || yetToArrive)) _stemProvider()?.SetLoop(region);
+        if (pos < region.EndSample && (pos >= region.StartSample || yetToArrive)) _playback.SetLoop(region);
         else ExitLoop();
     }
 
@@ -362,17 +345,15 @@ internal sealed class DeckLooping(
     /// wires at construction (see Deck's constructor).</summary>
     internal void ShiftLoop(double seconds)
     {
-        var stemProvider = _stemProvider();
-        if (_activeLoop is null || stemProvider is null) return;
+        if (_activeLoop is null || !_playback.HasStems) return;
         var current = _activeLoop.Value;
         long shiftSamples = ((long)Math.Round(seconds * AudioFileDecoder.TargetSampleRate) * 2) & ~1L;
         long newIn  = current.StartSample + shiftSamples;
         long newOut = current.EndSample   + shiftSamples;
         long maxSample = _sampleCount() * 2;
         if (newIn < 0 || newOut > maxSample) return;
-        stemProvider.BuildLoopTail(newOut);
         var nextRegion = new LoopRegion(newIn, newOut);
-        Publish(stemProvider, nextRegion);
+        Publish(nextRegion);
         LoopChanged?.Invoke(nextRegion);
     }
 

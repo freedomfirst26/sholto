@@ -1,10 +1,10 @@
 using Sholto.App.Audio;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Decks;
 using Sholto.Data.Logging;
 using Sholto.App.Mixer;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Lifecycle;
 
@@ -14,7 +14,6 @@ public sealed class AudioOutput(
     IReadOnlyList<INeedsAudioEngine> engineDependents,
     IPipeWireRouter pipeWireRouter,
     IControllerSoundCard controllerSoundCard,
-    AudioFormat deckFormat,
     IDecks decks,
     IMasterCueEngineSink masterCue,
     ILog log,
@@ -24,12 +23,11 @@ public sealed class AudioOutput(
     private readonly IReadOnlyList<INeedsAudioEngine> _engineDependents = engineDependents;
     private readonly IPipeWireRouter _pipeWireRouter = pipeWireRouter;
     private readonly IControllerSoundCard _controllerSoundCard = controllerSoundCard;
-    private readonly AudioFormat _deckFormat = deckFormat;
     private readonly IDecks _decks = decks;
     private readonly IMasterCueEngineSink _masterCue = masterCue;
     private readonly ILog _log = log;
     private readonly ILog _audioLog = audioLog;
-    private AudioEngine? _engine;
+    private ILiveAudioEngine? _engine;
 
     public Task<MasterRoute> StartAsync(string? deviceName) => Task.Run(() =>
     {
@@ -85,11 +83,11 @@ public sealed class AudioOutput(
     private MasterRoute FailedToStart(Exception ex) =>
         new(null, $"the audio engine failed to start: {ex.Message}");
 
-    private AudioEngine CreateEngine() =>
-        _engineFactory.Create(_engineDependents, _pipeWireRouter, _controllerSoundCard, _deckFormat,
-            _decks.Deck1.Engine, _decks.Deck2.Engine);
+    private ILiveAudioEngine CreateEngine() =>
+        _engineFactory.Create(_engineDependents, _pipeWireRouter, _controllerSoundCard,
+            _decks.Deck1.Playback, _decks.Deck2.Playback);
 
-    private void Attach(AudioEngine engine)
+    private void Attach(ILiveAudioEngine engine)
     {
         _engine = engine;
         _masterCue.Attach(engine);

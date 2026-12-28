@@ -24,7 +24,7 @@ public class StemControlCapTests
     private float Output(Action<StemControl> set)
     {
         _live = NewProvider();
-        set(new StemControl(() => _live));
+        set(new StemControl(new RecordingDeckPlayback(() => _live)));
         return Read(_live);
     }
 
@@ -53,7 +53,7 @@ public class StemControlCapTests
     [Fact]
     public void A_cap_set_before_the_stems_arrive_is_on_them_when_they_do()
     {
-        var stems = new StemControl(() => _live);
+        var stems = new StemControl(new RecordingDeckPlayback(() => _live));
         stems.SetStemGroupCap(0, 0);
         var arriving = NewProvider();
 

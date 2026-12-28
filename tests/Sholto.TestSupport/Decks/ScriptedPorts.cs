@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
@@ -49,5 +50,5 @@ internal sealed class ScriptedPorts : IDeckPorts
     public IDeckVocalEdits VocalEdits => _inner.VocalEdits;
     public IDeckScratch Scratch => _inner.Scratch;
     public IDeckReset Reset => _inner.Reset;
-    public IEngineDeck Engine => _inner.Engine;
+    public IDeckPlayback Playback => _inner.Playback;
 }

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "speed-clamps",
+  "description": "Speeds beyond the 8x limit both ways.",
+  "level": "exact",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "seek", "deck": 0, "sample": 96000},
+    {"op": "set_speed", "deck": 0, "speed": 8.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 8.5},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 1000.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 1.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": -8.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": -9.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": -1000.0},
+    {"op": "render", "frames": 2048},
+    {"op": "set_speed", "deck": 0, "speed": 1.0},
+    {"op": "render", "frames": 2048}
+  ]
+}

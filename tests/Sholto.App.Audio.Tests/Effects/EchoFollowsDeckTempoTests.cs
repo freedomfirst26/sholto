@@ -25,8 +25,9 @@ public sealed class EchoFollowsDeckTempoTests
     {
         var chain = new DeckEffectFactoryBuilder().Build().DeckChain.Select(make => make(null!, _s.Format)).ToList();
         _echo = chain.OfType<EchoEffect>().Single();
-        _mixer = new DeckMixer(() => _analysis, () => _speed);
-        _mixer.AttachModifiers(chain);
+        var playback = new ChainPlaybackBuilder().Build();
+        _mixer = new DeckMixer(playback, () => _analysis, () => _speed);
+        playback.AttachModifiers(chain);
         _analysis.Set(new BasicAnalysis(null!, Bpm, [0, 60 / Bpm], [0]));
         _mixer.OnAnalysisUpdated();   // the track was analysed long before the pad is pressed
     }

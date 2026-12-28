@@ -99,11 +99,43 @@ jobs:
       - name: Ship the beat model's licence
         run: cp tools/beat-model/LICENSE-beat-this.txt dist/models/
 
+      # The experimental Rust sound engine, off by default: a file beside Sholto, not folded into the single file. These
+      # four steps are the ones ci.yml's native job runs: change both together. The toolchain comes from setup-sholto.
+      - name: Zig, to build for an older C library
+        run: pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
+
+      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own. linux-x64 is the only RID.
+      - name: Build the Rust sound engine
+        run: |
+          cargo zigbuild --release --locked --manifest-path native/Cargo.toml -p sholto-engine \
+            --target x86_64-unknown-linux-gnu.2.31
+          cp native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so dist/
+
+      - name: The library needs no C library newer than 2.31
+        run: |
+          lib=dist/libsholto_engine.so
+          objdump -p "$lib" | grep NEEDED
+          versions=$(objdump -T "$lib" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sed 's/GLIBC_//' | sort -uV)
+          if [ -z "$versions" ]; then echo "::error::no C library versions found, so nothing was checked"; exit 1; fi
+          highest=$(echo "$versions" | tail -n 1)
+          echo "newest C library version required: $highest"
+          if [ "$(printf '%s\n2.31\n' "$highest" | sort -V | tail -n 1)" != 2.31 ]; then
+            objdump -T "$lib" | grep -F "GLIBC_$highest"
+            echo "::error::the library needs C library $highest; the oldest supported is 2.31"; exit 1
+          fi
+
+      - name: Licences of the Rust libraries
+        run: |
+          cargo install --locked cargo-about --version 0.9.3 --features cli
+          cargo about generate --locked --fail --config native/about.toml \
+            --manifest-path native/sholto-engine/Cargo.toml native/about.hbs -o "$RUNNER_TEMP/rust-licences.md"
+
       # The version-less alias is a copy of the archive, so
       # releases/latest/download/sholto-<platform>.<ext> always works.
       - name: Package
         run: |
           cp README.md LICENSE NOTICE TRADEMARKS.md THIRD-PARTY-NOTICES.md dist/
+          { echo; cat "$RUNNER_TEMP/rust-licences.md"; } >> dist/THIRD-PARTY-NOTICES.md
           mkdir -p dist/docs && cp docs/license.md dist/docs/
           cp pictures/sholto-icon-256.png dist/sholto.png
           rm -f dist/*.pdb

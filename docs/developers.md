@@ -26,6 +26,7 @@ a track. The dependency rules and the layer map are in
 |---|---|
 | `src/Sholto.Interface.MainUI` | Everything you see. Views and view models, the custom-drawn waveform and minimap, and themes. It is a library: the exe that wires everything together is `Sholto.Host`. No audio processing and no analysis maths lives here. |
 | `src/Sholto.App.Audio` | Everything you hear. The decks, the mixer, EQ, filter, echo and beat-repeat, loops, tempo and pitch, stem muting, headphone cue routing, and the file decoders that turn mp3/FLAC/WAV/AIFF/M4A into 48 kHz stereo samples. It owns the audio engine and the audio thread, and knows nothing about windows, view models or themes. |
+| `src/Sholto.App.Audio.Native` | The C# side of the experimental Rust sound engine: loads the library, stands in for the decks and the output, and falls back to the C# engine when it cannot be used. |
 | `src/Sholto.App.Analysis` | What a track *is*: waveform peaks, beatgrid and BPM, musical key, song sections, vocal regions, stem descriptions — plus the interfaces through which those results get cached, stored and computed. Pure computation and plain types. It never plays audio, never draws, and never opens the database itself. |
 | `src/Sholto.App.Storage` | The database. SQLite and EF Core: the schema, its migrations, and the tables behind analysed tracks, crates, tags, markers, BPM and grid overrides, and settings. This is the disk — the saved copy of everything — not the music collection. |
 | `src/Sholto.App.Library` | The music collection on your filesystem. Walking your music folder, reading the artist and title tags out of each file, and free-text search across the result. It never touches the database; a scan produces tracks, and the App decides what to persist. |
@@ -56,9 +57,63 @@ The line worth remembering: if it makes a sound, it belongs in `Sholto.App.Audio
 other, in `Sholto.Host`.
 
 
+## The Rust sound engine
+
+A second sound engine lives in `native/`. It is **experimental** and **off by default**: the app plays through its C#
+engine unless started with `SHOLTO_AUDIO_ENGINE=native`, and nothing here is needed to build or run Sholto. How it fits:
+[audio engine](architecture/audio-engine.md#two-engines).
+
+| Folder | What it is |
+|---|---|
+| `native/sholto-dsp` | All per-sample code. No allocator, no `unsafe`. |
+| `native/sholto-engine` | The engine and its C interface; builds `libsholto_engine.so`. |
+| `native/sholto-engine-cli` | Plays scenario scripts to WAV with no sound card and no .NET. |
+| `native/probe` | `sholto-rt-probe`, which measures whether a PC can run the sound callback at a small buffer. Its own workspace; see [its README](../native/probe/README.md). |
+| `native/vendor/miniaudio` | The sound card library, unmodified. |
+| `native/test-harness` | The check that sound code does not allocate, included by tests. |
+
+`just native` builds the library and copies it beside the app's Debug build; `just native-test` runs the format check,
+the lints and the Rust tests. The toolchain is named in `rust-toolchain.toml`; CI and releases fix the exact version,
+in `.github/workflows/ci.yml` and `.github/actions/setup-sholto/action.yml` (change them together).
+
+The library that ships is built with cargo-zigbuild for C library (glibc) 2.31, so it loads on Ubuntu 20.04, Debian 11
+and newer. CI and the release fail if it needs anything newer. It is one file beside the Sholto program; delete it and
+Sholto uses the C# engine.
+
+### Getting the library and the probe from CI
+
+Every CI run uploads both, built for glibc 2.31: the artifact `libsholto_engine` (the library) and the artifact
+`sholto-rt-probe` (the probe). CI does not run for a work branch by itself, so start a run, wait for it, then download
+(or use the run's page on GitHub, under Artifacts):
+
+```bash
+gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true
+gh run list --repo freedomfirst26/sholto --workflow ci.yml --branch <branch> --limit 3
+gh run download <run-id> --repo freedomfirst26/sholto -n libsholto_engine -D ~/sholto-native
+gh run download <run-id> --repo freedomfirst26/sholto -n sholto-rt-probe -D ~/sholto-native
+chmod +x ~/sholto-native/sholto-rt-probe
+```
+
+To try the library, copy it beside the program you run (for a Debug build, into
+`src/Sholto.Host/bin/Debug/net10.0/`) and start that with `SHOLTO_AUDIO_ENGINE=native`. The library and the app must
+come from the same commit. How to run the probe, with Sholto closed: [its README](../native/probe/README.md#run).
+
+### Regenerating the C# declarations
+
+The C# side calls the library through declarations in `NativeMethods.g.cs`, written from the Rust source by the
+library's build script. Do not edit that file: change the Rust, build `native/`, and commit what the build wrote. CI
+fails when the committed file differs from what a build writes.
+
+### Comparing the two engines
+
+The scenario scripts in `tests/golden-corpus/scripts` (see [the corpus](../tests/golden-corpus/README.md)) are run on
+both engines: the C# engine's renders are the reference, and the Rust renders are compared with them, bit for bit or
+within 1e-4 as each script declares. The commands that play and compare the scripts are **not in place yet**
+(`sholto-engine-cli` has none so far); put them here when they are.
+
 ## Cloud sessions
 
-Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
+Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does, and installs the Rust toolchain of `rust-toolchain.toml` if the image cannot run it. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo's `global.json` only picks the test runner and pins no SDK, so Ubuntu's SDK 10.0.1xx is accepted as is.
 
 ## On the maintainer's PC
 
@@ -400,4 +455,4 @@ Glitches under CPU load come from who gets the CPU, not from how much mixing the
 
 Switches (environment variables, read once at startup): `SHOLTO_AUDIO_PRIORITY=0` and `SHOLTO_BACKGROUND_PRIORITY=0` turn the two rankings off (for A/B tests); `SHOLTO_AUDIO_PERIOD_MS=<5-200>` sets the device period (default 20). On PipeWire the server runs its graph at about a quarter of the period: 20 ms gives a 128-frame (2.7 ms) cycle, 22 to 42 ms gives 256, 43 ms or more gives 512, at the cost of that much more output latency. Another app already on the graph at a smaller quantum keeps the cycle small.
 
-Callback timing is on by default (`SHOLTO_AUDIO_TIMING=0` turns it off). Each callback is timed with `Stopwatch.GetTimestamp` into pre-allocated 0.25 ms buckets (up to 50 ms, then an overflow bucket), against its deadline, the buffer period (about 20 ms); the gap between one callback's start and the next goes into a second histogram (up to 100 ms). Once a minute an `[AudioTiming]` line logs the callback count, the callbacks over the deadline, the callback time and the wake-up gap as p50 / p99 / p99.9 / max, the late wake-ups (a start more than three buffers after the previous one: likely audible dropouts), and the garbage collector's pause time and collection counts. The system report (click the status dot) shows the same numbers, read when it opens, through the `GetAudioTiming` query. Percentiles are to the nearest bucket edge (0.25 ms).
+Callback timing is on by default (`SHOLTO_AUDIO_TIMING=0` turns it off). Each callback is timed with `Stopwatch.GetTimestamp` into pre-allocated 0.25 ms buckets (up to 50 ms, then an overflow bucket), against its deadline, the buffer period (about 20 ms); the gap between one callback's start and the next goes into a second histogram (up to 100 ms). Once a minute an `[AudioTiming]` line logs the callback count, the callbacks over the deadline, the callback time and the wake-up gap as p50 / p99 / p99.9 / max, the late wake-ups (a start more than three buffers after the previous one: likely audible dropouts), the garbage collector's pause time and collection counts, and the longest single runtime stop in that minute with how many stops were for garbage collection and how many for anything else (the run-time compiler also stops every managed thread). The stops come from the runtime's own suspend and restart events (`Microsoft-Windows-DotNETRuntime`), read by an `EventListener` on the runtime's dispatcher thread, never the audio thread (`RuntimeStopWatcher`); one collection can stop the runtime more than once, and a stop at the very end of a minute may be counted in the next. With timing off there is no listener. The system report (click the status dot) shows the callback numbers, not the pauses or stops, read when it opens, through the `GetAudioTiming` query. Percentiles are to the nearest bucket edge (0.25 ms).

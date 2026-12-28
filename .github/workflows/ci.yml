@@ -10,6 +10,15 @@ on:
   push:
     branches: ['release/**']
   workflow_dispatch:
+    inputs:
+      build_only:
+        description: Compile everything and stop, without running any test
+        type: boolean
+        default: false
+      same_sound:
+        description: Render the scenario scripts and the song on both sound engines and compare them
+        type: boolean
+        default: false
   workflow_call:      # release.yml runs the same suite before it publishes
 
 permissions:
@@ -26,6 +35,10 @@ concurrency:
 
 jobs:
   build-and-test:
+    # After the native job, for the Rust library it built. It runs even when that job failed, without the library: the
+    # C# engine is the default and everything here must work with the library missing.
+    needs: native
+    if: ${{ !cancelled() }}
     timeout-minutes: 15
     # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
@@ -43,12 +56,21 @@ jobs:
 
       - uses: ./.github/actions/setup-sholto
 
+      # Put where a local `cargo build --release` leaves it, so a test project looks in one place on every machine.
+      - name: Fetch the Rust sound engine
+        if: needs.native.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: libsholto_engine
+          path: native/target/release
+
       - name: Build
         run: dotnet build Sholto.slnx -c Release -nologo
 
       # Native Microsoft.Testing.Platform (global.json opts dotnet test into it): every test module of the solution,
       # four at a time (the runner has 4 vCPUs), without the Timing category. A module that hangs for 5 min is dumped.
       - name: Test
+        if: ${{ !inputs.build_only }}
         run: >-
           dotnet test --solution Sholto.slnx -c Release --no-build
           --max-parallel-test-modules 4
@@ -61,6 +83,7 @@ jobs:
       # that loses its last Timing test also passes here silently. Its own results directory, because TRX file names
       # (<assembly>_<tfm>_<arch>.trx) would otherwise overwrite the first pass's.
       - name: Test (Timing)
+        if: ${{ !inputs.build_only }}
         run: >-
           dotnet test --solution Sholto.slnx -c Release --no-build
           --max-parallel-test-modules 1
@@ -70,7 +93,7 @@ jobs:
           --report-trx --results-directory TestResults/timing
 
       - name: Upload test results
-        if: always()
+        if: ${{ !inputs.build_only && (always()) }}
         uses: actions/upload-artifact@v7
         with:
           name: test-results-trx
@@ -79,9 +102,321 @@ jobs:
 
       # Hang dumps run to hundreds of MB, so they are uploaded only when a step failed.
       - name: Upload hang dumps
-        if: failure()
+        if: ${{ !inputs.build_only && (failure()) }}
         uses: actions/upload-artifact@v7
         with:
           name: test-hang-dumps
           path: TestResults/**/*.dmp
           if-no-files-found: ignore
+
+  # What today's C# sound engine puts out, unit by unit, for the Rust copy to be compared with. Made here and handed on as an
+  # artifact, not committed.
+  vectors:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-sholto
+
+      - name: Export from this commit
+        run: >-
+          dotnet run --project tools/Sholto.Interface.Bench -c Release --
+          export-vectors --out "$RUNNER_TEMP/vectors"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unit-vectors
+          path: ${{ runner.temp }}/vectors
+          if-no-files-found: error
+
+  # Both sound engines play the same orders, and their output is compared: the scripts of the corpus, then a few minutes of
+  # real music. Only when asked for by hand: gh workflow run ci.yml --ref <branch> -f same_sound=true
+  same-sound:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.same_sound }}
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    env:
+      CORPUS: tests/golden-corpus
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-sholto
+
+      - name: numpy, for the comparison
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install --quiet numpy==2.5.3
+          echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
+
+      - name: Make the song's audio
+        run: python3 "$CORPUS/song/make_song.py"
+
+      - name: Build the C# player
+        run: dotnet build tools/Sholto.Interface.Bench -c Release -nologo
+
+      - name: Build the Rust player
+        run: cargo build --release --manifest-path native/Cargo.toml -p sholto-engine-cli
+
+      # A script that fails to render does not stop the others; its missing files fail the comparison.
+      - name: Render on the C# engine
+        if: ${{ !cancelled() }}
+        run: |
+          bench=(dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- play-script)
+          "${bench[@]}" "$CORPUS/scripts" --out "$RUNNER_TEMP/reference" || echo "::warning::the C# player failed on a script"
+          "${bench[@]}" "$CORPUS/song/song.json" --out "$RUNNER_TEMP/reference-song" || echo "::warning::the C# player failed on the song"
+
+      - name: Render on the Rust engine
+        if: ${{ !cancelled() }}
+        run: |
+          cli=native/target/release/sholto-engine-cli
+          mkdir -p "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/candidate-song"
+          for script in "$CORPUS"/scripts/*.json; do
+            name=$(basename "$script" .json)
+            if [ "$name" = script.schema ]; then continue; fi
+            "$cli" play "$script" --out "$RUNNER_TEMP/candidate/$name.wav" || echo "::warning::the Rust player failed on $name"
+          done
+          "$cli" play "$CORPUS/song/song.json" --out "$RUNNER_TEMP/candidate-song/song.wav" \
+            || echo "::warning::the Rust player failed on the song"
+
+      - name: Compare the scripts
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/same_sound.py" scripts "$CORPUS/scripts"
+          "$RUNNER_TEMP/reference" "$RUNNER_TEMP/candidate"
+
+      - name: Compare the song
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/same_sound.py" song "$CORPUS/song/song.json"
+          "$RUNNER_TEMP/reference-song" "$RUNNER_TEMP/candidate-song"
+
+      - name: Clips to listen to
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/make_clips.py" "$CORPUS/song/song.json"
+          "$RUNNER_TEMP/reference-song/song.f32" "$RUNNER_TEMP/candidate-song/song.f32"
+          --out "$RUNNER_TEMP/clips"
+
+      - name: Upload the clips
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: same-sound-clips
+          path: ${{ runner.temp }}/clips
+          if-no-files-found: warn
+
+      - name: Upload the script renders
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: same-sound-renders
+          path: |
+            ${{ runner.temp }}/reference
+            ${{ runner.temp }}/candidate
+          if-no-files-found: warn
+
+  # The Rust sound engine (native/). Its own job: it needs no .NET.
+  native:
+    needs: vectors
+    if: ${{ !cancelled() }}
+    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    env:
+      # The exact release. rust-toolchain.toml only says "stable"; change both together.
+      RUSTUP_TOOLCHAIN: '1.97.0'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
+
+      # v2 (the commit that tag named on 2026-12-25)
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: native
+
+      - name: Format
+        run: cargo fmt --all --manifest-path native/Cargo.toml --check
+
+      - name: Lint
+        run: cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
+
+      # sholto-dsp is no_std. Only maths.rs may reach std (for the system's maths library); nothing may reach an
+      # allocator. (lib.rs names std for its unit tests.)
+      - name: Sound code has no allocator
+        run: |
+          cd native/sholto-dsp/src
+          if grep -rnE 'extern +crate +alloc|(std|alloc)::(vec|boxed|string|collections|rc|sync)|(Vec|Box|String)::|(vec|format)!' .; then
+            echo "sholto-dsp must not allocate"; exit 1
+          fi
+          if grep -rnE 'extern +crate +std' . | grep -vE '^\./(maths|lib)\.rs:'; then
+            echo "only maths.rs may name std"; exit 1
+          fi
+
+      - name: Build
+        run: cargo build --release --manifest-path native/Cargo.toml --workspace
+
+      # build.rs writes the C# declarations; what is committed must be what it writes.
+      - name: C# declarations are current
+        run: |
+          changed=$(git status --porcelain -- src/Sholto.App.Audio.Native/NativeMethods.g.cs)
+          if [ -n "$changed" ]; then
+            git diff -- src/Sholto.App.Audio.Native/NativeMethods.g.cs
+            echo "NativeMethods.g.cs is out of date: build native/ and commit it"; exit 1
+          fi
+
+      # The next four steps are the ones release.yml runs: change both together. They come before the tests, so a
+      # failing test still leaves a library to try.
+      - name: Zig, to build for an older C library
+        run: pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
+
+      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own.
+      - name: Build the library for older systems
+        run: >-
+          cargo zigbuild --release --locked --manifest-path native/Cargo.toml -p sholto-engine
+          --target x86_64-unknown-linux-gnu.2.31
+
+      - name: The library needs no C library newer than 2.31
+        run: |
+          lib=native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
+          objdump -p "$lib" | grep NEEDED
+          versions=$(objdump -T "$lib" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sed 's/GLIBC_//' | sort -uV)
+          if [ -z "$versions" ]; then echo "::error::no C library versions found, so nothing was checked"; exit 1; fi
+          highest=$(echo "$versions" | tail -n 1)
+          echo "newest C library version required: $highest"
+          if [ "$(printf '%s\n2.31\n' "$highest" | sort -V | tail -n 1)" != 2.31 ]; then
+            objdump -T "$lib" | grep -F "GLIBC_$highest"
+            echo "::error::the library needs C library $highest; the oldest supported is 2.31"; exit 1
+          fi
+
+      - name: Licences of the Rust libraries
+        run: |
+          cargo install --locked cargo-about --version 0.9.3 --features cli
+          cargo about generate --locked --fail --config native/about.toml \
+            --manifest-path native/sholto-engine/Cargo.toml native/about.hbs -o "$RUNNER_TEMP/rust-licences.md"
+          grep '^Used by' "$RUNNER_TEMP/rust-licences.md"
+
+      - name: Upload the library
+        uses: actions/upload-artifact@v7
+        with:
+          name: libsholto_engine
+          path: native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
+          if-no-files-found: error
+
+      - name: Fetch what the C# engine puts out
+        if: ${{ !inputs.build_only }}
+        uses: actions/download-artifact@v8
+        with:
+          name: unit-vectors
+          path: tests/golden-corpus/vectors
+
+      # A comparison that could not find its data prints "vectors missing" and passes, so that it can be compiled and run
+      # anywhere. Here the data is there, so that line is a failure.
+      - name: Test
+        if: ${{ !inputs.build_only }}
+        run: |
+          set -o pipefail
+          cargo test --manifest-path native/Cargo.toml --workspace --no-fail-fast -- --nocapture 2>&1 | tee "$RUNNER_TEMP/native-tests.log"
+          if grep -i "vectors missing" "$RUNNER_TEMP/native-tests.log"; then
+            echo "a comparison with the C# engine did not run"; exit 1
+          fi
+
+      - name: Licences and advisories
+        # v2 (the commit that tag named on 2026-12-25)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa
+        with:
+          manifest-path: native/Cargo.toml
+
+      # Ignored in debug builds, where they would measure the wrong thing.
+      - name: Time limits
+        if: ${{ !cancelled() && !inputs.build_only }}
+        run: cargo test --release --locked --manifest-path native/Cargo.toml -p sholto-engine --test time_per_block --test time_denormals -- --nocapture
+
+      # The fuzzer's byte streams, without nightly, for three minutes instead of the few seeds of an everyday run.
+      - name: Seeded fuzz streams, long run
+        if: ${{ !cancelled() && !inputs.build_only }}
+        env:
+          SHOLTO_FUZZ_SECONDS: '180'
+        run: cargo test --release --locked --manifest-path native/fuzz/Cargo.toml -- --nocapture
+
+  # A short run of each fuzz target. cargo-fuzz needs nightly, so this is the one job that does not use the release above.
+  fuzz-smoke:
+    if: ${{ !inputs.build_only }}
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: 'nightly-2026-12-20'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust toolchain and cargo-fuzz
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo install --locked cargo-fuzz --version 0.13.2
+
+      - name: Fuzz
+        working-directory: native
+        run: |
+          for target in orders tame buffers; do
+            cargo fuzz run "$target" -- -max_total_time=60 -timeout=60 -max_len=4096
+          done
+
+      - name: Upload the inputs that failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-failures
+          path: native/fuzz/artifacts
+          if-no-files-found: ignore
+
+  # The stand-alone sound card probe (native/probe, its own workspace). Does nothing where the folder is absent.
+  native-probe:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: '1.97.0'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Is there a probe
+        id: probe
+        run: |
+          if [ -f native/probe/Cargo.toml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Rust toolchain and zig
+        if: steps.probe.outputs.present
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c rustfmt -c clippy
+          pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
+
+      - name: Format and lint
+        if: steps.probe.outputs.present
+        working-directory: native/probe
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        if: ${{ steps.probe.outputs.present && !inputs.build_only }}
+        working-directory: native/probe
+        run: cargo test
+
+      # Built against C library 2.31, so it runs on older systems than the runner.
+      - name: Build
+        if: steps.probe.outputs.present
+        working-directory: native/probe
+        run: cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
+
+      - name: Upload the probe
+        if: steps.probe.outputs.present
+        uses: actions/upload-artifact@v7
+        with:
+          name: sholto-rt-probe
+          path: native/probe/target/x86_64-unknown-linux-gnu/release/sholto-rt-probe
+          if-no-files-found: error

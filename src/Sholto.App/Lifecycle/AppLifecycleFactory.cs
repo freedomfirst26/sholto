@@ -11,7 +11,6 @@ using Sholto.App.Settings;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Lifecycle;
 
@@ -41,7 +40,6 @@ public sealed class AppLifecycleFactory(
     IAudioEngineFactory audioEngineFactory,
     IReadOnlyList<INeedsAudioEngine> engineDependents,
     IPipeWireRouter pipeWireRouter,
-    AudioFormat deckFormat,
     IMasterCueEngineSink masterCue,
     SystemCheck systemCheck,
     IAppThread appThread,
@@ -71,7 +69,6 @@ public sealed class AppLifecycleFactory(
     private readonly IAudioEngineFactory _audioEngineFactory = audioEngineFactory;
     private readonly IReadOnlyList<INeedsAudioEngine> _engineDependents = engineDependents;
     private readonly IPipeWireRouter _pipeWireRouter = pipeWireRouter;
-    private readonly AudioFormat _deckFormat = deckFormat;
     private readonly IMasterCueEngineSink _masterCue = masterCue;
     private readonly SystemCheck _systemCheck = systemCheck;
     private readonly IAppThread _appThread = appThread;
@@ -83,7 +80,7 @@ public sealed class AppLifecycleFactory(
     public IAppLifecycle Create(CoreStack core, IControllerSoundCard controllerSoundCard)
     {
         var audio = new AudioOutput(
-            _audioEngineFactory, _engineDependents, _pipeWireRouter, controllerSoundCard, _deckFormat,
+            _audioEngineFactory, _engineDependents, _pipeWireRouter, controllerSoundCard,
             core.Decks, _masterCue, _logs.Create(""), _logs.Create("Audio"));
         var trackListPersistence = new TrackListPersistence(
             _database, core.Library, _trackListPreference, _legacyShortlistPreference, core.TrackList, _trackListCodec, _appThread,

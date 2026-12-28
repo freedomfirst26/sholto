@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Samples;
@@ -65,7 +66,7 @@ public sealed class PooledDeckLoadTests : IDisposable
 
         _deck.Loading.SwitchToStemMode(provider, stems);
 
-        Assert.Same(provider, _deck.Loading.StemProvider);
+        Assert.Same(provider, ((SoundFlowDeckPlayback)_deck.Playback).StemProvider);
         Assert.True(_deck.StemsLoaded);
     }
 }

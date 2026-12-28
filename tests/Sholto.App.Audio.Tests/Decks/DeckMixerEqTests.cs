@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Mixing;
@@ -10,15 +11,17 @@ namespace Sholto.App.Audio.Tests.Decks;
 public sealed class DeckMixerEqTests
 {
     private readonly BiquadEq3Band _eq;
-    private readonly DeckMixer _mixer = new(() => new TrackAnalysis(), () => 1f);
+    private readonly SoundFlowDeckPlayback _playback = new ChainPlaybackBuilder().Build();
+    private readonly DeckMixer _mixer;
     private readonly Action _attach;
 
     public DeckMixerEqTests()
     {
+        _mixer = new DeckMixer(_playback, () => new TrackAnalysis(), () => 1f);
         var signals = new TestSignals();
         var chain = new DeckEffectFactoryBuilder().Build().DeckChain.Select(f => f(null!, signals.Format)).ToList();
         _eq = chain.OfType<BiquadEq3Band>().Single();
-        _attach = () => _mixer.AttachModifiers(chain);
+        _attach = () => _playback.AttachModifiers(chain);
     }
 
     [Theory]

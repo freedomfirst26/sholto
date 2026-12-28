@@ -53,7 +53,7 @@ internal sealed class LivePathRig : IDisposable
     public (SfMixer Master, CueOutputRouter Router) Device(int channels, bool masterCue = false, HeadphoneMixGains? mix = null)
     {
         var format = new AudioFormat { SampleRate = Rate, Channels = channels, Format = SampleFormat.F32 };
-        var router = _routers.Create(_engine, format, _decks.ToArray(), masterCue, new NullMasterTap(), mix);
+        var router = _routers.Create(_engine, format, [.. _decks.Select(d => d.EngineDeck())], masterCue, new NullMasterTap(), mix);
         var master = new SfMixer(_engine, format, isMasterMixer: true);
         master.UseUnityGain();
         master.AddComponent(router);

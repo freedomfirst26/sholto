@@ -100,7 +100,7 @@ internal static class Program
         // the no-op one above.
         var naudioDecoding = new NAudioDecoding();
         var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
-        var coreFactory = new HeadlessCoreFactory(benchDeck, deckFactory, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
+        var coreFactory = new HeadlessCoreFactory(benchDeck, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
         // Disposed when Main returns: deletes the temp library database the scans filled.
         using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs));
         var uiHost = new UiHost(

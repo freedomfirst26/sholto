@@ -1,0 +1,53 @@
+# Fuzzing the C interface. Its own workspace: cargo-fuzz needs nightly, and native/Cargo.toml excludes this folder.
+# Fuzz (nightly):   cargo +nightly fuzz run orders            (from native/; also: tame, buffers)
+# Without nightly:  cargo test --release --manifest-path native/fuzz/Cargo.toml
+[package]
+name = "sholto-fuzz"
+description = "Turns bytes into calls on Sholto's sound engine and checks what comes back"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+# Linked only by the fuzz targets.
+libfuzzer-sys = "0.4"
+sholto-engine = { path = "../sholto-engine" }
+
+[[bin]]
+name = "orders"
+path = "fuzz_targets/orders.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tame"
+path = "fuzz_targets/tame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "buffers"
+path = "fuzz_targets/buffers.rs"
+test = false
+doc = false
+bench = false
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+# Overflow is a finding, also in an optimised run.
+[profile.release]
+debug = true
+debug-assertions = true
+overflow-checks = true

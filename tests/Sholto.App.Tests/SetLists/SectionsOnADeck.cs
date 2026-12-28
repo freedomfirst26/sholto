@@ -12,6 +12,7 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Decks;
@@ -38,7 +39,7 @@ internal sealed class SectionsOnADeck
         using var engine = new MiniAudioEngine();
         var appThread = new SingleThreadAppThread();
         var ports = Deck(new BasicAnalysisAsStored(stored), grids, appThread);
-        ports.Engine.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
+        ports.Playback.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
 
         var bus = new DataBus(new ThrowingFailureSink());
         var sections = new PhraseSectionOptions();
@@ -98,8 +99,8 @@ internal sealed class SectionsOnADeck
             new VocalRegionAnalyzer(vocals, new VocalRegionMeter(vocals), logs.Create("Deck")), reporter,
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         return new DeckFactory(decoder, stems, reporter, analyses, new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), grids,
-            new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), new DeckEffectFactoryBuilder().Build().Chain,
-            new PlaybackProviderFactoryBuilder().Build(), appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
+            new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), new SoundFlowDeckPlaybackFactory(new DeckEffectFactoryBuilder().Build().Chain,
+                new PlaybackProviderFactoryBuilder().Build(), decoder, logs), appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             Options.Create(new StemMixtureOptions()), logs).Create();
     }
 }

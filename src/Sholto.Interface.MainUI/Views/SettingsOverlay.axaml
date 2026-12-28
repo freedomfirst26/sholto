@@ -84,5 +84,33 @@
                           IsChecked="{Binding AssistantOn, Mode=TwoWay}"/>
         </Grid>
     </Border>
+    <!-- The sound engine switch: a choice for the next start, what plays now, and anything the engine has to say. -->
+    <Border Classes="card" Classes.active="{Binding IsRustEngineActive}"
+            CornerRadius="10" BorderThickness="2" Padding="14,10"
+            Background="{DynamicResource SholtoSurface}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Grid.Column="0" Spacing="6">
+                <TextBlock Text="Rust sound engine (experimental)" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource SholtoTextBright}"/>
+                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SholtoTextMuted}"
+                           Text="Takes effect the next time Sholto starts."/>
+                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SholtoTextMuted}"
+                           IsVisible="{Binding IsEngineSetByVariable}"
+                           Text="SHOLTO_AUDIO_ENGINE is set, so it chooses the engine instead of this switch."/>
+                <TextBlock x:Name="PlayingEngine" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource SholtoTextBright}" Text="{Binding PlayingEngineText}"/>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasEngineNotice}">
+                    <Path Grid.Column="0" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Top" Margin="0,1,0,0"
+                          Fill="{DynamicResource SholtoStatusAttention}" Data="{StaticResource ReportWarnGlyph}"/>
+                    <TextBlock x:Name="EngineNotice" Grid.Column="1" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SholtoStatusAttention}" Text="{Binding EngineNotice}"/>
+                </Grid>
+            </StackPanel>
+            <ToggleSwitch x:Name="RustEngineSwitch" Grid.Column="1" VerticalAlignment="Center" Focusable="False"
+                          OnContent="On" OffContent="Off" AutomationProperties.Name="Rust sound engine"
+                          IsEnabled="{Binding CanChooseEngine}"
+                          IsChecked="{Binding RustEngineOn, Mode=TwoWay}"/>
+        </Grid>
+    </Border>
     </StackPanel>
 </UserControl>

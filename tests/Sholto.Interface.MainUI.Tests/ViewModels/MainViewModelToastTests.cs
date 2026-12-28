@@ -1,3 +1,4 @@
+using Sholto.Data.Health;
 using Microsoft.Extensions.Options;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Knob;
@@ -22,6 +23,17 @@ namespace Sholto.Interface.MainUI.Tests.ViewModels;
 public class MainViewModelToastTests
 {
     private readonly MainViewModelRig rig = new();
+
+    [Fact]
+    public void An_engine_notice_is_a_toast_that_opens_settings()
+    {
+        rig.Bus.Publish(new AudioEngineNotice("The sound engine stopped."));
+
+        Assert.Equal("The sound engine stopped.", rig.Vm.Toast);
+        Assert.Equal("Open Settings", rig.Vm.ToastAction);
+        rig.Vm.ClickToast();
+        Assert.True(rig.Vm.Settings.IsOpen);
+    }
 
     [Fact]
     public void There_is_no_toast_to_begin_with()

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "scratch",
+  "description": "Forward, reverse, double speed, back to 1x.",
+  "level": "exact",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "seek", "deck": 0, "sample": 48000},
+    {"op": "render", "frames": 4800},
+    {"op": "set_speed", "deck": 0, "speed": -1.0},
+    {"op": "render", "frames": 7200},
+    {"op": "set_speed", "deck": 0, "speed": 2.0},
+    {"op": "render", "frames": 7200},
+    {"op": "set_speed", "deck": 0, "speed": 1.0},
+    {"op": "render", "frames": 4800}
+  ]
+}

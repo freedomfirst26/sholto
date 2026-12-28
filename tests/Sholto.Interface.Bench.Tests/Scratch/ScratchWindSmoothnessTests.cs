@@ -6,9 +6,12 @@ namespace Sholto.Interface.Bench.Tests.Scratch;
 /// FLX4 controller path on a headless core and rendered through the output router, with jog messages, 60 Hz frames and
 /// audio callbacks interleaved as they are live (bug 2026-12-20: a backward wind "catching"). The flutter limits sit
 /// well under what the per-frame tick count produced (4.3 % at 1x, 10 % at 0.1x, 7.3 % with 8 ms messages).</summary>
-public sealed class ScratchWindSmoothnessTests
+public class ScratchWindSmoothnessTests
 {
-    private readonly IScratchProbe _probe = new ScratchProbeTestFactory().Create();
+    private IScratchProbe? _made;
+    private IScratchProbe _probe => _made ??= CreateProbe();
+
+    protected virtual IScratchProbe CreateProbe() => new ScratchProbeTestFactory().Create();
 
     public static TheoryData<double, bool, bool, bool> SteadyWinds => new()
     {

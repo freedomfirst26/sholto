@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "loop-halve-double",
+  "description": "Halve, halve again, then double a running loop (new bounds each time, loop-in fixed).",
+  "level": "exact",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01},
+    "s": {"kind": "stems", "parts": [{"kind": "clicks", "bpm": 128, "frames": 144000, "amp": 0.5}, {"kind": "tones", "seed": 11, "frames": 144000, "partials": [{"hz": 440, "amp": 0.12}, {"hz": 880, "amp": 0.06}], "noise": 0.0}, {"kind": "tones", "seed": 12, "frames": 144000, "partials": [{"hz": 55, "amp": 0.2}, {"hz": 110, "amp": 0.08}], "noise": 0.0}, {"kind": "noise", "seed": 13, "frames": 144000, "amp": 0.05}]}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "switch_to_stems", "deck": 0, "stems": "s", "now": true},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "set_loop", "deck": 0, "active": true, "start_sample": 0, "end_sample": 45000},
+    {"op": "render", "frames": 19200},
+    {"op": "set_loop", "deck": 0, "active": true, "start_sample": 0, "end_sample": 22500},
+    {"op": "render", "frames": 19200},
+    {"op": "set_loop", "deck": 0, "active": true, "start_sample": 0, "end_sample": 11250},
+    {"op": "render", "frames": 14400},
+    {"op": "set_loop", "deck": 0, "active": true, "start_sample": 0, "end_sample": 22500},
+    {"op": "render", "frames": 19200}
+  ]
+}

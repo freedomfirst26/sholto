@@ -1,5 +1,5 @@
-using Sholto.App.Audio;
 using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Dsp;
 
 namespace Sholto.App.Mixer;
@@ -14,9 +14,9 @@ public sealed class MasterCueOutput(ICrossfadeCurve curve) : IMasterCueOutput, I
     private bool _masterCue;
     private HeadphoneMixGains? _headphoneMix;
 
-    public AudioEngine? Engine { get; set; }
+    public ILiveAudioEngine? Engine { get; set; }
 
-    public void Attach(AudioEngine engine)
+    public void Attach(ILiveAudioEngine engine)
     {
         Engine = engine;
         if (_masterCue) engine.SetMasterCue(true);

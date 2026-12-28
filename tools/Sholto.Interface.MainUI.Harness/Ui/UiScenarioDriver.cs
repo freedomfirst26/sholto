@@ -460,6 +460,8 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (target.StartsWith("Assistant:", StringComparison.Ordinal))
         {
             // The AI assistant switch as the App would report it: the harness runs no MCP, so its state is published here.
+            // The sound engine row too, at its default, or the Settings pictures would show it unanswered.
+            _publisher.Publish(new SoundEngineChanged(false, false, false));
             _publisher.Publish(target["Assistant:".Length..] switch
             {
                 "on" => new AssistantAccessChanged(true, null),

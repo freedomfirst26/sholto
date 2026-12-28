@@ -12,44 +12,35 @@ using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Loading;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
-using SoundFlow.Abstracts;
-using SoundFlow.Enums;
-using SoundFlow.Metadata.Models;
-using SoundFlow.Modifiers;
-using SoundFlow.Providers;
-using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Decks;
 
 /// <summary>
-/// One DJ deck. Holds a stable Mixer component that the AudioEngine attaches
-/// to the master mixer; the SoundPlayer inside is rebuilt on each track load.
+/// One DJ deck: the control side. Its sound is behind <see cref="IDeckPlayback"/>.
 /// </summary>
-public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBeatgrid, IDeckTempo, IDeckMixer, IDeckEffects, IStemControl, IDeckVocalEdits, ITrackLoading, IDeckScratch, IDeckPlayhead, IDeckReset
+public sealed class Deck : ITransportControl, IDeckLooping, IDeckBeatgrid, IDeckTempo, IDeckMixer, IDeckEffects, IStemControl, IDeckVocalEdits, ITrackLoading, IDeckScratch, IDeckPlayhead, IDeckReset
 {
     // The six components extracted from Deck (beatgrid + loops in stage 1;
     // mixer/output + pitch/tempo in stage 2; transport in stage 3; track
-    // loading + the SoundFlow graph wiring in stage 4; stems in stage 5).
+    // loading in stage 4; stems in stage 5).
     // Concrete types, not the
     // interfaces, so Deck can call the internal-only members (SetDetectedBasic,
-    // ResetForNewTrack, ShiftLoop, AttachModifiers, ReapplyGain, and — for
-    // _loading — Player/StemProvider/ScratchProvider/SampleCount/CurrentFilePath/
-    // Engine/DeckMixer) that aren't part of the public port. None holds a
+    // ResetForNewTrack, ShiftLoop, ResetEffects, and — for
+    // _loading — SampleCount/CurrentFilePath/BuildStemProvider/SwitchToStemMode)
+    // that aren't part of the public port. None holds a
     // back-reference to Deck: everything a component needs from Deck's other
-    // state (the live stem provider, analysis, sample count, position, current
+    // state (analysis, sample count, position, current
     // file path, scratch flag, another component's own state) is handed in as
-    // narrow accessor delegates at construction, below. _loading is the one
-    // exception in the other direction — see its own class doc: it OWNS the
-    // fields the others only ever read (_player, the data providers, the
-    // sample count/current path, Analysis), because it is the component that
-    // replaces them on every load.
+    // narrow accessor delegates at construction, below; the sound they all reach
+    // through the one IDeckPlayback.
+    private readonly IDeckPlayback _playback;
     private readonly DeckLooping _loops;
     private readonly DeckBeatgrid _grid;
     private readonly DeckMixer _mixer;
@@ -74,8 +65,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IGridAdjustmentStore gridStore,
         IKeyAnalyzer keyAnalyzer,
         IBeatgridFactory beatgrids,
-        IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> effectFactories,
-        IPlaybackProviderFactory playbackProviders,
+        IDeckPlayback playback,
         IAppThread appThread,
         IOptions<LoopOptions> loopOptions,
         IOptions<KeyLockOptions> keyLockOptions,
@@ -84,9 +74,10 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         IStemMixtureBalancer stemMixture,
         ILog log)
     {
+        _playback = playback;
         _pitch = new DeckTempo { KeyLock = keyLockOptions.Value.OnByDefault };
         _loops = new DeckLooping(
-            stemProvider: () => Loading.StemProvider,
+            playback: _playback,
             analysis: () => Loading.Analysis,
             positionFrames: () => PositionFrames,
             sampleCount: () => Loading.SampleCount,
@@ -108,20 +99,18 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
 
         // DeckTempo is a pure model — it only computes PlaybackSpeed and
         // announces changes. Arbitration (who wins the shared
-        // IVarispeedProvider.SetSpeed target — tempo or a platter scratch)
-        // is Deck's job: it already owns the provider and reads
+        // playback speed — tempo or a platter scratch)
+        // is Deck's job: it already owns the playback and reads
         // _scratch.IsScratching, so it pushes here and skips while a
         // scratch is in flight, exactly as DeckTempo itself used to do.
         _mixer = new DeckMixer(
+            playback: _playback,
             analysis: () => Loading.Analysis,
-            playbackSpeed: () => _pitch.PlaybackSpeed,
-            positionFrames: () => PositionFrames);
+            playbackSpeed: () => _pitch.PlaybackSpeed);
         _mixer.CueChanged += active => CueChanged?.Invoke(active);
 
         _scratch = scratches.Create(
-            varispeed: () => VarispeedProvider,
-            player: () => Loading.Player,
-            isPlaying: () => Loading.IsPlaying,
+            playback: _playback,
             playbackSpeed: () => _pitch.PlaybackSpeed,
             positionFrames: () => PositionFrames,
             loopWrapSuspended: _loops.SetWrapSuspended,
@@ -129,14 +118,14 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
 
         _pitch.PlaybackSpeedChanged += speed =>
         {
-            if (!_scratch.IsScratching) VarispeedProvider?.SetSpeed(speed);
+            if (!_scratch.IsScratching) _playback.SetSpeed(speed);
             _mixer.OnPlaybackSpeedChanged(speed);
         };
         // Key lock is arbitrated the same way: a scratch plays as vinyl, and
         // DeckScratch hands the deck's Key lock back on release.
         _pitch.KeyLockChanged += on =>
         {
-            if (!_scratch.IsScratching) VarispeedProvider?.SetKeyLock(on);
+            if (!_scratch.IsScratching) _playback.SetKeyLock(on);
         };
         // Echo tempo-tracking's other half: BPM can land seconds after the
         // echo is switched on (analysis is async), so also re-derive on every
@@ -144,11 +133,11 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
         AnalysisUpdated += _mixer.OnAnalysisUpdated;
 
         _transport = new TransportControl(
-            player: () => Loading.Player,
+            playback: _playback,
             positionFrames: () => PositionFrames,
             log: log);
 
-        _stems = new StemControl(stemProvider: () => Loading.StemProvider);
+        _stems = new StemControl(_playback);
 
         // Analysis orchestration (BPM/key/stems), extracted out of TrackLoading —
         // see TrackAnalysisRun's class doc. Constructed before _loading: its
@@ -178,29 +167,25 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             stemMixture: stemMixture,
             log: log);
 
-        // See TrackLoading's class doc for why this component OWNS _player/
-        // the data providers/Analysis/etc. rather than taking them as
-        // accessors like every component above. Its write-backs: the grid's
-        // and loop's internal-only reset hooks, the mixer's ReapplyGain/
-        // AttachModifiers, the live tempo, and — the one write into Deck
+        // TrackLoading's write-backs: the grid's
+        // and loop's internal-only reset hooks, the live tempo, and — the one write into Deck
         // itself — resetScratching, routed to DeckScratch.ResetForNewTrack.
         _loading = new TrackLoading(
-            decoder: decoder,
-            providers: playbackProviders,
+            playback: _playback,
             analysisRun: _analysisRun,
-            effectFactories: effectFactories,
             resetForNewTrack: _grid.ResetForNewTrack,
             gridSnapshot: _grid.TakeSnapshot,
             restoreGrid: _grid.Restore,
             exitLoop: _loops.ExitLoop,
-            attachModifiers: _mixer.AttachModifiers,
-            reapplyGain: _mixer.ReapplyGain,
             playbackSpeed: () => _pitch.PlaybackSpeed,
             keyLock: () => _pitch.KeyLock && !_scratch.IsScratching,
             resetScratching: _scratch.ResetForNewTrack,
             log: log);
         _loading.AnalysisUpdated += () => AnalysisUpdated?.Invoke();
     }
+
+    /// <summary>This deck's sound.</summary>
+    public IDeckPlayback Playback => _playback;
 
     /// <summary>
     /// Layered analysis cache (memory → db → compute). Constructor-injected —
@@ -237,16 +222,6 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// Exposed read-only for state snapshots (e.g. Sholto.Interface.Bench).</summary>
     internal string? CurrentFilePath => _loading.CurrentFilePath;
 
-    /// <summary>Whichever varispeed-capable provider currently backs the
-    /// SoundPlayer, or null on the streaming (ChunkedDataProvider) path where
-    /// neither exists yet. Used by both the tempo-fader pipeline
-    /// (<see cref="ApplyPlaybackSpeed"/>) and the platter-scratch API below —
-    /// they're mutually exclusive in time (scratch overrides the fader's rate
-    /// while active, see <see cref="ScratchRate"/>), so one field of the
-    /// currently-active provider is enough. <c>_loading</c> owns both
-    /// providers (see <see cref="TrackLoading"/>); this just reads them back.</summary>
-    private IVarispeedProvider? VarispeedProvider => (IVarispeedProvider?)_loading.StemProvider ?? _loading.ScratchProvider;
-
     // — Pitch (tempo) — extracted to DeckTempo (see field doc above).
     // Deck keeps only the thin pass-through surface below.
 
@@ -271,7 +246,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     public float PlaybackSpeed => _pitch.PlaybackSpeed;
 
     /// <summary>Key lock: change the tempo without changing the key. Starts at
-    /// <see cref="KeyLockOptions.OnByDefault"/>; pushed to the provider unless a scratch is in flight
+    /// <see cref="KeyLockOptions.OnByDefault"/>; pushed to the audio unless a scratch is in flight
     /// (a scratch plays as vinyl and hands it back on release).</summary>
     public bool KeyLock
     {
@@ -282,7 +257,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     // — Mixer / output — extracted to DeckMixer (see field doc
     // above). Deck keeps only the thin pass-through surface below.
 
-    /// <summary>Linear gain [0..1]. Applied to the SoundPlayer so the deck's output is scaled before the master mixer sums it with the other deck.</summary>
+    /// <summary>Linear gain [0..1]. Applied on the master path so the deck's output is scaled before the master mixer sums it with the other deck.</summary>
     public float Volume
     {
         get => _mixer.Volume;
@@ -306,12 +281,11 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <summary>See <see cref="DeckScratch"/>.</summary>
     public void EndScratch(bool keepPlaying) => _scratch.EndScratch(keepPlaying);
 
-    // Read provider.Position (raw samples consumed) directly. Source rate now
+    // Read the playback's position (raw samples consumed) directly. Source rate now
     // matches the engine rate (see AudioFileDecoder.TargetSampleRate) so this is
-    // equivalent to SoundPlayer.Time, but staying on Position keeps us correct
+    // equivalent to SoundPlayer.Time, but staying on the position keeps us correct
     // if those rates ever diverge again.
-    public long PositionFrames =>
-        _loading.Player is null ? 0 : _loading.Player.DataProvider.Position / 2;
+    public long PositionFrames => _playback.PositionSamples / 2;
 
     public double TrackSeconds => _loading.SampleCount / (double)AudioFileDecoder.TargetSampleRate;
 
@@ -323,13 +297,6 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
             return Math.Clamp((double)PositionFrames / _loading.SampleCount, 0.0, 1.0);
         }
     }
-
-    public SoundComponent Component =>
-        _loading.DeckMixer ?? throw new InvalidOperationException("AttachEngine must be called first.");
-
-    /// <summary>Build the deck's own mixer and the ordered post-mix effect
-    /// chain on top of it. See <see cref="TrackLoading.AttachEngine"/>.</summary>
-    public void AttachEngine(SfEngine engine, AudioFormat format) => _loading.AttachEngine(engine, format);
 
     /// <summary>Announce "a new track is about to load". See
     /// <see cref="TrackLoading.BeginLoad"/>.</summary>
@@ -361,8 +328,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     }
 
     /// <summary>
-    /// Start playback from <paramref name="filePath"/> via SoundFlow's
-    /// <c>ChunkedDataProvider</c>. See <see cref="TrackLoading.LoadStreaming"/>.
+    /// Start playback from <paramref name="filePath"/>, streaming it. See <see cref="TrackLoading.LoadStreaming"/>.
     /// </summary>
     public void LoadStreaming(string filePath) => _loading.LoadStreaming(filePath);
 
@@ -408,16 +374,10 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
 
     // — Mixer / output (continued) — MasterGain / CueActive / CueChanged /
     // ToggleCue, extracted to DeckMixer (see field doc above). Deck
-    // keeps only the thin pass-through surface below, and still implements
-    // IMixSource directly (MasterGain, CueActive, Component) since that's the
-    // per-buffer port CueOutputRouter pulls.
+    // keeps only the thin pass-through surface below.
 
-    /// <summary>Master-path gain (channel × crossfade), read lock-free by
-    /// CueOutputRouter.</summary>
+    /// <summary>Master-path gain (channel × crossfade).</summary>
     public float MasterGain => _mixer.MasterGain;
-
-    /// <summary>Audio thread: the router's post-fader peak for this buffer. See <see cref="DeckMixer.ReportPostFaderPeak"/>.</summary>
-    public void ReportPostFaderPeak(float peak) => _mixer.ReportPostFaderPeak(peak);
 
     /// <inheritdoc cref="IDeckMixer.TakePostFaderPeak"/>
     public float TakePostFaderPeak() => _mixer.TakePostFaderPeak();
@@ -502,7 +462,7 @@ public sealed class Deck : IEngineDeck, ITransportControl, IDeckLooping, IDeckBe
     /// <summary>Raised on the analysis thread once BasicAnalysis completes.</summary>
     public event Action? AnalysisUpdated;
 
-    /// <summary>Eject the current track: stop playback, detach the SoundPlayer, clear analysis.
+    /// <summary>Eject the current track: stop playback, clear analysis.
     /// See <see cref="TrackLoading.Unload"/>.</summary>
     public void Unload() => _loading.Unload();
 

@@ -1,5 +1,6 @@
 using Avalonia.Input;
 using Sholto.Data.Assistant;
+using Sholto.Data.Health;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.PadEffects;
@@ -18,6 +19,7 @@ public class SettingsViewModelTests
     private readonly List<SetBackspinTime> _times = [];
     private readonly List<SetBackspinDistance> _distances = [];
     private readonly List<SetAssistantAccess> _access = [];
+    private readonly List<SetRustSoundEngine> _engines = [];
     private readonly SettingsViewModel _vm;
 
     public SettingsViewModelTests()
@@ -25,6 +27,7 @@ public class SettingsViewModelTests
         _bus.Register(new TimeRecorder(_times));
         _bus.Register(new DistanceRecorder(_distances));
         _bus.Register(new AccessRecorder(_access));
+        _bus.Register(new EngineRecorder(_engines));
         _vm = new SettingsViewModel(_bus, _bus, new KnobScaleFactory());
     }
 
@@ -44,6 +47,66 @@ public class SettingsViewModelTests
     {
         private readonly List<SetAssistantAccess> _sent = sent;
         public void Handle(in SetAssistantAccess command) => _sent.Add(command);
+    }
+
+    private sealed class EngineRecorder(List<SetRustSoundEngine> sent) : ICommandHandler<SetRustSoundEngine>
+    {
+        private readonly List<SetRustSoundEngine> _sent = sent;
+        public void Handle(in SetRustSoundEngine command) => _sent.Add(command);
+    }
+
+    [Fact]
+    public void The_engine_switch_starts_off_and_cannot_be_moved_until_the_app_has_spoken()
+    {
+        Assert.False(_vm.RustEngineOn);
+        Assert.False(_vm.CanChooseEngine);
+
+        _vm.RustEngineOn = true;
+
+        Assert.Empty(_engines);
+    }
+
+    [Fact]
+    public void The_engine_switch_is_the_fourth_stop_and_space_flips_it()
+    {
+        _bus.Publish(new SoundEngineChanged(false, false, false));
+        for (var i = 0; i < 3; i++) _vm.HandleKey(Key.Tab, KeyModifiers.None);
+
+        Assert.True(_vm.IsRustEngineActive);
+        Assert.False(_vm.IsAssistantActive);
+        Assert.True(_vm.HandleKey(Key.Space, KeyModifiers.None));
+        Assert.True(_vm.RustEngineOn);
+        Assert.True(Assert.Single(_engines).On);
+        Assert.Empty(_access);
+        // The choice waits for the next start.
+        Assert.Equal("Playing now: Sholto's usual sound engine.", _vm.PlayingEngineText);
+
+        _vm.HandleKey(Key.Tab, KeyModifiers.None);
+        Assert.Same(_vm.Time, _vm.ActiveKnob);
+    }
+
+    [Fact]
+    public void With_the_variable_set_the_engine_switch_says_so_and_stays()
+    {
+        _bus.Publish(new SoundEngineChanged(false, true, true));
+
+        _vm.RustEngineOn = true;
+        for (var i = 0; i < 3; i++) _vm.HandleKey(Key.Tab, KeyModifiers.None);
+
+        Assert.True(_vm.IsEngineSetByVariable);
+        Assert.False(_vm.CanChooseEngine);
+        Assert.Equal("Playing now: the Rust sound engine.", _vm.PlayingEngineText);
+        Assert.Same(_vm.Time, _vm.ActiveKnob);
+        Assert.Empty(_engines);
+    }
+
+    [Fact]
+    public void An_engine_notice_is_shown()
+    {
+        _bus.Publish(new AudioEngineNotice("The sound engine stopped."));
+
+        Assert.Equal("The sound engine stopped.", _vm.EngineNotice);
+        Assert.True(_vm.HasEngineNotice);
     }
 
     [Fact]
@@ -146,8 +209,8 @@ public class SettingsViewModelTests
     {
         Assert.Equal("SETTINGS", _vm.Eyebrow);
         Assert.Equal(ModalTone.Accent, _vm.Tone);
-        Assert.Equal("Platter feel and AI assistant", _vm.Title);
-        Assert.Equal("Changes apply straight away and are remembered.", _vm.Subtitle);
+        Assert.Equal("Platter feel, AI assistant and sound engine", _vm.Title);
+        Assert.Equal("Changes are remembered. All but the sound engine apply straight away.", _vm.Subtitle);
         Assert.Equal(ModalWidth.Regular, _vm.Width);
         Assert.Equal(new ModalButtons("Close", null, null), _vm.Buttons);
         Assert.Equal(ModalScrimClick.Dismisses, _vm.ScrimClick);

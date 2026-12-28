@@ -124,6 +124,8 @@ More: [library.md](library.md).
   ![Settings ▸ Folders…, Recording folder card: the folder's full path with Change…, Open folder and Use default](../pictures/folders-panel.webp)
 - **Save a problem report** — if something goes wrong, **Settings ▸ Save a problem report…** makes one zip with the recent logs, any crash logs and a few lines about your computer, saves it in your Downloads folder and shows it to you, with the link to report the problem. Your user name and home folder are replaced and your library and music stay out, but the names of tracks you used are in the logs. Nothing is ever sent by itself. After a crash Sholto keeps the error it died of and, the next time you open it, offers the report once. More: [install.md](install.md#first-run).
 
+- **A second sound engine to try (experimental, off by default)** — written in Rust. Turn it on with **Settings ▸ Rust sound engine (experimental)**; it takes effect the next time Sholto starts. Left off, Sholto plays through its usual engine. It also falls back to the usual one if it cannot be used. More: [install.md](install.md#the-experimental-rust-sound-engine).
+
 More: [deck.md](deck.md).
 
 ## Seeing your tracks

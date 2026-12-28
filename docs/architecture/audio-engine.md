@@ -11,6 +11,31 @@ Decoding, decks, effects and mixing. The mix runs on its own real-time audio thr
 | [`Sholto.App.Audio`](../../src/Sholto.App.Audio/README.md) | Decoding and playback: `Deck`, `DeckMixer`, `CueOutputRouter`, effects, `TrackAnalysis`, `BatchAnalyzer`, PipeWire routing, mix recording, dropout watching. |
 | [`Sholto.App.Dsp`](../../src/Sholto.App.Dsp/README.md) | Shared DSP primitives: waveform and EQ crossover frequencies, the equal-power crossfade curve. |
 
+## Two engines
+
+The C# engine is the default and is what the rest of this page describes. A second engine, written in Rust (`native/`), is
+**experimental** and **off by default**; it is chosen with `SHOLTO_AUDIO_ENGINE=native`. When its library,
+`libsholto_engine.so`, is missing or cannot be used, Sholto plays through the C# engine.
+
+```mermaid
+flowchart LR
+    App["Sholto core<br/>(decks, mixer)"] --> CSharp["C# engine<br/>(default)"]
+    App -.->|SHOLTO_AUDIO_ENGINE=native| Rust["Rust engine<br/>(experimental)"]
+    CSharp --> Card["Sound card"]
+    Rust -.-> Card
+```
+
+Decoding, analysis and everything that decides what the decks do stay in C#. Only the making of sound has two versions:
+
+| Folder | What it is |
+|---|---|
+| `native/sholto-dsp` | The per-sample code: effects, resampling, mixing, limiter. |
+| `native/sholto-engine` | The engine and its C interface; builds `libsholto_engine.so`. |
+| `native/sholto-engine-cli` | Plays the scenario scripts with no sound card and no .NET. |
+
+The rules of the sound thread on the Rust side, and what enforces each, are in [native/README.md](../../native/README.md).
+How to build it, and how the two engines are compared: [developers](../developers.md#the-rust-sound-engine).
+
 ## Project references
 
 - `Sholto.App.Audio` references Data, Music, App.Analysis, App.Dsp (plus NAudio, NLayer, SoundFlow).

@@ -4,6 +4,7 @@ using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Timing;
 using Sholto.Data.Logging;
@@ -18,10 +19,10 @@ namespace Sholto.App.Audio;
 
 /// <summary>
 /// Wraps a SoundFlow MiniAudioEngine + one playback device. Every attached
-/// <see cref="Deck"/>'s component is added to the device's MasterMixer
+/// deck's (<see cref="IEngineDeck"/>) component is added to the device's MasterMixer
 /// so their audio is summed at the output.
 /// </summary>
-public sealed class AudioEngine : IAudioOutput
+public sealed class AudioEngine : IAudioOutput, ILiveAudioEngine
 {
     /// <summary>Decks always render internally in stereo. The device may be
     /// opened with more channels (see <see cref="Start(string)"/>) — the cue

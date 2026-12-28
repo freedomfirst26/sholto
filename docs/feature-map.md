@@ -46,6 +46,7 @@ the detail is in [features.md](features.md). It describes the code on this branc
 | One-shot sampler | No | The SAMPLER pads control stems |
 | Slicer | No | |
 | Microphone input | No | |
+| Rust sound engine | Off | Experimental second engine, chosen in Settings, from the next start |
 
 ## Library
 

@@ -1,9 +1,7 @@
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
-using SoundFlow.Structs;
 using Sholto.App.Audio.Loading;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Tests.Decks;
 
@@ -62,6 +60,4 @@ internal sealed class AnalysisSwappingLoading(ITrackLoading inner) : ITrackLoadi
         _inner.Unload();
         Analysis = new TrackAnalysis();
     }
-
-    public void AttachEngine(SfEngine engine, AudioFormat format) => _inner.AttachEngine(engine, format);
 }

@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Scratching;
@@ -82,7 +83,7 @@ public sealed class KeyLockDeckTests : IDisposable
         _deck.Loading.SwitchToStemMode(_deck.Loading.BuildStemProvider(stemSamples), stemSamples);
 
         var stems = _providers.LastStems!;
-        Assert.Same(stems, _deck.Loading.StemProvider);
+        Assert.Same(stems, ((SoundFlowDeckPlayback)_deck.Playback).StemProvider);
         Assert.Equal(_deck.PlaybackSpeed, stems.RequestedSpeed);
         Assert.True(stems.KeyLockRequested);
     }

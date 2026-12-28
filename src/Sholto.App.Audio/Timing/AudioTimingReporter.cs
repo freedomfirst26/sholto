@@ -7,10 +7,12 @@ namespace Sholto.App.Audio.Timing;
 
 /// <summary>One log line per <see cref="AudioTimingOptions.ReportInterval"/>: callbacks, callbacks over the deadline, the callback
 /// time and the gap between callbacks as p50 / p99 / p99.9 / max, late wake-ups, and the garbage collector's pause time and collection
-/// counts (a managed audio callback stops for every GC pause).</summary>
-public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, ILog log) : IAudioTimingReporter
+/// counts (a managed audio callback stops for every GC pause), and the longest single runtime stop with how many stops were for garbage
+/// collection and how many were not.</summary>
+public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, IRuntimeStopWatcher stopWatcher, ILog log) : IAudioTimingReporter
 {
     private readonly AudioTimingOptions _options = options.Value;
+    private readonly IRuntimeStopWatcher _stopWatcher = stopWatcher;
     private readonly ILog _log = log;
     private readonly object _gate = new();
     private Timer? _timer;
@@ -25,6 +27,7 @@ public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, IL
             _timer?.Dispose();
             _source = source;
             _pauseAtLastReport = GC.GetTotalPauseDuration();
+            _stopWatcher.Start();
             _timer = new Timer(_ => Report(), null, _options.ReportInterval, _options.ReportInterval);
         }
     }
@@ -38,25 +41,29 @@ public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, IL
             _timer = null;
         }
         Report();
+        _stopWatcher.Stop();
     }
 
     private void Report()
     {
         AudioTimingSummary? summary;
         TimeSpan pause, pauseSince;
+        RuntimeStops stops;
         lock (_gate)
         {
             summary = _source?.Invoke();
             pause = GC.GetTotalPauseDuration();
             pauseSince = pause - _pauseAtLastReport;
             _pauseAtLastReport = pause;
+            stops = _stopWatcher.Take();
         }
         if (summary is null) return;
-        _log.Info(Format(summary, pause, pauseSince, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)));
+        _log.Info(Format(summary, pause, pauseSince, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2), stops));
     }
 
     /// <summary>The line itself, split out so a test can pin its shape.</summary>
-    internal string Format(AudioTimingSummary s, TimeSpan gcPauseTotal, TimeSpan gcPauseSinceLast, int gen0, int gen1, int gen2)
+    internal string Format(AudioTimingSummary s, TimeSpan gcPauseTotal, TimeSpan gcPauseSinceLast, int gen0, int gen1, int gen2,
+        RuntimeStops stops)
     {
         var line = new StringBuilder("audio timing: ");
         var c = CultureInfo.InvariantCulture;
@@ -66,6 +73,7 @@ public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, IL
         line.Append(c, $"{s.LateCallbacks} late (gap over {_options.LateGapBufferMultiple:0.#}x buffer) ");
         if (s.AudioThreadAllocatedBytes >= 0) line.Append(c, $"| audio thread allocated +{s.AudioThreadAllocatedBytes} B since its first callback ");
         line.Append(c, $"| GC pause {gcPauseTotal.TotalMilliseconds:0} ms total (+{gcPauseSinceLast.TotalMilliseconds:0} this interval), collections gen0={gen0} gen1={gen1} gen2={gen2}");
+        line.Append(c, $" | runtime stops longest {stops.LongestMs:0.0} ms, {stops.GcStops} for GC, {stops.OtherStops} other this interval");
         return line.ToString();
     }
 }

@@ -21,7 +21,7 @@ public class LoopWrapSuspendTests
         var analysis = new TrackAnalysis();
         var beats = Enumerable.Range(0, 80).Select(i => i * 0.5).ToArray();
         analysis.Set(new BasicAnalysis(null!, 120, beats, beats.Where((_, i) => i % 4 == 0).ToArray()));
-        var looping = new DeckLooping(() => _stems, () => analysis, () => _positionFrames, () => 40L * Rate,
+        var looping = new DeckLooping(new RecordingDeckPlayback(() => _stems), () => analysis, () => _positionFrames, () => 40L * Rate,
             Options.Create(new LoopOptions()), new RecordingLogFactory().Create("Deck"));
         looping.EnableBeatLoop(1);
         Assert.NotNull(looping.ActiveLoop);
@@ -136,7 +136,7 @@ public class LoopWrapSuspendTests
     [Fact]
     public void Suspending_with_no_loop_does_nothing()
     {
-        var looping = new DeckLooping(() => _stems, () => new TrackAnalysis(), () => _positionFrames, () => 40L * Rate,
+        var looping = new DeckLooping(new RecordingDeckPlayback(() => _stems), () => new TrackAnalysis(), () => _positionFrames, () => 40L * Rate,
             Options.Create(new LoopOptions()), new RecordingLogFactory().Create("Deck"));
 
         looping.SetWrapSuspended(true);

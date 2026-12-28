@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "color-filter",
+  "description": "Colour filter: bypass, full low-pass, bypass, full high-pass.",
+  "level": "maths",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "filter", "param": 0, "value": 0.0},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "filter", "param": 0, "value": 0.5},
+    {"op": "render", "frames": 5760},
+    {"op": "set_effect_param", "deck": 0, "effect": "filter", "param": 0, "value": 1.0},
+    {"op": "render", "frames": 5760}
+  ]
+}

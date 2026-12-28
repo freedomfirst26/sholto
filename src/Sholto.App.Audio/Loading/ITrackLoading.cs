@@ -2,18 +2,13 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Samples;
-using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Loading;
 
 /// <summary>
-/// Load a track onto a deck, tear it down again, and wire the SoundFlow graph
-/// (mixer + post-mix effect chain) that carries it. Extracted out of
-/// <see cref="Deck"/> — see <see cref="TrackLoading"/> for the implementation
-/// and, in particular, why it owns the live <c>SoundPlayer</c>/data-provider
-/// state that other Deck components only ever see through an accessor.
+/// Load a track onto a deck and take it off again. Extracted out of
+/// <see cref="Deck"/> — see <see cref="TrackLoading"/> for the implementation.
 /// </summary>
 public interface ITrackLoading
 {
@@ -55,11 +50,6 @@ public interface ITrackLoading
 
     /// <summary>Eject the current track: stop playback, detach the SoundPlayer, clear analysis.</summary>
     void Unload();
-
-    /// <summary>Build the deck's own mixer and the ordered post-mix effect
-    /// chain (EQ → filter → echo) on top of it. Must be called once before
-    /// <see cref="LoadStreaming"/>/<see cref="Load"/> will accept a track.</summary>
-    void AttachEngine(SfEngine engine, AudioFormat format);
 
     /// <summary>
     /// Layered analysis cache (memory → db → compute). Constructor-injected —
