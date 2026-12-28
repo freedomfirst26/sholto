@@ -39,7 +39,6 @@ public class CommandHandlersFactoryTests
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
         // The AI assistant switch is the host's own, registered beside it (AssistantAccessRegistrationTests in Sholto.Host.Tests).
         registry.Register<Sholto.Data.Assistant.SetAssistantAccess>(new IgnoredAssistantAccess());
-        // The sound engine switch is the host's too.
         // Problem reports are written by the App's handler, which the host registers on the bus with the logs folder (ProblemReportRegistrationTests in Sholto.Host.Tests).
         registry.Register<Sholto.Data.ProblemReports.SaveProblemReport>(new Sholto.App.ProblemReports.ProblemReportHandler(
             new ProblemReports.ScriptedReportWriter(), bus, new ImmediateAppThread(), new RecordingLogFactory()));
@@ -71,7 +70,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(119, commands.Count);
+        Assert.Equal(118, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

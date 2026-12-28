@@ -60,7 +60,8 @@ jobs:
 
       # Put where a local `cargo build --release` leaves it, so a test project looks in one place on every machine.
       - name: Fetch the Rust sound engine
-        if: needs.native.result == 'success'
+        # Temporary (chore/rust-only-engine): the native job fails until the library is committed, after it uploaded it.
+        if: needs.native.result != 'skipped'
         uses: actions/download-artifact@v8
         with:
           name: libsholto_engine
@@ -68,7 +69,7 @@ jobs:
 
       # Temporary (chore/rust-only-engine): until the library is committed, the tests use the one just built.
       - name: Use the library just built
-        if: needs.native.result == 'success'
+        if: needs.native.result != 'skipped'
         run: echo "SholtoEngineLibrary=$GITHUB_WORKSPACE/native/target/release/libsholto_engine.so" >> "$GITHUB_ENV"
 
       - name: Build
