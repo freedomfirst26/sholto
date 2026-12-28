@@ -338,14 +338,6 @@ jobs:
           path: native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
           if-no-files-found: error
 
-      # The committed library is the one that ships: its file and its sources must match engine.lock, and building these
-      # sources again must give the same bytes. When they differ, commit the libsholto_engine uploaded above.
-      - name: The committed library is this build
-        if: ${{ !cancelled() }}
-        run: |
-          python3 tools/dev/engine_lib.py check
-          cmp native/prebuilt/linux-x64/libsholto_engine.so native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
-
       - name: Fetch what the C# engine puts out
         if: ${{ !inputs.build_only }}
         uses: actions/download-artifact@v8
@@ -381,6 +373,14 @@ jobs:
         env:
           SHOLTO_FUZZ_SECONDS: '180'
         run: cargo test --release --locked --manifest-path native/fuzz/Cargo.toml -- --nocapture
+
+      # The committed library is the one that ships: its file and its sources must match engine.lock, and building these
+      # sources again must give the same bytes. When they differ, commit the libsholto_engine uploaded above.
+      - name: The committed library is this build
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/dev/engine_lib.py check
+          cmp native/prebuilt/linux-x64/libsholto_engine.so native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
 
   # A short run of each fuzz target. cargo-fuzz needs nightly, so this is the one job that does not use the release above.
   fuzz-smoke:
