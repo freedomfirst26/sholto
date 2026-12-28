@@ -2,8 +2,8 @@
 
 The app's sound comes from here. Building the app needs no Rust: the built library is committed in `prebuilt/`, and CI
 checks that these sources build to it ([developers](../docs/developers.md#changing-the-engine-the-committed-library)).
-The tests compare with the earlier C# engine's output: unpack `tests/golden-corpus/vectors.zip` into
-`tests/golden-corpus/vectors` first.
+The tests compare with the earlier C# engine's output: unpack `tests/golden-corpus/vectors.zip` into a
+`vectors` folder beside it first.
 
 | Folder | What it is |
 |---|---|

@@ -56,10 +56,7 @@ gh api 'repos/freedomfirst26/sholto/pulls?base=main&head=freedomfirst26:develop&
   dotnet test --solution Sholto.slnx -c Release --no-build
   ```
   No test is known to fail every time: the three gesture and guide tests this file used to excuse now pass, so a
-  failure there blocks the release. One is known to fail now and then on a busy machine:
-  `SincVarispeedQualityTests.A_callback_costs_under_5_percent_of_its_budget` (CPU time, mostly stems at speed 8). Run its
-  class again alone (`dotnet test --project tests/Sholto.App.Audio.Tests -c Release --no-build --filter-class "*SincVarispeedQualityTests"`);
-  it only counts as flaky if it passes there.
+  failure there blocks the release.
 
   Any other failure blocks the release. A flaky failure in CI still turns the required check red: re-run the failed
   job (section 4), never skip the test.

@@ -74,7 +74,7 @@ public sealed class HeadlessHost(
     public HeadlessSession RunScenario(BenchScenario scenario, string outWavPath)
     {
         var gestures = _gestureHostFactory.CreateForRender();
-        var (headless, session) = OpenCore(gestures);
+        var (headless, session) = OpenCore(gestures, brakeAdvance: null);
 
         using var render = new RenderSession(_renderer, headless.Engine, _deckFactory.DeckFormat, outWavPath);
         var decks = new Dictionary<int, Deck> { [1] = session.Deck1, [2] = session.Deck2 };
@@ -90,20 +90,20 @@ public sealed class HeadlessHost(
         return session;
     }
 
-    public HeadlessSession Open() => OpenCore(_gestureHostFactory.Create()).Session;
+    public HeadlessSession Open() => OpenCore(_gestureHostFactory.Create(), _deckAdvance).Session;
 
     public HeadlessRender OpenRender()
     {
-        var (headless, session) = OpenCore(_gestureHostFactory.CreateForRender());
+        var (headless, session) = OpenCore(_gestureHostFactory.CreateForRender(), brakeAdvance: null);
         return new HeadlessRender(session, headless.Engine);
     }
 
-    private (HeadlessCore Core, HeadlessSession Session) OpenCore(GestureHost gestures)
+    private (HeadlessCore Core, HeadlessSession Session) OpenCore(GestureHost gestures, IDeckAdvance? brakeAdvance)
     {
         var headless = _coreFactory.Build();
         _stackFactory.Build(headless.Core, gestures, _appThread);
         var driver = new HeadlessScenarioDriver(
-            headless.Core, gestures, [headless.Deck1, headless.Deck2], _gestureFactory, _snapshot, _diff);
+            headless.Core, gestures, [headless.Deck1, headless.Deck2], _gestureFactory, _snapshot, _diff, brakeAdvance);
         return (headless, new HeadlessSession(headless.Core, headless.Deck1, headless.Deck2, gestures, driver));
     }
 }
