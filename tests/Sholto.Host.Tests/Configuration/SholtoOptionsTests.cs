@@ -46,15 +46,15 @@ public class SholtoOptionsTests
     }
 
     [Fact]
-    public void Set_lists_are_off_by_default_and_switched_on_from_settings_json()
+    public void Set_lists_are_on_by_default_and_switched_off_from_settings_json()
     {
         var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
         try
         {
             var reader = new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path);
-            Assert.False(reader.Read().SetLists);
-            File.WriteAllText(path, "{ \"Features\": { \"SetLists\": true } }");
             Assert.True(reader.Read().SetLists);
+            File.WriteAllText(path, "{ \"Features\": { \"SetLists\": false } }");
+            Assert.False(reader.Read().SetLists);
             Assert.True(reader.Read().PhraseTransitions);   // on by default, and following a set needs it
         }
         finally { File.Delete(path); }

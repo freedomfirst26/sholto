@@ -34,7 +34,7 @@ Have a different controller? Only the FLX4 works in today's download. [Tell us w
 | Feature | What it does |
 |---|---|
 | **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
-| **Bring your own AI** | Ask the AI assistant you already use for songs of yours that fit, a track on deck 2 in sync, or a hot cue on the drop, and it does it in the open app. You choose and you play. Nothing connects until you connect it, with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) <br><kbd>Coming soon</kbd> Pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. <!-- BYO-AI launch: remove the Coming soon chip --> |
+| **Bring your own AI** | Ask the AI assistant you already use for songs of yours that fit, a track on deck 2 in sync, or a hot cue on the drop, and it does it in the open app. You choose and you play. Nothing connects until you connect it, with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) Or pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. |
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
@@ -45,7 +45,7 @@ Have a different controller? Only the FLX4 works in today's download. [Tell us w
 | **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Start the next track on the phrase, in time, with markers that count down your mix. |
 | **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
 | **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
-| **Set lists** (optional, off by default) | A saved running order with every join planned: ask your AI assistant for one, adjust it on screen, then play it. You load, queue and mix each song; Sholto starts it on its planned bar. |
+| **Set lists** | A saved running order with every join planned: ask your AI assistant for one, adjust it on screen, then play it. You load, queue and mix each song; Sholto starts it on its planned bar. |
 | **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
 | **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
 | **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |

@@ -164,11 +164,10 @@
           <div class="foot"><span class="say">You ask. Sholto does it.</span><span class="real">Real app, made-up songs, waits cut short</span></div>
         </figure>
       </div>
-      <p class="fine">There is no assistant inside Sholto: you choose it, and nothing connects until you connect it. A switch in Settings turns it off. It works the Sholto app, not your controller, and it can’t hear the music. Once connected, it can read your songs and decks, and what it reads goes to the service behind it.</p>
+      <p class="fine">There is no assistant inside Sholto: you choose it, and nothing connects until you connect it. A switch in Settings turns it off. It works the Sholto app, not your controller, and it can’t hear the music. Once connected, it can read your songs, sets and decks, and what it reads goes to the service behind it.</p>
 
-      <!-- BYO-AI launch: remove the "Coming soon" chip and the line under the drawing; add "sets" to what it reads, above -->
       <div class="next" id="set-lists">
-        <div class="eyebrow"><span class="soon">Coming soon</span> Set lists</div>
+        <div class="eyebrow">Set lists</div>
         <h3 class="split">Talk your set into shape</h3>
         <p>Pick your songs and say how the set should run. The AI assistant you already use lays it out and plans the joins. You change what you don’t like, and you play it.</p>
         <div class="duo">
@@ -202,7 +201,7 @@
             <div class="foot"><span>Drag a song. Click a join. It’s your set.</span></div>
           </figure>
         </div>
-        <p class="fine">This is a drawing of what is coming: set lists and planned joins are not in Sholto yet.</p>
+        <p class="fine">This is a drawing, with made-up songs. Sholto starts each song on the bar you planned; you load it, queue it and do the mix.</p>
       </div>
     </div>
   </section>
@@ -469,8 +468,7 @@ dotnet run -c Release --project src/Sholto.Host</pre>
         <details><summary>Does it run on Windows or macOS?</summary><div><p>No. Sholto runs on 64-bit Linux only.</p></div></details>
         <details><summary>What music does it play?</summary><div><p>mp3, FLAC, WAV, AIFF and M4A/AAC from your own music folder. It analyses each track once for beats, tempo and key, then remembers.</p></div></details>
         <details><summary>Something did not install. How do I check?</summary><div><p>On Linux, run <code>./sholto-setup verify</code> in <code>~/sholto</code>. It runs each tool for real and tells you which one is broken and what you lose without it. In the app, the status dot turns amber and lists the same.</p></div></details>
-        <!-- BYO-AI launch: the assistant part becomes "You can connect one you already use to help lay out your set lists."; add "sets" to what it reads -->
-        <details><summary>Does Sholto have AI in it?</summary><div><p>There is no AI assistant in it, and nothing in it picks or mixes your songs. The beat finder and the stem splitter are trained models that run on your own computer. You can connect an assistant you already use: today it can find songs in your library, load and sync the decks and set your cues when you ask, and help with laying out your set lists is coming. Nothing connects until you do, and you can switch it off in Settings. What the assistant reads (song titles, artists, tags, file locations and your decks) goes to the service behind it.</p></div></details>
+        <details><summary>Does Sholto have AI in it?</summary><div><p>There is no AI assistant in it, and nothing in it picks or mixes your songs. The beat finder and the stem splitter are trained models that run on your own computer. You can connect an assistant you already use: it can find songs in your library, load and sync the decks, set your cues and help lay out your set lists when you ask. Nothing connects until you do, and you can switch it off in Settings. What the assistant reads (song titles, artists, tags, file locations, your sets and your decks) goes to the service behind it.</p></div></details>
         <details><summary>How do I update?</summary><div><p>Run the same install command again. It skips the download if you already have the newest release, and keeps the app-menu entry up to date.</p></div></details>
       </div>
     </div>
