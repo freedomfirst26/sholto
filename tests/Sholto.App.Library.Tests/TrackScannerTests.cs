@@ -31,6 +31,29 @@ public class TrackScannerTests
     }
 
     [Fact]
+    public async Task Scan_DirectoryWithAacFile_ReturnsOneTrackWithTitle()
+    {
+        if (!IsFfmpegAvailable())
+        {
+            // ffmpeg generates the test fixture; skip on a machine without it.
+            return;
+        }
+
+        var dir = Directory.CreateTempSubdirectory("sholto_test_");
+        try
+        {
+            var aacPath = Path.Combine(dir.FullName, "test.aac");
+            CreateSineM4aFixture(aacPath);
+
+            var tracks = await new TrackScanner(new FileRatingScale()).ScanAsync(dir.FullName);
+
+            Assert.Single(tracks);
+            Assert.False(string.IsNullOrWhiteSpace(tracks[0].Title));
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task Scan_FileWithGenreTag_ReadsGenre()
     {
         if (!IsFfmpegAvailable()) return;
