@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Decks;
 using Sholto.App.Dsp;
@@ -21,7 +22,8 @@ namespace Sholto.Interface.Bench.Scenario;
 /// them leave it null and get a clear <see cref="NotSupportedException"/> instead
 /// of a silent no-op.
 /// </summary>
-public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, ScenarioRunner.AdvanceTime advance, ICrossfadeCurve crossfade)
+public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, ScenarioRunner.AdvanceTime advance, ICrossfadeCurve crossfade,
+    IAudioFileDecoder decoder)
 {
     /// <summary>Advance playback time by this much. For <c>render</c> this pulls
     /// and writes real frames through the mix router; for <c>state</c>/<c>ui</c>
@@ -32,6 +34,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
 
     private readonly IReadOnlyDictionary<int, Deck> _decks = decks;
     private readonly AdvanceTime _advance = advance;
+    private readonly IAudioFileDecoder _decoder = decoder;
     private readonly Dictionary<int, float> _channelGain = new();
     private readonly Dictionary<int, float> _crossfadeGain = new();
 
@@ -121,9 +124,10 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
 
     private void Load(int deckId, Deck deck, string filePath)
     {
+        var samples = _decoder.Decode(filePath);
         if (Sessions is { } sessions)
-            sessions.DeckFor(deckId - 1).LoadStreaming(new Track(filePath, Path.GetFileNameWithoutExtension(filePath), "", TimeSpan.Zero), filePath);
-        else deck.LoadStreaming(filePath);
+            sessions.DeckFor(deckId - 1).LoadTrack(new Track(filePath, Path.GetFileNameWithoutExtension(filePath), "", TimeSpan.Zero), filePath, samples);
+        else deck.Load(filePath, samples, AudioFileDecoder.TargetSampleRate);
     }
 
     private Deck DeckFor(int id) =>

@@ -2,9 +2,7 @@ using Sholto.App.Audio.Effects;
 
 namespace Sholto.App.Audio.Tempo;
 
-/// <summary>Tempo-derived arithmetic shared by <see cref="EchoEffect"/> and
-/// <see cref="BeatRepeatEffect"/>. Control-thread only: never called from
-/// <c>Process</c>.</summary>
+/// <summary>Tempo-derived arithmetic. Control-thread only.</summary>
 public interface ITempoMath
 {
     /// <summary>Beat count at a tempo to a sample count, clamped to

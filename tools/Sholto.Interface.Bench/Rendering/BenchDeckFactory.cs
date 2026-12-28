@@ -24,8 +24,6 @@ using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Processing;
 using Sholto.App.Audio;
 using Sholto.App.Audio.TimeStretch;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -36,17 +34,8 @@ namespace Sholto.Interface.Bench.Rendering;
 /// rather than duplicating Deck-construction knowledge that now lives in
 /// <see cref="DeckFactory"/>.
 ///
-/// Deck's analysis-provider/reporter/cache hooks are now constructor
-/// parameters (no half-built Deck is possible any more — see
-/// <see cref="DeckFactory"/>'s doc comment), so Bench must supply real,
-/// never-null objects here too. It still deliberately does NOT wire them up
-/// to anything real: Bench always loads via <c>Deck.LoadStreaming</c>, whose
-/// background analysis kick-off decodes through <see cref="NoOpAudioFileDecoder"/>
-/// first and always throws there (caught and logged, not thrown further — see
-/// <see cref="NoOpAudioFileDecoder"/>'s doc), so <see cref="Deck.AnalysisProvider"/> and
-/// the caches are never actually reached. Analysis was never part of what
-/// this harness renders or measures, so an empty/no-op provider and the
-/// shared null-object caches are all it needs.
+/// Analysis is never part of what this harness renders or measures, so an empty provider and the shared
+/// null-object caches are all a deck needs: the analysis a load starts fails there, and is logged.
 /// </summary>
 /// <param name="decoder">The no-op decoder every deck is built with.</param>
 /// <param name="stemStep">The no-op stem analysis step inside every deck's StemAnalysisStage.</param>
@@ -61,46 +50,15 @@ public sealed class BenchDeckFactory(IAudioFileDecoder decoder, IStemAnalysisSte
     private readonly IKeyAnalysisStore _keyStore = keyStore;
     private readonly ILogFactory _logs = logs;
     private readonly BeatgridFactory _beatgrids = new();
-    // Providers stretch at the default KeyLockOptions (each gets its own stretcher), and every deck
-    // starts with Key lock at its default (on), as SholtoOptions registers it.
-    private readonly PlaybackProviderFactory _playbackProviders = new(Options.Create(new LoopOptions()), Options.Create(new VarispeedOptions()),
-        new KeyLockStretcherFactory(Options.Create(new KeyLockOptions())), Options.Create(new KeyLockOptions()));
+    // Every deck starts with Key lock at its default (on), as SholtoOptions registers it.
     private readonly IOptions<KeyLockOptions> _keyLock = Options.Create(new KeyLockOptions());
 
-    // The reverb, flanger and filter sweep at their defaults, as SholtoOptions registers them.
-    private readonly IOptions<PadEffectOptions> _padEffects = Options.Create(new PadEffectOptions());
-
-    /// <summary>The format every Bench deck is attached with: 48 kHz stereo F32,
-    /// the same deck format <see cref="AudioEngine"/> uses.</summary>
-    public AudioFormat DeckFormat { get; } = new()
-    {
-        SampleRate = AudioFileDecoder.TargetSampleRate,
-        Channels = 2,
-        Format = SampleFormat.F32,
-    };
-
-    // Real instances, same reasoning as WaveformPeakAnalyzer just below: these
-    // are pure compute (no subprocess/DB), so Bench doesn't need a fake, just
-    // an object to satisfy the now constructor-injected ports (pass 3v,
-    // 2026-09-12) — Deck.LoadStreaming's background analysis kick-off never
-    // reaches them either (see class doc above), so what's passed here never
-    // actually runs.
-    public IDeckPorts Create() => new DeckPorts(CreateDeck());
-
-    /// <summary>The concrete Deck, for Bench (a composition root) which needs internals and AttachEngine.</summary>
-    public Deck CreateDeck() => CreateDeck(
-        // The same effect chain the real app composes (SholtoStackFactory), so Bench renders through identical
-        // trim -> EQ -> pad FX -> COLOR filter.
-        new SoundFlowDeckPlaybackFactory(
-            new DeckEffectFactory(new TempoMath(), Options.Create(new TrimOptions()), Options.Create(new EffectDriveOptions()), _padEffects).DeckChain,
-            _playbackProviders, decoder, _logs).Create(0));
+    /// <summary>The format every Bench deck plays: 48 kHz stereo, the engine's.</summary>
+    public BenchFormat DeckFormat { get; } = new(AudioFileDecoder.TargetSampleRate, 2);
 
     public Deck CreateDeck(IDeckPlayback playback) => new(
         decoder,
-        // stemStep.IsAvailable is false (NoOpStemAnalysisStep), the same path a
-        // stem worker-less machine takes. Never reached anyway: Deck.LoadStreaming's
-        // background analysis kick-off decodes through NoOpAudioFileDecoder first,
-        // which always throws (see class doc above).
+        // stemStep.IsAvailable is false (NoOpStemAnalysisStep), the same path a stem worker-less machine takes.
         new StemAnalysisStage(
             stemStep,
             new StemDecoder(decoder, new PoolBackgroundWork(), new BufferPool<float>(Options.Create(new BufferPoolOptions())), new StemManifestFile()),

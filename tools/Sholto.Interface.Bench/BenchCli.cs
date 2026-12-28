@@ -12,8 +12,6 @@ using Sholto.Interface.Bench.State;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Engines;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.Interface.Bench;
 
@@ -29,42 +27,25 @@ namespace Sholto.Interface.Bench;
 /// (the one forced static) composes them and runs <c>new BenchCli(...).Run(args)</c>.</para>
 /// </summary>
 /// <param name="scenarioFactory">Creates validated scenarios from scenario files.</param>
-/// <param name="offlineRenderer">Renders decks to a WAV.</param>
 /// <param name="soundMeter">Measures a WAV through ffmpeg.</param>
-/// <param name="benchDeck">Builds the offline engine and decks.</param>
-/// <param name="deckAdvance">Advances deck position without rendering.</param>
-/// <param name="headlessHost">Builds the headless graph and runs scenarios against it.</param>
+/// <param name="graph">What the commands that play sound run on: decks, renderer, headless core, latency and load stall.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
-/// <param name="channelTest">Plays a tone on one output channel of a 4-channel device.</param>
 /// <param name="autoGain">Proves auto gain levels two tracks of different loudness.</param>
-/// <param name="loadStall">Measures whether loading a track and its stems on one deck stalls the other deck's audio.</param>
-/// <param name="exportVectors">Writes the reference vectors the Rust sound engine is checked against.</param>
-/// <param name="playScript">Plays engine scenario scripts, for comparing the two sound engines.</param>
-/// <param name="soak">Runs an engine for a long time under garbage-collector load.</param>
+/// <param name="soak">Runs the engine for a long time under garbage-collector load.</param>
 /// <param name="scratch">Measures one platter wind.</param>
-/// <param name="nativeGraphs">What <c>--engine native</c> runs on; the other collaborators are the C# engine's.</param>
-/// <param name="engines">Reads <c>--engine</c>.</param>
+/// <param name="decoder">Decodes the tracks a scenario loads.</param>
 internal sealed class BenchCli(
     IScenarioFactory scenarioFactory,
-    IOfflineRenderer offlineRenderer,
     ISoundMeter soundMeter,
-    IBenchDeck benchDeck,
-    IDeckAdvance deckAdvance,
-    IHeadlessHost headlessHost,
+    BenchGraph graph,
     ICrossfadeCurve crossfade,
-    IInputLatencyBenchmark latency,
     IBeatsCommand beats,
     Stems.IStemsCommand stems,
     IPhrasesCommand phrases,
-    Channels.IChannelTestCommand channelTest,
     AutoGain.IAutoGainCommand autoGain,
-    LoadStall.ILoadStallCommand loadStall,
-    Vectors.IExportVectorsCommand exportVectors,
-    Scripts.IPlayScriptCommand playScript,
     Soak.ISoakCommand soak,
     Scratch.IScratchCommand scratch,
-    IBenchGraphFactory nativeGraphs,
-    EngineArgument engines)
+    IAudioFileDecoder decoder)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -84,15 +65,12 @@ internal sealed class BenchCli(
                 "measure" => Measure(args[1..]),
                 "state" => StateDump(args[1..]),
                 "headless" => Headless(args[1..]),
-                "latency" => Latency(args[1..]),
+                "latency" => Latency(),
                 "beats" => beats.Run(args[1..]),
                 "stems" => stems.Run(args[1..]),
                 "phrases" => phrases.Run(args[1..]),
-                "channel-test" => channelTest.Run(args[1..]),
                 "autogain" => autoGain.Run(args[1..]),
-                "load-stall" => Graph(args[1..]).LoadStall.Run(args[1..]),
-                "export-vectors" => exportVectors.Run(args[1..]),
-                "play-script" => playScript.Run(args[1..]),
+                "load-stall" => graph.LoadStall.Run(args[1..]),
                 "soak" => soak.Run(args[1..]),
                 "scratch" => scratch.Run(args[1..]),
                 "-h" or "--help" => Usage(),
@@ -106,10 +84,6 @@ internal sealed class BenchCli(
         }
     }
 
-    private BenchGraph Graph(string[] args) => engines.Read(args) == AudioEngineKind.Native
-        ? nativeGraphs.Create()
-        : new BenchGraph(benchDeck, offlineRenderer, headlessHost, latency, loadStall);
-
     private int Usage() { PrintUsage(); return 0; }
     private int Unknown(string cmd) { Console.Error.WriteLine($"unknown subcommand '{cmd}'"); PrintUsage(); return 1; }
 
@@ -120,13 +94,13 @@ internal sealed class BenchCli(
 
             Usage:
               render     --track <path> [--track2 <path>] [--gain1 <0..1>] [--gain2 <0..1>]
-                          --duration <seconds> --out <wav-path> [--channels 2|4] [--engine managed|native]
-                       or --scenario <json> --out <wav-path> [--channels 2|4] [--engine managed|native]
+                          --duration <seconds> --out <wav-path> [--channels 2|4]
+                       or --scenario <json> --out <wav-path> [--channels 2|4]
               measure    --wav <path>
               state      --track <path> [--track2 <path>] [--gain1 <0..1>] [--gain2 <0..1>]
                           [--seconds <n>]   (loads + runs the scenario for <n> seconds, then dumps state)
                        or --scenario <json>
-              headless   --scenario <json> [--out <wav-path>] [--engine managed|native]   (builds the headless core + controller input stack, no window;
+              headless   --scenario <json> [--out <wav-path>]   (builds the headless core + controller input stack, no window;
                           runs the scenario and prints deck state + what each scan/gesture/midi step
                           actually changed; --out also renders the mix to a WAV)
               beats      <file> [-o out.beats]   (built-in beat tracker, decoded like the app; writes TIME<TAB>BEAT_NUMBER lines)
@@ -135,21 +109,16 @@ internal sealed class BenchCli(
               phrases    [--crate NAME] [--db PATH]   (measures the phrase-section analyser against your Memory markers in a crate,
                           default phrase-truth; opens the library read-only; prints a row per label, the detections with
                           no label, hit rates, bar-error and phase-error histograms and the warning metric)
-              channel-test --channel <1-4> [--device "<name>"] [--seconds 3] [--exclusive]   (plays 440 Hz on that output channel only of
-                          a 4-channel device, default the first reporting 4+ channels; prints the device and share mode)
-              load-stall [--dir <fixture folder>] [--gc-policy-off] [--engine managed|native]   (deck 1 plays in real time while deck 2 loads a 5-minute track and
+              load-stall [--dir <fixture folder>] [--gc-policy-off]   (deck 1 plays in real time while deck 2 loads a 5-minute track and
                          its stems 3 times; prints late callbacks, longest gap and each load's GC pause; exit 1 on a late callback)
               autogain   --track <a> --track2 <b> --out-dir <dir> [--duration 20]   (measures both with the app's loudness analyser,
                           plays each through a deck with auto gain off then on, measures the WAVs with ffmpeg ebur128;
                           exit 0 when the two land within 1 LU with auto gain on)
-              export-vectors --out <dir>   (writes the sound units' inputs and outputs for the Rust port to check itself against)
-              play-script <script.json | folder> --out <dir> [--engine managed|native]   (plays engine scenario scripts and writes
-                          <name>.f32 and <name>.state.f64 for each, to compare with the Rust command line tool's)
-              soak       [--engine managed|native] [--decks 4] [--hours N | --minutes N] [--load garbage|lasting|track|heavy|all]
-                          (runs an engine under .NET garbage-collector load and counts faults, dropped orders and late blocks)
-              scratch    [--rate -1] [--seconds 2] [--stems] [--key-lock] [--out <wav>] [--engine managed|native]
+              soak       [--decks 4] [--hours N | --minutes N] [--load garbage|lasting|track|heavy|all]
+                          (runs the engine under .NET garbage-collector load and counts faults, dropped orders and late blocks)
+              scratch    [--rate -1] [--seconds 2] [--stems] [--key-lock] [--out <wav>]
                           (winds the platter through the real controller path and prints how steadily the audio followed)
-              latency    [--engine managed|native] (10,000 jog turns controller -> command -> platter accumulation + per-frame
+              latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 
             Window-driving verbs (ui, screenshot) are in the MainUI harness tool.
@@ -170,10 +139,9 @@ internal sealed class BenchCli(
     private int Render(string[] args)
     {
         var opt = ParseFlags(args);
-        var graph = Graph(args);
         string outPath = Require(opt, "out");
         int channels = int.Parse(opt.GetValueOrDefault("channels", "2"), System.Globalization.CultureInfo.InvariantCulture);
-        var deviceFormat = new AudioFormat { SampleRate = AudioFileDecoder.TargetSampleRate, Channels = channels, Format = SampleFormat.F32 };
+        var deviceFormat = new BenchFormat(AudioFileDecoder.TargetSampleRate, channels);
 
         if (opt.TryGetValue("scenario", out var scenarioPath))
         {
@@ -228,11 +196,12 @@ internal sealed class BenchCli(
         if (opt.TryGetValue("scenario", out var scenarioPath))
         {
             var scenario = scenarioFactory.CreateFromFile(scenarioPath);
-            var engine = benchDeck.CreateEngine();
-            var deck1 = benchDeck.Create(engine);
-            var deck2 = benchDeck.Create(engine);
+            var engine = graph.BenchDeck.CreateEngine();
+            var deck1 = graph.BenchDeck.Create(engine);
+            var deck2 = graph.BenchDeck.Create(engine);
             var decks = new Dictionary<int, Deck> { [1] = deck1, [2] = deck2 };
-            var runner = new ScenarioRunner(decks, advance: span => deckAdvance.Advance(decks.Values, span), crossfade);
+            var runner = new ScenarioRunner(decks, advance: span => graph.DeckAdvance.Advance(decks.Values, span), crossfade,
+                decoder);
             runner.Run(scenario);
 
             var scenarioState = new BenchState
@@ -250,14 +219,13 @@ internal sealed class BenchCli(
         float gain2 = ParseFloat(opt.GetValueOrDefault("gain2", "1.0"));
         double seconds = double.Parse(opt.GetValueOrDefault("seconds", "1.0"), System.Globalization.CultureInfo.InvariantCulture);
 
-        var directEngine = benchDeck.CreateEngine();
-        var directDeck1 = benchDeck.LoadAndPlay(directEngine, track1, gain1);
-        var directDeck2 = benchDeck.LoadAndPlay(directEngine, track2, gain2);
+        var directEngine = graph.BenchDeck.CreateEngine();
+        var directDeck1 = graph.BenchDeck.LoadAndPlay(directEngine, track1, gain1);
+        var directDeck2 = graph.BenchDeck.LoadAndPlay(directEngine, track2, gain2);
 
-        // Pull enough frames through each deck's own component to advance
-        // playback position by `seconds` — same "pull, don't wait" trick
-        // DeckAdvance now shares with the scenario runner's "wait" step.
-        deckAdvance.Advance([directDeck1, directDeck2], TimeSpan.FromSeconds(seconds));
+        // Render enough of the engine to move the decks on by `seconds`, as the
+        // scenario runner's "wait" step does.
+        graph.DeckAdvance.Advance([directDeck1, directDeck2], TimeSpan.FromSeconds(seconds));
 
         var state = new BenchState
         {
@@ -273,7 +241,7 @@ internal sealed class BenchCli(
     private int Headless(string[] args)
     {
         var opt = ParseFlags(args);
-        var host = Graph(args).HeadlessHost;
+        var host = graph.HeadlessHost;
         string scenarioPath = Require(opt, "scenario");
         var scenario = scenarioFactory.CreateFromFile(scenarioPath);
 
@@ -290,9 +258,9 @@ internal sealed class BenchCli(
         return 0;
     }
 
-    private int Latency(string[] args)
+    private int Latency()
     {
-        Console.WriteLine(JsonSerializer.Serialize(Graph(args).Latency.Run(), _jsonOptions));
+        Console.WriteLine(JsonSerializer.Serialize(graph.Latency.Run(), _jsonOptions));
         return 0;
     }
 

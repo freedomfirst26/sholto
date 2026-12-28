@@ -17,7 +17,7 @@ namespace Sholto.App.Audio.Stems;
 /// in time with it: <see cref="CheckedStemMixtureBalancer"/> makes sure of that first.</para>
 ///
 /// <para>The subtraction uses the same float order as
-/// <see cref="StemMixDataProvider"/>'s unity sum, <c>((drums + vocals) + bass) + other</c>,
+/// the engine's unity sum, <c>((drums + vocals) + bass) + other</c>,
 /// so the round trip error is one rounding of each add. Frames past the end of the
 /// mixture count as silence; frames past the shortest stem are not touched (the
 /// provider never plays them). The "other" buffer is rewritten in place: it is a fresh

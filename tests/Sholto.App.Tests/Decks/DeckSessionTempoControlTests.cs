@@ -150,7 +150,7 @@ public class DeckSessionTempoControlTests
         Assert.Equal(2.0, rig.Session.BpmMultiplier);
         Assert.Equal(1.0f, rig.Ports.Tempo.PlaybackSpeed);
 
-        rig.Session.LoadStreaming(SomeTrack, SomeTrack.FilePath, 0.5);
+        rig.Session.LoadTrack(SomeTrack, SomeTrack.FilePath, new float[8], 0.5);
         Assert.Equal(0.5, rig.Session.BpmMultiplier);
         Assert.Equal(1.0f, rig.Ports.Tempo.PlaybackSpeed);
 

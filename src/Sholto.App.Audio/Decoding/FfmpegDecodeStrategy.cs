@@ -9,7 +9,7 @@ namespace Sholto.App.Audio.Decoding;
 /// <summary>M4A/AAC, and the preferred decoder for MP3, WAV/AIFF and FLAC (the in-process
 /// decoders stay as fallbacks — see <see cref="AudioDecoderFactory"/>), via an external ffmpeg process. No in-process decoder in the
 /// current dependency set handles AAC on Linux: NAudio's AAC path needs
-/// MediaFoundation (Windows-only), and SoundFlow/miniaudio has no AAC decoder either.
+/// MediaFoundation (Windows-only), and miniaudio has no AAC decoder either.
 /// ffmpeg is already a required runtime dependency (installed by sholto-setup), so this shells out to it rather than pulling in a new library —
 /// the same subprocess pattern stem worker uses.
 /// ffmpeg decodes and resamples straight to the target format, so its stdout is

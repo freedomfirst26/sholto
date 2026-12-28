@@ -6,7 +6,7 @@ namespace Sholto.App.Audio.Native;
 /// duration = length / 2 / rate; time = (float)seconds clamped to [0, duration];
 /// index = (int)(time / duration * length); then down to a frame boundary and clamped to [0, length - 2].
 /// </summary>
-internal sealed class SoundFlowSeekRounding
+internal sealed class SeekRounding
 {
     private const int Channels = 2;
 

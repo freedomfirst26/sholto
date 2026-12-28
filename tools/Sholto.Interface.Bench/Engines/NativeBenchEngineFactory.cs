@@ -12,16 +12,14 @@ namespace Sholto.Interface.Bench.Engines;
 /// <summary>Builds Rust engines of two decks. The library is looked at when the first one is asked for, so composing Bench
 /// does not need it.</summary>
 /// <param name="deckFactory">Builds each deck over the native playback.</param>
-/// <param name="decoder">Decodes the files the decks load by path.</param>
 /// <param name="logs">Where the engine's warnings go.</param>
-public sealed class NativeBenchEngineFactory(IBenchDeckFactory deckFactory, IAudioFileDecoder decoder, ILogFactory logs)
+public sealed class NativeBenchEngineFactory(IBenchDeckFactory deckFactory, ILogFactory logs)
     : IBenchEngineFactory
 {
     // The app has two decks.
     private const int Decks = 2;
 
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
-    private readonly IAudioFileDecoder _decoder = decoder;
     private readonly ILogFactory _logs = logs;
     private readonly NativeBenchLibrary _library = new NativeBenchLibraryFactory().Create();
     private readonly List<NativeBenchEngine> _live = [];
@@ -35,7 +33,7 @@ public sealed class NativeBenchEngineFactory(IBenchDeckFactory deckFactory, IAud
             new DataBus(new BenchHandlerFailureSink()), log);
         var output = new NativeBenchOutput(session, pump, new NativeTimingReader(_library));
         session.Create();
-        var engine = new NativeBenchEngine(session, playbacks, output, _deckFactory, _decoder, e => _live.Remove(e));
+        var engine = new NativeBenchEngine(session, playbacks, output, _deckFactory, e => _live.Remove(e));
         _live.Add(engine);
         return engine;
     }

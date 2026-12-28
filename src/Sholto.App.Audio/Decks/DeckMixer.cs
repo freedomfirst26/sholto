@@ -27,8 +27,7 @@ namespace Sholto.App.Audio.Decks;
 internal sealed class DeckMixer : IDeckMixer, IDeckEffects
 {
     /// <summary>Assumed BPM before analysis has landed (or if analysis never
-    /// reports one). Shared with <see cref="EchoEffect"/> and
-    /// <see cref="BeatRepeatEffect"/> so a pre-analysis echo and a
+    /// reports one). Shared by the echo and the roll so a pre-analysis echo and a
     /// pre-analysis roll agree on tempo.</summary>
     internal const double DefaultBpm = 128.0;
 
@@ -77,8 +76,8 @@ internal sealed class DeckMixer : IDeckMixer, IDeckEffects
     }
 
     /// <summary>Apply Volume to the master-path gain. (Stem-level mute is
-    /// handled inside the data provider; the SoundPlayer itself stays at
-    /// unity — see SoundFlowDeckPlayback — so the
+    /// handled inside the data provider; the deck's own gain is applied
+    /// after the cue tap, so the
     /// headphone cue mix is genuinely pre-fader.)</summary>
     private void ApplyDeckGain()
     {
@@ -150,7 +149,7 @@ internal sealed class DeckMixer : IDeckMixer, IDeckEffects
     /// unconditionally: unlike the echo it has no persistent "engaged" state
     /// worth gating on (the roll is only ever live for the instant a pad is held),
     /// and recomputing its period is cheap — see
-    /// <see cref="BeatRepeatEffect.SetTempo"/> — so pushing it while
+    /// the engine's roll — so pushing it while
     /// disengaged is harmless and keeps it ready for the next press. Called
     /// from <see cref="SetEcho"/> on the on-transition, and again from
     /// <see cref="OnPlaybackSpeedChanged"/> / <see cref="OnAnalysisUpdated"/>
@@ -194,7 +193,7 @@ internal sealed class DeckMixer : IDeckMixer, IDeckEffects
         EchoActive = false;
     }
 
-    /// <summary>Request an audio-thread reset of every <see cref="DeckEffect"/>
+    /// <summary>Request an audio-thread reset of every effect
     /// in the chain (EQ, filter, echo, roll) and mark the echo inactive. The
     /// flush happens on the audio thread after a ~5 ms fade. No-op before
     /// the chain exists.</summary>

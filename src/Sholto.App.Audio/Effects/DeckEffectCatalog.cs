@@ -3,13 +3,11 @@ using Sholto.Data.Effects;
 namespace Sholto.App.Audio.Effects;
 
 /// <summary>
-/// The same table the effects of <see cref="DeckEffectFactory.DeckChain"/> carry in <see cref="DeckEffect.Params"/>,
-/// written out so that a caller needs no SoundFlow engine, format or effect object to read it. None of these ids, ranges
-/// or defaults depends on an options class: options change how an effect sounds, not its parameter rows.
+/// Every effect of a deck's chain and its parameter rows, as the sound engine builds them. None of these ids, ranges or
+/// defaults depends on an options class: options change how an effect sounds, not its parameter rows.
 ///
-/// DeckEffectCatalogTests builds the real chain and fails when this table differs from it, and when
-/// tests/golden-corpus/effect-catalog.json differs from this table. Change an effect's rows, this table and that file
-/// together.
+/// DeckEffectCatalogTests fails when tests/golden-corpus/effect-catalog.json differs from this table, and the engine's
+/// tests pin its chain to that file. Change an effect's rows, this table and that file together.
 /// </summary>
 public sealed class DeckEffectCatalog : IDeckEffectCatalog
 {
@@ -48,7 +46,7 @@ public sealed class DeckEffectCatalog : IDeckEffectCatalog
     private DeckEffectCatalogEntry Entry(string effectId, params EffectParam[] ownParams) =>
         new(effectId, [.. ownParams, new(DeckEffectIds.MixParam, "Mix", 0.0, 1.0, 1.0, EffectParamCurve.Linear)]);
 
-    /// <summary>The entry of a <see cref="BeatSyncedEffect"/>: the switch and the length in beats.</summary>
+    /// <summary>The entry of a beat-synced effect: the switch and the length in beats.</summary>
     private DeckEffectCatalogEntry BeatSynced(string effectId, double minBeats, double maxBeats, double defaultBeats) =>
         Entry(effectId,
             new(DeckEffectIds.BeatSyncedEnabledParam, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),

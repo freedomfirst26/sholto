@@ -22,10 +22,7 @@ namespace Sholto.Interface.Bench.Headless;
 /// <summary>
 /// Builds the headless core the way the app's composition root does, but over the same no-op
 /// decode/segment/stem fakes as <see cref="BenchDeck"/> and with no DB, no audio device and no
-/// MIDI controller behind it. The two decks still need <see cref="Deck.AttachEngine"/> — normally done
-/// deep inside <c>AudioEngine</c>'s constructor when it opens a real device — so this calls it
-/// directly against a Bench offline engine (same trick as <see cref="IBenchDeck.Create"/>): a real
-/// port call, not a new seam. Shared by the headless host and by the MainUI harness, which puts a
+/// MIDI controller behind it. The two decks come from <see cref="IBenchDeck.Create"/>, over an offline engine. Shared by the headless host and by the MainUI harness, which puts a
 /// real window over the same core.
 /// </summary>
 /// <param name="benchDeck">Builds the offline engine the decks attach to.</param>

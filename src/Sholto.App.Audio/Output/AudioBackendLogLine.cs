@@ -1,6 +1,6 @@
 namespace Sholto.App.Audio.Output;
 
-/// <summary>Writes <see cref="AudioEngine"/>'s "device started" log line. The backend is asked
+/// <summary>Writes the sound engine's "device started" log line. The backend is asked
 /// of <paramref name="probe"/> when the line is written — after the device is initialised — and
 /// is "unknown" when the probe cannot tell.</summary>
 public sealed class AudioBackendLogLine(IAudioBackendProbe probe)

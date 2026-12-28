@@ -9,8 +9,6 @@ using Sholto.App.Audio.Stems;
 using Sholto.Data.Decks;
 using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.Rendering;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.Interface.Bench.LoadStall;
 
@@ -22,9 +20,7 @@ public sealed class LoadStallProbe(
     IAudioFileDecoder decoder,
     IStemDecoder stemDecoder,
     IStemMixtureBalancer balancer,
-    ICueOutputRouterFactory routers,
     IPlayingDecksGcLatencyFactory gcLatencies,
-    IPacedAudioThreadFactory audioThreads,
     IGcMeter gc,
     IBufferPool<float> samplePool,
     IOptions<LoadStallOptions> options) : ILoadStallProbe
@@ -33,16 +29,11 @@ public sealed class LoadStallProbe(
     private readonly IAudioFileDecoder _decoder = decoder;
     private readonly IStemDecoder _stemDecoder = stemDecoder;
     private readonly IStemMixtureBalancer _balancer = balancer;
-    private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IPlayingDecksGcLatencyFactory _gcLatencies = gcLatencies;
-    private readonly IPacedAudioThreadFactory _audioThreads = audioThreads;
     private readonly IGcMeter _gc = gc;
     private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly LoadStallOptions _options = options.Value;
-    private readonly AudioFormat _format = new()
-    {
-        SampleRate = AudioFileDecoder.TargetSampleRate, Channels = AudioFileDecoder.TargetChannels, Format = SampleFormat.F32,
-    };
+    private readonly BenchFormat _format = new(AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels);
 
     /// <inheritdoc/>
     public LoadStallReport Run(LoadStallFixture fixture, bool gcPolicyOff) => WithTwoDecks((output, deck1, deck2) =>
@@ -61,7 +52,7 @@ public sealed class LoadStallProbe(
 
             var samples = new List<LoadStallSample>();
             long audioAllocated;
-            using (var audio = output.CreatePacedThread(_audioThreads, _format.Channels, _options.FramesPerCallback, _format.SampleRate))
+            using (var audio = output.CreatePacedThread(_format.Channels, _options.FramesPerCallback, _format.SampleRate))
             {
                 audio.Start();
                 Thread.Sleep(_options.SettleTime);
@@ -127,7 +118,7 @@ public sealed class LoadStallProbe(
         var deck = _benchDeck.Create(engine);
         try
         {
-            var bus = engine.CreateOutput(_format, [deck], _routers);
+            var bus = engine.Output;
             var track = _decoder.DecodeInto(fixture.LoadedTrack, _samplePool);
             track.Samples.Retain();
             deck.Load(fixture.LoadedTrack, track);
@@ -168,7 +159,7 @@ public sealed class LoadStallProbe(
         var deck2 = _benchDeck.Create(engine);
         try
         {
-            return run(engine.CreateOutput(_format, [deck1, deck2], _routers), deck1, deck2);
+            return run(engine.Output, deck1, deck2);
         }
         finally
         {

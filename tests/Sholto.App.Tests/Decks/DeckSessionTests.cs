@@ -53,7 +53,7 @@ public class DeckSessionTests
     {
         var ports = Ports(analysed: false);
         var rig = new DeckSessionRig(ports);
-        rig.Session.LoadStreaming(SomeTrack, SomeTrack.FilePath);
+        rig.Session.LoadTrack(SomeTrack, SomeTrack.FilePath, new float[8]);
 
         Assert.Equal(DeckLoadState.Loaded, rig.Session.LoadState);
         Assert.False(rig.Session.CanPlay);
@@ -68,7 +68,7 @@ public class DeckSessionTests
     {
         var ports = Ports(analysed: true);
         var rig = new DeckSessionRig(ports);
-        rig.Session.LoadStreaming(SomeTrack, SomeTrack.FilePath);
+        rig.Session.LoadTrack(SomeTrack, SomeTrack.FilePath, new float[8]);
 
         Assert.True(rig.Session.CanPlay);
         rig.Session.TogglePlay();

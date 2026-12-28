@@ -9,7 +9,7 @@ namespace Sholto.App.Audio.Native.Tests;
 public sealed class SeekRoundingTests
 {
     private const int Rate = 48000;
-    private readonly SoundFlowSeekRounding _rounding = new();
+    private readonly SeekRounding _rounding = new();
 
     public static TheoryData<int> Lengths =>
     [

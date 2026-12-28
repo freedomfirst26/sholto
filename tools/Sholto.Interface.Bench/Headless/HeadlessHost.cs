@@ -39,8 +39,8 @@ public sealed class HeadlessHost(
     IStateDiff diff,
     ICrossfadeCurve crossfade,
     IOfflineRenderer renderer,
-    ICueOutputRouterFactory routers,
-    IBenchDeckFactory deckFactory) : IHeadlessHost
+    IBenchDeckFactory deckFactory,
+    IAudioFileDecoder decoder) : IHeadlessHost
 {
     private readonly IHeadlessCoreFactory _coreFactory = coreFactory;
     private readonly IGestureHostFactory _gestureHostFactory = gestureHostFactory;
@@ -52,15 +52,15 @@ public sealed class HeadlessHost(
     private readonly IStateDiff _diff = diff;
     private readonly ICrossfadeCurve _crossfade = crossfade;
     private readonly IOfflineRenderer _renderer = renderer;
-    private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
+    private readonly IAudioFileDecoder _decoder = decoder;
 
     public HeadlessSession RunScenario(BenchScenario scenario)
     {
         var session = Open();
 
         var decks = new Dictionary<int, Deck> { [1] = session.Deck1, [2] = session.Deck2 };
-        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade)
+        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade, _decoder)
         {
             OnUiAction = session.Driver.Handle,
             Sessions = session.Core.Decks,
@@ -75,11 +75,11 @@ public sealed class HeadlessHost(
         var gestures = _gestureHostFactory.CreateForRender();
         var (headless, session) = OpenCore(gestures);
 
-        using var render = new RenderSession(_renderer, _routers, [headless.Deck1, headless.Deck2], headless.Engine, _deckFactory.DeckFormat, outWavPath);
+        using var render = new RenderSession(_renderer, headless.Engine, _deckFactory.DeckFormat, outWavPath);
         var decks = new Dictionary<int, Deck> { [1] = session.Deck1, [2] = session.Deck2 };
         // The gesture clock moves by exactly what was rendered, before the wait's Pump, so the scratch
         // engine and recognizer see the WAV's time, not how fast the render ran.
-        var runner = new ScenarioRunner(decks, advance: span => gestures.Clock.Advance(render.Advance(span)), _crossfade)
+        var runner = new ScenarioRunner(decks, advance: span => gestures.Clock.Advance(render.Advance(span)), _crossfade, _decoder)
         {
             OnUiAction = session.Driver.Handle,
             Sessions = session.Core.Decks,

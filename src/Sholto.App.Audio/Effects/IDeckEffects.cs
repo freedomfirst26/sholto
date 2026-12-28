@@ -11,24 +11,17 @@ namespace Sholto.App.Audio.Effects;
 /// is fixed, so those three keep their exact bodies.
 ///
 /// <see cref="Effects"/> and <see cref="SetParam"/> are the additive, generic
-/// seam alongside them: any chain member that derives from
-/// <see cref="DeckEffect"/> — including one <c>AttachModifiers</c>'s
-/// hardcoded type-lookups don't reach — is discoverable and controllable
-/// through them. Adding a fourth effect to
-/// <see cref="DeckEffectFactory"/> now makes it reachable here with no
-/// change to this interface or to <see cref="DeckMixer"/>.
+/// seam alongside them: every effect of the chain is discoverable and controllable through them.
 /// </summary>
 public interface IDeckEffects
 {
     /// <summary>The chain's effects that expose string-addressed parameters,
-    /// in chain order. Populated once <c>Deck.AttachEngine</c> has run
-    /// <c>SoundFlowDeckPlayback.AttachModifiers</c>; empty before that.</summary>
+    /// in chain order. Empty until the engine has started.</summary>
     IReadOnlyList<IDeckEffectInfo> Effects { get; }
 
     /// <summary>Set one parameter on one effect, addressed by
     /// <see cref="IDeckEffectInfo.EffectId"/> and the parameter's
-    /// <c>Id</c> from <see cref="IDeckEffectInfo.Params"/>. Forwards to that
-    /// effect's <see cref="DeckEffect.SetParam"/>. Silently a no-op for an
+    /// <c>Id</c> from <see cref="IDeckEffectInfo.Params"/>. Silently a no-op for an
     /// unknown effect id or before the chain has been attached — same
     /// tolerance as <see cref="SetEq"/>/<see cref="SetFilter"/>/<see cref="SetEcho"/>.
     /// Safe to call from any thread.</summary>

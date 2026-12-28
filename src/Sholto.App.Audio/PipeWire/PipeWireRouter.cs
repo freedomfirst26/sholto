@@ -7,7 +7,7 @@ namespace Sholto.App.Audio.PipeWire;
 /// <summary>
 /// Linux/PipeWire-only helper for the dual-sound-card master routing scenario:
 /// the DJ controller stays open as the 4ch playback device (master 1-2 + headphone
-/// cue 3-4 — see <see cref="AudioEngine"/>), and this class re-links just the
+/// cue 3-4 — see the sound engine), and this class re-links just the
 /// master FL/FR ports to a separate speaker sink via the <c>pw-link</c> CLI so
 /// master plays on a real speaker card while cue keeps coming out the controller.
 /// RL/RR are never touched.
@@ -146,7 +146,7 @@ public sealed class PipeWireRouter(PipeWireOwnPorts ownPorts, int processId, boo
 
     /// <summary>The controller's PipeWire sink node name, or null if it isn't
     /// currently connected/enumerated by PipeWire. With several supported controllers, the preferred one's
-    /// (<see cref="IControllerSoundCard.Rank"/>), as <see cref="AudioEngine"/> opens.</summary>
+    /// (<see cref="IControllerSoundCard.Rank"/>), as the sound engine opens.</summary>
     public string? FindControllerSink(IControllerSoundCard card)
     {
         if (!_isLinux) return null;

@@ -18,7 +18,7 @@ internal sealed class NativeBenchLibrary(INativeEngineApi api, INativeEngineConf
     public sh_engine_config Config(int decks)
     {
         if (new NativeEngineProbe(Api, _config).Refusal() is { } refusal)
-            throw new InvalidOperationException($"--engine native: {refusal}");
+            throw new InvalidOperationException($"the sound engine did not load: {refusal}");
         var made = _config.Create();
         made.deck_count = (uint)decks;
         return made;

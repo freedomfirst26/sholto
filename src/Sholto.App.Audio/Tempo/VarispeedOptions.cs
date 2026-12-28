@@ -3,10 +3,9 @@ using Sholto.App.Audio.Stems;
 
 namespace Sholto.App.Audio.Tempo;
 
-/// <summary>How the in-memory playback providers (<see cref="ScratchDataProvider"/>,
-/// <see cref="StemMixDataProvider"/>) read the track at a signed vinyl-style speed,
-/// supplied via the standard <c>IOptions&lt;VarispeedOptions&gt;</c> pipeline and read once
-/// in each provider's constructor (and once in <see cref="Resampling.SincKernel"/>'s).</summary>
+/// <summary>How the sound engine reads a track at a signed vinyl-style speed,
+/// supplied via the standard <c>IOptions&lt;VarispeedOptions&gt;</c> pipeline and read once,
+/// when the engine's configuration is built.</summary>
 public sealed class VarispeedOptions
 {
     /// <summary>The fastest the reader moves through the track, in either direction, as a

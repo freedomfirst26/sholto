@@ -58,6 +58,6 @@ public interface IDeckPlayback : IDisposable
     /// <param name="effectId">Null: every effect.</param>
     void ResetEffect(string? effectId);
 
-    /// <summary>Raised on the app thread. Nothing listens yet, and the SoundFlow backend does not raise it.</summary>
+    /// <summary>Raised on the app thread. Nothing listens yet.</summary>
     event Action? EndOfTrack;
 }

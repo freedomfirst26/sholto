@@ -9,7 +9,14 @@ public class LoadStallTests(LoadStallRig rig) : IClassFixture<LoadStallRig>
 {
     private readonly LoadStallRig _rig = rig;
 
-    protected virtual LoadStallProbe Probe => _rig.Probe;
+    private LoadStallProbe Probe
+    {
+        get
+        {
+            new NativeLibraryGate().SkipWithoutIt();
+            return _rig.Probe;
+        }
+    }
 
     [Fact]
     [Trait("Category", "Timing")]

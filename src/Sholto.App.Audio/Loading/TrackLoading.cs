@@ -104,7 +104,7 @@ internal sealed class TrackLoading : ITrackLoading
     // The loaded track's samples, for CancelLoad to start its analysis again. The playback owns the reference.
     private AudioSamples? _track;
     private long _sampleCount;
-    // Current track's file path — captured at Load / LoadStreaming so grid
+    // Current track's file path — captured at Load so grid
     // adjustments can be persisted per-track via GridAdjustmentPut.
     private string? _currentFilePath;
     // What BeginLoad cleared about the track still in the player, kept until the new one lands (or is given up: CancelLoad).
@@ -126,8 +126,8 @@ internal sealed class TrackLoading : ITrackLoading
     internal bool StemsLoaded => _playback.HasStems;
 
     /// <summary>Write-back target for <c>TrackAnalysisRun</c>'s <c>setSampleCount</c>
-    /// delegate — the exact sample count lands here once
-    /// the streaming path's decode finishes.</summary>
+    /// delegate: the exact sample count lands here once
+    /// the track's decode finishes.</summary>
     internal void SetSampleCount(long count) => _sampleCount = count;
 
     /// <inheritdoc/>
@@ -165,29 +165,6 @@ internal sealed class TrackLoading : ITrackLoading
         _log.Info($"load given up: {Path.GetFileName(path)} is still on the deck");
         AnalysisUpdated?.Invoke();
         return true;
-    }
-
-    /// <inheritdoc/>
-    public void LoadStreaming(string filePath)
-    {
-        if (!_playback.IsReady)
-            throw new InvalidOperationException("AttachEngine must be called first.");
-        if (_playback is not IStreamingDeckPlayback streaming)
-            throw new NotSupportedException("This deck's audio cannot stream from disk.");
-
-        _analysisRun.Analysis = new TrackAnalysis();
-
-        TearDownPlayers();
-
-        _sampleCount = streaming.LoadStreaming(filePath);
-        // Only a file that had to be resampled into memory can change speed; the chunked stream ignores these.
-        _playback.SetSpeed(_playbackSpeed());
-        _playback.SetKeyLock(_keyLock());
-        _currentFilePath = filePath;
-
-        // BPM/key analysis for this track — see TrackAnalysisRun.KickOffAnalysisFor
-        // for the decode-once-feed-both pipeline.
-        _analysisRun.KickOffAnalysisFor(filePath);
     }
 
     /// <inheritdoc/>

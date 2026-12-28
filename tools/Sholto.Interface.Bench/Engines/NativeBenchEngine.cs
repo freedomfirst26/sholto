@@ -4,7 +4,6 @@ using Sholto.App.Audio.Native;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Playback;
 using Sholto.Interface.Bench.Rendering;
-using SoundFlow.Structs;
 
 namespace Sholto.Interface.Bench.Engines;
 
@@ -15,30 +14,26 @@ internal sealed class NativeBenchEngine(
     IDeckPlaybackFactory playbacks,
     NativeBenchOutput output,
     IBenchDeckFactory deckFactory,
-    IAudioFileDecoder decoder,
     Action<NativeBenchEngine> disposed) : IBenchEngine
 {
     private readonly NativeEngineSession _session = session;
     private readonly IDeckPlaybackFactory _playbacks = playbacks;
     private readonly NativeBenchOutput _output = output;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
-    private readonly IAudioFileDecoder _decoder = decoder;
     private readonly Action<NativeBenchEngine> _disposed = disposed;
     private readonly List<Deck> _decks = [];
 
     public Deck CreateDeck()
     {
         var native = (NativeDeckPlayback)_playbacks.Create(_decks.Count);
-        var deck = _deckFactory.CreateDeck(new NativeBenchDeckPlayback(native, _decoder));
+        var deck = _deckFactory.CreateDeck(native);
         _decks.Add(deck);
         return deck;
     }
 
-    public void Attach(Deck deck) => ((NativeBenchDeckPlayback)deck.Playback).Inner.AnnounceEffects();
+    public void Attach(Deck deck) => ((NativeDeckPlayback)deck.Playback).AnnounceEffects();
 
     public bool Owns(Deck deck) => _decks.Contains(deck);
-
-    public IBenchOutput CreateOutput(AudioFormat deviceFormat, IReadOnlyList<Deck> decks, ICueOutputRouterFactory routers) => _output;
 
     public IBenchOutput Output => _output;
 
