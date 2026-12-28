@@ -32,10 +32,10 @@ public sealed class TransEffect : DeckEffect
     public override string EffectId => DeckEffectIds.Trans;
 
     /// <summary>Id of the enable parameter.</summary>
-    public const int EnabledParamId = 0;
+    public const int EnabledParamId = DeckEffectIds.TransEnabledParam;
 
     /// <summary>Id of the chop-length parameter, in beats.</summary>
-    public const int BeatsParamId = 1;
+    public const int BeatsParamId = DeckEffectIds.TransBeatsParam;
 
     /// <inheritdoc/>
     protected override void SetEffectParam(int paramId, double value)

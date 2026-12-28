@@ -28,6 +28,8 @@ env:
   # Microsoft.Testing.Platform sends telemetry unless told not to.
   TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  # Temporary (chore/rust-only-engine): the library is not committed yet, so builds without it are let through.
+  SholtoEngineHeld: 'true'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -63,6 +65,11 @@ jobs:
         with:
           name: libsholto_engine
           path: native/target/release
+
+      # Temporary (chore/rust-only-engine): until the library is committed, the tests use the one just built.
+      - name: Use the library just built
+        if: needs.native.result == 'success'
+        run: echo "SholtoEngineLibrary=$GITHUB_WORKSPACE/native/target/release/libsholto_engine.so" >> "$GITHUB_ENV"
 
       - name: Build
         run: dotnet build Sholto.slnx -c Release -nologo
@@ -293,8 +300,12 @@ jobs:
       - name: Zig, to build for an older C library
         run: pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
 
-      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own.
+      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own. The paths of this machine are kept
+      # out of the file, so that the same sources give the same bytes.
       - name: Build the library for older systems
+        env:
+          RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/sholto --remap-path-prefix=/home/runner/.cargo=/cargo
+          CFLAGS: -ffile-prefix-map=${{ github.workspace }}=/sholto -ffile-prefix-map=/home/runner/.cargo=/cargo
         run: >-
           cargo zigbuild --release --locked --manifest-path native/Cargo.toml -p sholto-engine
           --target x86_64-unknown-linux-gnu.2.31
@@ -325,6 +336,14 @@ jobs:
           name: libsholto_engine
           path: native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
           if-no-files-found: error
+
+      # The committed library is the one that ships: its file and its sources must match engine.lock, and building these
+      # sources again must give the same bytes. When they differ, commit the libsholto_engine uploaded above.
+      - name: The committed library is this build
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/dev/engine_lib.py check
+          cmp native/prebuilt/linux-x64/libsholto_engine.so native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
 
       - name: Fetch what the C# engine puts out
         if: ${{ !inputs.build_only }}

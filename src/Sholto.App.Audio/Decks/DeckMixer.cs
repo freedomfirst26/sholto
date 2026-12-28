@@ -138,7 +138,7 @@ internal sealed class DeckMixer : IDeckMixer, IDeckEffects
         // before it is heard, not keep the 128 default (or the last track's) until something else changes.
         EchoActive = on;
         if (on) PushTempo();
-        _playback.SetEffectParam(DeckEffectIds.Echo, EchoEffect.EnabledParamId, on ? 1 : 0);
+        _playback.SetEffectParam(DeckEffectIds.Echo, DeckEffectIds.BeatSyncedEnabledParam, on ? 1 : 0);
     }
 
     /// <summary>Re-derive the effective BPM (source analysis BPM × live

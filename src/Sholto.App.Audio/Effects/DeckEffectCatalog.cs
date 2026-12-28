@@ -21,8 +21,8 @@ public sealed class DeckEffectCatalog : IDeckEffectCatalog
         Entries =
         [
             Entry(DeckEffectIds.Trim,
-                new(TrimEffect.PositionParamId, "Position", 0.0, 1.0, TrimEffect.DefaultPosition, EffectParamCurve.Linear),
-                new(TrimEffect.AutoGainParamId, "AutoGain", -TrimEffect.AutoGainLimitDb, TrimEffect.AutoGainLimitDb, 0.0,
+                new(DeckEffectIds.TrimPositionParam, "Position", 0.0, 1.0, DeckEffectIds.TrimDefaultPosition, EffectParamCurve.Linear),
+                new(DeckEffectIds.TrimAutoGainParam, "AutoGain", -DeckEffectIds.TrimAutoGainLimitDb, DeckEffectIds.TrimAutoGainLimitDb, 0.0,
                     EffectParamCurve.Linear)),
             Entry(DeckEffectIds.Eq,
                 new(0, "Low", 0.0, 2.0, 1.0, EffectParamCurve.Linear),
@@ -32,10 +32,10 @@ public sealed class DeckEffectCatalog : IDeckEffectCatalog
             BeatSynced(DeckEffectIds.Roll, 0.0625, 4.0, 0.25),
             Entry(DeckEffectIds.Crush,
                 new(0, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-                new(1, "Amount", 0.0, 1.0, CrushEffect.DefaultAmount, EffectParamCurve.Linear)),
+                new(1, "Amount", 0.0, 1.0, DeckEffectIds.CrushDefaultAmount, EffectParamCurve.Linear)),
             Entry(DeckEffectIds.Trans,
-                new(TransEffect.EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-                new(TransEffect.BeatsParamId, "Beats", 1.0 / 16.0, 1.0, 0.25, EffectParamCurve.Linear)),
+                new(DeckEffectIds.TransEnabledParam, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
+                new(DeckEffectIds.TransBeatsParam, "Beats", 1.0 / 16.0, 1.0, 0.25, EffectParamCurve.Linear)),
             BeatSynced(DeckEffectIds.Reverb, 1.0, 16.0, 4.0),
             BeatSynced(DeckEffectIds.Flanger, 1.0, 32.0, 16.0),
             BeatSynced(DeckEffectIds.FilterSweep, 1.0, 32.0, 8.0),
@@ -46,11 +46,11 @@ public sealed class DeckEffectCatalog : IDeckEffectCatalog
 
     /// <summary>One effect's entry: its own rows, then the Mix row every effect ends with.</summary>
     private DeckEffectCatalogEntry Entry(string effectId, params EffectParam[] ownParams) =>
-        new(effectId, [.. ownParams, new(DeckEffect.MixParamId, "Mix", 0.0, 1.0, 1.0, EffectParamCurve.Linear)]);
+        new(effectId, [.. ownParams, new(DeckEffectIds.MixParam, "Mix", 0.0, 1.0, 1.0, EffectParamCurve.Linear)]);
 
     /// <summary>The entry of a <see cref="BeatSyncedEffect"/>: the switch and the length in beats.</summary>
     private DeckEffectCatalogEntry BeatSynced(string effectId, double minBeats, double maxBeats, double defaultBeats) =>
         Entry(effectId,
-            new(BeatSyncedEffect.EnabledParamId, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
-            new(BeatSyncedEffect.BeatsParamId, "Beats", minBeats, maxBeats, defaultBeats, EffectParamCurve.Linear));
+            new(DeckEffectIds.BeatSyncedEnabledParam, "Enabled", 0.0, 1.0, 0.0, EffectParamCurve.Boolean),
+            new(DeckEffectIds.BeatSyncedBeatsParam, "Beats", minBeats, maxBeats, defaultBeats, EffectParamCurve.Linear));
 }

@@ -25,4 +25,42 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <!-- The sound engine library: the committed one CI built, or your own (-p:SholtoEngineLibrary=<absolute path>). It is
+       copied beside every build and publish output, and its SHA-256 is written into this assembly: Sholto loads no other. -->
+  <PropertyGroup>
+    <_SholtoCommittedEngine>$(MSBuildThisFileDirectory)../../native/prebuilt/linux-x64/libsholto_engine.so</_SholtoCommittedEngine>
+    <SholtoEngineLibrary Condition="'$(SholtoEngineLibrary)' == ''">$(_SholtoCommittedEngine)</SholtoEngineLibrary>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(SholtoEngineLibrary)" Condition="Exists('$(SholtoEngineLibrary)')" Link="libsholto_engine.so"
+          CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <Target Name="EmbedSholtoEngineHash" BeforeTargets="GetAssemblyAttributes">
+    <Error Condition="!Exists('$(SholtoEngineLibrary)') And '$(SholtoEngineHeld)' != 'true'"
+           Text="The sound engine library is missing: $(SholtoEngineLibrary)" />
+    <Warning Condition="!Exists('$(SholtoEngineLibrary)') And '$(SholtoEngineHeld)' == 'true'"
+             Text="Building without the sound engine library: Sholto will not start." />
+    <GetFileHash Files="$(SholtoEngineLibrary)" Condition="Exists('$(SholtoEngineLibrary)')" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_SholtoEngineHash" />
+    </GetFileHash>
+    <ReadLinesFromFile File="$(MSBuildThisFileDirectory)../../native/prebuilt/engine.lock"
+                       Condition="'$(SholtoEngineLibrary)' == '$(_SholtoCommittedEngine)'">
+      <Output TaskParameter="Lines" ItemName="_SholtoEngineLock" />
+    </ReadLinesFromFile>
+    <PropertyGroup Condition="'$(_SholtoEngineHash)' != ''">
+      <_SholtoEngineHash>$(_SholtoEngineHash.ToLowerInvariant())</_SholtoEngineHash>
+      <_SholtoEngineLockText>@(_SholtoEngineLock)</_SholtoEngineLockText>
+    </PropertyGroup>
+    <Error Condition="'$(_SholtoEngineHash)' != '' And '$(SholtoEngineLibrary)' == '$(_SholtoCommittedEngine)' And !$(_SholtoEngineLockText.Contains('library $(_SholtoEngineHash)'))"
+           Text="$(SholtoEngineLibrary) is not the file native/prebuilt/engine.lock names (its SHA-256 is $(_SholtoEngineHash))." />
+    <ItemGroup Condition="'$(_SholtoEngineHash)' != ''">
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>SholtoEngineSha256</_Parameter1>
+        <_Parameter2>$(_SholtoEngineHash)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
 </Project>

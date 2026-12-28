@@ -28,10 +28,4 @@
     <ProjectReference Include="..\..\tools\Sholto.Interface.Bench\Sholto.Interface.Bench.csproj" />
   </ItemGroup>
 
-  <!-- The Rust library, when it has been built (or CI has fetched it) to where `cargo build -release` leaves it. -->
-  <ItemGroup>
-    <None Include="..\..\native\target\release\libsholto_engine.so" Condition="Exists('..\..\native\target\release\libsholto_engine.so')"
-          Link="libsholto_engine.so" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
 </Project>

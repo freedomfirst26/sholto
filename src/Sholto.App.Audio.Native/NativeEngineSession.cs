@@ -22,6 +22,9 @@ internal sealed class NativeEngineSession(INativeEngineApi api, sh_engine_config
 
     public nint Handle { get; private set; }
 
+    /// <summary>The sound card went away. Cleared when a device is next started.</summary>
+    public bool DeviceLost { get; set; }
+
     public int SampleRate => (int)_config.sample_rate;
 
     /// <summary>The engine caught a panic: it is silent and refuses orders until it is replaced.</summary>

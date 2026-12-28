@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Mixing;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Sholto.App.Audio.Tempo;
 using Sholto.App.Audio.TimeStretch;
@@ -21,11 +22,9 @@ public sealed class NativeAudioFactory(
     IOptions<PadEffectOptions> pad,
     IOptions<AudioTimingOptions> timing,
     IOptions<MixRecordingOptions> recording,
+    IEngineLibraryFile library,
     ILogFactory logs) : INativeAudioFactory
 {
-    private const string Fallback =
-        "The experimental sound engine could not be used, so Sholto is playing through its usual one. The log says why.";
-
     private readonly IOptions<GainStagingOptions> _gain = gain;
     private readonly IOptions<VarispeedOptions> _varispeed = varispeed;
     private readonly IOptions<KeyLockOptions> _keyLock = keyLock;
@@ -35,6 +34,7 @@ public sealed class NativeAudioFactory(
     private readonly IOptions<PadEffectOptions> _pad = pad;
     private readonly IOptions<AudioTimingOptions> _timing = timing;
     private readonly IOptions<MixRecordingOptions> _recording = recording;
+    private readonly IEngineLibraryFile _library = library;
     private readonly ILogFactory _logs = logs;
 
     public NativeAudioSelection Create() => Create(new NativeEngineApi());
@@ -43,15 +43,17 @@ public sealed class NativeAudioFactory(
     {
         var log = _logs.Create("AudioEngine");
         var config = new NativeEngineConfigFactory(_gain, _varispeed, _keyLock, _loop, _trim, _drive, _pad, _timing, _recording);
-        var refusal = new NativeEngineProbe(api, config).Refusal();
+        // The file first: a wrong one is never loaded.
+        var refusal = _library.Refusal() ?? new NativeEngineProbe(api, config).Refusal();
         if (refusal is not null)
         {
-            log.Warn($"native sound engine not used: {refusal}; using the C# engine");
-            return new NativeAudioSelection(null, Fallback);
+            log.Error($"the sound engine cannot be used: {refusal}");
+            return new NativeAudioSelection(null);
         }
-        log.Info("using the native sound engine");
-        var session = new NativeEngineSession(api, config.Create(), new BufferLoans(), log);
+        log.Info("sound engine loaded");
+        var engineConfig = config.Create();
+        var session = new NativeEngineSession(api, engineConfig, new BufferLoans(), log);
         var decks = new NativeDeckPlaybackFactory(session, new DeckEffectCatalog(), log);
-        return new NativeAudioSelection(new NativeAudio(session, decks, log), null);
+        return new NativeAudioSelection(new NativeAudio(session, decks, new NativeOutputEnumerator(api, engineConfig), log));
     }
 }

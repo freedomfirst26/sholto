@@ -24,7 +24,7 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     private static IAudioFileDecoder NewLineup() =>
-        new AudioDecoderFactory().Create(new FfmpegDecodeStrategy("ffmpeg"), new FlacDecodeStrategy(new SoundFlow.Structs.AudioFormat()), new NAudioDecoding());
+        new AudioDecoderFactory().Create(new FfmpegDecodeStrategy("ffmpeg"), new NAudioDecoding());
 
     // What develop decoded a WAV with before: NAudio's managed reader and WDL resampler.
     private static AudioFileDecoder OldWavPath() =>

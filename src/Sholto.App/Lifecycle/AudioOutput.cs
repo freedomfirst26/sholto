@@ -11,7 +11,6 @@ namespace Sholto.App.Lifecycle;
 /// <summary>See <see cref="IAudioOutput"/>.</summary>
 public sealed class AudioOutput(
     IAudioEngineFactory engineFactory,
-    IReadOnlyList<INeedsAudioEngine> engineDependents,
     IPipeWireRouter pipeWireRouter,
     IControllerSoundCard controllerSoundCard,
     IDecks decks,
@@ -20,7 +19,6 @@ public sealed class AudioOutput(
     ILog audioLog) : IAudioOutput
 {
     private readonly IAudioEngineFactory _engineFactory = engineFactory;
-    private readonly IReadOnlyList<INeedsAudioEngine> _engineDependents = engineDependents;
     private readonly IPipeWireRouter _pipeWireRouter = pipeWireRouter;
     private readonly IControllerSoundCard _controllerSoundCard = controllerSoundCard;
     private readonly IDecks _decks = decks;
@@ -73,6 +71,8 @@ public sealed class AudioOutput(
         }
     });
 
+    public bool HasStopped => _engine?.HasStopped ?? true;
+
     public void Stop() => _engine?.Stop();
 
     private void LogRoute(MasterRoute route) =>
@@ -84,7 +84,7 @@ public sealed class AudioOutput(
         new(null, $"the audio engine failed to start: {ex.Message}");
 
     private ILiveAudioEngine CreateEngine() =>
-        _engineFactory.Create(_engineDependents, _pipeWireRouter, _controllerSoundCard,
+        _engineFactory.Create(_pipeWireRouter, _controllerSoundCard,
             _decks.Deck1.Playback, _decks.Deck2.Playback);
 
     private void Attach(ILiveAudioEngine engine)

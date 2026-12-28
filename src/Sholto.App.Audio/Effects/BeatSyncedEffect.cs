@@ -1,3 +1,4 @@
+using Sholto.Data.Effects;
 using System.Threading;
 using Sholto.App.Audio.Decks;
 
@@ -14,10 +15,10 @@ namespace Sholto.App.Audio.Effects;
 public abstract class BeatSyncedEffect : DeckEffect, ITempoSyncedEffect
 {
     /// <summary>Id of the on/off parameter.</summary>
-    public const int EnabledParamId = 0;
+    public const int EnabledParamId = DeckEffectIds.BeatSyncedEnabledParam;
 
     /// <summary>Id of the length parameter, in beats.</summary>
-    public const int BeatsParamId = 1;
+    public const int BeatsParamId = DeckEffectIds.BeatSyncedBeatsParam;
 
     private readonly double _minBeats;
     private readonly double _maxBeats;

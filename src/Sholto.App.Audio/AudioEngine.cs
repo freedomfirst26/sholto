@@ -55,6 +55,7 @@ public sealed class AudioEngine : IAudioOutput, ILiveAudioEngine
     private string? _routedControllerNode;
 
     public bool IsRunning => _running;
+    public bool HasStopped => !_running;
     public SfEngine Engine => _engine;
 
     /// <summary>Every <see cref="INeedsAudioEngine"/> is handed the SoundFlow engine

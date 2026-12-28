@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
@@ -13,7 +12,7 @@ namespace Sholto.App.Audio.Native;
 
 /// <summary>
 /// The open sound output of the native engine. It chooses the device, names the reasons and routes the master through
-/// PipeWire as <see cref="AudioEngine"/> does; the difference is what is opened.
+/// PipeWire.
 ///
 /// <para>Device calls can take long, so they run outside the session's gate, which the app thread takes every frame.
 /// They share <c>_device</c> instead, and the engine is destroyed only while holding that too, so the handle they use
@@ -26,7 +25,6 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
     private readonly NativeEngineSession _session;
     private readonly IPipeWireRouter _pipeWireRouter;
     private readonly IControllerSoundCard _controllerCard;
-    private readonly IDecodingEngine _decoding;
     private readonly AudioOutputOptions _output;
     private readonly AudioTimingOptions _timing;
     private readonly IAudioTimingReporter _timingReporter;
@@ -47,10 +45,8 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
     public NativeAudioEngine(
         NativeEngineSession session,
         IReadOnlyList<NativeDeckPlayback> decks,
-        IEnumerable<INeedsAudioEngine> engineDependents,
         IPipeWireRouter pipeWireRouter,
         IControllerSoundCard controllerCard,
-        IDecodingEngine decoding,
         IOptions<AudioOutputOptions> output,
         IOptions<AudioTimingOptions> timing,
         IAudioTimingReporter timingReporter,
@@ -60,7 +56,6 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
         _session = session;
         _pipeWireRouter = pipeWireRouter;
         _controllerCard = controllerCard;
-        _decoding = decoding;
         _output = output.Value;
         _timing = timing.Value;
         _timingReporter = timingReporter;
@@ -72,12 +67,13 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
             _log.Info("controller stream keeps PipeWire's default channel remix (no pw-link, or no controller)");
         _session.Create();
         _session.Join(this);
-        _decoding.Attach(engineDependents);
         _log.Info($"native audio engine created; decks={decks.Count}");
         foreach (var deck in decks) deck.AnnounceEffects();
     }
 
     public bool IsRunning => _running;
+
+    public bool HasStopped => !_running || _session.IsFaulted || _session.DeviceLost;
 
     public MasterRoute Start(string? masterSpeakerName)
     {
@@ -92,6 +88,7 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
             _session.Create();
             var engine = _session.Handle;
 
+            _session.DeviceLost = false;
             var status = _session.Api.ListDevices(engine, out var devices);
             if (status != NativeMethods.SH_OK)
                 throw Failed($"could not list sound cards ({status}): {_session.Api.LastError()}");
@@ -193,7 +190,6 @@ internal sealed class NativeAudioEngine : ILiveAudioEngine, INativeSessionMember
         {
             Stop();
             _session.Destroy();
-            _decoding.Dispose();
         }
     }
 

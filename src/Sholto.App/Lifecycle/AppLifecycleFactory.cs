@@ -38,7 +38,6 @@ public sealed class AppLifecycleFactory(
     ISavedTrackListCodec trackListCodec,
     IAudioOutputEnumerator outputEnumerator,
     IAudioEngineFactory audioEngineFactory,
-    IReadOnlyList<INeedsAudioEngine> engineDependents,
     IPipeWireRouter pipeWireRouter,
     IMasterCueEngineSink masterCue,
     SystemCheck systemCheck,
@@ -67,7 +66,6 @@ public sealed class AppLifecycleFactory(
     private readonly ISavedTrackListCodec _trackListCodec = trackListCodec;
     private readonly IAudioOutputEnumerator _outputEnumerator = outputEnumerator;
     private readonly IAudioEngineFactory _audioEngineFactory = audioEngineFactory;
-    private readonly IReadOnlyList<INeedsAudioEngine> _engineDependents = engineDependents;
     private readonly IPipeWireRouter _pipeWireRouter = pipeWireRouter;
     private readonly IMasterCueEngineSink _masterCue = masterCue;
     private readonly SystemCheck _systemCheck = systemCheck;
@@ -80,7 +78,7 @@ public sealed class AppLifecycleFactory(
     public IAppLifecycle Create(CoreStack core, IControllerSoundCard controllerSoundCard)
     {
         var audio = new AudioOutput(
-            _audioEngineFactory, _engineDependents, _pipeWireRouter, controllerSoundCard,
+            _audioEngineFactory, _pipeWireRouter, controllerSoundCard,
             core.Decks, _masterCue, _logs.Create(""), _logs.Create("Audio"));
         var trackListPersistence = new TrackListPersistence(
             _database, core.Library, _trackListPreference, _legacyShortlistPreference, core.TrackList, _trackListCodec, _appThread,

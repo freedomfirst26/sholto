@@ -50,7 +50,7 @@ public sealed class NativeAudioEngineTests
     }
 
     private NativeAudioEngine Engine() => new(
-        _harness.Session, [_harness.Deck], [], new NoPipeWire(), new NoControllerCard(), new NoDecodingEngine(),
+        _harness.Session, [_harness.Deck], new NoPipeWire(), new NoControllerCard(),
         Options.Create(new AudioOutputOptions()), Options.Create(new AudioTimingOptions()), new SilentTimingReporter(),
         _harness.Events, _harness.Logs.Create("AudioEngine"));
 }

@@ -10,6 +10,8 @@ public interface ILiveAudioEngine : IDisposable
     MasterRoute SwitchDevice(string masterSpeakerName);
     void Stop();
     bool IsRunning { get; }
+    /// <summary>No sound will come until a device is started again: not started, the engine faulted or the card went away.</summary>
+    bool HasStopped { get; }
     void SetMasterCue(bool on);
     void SetHeadphoneMix(HeadphoneMixGains gains);
 }

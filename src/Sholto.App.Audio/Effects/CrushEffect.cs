@@ -62,7 +62,7 @@ public sealed class CrushEffect : DeckEffect
     private readonly float[] _held;     // the sampled-and-quantised value, per channel
 
     /// <summary>Knob position a fresh effect starts at: about 5.5 bits and an 8x hold.</summary>
-    public const float DefaultAmount = 0.5f;
+    public const float DefaultAmount = DeckEffectIds.CrushDefaultAmount;
 
     /// <param name="inputReference">Linear level the bit grid is referenced to (<see cref="EffectDriveOptions.InputReference"/>);
     /// 1 quantises the signal as it arrives.</param>

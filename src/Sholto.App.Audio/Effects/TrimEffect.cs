@@ -23,17 +23,17 @@ public sealed class TrimEffect : DeckEffect
     public const string EffectKey = DeckEffectIds.Trim;
 
     /// <summary>The Position parameter's id.</summary>
-    public const int PositionParamId = 1;
+    public const int PositionParamId = DeckEffectIds.TrimPositionParam;
 
     /// <summary>The auto gain parameter's id: the loudness levelling, in dB, applied under the knob.</summary>
-    public const int AutoGainParamId = 2;
+    public const int AutoGainParamId = DeckEffectIds.TrimAutoGainParam;
 
     /// <summary>The widest auto gain the effect accepts either way, in dB (a guard; the App's options set the real
     /// range).</summary>
-    public const double AutoGainLimitDb = 24.0;
+    public const double AutoGainLimitDb = DeckEffectIds.TrimAutoGainLimitDb;
 
     /// <summary>Knob position a fresh effect starts at: the centre, unity.</summary>
-    public const double DefaultPosition = 0.5;
+    public const double DefaultPosition = DeckEffectIds.TrimDefaultPosition;
 
     // Smoothing of the gain (declick guard, not a DJ-tunable value).
     private const float SmoothSeconds = 0.01f;

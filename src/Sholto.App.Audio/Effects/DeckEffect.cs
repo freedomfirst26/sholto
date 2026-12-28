@@ -1,3 +1,4 @@
+using Sholto.Data.Effects;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
@@ -33,7 +34,7 @@ public abstract class DeckEffect : SoundModifier, IDeckEffectInfo, IEffectDsp
 {
     /// <summary>The Mix parameter id, the same on every effect and clear of the
     /// per-effect ids.</summary>
-    public const int MixParamId = 100;
+    public const int MixParamId = DeckEffectIds.MixParam;
 
     private readonly IEffectOutputStage _outputStage;
 

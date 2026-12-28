@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using Avalonia.Input;
 using Sholto.Data.Assistant;
-using Sholto.Data.Health;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.PadEffects;
@@ -11,31 +10,26 @@ using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The Settings overlay (Settings ▸ Settings…): the platter-feel knobs, the AI assistant switch and the sound
-/// engine switch. Whether it is
+/// <summary>The Settings overlay (Settings ▸ Settings…): the platter-feel knobs and the AI assistant switch. Whether it is
 /// open is presentation state; the values are the App's, and this only mirrors them. A change applies live and is saved
-/// by the App; there is no Apply/Cancel. The sound engine is the one choice that waits for the next start.</summary>
+/// by the App; there is no Apply/Cancel.</summary>
 /// <remarks>Follows <see cref="BackspinTimeChanged"/>, <see cref="BackspinDistanceChanged"/> and
-/// <see cref="AssistantAccessChanged"/>, <see cref="SoundEngineChanged"/> and <see cref="AudioEngineNotice"/> (state events, so the current values arrive on subscribe). A user change is snapped
+/// <see cref="AssistantAccessChanged"/> (state events, so the current values arrive on subscribe). A user change is snapped
 /// and clamped by the knob's scale, shown at once and sent as <see cref="SetBackspinTime"/> /
 /// <see cref="SetBackspinDistance"/> / <see cref="SetAssistantAccess"/>; the App's echo then matches it and changes
 /// nothing.</remarks>
 public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
-    IEventHandler<BackspinDistanceChanged>, IEventHandler<AssistantAccessChanged>, IEventHandler<SoundEngineChanged>,
-    IEventHandler<AudioEngineNotice>, INotifyPropertyChanged, IModalContent
+    IEventHandler<BackspinDistanceChanged>, IEventHandler<AssistantAccessChanged>,
+    INotifyPropertyChanged, IModalContent
 {
-    // Where the keys are: the two knobs, then the two switches.
+    // Where the keys are: the two knobs, then the switch.
     private const int AssistantStop = 2;
-    private const int EngineStop = 3;
     private bool _isOpen;
     private readonly ICommandSender _sender;
     private readonly Origin _assistantOrigin = new(InterfaceIds.MainUI, "settings.assistant", "flip");
     private KnobSettingViewModel? _activeKnob;
     private bool _assistantOn;
     private string? _assistantProblem;
-    private readonly Origin _engineOrigin = new(InterfaceIds.MainUI, "settings.sound-engine", "flip");
-    private SoundEngineChanged? _engine;
-    private string? _engineNotice;
     private int _stop;
 
     public SettingsViewModel(IEventSubscriber subscriber, ICommandSender sender, IKnobScaleFactory scales)
@@ -52,8 +46,6 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
         subscriber.Subscribe<BackspinTimeChanged>(this);
         subscriber.Subscribe<BackspinDistanceChanged>(this);
         subscriber.Subscribe<AssistantAccessChanged>(this);
-        subscriber.Subscribe<SoundEngineChanged>(this);
-        subscriber.Subscribe<AudioEngineNotice>(this);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -77,9 +69,9 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
 
     public ModalTone Tone => ModalTone.Accent;
 
-    public string Title => "Platter feel, AI assistant and sound engine";
+    public string Title => "Platter feel and AI assistant";
 
-    public string? Subtitle => "Changes are remembered. All but the sound engine apply straight away.";
+    public string? Subtitle => "Changes apply straight away and are remembered.";
 
     public string KeyHint =>
         "Drag or scroll a knob · Tab moves on · ← → step · Home / End · double-click = default · Space flips the switch · Esc closes";
@@ -102,8 +94,7 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
 
     public void Confirm() { }
 
-    /// <summary>Tab goes backspin time, backspin distance, AI assistant switch, sound engine switch (skipped while it cannot
-    /// be moved), and Shift+Tab goes back. On a knob ← ↓ step it down, → ↑ step it up, Home / End jump it to its ends; on a
+    /// <summary>Tab goes backspin time, backspin distance, AI assistant switch, and Shift+Tab goes back. On a knob ← ↓ step it down, → ↑ step it up, Home / End jump it to its ends; on the
     /// switch Space or Enter flips it and those keys do nothing. Esc is the router's.</summary>
     public bool HandleKey(Key key, KeyModifiers modifiers)
     {
@@ -115,14 +106,13 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
             case Key.Home: _activeKnob?.ToEdge(false); return true;
             case Key.End: _activeKnob?.ToEdge(true); return true;
             case Key.Space or Key.Enter when IsAssistantActive: AssistantOn = !AssistantOn; return true;
-            case Key.Space or Key.Enter when IsRustEngineActive: RustEngineOn = !RustEngineOn; return true;
             default: return false;
         }
     }
 
     private void MoveOn(bool back)
     {
-        var stops = CanChooseEngine ? EngineStop + 1 : AssistantStop + 1;
+        const int stops = AssistantStop + 1;
         MoveTo((_stop + (back ? stops - 1 : 1)) % stops);
     }
 
@@ -131,41 +121,7 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
         _stop = stop;
         ActiveKnob = stop switch { 0 => Time, 1 => Distance, _ => null };
         Notify(nameof(IsAssistantActive));
-        Notify(nameof(IsRustEngineActive));
     }
-
-    /// <summary>The sound engine switch: the choice for the next start. Setting it shows it at once and sends the command.</summary>
-    public bool RustEngineOn
-    {
-        get => _engine?.RustChosen ?? false;
-        set
-        {
-            if (_engine is not { SetByVariable: false } engine || engine.RustChosen == value) return;
-            ShowEngine(engine with { RustChosen = value });
-            _sender.Send(new SetRustSoundEngine(value, _engineOrigin));
-        }
-    }
-
-    /// <summary>The App has said where the engine stands, and no variable overrides the switch.</summary>
-    public bool CanChooseEngine => _engine is { SetByVariable: false };
-
-    public bool IsEngineSetByVariable => _engine is { SetByVariable: true };
-
-    /// <summary>The engine this run really plays through, or empty before the App has said.</summary>
-    public string PlayingEngineText => _engine switch
-    {
-        null => "",
-        { RustPlaying: true } => "Playing now: the Rust sound engine.",
-        _ => "Playing now: Sholto's usual sound engine.",
-    };
-
-    /// <summary>What the DJ should know about the sound engine, or null.</summary>
-    public string? EngineNotice => _engineNotice;
-
-    public bool HasEngineNotice => _engineNotice is not null;
-
-    /// <summary>The keys move the sound engine switch.</summary>
-    public bool IsRustEngineActive => _stop == EngineStop;
 
     /// <summary>The AI assistant switch. Setting it shows it at once and sends the command.</summary>
     public bool AssistantOn
@@ -191,7 +147,7 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
 
     public KnobSettingViewModel Distance { get; }
 
-    /// <summary>The knob the keys move; null while they are on a switch.</summary>
+    /// <summary>The knob the keys move; null while they are on the switch.</summary>
     public KnobSettingViewModel? ActiveKnob
     {
         get => _activeKnob;
@@ -211,24 +167,6 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
     public void Handle(in BackspinDistanceChanged e) => Distance.Show(e.Beats);
 
     public void Handle(in AssistantAccessChanged e) => ShowAssistant(e.On, e.Problem);
-
-    public void Handle(in SoundEngineChanged e) => ShowEngine(e);
-
-    public void Handle(in AudioEngineNotice e)
-    {
-        _engineNotice = e.Message;
-        Notify(nameof(EngineNotice));
-        Notify(nameof(HasEngineNotice));
-    }
-
-    private void ShowEngine(SoundEngineChanged engine)
-    {
-        _engine = engine;
-        Notify(nameof(RustEngineOn));
-        Notify(nameof(CanChooseEngine));
-        Notify(nameof(IsEngineSetByVariable));
-        Notify(nameof(PlayingEngineText));
-    }
 
     private void ShowAssistant(bool on, string? problem)
     {

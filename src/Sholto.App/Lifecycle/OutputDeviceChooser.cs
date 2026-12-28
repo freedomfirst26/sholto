@@ -96,7 +96,8 @@ public sealed class OutputDeviceChooser(
 
     /// <summary>Menu entry point: ask which device master should play through and switch to it. Nothing
     /// happens if the user cancels or picks the device already in use. The controller's card, when connected,
-    /// is offered first; if it is the only device connected there is nothing to offer and master stays on it. Ignored while a
+    /// is offered first; if it is the only device connected there is nothing to offer and master stays on it. When the
+    /// engine has stopped (a fault, a card pulled out) every device is offered and any choice starts it again. Ignored while a
     /// question is open or the last click is still being handled; while audio is starting it waits its turn.</summary>
     public void Handle(in ChangeOutputDevice command)
     {
@@ -115,12 +116,13 @@ public sealed class OutputDeviceChooser(
         // The controller's sound card first — see StartAudioAsync's comment.
         var allDevices = await Task.Run(() => _outputEnumerator.EnumerateOutputs()).ConfigureAwait(false);
         var devices = ControllerFirst(allDevices);
-        if (!devices.Any(d => !_controllerSoundCard.Matches(d.Name))) return;
+        var stopped = _audioOutput.HasStopped;
+        if (devices.Count == 0 || (!stopped && !devices.Any(d => !_controllerSoundCard.Matches(d.Name)))) return;
 
         // Where master really plays (not the saved wish), if it is one of the devices on offer. A failed route
         // leaves it on the controller: then the controller reads as in use and the speakers can be picked again.
         var masterDevice = await _appThread.InvokeAsync(() => _masterDevice).ConfigureAwait(false);
-        var currentName = devices.Any(d => d.Name == masterDevice) ? masterDevice : null;
+        var currentName = !stopped && devices.Any(d => d.Name == masterDevice) ? masterDevice : null;
         var chosen = await RequestDeviceAsync(devices, currentName).ConfigureAwait(false);
         if (chosen is null || chosen.Name == currentName) return;
 

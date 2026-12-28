@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Effects;
+using Sholto.Data.Effects;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 
@@ -16,7 +17,7 @@ public sealed class DeckChannel(int index, IDeckEffects effects, IEventPublisher
 
     private readonly IDeckEffects _effects = effects;
     private readonly IEventPublisher _publisher = publisher;
-    private DeckChannelChanged _now = new(index, Centre, Centre, Centre, Centre, TrimEffect.DefaultPosition);
+    private DeckChannelChanged _now = new(index, Centre, Centre, Centre, Centre, DeckEffectIds.TrimDefaultPosition);
 
     public void SetEq(int band, double value)
     {
@@ -59,7 +60,7 @@ public sealed class DeckChannel(int index, IDeckEffects effects, IEventPublisher
     public void PublishCurrent() => _publisher.Publish(_now);
 
     private void SendTrim(double position) =>
-        _effects.SetParam(TrimEffect.EffectKey, TrimEffect.PositionParamId, position);
+        _effects.SetParam(DeckEffectIds.Trim, DeckEffectIds.TrimPositionParam, position);
 
     private void Change(DeckChannelChanged next)
     {
