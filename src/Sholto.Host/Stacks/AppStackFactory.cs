@@ -77,7 +77,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? sta
         ? new SholtoStartup(app)
         : new SoundEngineMissingStartup(new ThemeStackFactory(new ConsoleLogFactory(Console.Out)), new ThemeBrushesFactory());
 
-    /// <exception cref="InvalidOperationException">The sound engine cannot be used.</exception>    public AppStack Create() =>
+    /// <exception cref="InvalidOperationException">The sound engine cannot be used.</exception>
+    public AppStack Create() =>
         Compose() ?? throw new InvalidOperationException("the sound engine cannot be used; the log says why");
 
     private AppStack? Compose()
