@@ -8,6 +8,7 @@ using Sholto.App.Audio.PipeWire;
 using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
 using Sholto.App.Analysis.Scheduling;
