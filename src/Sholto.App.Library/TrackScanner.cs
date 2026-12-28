@@ -7,7 +7,7 @@ public sealed class TrackScanner(IFileRatingScale ratingScale) : ITrackScanner
     private readonly IFileRatingScale _ratingScale = ratingScale;
 
     private readonly HashSet<string> SupportedExtensions =
-        [".wav", ".mp3", ".flac", ".aiff", ".aif", ".m4a"];
+        [".wav", ".mp3", ".flac", ".aiff", ".aif", ".m4a", ".aac"];
 
     public Task<IReadOnlyList<Track>> ScanAsync(
         string directory,
