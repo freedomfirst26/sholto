@@ -65,6 +65,7 @@ internal static class Program
         var appThread = new ImmediateAppThread();
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
+        var crossfade = new EqualPowerCrossfade();
         var graph = new NativeBenchGraphFactory(decoder, analysisProvider, appThread, crossfade, logs, Console.Out).Create();
 
         // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
