@@ -16,7 +16,7 @@ public class ManualLoopEngageTests
     private const double TrackSeconds = 40;
     private const double Tolerance = 1e-4;
 
-    private readonly StemMixDataProvider _stems = new(new StemSamples([], [], [], []), Rate, Options.Create(new LoopOptions()));
+    private RecordingDeckPlayback _playback = new(hasStems: true);
     private readonly TrackAnalysis _analysis = new();
     private readonly List<LoopRegion?> _changes = [];
 
@@ -24,7 +24,8 @@ public class ManualLoopEngageTests
     {
         var beats = Enumerable.Range(0, (int)(TrackSeconds * 2)).Select(i => i * 0.5).ToArray();
         _analysis.Set(new BasicAnalysis(null!, 120, beats, beats.Where((_, i) => i % 4 == 0).ToArray()));
-        var looping = new DeckLooping(new RecordingDeckPlayback(() => withStems ? _stems : null), () => _analysis, () => Rate,
+        _playback = new RecordingDeckPlayback(withStems);
+        var looping = new DeckLooping(_playback, () => _analysis, () => Rate,
             () => (long)(TrackSeconds * Rate), Options.Create(new LoopOptions()), new RecordingLogFactory().Create("Deck"));
         looping.LoopChanged += _changes.Add;
         return looping;
@@ -40,7 +41,7 @@ public class ManualLoopEngageTests
         Assert.Equal(10.0, looping.ActiveLoopStartSec()!.Value, Tolerance);
         Assert.Equal(12.0, looping.ActiveLoopEndSec()!.Value, Tolerance);
         Assert.Equal(4, looping.ActiveLoopBeats);
-        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
+        Assert.Equal(looping.ActiveLoop, _playback.ActiveLoop);
         Assert.Equal([looping.ActiveLoop], _changes);
     }
 
@@ -55,7 +56,7 @@ public class ManualLoopEngageTests
         Assert.Equal(20.0, looping.ActiveLoopStartSec()!.Value, Tolerance);
         Assert.Equal(21.0, looping.ActiveLoopEndSec()!.Value, Tolerance);
         Assert.Null(looping.ActiveLoopBeats);
-        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
+        Assert.Equal(looping.ActiveLoop, _playback.ActiveLoop);
         Assert.Equal(2, _changes.Count);
         Assert.All(_changes, change => Assert.NotNull(change));
     }
@@ -103,7 +104,7 @@ public class ManualLoopEngageTests
         looping.ResizeLoop(10.0, 12.0, 4);
 
         Assert.Null(looping.ActiveLoop);
-        Assert.Null(_stems.ActiveLoop);
+        Assert.Null(_playback.ActiveLoop);
         Assert.Empty(_changes);
     }
 
@@ -118,7 +119,7 @@ public class ManualLoopEngageTests
         Assert.Equal(10.5, looping.ActiveLoopStartSec()!.Value, Tolerance);
         Assert.Equal(13.5, looping.ActiveLoopEndSec()!.Value, Tolerance);
         Assert.Equal(6, looping.ActiveLoopBeats);
-        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
+        Assert.Equal(looping.ActiveLoop, _playback.ActiveLoop);
         Assert.Equal(2, _changes.Count);
     }
 
@@ -145,9 +146,9 @@ public class ManualLoopEngageTests
 
         looping.ResizeLoop(0.5, 3.0, 5);
 
-        Assert.Null(_stems.ActiveLoop);
+        Assert.Null(_playback.ActiveLoop);
         deck.SetWrapSuspended(false);   // playhead at 1 s, inside the resized loop
-        Assert.Equal(looping.ActiveLoop, _stems.ActiveLoop);
+        Assert.Equal(looping.ActiveLoop, _playback.ActiveLoop);
         Assert.Equal(3.0, looping.ActiveLoopEndSec()!.Value, Tolerance);
     }
 }

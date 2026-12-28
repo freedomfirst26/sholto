@@ -21,9 +21,6 @@ using Sholto.App.Tests.TestDoubles;
 using Sholto.App.ExternalTools.StemWorker;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
-using SoundFlow.Backends.MiniAudio;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Tests.SetLists;
 
@@ -32,14 +29,12 @@ namespace Sholto.App.Tests.SetLists;
 /// the test's.</summary>
 internal sealed class SectionsOnADeck
 {
-    private const int Rate = 48000;
-
     public async Task<DeckSectionsChanged> LoadAsync(string path, BasicAnalysis stored, IGridAdjustmentStore grids)
     {
-        using var engine = new MiniAudioEngine();
+        using var engine = new OfflineEngine();
         var appThread = new SingleThreadAppThread();
-        var ports = Deck(new BasicAnalysisAsStored(stored), grids, appThread);
-        ports.Playback.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
+        var ports = Deck(new BasicAnalysisAsStored(stored), grids, appThread, engine);
+        engine.Start();
 
         var bus = new DataBus(new ThrowingFailureSink());
         var sections = new PhraseSectionOptions();
@@ -86,7 +81,8 @@ internal sealed class SectionsOnADeck
     }
 
     /// <summary>As <see cref="TestDeckFactory"/>, with a stored analysis and a grid store.</summary>
-    private IDeckPorts Deck(IAnalysisProvider analyses, IGridAdjustmentStore grids, SingleThreadAppThread appThread)
+    private IDeckPorts Deck(IAnalysisProvider analyses, IGridAdjustmentStore grids, SingleThreadAppThread appThread,
+        OfflineEngine engine)
     {
         var decoder = new AudioFileDecoder([]);
         var reporter = new AnalysisReporter(Array.Empty<string>());
@@ -99,8 +95,7 @@ internal sealed class SectionsOnADeck
             new VocalRegionAnalyzer(vocals, new VocalRegionMeter(vocals), logs.Create("Deck")), reporter,
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         return new DeckFactory(decoder, stems, reporter, analyses, new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), grids,
-            new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), new SoundFlowDeckPlaybackFactory(new DeckEffectFactoryBuilder().Build().Chain,
-                new PlaybackProviderFactoryBuilder().Build(), decoder, logs), appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
+            new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(), engine, appThread, Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             Options.Create(new StemMixtureOptions()), logs).Create();
     }
 }

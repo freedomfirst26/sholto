@@ -47,17 +47,10 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
         return 10 * Math.Log10(e / count + 1e-300);
     }
 
-    private static float[] Play(StemMixDataProvider provider, int samples)
+    private static float[] Play(StemSamples stems, int samples)
     {
-        var buf = new float[samples];
-        int filled = 0;
-        while (filled < samples)
-        {
-            int read = provider.ReadBytes(buf.AsSpan(filled, Math.Min(4096, samples - filled)));
-            if (read == 0) break;
-            filled += read;
-        }
-        return buf;
+        using var deck = new OfflineStems().Load(stems);
+        return deck.Play(samples);
     }
 
     private StemPaths WriteStems(float[] drums, float[] vocals, float[] bass, float[] other)
@@ -109,16 +102,14 @@ public sealed class StemPathProofTests(ITestOutputHelper output) : IDisposable
 
         var lineup = NewLineup();
         float[] original = lineup.Decode(originalPath);
-        var providers = new PlaybackProviderFactoryBuilder().Build();
-
         var oldStems = await new StemDecoderBuilder().Build(OldWavPath()).DecodeAsync(paths);
-        var before = Residual(Play(providers.CreateStems(oldStems, 48000), original.Length), original);
+        var before = Residual(Play(oldStems, original.Length), original);
 
         var ffStems = await new StemDecoderBuilder().Build(lineup).DecodeAsync(paths);
-        var ffOnly = Residual(Play(providers.CreateStems(ffStems, 48000), original.Length), original);
+        var ffOnly = Residual(Play(ffStems, original.Length), original);
 
         var balancedStems = await new StemDecoderBuilder().Build(lineup).DecodeAsync(paths);
-        var after = Residual(Play(providers.CreateStems(new StemMixtureBalancer().Balance(balancedStems, original), 48000), original.Length), original);
+        var after = Residual(Play(new StemMixtureBalancer().Balance(balancedStems, original), original.Length), original);
 
         _output.WriteLine($"stem sum vs original, all faders up (rms / peak dBFS):");
         _output.WriteLine($"  before (NAudio stems, model stems):  {before.Rms:F1} / {before.Peak:F1}");

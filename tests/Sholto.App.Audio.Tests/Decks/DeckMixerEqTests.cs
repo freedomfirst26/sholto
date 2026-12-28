@@ -10,18 +10,12 @@ namespace Sholto.App.Audio.Tests.Decks;
 /// <summary>The DJ's EQ knob is the whole of a band's gain.</summary>
 public sealed class DeckMixerEqTests
 {
-    private readonly BiquadEq3Band _eq;
-    private readonly SoundFlowDeckPlayback _playback = new ChainPlaybackBuilder().Build();
+    private readonly RecordingDeckPlayback _playback = new();
     private readonly DeckMixer _mixer;
-    private readonly Action _attach;
 
     public DeckMixerEqTests()
     {
         _mixer = new DeckMixer(_playback, () => new TrackAnalysis(), () => 1f);
-        var signals = new TestSignals();
-        var chain = new DeckEffectFactoryBuilder().Build().DeckChain.Select(f => f(null!, signals.Format)).ToList();
-        _eq = chain.OfType<BiquadEq3Band>().Single();
-        _attach = () => _playback.AttachModifiers(chain);
     }
 
     [Theory]
@@ -31,12 +25,12 @@ public sealed class DeckMixerEqTests
     [InlineData(1, 2)]
     public void The_knob_sets_its_band_only(double knob, float gain)
     {
-        _attach();
+        _playback.AttachEffects();
 
         _mixer.SetEq(0, knob);
 
-        Assert.Equal(gain, _eq.TargetGain(0), 5);
-        Assert.Equal(1f, _eq.TargetGain(1), 5);
+        Assert.Equal(gain, (float)_playback.EqGain(0), 5);
+        Assert.Equal(1f, (float)_playback.EqGain(1), 5);
     }
 
     [Fact]
@@ -44,8 +38,8 @@ public sealed class DeckMixerEqTests
     {
         _mixer.SetEq(2, 0.25);
 
-        _attach();
+        _playback.AttachEffects();
 
-        Assert.Equal(0.5f, _eq.TargetGain(2), 5);
+        Assert.Equal(0.5f, (float)_playback.EqGain(2), 5);
     }
 }

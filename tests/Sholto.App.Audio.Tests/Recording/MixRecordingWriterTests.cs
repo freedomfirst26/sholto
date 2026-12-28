@@ -1,3 +1,4 @@
+using Sholto.TestSupport.Recording;
 using Sholto.App.Audio.Recording;
 
 namespace Sholto.App.Audio.Tests.Recording;
@@ -20,7 +21,7 @@ public class MixRecordingWriterTests
     [Fact]
     public void DrainsRingIntoSink()
     {
-        var ring = new StereoSampleRing(1000);
+        var ring = new ArrayStereoRing(1000);
         var samples = Frames(500);
         ring.TryWrite(samples, 2);
         var sink = new FakeWavSink();
@@ -36,7 +37,7 @@ public class MixRecordingWriterTests
     [Fact]
     public void StopAndWait_DrainsRemainderAndDisposesSink()
     {
-        var ring = new StereoSampleRing(100);
+        var ring = new ArrayStereoRing(100);
         var sink = new FakeWavSink();
         var writer = Writer(ring, sink);
         writer.Start();
@@ -52,7 +53,7 @@ public class MixRecordingWriterTests
     [Fact]
     public void Flushes_the_header_after_each_flush_interval_of_frames()
     {
-        var ring = new StereoSampleRing(100);
+        var ring = new ArrayStereoRing(100);
         ring.TryWrite(Frames(100), 2);
         var sink = new FakeWavSink();
         // The thread reads a whole buffer at a time (here 48 frames, 1 ms), so 100 frames cross 40 twice.
@@ -68,7 +69,7 @@ public class MixRecordingWriterTests
     [Fact]
     public void SinkThrowsTooLarge_FaultReasonIsWavSizeLimit()
     {
-        var ring = new StereoSampleRing(10);
+        var ring = new ArrayStereoRing(10);
         ring.TryWrite(Frames(4), 2);
         var sink = new FakeWavSink { ThrowOnWrite = new ArgumentException("WAV file too large") };
         var writer = Writer(ring, sink);
@@ -83,7 +84,7 @@ public class MixRecordingWriterTests
     [Fact]
     public void SinkThrowsIo_FaultReasonIsMessage()
     {
-        var ring = new StereoSampleRing(10);
+        var ring = new ArrayStereoRing(10);
         ring.TryWrite(Frames(4), 2);
         var sink = new FakeWavSink { ThrowOnWrite = new IOException("No space left on device") };
         var writer = Writer(ring, sink);
@@ -98,7 +99,7 @@ public class MixRecordingWriterTests
     [Fact]
     public void A_close_that_fails_on_the_stopping_thread_is_the_fault_reason()
     {
-        var ring = new StereoSampleRing(10);
+        var ring = new ArrayStereoRing(10);
         ring.TryWrite(Frames(4), 2);
         var sink = new FakeWavSink { ThrowOnDispose = new IOException("No space left on device") };
         var writer = Writer(ring, sink);
@@ -115,7 +116,7 @@ public class MixRecordingWriterTests
     {
         var sink = new FakeWavSink();
 
-        Assert.True(Writer(new StereoSampleRing(10), sink).StopAndWait(Generous));
+        Assert.True(Writer(new ArrayStereoRing(10), sink).StopAndWait(Generous));
 
         Assert.Equal(1, sink.Disposals);
     }

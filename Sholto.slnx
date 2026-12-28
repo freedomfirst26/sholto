@@ -28,7 +28,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sholto.App.Analysis.Tests/Sholto.App.Analysis.Tests.csproj" />
-    <Project Path="tests/Sholto.App.Audio.Golden/Sholto.App.Audio.Golden.csproj" />
     <Project Path="tests/Sholto.App.Audio.Native.Tests/Sholto.App.Audio.Native.Tests.csproj" />
     <Project Path="tests/Sholto.App.Audio.Tests/Sholto.App.Audio.Tests.csproj" />
     <Project Path="tests/Sholto.App.BeatTracking.Tests/Sholto.App.BeatTracking.Tests.csproj" />

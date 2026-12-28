@@ -13,9 +13,6 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.TestSupport.Decks;
 using Sholto.TestSupport.Diagnostics;
-using SoundFlow.Backends.MiniAudio;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Audio.Tests.Loading;
 
@@ -31,7 +28,7 @@ internal sealed class DeckLoadRig : IDisposable
     public static readonly Track Old = new("/music/made-up/old.flac", "Old", "A", TimeSpan.FromSeconds(Seconds));
     public static readonly Track New = new("/music/made-up/new.flac", "New", "B", TimeSpan.FromSeconds(Seconds));
 
-    private readonly MiniAudioEngine _engine = new();
+    private readonly OfflineEngine _engine = new();
     private readonly ManualFrameClock _clock = new(new DateTime(2026, 12, 25, 0, 0, 0, DateTimeKind.Utc));
 
     private double _bpm = 120;
@@ -43,9 +40,9 @@ internal sealed class DeckLoadRig : IDisposable
         var logs = new RecordingLogFactory();
         var sections = new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()),
             new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions());
-        var ports = new TestDeckFactory { Finds = _ => Analysis(_bpm) }.Create();
+        var ports = new TestDeckFactory(_engine) { Finds = _ => Analysis(_bpm) }.Create();
         Deck = (Deck)ports.Tempo;
-        Deck.AttachEngine(_engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
+        _engine.Start();
         Session = new DeckSessionFactory(new FixedDeckFactory(ports), sections, _clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(0);
         var other = new DeckSessionFactory(new TestDeckFactory(), sections, _clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(1);
         var decks = new DeckPair(Session, other);

@@ -24,6 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Sholto.TestSupport.Logging\Sholto.TestSupport.Logging.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
+    <!-- OfflineEngine: the sound engine library itself, rendered with no sound card. -->
+    <ProjectReference Include="..\..\src\Sholto.App.Audio.Native\Sholto.App.Audio.Native.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
   </ItemGroup>
 

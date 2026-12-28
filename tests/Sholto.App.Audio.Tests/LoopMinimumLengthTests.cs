@@ -1,3 +1,5 @@
+using Sholto.App.Audio.Playback;
+using Sholto.TestSupport.Decks;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Stems;
@@ -9,9 +11,9 @@ using Sholto.App.Audio.Stems;
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>Halving a loop stops at <see cref="LoopOptions.MinBeats"/> and never lets the playhead out, on the real
-/// loop logic (<see cref="DeckLooping"/>) and the real stem-mix provider, rendered buffer by buffer as the audio
+/// loop logic (<see cref="DeckLooping"/>) and a deck of the sound engine, rendered buffer by buffer as the audio
 /// callback does.</summary>
-public class LoopMinimumLengthTests
+public class LoopMinimumLengthTests : IDisposable
 {
     private const int Rate = 48000;
     private const double TrackSeconds = 30;
@@ -20,7 +22,8 @@ public class LoopMinimumLengthTests
     private const int WrapsPerHalving = 10;
     private const long TrackSamples = (long)(TrackSeconds * Rate) * 2;
 
-    private readonly StemMixDataProvider _stems;
+    private readonly OfflineEngine _engine = new();
+    private readonly SpyDeckPlayback _playback;
     private readonly TrackAnalysis _analysis = new();
     private readonly List<LoopRegion?> _changes = [];
     private readonly float[] _buffer = new float[BufferFrames * 2];
@@ -34,9 +37,13 @@ public class LoopMinimumLengthTests
             for (int i = 0; i < s.Length; i++) s[i] = (float)(rng.NextDouble() - 0.5) * 0.25f;
             return s;
         }
-        _stems = new StemMixDataProvider(new StemSamples(Stem(), Stem(), Stem(), Stem()), Rate,
-            Options.Create(new LoopOptions()));
+        _engine.Start();
+        _playback = new SpyDeckPlayback(_engine.Create(0));
+        var stems = new StemSamples(Stem(), Stem(), Stem(), Stem());
+        _playback.SwitchToStems(_playback.PrepareStems(stems), stems);
     }
+
+    public void Dispose() => _engine.Dispose();
 
     public static TheoryData<double, float, bool> Matrix()
     {
@@ -54,9 +61,10 @@ public class LoopMinimumLengthTests
         double bpm, float speed, bool keyLock)
     {
         var looping = Make(bpm);
-        _stems.SetKeyLock(keyLock);
-        _stems.SetSpeed(speed);
-        _stems.Seek((int)(10.0 * Rate) * 2);
+        _playback.SetKeyLock(keyLock);
+        _playback.SetSpeed(speed);
+        _playback.Seek(TimeSpan.FromSeconds(10));
+        _playback.Play();
         looping.EnableBeatLoopBeats(4);
         var four = Assert.NotNull(looping.ActiveLoop);
         double expectedBeats = 4;
@@ -91,7 +99,7 @@ public class LoopMinimumLengthTests
         looping.HalveLoop();
 
         Assert.Equal(floor, looping.ActiveLoop);
-        Assert.Equal(floor, _stems.ActiveLoop);
+        Assert.Equal(floor, _playback.ActiveLoop);
         Assert.Empty(_changes);
     }
 
@@ -161,7 +169,7 @@ public class LoopMinimumLengthTests
         looping.ResizeOrToggleBeatLoopBeats(1 / 64.0);
 
         Assert.Equal(1 / 32.0, looping.ActiveLoopBeats);
-        Assert.NotNull(_stems.ActiveLoop);
+        Assert.NotNull(_playback.ActiveLoop);
     }
 
     [Fact]
@@ -183,7 +191,7 @@ public class LoopMinimumLengthTests
             var beats = Enumerable.Range(0, (int)(TrackSeconds / beat)).Select(i => i * beat).ToArray();
             _analysis.Set(new BasicAnalysis(null!, tempo, beats, beats.Where((_, i) => i % 4 == 0).ToArray()));
         }
-        var looping = new DeckLooping(new RecordingDeckPlayback(() => _stems), () => _analysis, () => _stems.Position / 2, () => TrackSamples / 2,
+        var looping = new DeckLooping(_playback, () => _analysis, () => _playback.PositionSamples / 2, () => TrackSamples / 2,
             Options.Create(options ?? new LoopOptions()), new RecordingLogFactory().Create("Deck"));
         looping.LoopChanged += _changes.Add;
         return looping;
@@ -197,8 +205,8 @@ public class LoopMinimumLengthTests
         int limit = (int)(TrackSamples / _buffer.Length);
         for (int i = 0; i < limit; i++)
         {
-            _stems.ReadBytes(_buffer);
-            if (_stems.Position >= half && _stems.Position < loop.EndSample) return;
+            _engine.Render(_buffer);
+            if (_playback.PositionSamples >= half && _playback.PositionSamples < loop.EndSample) return;
         }
         Assert.Fail("the playhead never reached the loop's second half");
     }
@@ -206,12 +214,13 @@ public class LoopMinimumLengthTests
     private void AssertStaysInside(DeckLooping looping, string when)
     {
         var loop = Assert.NotNull(looping.ActiveLoop);
-        Assert.Equal(loop, _stems.ActiveLoop);
+        Assert.Equal(loop, _playback.ActiveLoop);
         long buffers = WrapsPerHalving * loop.LengthSamples / _buffer.Length + WrapsPerHalving;
         for (long i = 0; i < buffers; i++)
         {
-            Assert.Equal(_buffer.Length, _stems.ReadBytes(_buffer));
-            long pos = _stems.Position;
+            _engine.Render(_buffer);
+            Assert.True(_playback.IsPlaying, $"{when}: the deck stopped");
+            long pos = _playback.PositionSamples;
             if (pos < loop.StartSample || pos >= loop.EndSample)
                 Assert.Fail($"{when}: playhead {pos} outside loop {loop.StartSample} → {loop.EndSample} after {i + 1} buffers");
         }

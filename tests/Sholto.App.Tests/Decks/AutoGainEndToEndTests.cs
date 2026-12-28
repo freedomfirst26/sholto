@@ -2,19 +2,21 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Analyzers.Loudness;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Decks;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
+
+using Sholto.App.Analysis.Pooling;
+using Sholto.App.Analysis.Samples;
+using Sholto.Data.Effects;
+using Sholto.TestSupport.Decks;
 
 namespace Sholto.App.Tests.Decks;
 
 /// <summary>The feature's acceptance criterion, in process: two tracks 10 dB apart in loudness, of different timbre,
-/// measured by the analyser, levelled by the default options and played through the deck's real TRIM effect, come out
+/// measured by the analyser, levelled by the default options and played through a deck of the sound engine with its TRIM, come out
 /// within 1 LU of each other. (Bench's `autogain` subcommand proves the same through a whole deck, measured by
 /// ffmpeg.)</summary>
 public class AutoGainEndToEndTests
 {
     private const int Rate = 48000;
-    private static readonly AudioFormat Format = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
     private readonly LoudnessAnalyzer _meter = new();
     private readonly AutoGainLevel _level = new(Options.Create(new AutoGainOptions()));
@@ -50,13 +52,13 @@ public class AutoGainEndToEndTests
 
     private float[] ThroughTrim(float[] track, double autoGainDb)
     {
-        var trim = (DeckEffect)new DeckEffectFactoryBuilder().Build().DeckChain[0](null!, Format);
-        trim.SetParam(TrimEffect.AutoGainParamId, autoGainDb);
-        var output = (float[])track.Clone();
-        const int block = 1024 * 2;
-        for (int at = 0; at < output.Length; at += block)
-            trim.Process(output.AsSpan(at, Math.Min(block, output.Length - at)), 2);
-        return output;
+        using var engine = new OfflineEngine();
+        engine.Start();
+        var deck = engine.Create(0);
+        deck.LoadTrack(new AudioSamples(new PooledBuffer<float>((float[])track.Clone()), Rate, 2));
+        deck.SetEffectParam(DeckEffectIds.Trim, DeckEffectIds.TrimAutoGainParam, autoGainDb);
+        deck.Play();
+        return engine.Render(track.Length / 2);
     }
 
     [Fact]
