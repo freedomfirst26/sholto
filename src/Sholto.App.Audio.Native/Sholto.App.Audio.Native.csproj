@@ -38,10 +38,8 @@
   </ItemGroup>
 
   <Target Name="EmbedSholtoEngineHash" BeforeTargets="GetAssemblyAttributes">
-    <Error Condition="!Exists('$(SholtoEngineLibrary)') And '$(SholtoEngineHeld)' != 'true'"
+    <Error Condition="!Exists('$(SholtoEngineLibrary)')"
            Text="The sound engine library is missing: $(SholtoEngineLibrary)" />
-    <Warning Condition="!Exists('$(SholtoEngineLibrary)') And '$(SholtoEngineHeld)' == 'true'"
-             Text="Building without the sound engine library: Sholto will not start." />
     <GetFileHash Files="$(SholtoEngineLibrary)" Condition="Exists('$(SholtoEngineLibrary)')" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Hash" PropertyName="_SholtoEngineHash" />
     </GetFileHash>

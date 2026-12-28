@@ -28,8 +28,6 @@ env:
   # Microsoft.Testing.Platform sends telemetry unless told not to.
   TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
-  # Temporary (chore/rust-only-engine): the library is not committed yet, so builds without it are let through.
-  SholtoEngineHeld: 'true'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -37,10 +35,6 @@ concurrency:
 
 jobs:
   build-and-test:
-    # After the native job, for the Rust library it built. It runs even when that job failed, without the library: the
-    # C# engine is the default and everything here must work with the library missing.
-    needs: native
-    if: ${{ !cancelled() }}
     timeout-minutes: 15
     # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
@@ -57,20 +51,6 @@ jobs:
           python3 site/check.py
 
       - uses: ./.github/actions/setup-sholto
-
-      # Put where a local `cargo build --release` leaves it, so a test project looks in one place on every machine.
-      - name: Fetch the Rust sound engine
-        # Temporary (chore/rust-only-engine): the native job fails until the library is committed, after it uploaded it.
-        if: needs.native.result != 'skipped'
-        uses: actions/download-artifact@v8
-        with:
-          name: libsholto_engine
-          path: native/target/release
-
-      # Temporary (chore/rust-only-engine): until the library is committed, the tests use the one just built.
-      - name: Use the library just built
-        if: needs.native.result != 'skipped'
-        run: echo "SholtoEngineLibrary=$GITHUB_WORKSPACE/native/target/release/libsholto_engine.so" >> "$GITHUB_ENV"
 
       - name: Build
         run: dotnet build Sholto.slnx -c Release -nologo
@@ -175,25 +155,6 @@ jobs:
           bench=(dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- play-script)
           "${bench[@]}" "$CORPUS/scripts" --out "$RUNNER_TEMP/reference" || echo "::warning::the C# player failed on a script"
           "${bench[@]}" "$CORPUS/song/song.json" --out "$RUNNER_TEMP/reference-song" || echo "::warning::the C# player failed on the song"
-
-      # Temporary (chore/rust-only-engine): the C# engine's sound, saved before the engine is deleted.
-      - name: Fingerprints of the C# engine
-        if: ${{ !cancelled() }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/fingerprints"
-          { (cd "$RUNNER_TEMP/reference" && sha256sum *.f32 *.state.f64)
-            (cd "$RUNNER_TEMP/reference-song" && sha256sum *.f32 *.state.f64); } \
-            | LC_ALL=C sort -k2 > "$RUNNER_TEMP/fingerprints/reference.sha256"
-          wc -l "$RUNNER_TEMP/fingerprints/reference.sha256"
-          [ "$(wc -l < "$RUNNER_TEMP/fingerprints/reference.sha256")" -eq 90 ]
-
-      - name: Upload the fingerprints
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: reference-fingerprints
-          path: ${{ runner.temp }}/fingerprints/reference.sha256
-          if-no-files-found: error
 
       - name: Render on the Rust engine
         if: ${{ !cancelled() }}
