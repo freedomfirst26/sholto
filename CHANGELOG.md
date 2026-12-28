@@ -18,6 +18,8 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The sync strip no longer shows the gap between the decks as a millisecond number.** The phase gauge between the
+  decks still shows how far apart they are and which way to nudge.
 - **You can't miss the warning before a playing song is replaced.** Loading onto a deck that is playing puts a bright frame
   and a large message across that deck: "Deck 2 is playing. Press again to replace it." Before, it was a small line at the
   bottom of the window.

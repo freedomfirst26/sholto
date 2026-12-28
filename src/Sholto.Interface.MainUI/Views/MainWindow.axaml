@@ -642,7 +642,7 @@
         </Border>
 
         <!-- The sync strip between the decks: the chain (Magnalock's switch: slashed when off, open when on, closed on a
-             green disc when locked), the phase meter (the offset gauge) and the offset in ms. The columns
+             green disc when locked) and the phase meter (the offset gauge). The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
         <Border x:Name="SyncStrip" guide:GuideTarget.Id="sync.strip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
                 BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
@@ -657,10 +657,6 @@
                                       TrackBrush="{DynamicResource SholtoBorder}" TickBrush="{DynamicResource SholtoTextMuted}"
                                       ToolTip.Tip="{Binding OffsetTooltip}"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                    <TextBlock DataContext="{Binding PhaseMeter}" Text="{Binding OffsetText}"
-                               IsVisible="{Binding HasOffset}"
-                               VerticalAlignment="Center" Margin="14,0,0,0" MinWidth="48"
-                               FontSize="11" Foreground="{DynamicResource SholtoTextMuted}"/>
                     <!-- The vocal-clash badge: an icon first, then the words; the full sentence is the tooltip. Amber ahead,
                          red when soon (1 Hz pulse) or under way (2 Hz pulse), hollow when a vocal is muted, grey with no vocal map. -->
                     <Border x:Name="VocalClashBadge" guide:GuideTarget.Id="sync.clash" Width="228" Height="26" CornerRadius="13" Margin="14,0,0,0"
