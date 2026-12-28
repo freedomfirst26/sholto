@@ -204,7 +204,7 @@ fn order(
             kept.speed = speed;
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_set_speed(e, deck, speed, seq) })?;
-            // A script's speed is the tempo fader's too (amendment 43).
+            // A script's speed is the tempo fader's too.
             // SAFETY: as above.
             engine.order(|e, seq| unsafe { sh_deck_set_tempo_speed(e, deck, speed, seq) })
         }

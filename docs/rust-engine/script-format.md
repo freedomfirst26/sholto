@@ -10,14 +10,14 @@ engine (through the seam) and on the Rust engine, and the outputs are compared. 
 |---|---|
 | `version` | 1 |
 | `name`, `description` | the file name without `.json`; one sentence |
-| `level` | `exact`: every output sample bit-identical. `maths`: within 1e-4 (the script reaches the maths library while rendering; plan section 6.1, level C) |
+| `level` | `exact`: every output sample bit-identical. `maths`: within 1e-4 (the script reaches the maths library while rendering, level C) |
 | `decks` | number of decks, 1 to 4, numbered from 0 |
 | `channels` | 2, or 4 (channels 3 and 4 are the headphone cue) |
 | `block_frames` | device buffer length |
 | `sources` | named generators |
 | `steps` | orders and renders, run in list order |
 
-There is no level B: the sinc read is reachable bit for bit (`findings/dotnet-arithmetic.md`).
+There is no level B: the sinc read is reachable bit for bit (`dotnet-arithmetic.md`).
 
 ## Running
 

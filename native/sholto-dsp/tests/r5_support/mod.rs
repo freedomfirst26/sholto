@@ -1,6 +1,6 @@
 //! Shared by the echo, roll, crush and trans tests: runs a unit's reference vectors against a whole effect (output
 //! stage and sound half), and checks its parameter table against the catalogue. Formats:
-//! docs/plans/rust-engine/frozen/vector-format.md.
+//! docs/rust-engine/vector-format.md.
 
 use std::fs;
 use std::path::PathBuf;

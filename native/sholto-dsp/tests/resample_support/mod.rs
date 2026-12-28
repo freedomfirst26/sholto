@@ -1,4 +1,4 @@
-//! Reading unit vectors (docs/plans/rust-engine/frozen/vector-format.md) for the resample and grain tests.
+//! Reading unit vectors (docs/rust-engine/vector-format.md) for the resample and grain tests.
 //! Exact f64 values need serde_json's `float_roundtrip` feature.
 #![allow(dead_code)] // Each test file uses its own part.
 

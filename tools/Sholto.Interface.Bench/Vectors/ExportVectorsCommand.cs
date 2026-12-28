@@ -1,7 +1,7 @@
 namespace Sholto.Interface.Bench.Vectors;
 
 /// <summary><c>export-vectors --out &lt;dir&gt;</c>: writes the reference vectors the Rust sound engine is checked against
-/// (format: docs/plans/rust-engine/frozen/vector-format.md) and prints what it wrote.</summary>
+/// (format: docs/rust-engine/vector-format.md) and prints what it wrote.</summary>
 public sealed class ExportVectorsCommand(IVectorExporter exporter, TextWriter output) : IExportVectorsCommand
 {
     private readonly IVectorExporter _exporter = exporter;

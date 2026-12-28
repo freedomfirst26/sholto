@@ -275,6 +275,15 @@ def run_hook(checker):
 
 # ---- Repository checks ------------------------------------------------------------------------
 
+# Third-party files kept unmodified, by exact path, and the only kind each may hold. miniaudio.h carries its author's
+# published address. Only `diff` and `scan` read this; the hook and every other kind of finding are unchanged.
+VENDORED = {"native/vendor/miniaudio/miniaudio.h": {EMAIL}}
+
+
+def file_kinds(checker, path, text):
+    return [kind for kind in checker.kinds(text) if kind not in VENDORED.get(path, ())]
+
+
 def git_lines(*args):
     process = subprocess.Popen(["git", "-c", "core.quotepath=off", *args], stdout=subprocess.PIPE)
     for line in process.stdout:
@@ -295,16 +304,17 @@ def check_diff(checker, base, head):
         for kind in checker.kinds(path):
             yield f"new file name #{number} of the diff: {kind}"
 
-    path, line_number, in_hunk = "", 0, False
+    name, path, line_number, in_hunk = "", "", 0, False
     for line in git_lines(*changed, "-U0", "--src-prefix=a/", "--dst-prefix=b/", span):
         if line.startswith("diff --git "):
             in_hunk = False
         elif not in_hunk and line.startswith("+++ "):
-            path = safe_path(checker, line[6:].rstrip("\t"))
+            name = line[6:].rstrip("\t")
+            path = safe_path(checker, name)
         elif line.startswith("@@"):
             line_number, in_hunk = int(re.search(r"\+(\d+)", line).group(1)), True
         elif in_hunk and line.startswith("+"):
-            for kind in checker.kinds(line[1:]):
+            for kind in file_kinds(checker, name, line[1:]):
                 yield f"{path}:{line_number}: {kind}"
             line_number += 1
 
@@ -334,7 +344,7 @@ def check_tree(checker):
         if b"\0" in data[:8000]:
             continue
         for number, line in enumerate(data.decode("utf-8", "replace").split("\n"), 1):
-            for kind in checker.kinds(line):
+            for kind in file_kinds(checker, path, line):
                 yield f"{shown}:{number}: {kind}"
 
 

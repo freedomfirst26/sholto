@@ -7,7 +7,7 @@ public sealed class ScriptSignalsTests
 {
     private readonly ScriptSignals _signals = new();
 
-    /// <summary>The check value of docs/plans/rust-engine/frozen/script-format.md.</summary>
+    /// <summary>The check value of docs/rust-engine/script-format.md.</summary>
     [Fact]
     public void Tones_MakesTheCheckValue()
     {

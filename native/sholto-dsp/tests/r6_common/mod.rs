@@ -1,4 +1,4 @@
-//! Runs the reverb, flanger and filter sweep vectors (docs/plans/rust-engine/frozen/vector-format.md): the whole effect,
+//! Runs the reverb, flanger and filter sweep vectors (docs/rust-engine/vector-format.md): the whole effect,
 //! output stage and sound half, as C#'s `Process` does.
 
 use std::path::PathBuf;

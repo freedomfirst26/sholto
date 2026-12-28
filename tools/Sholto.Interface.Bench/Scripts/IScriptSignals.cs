@@ -1,6 +1,6 @@
 namespace Sholto.Interface.Bench.Scripts;
 
-/// <summary>The script format's signal generators (docs/plans/rust-engine/frozen/script-format.md, "Sources"). All return
+/// <summary>The script format's signal generators (docs/rust-engine/script-format.md, "Sources"). All return
 /// interleaved stereo, the same bits as the Rust command line tool makes.</summary>
 public interface IScriptSignals
 {

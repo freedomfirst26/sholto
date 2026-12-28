@@ -1,6 +1,6 @@
 //! The maths functions the C# engine uses, from the same place .NET takes them: the system's maths library, through
 //! `std`. The `libm` crate gives a different last bit in up to one input in seven
-//! (docs/plans/rust-engine/findings/dotnet-arithmetic.md), so do not use it for anything named here.
+//! (docs/rust-engine/dotnet-arithmetic.md), so do not use it for anything named here.
 //!
 //! This is the only module that can name `std`; the rest of the crate still cannot reach an allocator.
 extern crate std;

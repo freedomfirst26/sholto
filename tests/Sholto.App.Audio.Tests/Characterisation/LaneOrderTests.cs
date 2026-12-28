@@ -4,7 +4,7 @@ using System.Runtime.Intrinsics;
 namespace Sholto.App.Audio.Tests.Characterisation;
 
 /// <summary>The order in which .NET adds vector lanes. Float addition is not associative, so a port of the sinc read
-/// has to add in the same order. See docs/plans/rust-engine/findings/dotnet-arithmetic.md.</summary>
+/// has to add in the same order. See docs/rust-engine/dotnet-arithmetic.md.</summary>
 public sealed class LaneOrderTests
 {
     private const int Trials = 100_000;

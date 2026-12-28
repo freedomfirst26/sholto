@@ -113,7 +113,7 @@ default**: Sholto plays through its built-in engine, as always, and you need to 
 
 - The release download already holds it. Building from source makes it only if Rust is installed
   (get it from <https://rustup.rs>), and `install.sh` puts it in `dist/linux-x64`, beside the `Sholto` it built there.
-- To try it, start Sholto from a terminal with the setting in front, for example
+- To try it, turn on **Settings ▸ Rust sound engine (experimental)** and restart Sholto, or start Sholto from a terminal with the setting in front, for example
   `SHOLTO_AUDIO_ENGINE=native ~/sholto/Sholto` (from source: `SHOLTO_AUDIO_ENGINE=native dist/linux-x64/Sholto`).
   Start it without the setting to go back.
 - With the file `libsholto_engine.so` missing or deleted, Sholto uses the built-in engine.

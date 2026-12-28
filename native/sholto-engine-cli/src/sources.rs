@@ -1,4 +1,4 @@
-//! The generators of `docs/plans/rust-engine/frozen/script-format.md`: integer and IEEE basic operations only, so the
+//! The generators of `docs/rust-engine/script-format.md`: integer and IEEE basic operations only, so the
 //! C# player makes the same bits. All sources are interleaved stereo. The one source that is not generated, `wav`, reads
 //! a file (an addition to version 1, for real music).
 

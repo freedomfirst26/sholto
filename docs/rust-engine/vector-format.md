@@ -1,4 +1,4 @@
-# Unit vector format (frozen, format 1)
+# Unit vector format (format 1)
 
 `<corpus>` is `tests/golden-corpus`; the vectors folder is made by the export and is not committed.
 

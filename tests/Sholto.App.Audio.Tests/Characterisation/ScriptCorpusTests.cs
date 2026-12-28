@@ -15,7 +15,7 @@ public sealed class ScriptCorpusTests
     [
         // What the golden tests cover.
         "gain-crossfade", "eq-bands", "color-filter", "echo-tail", "pad-fx", "scratch",
-        // Plan section 6.2, item 2.
+        // Loops, Key lock and stems.
         "stems-mutes-levels", "loop-engage-exit", "loop-halve-double", "loop-resize", "loop-wrap-crossfade",
         "loop-set-during-scratch", "loop-off-unity", "keylock-on-off", "keylock-range-edges", "keylock-stems-loop",
         "seek-declick", "handover-playing", "handover-paused", "end-of-track-forward", "end-of-track-stems", "fling-off-end",

@@ -1,5 +1,5 @@
 //! A host of one engine: it makes the call an [`Op`] names through the C interface and panics when the answer breaks a
-//! rule of `docs/plans/rust-engine/frozen/abi.md` or an invariant of the engine.
+//! rule of `docs/rust-engine/abi.md` or an invariant of the engine.
 
 #![allow(dead_code)]
 

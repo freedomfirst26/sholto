@@ -1,4 +1,4 @@
-//! The C# providers' recorded output (docs/plans/rust-engine/frozen/vector-format.md, units `scratch-provider`,
+//! The C# providers' recorded output (docs/rust-engine/vector-format.md, units `scratch-provider`,
 //! `stem-provider` and `handover`), bit for bit.
 
 mod source_support;

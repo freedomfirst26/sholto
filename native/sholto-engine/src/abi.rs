@@ -1,5 +1,5 @@
 //! The C interface: every exported function and every struct that crosses it. csbindgen reads this file to write
-//! `src/Sholto.App.Audio.Native/NativeMethods.g.cs`; `docs/plans/rust-engine/frozen/abi.md` is the contract in words.
+//! `src/Sholto.App.Audio.Native/NativeMethods.g.cs`; `docs/rust-engine/abi.md` is the contract in words.
 //! Any change to a struct or signature here raises [`SH_ABI_VERSION`].
 //!
 //! Rules for every function: it may be called from any thread but the sound thread; it wraps its body in

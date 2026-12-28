@@ -1,5 +1,5 @@
 //! The C# engine's recorded output for the limiter and the router, bit for bit
-//! (docs/plans/rust-engine/frozen/vector-format.md).
+//! (docs/rust-engine/vector-format.md).
 //!
 //! The router's loop over the decks belongs to the engine. `Router` below is that loop as `CueOutputRouter.Render` has
 //! it, so the pieces in `bus` can be held to the whole router's output.

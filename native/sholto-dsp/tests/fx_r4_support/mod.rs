@@ -1,4 +1,4 @@
-//! Reads the reference vectors of one unit (docs/plans/rust-engine/frozen/vector-format.md).
+//! Reads the reference vectors of one unit (docs/rust-engine/vector-format.md).
 #![allow(dead_code)] // Each test file uses its own part.
 
 use std::fs;

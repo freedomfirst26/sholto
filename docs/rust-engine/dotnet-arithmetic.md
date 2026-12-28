@@ -1,19 +1,15 @@
-# What .NET's arithmetic really does (W1-B)
+# What .NET's arithmetic really does
 
 For everyone porting sound code. Established by running programs, not by reading documentation.
 
 ## Answers
 
 1. **`Vector256.Sum` adds adjacent pairs:** `((x0+x1)+(x2+x3)) + ((x4+x5)+(x6+x7))`. Same in every configuration tried, including with hardware intrinsics off.
-2. **Level A (bit-identical) is reachable for the sinc read.** A scalar Rust copy of `PolyphaseSincReader` using that order matched the C# output in all 89,420 samples, and every playhead position. Do not use level B for W2-R1.
+2. **Level A (bit-identical) is reachable for the sinc read.** A scalar Rust copy of `PolyphaseSincReader` using that order matched the C# output in all 89,420 samples, and every playhead position.
 3. **Do not use a sequential sum** (`iter().sum()`): 45,095 of the 89,420 samples then differ, by up to 3.6e-7.
 4. **No fused multiply-add.** `a * b + c` is rounded twice, scalar and `Vector256`. Write it the same way in Rust and never call `mul_add`.
 5. **For identical maths results, Rust must call the system maths library** (`tanhf`, `tanf`, `expf`, `logf`, `powf`, which is what `f32::tanh`, `tan`, `exp`, `ln`, `powf` call with `std`). Those matched .NET in 2,000,000 of 2,000,000 inputs each. **The `libm` crate does not match** (table below), so anything computed with it can only meet level C.
 6. **`Vector.Dot` depends on the machine** (below). It is used only in `Stems/StemMixtureCheck.cs`, which is analysis, not sound.
-
-## A conflict with the plan (for the integrator)
-
-The plan (section 5) takes maths from the `libm` crate, and `sholto-dsp` is `no_std` and forbids `unsafe`. So it cannot call the system `tanhf` itself. Either the maths functions are handed to `sholto-dsp` by a crate that has `std` (a trait or function pointers), or the effects that use them are held to level C (within 1e-4). The varispeed read and its kernel need no maths library at run time, but building the kernel table needs `sin` (double): with the system `sin` all 24,610 table values matched.
 
 ## Lane order, measured
 

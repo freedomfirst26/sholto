@@ -139,7 +139,7 @@ impl Deck {
 
     /// `SwitchToStems`: speed and Key lock stay as they are (the host sends what the new provider is to have). With
     /// `now`, or while the deck is not playing, the handover happens here (`HandOverTo(next, now: true)`, made by a
-    /// read into an empty buffer, amendment 28). On an empty deck the stems start at 0, on a paused player.
+    /// read into an empty buffer). On an empty deck the stems start at 0, on a paused player.
     pub fn switch_to_stems(
         &mut self,
         stems: Stems,
@@ -173,7 +173,7 @@ impl Deck {
         self.playing = playing && self.loaded();
     }
 
-    /// SoundFlow's player holds a seek to the last frame (amendment 41) and lands on a frame boundary, before the
+    /// SoundFlow's player holds a seek to the last frame and lands on a frame boundary, before the
     /// provider sees it.
     pub fn seek(&mut self, sample: u64) {
         let length = self.before_handover.unwrap_or(self.length);

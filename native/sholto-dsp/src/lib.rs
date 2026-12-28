@@ -4,7 +4,7 @@
 //! `AsRef`/`AsMut` of a slice, so a borrowed slice in a test and a boxed slice in the engine both work), and says how
 //! much it needs through an associated `*_len` function.
 //!
-//! The signatures here are frozen (docs/plans/rust-engine/frozen/rust-signatures.md).
+//! The signatures here are frozen (docs/rust-engine/rust-signatures.md).
 #![no_std]
 #![forbid(unsafe_code)]
 #![deny(

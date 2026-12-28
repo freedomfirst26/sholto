@@ -1,24 +1,6 @@
-# Rust signatures (frozen before wave 2)
+# Rust signatures of sholto-dsp
 
-The source under `native/sholto-dsp/src` **is** the signature list: every `pub` item there is frozen. Fill in bodies,
-add private fields, private items and tests. Do not change or remove a `pub` item, and do not edit `lib.rs`,
-`fx/mod.rs` or `traits.rs`. Need something else public? Ask the integrator. Stubs carry
-`#![allow(dead_code)]`; remove it when the unit is ported.
-
-## Who fills what
-
-| Job | Files under `native/sholto-dsp/src` |
-|---|---|
-| W2-R1 | `resample/**`, `grain/**` |
-| W2-R2 | `stretch/**` |
-| W2-R3 | `source/**` |
-| W2-R4 | `fx/stage.rs`, `fx/trim.rs`, `fx/eq.rs`, `fx/color_filter.rs`, `fx/smooth.rs` |
-| W2-R5 | `fx/echo.rs`, `fx/roll.rs`, `fx/crush.rs`, `fx/trans.rs`, `fx/tempo.rs` |
-| W2-R6 | `fx/reverb.rs`, `fx/flanger.rs`, `fx/sweep.rs` |
-| W2-R7 | `bus/**`, `timing/**` |
-
-`fx/smooth.rs` (smoothing, denormal flush, dB to gain) and `fx/tempo.rs` are already written, because other units call
-them.
+The source under `native/sholto-dsp/src` is the signature list. This page says how the shapes fit together.
 
 ## The shared shapes
 
@@ -36,7 +18,6 @@ pub fn sinc_read<K: AsRef<[f32]>, W: Samples>(kernel: &SincKernel<K>, work: &mut
 
 - **Working memory** is a generic `S: Samples` (`AsRef<[f32]> + AsMut<[f32]>`): pass `&mut [f32]` in a test, an owned
   boxed slice in the engine. Each unit has a `*_len` function; `new` returns `SetupError::MemoryTooSmall` below it.
-  The plan's signature gained these type parameters and nothing else.
 - **Track audio is never stored.** It is lent per call (`source::Audio`, the grain sources' constructors), so the engine
   holds no self-borrow. A slice is exactly the track's length, never a longer pooled buffer.
 - **An effect has two halves.** a `*Control` type (`apply(param, value) -> Option<…Settings>`, `set_tempo`, `set_grid`,
@@ -69,9 +50,4 @@ mod no_alloc;
 // no_alloc::run(|| unit.process(&mut buf, 2));
 ```
 
-## sholto-engine (W2-D, then wave 3)
-
-`lib.rs` declares every module as a file that exists: `abi`, `queue`, `state`, `events`, `fault` (W2-D); `deck`,
-`chain`, `engine`, `render`, `control/` (W3-N1); `device/` (W3-N2). `unsafe` is allowed in `abi` and `device` only.
-`build.rs` includes `native/sholto-engine/build.rs` (W3-N2's place for compiling miniaudio with `cc`, already a
-build-dependency) and is where W2-D runs `csbindgen`. `rtrb`, `libm` and the test crates are declared.
+`unsafe` is allowed in `sholto-engine`'s `abi` and `device` modules only.

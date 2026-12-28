@@ -1,6 +1,6 @@
 //! Rendering in one block equals rendering in several, where the engine promises it: everything is set before the first
 //! render and then left alone, and nothing in use works by the buffer. Left out, each because the C# does it by the
-//! buffer: the beat gate (amendment 24), effect resets, a seek's fade cut by the end of a buffer (oddities.md), a speed change between renders (it ramps over one buffer), an
+//! buffer: the beat gate (oddities.md), effect resets, a seek's fade cut by the end of a buffer (oddities.md), a speed change between renders (it ramps over one buffer), an
 //! EQ put back to unity (it fades over one buffer), Key lock inside a loop, a loop set ahead of the playhead, and a
 //! limiter that is reducing.
 

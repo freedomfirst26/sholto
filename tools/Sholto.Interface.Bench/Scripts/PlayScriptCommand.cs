@@ -2,7 +2,7 @@ namespace Sholto.Interface.Bench.Scripts;
 
 /// <summary><c>play-script &lt;script.json | folder&gt; --out &lt;dir&gt; [--engine managed|native]</c>: writes
 /// <c>&lt;name&gt;.f32</c> and <c>&lt;name&gt;.state.f64</c> into the output folder (format:
-/// docs/plans/rust-engine/frozen/script-format.md). Given a folder, plays every script in it; one that fails leaves no files and
+/// docs/rust-engine/script-format.md). Given a folder, plays every script in it; one that fails leaves no files and
 /// does not stop the others.</summary>
 public sealed class PlayScriptCommand(IScriptReader reader, IScriptPlayer player, TextWriter output) : IPlayScriptCommand
 {

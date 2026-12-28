@@ -76,7 +76,7 @@ internal sealed class ScriptRules
         return errors;
     }
 
-    /// <summary>Whether this setting makes the render call the maths library (plan section 6.1, level C).</summary>
+    /// <summary>Whether this setting makes the render call the maths library (level C).</summary>
     private bool UsesMaths(string effect, int param, JsonElement value)
     {
         if (value.ValueKind != JsonValueKind.Number) return false;

@@ -1,4 +1,4 @@
-//! Bounded work per block (plan section 5): four decks with every effect on must render a 128-frame block in well
+//! Bounded work per block: four decks with every effect on must render a 128-frame block in well
 //! under its time on the sound card.
 //!
 //! Release builds only, because an unoptimised build measures nothing the app will do:
@@ -23,7 +23,7 @@ const BLOCKS: usize = 1500;
 const PLAYS: usize = 5;
 /// 128 frames at 48000 Hz.
 const BUDGET: Duration = Duration::from_nanos(2_666_667);
-/// The plan's limit: 20% of the budget.
+/// The limit: 20% of the budget.
 const LIMIT: Duration = Duration::from_nanos(BUDGET.as_nanos() as u64 / 5);
 
 /// Chain positions.

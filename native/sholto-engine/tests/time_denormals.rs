@@ -1,7 +1,7 @@
 //! A dying tail must not slow the sound down. Numbers close to zero (denormals) cost an x86 processor up to a hundred
 //! times more. On a sound card the processor's flush-to-zero is on (`DenormalsOff`), so that is how the limit is
-//! measured. Offline it is off (amendment 22) and a tail is several times slower, in both engines' code alike; that
-//! number is only printed (amendment 60).
+//! measured. Offline it is off and a tail is several times slower, in both engines' code alike; that
+//! number is only printed.
 //!
 //! Release builds only: `cargo test --release -p sholto-engine --test time_per_block --test time_denormals`.
 

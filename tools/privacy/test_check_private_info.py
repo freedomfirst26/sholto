@@ -166,6 +166,16 @@ class DiffTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertIn("::warning::", result.stdout)
 
+    def test_a_vendored_file_may_hold_an_address_and_nothing_else(self):
+        base = self.git("rev-parse", "HEAD")
+        vendored = "native/vendor/miniaudio/miniaudio.h"
+        os.makedirs(os.path.join(self.folder.name, os.path.dirname(vendored)))
+        head = self.commit("vendor", {vendored: ADDRESS + "\n" + TERM + "\n", "other.h": ADDRESS + "\n"})
+        result = self.diff(base, head)
+        self.assertIn("other.h:1: email address", result.stdout)
+        self.assertIn(vendored + ":2: private term", result.stdout)
+        self.assertNotIn(vendored + ":1:", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

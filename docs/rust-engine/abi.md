@@ -1,9 +1,9 @@
-# The C ABI, version 1 (frozen)
+# The C ABI, version 1
 
 Source of truth: `native/sholto-engine/src/abi.rs`. Generated C#:
 `src/Sholto.App.Audio.Native/NativeMethods.g.cs` (committed; `cargo build` rewrites it, except when `CI` is set, where
 the test `abi_generated_file` fails if it is stale). Any change to a struct or signature raises `SH_ABI_VERSION` and
-goes through the integrator.
+is a change to this page too.
 
 The C# project that compiles the generated file needs `AllowUnsafeBlocks`. The classes are
 `Sholto.App.Audio.Native.NativeMethods` and structs named as in C; the library is `sholto_engine`
@@ -113,8 +113,7 @@ raises it (compare-and-swap) and the host takes it (`Interlocked.Exchange` with 
 Releases, ends of track and dropped orders arrive in the order the sound thread sent them; fault and device lost are
 reported ahead of them.
 
-## Addition, 2026-12-25: the test loop (amendment 54)
-
+## Addition, 2026-12-25: the test loop
 Two calls for tests only; the app never calls them. No struct or existing signature changes, so the version stays 1.
 
 | Function | Ownership |

@@ -8,3 +8,6 @@ decide, and a fix goes into both engines together.
    *faded* frame, so the sound jumps a little. With Sholto's 20 ms period (960 frames) it never happens. It would with a
    period under 5.4 ms, so fix it before lowering the delay that far. `StemFadeIn.Apply`, `ScratchDataProvider.ApplyFadeIn`.
 2. **An odd loop end stops the deck at loop-out.** The app only sends even positions.
+
+3. **With an effect mix other than 1, the trans gate's timing inside a buffer is slightly off.** It works out each
+   256-frame piece from the same playhead.
