@@ -19,6 +19,7 @@ public sealed class EnvironmentOptionsFactory(Func<string, string?> env) : IEnvi
     public BackgroundWorkOptions BackgroundWork() => new() { Enabled = _env("SHOLTO_BACKGROUND_PRIORITY") != "0" };
 
     public AudioPriorityOptions AudioPriority() => new() { Enabled = _env("SHOLTO_AUDIO_PRIORITY") != "0" };
+
     public AudioOutputOptions AudioOutput()
     {
         var options = new AudioOutputOptions();

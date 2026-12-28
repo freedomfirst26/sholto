@@ -25,4 +25,5 @@ public interface IEnvironmentOptionsFactory
 
     /// <summary>The defaults, with the period replaced by <c>SHOLTO_AUDIO_PERIOD_MS</c> when that is a whole number
     /// from 5 to 200.</summary>
-    AudioOutputOptions AudioOutput();}
+    AudioOutputOptions AudioOutput();
+}
