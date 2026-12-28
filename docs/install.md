@@ -90,7 +90,7 @@ Sholto's system report (the status dot) has a **Real-time audio** line with the 
 The archive holds the `Sholto` program, `sholto-setup` (the installer), `sholto-stems` (the stem
 separator), `sholto-mcp` (what an AI assistant starts to reach Sholto), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`,
 `THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon). It also holds `libsholto_engine.so`,
-an [experimental sound engine](#the-experimental-rust-sound-engine) that is off unless you ask for it.
+the sound engine, which must stay beside `Sholto`.
 
 ### Option 3 — build from source
 
@@ -103,20 +103,8 @@ dotnet run -c Release --project src/Sholto.Host
 
 `install.sh` installs .NET, builds Sholto, its stem separator and `sholto-setup` into
 `dist/linux-x64`, then hands over to `sholto-setup` for everything else. It is safe to re-run and
-works on modern Ubuntu, Mint, Pop!_OS, and Debian. If Rust is already on your computer it also builds the
-experimental sound engine below; if not, it says so and carries on.
-
-#### The experimental Rust sound engine
-
-Sholto has a second sound engine, written in the Rust programming language. It is **experimental** and **off by
-default**: Sholto plays through its built-in engine, as always, and you need to do nothing.
-
-- The release download already holds it. Building from source makes it only if Rust is installed
-  (get it from <https://rustup.rs>), and `install.sh` puts it in `dist/linux-x64`, beside the `Sholto` it built there.
-- To try it, turn on **Settings ▸ Rust sound engine (experimental)** and restart Sholto, or start Sholto from a terminal with the setting in front, for example
-  `SHOLTO_AUDIO_ENGINE=native ~/sholto/Sholto` (from source: `SHOLTO_AUDIO_ENGINE=native dist/linux-x64/Sholto`).
-  Start it without the setting to go back.
-- With the file `libsholto_engine.so` missing or deleted, Sholto uses the built-in engine.
+works on modern Ubuntu, Mint, Pop!_OS, and Debian, on 64-bit Intel or AMD computers only. The sound engine comes ready
+built, so you do not need Rust.
 
 ## Run it
 
@@ -177,7 +165,7 @@ tracks and folders you used are in the logs**. Nothing is sent: open an issue at
 **Required**
 - **ffmpeg** — decodes your audio for playback, the beat detector and stems, keeping the
   top end of 44.1 kHz files intact. Without it M4A/AAC files won't load, and MP3, WAV, AIFF
-  and FLAC fall back to built-in decoders that soften the highest treble slightly.
+  fall back to built-in decoders that soften the highest treble slightly. FLAC files need ffmpeg.
 - **.NET 10** — only to build and run Sholto from source (`install.sh` installs it). The prebuilt
   download does not need it.
 - **The beat model** (built in) — Sholto finds beats itself, with no extra program to
@@ -189,7 +177,6 @@ tracks and folders you used are in the logs**. Nothing is sent: open an issue at
   into `~/.local/share/sholto/models`.
 - Being in the PipeWire real-time group (see **Real-time audio** above), so
   the sound doesn't drop out under load. Not required to run; the installer offers it.
-- Nothing new for the experimental Rust sound engine: it uses the same sound system as the rest of Sholto.
 - A normal **Linux desktop** (X11 or Wayland) and a working **sound system**
   (PipeWire, PulseAudio, or ALSA).
 
@@ -200,9 +187,6 @@ tracks and folders you used are in the logs**. Nothing is sent: open an issue at
   and finds beats, on the processor. `sholto-setup` installs it by itself when it finds an NVIDIA driver 580
   or newer (it does not ask), into `~/.local/share/sholto/gpu`; it checks every file it downloads, and leaves
   a pack you already have alone if a download fails. `--no-gpu` skips it.
-- **Rust** — only when building from source. Without it you do not get the
-  [experimental sound engine](#the-experimental-rust-sound-engine), and nothing else changes.
-  `sholto-setup` does not install it.
 
 **Stem separation is built in** — no extra program to install. The first time Sholto separates a
 track it downloads Meta's htdemucs weights (84 MB) from Meta's own server and prepares them on
@@ -233,7 +217,7 @@ one is missing or broken, Sholto keeps working and you lose only that feature.
 
 | Program | What it does for you | Without it |
 |---|---|---|
-| **ffmpeg** | The universal audio translator. Turns every file (and the stems) into something Sholto can play, with the treble intact, and prepares audio for the beat detector. | M4A/AAC files won't load; other formats use built-in decoders with slightly softer treble. |
+| **ffmpeg** | The universal audio translator. Turns every file (and the stems) into something Sholto can play, with the treble intact, and prepares audio for the beat detector. | M4A/AAC and FLAC files won't load; other formats use built-in decoders with slightly softer treble. |
 
 **Libraries built into Sholto** — code compiled into the app itself. You never
 install these separately; they arrive with it.
@@ -241,8 +225,7 @@ install these separately; they arrive with it.
 | Library | What it does for you |
 |---|---|
 | **Avalonia** | Draws the entire interface — decks, waveforms, library, every control. It's what lets Sholto look the same on any Linux desktop. |
-| **SoundFlow** | Pushes audio out to your speakers, and is what makes the pitch and tempo changes sound right rather than chipmunky. |
-| **NAudio** + **NLayer** | Read WAV, FLAC and MP3 files and turn them into the samples the decks play. |
+| **NAudio** + **NLayer** | Read WAV, AIFF and MP3 files when ffmpeg cannot and turn them into the samples the decks play. |
 | **z440.atl.core** | Reads the artist, title, album and artwork embedded in your files, so the library list isn't just filenames. |
 | **SQLite** + **Entity Framework Core** | Remember everything between sessions — your analysed tracks, cue points, crates, tags and ratings. |
 | **Demucs (htdemucs)** + **ONNX Runtime** | Splits a finished track back into four separate recordings — drums, bass, vocals, everything else — so you can drop the vocal out of one track while keeping its drums. Sholto's own code runs the network; the weights are Meta's and are downloaded on your computer, never bundled. Credit: Rouard, Massa and Défossez, Hybrid Transformers for Music Source Separation (ICASSP 2023), https://github.com/adefossez/demucs. |

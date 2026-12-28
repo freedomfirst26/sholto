@@ -26,7 +26,7 @@ a track. The dependency rules and the layer map are in
 |---|---|
 | `src/Sholto.Interface.MainUI` | Everything you see. Views and view models, the custom-drawn waveform and minimap, and themes. It is a library: the exe that wires everything together is `Sholto.Host`. No audio processing and no analysis maths lives here. |
 | `src/Sholto.App.Audio` | Everything you hear. The decks, the mixer, EQ, filter, echo and beat-repeat, loops, tempo and pitch, stem muting, headphone cue routing, and the file decoders that turn mp3/FLAC/WAV/AIFF/M4A into 48 kHz stereo samples. It owns the audio engine and the audio thread, and knows nothing about windows, view models or themes. |
-| `src/Sholto.App.Audio.Native` | The C# side of the experimental Rust sound engine: loads the library, stands in for the decks and the output, and falls back to the C# engine when it cannot be used. |
+| `src/Sholto.App.Audio.Native` | The C# side of the sound engine: loads the library and stands in for the decks and the output. |
 | `src/Sholto.App.Analysis` | What a track *is*: waveform peaks, beatgrid and BPM, musical key, song sections, vocal regions, stem descriptions — plus the interfaces through which those results get cached, stored and computed. Pure computation and plain types. It never plays audio, never draws, and never opens the database itself. |
 | `src/Sholto.App.Storage` | The database. SQLite and EF Core: the schema, its migrations, and the tables behind analysed tracks, crates, tags, markers, BPM and grid overrides, and settings. This is the disk — the saved copy of everything — not the music collection. |
 | `src/Sholto.App.Library` | The music collection on your filesystem. Walking your music folder, reading the artist and title tags out of each file, and free-text search across the result. It never touches the database; a scan produces tracks, and the App decides what to persist. |
@@ -59,9 +59,8 @@ other, in `Sholto.Host`.
 
 ## The Rust sound engine
 
-A second sound engine lives in `native/`. It is **experimental** and **off by default**: the app plays through its C#
-engine unless started with `SHOLTO_AUDIO_ENGINE=native`, and nothing here is needed to build or run Sholto. How it fits:
-[audio engine](architecture/audio-engine.md#two-engines).
+Sholto's sound engine lives in `native/`. Building the app needs no Rust: the built library is committed. How it fits:
+[audio engine](architecture/audio-engine.md#the-sound-engine).
 
 | Folder | What it is |
 |---|---|
@@ -72,31 +71,29 @@ engine unless started with `SHOLTO_AUDIO_ENGINE=native`, and nothing here is nee
 | `native/vendor/miniaudio` | The sound card library, unmodified. |
 | `native/test-harness` | The check that sound code does not allocate, included by tests. |
 
-`just native` builds the library and copies it beside the app's Debug build; `just native-test` runs the format check,
+`just native` builds your own library and builds the app with it instead of the committed one; `just native-test` runs the format check,
 the lints and the Rust tests. The toolchain is named in `rust-toolchain.toml`; CI and releases fix the exact version,
 in `.github/workflows/ci.yml` and `.github/actions/setup-sholto/action.yml` (change them together).
 
 The library that ships is built with cargo-zigbuild for C library (glibc) 2.31, so it loads on Ubuntu 20.04, Debian 11
-and newer. CI and the release fail if it needs anything newer. It is one file beside the Sholto program; delete it and
-Sholto uses the C# engine.
+and newer. CI fails if it needs anything newer. It is one file beside the Sholto program, and Sholto does not start
+without it.
 
-### Getting the library and the probe from CI
+### Changing the engine: the committed library
 
-Every CI run uploads both, built for glibc 2.31: the artifact `libsholto_engine` (the library) and the artifact
-`sholto-rt-probe` (the probe). CI does not run for a work branch by itself, so start a run, wait for it, then download
-(or use the run's page on GitHub, under Artifacts):
+`native/prebuilt/linux-x64/libsholto_engine.so` is the library that ships, and `native/prebuilt/engine.lock` holds its
+SHA-256 and a hash of its Rust sources. After a change under `native/`, take the `libsholto_engine` artifact of a CI run
+of your branch, put it in place of the committed file and write the lock:
 
 ```bash
 gh workflow run ci.yml --repo freedomfirst26/sholto --ref <branch> -f build_only=true
 gh run list --repo freedomfirst26/sholto --workflow ci.yml --branch <branch> --limit 3
-gh run download <run-id> --repo freedomfirst26/sholto -n libsholto_engine -D ~/sholto-native
-gh run download <run-id> --repo freedomfirst26/sholto -n sholto-rt-probe -D ~/sholto-native
-chmod +x ~/sholto-native/sholto-rt-probe
+gh run download <run-id> --repo freedomfirst26/sholto -n libsholto_engine -D native/prebuilt/linux-x64
+python3 tools/dev/engine_lib.py update
 ```
 
-To try the library, copy it beside the program you run (for a Debug build, into
-`src/Sholto.Host/bin/Debug/net10.0/`) and start that with `SHOLTO_AUDIO_ENGINE=native`. The library and the app must
-come from the same commit. How to run the probe, with Sholto closed: [its README](../native/probe/README.md#run).
+CI's `native` job builds the sources again and requires the same bytes. A run also uploads `sholto-rt-probe`; how to run
+the probe, with Sholto closed: [its README](../native/probe/README.md#run).
 
 ### Regenerating the C# declarations
 
@@ -104,12 +101,10 @@ The C# side calls the library through declarations in `NativeMethods.g.cs`, writ
 library's build script. Do not edit that file: change the Rust, build `native/`, and commit what the build wrote. CI
 fails when the committed file differs from what a build writes.
 
-### Comparing the two engines
+### A change of sound
 
-The scenario scripts in `tests/golden-corpus/scripts` (see [the corpus](../tests/golden-corpus/README.md)) are run on
-both engines: the C# engine's renders are the reference, and the Rust renders are compared with them, bit for bit or
-within 1e-4 as each script declares. The commands that play and compare the scripts are **not in place yet**
-(`sholto-engine-cli` has none so far); put them here when they are.
+CI's `same-sound` job fails when the engine no longer makes the saved sound. See [the corpus](../tests/golden-corpus/README.md)
+for how it works and what to update when a change of sound is meant.
 
 ## Cloud sessions
 

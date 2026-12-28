@@ -9,7 +9,6 @@ changed at the decks, not which class moved.
 
 ### New
 
-- **A second sound engine you can try (experimental, off by default).** It is written in Rust. Turn it on with Settings ▸ Rust sound engine (experimental) and restart Sholto. Left off, you hear the usual engine, as before.
 - **The Pioneer DDJ-400 can be tried out (experimental).** It is built from the maker's published MIDI list and not yet confirmed on a real unit, so try it at home first. It has no on-screen guide and its level meters stay dark. If you own one, a [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works. Nothing changes on the DDJ-FLX4.
 - **Nine more Pioneer controllers can be tried out (experimental).** The DDJ-SB3, SR2, SX3, FLX10, 1000, 1000SRT, FLX6, 800 and 200 now move the decks, mixer and pads. Like the DDJ-400 they are built from the maker's published MIDI lists and nobody has confirmed them on a real unit: try one at home first. They play in stereo with no headphone cue, and only decks 1 and 2 work. If you own one, the same [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works.
 - **A timed start with IN and OUT markers for your mix, now on for everyone.** Press SHIFT + PLAY (or T for Deck 1, Shift + T for Deck 2) on the paused deck and it starts on the playing track's next phrase, in time. Both waveforms show an IN marker, where it starts, and an OUT marker, by when your mix should be done, with the bars counted down to each. Sholto picks 4, 8, 16 or 32 bars so both tracks' phrases finish together; the pencil on the countdown lets you set the length yourself, and pick stems to leave the old track or arrive on the new one. The mix is yours: Sholto never moves the volume, crossfader, EQ or filter, and it doesn't stop the old track. If you'd rather have SHIFT + PLAY start the deck at once, put `{ "Features": { "PhraseTransitions": false } }` in `~/.config/sholto/settings.json` and restart Sholto.
@@ -19,6 +18,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **Sholto has a new sound engine.** It replaces the old one, so there is nothing to switch on.
 - **The sync strip no longer shows the gap between the decks as a millisecond number.** The phase gauge between the
   decks still shows how far apart they are and which way to nudge.
 - **You can't miss the warning before a playing song is replaced.** Loading onto a deck that is playing puts a bright frame
@@ -39,6 +39,10 @@ changed at the decks, not which class moved.
 - **Your AI assistant sees your EQ and filter knobs.** Ask it what is on a deck and it tells you the EQ and filter the deck is really playing with, also after you turned a knob or loaded a track. Before, it knew only the last value it had set itself.
 - **½ on the BPM corrects the number and no longer slows the music.** A 128 track set to ½ showed 32 and played at half speed. Now it shows 64 and plays as it should, and ×2 works the same way. BEAT SYNC, Magnalock, the phase meter and the time left in the warning over a playing track now go by the right tempo. Songs you corrected before keep their correction and now play at normal speed.
 - **Crashes leave a trace now.** When Sholto dies of an error, what it was is kept (a crash deep inside a system library can still leave nothing). The next time you open it, the error is in the crash log and Sholto offers once to save a problem report. The log also starts with what your computer is: Linux version, processor, graphics and sound.
+
+### Housekeeping
+
+- FLAC files now need ffmpeg.
 
 ## v1.5.1 — 2026-12-24
 

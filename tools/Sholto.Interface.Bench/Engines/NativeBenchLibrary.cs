@@ -3,8 +3,7 @@ using Sholto.App.Audio.Timing;
 
 namespace Sholto.Interface.Bench.Engines;
 
-/// <summary>The Rust engine's library as Bench uses it. A library that cannot be used is an error, never a silent fall back to
-/// the C# engine: a measurement must say which engine it measured.</summary>
+/// <summary>The sound engine's library as Bench uses it. A library that cannot be used is an error.</summary>
 internal sealed class NativeBenchLibrary(INativeEngineApi api, INativeEngineConfigFactory config, AudioTimingOptions timing)
 {
     private readonly INativeEngineConfigFactory _config = config;

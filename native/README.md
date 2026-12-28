@@ -1,6 +1,9 @@
 # Sholto's Rust sound engine
 
-The app still plays through its C# engine unless told otherwise. Nothing here is needed to build or run it.
+The app's sound comes from here. Building the app needs no Rust: the built library is committed in `prebuilt/`, and CI
+checks that these sources build to it ([developers](../docs/developers.md#changing-the-engine-the-committed-library)).
+The tests compare with the earlier C# engine's output: unpack `tests/golden-corpus/vectors.zip` into
+`tests/golden-corpus/vectors` first.
 
 | Folder | What it is |
 |---|---|
@@ -11,7 +14,7 @@ The app still plays through its C# engine unless told otherwise. Nothing here is
 | `vendor`, `probe` | miniaudio, and a stand-alone program that measures a PC's sound card (its own workspace). |
 
 ```bash
-just native          # build the library and copy it beside the app
+just native          # build your own library and build the app with it
 just native-test     # format check, clippy and tests
 ```
 
@@ -25,7 +28,7 @@ The toolchain is named in `rust-toolchain.toml` at the root of the repository; C
 | No locks, files or threads | `sholto-dsp` is `no_std` outside its maths module, so none exist there. For the engine's callback a RealtimeSanitizer job is planned; it is not in place yet. |
 | No panics | Clippy denies indexing, `unwrap`, `expect`, `panic`, `todo` and `unreachable` in `sholto-dsp` and in the engine's render and device modules. The C interface catches what is left. |
 | No call into .NET | The C interface takes no function pointers. |
-| Same result on every machine | Maths functions come from the system library, as .NET's do, through `sholto-dsp`'s `maths` module. No fused multiply-add: `clippy.toml` denies `mul_add`, and a test pins that the compiler does not fuse on its own. |
+| Same result on every machine | Maths functions come from the system library, as the earlier C# engine's did, through `sholto-dsp`'s `maths` module. No fused multiply-add: `clippy.toml` denies `mul_add`, and a test pins that the compiler does not fuse on its own. |
 | `unsafe` only where needed | Forbidden in `sholto-dsp`; denied in `sholto-engine` outside its `abi` and `device` modules. |
 | Permissive licences only | `cargo deny check` (`deny.toml`). |
 
