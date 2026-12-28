@@ -12,7 +12,7 @@ namespace Sholto.Interface.Bench.Rendering;
 public sealed class NoOpAudioFileDecoder : Sholto.App.Audio.Decoding.IAudioFileDecoder
 {
     public float[] Decode(string filePath) =>
-        throw new NotSupportedException("Sholto.Interface.Bench renders via Deck.LoadStreaming, which never decodes through this port.");
+        throw new NotSupportedException("This deck is loaded with decoded samples, so nothing is decoded through this port.");
 
     public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
         new(pool.Adopt(Decode(filePath)), Sholto.App.Audio.Decoding.AudioFileDecoder.TargetSampleRate, Sholto.App.Audio.Decoding.AudioFileDecoder.TargetChannels);

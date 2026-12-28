@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Output;
 using Sholto.App.Dsp;
 using Sholto.Data.Timing;
@@ -25,9 +26,9 @@ namespace Sholto.Interface.Bench.Headless;
 /// <param name="snapshot">Handed to each driver.</param>
 /// <param name="diff">Handed to each driver.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
-/// <param name="renderer">Pulls frames through the router into the WAV for a headless render.</param>
-/// <param name="routers">Builds the router a render session pulls the decks' mix through.</param>
-/// <param name="deckFactory">Supplies the device format the render session writes in.</param>
+/// <param name="renderer">Pulls frames through the engine into the WAV for a headless render.</param>
+/// <param name="deckFactory">$1
+/// <param name="decoder">Decodes the tracks a scenario loads.</param>
 public sealed class HeadlessHost(
     IHeadlessCoreFactory coreFactory,
     IGestureHostFactory gestureHostFactory,
