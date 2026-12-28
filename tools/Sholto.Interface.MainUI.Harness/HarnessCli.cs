@@ -16,7 +16,8 @@ namespace Sholto.Interface.MainUI.Harness;
 /// </summary>
 /// <param name="scenarioFactory">Creates validated scenarios from scenario files.</param>
 /// <param name="uiHost">Mounts the headless UI and runs scenarios against it.</param>
-internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHost)
+/// <param name="missingSoundShot">Takes the picture of the missing-sound window.</param>
+internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHost, IMissingSoundShot missingSoundShot)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -34,6 +35,7 @@ internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHos
             {
                 "ui" => Ui(args[1..]),
                 "screenshot" => Screenshot(args[1..]),
+                "missing-sound" => MissingSound(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -56,6 +58,7 @@ internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHos
             Usage:
               ui         --scenario <json>   (drives the real headless UI tree; prints VM state +
                           what each key/click/gesture/midi step actually changed)
+              missing-sound --out <png-path>   (the window shown when the sound engine cannot be used)
               screenshot [--scenario <json>] --out <png-path>   (drives the UI, if a scenario is
                           given, then captures one frame)
 
@@ -113,6 +116,12 @@ internal sealed class HarnessCli(IScenarioFactory scenarioFactory, IUiHost uiHos
 
         var capture = driver.Screenshot(outPath);
         Console.WriteLine(JsonSerializer.Serialize(capture, _jsonOptions));
+        return 0;
+    }
+
+    private int MissingSound(string[] args)
+    {
+        missingSoundShot.Capture(Require(ParseFlags(args), "out"));
         return 0;
     }
 

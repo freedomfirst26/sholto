@@ -26,6 +26,7 @@ using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
+using Sholto.Interface.MainUI.Theming;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Storage.Database;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
@@ -129,6 +130,8 @@ internal static class Program
             new TransitionWatch(bus),
             setLists);
 
-        return new HarnessCli(new ScenarioFactory(), uiHost).Run(args);
+        var missingSound = new MissingSoundShot(headlessApp, new ThemeStackFactory(logs), new ThemeBrushesFactory());
+
+        return new HarnessCli(new ScenarioFactory(), uiHost, missingSound).Run(args);
     }
 }

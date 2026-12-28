@@ -16,5 +16,7 @@ build_harness
 # The phrase transition shots need the optional feature on; it changes nothing in the others.
 export SHOLTO_HARNESS_PHRASES=1
 run_scenarios "$WORK"/sc/*.json
+# The window shown when the sound engine cannot be used. It stands alone, so it has its own verb and stays in raw/.
+dotnet run -c Release --no-build --project "$ROOT/tools/Sholto.Interface.MainUI.Harness" -- missing-sound --out "$WORK/raw/missing-sound.png"
 python3 "$HERE/compose.py" "$WORK" "$ROOT/pictures"
 echo "raw captures in $WORK/raw"
