@@ -168,6 +168,25 @@ jobs:
           "${bench[@]}" "$CORPUS/scripts" --out "$RUNNER_TEMP/reference" || echo "::warning::the C# player failed on a script"
           "${bench[@]}" "$CORPUS/song/song.json" --out "$RUNNER_TEMP/reference-song" || echo "::warning::the C# player failed on the song"
 
+      # Temporary (chore/rust-only-engine): the C# engine's sound, saved before the engine is deleted.
+      - name: Fingerprints of the C# engine
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fingerprints"
+          { (cd "$RUNNER_TEMP/reference" && sha256sum *.f32 *.state.f64)
+            (cd "$RUNNER_TEMP/reference-song" && sha256sum *.f32 *.state.f64); } \
+            | LC_ALL=C sort -k2 > "$RUNNER_TEMP/fingerprints/reference.sha256"
+          wc -l "$RUNNER_TEMP/fingerprints/reference.sha256"
+          [ "$(wc -l < "$RUNNER_TEMP/fingerprints/reference.sha256")" -eq 90 ]
+
+      - name: Upload the fingerprints
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reference-fingerprints
+          path: ${{ runner.temp }}/fingerprints/reference.sha256
+          if-no-files-found: error
+
       - name: Render on the Rust engine
         if: ${{ !cancelled() }}
         run: |
