@@ -25,8 +25,7 @@ internal sealed class NativeBenchOutput(NativeEngineSession session, IFrameTickH
         Tick();
     }
 
-    public IPacedAudioThread CreatePacedThread(IPacedAudioThreadFactory threads, int channels, int framesPerCallback,
-        int sampleRate)
+    public IPacedAudioThread CreatePacedThread(int channels, int framesPerCallback, int sampleRate)
     {
         if (sampleRate != _session.SampleRate)
             throw new InvalidOperationException($"the native engine runs at {_session.SampleRate} Hz, not {sampleRate}");

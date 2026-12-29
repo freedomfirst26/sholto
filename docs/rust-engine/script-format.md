@@ -1,7 +1,7 @@
 # Scenario script format, version 1
 
-One script is one JSON file in `tests/golden-corpus/scripts/`, named `<name>.json`. The same file is run on the C#
-engine (through the seam) and on the Rust engine, and the outputs are compared. The shape is defined by
+One script is one JSON file in `tests/golden-corpus/scripts/`, named `<name>.json`. `sholto-engine-cli` plays it; see
+[the corpus](../../tests/golden-corpus/README.md) for what the output is checked against. The shape is defined by
 `scripts/script.schema.json`; this page says what it means.
 
 ## The file
@@ -59,7 +59,7 @@ effects are named by id instead of number (the ABI number is the position in the
 Where a number may be not-a-number or infinite it is written `"nan"`, `"inf"`, `"-inf"`.
 
 A script sends `set_effect_tempo` before it switches a synced effect on, and does not send it while an echo that was on
-is off and ringing out (the app's mixer skips the echo then, so the two engines would be asked different things).
+is off and ringing out (the app's mixer skips the echo then, which the engine's output is recorded against).
 
 The recording tap, device orders and events other than end of track are not in scripts.
 

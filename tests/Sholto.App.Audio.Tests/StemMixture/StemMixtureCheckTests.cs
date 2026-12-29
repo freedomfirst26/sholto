@@ -65,9 +65,8 @@ public class StemMixtureCheckTests
         var stems = Stems(drumsLevel: 0.985f);
         Assert.True(Check().Check(stems, _mixture).Agrees);
 
-        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(Balancer().Balance(stems, _mixture), 48000);
-        var played = new float[96000];
-        for (int filled = 0; filled < played.Length;) filled += provider.ReadBytes(played.AsSpan(filled));
+        using var deck = new OfflineStems().Load(Balancer().Balance(stems, _mixture));
+        var played = deck.Play(96000);
         for (int i = 0; i < played.Length; i++) Assert.Equal(_mixture[i], played[i], 1e-6f);
         Assert.Empty(_logs.Lines);
     }

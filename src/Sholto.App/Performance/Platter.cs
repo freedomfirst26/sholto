@@ -64,7 +64,7 @@ public sealed class Platter(IDecks decks, IScratchEngine scratch, IJogSeek seek,
         else
         {
             // Accumulate; the frame flushes it into one Seek per deck — each Seek
-            // flushes SoundFlow's buffer, so per-event seeks (~100/s) would glitch.
+            // is heard as a jump, so per-event seeks (~100/s) would glitch.
             double secsPerTick = command.Surface == PlatterSurface.Top ? _options.TopPlatterSecsPerTick : _options.SideRingSecsPerTick;
             _seek.Add(deck, command.Delta * secsPerTick);
         }

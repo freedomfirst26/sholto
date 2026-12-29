@@ -44,8 +44,7 @@ internal sealed class TrackAnalysisRunRig
             appThread: AppThread,
             setDetectedBasic: b => { DetectedBasic.Add(b); BasicOnAppThread.Add(AppThread.IsCurrent); },
             setSampleCount: _ => { },
-            buildStemProvider: s => new PlaybackProviderFactoryBuilder().Build()
-                .CreateStems(s, AudioFileDecoder.TargetSampleRate),
+            buildStemProvider: _ => new RecordingPreparedStems([]),
             onStemsReady: (_, s) => { StemsReady.Add(s); StemsOnAppThread.Add(AppThread.IsCurrent); },
             stemMixture: new StemMixtureBalancer(),
             log: Logs.Create("Deck"));

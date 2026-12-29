@@ -1,3 +1,4 @@
+using Sholto.TestSupport.Recording;
 using NAudio.Wave;
 using Sholto.App.Audio.Recording;
 
@@ -62,7 +63,7 @@ public sealed class WavSinkTests : IDisposable
         var path = NewPath();
         // Room for the header and about 100 frames of 8 bytes; then the disk is full.
         var sink = new WavSink(new DiskFullStream(new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite), 100 + 100 * 8));
-        var ring = new StereoSampleRing(Frames);
+        var ring = new ArrayStereoRing(Frames);
         var samples = Ramp();
         ring.TryWrite(samples, 2);
         // About 50 frames a pass: the first passes fit, a later one does not.

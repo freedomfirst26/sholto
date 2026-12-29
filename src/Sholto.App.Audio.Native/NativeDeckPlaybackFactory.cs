@@ -20,7 +20,7 @@ internal sealed class NativeDeckPlaybackFactory(
 
     public IDeckPlayback Create(int deckIndex)
     {
-        var deck = new NativeDeckPlayback(_session, deckIndex, _catalog, new SoundFlowSeekRounding(), _log);
+        var deck = new NativeDeckPlayback(_session, deckIndex, _catalog, new SeekRounding(), _log);
         _session.Join(deck);
         _built.Add(deck);
         return deck;

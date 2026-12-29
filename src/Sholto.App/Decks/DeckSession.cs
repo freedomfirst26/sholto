@@ -241,13 +241,6 @@ public sealed class DeckSession : IDeckSession
     /// <summary>Streaming load: hands the file path to the audio engine so audio starts in ~100 ms, no
     /// upfront MP3 decode. Analysis (BPM/key) still happens in the background and unlocks features as each
     /// event lands.</summary>
-    public void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0)
-    {
-        EndScratch(keepPlaying: false);
-        Loading.LoadStreaming(filePath);
-        Land(track, bpmMultiplier);
-    }
-
     public void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0) =>
         LoadTrack(track, filePath,
             new AudioSamples(new PooledBuffer<float>(samples), AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels), bpmMultiplier);

@@ -51,9 +51,7 @@ internal sealed class DeckScratch(
     /// composing with — the tempo-fader-derived <see cref="Deck.PlaybackSpeed"/>
     /// while a scratch is in flight. No-op if the deck isn't on a scratchable
     /// provider (see <see cref="CanScratch"/>).
-    /// <para>SoundFlow's SoundPlayer only pulls samples from the data provider
-    /// while its internal state is <c>Playing</c> (a paused player renders
-    /// silence without even calling ReadBytes) — so a deck that was paused
+    /// <para>A paused deck renders silence — so a deck that was paused
     /// when the platter was grabbed is force-started here. That matches CDJ
     /// vinyl mode: the platter drives sound even parked, and at rate 0
     /// ReadBytes just re-emits the frame under the needle (near-silent hold,

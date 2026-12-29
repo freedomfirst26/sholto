@@ -11,7 +11,7 @@ using Sholto.Data.Timing;
 
 namespace Sholto.App.Audio.Native;
 
-/// <summary>The native engine's parts, standing where the C# engine's stand in the composition root.</summary>
+/// <summary>The sound engine's parts, for the composition root.</summary>
 public sealed class NativeAudio
 {
     // Among the core's handlers (0..99), ahead of them: released buffers go back to the pool before anything loads.
@@ -21,8 +21,10 @@ public sealed class NativeAudio
     private readonly NativeDeckPlaybackFactory _decks;
     private readonly ILog _log;
 
-    internal NativeAudio(NativeEngineSession session, NativeDeckPlaybackFactory decks, ILog log)
+    internal NativeAudio(NativeEngineSession session, NativeDeckPlaybackFactory decks, IAudioOutputEnumerator outputs,
+        ILog log)
     {
+        Outputs = outputs;
         _session = session;
         _decks = decks;
         _log = log;
@@ -34,6 +36,8 @@ public sealed class NativeAudio
     }
 
     public IDeckPlaybackFactory Decks => _decks;
+
+    public IAudioOutputEnumerator Outputs { get; }
 
     public IMixRecorder MixRecorder { get; }
 

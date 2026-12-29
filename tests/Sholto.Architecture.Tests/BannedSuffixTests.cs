@@ -17,10 +17,7 @@ public sealed partial class BannedSuffixTests
         "CachingAnalysisProvider",
         "DbAnalysisProvider",
         "IAnalysisProvider",
-        "IVarispeedProvider",
         "LowercaseGuidConverter",
-        "ScratchDataProvider",
-        "StemMixDataProvider",
     ];
 
     private readonly SourceFiles _sources = new();

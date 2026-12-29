@@ -22,16 +22,13 @@ using Sholto.Data.Timing;
 using Sholto.TestSupport.Decks;
 using Sholto.TestSupport.Diagnostics;
 using Sholto.TestSupport.Tools;
-using SoundFlow.Backends.MiniAudio;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Audio.Tests;
 
 /// <summary>Two real decks (<see cref="Deck"/> from <see cref="TestDeckFactory"/>, stems loaded, so beat loops
 /// work) under real deck sessions and the real performance buckets (<see cref="Platter"/>, <see cref="ScratchEngine"/>,
 /// <see cref="JogSeek"/>, <see cref="MagnetSnap"/> or none, <see cref="PerformanceTick"/>) on a manual clock. The
-/// audio callback is played by <see cref="Render"/>: each playing deck's stem provider is read one buffer at a time,
+/// audio callback is played by <see cref="Render"/>: the engine renders one buffer at a time (reading each playing deck),
 /// then the clock advances by that buffer and ticks, as the app's frame does. Both decks carry the same 175 BPM
 /// track; deck 1 (index 0) only plays, deck 2 (index 1) is the one looped, paused and nudged.</summary>
 internal sealed class LoopNudgeRig : IDisposable
@@ -42,9 +39,7 @@ internal sealed class LoopNudgeRig : IDisposable
     private const double TrackSeconds = 40;
     public const int BufferFrames = 512;
 
-    private readonly MiniAudioEngine _engine = new();
-    private readonly RecordingPlaybackProviderFactory _providers1 = new();
-    private readonly RecordingPlaybackProviderFactory _providers2 = new();
+    private readonly OfflineEngine _engine = new();
     private readonly float[] _buffer = new float[BufferFrames * 2];
 
     public LoopNudgeRig(bool withMagnet)
@@ -54,8 +49,9 @@ internal sealed class LoopNudgeRig : IDisposable
         var logs = Logs;
         var sections = new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()),
             new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions());
-        var ports1 = new TestDeckFactory(_providers1).Create();
-        var ports2 = new TestDeckFactory(_providers2).Create();
+        var playbacks = new TestDeckFactory(_engine);
+        var ports1 = playbacks.Create();
+        var ports2 = playbacks.Create();
         Deck1 = (Deck)ports1.Tempo;
         Deck2 = (Deck)ports2.Tempo;
         var session1 = new DeckSessionFactory(new FixedDeckFactory(ports1), sections, Clock, appThread, bus, logs, new NullAudioCallbackStamp()).Create(0);
@@ -82,11 +78,9 @@ internal sealed class LoopNudgeRig : IDisposable
         Platter = new Platter(Core.Decks, Scratch, seek, Recency, scratchOptions, Core.ManualLoop);
         new PerformanceTick(Clock, Core.Decks, Magnet, seek, Scratch).Start();
 
-        var format = new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
-        Load(session1, Deck1, format, 1);
-        Load(session2, Deck2, format, 2);
-        Stems1 = _providers1.LastStems!;
-        Stems2 = _providers2.LastStems!;
+        _engine.Start();
+        Load(session1, Deck1, 1);
+        Load(session2, Deck2, 2);
     }
 
     public RecordingLogFactory Logs { get; } = new();
@@ -94,8 +88,6 @@ internal sealed class LoopNudgeRig : IDisposable
     public CoreStack Core { get; }
     public Deck Deck1 { get; }
     public Deck Deck2 { get; }
-    public StemMixDataProvider Stems1 { get; }
-    public StemMixDataProvider Stems2 { get; }
     public JogRecency Recency { get; }
     public ScratchEngine Scratch { get; }
     public IMagnetSnap Magnet { get; }
@@ -123,9 +115,8 @@ internal sealed class LoopNudgeRig : IDisposable
         int buffers = (int)Math.Ceiling(seconds * Rate / BufferFrames);
         for (int i = 0; i < buffers; i++)
         {
-            // A paused SoundPlayer does not pull from its provider.
-            if (Deck1.IsPlaying) Stems1.ReadBytes(_buffer);
-            if (Deck2.IsPlaying) Stems2.ReadBytes(_buffer);
+            // The engine reads only the decks that are playing.
+            _engine.Render(_buffer);
             Clock.Advance(TimeSpan.FromSeconds(BufferFrames / (double)Rate));
             Clock.Tick();
         }
@@ -144,8 +135,7 @@ internal sealed class LoopNudgeRig : IDisposable
         {
             if (nextCallback <= nextFrame)
             {
-                if (Deck1.IsPlaying) Stems1.ReadBytes(buffer);
-                if (Deck2.IsPlaying) Stems2.ReadBytes(buffer);
+                _engine.Render(buffer);
                 nextCallback += periodSec;
                 continue;
             }
@@ -206,7 +196,7 @@ internal sealed class LoopNudgeRig : IDisposable
 
     public void Dispose() => _engine.Dispose();
 
-    private void Load(IDeckSession session, Deck deck, AudioFormat format, int seed)
+    private void Load(IDeckSession session, Deck deck, int seed)
     {
         int samples = (int)(TrackSeconds * Rate) * 2;
         var rng = new Random(seed);
@@ -216,7 +206,6 @@ internal sealed class LoopNudgeRig : IDisposable
             for (int i = 0; i < s.Length; i++) s[i] = (float)(rng.NextDouble() - 0.5) * 0.25f;
             return s;
         }
-        deck.AttachEngine(_engine, format);
         session.LoadTrack(new Track($"loop-nudge-{seed}.wav", "Loop nudge", "Test", TimeSpan.FromSeconds(TrackSeconds)),
             $"loop-nudge-{seed}.wav", Stem());
         var stems = new StemSamples(Stem(), Stem(), Stem(), Stem());

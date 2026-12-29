@@ -3,8 +3,7 @@ using Sholto.App.Audio.Playback;
 namespace Sholto.Interface.Bench.Soak;
 
 /// <summary>One sound engine under soak: its decks, and a render loop paced in real time with no sound card. The loop runs on
-/// one dedicated thread at normal priority and calls the engine's render once per block. For the C# engine that thread is a
-/// managed one, as the app's callback runs managed code. For the native engine it must be a thread the .NET runtime does not
+/// one dedicated thread at normal priority and calls the engine's render once per block. The thread must be a thread the .NET runtime does not
 /// know, or the soak measures the pause it is meant to rule out.</summary>
 public interface ISoakEngine : IDisposable
 {

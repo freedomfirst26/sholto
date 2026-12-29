@@ -29,7 +29,7 @@ internal interface ITrackAnalysisRun
 
     /// <summary>The current track's live analysis (peaks, BPM, key, stems, …).
     /// Settable so <see cref="TrackLoading"/> can reassign a fresh instance on
-    /// every <c>BeginLoad</c>/<c>Load</c>/<c>LoadStreaming</c>/<c>Unload</c> —
+    /// every <c>BeginLoad</c>/<c>Load</c>/<c>Unload</c> —
     /// exactly as it did when this field lived directly on <c>TrackLoading</c>.
     /// Assigning it supersedes the run in flight: that run is cancelled (its madmom/stem worker
     /// process is killed) and any result it still delivers is dropped.</summary>
@@ -45,7 +45,7 @@ internal interface ITrackAnalysisRun
 
     /// <summary>Run BPM + key analysis on this track in the background. Decodes
     /// the file once and feeds both pipelines, then drops the decoded buffer.
-    /// Called by <see cref="TrackLoading.LoadStreaming"/>; safe to call
+    /// Safe to call
     /// repeatedly (each invocation gets its own captured filePath).</summary>
     void KickOffAnalysisFor(string filePath);
 

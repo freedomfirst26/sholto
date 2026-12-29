@@ -21,6 +21,8 @@ namespace Sholto.App.Audio.Stems;
 /// </summary>
 internal sealed class StemControl(IDeckPlayback playback) : IStemControl
 {
+    // The stem slots, in the engine's order.
+    private const int Drums = 0, Vocals = 1, Bass = 2, Other = 3;
     private readonly IDeckPlayback _playback = playback;
 
     private readonly bool[]  _groupActive = { true, true, true };
@@ -69,11 +71,11 @@ internal sealed class StemControl(IDeckPlayback playback) : IStemControl
         float gain = _groupActive[group] ? _groupLevel[group] * _groupCap[group] : 0f;
         switch (group)
         {
-            case 0: SetStemGain(prepared, StemMixDataProvider.Drums, gain); break;
-            case 1: SetStemGain(prepared, StemMixDataProvider.Vocals, gain); break;
+            case 0: SetStemGain(prepared, Drums, gain); break;
+            case 1: SetStemGain(prepared, Vocals, gain); break;
             default:
-                SetStemGain(prepared, StemMixDataProvider.Bass, gain);
-                SetStemGain(prepared, StemMixDataProvider.Other, gain);
+                SetStemGain(prepared, Bass, gain);
+                SetStemGain(prepared, Other, gain);
                 break;
         }
     }

@@ -3,15 +3,17 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Playback;
-using Sholto.App.Audio.Stems;
+using Sholto.Data.Effects;
 
 namespace Sholto.App.Audio.Tests;
 
-/// <summary>A deck's sound with nothing behind it: remembers what it was asked. Given <paramref name="stems"/>, loops and
-/// stem gains also reach that real provider, as the SoundFlow playback would send them.</summary>
-internal sealed class RecordingDeckPlayback(Func<StemMixDataProvider?>? stems = null) : IDeckPlayback
+/// <summary>A deck's sound with nothing behind it: remembers what it was asked. With <paramref name="hasStems"/>, or once
+/// stems are switched in, it keeps the loop it was given, as a playback does.</summary>
+internal sealed class RecordingDeckPlayback(bool hasStems = false) : IDeckPlayback
 {
-    private readonly Func<StemMixDataProvider?>? _stems = stems;
+    private readonly bool _hasStems = hasStems;
+    private readonly double[] _eqGains = [1, 1, 1];
+    private bool _attached;
     private AudioSamples? _track;
     private StemSamples? _heldStems;
 
@@ -20,14 +22,26 @@ internal sealed class RecordingDeckPlayback(Func<StemMixDataProvider?>? stems = 
     public bool IsReady => true;
     public bool IsLoaded { get; private set; }
     public bool IsPlaying { get; private set; }
-    public bool HasStems => _stems?.Invoke() is not null || _heldStems is not null;
+    public bool HasStems => _hasStems || _heldStems is not null;
+    /// <summary>The loop it was last given, while it has stems.</summary>
+    public LoopRegion? ActiveLoop { get; private set; }
+    /// <summary>The gain last sent to an EQ band; unity until one is sent.</summary>
+    public double EqGain(int band) => _eqGains[band];
     public bool CanScratch => IsLoaded;
     public long PositionSamples { get; set; }
     public long LengthSamples { get; private set; }
     public double DurationSeconds => LengthSamples / 2.0 / 48000;
     public IReadOnlyList<IDeckEffectInfo> Effects => [];
 
-    public event Action? EffectsAttached { add { } remove { } }
+    public event Action? EffectsAttached;
+
+    /// <summary>The effect chain now exists: settings sent before this were dropped.</summary>
+    public void AttachEffects()
+    {
+        _attached = true;
+        EffectsAttached?.Invoke();
+    }
+
     public event Action? EndOfTrack { add { } remove { } }
 
     public void LoadTrack(AudioSamples track)
@@ -77,16 +91,18 @@ internal sealed class RecordingDeckPlayback(Func<StemMixDataProvider?>? stems = 
     public void SetLoop(LoopRegion? loop)
     {
         Calls.Add(loop is { } r ? $"loop {r.StartSample} {r.EndSample}" : "loop off");
-        if (_stems?.Invoke() is not { } provider) return;
-        if (loop is { } region) provider.BuildLoopTail(region.EndSample);
-        provider.SetLoop(loop);
+        if (HasStems) ActiveLoop = loop;
     }
 
-    public void SetStemGain(int stem, float gain) => _stems?.Invoke()?.SetGain(stem, gain);
+    public void SetStemGain(int stem, float gain) { }
     public void SetMasterGain(float gain) { }
     public void SetCue(bool on) { }
     public float TakePostFaderPeak() => 0f;
-    public void SetEffectParam(string effectId, int paramId, double value) { }
+    public void SetEffectParam(string effectId, int paramId, double value)
+    {
+        if (_attached && effectId == DeckEffectIds.Eq && paramId < _eqGains.Length) _eqGains[paramId] = value;
+    }
+
     public void SetEffectTempo(double bpm, bool includeEcho) { }
     public void SetTempoSpeed(float speed) { }
     public void SetGrid(double? anchorSec, double beatPeriodSec) { }

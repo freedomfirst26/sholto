@@ -1,30 +1,19 @@
 using System.Text.Json;
 using Sholto.App.Audio.Effects;
-using Sholto.App.Audio.Tests.Signals;
-using Sholto.TestSupport.Decks;
 
 namespace Sholto.App.Audio.Tests.Effects;
 
 /// <summary>
-/// Pins <see cref="DeckEffectCatalog"/> to the real deck chain, and the JSON copy of it that the Rust engine's tests read
-/// (tests/golden-corpus/effect-catalog.json) to the catalogue. The file is <c>{"effects": [{"id", "params": [{"id",
+/// Pins the JSON copy of <see cref="DeckEffectCatalog"/> that the Rust engine's tests read
+/// (tests/golden-corpus/effect-catalog.json) to the catalogue; the Rust tests pin the engine's chain to the file. The file is <c>{"effects": [{"id", "params": [{"id",
 /// "name", "min", "max", "default", "curve"}]}]}</c>, effects in chain order, curve as the enum member's name.
 /// </summary>
 public class DeckEffectCatalogTests
 {
-    private readonly TestSignals _s = new();
-
     [Fact]
-    public void The_catalog_matches_the_real_chain_and_its_json_copy()
+    public void The_catalog_matches_its_json_copy()
     {
         var catalog = new DeckEffectCatalog().Entries;
-        var chain = new DeckEffectFactoryBuilder().Build().DeckChain
-            .Select(f => f(null!, _s.Format)).Cast<IDeckEffectInfo>().ToArray();
-
-        Assert.Equal(chain.Select(e => e.EffectId), catalog.Select(e => e.EffectId));
-        foreach (var (effect, entry) in chain.Zip(catalog))
-            Assert.Equal(effect.Params.ToArray(), entry.Params);
-
         var json = Serialize(catalog);
         var path = JsonPath();
         if (Environment.GetEnvironmentVariable("SHOLTO_GOLDEN_REGEN") == "1")

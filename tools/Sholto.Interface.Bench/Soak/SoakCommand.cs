@@ -4,13 +4,11 @@ using Microsoft.Extensions.Options;
 namespace Sholto.Interface.Bench.Soak;
 
 /// <inheritdoc cref="ISoakCommand"/>
-/// <param name="engines">Each engine that can be soaked, by the name <c>--engine</c> takes.</param>
-public sealed class SoakCommand(IReadOnlyDictionary<string, Func<SoakShape, ISoakEngine>> engines, ISoakRunner runner,
+/// <param name="create">Builds the engine to soak.</param>
+public sealed class SoakCommand(Func<SoakShape, ISoakEngine> create, ISoakRunner runner,
     ISoakJudge judge, IOptions<SoakOptions> options, TextWriter output) : ISoakCommand
 {
-    private const string Native = "native";
-
-    private readonly IReadOnlyDictionary<string, Func<SoakShape, ISoakEngine>> _engines = engines;
+    private readonly Func<SoakShape, ISoakEngine> _create = create;
     private readonly ISoakRunner _runner = runner;
     private readonly ISoakJudge _judge = judge;
     private readonly SoakOptions _options = options.Value;
@@ -18,7 +16,6 @@ public sealed class SoakCommand(IReadOnlyDictionary<string, Func<SoakShape, ISoa
 
     public int Run(string[] args)
     {
-        string engine = "managed";
         string loadName = "all";
         int decks = 4;
         var total = _options.Duration;
@@ -28,9 +25,6 @@ public sealed class SoakCommand(IReadOnlyDictionary<string, Func<SoakShape, ISoa
             string value = args[i + 1];
             switch (args[i])
             {
-                case "--engine":
-                    engine = value;
-                    break;
                 case "--load":
                     loadName = value;
                     break;
@@ -57,26 +51,20 @@ public sealed class SoakCommand(IReadOnlyDictionary<string, Func<SoakShape, ISoa
             _ => [],
         };
         if (loads.Length == 0) return Usage($"unknown load '{loadName}'");
-        if (!_engines.TryGetValue(engine, out var create))
-        {
-            _output.WriteLine($"the '{engine}' engine is not available to the soak; available: {string.Join(", ", _engines.Keys)}");
-            return 1;
-        }
-
         var shape = new SoakShape(decks, _options.Channels, _options.FramesPerBlock);
         var each = total / (loads.Length * 2);
         _output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"soak: {engine} engine, {decks} decks, blocks of {shape.FramesPerBlock} frames, {shape.Channels} channels, {total.TotalMinutes:F1} minutes in {loads.Length * 2} runs"));
+            $"soak: {decks} decks, blocks of {shape.FramesPerBlock} frames, {shape.Channels} channels, {total.TotalMinutes:F1} minutes in {loads.Length * 2} runs"));
         _output.WriteLine("No sound card is involved: one thread at normal priority calls the render on the block's clock.");
 
         var failures = new List<string>();
         foreach (var load in loads)
         {
-            var control = RunOne(create, shape, load, allocating: false, each);
-            var loaded = RunOne(create, shape, load, allocating: true, each);
+            var control = RunOne(_create, shape, load, allocating: false, each);
+            var loaded = RunOne(_create, shape, load, allocating: true, each);
             _output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"{load}: longest gap {control.Engine.LongestGapMs:F2} ms without the allocating thread, {loaded.Engine.LongestGapMs:F2} ms with it"));
-            foreach (var failure in _judge.Failures(control, loaded, limitGaps: engine == Native))
+            foreach (var failure in _judge.Failures(control, loaded, limitGaps: true))
                 failures.Add($"{load}, {failure}");
         }
 
@@ -101,7 +89,7 @@ public sealed class SoakCommand(IReadOnlyDictionary<string, Func<SoakShape, ISoa
     private int Usage(string problem)
     {
         _output.WriteLine($"error: {problem}");
-        _output.WriteLine("soak [--engine managed|native] [--decks 4] [--hours N | --minutes N] [--load garbage|lasting|track|heavy|all]");
+        _output.WriteLine("soak [--decks 4] [--hours N | --minutes N] [--load garbage|lasting|track|heavy|all]");
         _output.WriteLine("  The time is for the whole session: each load has a control run and a loaded run of equal length.");
         return 1;
     }

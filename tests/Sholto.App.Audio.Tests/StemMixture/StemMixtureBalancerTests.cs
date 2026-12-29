@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Stems;
@@ -7,6 +8,9 @@ namespace Sholto.App.Audio.Tests.StemMixture;
 
 public class StemMixtureBalancerTests
 {
+    // The drums' place among a deck's four stems.
+    private const int Drums = 0;
+
     private static float[] Noise(Random rng, int n, float scale)
     {
         var a = new float[n];
@@ -14,17 +18,10 @@ public class StemMixtureBalancerTests
         return a;
     }
 
-    private static float[] Play(StemMixDataProvider provider, int samples)
+    private static float[] Play(StemSamples stems, int samples, Action<IPreparedStems>? prepare = null)
     {
-        var out_ = new float[samples];
-        int filled = 0;
-        while (filled < samples)
-        {
-            int read = provider.ReadBytes(out_.AsSpan(filled, Math.Min(4096, samples - filled)));
-            if (read == 0) break;
-            filled += read;
-        }
-        return out_;
+        using var deck = new OfflineStems().Load(stems, prepare);
+        return deck.Play(samples);
     }
 
     [Fact]
@@ -35,9 +32,7 @@ public class StemMixtureBalancerTests
         var mixture = Noise(rng, n, 0.9f);
         // Stems that do not sum to the mixture: the model's error.
         var stems = new StemSamples(Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f));
-        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
-
-        float[] played = Play(provider, n - 4);
+        float[] played = Play(new StemMixtureBalancer().Balance(stems, mixture), n - 4);
         double peak = 0;
         for (int i = 0; i < played.Length; i++) peak = Math.Max(peak, Math.Abs(played[i] - mixture[i]));
         Assert.True(20 * Math.Log10(peak + 1e-30) < -120, $"peak error {20 * Math.Log10(peak + 1e-30):F1} dBFS");
@@ -51,10 +46,8 @@ public class StemMixtureBalancerTests
         var mixture = Noise(rng, n, 0.9f);
         var drums = Noise(rng, n, 0.3f);
         var stems = new StemSamples(drums, Noise(rng, n, 0.3f), Noise(rng, n, 0.3f), Noise(rng, n, 0.3f));
-        var provider = new PlaybackProviderFactoryBuilder().Build().CreateStems(new StemMixtureBalancer().Balance(stems, mixture), 48000);
-        provider.SetGain(StemMixDataProvider.Drums, 0f);
-
-        float[] played = Play(provider, n - 4);
+        float[] played = Play(new StemMixtureBalancer().Balance(stems, mixture), n - 4,
+            prepared => prepared.SetGain(Drums, 0f));
         for (int i = 0; i < played.Length; i++)
             Assert.Equal(mixture[i] - drums[i], played[i], 1e-5f);
     }

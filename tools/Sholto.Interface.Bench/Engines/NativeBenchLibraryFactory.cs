@@ -10,7 +10,7 @@ using Sholto.App.Audio.Timing;
 
 namespace Sholto.Interface.Bench.Engines;
 
-/// <summary>Every engine option at its default, as Bench's C# engine is built.</summary>
+/// <summary>Every engine option at its default.</summary>
 internal sealed class NativeBenchLibraryFactory
 {
     public NativeBenchLibrary Create()

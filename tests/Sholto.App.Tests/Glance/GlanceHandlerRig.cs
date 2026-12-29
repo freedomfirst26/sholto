@@ -47,7 +47,7 @@ internal sealed class GlanceHandlerRig
         double positionSec = 0, double speed = 1.0)
     {
         var session = _sessions[deck];
-        session.LoadStreaming(track, track.FilePath);
+        session.LoadTrack(track, track.FilePath, new float[8]);
         if (sourceBpm is { } bpm)
             session.Analysis.Set(new BasicAnalysis(
                 new WaveformPeaks(Min: [-0.5f], Max: [0.5f], Low: [0.1f], Mid: [0.2f], High: [0.3f], SamplesPerPeak: 1024, SampleRate: 48000),

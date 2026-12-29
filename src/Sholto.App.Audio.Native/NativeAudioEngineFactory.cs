@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
 using Sholto.App.Audio.Playback;
@@ -28,8 +27,7 @@ internal sealed class NativeAudioEngineFactory(
     private readonly IEventPublisher _events = events;
     private readonly ILog _log = log;
 
-    public ILiveAudioEngine Create(IEnumerable<INeedsAudioEngine> engineDependents, IPipeWireRouter pipeWireRouter,
+    public ILiveAudioEngine Create(IPipeWireRouter pipeWireRouter,
         IControllerSoundCard controllerCard, params IDeckPlayback[] decks) =>
-        new NativeAudioEngine(_session, _decks.Built, engineDependents, pipeWireRouter, controllerCard,
-            new SoundFlowDecodingEngine(), _output, _timing, _timingReporter, _events, _log);
+        new NativeAudioEngine(_session, _decks.Built, pipeWireRouter, controllerCard, _output, _timing, _timingReporter, _events, _log);
 }

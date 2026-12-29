@@ -16,6 +16,7 @@ using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.Host;
 using Sholto.Interface.Bench.Controller;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
@@ -25,6 +26,7 @@ using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
+using Sholto.Interface.MainUI.Theming;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Storage.Database;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
@@ -62,13 +64,19 @@ internal static class Program
         var stemStep = new NoOpStemAnalysisStep();
         var analysisProvider = new AnalysisProvider(
             compute: (_, _) => throw new NotSupportedException(
-                "The MainUI harness renders via Deck.LoadStreaming, which never reaches AnalysisProvider."));
+                "The MainUI harness does no beat analysis on the tracks it loads."));
         var appThread = new AvaloniaAppThread();
         var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs,
             new NullKeyAnalysisStore());
-        var benchDeck = new BenchDeck(deckFactory);
+        // The track loader and the scenarios' load steps decode for real, so a library track loads onto a deck the way
+        // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC. The deck's own decode port stays the no-op one
+        // above.
+        var naudioDecoding = new NAudioDecoding();
+        var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
+        var engines = new NativeBenchEngineFactory(deckFactory, logs);
+        var benchDeck = new BenchDeck(engines, loaderDecoder);
         var crossfade = new EqualPowerCrossfade();
-        var deckAdvance = new DeckAdvance(deckFactory);
+        var deckAdvance = new NativeDeckAdvance(engines);
 
         // Avalonia allows its headless setup once per process: this is the ONE
         // BenchHeadlessApp, handed to the factory the UI host uses. A second
@@ -95,11 +103,6 @@ internal static class Program
             bus.Register<LoadNextSetSong>(setLists);
             bus.Register<SetJoins>(setLists);
         }
-        // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
-        // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays
-        // the no-op one above.
-        var naudioDecoding = new NAudioDecoding();
-        var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
         var coreFactory = new HeadlessCoreFactory(benchDeck, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
         // Disposed when Main returns: deletes the temp library database the scans filled.
         using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs));
@@ -119,6 +122,7 @@ internal static class Program
             new ImmediateAppThread(),
             new MasterCueOutput(crossfade),
             new NullAppLifecycle(),
+            loaderDecoder,
             new ShowcaseAnalysisFactory(new DemoWaveformFactory()),
             new KeyFactory(),
             bus,
@@ -126,6 +130,8 @@ internal static class Program
             new TransitionWatch(bus),
             setLists);
 
-        return new HarnessCli(new ScenarioFactory(), uiHost).Run(args);
+        var missingSound = new MissingSoundShot(headlessApp, new ThemeStackFactory(logs), new ThemeBrushesFactory());
+
+        return new HarnessCli(new ScenarioFactory(), uiHost, missingSound).Run(args);
     }
 }

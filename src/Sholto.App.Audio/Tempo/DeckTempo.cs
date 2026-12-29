@@ -16,7 +16,7 @@ namespace Sholto.App.Audio.Tempo;
 /// via <see cref="PlaybackSpeedChanged"/> — it takes no collaborators and
 /// pushes nothing anywhere itself. Deciding where that speed goes is
 /// arbitration, not tempo: tempo and a platter scratch both ultimately want to
-/// drive the same <c>IVarispeedProvider.SetSpeed</c>, last-writer-wins, so
+/// drive the same <c>SetSpeed</c> of the deck's playback, last-writer-wins, so
 /// something has to decide who wins when — and that job belongs to whoever
 /// owns the provider and the scratch state, i.e. <see cref="Deck"/> (see its
 /// field doc, and <see cref="Deck.ScratchRate"/> / <see cref="Deck.EndScratch"/>

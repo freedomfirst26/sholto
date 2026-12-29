@@ -1,14 +1,9 @@
 # Unit vector format (format 1)
 
-`<corpus>` is `tests/golden-corpus`; the vectors folder is made by the export and is not committed.
+`<corpus>` is `tests/golden-corpus`; the vectors folder is unpacked from the committed `vectors.zip` and is not committed itself.
 
-Reference inputs and outputs recorded from the C# classes. A Rust unit must reproduce them. They are written by
-
-```bash
-dotnet run --project tools/Sholto.Interface.Bench -c Release -- export-vectors --out <corpus>/vectors
-```
-
-and two runs on one machine give identical bytes. Never edit them by hand.
+Reference inputs and outputs recorded from the C# classes of the earlier engine, before it was deleted. A Rust unit must
+reproduce them. They cannot be made again (the exporter went with the engine); never edit them by hand.
 
 ## Files
 

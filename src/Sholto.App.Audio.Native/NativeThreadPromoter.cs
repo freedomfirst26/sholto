@@ -5,7 +5,7 @@ using Sholto.Data.Logging;
 
 namespace Sholto.App.Audio.Native;
 
-/// <summary><see cref="AudioThreadPromoter"/>'s asking of RealtimeKit, for a thread id published by the engine (that class
+/// <summary>Asks RealtimeKit to promote a thread whose id the engine published (that class
 /// can only announce the thread it is called on). Same options, same log lines; the thread is not renamed.</summary>
 internal sealed class NativeThreadPromoter(
     IThreadScheduling scheduling,

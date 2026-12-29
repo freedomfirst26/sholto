@@ -43,7 +43,8 @@ sealed class Program
 
         IRenderingModeOrderFactory orderFactory = new RenderingModeOrderFactory();
         var renderingModes = orderFactory.Create(Environment.GetEnvironmentVariable("SHOLTO_RENDERER"));
-        BuildAvaloniaApp(renderingModes, new AppStackFactory(crashLogs,
+        // The exit code is not 0 when the sound engine could not be used.
+        Environment.ExitCode = BuildAvaloniaApp(renderingModes, new AppStackFactory(crashLogs,
                 new StartFacts(version.Version, string.Join(", ", renderingModes), lastRun)))
             .AfterPlatformServicesSetup(_ => crashSources.AttachUiThread(Dispatcher.UIThread))
             .StartWithClassicDesktopLifetime(args);
@@ -60,12 +61,12 @@ sealed class Program
         // real view model. Avalonia's Configure<TApp>(Func<TApp>) overload is what
         // lets App take constructor dependencies at all — see ISholtoEntities.
         //
-        // AppStackFactory.Create() composes SholtoStackFactory and runs Build() inside this factory lambda — BEFORE
+        // AppStackFactory.CreateStartup() composes SholtoStackFactory and runs Build() inside this factory lambda — BEFORE
         // Initialize() and OnFrameworkInitializationCompleted, ahead of even
         // StartWithClassicDesktopLifetime's own setup. Avalonia's docs say nothing
         // here may touch Avalonia types or expect a SynchronizationContext; every
         // leaf SholtoStack builds was checked against that rule — see its class doc.
-        => AppBuilder.Configure(() => new Sholto.Interface.MainUI.App(new SholtoStartup(appStacks.Create())))
+        => AppBuilder.Configure(() => new Sholto.Interface.MainUI.App(appStacks.CreateStartup()))
             .UsePlatformDetect()
             // No Vulkan by default: a Vulkan driver hang never throws, so Avalonia never falls back and the
             // window stays blank (seen on v1.4.0, NVIDIA RTX 3070, GPU memory nearly full). Opt in with

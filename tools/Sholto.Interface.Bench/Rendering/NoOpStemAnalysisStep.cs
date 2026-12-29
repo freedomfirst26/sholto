@@ -15,5 +15,5 @@ public sealed class NoOpStemAnalysisStep : IStemAnalysisStep
     public string StepName => AnalysisSteps.Stems;
     public bool IsAvailable => false;
     public Task<StemPaths> AnalyzeAsync(string filePath, IAnalysisReporter reporter, CancellationToken ct = default) =>
-        throw new NotSupportedException("Sholto.Interface.Bench renders via Deck.LoadStreaming, which never calls the StemAnalysisStage.");
+        throw new NotSupportedException("Sholto.Interface.Bench does no stem analysis.");
 }

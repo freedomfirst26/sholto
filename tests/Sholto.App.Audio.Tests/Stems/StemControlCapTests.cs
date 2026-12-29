@@ -10,30 +10,23 @@ public class StemControlCapTests
 {
     private const int Frames = 256;
 
-    private StemMixDataProvider? _live;
-
     // Only the drums make sound.
-    private StemMixDataProvider NewProvider()
+    private StemSamples Stems()
     {
         var drums = new float[Frames * 2];
         Array.Fill(drums, 1f);
         var silent = new float[Frames * 2];
-        return new StemMixDataProvider(new StemSamples(drums, silent, silent, silent), 48000, Options.Create(new LoopOptions()));
+        return new StemSamples(drums, silent, silent, silent);
     }
 
     private float Output(Action<StemControl> set)
     {
-        _live = NewProvider();
-        set(new StemControl(new RecordingDeckPlayback(() => _live)));
-        return Read(_live);
+        using var live = new OfflineStems().Load(Stems());
+        set(new StemControl(live.Playback));
+        return Read(live);
     }
 
-    private float Read(StemMixDataProvider provider)
-    {
-        var buffer = new float[64];
-        provider.ReadBytes(buffer);
-        return buffer[10];
-    }
+    private float Read(OfflineStems live) => live.Play(64)[10];
 
     [Fact]
     public void Stem_cap_multiplies_the_group_gain()
@@ -53,12 +46,12 @@ public class StemControlCapTests
     [Fact]
     public void A_cap_set_before_the_stems_arrive_is_on_them_when_they_do()
     {
-        var stems = new StemControl(new RecordingDeckPlayback(() => _live));
+        using var live = new OfflineStems();
+        var stems = new StemControl(live.Playback);
         stems.SetStemGroupCap(0, 0);
-        var arriving = NewProvider();
 
-        stems.ApplyTo(arriving);
+        live.Load(Stems(), stems.ApplyTo);
 
-        Assert.Equal(0f, Read(arriving), 5);
+        Assert.Equal(0f, Read(live), 5);
     }
 }

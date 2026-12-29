@@ -27,18 +27,6 @@ public interface ITrackLoading
     bool CancelLoad();
 
     /// <summary>
-    /// Start playback from <paramref name="filePath"/> via SoundFlow's
-    /// <c>ChunkedDataProvider</c>. Audio is playable within ~100 ms (file
-    /// open + first chunk decode) regardless of track length. The full file is
-    /// then decoded once in the background — solely for analysis (BPM, beats,
-    /// key, waveform peaks). Analysis results land via the per-type
-    /// <see cref="TrackAnalysis"/> events some seconds later.
-    /// Memory footprint while playing: a couple of chunks worth of native
-    /// PCM inside ChunkedDataProvider, no full mixed buffer.
-    /// </summary>
-    void LoadStreaming(string filePath);
-
-    /// <summary>
     /// Synchronous load (audio starts immediately). Beat analysis is kicked off in
     /// the background; the AnalysisUpdated callback fires once it completes so the
     /// view model can re-bake the waveform with real beats.
@@ -65,7 +53,7 @@ public interface ITrackLoading
 
     /// <summary>The current track's live analysis (peaks, BPM, key, stems, …).
     /// Reassigned to a fresh, empty instance by <see cref="BeginLoad"/>,
-    /// <see cref="LoadStreaming"/>, <see cref="Load"/> and <see cref="Unload"/>;
+    /// <see cref="Load"/> and <see cref="Unload"/>;
     /// filled in place as each analysis stage lands.</summary>
     TrackAnalysis Analysis { get; }
 

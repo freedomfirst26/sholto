@@ -12,18 +12,15 @@ namespace Sholto.App.Audio.Decoding;
 /// preferred for every format it reads (its resampler keeps the top octave of 44.1 kHz
 /// files); in-process decoders back it up when ffmpeg is missing or fails: MP3 via NLayer
 /// (NAudio's own MP3 path uses MediaFoundation, which is absent on Linux), WAV/AIFF via
-/// NAudio's managed readers, FLAC via SoundFlow/miniaudio. M4A/AAC is ffmpeg only. The
+/// NAudio's managed readers. FLAC and M4A/AAC are ffmpeg only. The
 /// lineup is <see cref="AudioDecoderFactory"/>. Each strategy normalises to the same 48 kHz
 /// stereo float array.
 ///
-/// The strategy list (and, via <see cref="FlacDecodeStrategy"/>, the SoundFlow engine
-/// handle) is supplied by the caller — composed once at the top in App.axaml.cs — rather
-/// than reached through a global.
+/// The strategy list is supplied by the caller, composed once at the top, rather than reached through a global.
 /// </summary>
 public sealed class AudioFileDecoder(IAudioDecodeStrategy[] strategies) : IAudioFileDecoder
 {
-    // Match AudioEngine output rate so SoundFlow doesn't have to resample on
-    // playback — a rate mismatch here makes the audio play at engineRate/sourceRate
+    // Match the engine's output rate, which plays samples as they are — a rate mismatch here makes the audio play at engineRate/sourceRate
     // speed (e.g. 48000/44100 = 8.8% too fast).
     public const int TargetSampleRate = EngineAudio.SampleRate;
     public const int TargetChannels = 2;

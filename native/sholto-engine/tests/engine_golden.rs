@@ -11,7 +11,7 @@ use sholto_engine::abi::*;
 
 const FIXTURES: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../tests/Sholto.App.Audio.Golden/Fixtures"
+    "/../../tests/golden-corpus/fixtures"
 );
 
 /// `OfflineRenderer.FramesPerBuffer`.

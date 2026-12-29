@@ -9,14 +9,11 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Surface;
 using Sholto.TestSupport.Allocation;
-using SoundFlow.Backends.MiniAudio;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Tests.Decks;
 
 /// <summary>EQ, filter and trim, from the commands to what both decks announce on one bus.</summary>
-public sealed class DeckChannelTests
+public sealed class DeckChannelTests : IDisposable
 {
     private const int Rate = 48000;
     private const int High = 2;
@@ -25,12 +22,14 @@ public sealed class DeckChannelTests
     private static readonly Track SomeTrack = new("/music/a.mp3", "A", "Artist", TimeSpan.FromMinutes(3));
 
     private readonly DataBus _bus = new(new ThrowingFailureSink());
-    private readonly ScriptedPorts _ports1 = new(new TestDeckFactory(new PlaybackProviderFactoryBuilder().Build(), liveChain: true).Create());
+    private readonly OfflineEngine _engine = new();
+    private readonly ScriptedPorts _ports1;
     private readonly IDeckSession _deck1;
     private readonly IDeckSession _deck2;
 
     public DeckChannelTests()
     {
+        _ports1 = new ScriptedPorts(new TestDeckFactory(_engine).Create());
         _deck1 = new DeckSessionRig(_ports1, bus: _bus).Session;
         _deck2 = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()), index: 1, _bus).Session;
         var handlers = new MixerCommandHandlers(new DeckPair(_deck1, _deck2), new StubMixer());
@@ -38,6 +37,8 @@ public sealed class DeckChannelTests
         _bus.Register<SetFilter>(handlers);
         _bus.Register<SetTrim>(handlers);
     }
+
+    public void Dispose() => _engine.Dispose();
 
     private DeckChannelChanged Flat(int deck) => new(deck, 0.5, 0.5, 0.5, 0.5, 0.5);
 
@@ -202,19 +203,24 @@ public sealed class DeckChannelTests
     public void Knobs_turned_before_the_audio_started_are_heard_on_the_track_that_loads(string effectId)
     {
         _bus.Send(new SetTrim(0, 0, Knob));
-        using var engine = new MiniAudioEngine();
         _deck1.BeginLoad(SomeTrack);
         _bus.Send(new SetEq(0, 0, 0, Knob));
         _bus.Send(new SetFilter(0, 1, Knob));
-        _ports1.Playback.AttachEngine(engine, new AudioFormat { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 });
-
-        _deck1.LoadTrack(SomeTrack, SomeTrack.FilePath, new float[8]);
+        _engine.Start();
 
         // A steady level is all lows: a trim or low band at 0, or a filter fully to the high-pass side, each silences it.
-        var effect = (DeckEffect)_ports1.Effects.Effects.Single(e => e.EffectId == effectId);
-        var second = new float[Rate * 2];
-        Array.Fill(second, 0.5f);
-        effect.Process(second, 2);
+        var steady = new float[Rate * 4];
+        Array.Fill(steady, 0.5f);
+        _deck1.LoadTrack(SomeTrack, SomeTrack.FilePath, steady);
+        // Only the knob under test stays turned, so that it alone has to silence the level.
+        var playback = _ports1.Playback;
+        if (effectId != DeckEffectIds.Trim) playback.SetEffectParam(DeckEffectIds.Trim, DeckEffectIds.TrimPositionParam, DeckEffectIds.TrimDefaultPosition);
+        if (effectId != DeckEffectIds.Eq) playback.SetEffectParam(DeckEffectIds.Eq, 0, 1);
+        if (effectId != DeckEffectIds.ColorFilter) playback.SetEffectParam(DeckEffectIds.ColorFilter, 0, 0.5);
+        playback.Play();
+
+        var second = _engine.Render(Rate);
+
         Assert.Equal(0f, second[^1], 0.001f);
     }
 

@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 
+ENGINE_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dev", "engine_lib.py")
 PRIVACY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "privacy", "check_private_info.py")
 
 # Working papers of one branch. They live on that branch only and never reach develop.
@@ -68,6 +69,12 @@ def stops(base, branch):
     if any("noreply" not in email for _, email, _ in commits):
         yield ("a commit carries an email address that is not a noreply one, and this repository is public. Set "
                "git config user.email to the GitHub noreply address and redo the commit.")
+
+    # CI does not build PRs into develop, so a stale committed library is caught here.
+    if os.path.exists("native/prebuilt/engine.lock"):
+        engine = subprocess.run([sys.executable, ENGINE_LIB, "check"], capture_output=True, text=True)
+        if engine.returncode != 0:
+            yield engine.stdout.strip()
 
     if os.path.exists(PRIVACY):
         privacy = subprocess.run([sys.executable, PRIVACY, "diff", base, "HEAD"], capture_output=True, text=True)

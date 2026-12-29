@@ -15,10 +15,6 @@ on:
         description: Compile everything and stop, without running any test
         type: boolean
         default: false
-      same_sound:
-        description: Render the scenario scripts and the song on both sound engines and compare them
-        type: boolean
-        default: false
   workflow_call:      # release.yml runs the same suite before it publishes
 
 permissions:
@@ -34,16 +30,27 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # The one check `main` requires, so it stands for the sound engine's jobs too. It never skips itself (GitHub counts a
+  # skipped required check as passed): it runs whatever they did, and its first step fails unless both succeeded.
   build-and-test:
-    # After the native job, for the Rust library it built. It runs even when that job failed, without the library: the
-    # C# engine is the default and everything here must work with the library missing.
-    needs: native
-    if: ${{ !cancelled() }}
+    needs: [native, same-sound]
+    if: ${{ always() }}
     timeout-minutes: 15
     # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
 
     steps:
+      - name: The sound engine's jobs succeeded
+        env:
+          NATIVE: ${{ needs.native.result }}
+          SAME_SOUND: ${{ needs.same-sound.result }}
+          BUILD_ONLY: ${{ inputs.build_only && 'true' || 'false' }}
+        run: |
+          echo "native: $NATIVE, same-sound: $SAME_SOUND, build only: $BUILD_ONLY"
+          [ "$NATIVE" = success ]
+          # A compile-only run renders nothing.
+          [ "$SAME_SOUND" = success ] || { [ "$BUILD_ONLY" = true ] && [ "$SAME_SOUND" = skipped ]; }
+
       - uses: actions/checkout@v7
 
       # Seconds, and needs no build: the tests of the repository's own scripts, and the website's links and weights.
@@ -55,14 +62,6 @@ jobs:
           python3 site/check.py
 
       - uses: ./.github/actions/setup-sholto
-
-      # Put where a local `cargo build --release` leaves it, so a test project looks in one place on every machine.
-      - name: Fetch the Rust sound engine
-        if: needs.native.result == 'success'
-        uses: actions/download-artifact@v8
-        with:
-          name: libsholto_engine
-          path: native/target/release
 
       - name: Build
         run: dotnet build Sholto.slnx -c Release -nologo
@@ -109,41 +108,24 @@ jobs:
           path: TestResults/**/*.dmp
           if-no-files-found: ignore
 
-  # What today's C# sound engine puts out, unit by unit, for the Rust copy to be compared with. Made here and handed on as an
-  # artifact, not committed.
-  vectors:
-    timeout-minutes: 20
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/setup-sholto
-
-      - name: Export from this commit
-        run: >-
-          dotnet run --project tools/Sholto.Interface.Bench -c Release --
-          export-vectors --out "$RUNNER_TEMP/vectors"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: unit-vectors
-          path: ${{ runner.temp }}/vectors
-          if-no-files-found: error
-
-  # Both sound engines play the same orders, and their output is compared: the scripts of the corpus, then a few minutes of
-  # real music. Only when asked for by hand: gh workflow run ci.yml --ref <branch> -f same_sound=true
+  # The sound of the engine must not change by accident. A Rust engine pinned at the commit in reference-commit renders the
+  # scripts of the corpus and a few minutes of real music, and is checked against the saved fingerprints of the C# engine it
+  # replaced (reference.sha256). Then today's engine renders the same, and the two are compared sample by sample. A change
+  # of sound that is meant updates reference-commit and reference.sha256 in the same PR, and says so in the changelog.
   same-sound:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.same_sound }}
+    if: ${{ !inputs.build_only }}
     timeout-minutes: 30
     runs-on: ubuntu-24.04
     env:
       CORPUS: tests/golden-corpus
+      # The exact release, as in the native job.
+      RUSTUP_TOOLCHAIN: '1.97.0'
 
     steps:
       - uses: actions/checkout@v7
 
-      - uses: ./.github/actions/setup-sholto
+      - name: Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
 
       - name: numpy, for the comparison
         run: |
@@ -154,32 +136,38 @@ jobs:
       - name: Make the song's audio
         run: python3 "$CORPUS/song/make_song.py"
 
-      - name: Build the C# player
-        run: dotnet build tools/Sholto.Interface.Bench -c Release -nologo
-
-      - name: Build the Rust player
-        run: cargo build --release --manifest-path native/Cargo.toml -p sholto-engine-cli
-
-      # A script that fails to render does not stop the others; its missing files fail the comparison.
-      - name: Render on the C# engine
-        if: ${{ !cancelled() }}
+      - name: Build the pinned engine
         run: |
-          bench=(dotnet run --project tools/Sholto.Interface.Bench -c Release --no-build -- play-script)
-          "${bench[@]}" "$CORPUS/scripts" --out "$RUNNER_TEMP/reference" || echo "::warning::the C# player failed on a script"
-          "${bench[@]}" "$CORPUS/song/song.json" --out "$RUNNER_TEMP/reference-song" || echo "::warning::the C# player failed on the song"
+          commit=$(cat "$CORPUS/reference-commit")
+          git fetch --depth 1 origin "$commit"
+          git worktree add --detach "$RUNNER_TEMP/pinned" "$commit"
+          cargo build --release --locked --manifest-path "$RUNNER_TEMP/pinned/native/Cargo.toml" -p sholto-engine-cli \
+            --target-dir "$RUNNER_TEMP/pinned-target"
 
-      - name: Render on the Rust engine
-        if: ${{ !cancelled() }}
+      - name: Build today's engine
+        run: cargo build --release --locked --manifest-path native/Cargo.toml -p sholto-engine-cli
+
+      # A script that fails to render does not stop the others; its missing files fail the checks below.
+      - name: Render on both
         run: |
-          cli=native/target/release/sholto-engine-cli
-          mkdir -p "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/candidate-song"
-          for script in "$CORPUS"/scripts/*.json; do
-            name=$(basename "$script" .json)
-            if [ "$name" = script.schema ]; then continue; fi
-            "$cli" play "$script" --out "$RUNNER_TEMP/candidate/$name.wav" || echo "::warning::the Rust player failed on $name"
-          done
-          "$cli" play "$CORPUS/song/song.json" --out "$RUNNER_TEMP/candidate-song/song.wav" \
-            || echo "::warning::the Rust player failed on the song"
+          render() {
+            cli=$1; out=$2
+            mkdir -p "$out" "$out-song"
+            for script in "$CORPUS"/scripts/*.json; do
+              name=$(basename "$script" .json)
+              if [ "$name" = script.schema ]; then continue; fi
+              "$cli" play "$script" --out "$out/$name.wav" || echo "::warning::$out failed on $name"
+            done
+            "$cli" play "$CORPUS/song/song.json" --out "$out-song/song.wav" || echo "::warning::$out failed on the song"
+          }
+          render "$RUNNER_TEMP/pinned-target/release/sholto-engine-cli" "$RUNNER_TEMP/reference"
+          render native/target/release/sholto-engine-cli "$RUNNER_TEMP/candidate"
+
+      - name: The pinned engine still makes the saved sound
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 "$CORPUS/tools/check_reference.py" "$CORPUS/reference.sha256" "$CORPUS/scripts" "$CORPUS/song/song.json"
+          "$RUNNER_TEMP/reference" "$RUNNER_TEMP/reference-song"
 
       - name: Compare the scripts
         if: ${{ !cancelled() }}
@@ -220,8 +208,6 @@ jobs:
 
   # The Rust sound engine (native/). Its own job: it needs no .NET.
   native:
-    needs: vectors
-    if: ${{ !cancelled() }}
     timeout-minutes: 35
     runs-on: ubuntu-24.04
     env:
@@ -274,8 +260,12 @@ jobs:
       - name: Zig, to build for an older C library
         run: pip3 install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
 
-      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own.
+      # Built against C library 2.31 (Ubuntu 20.04, Debian 11), not the runner's own. The paths of this machine are kept
+      # out of the file, so that the same sources give the same bytes.
       - name: Build the library for older systems
+        env:
+          RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/sholto --remap-path-prefix=/home/runner/.cargo=/cargo
+          CFLAGS: -ffile-prefix-map=${{ github.workspace }}=/sholto -ffile-prefix-map=/home/runner/.cargo=/cargo
         run: >-
           cargo zigbuild --release --locked --manifest-path native/Cargo.toml -p sholto-engine
           --target x86_64-unknown-linux-gnu.2.31
@@ -307,12 +297,10 @@ jobs:
           path: native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
           if-no-files-found: error
 
-      - name: Fetch what the C# engine puts out
+      # What the C# engine put out, unit by unit, saved when it was deleted.
+      - name: Unpack what the C# engine put out
         if: ${{ !inputs.build_only }}
-        uses: actions/download-artifact@v8
-        with:
-          name: unit-vectors
-          path: tests/golden-corpus/vectors
+        run: unzip -q tests/golden-corpus/vectors.zip -d tests/golden-corpus/vectors
 
       # A comparison that could not find its data prints "vectors missing" and passes, so that it can be compiled and run
       # anywhere. Here the data is there, so that line is a failure.
@@ -342,6 +330,14 @@ jobs:
         env:
           SHOLTO_FUZZ_SECONDS: '180'
         run: cargo test --release --locked --manifest-path native/fuzz/Cargo.toml -- --nocapture
+
+      # The committed library is the one that ships: its file and its sources must match engine.lock, and building these
+      # sources again must give the same bytes. When they differ, commit the libsholto_engine uploaded above.
+      - name: The committed library is this build
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/dev/engine_lib.py check
+          cmp native/prebuilt/linux-x64/libsholto_engine.so native/target/x86_64-unknown-linux-gnu/release/libsholto_engine.so
 
   # A short run of each fuzz target. cargo-fuzz needs nightly, so this is the one job that does not use the release above.
   fuzz-smoke:

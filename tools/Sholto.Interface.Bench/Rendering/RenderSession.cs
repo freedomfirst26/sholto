@@ -2,7 +2,6 @@ using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
 using Sholto.Interface.Bench.Engines;
-using SoundFlow.Structs;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -18,8 +17,7 @@ namespace Sholto.Interface.Bench.Rendering;
 /// router-plus-writer session those two methods already build internally, so
 /// a caller can hold it open and mutate its own decks between
 /// <see cref="Advance"/> calls, while every frame still comes from the same
-/// <c>CueOutputRouter.Process</c> per-buffer pull the real audio device
-/// callback makes (see <see cref="OfflineRenderer"/>'s class doc).
+/// bus the offline renderer uses (see <see cref="OfflineRenderer"/>).
 /// </summary>
 public sealed class RenderSession : IDisposable
 {
@@ -30,10 +28,10 @@ public sealed class RenderSession : IDisposable
     private readonly int _channels;
     private bool _disposed;
 
-    public RenderSession(IOfflineRenderer renderer, ICueOutputRouterFactory routerFactory, IReadOnlyList<Deck> decks, IBenchEngine engine, AudioFormat deviceFormat, string outWavPath)
+    public RenderSession(IOfflineRenderer renderer, IBenchEngine engine, BenchFormat deviceFormat, string outWavPath)
     {
         _renderer = renderer;
-        _output = engine.CreateOutput(deviceFormat, decks, routerFactory);
+        _output = engine.Output;
         _writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         _sampleRate = deviceFormat.SampleRate;
         _channels = deviceFormat.Channels;

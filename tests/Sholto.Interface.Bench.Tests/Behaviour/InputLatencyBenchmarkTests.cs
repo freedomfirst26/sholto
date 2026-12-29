@@ -16,38 +16,26 @@ using Microsoft.Extensions.Options;
 
 namespace Sholto.Interface.Bench.Tests.Behaviour;
 
-/// <summary><c>latency</c> runs both of its paths on each engine. It times the controller's way to the app, so it has no
+/// <summary><c>latency</c> runs both of its paths. It times the controller's way to the app, so it has no
 /// limit of its own.</summary>
 public sealed class InputLatencyBenchmarkTests
 {
     private const int Events = 10_000;
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Fact]
     [Trait("Category", "Timing")]
-    public void Both_paths_are_measured(bool native)
+    public void Both_paths_are_measured()
     {
-        if (native) new NativeLibraryGate().SkipWithoutIt();
+        new NativeLibraryGate().SkipWithoutIt();
         var appThread = new ImmediateAppThread();
         var decoder = new AudioFileDecoder([]);
         var logs = new RecordingLogFactory();
         var deckFactory = new BenchDeckFactory(decoder, new NoOpStemAnalysisStep(),
             new AnalysisProvider((_, _) => throw new NotSupportedException("not used")),
             Options.Create(new WaveformBandOptions()), appThread, logs, new NullKeyAnalysisStore());
-        BenchDeck benchDeck;
-        IDeckAdvance advance;
-        if (native)
-        {
-            var engines = new NativeBenchEngineFactory(deckFactory, decoder, logs);
-            benchDeck = new BenchDeck(engines);
-            advance = new NativeDeckAdvance(engines);
-        }
-        else
-        {
-            benchDeck = new BenchDeck(deckFactory);
-            advance = new DeckAdvance(deckFactory);
-        }
+        var engines = new NativeBenchEngineFactory(deckFactory, logs);
+        var benchDeck = new BenchDeck(engines, decoder);
+        var advance = new NativeDeckAdvance(engines);
         var host = new HeadlessHostFactory(benchDeck, deckFactory, decoder, advance, appThread, new EqualPowerCrossfade(), logs)
             .Create();
         var ledBus = new DataBus(new BenchHandlerFailureSink());

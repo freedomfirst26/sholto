@@ -78,6 +78,7 @@ internal sealed class NativeEventPump(
                 break;
             case NativeMethods.SH_EV_DEVICE_LOST:
                 _log.Warn("native engine: the sound card was lost");
+                _session.DeviceLost = true;
                 _events.Publish(new AudioEngineNotice("The sound card was disconnected. Choose another audio output, or restart Sholto."));
                 break;
         }

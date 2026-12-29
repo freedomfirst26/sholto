@@ -4,7 +4,7 @@ using Sholto.App.Audio.Output;
 namespace Sholto.App.Audio.PipeWire;
 
 /// <summary>Port onto <see cref="PipeWireRouter"/>'s world-touching operations —
-/// consumed by <see cref="AudioEngine"/>, which is composed with a real instance at
+/// consumed by the sound engine, which is composed with a real instance at
 /// bootstrap.</summary>
 public interface IPipeWireRouter
 {

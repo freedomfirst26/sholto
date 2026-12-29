@@ -51,8 +51,7 @@
       callbacks over it (must stay 0) and late wake-ups. It is read when the report opens; the
       `[AudioTiming]` log line says the same once a minute and at exit. Next, as 20-minute A/Bs on the
       same set (compare over-deadline, p99.9, max): `PublishReadyToRun=true`, then
-      `GCSettings.LatencyMode = SustainedLowLatency`. Biggest exposure: SoundFlow rents
-      `ArrayPool<float>.Shared` per `Process` (one per deck per buffer in `CueOutputRouter`). Full analysis,
+      `GCSettings.LatencyMode = SustainedLowLatency`. Full analysis,
       including the "do not do" list (NoGCRegion, TieredCompilation off, TieredPGO off,
       PublishTrimmed, Native AOT): `~/.claude/plans/sholto.md`, "Analysis — .NET runtime &
       packaging for real-time audio".

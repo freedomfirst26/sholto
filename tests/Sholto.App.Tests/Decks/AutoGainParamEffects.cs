@@ -1,3 +1,4 @@
+using Sholto.Data.Effects;
 using Sholto.App.Audio.Effects;
 
 
@@ -17,7 +18,7 @@ internal sealed class AutoGainParamEffects(IDeckEffects inner) : IDeckEffects
 
     public void SetParam(string effectId, int paramId, double value)
     {
-        if (effectId == TrimEffect.EffectKey && paramId == TrimEffect.AutoGainParamId) AutoGainDb = value;
+        if (effectId == DeckEffectIds.Trim && paramId == DeckEffectIds.TrimAutoGainParam) AutoGainDb = value;
         _inner.SetParam(effectId, paramId, value);
     }
 

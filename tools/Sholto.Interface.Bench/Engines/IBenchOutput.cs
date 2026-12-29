@@ -9,9 +9,9 @@ public interface IBenchOutput
     /// <summary>Overwrites <paramref name="interleaved"/> with the next block, on the calling thread.</summary>
     void Render(Span<float> interleaved, int channels);
 
-    /// <summary>A stand-in sound card pulling this output, not yet started. <paramref name="threads"/> builds the C# engine's;
-    /// the Rust engine brings its own thread, which .NET cannot stop.</summary>
-    IPacedAudioThread CreatePacedThread(IPacedAudioThreadFactory threads, int channels, int framesPerCallback, int sampleRate);
+    /// <summary>A stand-in sound card pulling this output, not yet started. The engine brings its own thread, which .NET
+    /// cannot stop.</summary>
+    IPacedAudioThread CreatePacedThread(int channels, int framesPerCallback, int sampleRate);
 
     /// <summary>The control thread's housekeeping (an engine with an event queue polls it here).</summary>
     void Tick();

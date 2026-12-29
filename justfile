@@ -55,11 +55,10 @@ ready:
 watch:
     dotnet watch --project src/Sholto.Host/Sholto.Host.csproj run
 
-# Build the Rust sound engine and copy it beside the app (which uses its C# engine when the library is not there)
+# Build the Rust sound engine yourself and build the app with it, instead of the committed library
 native config="Debug":
     cargo build --release --manifest-path native/Cargo.toml -p sholto-engine
-    mkdir -p src/Sholto.Host/bin/{{config}}/net10.0
-    cp native/target/release/libsholto_engine.so src/Sholto.Host/bin/{{config}}/net10.0/
+    dotnet build src/Sholto.Host/Sholto.Host.csproj -c {{config}} -p:SholtoEngineLibrary={{justfile_directory()}}/native/target/release/libsholto_engine.so
 
 # The Rust side's checks: format, lints (warnings fail) and tests
 native-test:

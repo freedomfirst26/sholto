@@ -17,6 +17,9 @@ public interface IAudioOutput
     /// logged, not thrown. Returns where master really plays, as <see cref="StartAsync"/>.</summary>
     Task<MasterRoute> SwitchAsync(string deviceName);
 
+    /// <summary>No sound comes until a device is started again.</summary>
+    bool HasStopped { get; }
+
     /// <summary>Stop the engine, if there is one.</summary>
     void Stop();
 }

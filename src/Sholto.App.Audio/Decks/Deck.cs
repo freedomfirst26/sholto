@@ -218,7 +218,7 @@ public sealed class Deck : ITransportControl, IDeckLooping, IDeckBeatgrid, IDeck
     internal bool StemsLoaded => _loading.StemsLoaded;
 
     /// <summary>The file path passed to the most recent <see cref="Load"/> or
-    /// <see cref="LoadStreaming"/>, or null if nothing has been loaded yet.
+    /// <see cref="Load(string, float[], int)"/>, or null if nothing has been loaded yet.
     /// Exposed read-only for state snapshots (e.g. Sholto.Interface.Bench).</summary>
     internal string? CurrentFilePath => _loading.CurrentFilePath;
 
@@ -326,11 +326,6 @@ public sealed class Deck : ITransportControl, IDeckLooping, IDeckBeatgrid, IDeck
         // user toggles echo off mid-track), a fresh track needs a clean slate.
         _mixer.ResetEffects();
     }
-
-    /// <summary>
-    /// Start playback from <paramref name="filePath"/>, streaming it. See <see cref="TrackLoading.LoadStreaming"/>.
-    /// </summary>
-    public void LoadStreaming(string filePath) => _loading.LoadStreaming(filePath);
 
     /// <summary>
     /// Synchronous load (audio starts immediately). See <see cref="TrackLoading.Load"/>.

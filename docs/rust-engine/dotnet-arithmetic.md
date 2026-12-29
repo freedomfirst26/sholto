@@ -1,11 +1,12 @@
 # What .NET's arithmetic really does
 
-For everyone porting sound code. Established by running programs, not by reading documentation.
+For everyone porting sound code. Established by running programs, not by reading documentation. Measured on the C# engine,
+which has since been deleted.
 
 ## Answers
 
 1. **`Vector256.Sum` adds adjacent pairs:** `((x0+x1)+(x2+x3)) + ((x4+x5)+(x6+x7))`. Same in every configuration tried, including with hardware intrinsics off.
-2. **Level A (bit-identical) is reachable for the sinc read.** A scalar Rust copy of `PolyphaseSincReader` using that order matched the C# output in all 89,420 samples, and every playhead position.
+2. **Level A (bit-identical) is reachable for the sinc read.** A scalar Rust copy of the C# sinc reader using that order matched the C# output in all 89,420 samples, and every playhead position.
 3. **Do not use a sequential sum** (`iter().sum()`): 45,095 of the 89,420 samples then differ, by up to 3.6e-7.
 4. **No fused multiply-add.** `a * b + c` is rounded twice, scalar and `Vector256`. Write it the same way in Rust and never call `mul_add`.
 5. **For identical maths results, Rust must call the system maths library** (`tanhf`, `tanf`, `expf`, `logf`, `powf`, which is what `f32::tanh`, `tan`, `exp`, `ln`, `powf` call with `std`). Those matched .NET in 2,000,000 of 2,000,000 inputs each. **The `libm` crate does not match** (table below), so anything computed with it can only meet level C.
@@ -47,7 +48,7 @@ One fixed vector, `[1e8, 1, -1e8, 1, 3, 1e7, -1e7, 0.5]`: `Vector256.Sum` = 3 ev
 a=b=1+2^-12, c=-(1+2^-11): a*b+c=0, fused=5.9604645E-08; fused results seen scalar=0 vector256=0 of 200000
 ```
 
-In the reader itself: a lane-by-lane C# copy of both filters matched `PolyphaseSincReader` in all 1,024 samples at speeds 0.97, 1.0001, -0.5, 2.5 and -1.5, and the same copy with `MathF.FusedMultiplyAdd` differed in 372 to 944 of them (`Characterisation/ScalarSincRead.cs`).
+In the reader itself: a lane-by-lane C# copy of both filters matched the C# sinc reader in all 1,024 samples at speeds 0.97, 1.0001, -0.5, 2.5 and -1.5, and the same copy with `MathF.FusedMultiplyAdd` differed in 372 to 944 of them (`Characterisation/ScalarSincRead.cs`).
 
 ## The reader in every configuration
 

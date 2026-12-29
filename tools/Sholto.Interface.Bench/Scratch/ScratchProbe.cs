@@ -25,12 +25,11 @@ namespace Sholto.Interface.Bench.Scratch;
 /// <param name="meter">Measures how steadily the output moved.</param>
 /// <param name="scratch">The platter mapping (ticks per revolution, seconds per revolution).</param>
 /// <param name="options">The probe's window and thresholds.</param>
-public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFactory routers, IBenchDeckFactory deckFactory,
+public sealed class ScratchProbe(IHeadlessHostFactory hosts, IBenchDeckFactory deckFactory,
     IPositionRamp ramp, IHandScriptFactory handScripts, IScratchMeter meter,
     IOptions<ScratchOptions> scratch, IOptions<ScratchProbeOptions> options) : IScratchProbe
 {
     private readonly IHeadlessHostFactory _hosts = hosts;
-    private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
     private readonly IPositionRamp _ramp = ramp;
     private readonly IHandScriptFactory _handScripts = handScripts;
@@ -71,7 +70,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         deck.Play();
         float playSpeed = deck.PlaybackSpeed;
 
-        var bus = engine.CreateOutput(format, [session.Deck1, session.Deck2], _routers);
+        var bus = engine.Output;
         var gestures = session.Gestures;
         var clock = gestures.Clock;
         var start = clock.Now;

@@ -25,7 +25,7 @@ using Sholto.Interface.Controller.Model;
 
 namespace Sholto.Interface.Bench.Engines;
 
-/// <summary>The graph over the Rust engine, composed as <c>Program</c> composes the C# one.</summary>
+/// <summary>The graph over the sound engine.</summary>
 public sealed class NativeBenchGraphFactory(IAudioFileDecoder decoder, IAnalysisProvider analysisProvider,
     IAppThread appThread, ICrossfadeCurve crossfade, ILogFactory logs, TextWriter output) : IBenchGraphFactory
 {
@@ -41,10 +41,10 @@ public sealed class NativeBenchGraphFactory(IAudioFileDecoder decoder, IAnalysis
         var stemStep = new NoOpStemAnalysisStep();
         var deckFactory = new BenchDeckFactory(_decoder, stemStep, _analysisProvider, Options.Create(new WaveformBandOptions()),
             _appThread, _logs, new NullKeyAnalysisStore());
-        var engines = new NativeBenchEngineFactory(deckFactory, _decoder, _logs);
-        var benchDeck = new BenchDeck(engines);
-        var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
-        var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, _decoder, new NativeDeckAdvance(engines), _appThread,
+        var engines = new NativeBenchEngineFactory(deckFactory, _logs);
+        var benchDeck = new BenchDeck(engines, _decoder);
+        var deckAdvance = new NativeDeckAdvance(engines);
+        var headlessHost = new HeadlessHostFactory(benchDeck, deckFactory, _decoder, deckAdvance, _appThread,
             _crossfade, _logs).Create();
 
         var ledBus = new DataBus(new BenchHandlerFailureSink());
@@ -57,17 +57,16 @@ public sealed class NativeBenchGraphFactory(IAudioFileDecoder decoder, IAnalysis
             _appThread, _logs, new PreparedKeyAnalysisStore());
         var loadStall = new LoadStallCommand(
             new LoadStallProbe(
-                new BenchDeck(new NativeBenchEngineFactory(loadStallDecks, _decoder, _logs)),
+                new BenchDeck(new NativeBenchEngineFactory(loadStallDecks, _logs), _decoder),
                 _decoder, new StemDecoder(_decoder, new PoolBackgroundWork(), samplePool, new StemManifestFile()),
                 new CheckedStemMixtureBalancer(new StemMixtureBalancer(), new StemMixtureCheck(Options.Create(new StemMixtureOptions())), _logs.Create("Deck")),
-                routers,
-                new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()), new PacedAudioThreadFactory(),
+                new PlayingDecksGcLatencyFactory(new GcLatencyPolicy(), new NoGcLatencyPolicy()),
                 new GcMeter(), samplePool, Options.Create(loadStallOptions)),
             new LoadStallFixtureFactory(),
             new LoadStallFixtureWriter(new SyntheticTrackWriter(), new StemManifestFile()),
             loadStallOptions, _output);
 
-        return new BenchGraph(benchDeck, new OfflineRenderer(benchDeck, _crossfade, routers), headlessHost,
+        return new BenchGraph(benchDeck, new OfflineRenderer(benchDeck, _crossfade, _decoder), deckAdvance, headlessHost,
             new InputLatencyBenchmark(headlessHost, ledBus, ledFeedback), loadStall);
     }
 }

@@ -67,8 +67,6 @@ public interface IDeckSession : IDeckPorts
     /// <summary>Show the incoming track at once and clear the previous track's derived state.</summary>
     void BeginLoad(Track track, double bpmMultiplier = 1.0);
 
-    void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0);
-
     void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0);
 
     /// <summary>As <see cref="LoadTrack(Track, string, float[], double)"/>, from decoded audio in a (pooled) buffer; the deck takes the caller's

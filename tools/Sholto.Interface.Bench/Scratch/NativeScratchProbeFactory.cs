@@ -29,13 +29,11 @@ public sealed class NativeScratchProbeFactory(IAudioFileDecoder decoder, IAnalys
     {
         var deckFactory = new BenchDeckFactory(_decoder, new NoOpStemAnalysisStep(), _analysisProvider,
             Options.Create(new WaveformBandOptions()), _appThread, _logs, new NullKeyAnalysisStore());
-        var engines = new NativeBenchEngineFactory(deckFactory, _decoder, _logs);
-        var hosts = new HeadlessHostFactory(new BenchDeck(engines), deckFactory, _decoder, new NativeDeckAdvance(engines),
+        var engines = new NativeBenchEngineFactory(deckFactory, _logs);
+        var hosts = new HeadlessHostFactory(new BenchDeck(engines, _decoder), deckFactory, _decoder, new NativeDeckAdvance(engines),
             _appThread, new EqualPowerCrossfade(), _logs);
         var options = Options.Create(new ScratchProbeOptions());
-        return new ScratchProbe(hosts,
-            new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions())),
-            deckFactory, new PositionRamp(), new HandScriptFactory(), new ScratchMeter(options),
+        return new ScratchProbe(hosts, deckFactory, new PositionRamp(), new HandScriptFactory(), new ScratchMeter(options),
             Options.Create(new ScratchOptions()), options);
     }
 }

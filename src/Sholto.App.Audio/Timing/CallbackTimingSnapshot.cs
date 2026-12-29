@@ -1,6 +1,6 @@
 namespace Sholto.App.Audio.Timing;
 
-/// <summary>A copy of a <see cref="CallbackTimingHistogram"/> and the percentile maths over it.</summary>
+/// <summary>A copy of a histogram of callback times and the percentile maths over it.</summary>
 /// <param name="bucketWidthMs">Width of every bucket but the last.</param>
 /// <param name="buckets">Count per bucket; the last bucket holds everything at or past the range.</param>
 /// <param name="misses">Values the recorder counted as misses (over the deadline, or too late).</param>

@@ -11,8 +11,8 @@ using Microsoft.Extensions.Options;
 
 namespace Sholto.App.Audio.Native.Tests;
 
-/// <summary>Against <c>libsholto_engine.so</c> itself, driving sound with <c>sh_render</c>. Skipped only when the
-/// library is not there.</summary>
+/// <summary>Against <c>libsholto_engine.so</c> itself, driving sound with <c>sh_render</c>. It fails, not
+/// skips, without the library.</summary>
 public sealed class RealLibraryTests
 {
     private const int Frames = 480;
@@ -21,7 +21,7 @@ public sealed class RealLibraryTests
     public void Load_play_seek_and_unload_against_the_library()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "libsholto_engine.so");
-        Assert.SkipUnless(File.Exists(path), "libsholto_engine.so is not built: cargo build --release, in native/");
+        Assert.True(File.Exists(path), "libsholto_engine.so is missing from the test's output");
 
         var api = new NativeEngineApi();
         var config = new NativeEngineConfigFactory(

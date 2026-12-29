@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Sholto.Interface.MainUI.Views.SoundEngineMissingWindow"
+        Title="Sholto"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SholtoBgDeep}">
+    <StackPanel Margin="24" Spacing="18">
+        <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource SholtoTextBright}"
+                   Text="Sholto cannot play sound. A file it needs, libsholto_engine.so, is missing or belongs to another version. Install Sholto again. Details are in the log."/>
+        <Button x:Name="QuitButton" HorizontalAlignment="Right" Content="Quit" IsDefault="True" IsCancel="True"
+                Click="OnQuitClick"/>
+    </StackPanel>
+</Window>

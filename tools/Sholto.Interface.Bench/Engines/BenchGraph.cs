@@ -5,10 +5,11 @@ using Sholto.Interface.Bench.Rendering;
 
 namespace Sholto.Interface.Bench.Engines;
 
-/// <summary>What the commands that take <c>--engine</c> run on, composed over one engine.</summary>
+/// <summary>What the commands that play sound run on, composed over one engine.</summary>
 public sealed record BenchGraph(
     IBenchDeck BenchDeck,
     IOfflineRenderer Renderer,
+    IDeckAdvance DeckAdvance,
     IHeadlessHost HeadlessHost,
     IInputLatencyBenchmark Latency,
     ILoadStallCommand LoadStall);

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Effects;
+using Sholto.Data.Effects;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Timing;
@@ -118,6 +119,6 @@ public sealed class DeckAutoGain : IDeckAutoGain, IFrameTickHandler
     private void SetGain(int deck, double gainDb)
     {
         _gainDb[deck] = gainDb;
-        _decks.DeckFor(deck).Effects.SetParam(TrimEffect.EffectKey, TrimEffect.AutoGainParamId, gainDb);
+        _decks.DeckFor(deck).Effects.SetParam(DeckEffectIds.Trim, DeckEffectIds.TrimAutoGainParam, gainDb);
     }
 }

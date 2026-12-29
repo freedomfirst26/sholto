@@ -25,7 +25,7 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
     private readonly NativeEngineSession _session;
     private readonly int _deck;
     private readonly IDeckEffectCatalog _catalog;
-    private readonly SoundFlowSeekRounding _rounding;
+    private readonly SeekRounding _rounding;
     private readonly ILog _log;
     private readonly List<IDeckEffectInfo> _effectList;
     private IReadOnlyList<IDeckEffectInfo> _effects = [];
@@ -61,7 +61,7 @@ internal sealed class NativeDeckPlayback : IDeckPlayback, INativeSessionMember
     private bool _capturedPlaying;
 
     public NativeDeckPlayback(NativeEngineSession session, int deck, IDeckEffectCatalog catalog,
-        SoundFlowSeekRounding rounding, ILog log)
+        SeekRounding rounding, ILog log)
     {
         _session = session;
         _deck = deck;
