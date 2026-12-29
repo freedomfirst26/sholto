@@ -19,6 +19,10 @@ Every part of the screen, what you click, and what you press on the DDJ-FLX4.
 7. **Waveform** — the scrolling track: frequency bands, beatgrid, vocals, loops, memory cues, saved loops and hot cues; the tab at its right edge slides out the list of hot cues and memory cues. → [deck.md](deck.md#waveform)
 8. **Hot-cue tab** — the edge of the hot-cue list on each deck's right (once a track is loaded): eight colour slots and the number of cues set. Point at it to see the numbered flags, click it to slide out the list of eight: click an empty row to set a cue, click a set one's bar number to jump there or the rest of the row to name or colour it, and pick Play mode or Hold mode for each. The switch at the top of the list shows the memory cues and saved loops instead. → [features.md](features.md#reading-your-tracks)
 
+Vocals are split out of every track, shown as the green vocal lane on the
+waveform, and Sholto warns you when two decks' vocals would clash. →
+[features.md](features.md#vocals-separation-and-clash-avoidance)
+
 There are two decks. Deck 1 is the upper pair (4–8), Deck 2 the lower one.
 
 ## Top bar

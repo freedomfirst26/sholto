@@ -67,6 +67,39 @@ More: [library.md](library.md).
 
   ![The system report: an amber "Running with gaps" headline, beats, BPM and key ready, stem separation not available with "To fix: run this in the Sholto folder." and ./sholto-setup, and M4A / AAC playback ready](../pictures/system-report.webp)
 
+## Vocals: separation and clash avoidance
+
+Sholto delineates vocals on every track: it splits the vocal out of the mix as a
+stem of its own (next to instrumental and drums), so you can drop it, solo it or
+ride its level live — and it knows *where* in the track the vocals are, which is
+what makes the clash warnings below possible. Needs the track's stem analysis to
+have finished (a minute or two per track the first time; seconds with the GPU
+pack).
+
+- **The vocal lane** — thin green bars along the middle of each waveform mark
+  where the vocals sing. They grey out when that deck's VOX is muted.
+- **VOX mute, solo and level** — pads 1–3 on the SAMPLER page mute a stem and
+  pads 5–7 solo one; hold **SHIFT** and turn **HI** to ride the vocal from full
+  to silence. More: [deck.md](deck.md#stems).
+- **Vocal clash warning** — when both decks' vocals will sing over each other,
+  the stretch is hatched in red on both waveforms, a badge in the strip between
+  the decks counts the bars down to it ("VOCAL CLASH IN 8 BARS"), and a pulsing
+  red frame shows while it is happening. Mute either vocal and the warning
+  clears. More: [deck.md](deck.md#vocal-clash).
+
+### How to avoid a vocal clash
+
+1. **Watch the badge.** It counts the bars down to the overlap ("VOCAL CLASH IN
+   8 BARS"), so you know exactly when two vocalists would collide — no guessing.
+2. **Mute VOX on one deck before it lands.** Pads 1–3 on the SAMPLER page (or
+   ride the level with **SHIFT + HI**). The usual move: drop the outgoing
+   track's vocal as the incoming track's intro takes over, so only one vocalist
+   sings at a time — the warning clears the moment one side is muted.
+3. **Plan the handover on a phrase line.** The section map's phrase lines (every
+   8, 16 and 32 bars) are the natural swap points: land the new vocal as the
+   old phrase ends and the two never share a bar. Memory cues saved with **M**
+   mark those points too.
+
 ## Playing and mixing
 - **Two decks** you can play, scrub, and mix independently.
 - **3-band EQ** on each deck (highs, mids, lows) — cut a band all the way to silence, like a hardware isolator. With all three knobs back at the centre it leaves the sound untouched, and on the DDJ-FLX4 the EQ and TRIM knobs' centre click lands exactly there.

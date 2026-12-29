@@ -2,7 +2,7 @@
 
 ## Todo
 
-- [ ] **Reset stem volumes when a new track is loaded.** Loading a new track into a deck should
+- [x] **Reset stem volumes when a new track is loaded.** Loading a new track into a deck should
       bring the stems back up and reset the stem volumes to their defaults, so stem levels/mutes
       from the previous track don't carry over onto the new one.
 
@@ -19,11 +19,11 @@
       say so — tell the user that set lists are added through MCP for now, rather than leaving an
       apparently empty list with no explanation.
 
-- [ ] **Stem processing progress stays at 0%.** When processing stems, the progress indicator
+- [x] **Stem processing progress stays at 0%.** When processing stems, the progress indicator
       doesn't update — it shows nothing but 0% for the whole run. Report real progress through
       the stem separation/processing stage.
 
-- [ ] **Vocal separation deserves first-class docs.** We delineate (isolate) vocals and can stop
+- [x] **Vocal separation deserves first-class docs.** We delineate (isolate) vocals and can stop
       vocal clashes between tracks — a headline capability. Make it a first-class citizen in the
       documentation: what it does, when to use it, and how to avoid two vocalists clashing.
 
@@ -31,12 +31,12 @@
       pads and a separate lock button for the memory cues; each locks its cues so they can't be
       deleted or edited while locked.
 
-- [ ] **Red deck-volume overlay during crossfade is distracting while scratching.** Moving the
+- [x] **Red deck-volume overlay during crossfade is distracting while scratching.** Moving the
       crossfader up/down also ramps the deck volume levels, and the red volume-level overlay on
       the waveforms is really distracting for scratching. Consider removing (or hiding) the volume
       level display while crossfading.
 
-- [ ] **Output device should revert when USB interface is replugged.** Unplugging the USB
+- [x] **Output device should revert when USB interface is replugged.** Unplugging the USB
       interface falls back to the onboard card ("Starship/Matisse"), which is sensible; but
       replugging the interface should restore the previously chosen output device rather than
       leaving the fallback selected. Remember and re-select the last device on reconnect.

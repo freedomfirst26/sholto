@@ -34,6 +34,10 @@ public sealed class OutputDeviceChooser(
     private Task _lastChoice = Task.CompletedTask;
     // The menu's latest change (app thread only): a second click while it runs adds nothing.
     private Task _change = Task.CompletedTask;
+    // What to route master back to when a device that was unplugged reappears under the same name (a USB
+    // replug): the saved wish at the moment of the unplug, or the master device itself when nothing was saved.
+    private string? _absentWish;
+    private CancellationTokenSource? _watchCts;
 
     public Task StartAudioAsync(Task beforeAsking) => InTurnAsync(() => ChooseAndStartAsync(beforeAsking));
 
@@ -92,6 +96,7 @@ public sealed class OutputDeviceChooser(
 
         var route = await _audioOutput.StartAsync(chosen?.Name).ConfigureAwait(false);
         await _appThread.InvokeAsync(() => _masterDevice = route.DeviceName).ConfigureAwait(false);
+        StartWatching();
     }
 
     /// <summary>Menu entry point: ask which device master should play through and switch to it. Nothing
@@ -138,6 +143,74 @@ public sealed class OutputDeviceChooser(
         if (answer is null) return;
         _deviceAnswer = null;
         answer.TrySetResult(command.Name);
+    }
+
+    /// <summary>Stops the device watch (app shutdown).</summary>
+    public void Stop()
+    {
+        _watchCts?.Cancel();
+        _watchCts?.Dispose();
+        _watchCts = null;
+    }
+
+    // Watches for the device master plays on being unplugged, and for it coming back under the same name:
+    // the saved wish survives the unplug, so a replug routes master back onto it without asking.
+    private void StartWatching()
+    {
+        if (_watchCts is not null) return;
+        _watchCts = new CancellationTokenSource();
+        _ = WatchAsync(_watchCts.Token);
+    }
+
+    private async Task WatchAsync(CancellationToken ct)
+    {
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                try { await Task.Delay(2000, ct).ConfigureAwait(false); }
+                catch (OperationCanceledException) { break; }
+                try { await RecheckInTurnAsync().ConfigureAwait(false); }
+                catch (Exception ex) { _log.Warn($"output-device watch skipped a tick: {ex.Message}"); }
+            }
+        }
+        catch (Exception ex) { _log.Warn($"output-device watch stopped: {ex.Message}"); }
+    }
+
+    private async Task RecheckInTurnAsync()
+    {
+        // While the device question is open the user's answer routes; don't race it.
+        if (await _appThread.InvokeAsync(() => _deviceAnswer is not null).ConfigureAwait(false)) return;
+        // Otherwise the watch takes its turn in the line, like every other device choice.
+        await InTurnAsync(RecheckAsync).ConfigureAwait(false);
+    }
+
+    private async Task RecheckAsync()
+    {
+
+        var devices = await Task.Run(() => _outputEnumerator.EnumerateOutputs()).ConfigureAwait(false);
+        var masterDevice = await _appThread.InvokeAsync(() => _masterDevice).ConfigureAwait(false);
+        if (masterDevice is null) return;  // nothing routed yet
+
+        if (!devices.Any(d => d.Name == masterDevice))
+        {
+            // The device master plays on is gone: fall back to the system default and remember what to route
+            // back to when it reappears.
+            _absentWish ??= await _outputDevicePreference.GetAsync().ConfigureAwait(false) ?? masterDevice;
+            var fallback = devices.FirstOrDefault(d => d.IsDefault)?.Name ?? devices.FirstOrDefault()?.Name;
+            var route = await _audioOutput.SwitchAsync(fallback!).ConfigureAwait(false);  // null only with no device left: the default
+            await _appThread.InvokeAsync(() => _masterDevice = route.DeviceName).ConfigureAwait(false);
+            _log.Warn($"output device '{masterDevice}' disappeared — master fell back to '{route.DeviceName ?? "nothing"}'");
+            return;
+        }
+
+        if (_absentWish is { } wish && devices.Any(d => d.Name == wish) && masterDevice != wish)
+        {
+            var route = await _audioOutput.SwitchAsync(wish).ConfigureAwait(false);
+            await _appThread.InvokeAsync(() => _masterDevice = route.DeviceName).ConfigureAwait(false);
+            _absentWish = null;
+            _log.Info($"output device '{wish}' is back — master routed back onto it");
+        }
     }
 
     private async Task<AudioDevice?> RequestDeviceAsync(IReadOnlyList<AudioDevice> devices, string? currentName)

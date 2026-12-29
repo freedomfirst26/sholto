@@ -21,6 +21,9 @@ public enum DeckChange
     /// <summary>A fresh track analysis replaced the old one (new load or unload): everything derived from
     /// analysis is stale.</summary>
     AnalysisReset,
+    /// <summary>Analysis data changed in place without a whole result type landing — the stem-separation
+    /// progress ticker rides this, so the deck's stems chip can show the percentage while it works.</summary>
+    AnalysisUpdated,
     /// <summary>Basic analysis (BPM, beats, peaks) landed.</summary>
     BasicReady,
     KeyReady,

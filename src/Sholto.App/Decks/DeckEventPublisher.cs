@@ -66,6 +66,9 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
                 PublishContent();
                 PublishTempo();
                 break;
+            case DeckChange.AnalysisUpdated:
+                PublishContent();
+                break;
             case DeckChange.BasicReady:
                 PublishContent();
                 PublishTempo();

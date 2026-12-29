@@ -312,6 +312,52 @@ public class OutputDeviceChooserTests
         Assert.Equal(AppLifecycleRig.ControllerCard, rig.DeviceAsked.Received[0].CurrentName);
     }
 
+    [Fact]
+    public async Task An_unplugged_device_falls_master_back_to_the_default_and_a_replug_reverts_onto_it()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // Unplug the device master plays on: it falls back to the system default, and the saved wish survives.
+        rig.Enumerator.Devices = [Speakers];
+        await Eventually(() => rig.Audio.SwitchedTo is not null);
+        Assert.Equal("Speakers", rig.Audio.SwitchedTo);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Settings.Peek(SettingsKeys.OutputDevice));
+
+        // Plug it back in under the same name: master is routed back onto it without asking, exactly once.
+        rig.Enumerator.Devices = [Speakers, ControllerCard];
+        await Eventually(() => rig.Audio.SwitchedTo == AppLifecycleRig.ControllerCard);
+        Assert.Equal(2, rig.Audio.SwitchCount);  // the fallback and the restore, no repeats
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Settings.Peek(SettingsKeys.OutputDevice));
+    }
+
+    [Fact]
+    public async Task While_the_device_picker_is_open_the_watch_does_not_switch()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // Open the menu's picker and leave it unanswered: the watcher must stay out of the way.
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        await Eventually(() => rig.DeviceAsked.Received.Count == 1);
+
+        rig.Enumerator.Devices = [Speakers];  // unplug the device master plays on
+        await Task.Delay(2600);               // at least one watch tick (2 s interval)
+        Assert.Equal(0, rig.Audio.SwitchCount);
+
+        // Answering the picker routes as it always did.
+        rig.Lifecycle.Handle(new ChooseOutputDevice("Speakers", Answer));
+        await Eventually(() => rig.Audio.SwitchedTo == "Speakers");
+        Assert.Equal(1, rig.Audio.SwitchCount);
+    }
+
     private static readonly MasterRoute FailedRoute =
         new(AppLifecycleRig.ControllerCard, "route to 'Speakers' failed");
 

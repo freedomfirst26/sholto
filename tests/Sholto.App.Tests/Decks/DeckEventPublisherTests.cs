@@ -12,6 +12,7 @@ using Sholto.Data.Loading;
 using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 using Sholto.Data.VocalClash;
+using Sholto.Data.Stems;
 
 namespace Sholto.App.Tests.Decks;
 
@@ -210,6 +211,23 @@ public class DeckEventPublisherTests
         _rig.Session.Analysis.Set(new StemPaths("/tmp/stems"));
 
         Assert.True(content.Received[^1].Analysis!.HasStems);
+    }
+
+    [Fact]
+    public void Stem_progress_republishes_the_content_so_the_chip_moves()
+    {
+        _rig.Session.LoadTrack(_track, _track.FilePath, [], 1.0);
+        var content = Watch<DeckContentChanged>();
+
+        // The run reports progress on the analysis bag and raises AnalysisUpdated; nothing else carries
+        // the in-between percentages, so this relay is what makes the chip move during a separation.
+        _rig.Session.Analysis.Set(new StemsStatus(StemsState.Separating, 40));
+        _ports.ScriptedLoading.RaiseAnalysisUpdated();
+
+        var stems = content.Received[^1].Analysis!.Stems;
+        Assert.NotNull(stems);
+        Assert.Equal(StemsState.Separating, stems!.State);
+        Assert.Equal(40, stems.Percent);
     }
 
     [Fact]

@@ -9,7 +9,9 @@ does, click the controller icon in the top bar.
 
 Sholto splits every track into four parts and groups them into three you can
 play with: **vocals**, **instrumental** (bass and everything else), and
-**drums**. Drop the vocal out, bring the beat back, all live.
+**drums**. Drop the vocal out, bring the beat back, all live. What the
+separated vocals are for — the vocal lane and clash warnings — is in
+[Vocal separation](features.md#vocals-separation-and-clash-avoidance).
 
 **On screen:** the three chips under the disc — **VOX** (green), **INST**
 (red), **DRMS** (blue), in that order. Filled in means you can hear that part; hollow with
@@ -423,11 +425,12 @@ colours; see [waveforms.md](waveforms.md).
 | Bar along the top, outlined or filled with a star | A saved loop (filled and starred: the active loop) |
 | Line with a numbered tab | A hot cue, in its colour |
 | Dashed line with an arrow | A LOOP IN waiting for its OUT |
-| Thin horizontal line | The channel fader's level |
 | Green glow on a beat | Magnalock |
 
 Height is loudness, so a quiet intro reads short and the drop reads tall. Move
-the tempo fader and the waveform squeezes or stretches to match.
+the tempo fader and the waveform squeezes or stretches to match. The green vocal
+bars and the red clash hatching come from the track's stem analysis — see
+[Vocal separation](features.md#vocals-separation-and-clash-avoidance).
 
 ## Disc and BPM ring
 

@@ -167,6 +167,7 @@ Got **another Pioneer, a Hercules or a Numark controller** <img src="pictures/ch
 ## And the rest
 
 Beat, tempo and key detection · stem separation, built in (drop the vocal, keep the drums) ·
+vocal clash warnings between the decks ·
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · key lock, loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 

@@ -36,8 +36,6 @@
                                       PlaybackSpeed="{Binding PlaybackSpeed}"
                                       DevicePixelsPerDetailColumn="{Binding DevicePixelsPerDetailColumn}"
                                       MinifyAboveColumnsPerDevicePixel="{Binding MinifyAboveColumnsPerDevicePixel}"
-                                      GainOverlay="{Binding EffectiveGain}"
-                                      GainKnown="{Binding GainKnown}"
                                       MagneticGlowSec="{Binding MagneticGlowSec}"
                                       IsScrubbing="{Binding IsScrubbing}"
                                       LoopStartSec="{Binding LoopStartSec}"
