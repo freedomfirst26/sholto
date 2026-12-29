@@ -2,11 +2,50 @@
 
 ## Todo
 
+- [ ] **Reset stem volumes when a new track is loaded.** Loading a new track into a deck should
+      bring the stems back up and reset the stem volumes to their defaults, so stem levels/mutes
+      from the previous track don't carry over onto the new one.
+
+- [ ] **MCP activity indicator.** When something is communicating with Sholto via MCP, show a
+      little robot icon in the top right of the window; gray it out (disabled) when there is no
+      MCP activity, so you can see at a glance that the AI connection is live and when it's idle.
+
+- [ ] **Document how to register Sholto's MCP server with non-Claude-Code clients.** The MCP docs
+      (`docs/developers.md` ▸ "Driving Sholto from Claude Code") only cover Claude Code. Add brief
+      instructions for other MCP clients — e.g. the opencode `mcp` config entry pointing at
+      `~/.local/share/sholto/mcp/sholto-mcp` — so any client can connect, not just Claude Code.
+
+- [ ] **Set list can currently only be added to via MCP.** When the set list is opened, it should
+      say so — tell the user that set lists are added through MCP for now, rather than leaving an
+      apparently empty list with no explanation.
+
+- [ ] **Stem processing progress stays at 0%.** When processing stems, the progress indicator
+      doesn't update — it shows nothing but 0% for the whole run. Report real progress through
+      the stem separation/processing stage.
+
+- [ ] **Vocal separation deserves first-class docs.** We delineate (isolate) vocals and can stop
+      vocal clashes between tracks — a headline capability. Make it a first-class citizen in the
+      documentation: what it does, when to use it, and how to avoid two vocalists clashing.
+
+- [ ] **Lock buttons for hot cues and memory cues.** Add a lock button to the top of the hot cue
+      pads and a separate lock button for the memory cues; each locks its cues so they can't be
+      deleted or edited while locked.
+
+- [ ] **Red deck-volume overlay during crossfade is distracting while scratching.** Moving the
+      crossfader up/down also ramps the deck volume levels, and the red volume-level overlay on
+      the waveforms is really distracting for scratching. Consider removing (or hiding) the volume
+      level display while crossfading.
+
+- [ ] **Output device should revert when USB interface is replugged.** Unplugging the USB
+      interface falls back to the onboard card ("Starship/Matisse"), which is sensible; but
+      replugging the interface should restore the previously chosen output device rather than
+      leaving the fallback selected. Remember and re-select the last device on reconnect.
+
 - [ ] **Windows comeback.** The Windows code is parked on branch `park/windows`; start from there. Still unproven
       on real hardware: cue-on-master routing over WASAPI and the installer's end-to-end run.
 
-- [ ] **Decide whether the library scan should include .aac/.mp4.** `TrackScanner.cs:10` omits
-      them although the decoder handles them.
+- [ ] **Decide whether the library scan should include .mp4.** `TrackScanner.cs:10` omits
+      it although the decoder handles it.
 
 - [ ] **Third-party audit of the analysis code.** Read `src/Sholto.App.Analysis`, BeatTracking and
       StemWorker for ported algorithms/models (htdemucs, Beat This!) and check licences and notices.
