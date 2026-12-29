@@ -92,8 +92,19 @@ where the vocal map comes from. The thin green bars in each waveform show it.
 
 Pausing doesn't cut the sound dead — the deck spins down like a turntable whose
 motor was switched off, about half a second, then stops. Press again while it's
-still slowing and it changes its mind and comes back up to speed. A deck won't
-start until its beat detection has finished.
+still slowing and it changes its mind and comes back up to speed. Press it with a
+hand on a stopped record and the deck plays when you lift the hand.
+
+**While a track loads,** PLAY on a stopped deck is kept for the new track: the PLAY
+button and the disc's ring blink, the deck says "plays when loaded", and the track
+starts as soon as it lands. Press PLAY again to cancel; loading something else, undoing
+the load, or a track that can't be loaded cancels it too. If the old track is still
+playing, PLAY just stops it.
+
+**Not ready yet.** Volume, EQ, filter, tempo and pad effects always work, and so do
+stem mutes and levels once a track is on its way. Whatever needs the track itself (cues,
+jumps, loops, sync, grid edits) does nothing on an empty or loading deck, and a short
+message says why. If a track can't be loaded, the deck goes back to the one it had.
 
 While a loop is running the jog wheel still lines it up: turning the side ring
 (or SHIFT + the platter) shifts the deck a little earlier or later in the loop,
@@ -125,7 +136,8 @@ chord again, the other end's chord, or the loop ending stops it. **RELOOP**
 track and jumps to its start, or with a loop running jumps to its start.
 **Shift** on the keyboard means Deck 2, as everywhere.
 
-Loops need the track's stems, so without the stem worker none of them start.
+Loops need the track's stems, so without the stem worker none of them start. Until
+the stems are ready a loop button shows a short message instead.
 
 ## Tempo
 
@@ -141,8 +153,8 @@ speed and nothing folds back down as harsh whistles on a fast spin.
 
 ## Key lock
 
-With Key lock on, moving the tempo fader (or BEAT SYNC, Magnalock, or the
-half/double BPM click) changes how fast the track plays but not its key: a vocal
+With Key lock on, moving the tempo fader (or BEAT SYNC, or Magnalock)
+changes how fast the track plays but not its key: a vocal
 sped up 8 % still sounds like the singer, and the key chip stays true for
 harmonic mixing. It is on for both decks from the start and Sholto remembers it
 for each deck. Turn it off and the deck behaves like a record player again,
@@ -165,7 +177,14 @@ Sholto's beat detection is good but not perfect. Two things fix it.
 
 **Correcting a doubled or halved tempo** — click the BPM in the middle of the
 disc to open the tuner, then press **½**. That's the one-tap fix for a slow
-track read at twice its speed. The correction sticks to that track.
+track read at twice its speed: 128 becomes 64. Only the number changes. The
+music plays at the same speed as before, and the beat lines, loops and beat jumps
+stay where they were. From there the tempo fader moves the number and the music
+together. The correction sticks to that track.
+
+BEAT SYNC goes by the corrected number. If only one of the two decks has a
+correction, it matches the tempo but not the beats, and Magnalock and the
+phrase-queued start leave that pair alone.
 
 **Sliding the grid onto the kicks** — from the tuner, or from the keyboard:
 
@@ -290,8 +309,8 @@ name.
   that is running, else the point you last jumped to, else one right at the playhead;
   otherwise nothing.
 - **Active loop:** star one saved loop per track and it switches on by itself when
-  the track plays forward into it with no loop running (not while an optional
-  phrase-queued start, off by default, is under way).
+  the track plays forward into it with no loop running (not while a
+  phrase-queued start is under way).
 
 **In the slide-out.** The list at the right of the waveform has a switch at the top:
 hot cues on one half, memory cues and saved loops on the other, each with its count.
@@ -359,8 +378,8 @@ next time you start it.
 
 The strip between the two decks shows how well they line up. In the middle a marker shows how far apart the two decks' beats are: a green circle on
 the centre tick means in time, a yellow triangle pointing at the deck that is ahead
-means a little off, and a red triangle with a bar means well off. The offset in
-milliseconds sits to the right. It needs a beat grid on both decks.
+means a little off, and a red triangle with a bar means well off. Hover the gauge
+to see which way to nudge, and by how many milliseconds. It needs a beat grid on both decks.
 
 ## Section map
 

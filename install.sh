@@ -10,6 +10,12 @@ set -e
 cd "$(dirname "$(readlink -f "$0")")"
 DIST="$PWD/dist/linux-x64"
 
+# The sound engine comes ready built, for 64-bit Intel/AMD only.
+if [ "$(uname -m)" != "x86_64" ]; then
+    echo "Sholto runs on 64-bit Intel or AMD Linux (x86_64) only; this computer is $(uname -m)." >&2
+    exit 1
+fi
+
 for arg in "$@"; do
     if [ "$arg" = "--verify" ]; then
         exec "$DIST/sholto-setup" verify
@@ -27,6 +33,7 @@ fi
 
 ok()      { echo "  ${GREEN}✓${RESET} $*"; }
 info()    { echo "  ${CYAN}·${RESET} ${DIM}$*${RESET}"; }
+warn()    { echo "  ${MAGENTA}!${RESET} $*"; }
 section() { echo ""; echo "${MAGENTA}── $* ──────────────────────────────────────────────────${RESET}"; }
 
 echo ""

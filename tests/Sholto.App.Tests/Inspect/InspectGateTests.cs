@@ -4,6 +4,7 @@ using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
+using Sholto.Data.PadEffects;
 using Sholto.Data.Surface;
 using Sholto.App.Commands;
 using Xunit;
@@ -184,5 +185,23 @@ public class InspectGateTests
         Assert.True(globalOn.AllocatingWindows <= 1, globalOn.ToString());
         Assert.Equal(12_000, crossfaderHandler.Count);
         Assert.Equal(24_000, echoes.Count);
+    }
+
+    [Fact]
+    public void A_control_held_when_the_guide_opens_is_still_let_go()
+    {
+        var echo = new CountingCommandHandler<HoldEcho>();
+        new InspectGatedCommandRegistry(_bus, _inspect, _bus, [InterfaceIds.Controller, InterfaceIds.Keyboard]).Register(echo);
+        var pad = From(InterfaceIds.Controller, "deck.pad.1", "pad.fx.echo");
+        _bus.Send(new HoldEcho(0, true, pad));
+        _bus.Send(new SetInspectMode(true, From(InterfaceIds.Faceplate, "faceplate", "mount")));
+
+        _bus.Send(new HoldEcho(0, false, pad));
+        Assert.Equal(2, echo.Count);
+        Assert.Equal(0, _echoed.Count);
+
+        _bus.Send(new HoldEcho(0, true, pad));   // a new press belongs to the guide
+        Assert.Equal(2, echo.Count);
+        Assert.Equal(1, _echoed.Count);
     }
 }

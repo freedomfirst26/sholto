@@ -47,18 +47,6 @@ public class DeckSessionChangeOrderTests
     }
 
     [Fact]
-    public void LoadStreaming_raises_the_full_load_sequence()
-    {
-        var (rig, _, changes) = Build();
-
-        rig.Session.LoadStreaming(ATrack, "/music/a.mp3");
-
-        Assert.Equal(
-            [DeckChange.LoadedTrack, DeckChange.LoadState, DeckChange.BpmMultiplier, DeckChange.PlayPosition, DeckChange.IsLoaded, DeckChange.AnalysisReset],
-            changes);
-    }
-
-    [Fact]
     public void LoadTrack_raises_the_full_load_sequence()
     {
         var (rig, _, changes) = Build();
@@ -74,7 +62,7 @@ public class DeckSessionChangeOrderTests
     public void Unload_raises_the_full_load_sequence()
     {
         var (rig, _, changes) = Build();
-        rig.Session.LoadStreaming(ATrack, "/music/a.mp3");
+        rig.Session.LoadTrack(ATrack, "/music/a.mp3", new float[8]);
         changes.Clear();
 
         rig.Session.Unload();
@@ -124,10 +112,6 @@ public class DeckSessionChangeOrderTests
     [Fact]
     public void A_basic_analysis_on_the_previous_tracks_analysis_raises_nothing_after_BeginLoad()
         => AssertPreviousAnalysisIsDetached(s => s.BeginLoad(ATrack));
-
-    [Fact]
-    public void A_basic_analysis_on_the_previous_tracks_analysis_raises_nothing_after_LoadStreaming()
-        => AssertPreviousAnalysisIsDetached(s => s.LoadStreaming(ATrack, "/music/a.mp3"));
 
     [Fact]
     public void A_basic_analysis_on_the_previous_tracks_analysis_raises_nothing_after_LoadTrack()

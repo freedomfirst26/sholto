@@ -234,6 +234,47 @@ public class ManualLoopControlTests
     }
 
     [Fact]
+    public void ReloopOrExit_WhileLooping_EndsTheLoopWithoutMoving()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 13.0);
+        rig.RunLoop(10.0, 14.0);
+
+        rig.Control.ReloopOrExit(Deck);
+
+        Assert.Null(rig.Looping.ActiveLoop);
+        Assert.Empty(rig.Transport.Seeks);
+    }
+
+    [Fact]
+    public void ReloopOrExit_WithNoLoop_BringsTheLastOneBack()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 13.0);
+        rig.RunLoop(10.0, 14.0);
+        rig.Control.ReloopOrExit(Deck);
+
+        rig.Control.ReloopOrExit(Deck);
+
+        Assert.Equal((10.0, 14.0), (rig.Recording.Engages[^1].StartSec, rig.Recording.Engages[^1].EndSec));
+    }
+
+    [Fact]
+    public void TheReloopCommand_ExitsOnlyWhenItSaysSo()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, 13.0);
+        rig.RunLoop(10.0, 14.0);
+        var handlers = new ManualLoopCommandHandlers(rig.Control);
+
+        handlers.Handle(new Reloop(Deck, TestOrigin));
+        Assert.NotNull(rig.Looping.ActiveLoop);
+
+        handlers.Handle(new Reloop(Deck, TestOrigin, ExitsRunningLoop: true));
+        Assert.Null(rig.Looping.ActiveLoop);
+    }
+
+    [Fact]
     public void Reloop_AfterNewTrack_DoesNothing()
     {
         var rig = new ManualLoopRig();
@@ -407,5 +448,21 @@ public class ManualLoopControlTests
         while (reads < wrapBeforeRead) _ = rig.Deck1.PlaybackSeconds;   // the callback lands after the press instead
 
         Assert.Equal(10.02, rig.Deck1.PlaybackSeconds, 3);
+    }
+
+    [Fact]
+    public void Loop_in_pressed_while_a_new_track_loads_leaves_nothing_on_the_new_track()
+    {
+        var rig = new ManualLoopRig();
+        rig.Load(ManualLoopRig.Alpha, playheadSec: 10);
+        rig.Deck1.BeginLoad(ManualLoopRig.Bravo);
+
+        rig.Control.PressIn(0);
+        rig.Deck1.LoadTrack(ManualLoopRig.Bravo, ManualLoopRig.Bravo.FilePath, []);
+        rig.Park(20);
+        rig.Control.PressOut(0);
+
+        Assert.Null(rig.LastEdit.PendingInSec);
+        Assert.Empty(rig.Recording.Engages);
     }
 }

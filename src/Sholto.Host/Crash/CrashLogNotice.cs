@@ -4,6 +4,9 @@ namespace Sholto.Host.Crash;
 /// from an earlier run can be found. Prints nothing when there is none or the folder does not exist.</summary>
 public sealed class CrashLogNotice(ICrashLogLocator locator, TextWriter console)
 {
+    /// <summary>Matches every crash log in the logs folder.</summary>
+    public const string SearchPattern = "crash-*.log";
+
     private readonly ICrashLogLocator _locator = locator;
     private readonly TextWriter _console = console;
 
@@ -20,7 +23,7 @@ public sealed class CrashLogNotice(ICrashLogLocator locator, TextWriter console)
         var folder = new DirectoryInfo(_locator.LogsFolder);
         if (!folder.Exists)
             return null;
-        return folder.EnumerateFiles("crash-*.log")
+        return folder.EnumerateFiles(SearchPattern)
             .OrderByDescending(f => f.LastWriteTimeUtc)
             .ThenByDescending(f => f.Name, StringComparer.Ordinal)
             .FirstOrDefault()?.FullName;

@@ -1,20 +1,12 @@
-using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Playback;
 
 namespace Sholto.Interface.Bench.Rendering;
 
-/// <summary>
-/// What <see cref="BenchDeck"/>, <see cref="DeckAdvance"/> and
-/// <see cref="Sholto.Interface.Bench.Headless.CapturingDeckFactory"/> take from Bench's deck factory: the
-/// <see cref="IDeckFactory"/> port plus the concrete <see cref="Deck"/> (Bench is a
-/// composition root and needs internals and <c>AttachEngine</c>) and the format
-/// every Bench deck is attached with.
-/// </summary>
-public interface IBenchDeckFactory : IDeckFactory
+/// <summary>Builds Bench's decks, each over the playback of an engine, and says what format they play.</summary>
+public interface IBenchDeckFactory
 {
-    /// <summary>The format every Bench deck is attached with.</summary>
-    AudioFormat DeckFormat { get; }
+    Deck CreateDeck(IDeckPlayback playback);
 
-    /// <summary>The concrete Deck, not wrapped in its ports.</summary>
-    Deck CreateDeck();
+    BenchFormat DeckFormat { get; }
 }

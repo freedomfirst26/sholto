@@ -4,10 +4,13 @@ using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Loading;
+using Sholto.App.Decks.Previews;
+using Sholto.App.Decks.Readiness;
 using Sholto.App.Library;
 using Sholto.Data.Decks;
 using Sholto.Data.Effects;
 using Sholto.Data.Loading;
+using Sholto.Data.Mixer;
 using Sholto.Data.PadEffects;
 using Sholto.Data.Stems;
 
@@ -16,8 +19,8 @@ namespace Sholto.App.Decks;
 /// <summary>One deck's app state and logic, headless: no Avalonia types. It is the deck's
 /// <see cref="IDeckPorts"/> plus everything the app decides about it (load state, the CanPlay gate, play
 /// phase and end-of-track flash, BPM multiplier, tempo range, fader pickup, stems, cue, echo, markers,
-/// segments, grid edit). It publishes <see cref="DeckPlayStateChanged"/>, <see cref="StemMuteChanged"/>
-/// and <see cref="EchoChanged"/> on the bus; it raises <see cref="Changed"/> for everything else, which
+/// segments, grid edit). It publishes <see cref="DeckPlayStateChanged"/>, <see cref="StemMuteChanged"/>,
+/// <see cref="DeckChannelChanged"/> and <see cref="EchoChanged"/> on the bus; it raises <see cref="Changed"/> for everything else, which
 /// <see cref="DeckEventPublisher"/> republishes as bus events (what the deck view model follows). All
 /// members run on the app thread.</summary>
 public interface IDeckSession : IDeckPorts
@@ -39,9 +42,21 @@ public interface IDeckSession : IDeckPorts
     /// <see cref="RestoreKeyLock"/>. The lifecycle remembers it per deck.</summary>
     event Action<bool>? KeyLockChosen;
 
+    /// <summary>A scratch, brake or hold ended for a reason that was not the platter's own (a track landed, a hot cue took the
+    /// deck): whoever drives the platter lets go too. Raised by <see cref="EndScratch"/>.</summary>
+    event Action? ScratchEnded;
+
     // ---- Load ---------------------------------------------------------------------------------
+    /// <summary>What the deck holds: the one place to ask whether it is ready.</summary>
+    DeckContents Contents { get; }
+
+    /// <summary>The track whose title the deck shows: during a load, the one on its way.</summary>
     Track? LoadedTrack { get; }
     DeckLoadState LoadState { get; }
+
+    /// <summary><see cref="Contents"/> is <see cref="DeckContents.Loaded"/>: title, sound, cues and grid all belong to
+    /// <see cref="LoadedTrack"/>. False from the moment a load begins, even while the old track still plays (that is
+    /// <see cref="IDeckPorts.Loading"/>'s <c>IsLoaded</c>: a track is in the player).</summary>
     bool IsLoaded { get; }
     bool HasAnalysis { get; }
     bool HasStems { get; }
@@ -51,8 +66,6 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>Show the incoming track at once and clear the previous track's derived state.</summary>
     void BeginLoad(Track track, double bpmMultiplier = 1.0);
-
-    void LoadStreaming(Track track, string filePath, double bpmMultiplier = 1.0);
 
     void LoadTrack(Track track, string filePath, float[] samples, double bpmMultiplier = 1.0);
 
@@ -65,6 +78,8 @@ public interface IDeckSession : IDeckPorts
         LoadTrack(track, filePath, exact, bpmMultiplier);
     }
 
+    /// <summary>The load begun last will not land. The deck goes back to the track that was on it before, as if the load had never
+    /// been asked for; with none it is left <see cref="DeckContents.Failed"/>.</summary>
     void LoadFailed();
 
     void Unload();
@@ -86,6 +101,20 @@ public interface IDeckSession : IDeckPorts
 
     /// <summary>Play, or pause; refused (silently) on the first press until the deck CanPlay.</summary>
     void TogglePlay();
+
+    /// <summary>PLAY was pressed while a track loads: it starts the moment it lands.</summary>
+    bool PlayWaiting { get; }
+
+    /// <summary>PLAY while a track loads: wait for it, or stop waiting. Another load, an undo or a failed load stops it too.
+    /// Nothing happens when no track is loading.</summary>
+    void TogglePlayWaiting();
+
+    /// <summary>The per-frame tick of a deck with nothing in the player, in place of <see cref="SyncPlayPosition"/>: only the
+    /// waiting blink moves. Allocates nothing.</summary>
+    void SyncPlayWaiting();
+
+    /// <summary>The held button, if any, that is playing this stopped deck.</summary>
+    IDeckPreview Preview { get; }
 
     /// <summary>The per-frame tick: follow the audio deck's transport and position, then advance the
     /// end-of-track flash from the frame clock. Allocates nothing.</summary>
@@ -129,6 +158,10 @@ public interface IDeckSession : IDeckPorts
     // ---- BPM, tempo ---------------------------------------------------------------------------
     double BpmMultiplier { get; }
 
+    /// <inheritdoc cref="IDeckTempoControl.GridBpm"/>
+    double GridBpm { get; }
+
+    /// <inheritdoc cref="IDeckTempoControl.EffectiveBpm"/>
     double EffectiveBpm { get; }
 
     void ToggleBpmOverride();
@@ -191,6 +224,17 @@ public interface IDeckSession : IDeckPorts
     void OpenEdit();
     void CloseEdit();
 
+    // ---- EQ, filter, trim ---------------------------------------------------------------------
+    /// <summary>The DJ sets one EQ band (0 low, 1 mid, 2 high), 0 to 1, 0.5 flat. Publishes
+    /// <see cref="DeckChannelChanged"/> when it changes; <see cref="IDeckPorts.Effects"/> alone would not.</summary>
+    void SetEq(int band, double value);
+
+    /// <summary>The DJ sets the filter, 0 to 1, 0.5 off. Publishes as <see cref="SetEq"/> does.</summary>
+    void SetFilter(double position);
+
+    /// <summary>The DJ sets the trim, 0 to 1, 0.5 unity. Publishes as <see cref="SetEq"/> does; a track load keeps it.</summary>
+    void SetTrim(double position);
+
     // ---- Stems --------------------------------------------------------------------------------
     bool DrumsActive { get; set; }
     bool VocalsActive { get; set; }
@@ -202,6 +246,18 @@ public interface IDeckSession : IDeckPorts
     // ---- Performance flags --------------------------------------------------------------------
     bool IsScrubbing { get; set; }
     bool IsScratching { get; set; }
+
+    /// <summary>A PLAY press is spinning the deck down to a stop, as a turntable does; <see cref="IsScratching"/> is true too.</summary>
+    bool IsBraking { get; set; }
+
+    /// <summary>The scratch in flight was told by PLAY to end with the deck stopped: the brake, or a stop asked for while a hand or
+    /// a spin had the record. The deck counts as a stopped one that is still moving.</summary>
+    bool IsStopping { get; set; }
+
+    /// <summary>End the scratch in flight now, whatever the platter does, with the deck playing on or standing still, and raise
+    /// <see cref="ScratchEnded"/>. Nothing happens when there is none.</summary>
+    void EndScratch(bool keepPlaying);
+
     double MagneticGlowSec { get; set; }
 
     // ---- Mixer, cue, echo ---------------------------------------------------------------------
@@ -218,10 +274,10 @@ public interface IDeckSession : IDeckPorts
 
     void SetCrossfadeGain(float gain);
 
-    /// <summary>Automation gain 0..1 (default 1), multiplied into the mixer volume on top of the DJ's
-    /// channel x crossfade gain. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or
-    /// <see cref="IsMuted"/>, and raises no change.</summary>
-    double AutomationGain { get; set; }
+    /// <summary>True while a queued deck runs up to its entry (a phrase transition's pre-roll): it plays, but the speakers do
+    /// not get it yet. Never changes <see cref="ChannelGain"/>, <see cref="EffectiveGain"/> or <see cref="IsMuted"/>, and
+    /// raises no change.</summary>
+    bool HeldForStart { get; set; }
 
     bool CueActive { get; set; }
 

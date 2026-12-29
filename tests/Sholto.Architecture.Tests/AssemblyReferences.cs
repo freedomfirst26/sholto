@@ -24,6 +24,26 @@ public sealed class AssemblyReferences
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToList();
 
+    /// <summary>Every production assembly built next to the tests, loaded: Sholto.* without the test projects and
+    /// the dev tools, plus the programs whose assembly has the program's name. Sholto.Host is not there (see the project
+    /// file).</summary>
+    public IReadOnlyList<Assembly> Production() =>
+        Directory.GetFiles(_folder, "*.dll")
+            .Select(path => (Path: path, Name: Path.GetFileNameWithoutExtension(path)))
+            .Where(file => file.Name.StartsWith("Sholto.", StringComparison.Ordinal) || file.Name.StartsWith("sholto-", StringComparison.Ordinal))
+            .Where(file => !file.Name.EndsWith(".Tests", StringComparison.Ordinal) && !file.Name.Contains("TestSupport", StringComparison.Ordinal)
+                           && file.Name != "Sholto.Interface.Bench")
+            .OrderBy(file => file.Name, StringComparer.Ordinal)
+            .Select(file => Assembly.LoadFrom(file.Path))
+            .ToList();
+
+    /// <summary>Every type of <paramref name="assembly"/> that loads; a type whose optional dependency is not here is left out.</summary>
+    public IReadOnlyList<Type> TypesOf(Assembly assembly)
+    {
+        try { return assembly.GetTypes(); }
+        catch (ReflectionTypeLoadException e) { return e.Types.OfType<Type>().ToList(); }
+    }
+
     /// <summary>True when <paramref name="reference"/> is <paramref name="prefix"/> itself or one of its
     /// dotted children (so "Sholto.App" matches "Sholto.App.Audio" but not "Sholto.Application").</summary>
     public bool IsUnder(string reference, string prefix) =>

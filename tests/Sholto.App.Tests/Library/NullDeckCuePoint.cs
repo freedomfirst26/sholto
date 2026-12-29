@@ -7,7 +7,5 @@ namespace Sholto.App.Tests.Library;
 internal sealed class NullDeckCuePoint : IDeckCuePoint
 {
     public void Attach(ICuePointStore store) { }
-    public void Press(int deck, bool pressed) { }
-    public bool LatchPreview(int deck) => false;
-    public Task ReloadAsync(int deck) => Task.CompletedTask;
+    public void Press(int deck, bool pressed) { }    public Task ReloadAsync(int deck) => Task.CompletedTask;
 }

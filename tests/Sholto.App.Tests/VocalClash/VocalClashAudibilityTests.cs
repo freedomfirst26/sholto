@@ -61,6 +61,20 @@ public class VocalClashAudibilityTests
     }
 
     [Fact]
+    public void A_half_correction_on_both_decks_does_not_change_the_bars_to_the_clash()
+    {
+        Tick();
+        var before = _warnings.Received[^1];
+        _a.HalveBpm();
+        _b.HalveBpm();
+
+        Tick();
+
+        Assert.Equal(9, before.BarsToClash);   // 17 s of 2 s bars
+        Assert.Equal(before, _warnings.Received[^1]);
+    }
+
+    [Fact]
     public void Vocals_off_on_deck_A_clears_the_clash_and_back_on_brings_it_back()
     {
         Assert.Equal(VocalClashState.Ahead, Tick());

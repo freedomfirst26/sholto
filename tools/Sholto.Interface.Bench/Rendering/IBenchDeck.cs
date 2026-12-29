@@ -1,5 +1,5 @@
 using Sholto.App.Audio.Decks;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
+using Sholto.Interface.Bench.Engines;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -7,11 +7,11 @@ namespace Sholto.Interface.Bench.Rendering;
 public interface IBenchDeck
 {
     /// <summary>A fresh offline engine; opens no playback device.</summary>
-    SfEngine CreateEngine();
+    IBenchEngine CreateEngine();
 
     /// <summary>A deck attached to <paramref name="engine"/>.</summary>
-    Deck Create(SfEngine engine);
+    Deck Create(IBenchEngine engine);
 
     /// <summary>Attaches, loads and starts playback of <paramref name="filePath"/> at <paramref name="gain"/>.</summary>
-    Deck LoadAndPlay(SfEngine engine, string filePath, float gain);
+    Deck LoadAndPlay(IBenchEngine engine, string filePath, float gain);
 }

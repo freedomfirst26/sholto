@@ -11,14 +11,16 @@ namespace Sholto.Interface.Controller;
 /// </summary>
 public sealed class MappingRegistry(IEnumerable<IControllerMapping> mappings) : IControllerMappings
 {
+    private readonly ModelNameMatcher _names = new();
+
     /// <summary>The configured mapping set — one entry per supported device.</summary>
     public IReadOnlyList<IControllerMapping> Mappings { get; } = mappings.ToList();
 
-    /// <summary>Find the mapping that matches a connected device by name (substring match).</summary>
+    /// <summary>Find the mapping that matches a connected device by its whole model name.</summary>
     public IControllerMapping? FindForDevice(string deviceName)
     {
         foreach (var m in Mappings)
-            if (deviceName.Contains(m.DeviceNameMatch, StringComparison.OrdinalIgnoreCase))
+            if (_names.Matches(deviceName, m.DeviceNameMatch))
                 return m;
         return null;
     }

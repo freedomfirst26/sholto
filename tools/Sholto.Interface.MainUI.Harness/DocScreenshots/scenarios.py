@@ -220,6 +220,20 @@ write("tour-help",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"SystemReport"},{"action":"wait","seconds":0.6},shot("system-report")]
 write("system-report",a)
+# Phrase transitions (capture.sh turns the optional feature on). 128 BPM: a bar is 1.875 s, and the demo grid's phrase lines
+# are bars 2, 10, 18... Deck 1 plays; deck 2 is played to bar 10, paused (it spins down first) and queued with SHIFT + T for deck 1's bar 18. From just before
+# the silent pre-roll the decks move in 50 ms steps, since a longer one is a jump of the playing deck and cancels the mix.
+# The countdown chip with its pencil, the editor as it opens (Auto), then with 16 bars and stems on Ride, half-way between the IN and
+# OUT markers, and after OUT, when both decks play on (the DJ stops the old one). The run's JSON (the .out file) has every stage,
+# the decks' bars and which deck plays under "TransitionTimeline".
+def steps(seconds): return [{"action":"wait","seconds":0.05}]*round(seconds/0.05)
+def transition(name): return {"action":"click","target":f"Transition:{name}"}
+queued=base(x_sec=1, y_sec=18.7, theme=hero)+[{"action":"key","key":"P","shifted":True}]+steps(1.2)+[
+    {"action":"key","key":"T","shifted":True},{"action":"wait","seconds":0.5}]
+a=queued+[shot("transition-queued"),transition("Pencil"),shot("transition-editor"),transition("Length16"),transition("StemRide"),
+    shot("transition-editor-16"),transition("PrimaryButton"),{"action":"wait","seconds":9}]+steps(20)+[shot("transition-mixing")]
+a+=steps(16)+[shot("transition-done",1)]
+write("transition",a)
 # The first-run tour's proof shots, 2x unless noted, on base() so both decks are loaded. "Tutorial:…" click targets
 # drive the tour as its menu and cards do; "Tutorial:Step:<id>" plays the step's chapter and presses Next until it shows.
 # Esc on a read step pauses the tour (it takes keys first), so a second Esc then reaches the tuner or search under it.
@@ -251,3 +265,30 @@ write("tour",a)
 # waveform, the next section coming up on both it and the minimap (a plain section, then a drop). 2x, cropped by compose.py to deck 1's minimap and waveform.
 a=base(x_sec=56, y_sec=5, theme=hero)[:-1]+[{"action":"wait","seconds":0.6},shot("waveform-sections")]
 write("waveform-sections",a)
+
+# Set lists: the harness's made-up set ("SetLists") with its own demo songs (set-tracks.tsv), so the decks hold the songs the
+# set names. capture.sh runs the set-*.json scenarios with set lists on, in a 1440x1038 window. Two pictures: the set being
+# looked over, its third join open, songs 1 and 2 on the decks; and the set
+# followed, song 3 on deck 1, the join into song 4 queued.
+SETLIB=f"{S}/set-library"
+setrows=[l.rstrip('\n').split('\t') for l in open(f"{HERE}/set-tracks.tsv")]
+def set_decks(first, second):
+    a=[{"action":"scan","dir":SETLIB},{"action":"controller","on":True}]
+    # The Track List opens sorted by artist: a song's row is its place in that order.
+    order=sorted(r[0] for r in setrows)
+    decks=((1,setrows[first]),(2,setrows[second]))
+    for deck,row in decks:
+        a+=[{"action":"click","target":"TrackList","index":order.index(row[0])},{"action":"key","key":f"D{deck}"}]
+    # Loading runs the real key analyser, which finds a key in the silence: the made-up analysis goes in last.
+    a+=[{"action":"wait","seconds":1}]+apply_theme(hero)
+    for ar,t,d,b,k in setrows:
+        a.append({"action":"row","track":f"{SETLIB}/{ar} - {t}.mp3","bpm":float(b),"camelot":k})
+    for deck,(ar,t,d,b,k) in decks:
+        a+=[{"action":"analyse","deck":deck,"seconds":float(d),"bpm":float(b),"camelot":k}]
+    return a+[{"action":"click","target":"SetLists"},{"action":"click","target":"Named:ShowSetListButton"}]
+a=set_decks(0,1)+[{"action":"click","target":"Named:JoinButton","index":2},{"action":"wait","seconds":1},shot("set-review")]
+a+=[{"action":"key","key":"Escape"},{"action":"click","target":"Named:SetNameButton"},{"action":"wait","seconds":0.6},shot("set-picker")]
+write("set-review",a)
+# The open and closed join leaves the pointer on the list, off the top bar.
+a=set_decks(2,3)+[{"action":"click","target":"Named:JoinButton","index":5},{"action":"click","target":"Named:OpenJoinButton"},{"action":"click","target":"SetPlay:Armed"},{"action":"wait","seconds":1},shot("set-playing")]
+write("set-playing",a)

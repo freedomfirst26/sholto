@@ -48,7 +48,7 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
     public IHeadlessHost Create()
     {
         var bus = new DataBus(new BenchHandlerFailureSink());
-        var coreFactory = new HeadlessCoreFactory(_benchDeck, _deckFactory, _decoder, bus, new ManualFrameClock(), _appThread, _logs);
+        var coreFactory = new HeadlessCoreFactory(_benchDeck, _decoder, bus, new ManualFrameClock(), _appThread, _logs);
         var stackFactory = new HeadlessInputStackFactory(
             bus, bus, bus, bus, bus,
             new CommandHandlersFactory(_appThread, bus, new NullHintCounter(), Options.Create(new GlanceOptions()), _logs,
@@ -59,7 +59,6 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             Options.Create(new MagnetismOptions()),
             new MasterCueOutput(_crossfade),
             new NullAppLifecycle());
-        var routers = new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()), Options.Create(new GainStagingOptions()));
         return new HeadlessHost(
             coreFactory,
             new GestureHostFactory(Options.Create(new ControllerMappingsOptions())),
@@ -70,8 +69,8 @@ public sealed class HeadlessHostFactory(IBenchDeck benchDeck, IBenchDeckFactory 
             new CoreSnapshot(),
             new StateDiff(),
             _crossfade,
-            new OfflineRenderer(_benchDeck, _crossfade, routers),
-            routers,
-            _deckFactory);
+            new OfflineRenderer(_benchDeck, _crossfade, _decoder),
+            _deckFactory,
+            _decoder);
     }
 }

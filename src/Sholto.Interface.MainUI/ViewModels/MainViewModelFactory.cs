@@ -4,17 +4,19 @@ using Sholto.Data.Timing;
 using Sholto.Interface.MainUI.Configuration;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Shell;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.ProblemReports;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Holds the main view model's dependencies and builds it: <see cref="Create"/> makes the
-/// toast, record-button, rekordbox-import, track-actions, system-report, faceplate-guide and transition-chip collaborators and hands them in through the
+/// toast, record-button, rekordbox-import, problem-report, track-actions, system-report, faceplate-guide, transition-chip and transition-editor collaborators and hands them in through the
 /// constructor.</summary>
 public sealed class MainViewModelFactory(
     ThemeViewModel themes, IOverlayViewModelFactory overlays, LibraryRowsViewModel rows, ICommandSender sender,
@@ -23,12 +25,12 @@ public sealed class MainViewModelFactory(
     WaveformStyleViewModel waveformStyle, LayoutWizardViewModel layoutWizard, SettingsViewModel settings,
     FoldersViewModel folders,
     SystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, TrackListViewModel trackList,
-    ITransitionChipViewModelFactory transitionChip,
+    ITransitionChipViewModelFactory transitionChip, ITransitionEditorViewModelFactory transitionEditor,
     IOptions<DropoutDisplayOptions> dropoutDisplay, ISearchColumnWidths? searchColumns,
     ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers,
     IToastDelay toastDelay, IFolderOpener folderOpener,
     IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features,
-    IMotionPreference motion)
+    IMotionPreference motion, ISetListViewModelFactory? setLists = null)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
@@ -54,6 +56,7 @@ public sealed class MainViewModelFactory(
     private readonly ICollapseToIconSequence _faceplateDock = faceplateDock;
     private readonly TrackListViewModel _trackList = trackList;
     private readonly ITransitionChipViewModelFactory _transitionChip = transitionChip;
+    private readonly ITransitionEditorViewModelFactory _transitionEditor = transitionEditor;
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
     private readonly ITutorialViewModelFactory? _tutorial = tutorial;
     private readonly IFaceplateStepDriverFactory _stepDrivers = stepDrivers;
@@ -61,6 +64,7 @@ public sealed class MainViewModelFactory(
     private readonly IOptions<CuePaneOptions> _cuePane = cuePane;
     private readonly IOptions<FeatureOptions> _features = features;
     private readonly IMotionPreference _motion = motion;
+    private readonly ISetListViewModelFactory? _setLists = setLists;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -70,7 +74,8 @@ public sealed class MainViewModelFactory(
         var toast = new ToastViewModel(_appThread, _toastDelay);
         return new(
             _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
-            _waveformStyle, _layoutWizard, _settings, _folders, new RekordboxImportViewModel(_subscriber), _trackList,
+            _waveformStyle, _layoutWizard, _settings, _folders, new RekordboxImportViewModel(_subscriber),
+            new ProblemReportViewModel(_sender, _subscriber, toast, _folderOpener, _deck1, _deck2), _trackList,
             toast,
             new MixRecordingViewModel(_sender, _subscriber, toast, _folderOpener),
             new ResourcesViewModel(_subscriber),
@@ -80,12 +85,14 @@ public sealed class MainViewModelFactory(
             faceplate,
             new PhaseMeterViewModel(_subscriber),
             new VocalClashViewModel(_subscriber),
-            _transitionChip.Create())
+            _transitionChip.Create(),
+            _transitionEditor.Create())
         {
             SearchColumns = _searchColumns,
             AutoGainChipStore = _autoGainChip,
             CuePanes = CreateCuePanes(),
             ShowRekordboxImport = _features.Value.RekordboxImport,
+            SetLists = _setLists?.Create(_trackList),
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, _stepDrivers)),
         };
     }

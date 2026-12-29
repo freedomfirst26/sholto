@@ -1,4 +1,5 @@
 using Sholto.App.Analysis.Analyzers;
+using Sholto.Music;
 
 namespace Sholto.App.Analysis.Analyzers.Beats;
 
@@ -89,13 +90,16 @@ public sealed record Beatgrid(
         }
     }
 
+    /// <summary>The bars of this grid, for turning a bar into seconds and back.</summary>
+    public BarGrid Bars => new(FirstDownbeatSec, BarPeriodSec);
+
     /// <summary>Time of beat <paramref name="index"/>, counting from
     /// <see cref="FirstDownbeatSec"/>. O(1), and defined for indices outside the
     /// track — the grid is infinite, only its materialisation is bounded.</summary>
     public double BeatAt(int index) => FirstDownbeatSec + index * BeatPeriodSec;
 
     /// <summary>Time of downbeat (bar start) <paramref name="index"/>. O(1).</summary>
-    public double DownbeatAt(int index) => FirstDownbeatSec + index * BarPeriodSec;
+    public double DownbeatAt(int index) => Bars.SecondsAt(index);
 
     /// <summary>Index of the beat nearest <paramref name="timeSec"/>. One
     /// rounded division — this is what the binary searches over the beat array
@@ -171,7 +175,7 @@ public sealed record Beatgrid(
             bpm > 0 ? 60.0 / bpm : 0.0,
             bpm > 0 && downbeatTimes.Length >= 2 && beatTimes.Length >= 2 && beatTimes[1] - beatTimes[0] > 1e-6
                 ? Math.Max(1, (int)Math.Round((downbeatTimes[1] - downbeatTimes[0]) / (beatTimes[1] - beatTimes[0])))
-                : 4,
+                : CommonTime.BeatsPerBar,
             bpm > 0 ? durationSec : 0.0)
     {
     }

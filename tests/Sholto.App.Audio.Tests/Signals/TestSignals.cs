@@ -1,6 +1,3 @@
-using SoundFlow.Abstracts;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Audio.Tests.Signals;
 
@@ -9,8 +6,6 @@ internal sealed class TestSignals
 {
     public const int Rate = 48000;
     public const int Block = 512;
-
-    public AudioFormat Format { get; } = new() { SampleRate = Rate, Channels = 2, Format = SampleFormat.F32 };
 
     public int Frames(double seconds) => (int)Math.Round(seconds * Rate);
 
@@ -35,18 +30,6 @@ internal sealed class TestSignals
         for (int i = 0; i < frames; i++)
             x[2 * i] = x[2 * i + 1] = (float)(amplitude * Math.Sin(2 * Math.PI * hz * (startFrame + i) / rate));
         return x;
-    }
-
-    /// <summary>Runs a copy of <paramref name="input"/> through the chain in <see cref="Block"/>-frame buffers.</summary>
-    public float[] Run(IReadOnlyList<SoundModifier> chain, float[] input, int block = Block)
-    {
-        var output = (float[])input.Clone();
-        for (int start = 0; start < output.Length; start += block * 2)
-        {
-            var span = output.AsSpan(start, Math.Min(block * 2, output.Length - start));
-            foreach (var m in chain) m.Process(span, 2);
-        }
-        return output;
     }
 
     public float[] Left(float[] stereo) => Left(stereo, 0, stereo.Length / 2);

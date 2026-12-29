@@ -34,7 +34,7 @@ public class DeckTempoControlTests
 
         control.ToggleBpmOverride();
         Assert.Equal(0.5, control.BpmMultiplier);
-        Assert.Equal(0.5, ports.Tempo.BpmMultiplier);
+        Assert.Equal(1.0f, ports.Tempo.PlaybackSpeed);
 
         control.ToggleBpmOverride();
         Assert.Equal(1.0, control.BpmMultiplier);
@@ -76,16 +76,47 @@ public class DeckTempoControlTests
     }
 
     [Fact]
-    public void Restoring_a_multiplier_pushes_it_and_raises_the_change_but_does_not_ask_to_persist()
+    public void Restoring_a_multiplier_raises_the_change_but_leaves_the_audio_speed_and_does_not_ask_to_persist()
     {
         var (control, ports, chosen, changes) = Build(120);
 
         control.RestoreMultiplier(2.0);
 
         Assert.Equal(2.0, control.BpmMultiplier);
-        Assert.Equal(2.0, ports.Tempo.BpmMultiplier);
+        Assert.Equal(1.0f, ports.Tempo.PlaybackSpeed);
         Assert.Equal([DeckChange.BpmMultiplier], changes);
         Assert.Empty(chosen);
+    }
+
+    [Theory]
+    [InlineData(0.5, 64.0)]
+    [InlineData(2.0, 256.0)]
+    public void A_half_or_double_correction_changes_the_bpm_once_and_the_audio_not_at_all(double multiplier, double shown)
+    {
+        var (control, ports, _, _) = Build(128);
+
+        if (multiplier < 1) control.HalveBpm(); else control.DoubleBpm();
+
+        Assert.Equal(shown, control.EffectiveBpm, 6);
+        Assert.Equal(1.0f, ports.Tempo.PlaybackSpeed);
+        Assert.False(control.IsTempoShifted);
+    }
+
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(1.0)]
+    [InlineData(2.0)]
+    public void The_fader_moves_the_corrected_bpm_and_the_audio_by_the_same_share(double multiplier)
+    {
+        var (control, ports, _, _) = Build(128);
+        control.SetTempoRange(0.16);
+        control.RestoreMultiplier(multiplier);
+
+        control.SetTempoPosition(0.75);   // half way up a 16 % range
+
+        Assert.Equal(1.08, ports.Tempo.PlaybackSpeed, 5);
+        Assert.Equal(128 * multiplier * 1.08, control.EffectiveBpm, 3);
+        Assert.True(control.IsTempoShifted);
     }
 
     [Fact]
@@ -297,17 +328,18 @@ public class DeckTempoControlTests
     }
 
     [Theory]
-    [InlineData(0.5, 32.5)]
-    [InlineData(2.0, 520.0)]
+    [InlineData(0.5, 65.0)]
+    [InlineData(2.0, 260.0)]
     public void A_chosen_bpm_is_the_one_the_deck_shows_with_a_half_or_double_override(double multiplier, double bpm)
     {
-        var (control, _, _, _) = Build(128);
+        var (control, ports, _, _) = Build(128);
         control.SetTempoRange(0.16);
         control.RestoreMultiplier(multiplier);
 
         Assert.True(control.SetEffectiveBpm(bpm));
 
         Assert.Equal(bpm, control.EffectiveBpm, 3);
+        Assert.Equal(65.0 / 64.0, ports.Tempo.PlaybackSpeed, 5);
         Assert.Equal(multiplier, control.BpmMultiplier);
     }
 

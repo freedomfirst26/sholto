@@ -299,13 +299,15 @@ public class DeckEventPublisherTests
     }
 
     [Fact]
-    public void Halving_the_bpm_publishes_the_multiplier()
+    public void Halving_the_bpm_publishes_the_multiplier_and_an_unchanged_speed()
     {
         var tempo = Watch<DeckTempoChanged>();
 
         _rig.Session.HalveBpm();
 
         Assert.Equal(0.5, tempo.Received[^1].BpmMultiplier);
+        Assert.Equal(1.0, tempo.Received[^1].PlaybackSpeed);
+        Assert.False(tempo.Received[^1].IsTempoShifted);
     }
 
     // ---- Mix ------------------------------------------------------------------------------------

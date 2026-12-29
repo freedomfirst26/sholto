@@ -28,7 +28,7 @@ public sealed class QueueTransitionTool(ICommandSender sender, IAppSnapshot snap
     private readonly IToolReplies _replies = replies;
 
     public ToolDescriptor Descriptor { get; } = new(Name,
-        "Bring the paused deck in on the playing deck's next phrase line. Sholto starts it, matches tempo and bar, and runs the transition itself.",
+        "Start the paused deck on the playing deck's next phrase line, matched in tempo and bar. Sholto handles the timing and any stems the DJ picked in the transition editor; it never moves the faders, the crossfader, EQ or filter and never stops the old deck. The DJ does the mix, from the IN marker (the phrase line) to the OUT marker length_bars later.",
         Schema);
 
     public ToolOutcome Invoke(ToolArguments arguments)

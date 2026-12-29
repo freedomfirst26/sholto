@@ -1,3 +1,5 @@
+using Sholto.Music;
+
 namespace Sholto.App.Analysis.Analyzers.Beats;
 
 /// <summary>
@@ -97,7 +99,7 @@ public sealed class BeatgridAnalyzer(IBeatgridFactory beatgrids, IBeatTempoFitte
     /// constant-spacing grid, where one sample is exact.</summary>
     private int InferBeatsPerBar(double[] beats, double[] downbeats)
     {
-        if (downbeats.Length < 2 || beats.Length < 2) return 4;
+        if (downbeats.Length < 2 || beats.Length < 2) return CommonTime.BeatsPerBar;
 
         int threes = 0, fours = 0, other = 0;
         for (int i = 1; i < downbeats.Length; i++)
@@ -117,7 +119,7 @@ public sealed class BeatgridAnalyzer(IBeatgridFactory beatgrids, IBeatTempoFitte
         // Need a clear majority of 3s to pick 3 — guards against a single weird
         // intro bar making us misgrid the whole song.
         if (threes > fours && threes >= (threes + fours + other) * 0.6) return 3;
-        return 4;
+        return CommonTime.BeatsPerBar;
     }
 
     /// <summary>Find the phase in [0, period) that best fits the raw downbeats.

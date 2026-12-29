@@ -1166,11 +1166,10 @@
                 </Grid>
 
                 <!-- The warning a load onto a playing deck raises, until its second press or the 3 s are up. -->
-                <Border Grid.Row="3" Padding="14,8" Background="{DynamicResource SholtoStatusWarnTint}"
-                        BorderBrush="{DynamicResource SholtoStatusWarn}" BorderThickness="0,1,0,0"
+                <Border x:Name="LoadWarning" Grid.Row="3" Padding="14,12" Background="{DynamicResource SholtoStatusWarn}"
                         IsVisible="{Binding LoadFeedback.HasWarning}">
-                    <TextBlock Text="{Binding LoadFeedback.WarningText}" FontSize="13" TextWrapping="Wrap"
-                               Foreground="{DynamicResource SholtoStatusWarn}"/>
+                    <TextBlock Text="{Binding LoadFeedback.WarningText}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap"
+                               TextAlignment="Center" Foreground="{DynamicResource SholtoBgDeep}"/>
                 </Border>
 
                 <!-- Status line: counts, key hints, what Enter does. -->

@@ -23,10 +23,12 @@ public class LoadFeedbackViewModelTests
         _bus.Publish(new LoadConfirmPending(true, 1, "Incoming", "Outgoing", 150));
 
         Assert.True(_feedback.HasWarning);
-        Assert.Equal("Press again to confirm load", _feedback.WarningText);
+        Assert.Equal("Deck 2 is playing. Press again to replace it.", _feedback.WarningText);
+        Assert.Equal(1, _feedback.WarningDeck);
 
         _bus.Publish(new LoadConfirmPending(false, 1, null, null, 0));
         Assert.False(_feedback.HasWarning);
+        Assert.Equal(-1, _feedback.WarningDeck);
     }
 
     [Fact]

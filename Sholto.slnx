@@ -5,6 +5,7 @@
     <Project Path="src/Sholto.Interface.MainUI/Sholto.Interface.MainUI.csproj" />
     <Project Path="src/Sholto.Host/Sholto.Host.csproj" />
     <Project Path="src/Sholto.App.Audio/Sholto.App.Audio.csproj" />
+    <Project Path="src/Sholto.App.Audio.Native/Sholto.App.Audio.Native.csproj" />
     <Project Path="src/Sholto.App.BeatTracking/Sholto.App.BeatTracking.csproj" />
     <Project Path="src/Sholto.Interface.Controller/Sholto.Interface.Controller.csproj" />
     <Project Path="src/Sholto.Interface.Controller.Mappings/Sholto.Interface.Controller.Mappings.csproj" />
@@ -14,6 +15,7 @@
     <Project Path="src/Sholto.Interface.Keyboard/Sholto.Interface.Keyboard.csproj" />
     <Project Path="src/Sholto.Interface.Faceplate.Devices/Sholto.Interface.Faceplate.Devices.csproj" />
     <Project Path="src/Sholto.Data/Sholto.Data.csproj" />
+    <Project Path="src/Sholto.Music/Sholto.Music.csproj" />
     <Project Path="src/Sholto.App.Library/Sholto.App.Library.csproj" />
     <Project Path="src/Sholto.App.Settings/Sholto.App.Settings.csproj" />
     <Project Path="src/Sholto.App.Storage/Sholto.App.Storage.csproj" />
@@ -26,7 +28,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sholto.App.Analysis.Tests/Sholto.App.Analysis.Tests.csproj" />
-    <Project Path="tests/Sholto.App.Audio.Golden/Sholto.App.Audio.Golden.csproj" />
+    <Project Path="tests/Sholto.App.Audio.Native.Tests/Sholto.App.Audio.Native.Tests.csproj" />
     <Project Path="tests/Sholto.App.Audio.Tests/Sholto.App.Audio.Tests.csproj" />
     <Project Path="tests/Sholto.App.BeatTracking.Tests/Sholto.App.BeatTracking.Tests.csproj" />
     <Project Path="tests/Sholto.App.ExternalTools.Tests/Sholto.App.ExternalTools.Tests.csproj" />
@@ -44,6 +46,7 @@
     <Project Path="tests/Sholto.Interface.Keyboard.Tests/Sholto.Interface.Keyboard.Tests.csproj" />
     <Project Path="tests/Sholto.Interface.MainUI.Tests/Sholto.Interface.MainUI.Tests.csproj" />
     <Project Path="tests/Sholto.Interface.Mcp.Tests/Sholto.Interface.Mcp.Tests.csproj" />
+    <Project Path="tests/Sholto.Music.Tests/Sholto.Music.Tests.csproj" />
     <Project Path="tests/Sholto.McpBridge.Tests/Sholto.McpBridge.Tests.csproj" />
     <Project Path="tests/Sholto.StemWorker.Tests/Sholto.StemWorker.Tests.csproj" />
     <Project Path="tests/Sholto.TestSupport/Sholto.TestSupport.csproj" />

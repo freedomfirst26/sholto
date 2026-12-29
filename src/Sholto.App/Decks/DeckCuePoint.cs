@@ -20,7 +20,6 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
     private readonly CuePointOptions _options;
     private readonly double?[] _saved = new double?[IDecks.Count];
     private readonly bool[] _loaded = new bool[IDecks.Count];
-    private readonly bool[] _previewing = new bool[IDecks.Count];
     private readonly bool[] _held = new bool[IDecks.Count];
     private readonly double?[] _publishedPosition = new double?[IDecks.Count];
     private readonly bool[] _publishedLight = new bool[IDecks.Count];
@@ -62,7 +61,10 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
         double cue = CuePositionOf(session);
         if (session.IsPlaying)
         {
-            session.TogglePlay();
+            // A brake still turning is ended here: it would otherwise stop the deck again under the next press.
+            if (session.IsStopping) session.EndScratch(keepPlaying: false);
+            if (session.IsPlaying) session.TogglePlay();
+            session.Preview.End();   // a hot cue held meanwhile has nothing left to stop
             session.Transport.SeekRelative(cue - session.PlaybackSeconds);
         }
         else if (Math.Abs(session.PlaybackSeconds - cue) <= _options.AtCueToleranceSec || IsFreshAtStart(deck, session))
@@ -71,20 +73,13 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
             if (Math.Abs(session.PlaybackSeconds - cue) > _options.AtCueToleranceSec)
                 session.Transport.SeekRelative(cue - session.PlaybackSeconds);
             session.TogglePlay();
-            _previewing[deck] = session.IsPlaying;   // refused (not playable yet): no preview
+            if (session.IsPlaying) session.Preview.TakeForCue();   // refused (not playable yet): no preview
         }
         else
         {
             SetCue(deck, session);
         }
         Refresh(deck, session);
-    }
-
-    public bool LatchPreview(int deck)
-    {
-        if ((uint)deck >= IDecks.Count || !_previewing[deck]) return false;
-        _previewing[deck] = false;   // the release now finds no preview: the deck plays on
-        return true;
     }
 
     public Task ReloadAsync(int deck) => (uint)deck < IDecks.Count ? LoadForDeckAsync(deck) : Task.CompletedTask;
@@ -97,8 +92,8 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
     private void Release(int deck, IDeckSession session)
     {
         _held[deck] = false;
-        if (!_previewing[deck]) return;
-        _previewing[deck] = false;
+        if (!session.Preview.IsCue) return;   // nothing previewed, or PLAY or a hot cue took the deck over
+        session.Preview.End();
         if (session.IsPlaying) session.TogglePlay();
         session.Transport.SeekRelative(CuePositionOf(session) - session.PlaybackSeconds);
         Refresh(deck, session);
@@ -158,7 +153,7 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
     private bool LightOn(int deck, IDeckSession session, double? cue, DateTime now)
     {
         if (cue is not { } c) return false;
-        if (_previewing[deck]) return true;
+        if (session.Preview.IsCue) return true;
         if (session.IsPlaying) return false;
         if (Math.Abs(session.PlaybackSeconds - c) <= _options.AtCueToleranceSec) return true;
         long halfPeriods = (long)(now.Ticks / (_options.BlinkHalfPeriodMs * TimeSpan.TicksPerMillisecond));
@@ -171,7 +166,6 @@ public sealed class DeckCuePoint : IDeckCuePoint, IFrameTickHandler
         {
             _loaded[deck] = false;
             _saved[deck] = null;
-            _previewing[deck] = false;
             return;
         }
         if (state != DeckLoadState.Loaded) return;

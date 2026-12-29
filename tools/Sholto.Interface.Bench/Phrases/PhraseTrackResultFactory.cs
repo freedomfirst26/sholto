@@ -35,7 +35,7 @@ public sealed class PhraseTrackResultFactory(IPhraseBoundaryMatcher matcher, IOp
 
     private PhraseLabelRow RowFor(Beatgrid grid, double labelSec, List<PhraseBoundary> boundaries)
     {
-        int labelBar = (int)Math.Round((labelSec - grid.FirstDownbeatSec) / grid.BarPeriodSec);
+        int labelBar = (int)Math.Round(grid.Bars.BarAt(labelSec));
         PhraseBoundary? nearest = null;
         foreach (var b in boundaries)
             if (nearest is null || Math.Abs(b.Bar - labelBar) < Math.Abs(nearest.Value.Bar - labelBar)) nearest = b;

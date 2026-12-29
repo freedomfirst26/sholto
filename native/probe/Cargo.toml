@@ -1,0 +1,15 @@
+# Standalone on purpose: the empty [workspace] table keeps it out of native/Cargo.toml.
+[workspace]
+
+[package]
+name = "sholto-rt-probe"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Measures whether a Linux PC can run a sound callback at a small buffer."
+
+[dependencies]
+
+[build-dependencies]
+cc = "1"

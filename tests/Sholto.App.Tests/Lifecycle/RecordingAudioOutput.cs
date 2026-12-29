@@ -16,6 +16,9 @@ internal sealed class RecordingAudioOutput : IAudioOutput
     public string? SwitchedTo { get; private set; }
     public bool Stopped { get; private set; }
 
+    /// <summary>What <see cref="IAudioOutput.HasStopped"/> answers: the engine faulted or lost its card.</summary>
+    public bool HasStopped { get; set; }
+
     /// <summary>What the next start or switch reports instead of the default, e.g. a failed route.</summary>
     public MasterRoute? NextRoute { get; set; }
 

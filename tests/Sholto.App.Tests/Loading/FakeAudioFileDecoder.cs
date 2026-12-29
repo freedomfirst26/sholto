@@ -15,10 +15,13 @@ internal sealed class FakeAudioFileDecoder(Exception? failure = null) : IAudioFi
         get { lock (_decoded) return [.. _decoded]; }
     }
 
+    /// <summary>The one file the failure is for; null (the default) fails every file.</summary>
+    public string? FailsOnlyOn { get; init; }
+
     public float[] Decode(string filePath)
     {
         lock (_decoded) _decoded.Add(filePath);
-        if (_failure is not null) throw _failure;
+        if (_failure is not null && (FailsOnlyOn is null || FailsOnlyOn == filePath)) throw _failure;
         return [0f, 0f, 0f, 0f];
     }
 

@@ -17,7 +17,7 @@ public class BeatLengthLoopTests
     private const double TrackSeconds = 40;
     private const long SamplesPerBeat = Rate / 2 * 2;   // half a second, interleaved stereo
 
-    private readonly StemMixDataProvider _stems = new(new StemSamples([], [], [], []), Rate, Options.Create(new LoopOptions()));
+    private readonly RecordingDeckPlayback _playback = new(hasStems: true);
     private readonly TrackAnalysis _analysis = new();
     private long _positionFrames = Rate;   // 1 s: beat 2
 
@@ -26,7 +26,7 @@ public class BeatLengthLoopTests
         var beats = Enumerable.Range(0, (int)(TrackSeconds * 2)).Select(i => i * 0.5).ToArray();
         var downbeats = beats.Where((_, i) => i % 4 == 0).ToArray();
         _analysis.Set(new BasicAnalysis(null!, Bpm, beats, downbeats));
-        return new DeckLooping(() => _stems, () => _analysis, () => _positionFrames, () => (long)(TrackSeconds * Rate),
+        return new DeckLooping(_playback, () => _analysis, () => _positionFrames, () => (long)(TrackSeconds * Rate),
             Options.Create(new LoopOptions()), new RecordingLogFactory().Create("Deck"));
     }
 
@@ -40,7 +40,7 @@ public class BeatLengthLoopTests
         var loop = Assert.NotNull(looping.ActiveLoop);
         Assert.Equal(0, loop.StartSample);   // the nearest downbeat to 1 s (a tie with 2 s resolves to the earlier one)
         Assert.Equal(SamplesPerBeat / 4, loop.LengthSamples);
-        Assert.Equal(loop, _stems.ActiveLoop);
+        Assert.Equal(loop, _playback.ActiveLoop);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class BeatLengthLoopTests
         looping.EnableBeatLoopBeats(0.25);
 
         Assert.Null(looping.ActiveLoop);
-        Assert.Null(_stems.ActiveLoop);
+        Assert.Null(_playback.ActiveLoop);
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public class BeatLengthLoopTests
         Assert.Equal(loopIn, loop.StartSample);
         Assert.Equal(8 * SamplesPerBeat, loop.LengthSamples);
         Assert.Equal(8, looping.ActiveLoopBeats);
-        Assert.Equal(loop, _stems.ActiveLoop);
+        Assert.Equal(loop, _playback.ActiveLoop);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class BeatLengthLoopTests
 
         Assert.Null(looping.ActiveLoop);
         Assert.Null(looping.ActiveLoopBeats);
-        Assert.Null(_stems.ActiveLoop);
+        Assert.Null(_playback.ActiveLoop);
     }
 
     [Fact]

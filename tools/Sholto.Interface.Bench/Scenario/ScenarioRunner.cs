@@ -1,5 +1,9 @@
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Decks;
+using Sholto.App.Decks;
 using Sholto.App.Dsp;
+using Sholto.App.Library;
+using Sholto.Music;
 
 namespace Sholto.Interface.Bench.Scenario;
 
@@ -18,7 +22,8 @@ namespace Sholto.Interface.Bench.Scenario;
 /// them leave it null and get a clear <see cref="NotSupportedException"/> instead
 /// of a silent no-op.
 /// </summary>
-public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, ScenarioRunner.AdvanceTime advance, ICrossfadeCurve crossfade)
+public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, ScenarioRunner.AdvanceTime advance, ICrossfadeCurve crossfade,
+    IAudioFileDecoder decoder)
 {
     /// <summary>Advance playback time by this much. For <c>render</c> this pulls
     /// and writes real frames through the mix router; for <c>state</c>/<c>ui</c>
@@ -29,6 +34,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
 
     private readonly IReadOnlyDictionary<int, Deck> _decks = decks;
     private readonly AdvanceTime _advance = advance;
+    private readonly IAudioFileDecoder _decoder = decoder;
     private readonly Dictionary<int, float> _channelGain = new();
     private readonly Dictionary<int, float> _crossfadeGain = new();
 
@@ -37,6 +43,10 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
     /// silently skipping it — a scenario author needs to know their file asked
     /// for something this host cannot do, not have it vanish quietly.</summary>
     public Action<ScenarioAction>? OnUiAction { get; init; }
+
+    /// <summary>The core's deck sessions, for a host that has a core: a "load" goes through them, or the core would not know its
+    /// deck holds a track and would refuse everything that needs one. Null loads the bare deck.</summary>
+    public IDecks? Sessions { get; init; }
 
     public void Run(BenchScenario scenario)
     {
@@ -50,7 +60,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
             case "load":
             {
                 var deck = DeckFor(a.Deck!.Value);
-                deck.LoadStreaming(a.Track!);
+                Load(a.Deck.Value, deck, a.Track!);
                 _channelGain[a.Deck.Value] = (float)(a.Value ?? 1.0);
                 ApplyVolume(a.Deck.Value);
                 deck.Play();
@@ -79,7 +89,7 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
             {
                 TimeSpan span = a.Seconds is { } s
                     ? TimeSpan.FromSeconds(s)
-                    : TimeSpan.FromSeconds(a.Beats!.Value * 60.0 / a.Bpm!.Value);
+                    : TimeSpan.FromSeconds(new BeatRate(a.Bpm!.Value).SecondsFor(a.Beats!.Value));
                 _advance(span);
                 // The ui host also lets posted work land and ticks its clock; render/state have no host.
                 OnUiAction?.Invoke(a);
@@ -110,6 +120,14 @@ public sealed class ScenarioRunner(IReadOnlyDictionary<int, Deck> decks, Scenari
                 // not a bad scenario file.
                 throw new InvalidOperationException($"unhandled scenario action \"{a.Action}\" — ScenarioFactory should have rejected this");
         }
+    }
+
+    private void Load(int deckId, Deck deck, string filePath)
+    {
+        var samples = _decoder.Decode(filePath);
+        if (Sessions is { } sessions)
+            sessions.DeckFor(deckId - 1).LoadTrack(new Track(filePath, Path.GetFileNameWithoutExtension(filePath), "", TimeSpan.Zero), filePath, samples);
+        else deck.Load(filePath, samples, AudioFileDecoder.TargetSampleRate);
     }
 
     private Deck DeckFor(int id) =>

@@ -1,7 +1,7 @@
 namespace Sholto.Architecture.Tests;
 
 /// <summary>C55 dependency rule for the interfaces: every Sholto.Interface.*, MainUI included, talks to the app only
-/// through Sholto.Data, and the non-UI ones reference no Avalonia. Only Sholto.Host (the exe, assembly "Sholto" and
+/// through Sholto.Data, may use the pure rules in Sholto.Music, and the non-UI ones reference no Avalonia. Only Sholto.Host (the exe, assembly "Sholto" and
 /// the composition root) may reference App and Interfaces together.</summary>
 public sealed class InterfaceLayerTests
 {
@@ -19,6 +19,27 @@ public sealed class InterfaceLayerTests
     {
         var offending = _references.Of(assembly)
             .Where(reference => _references.IsUnder(reference, "Sholto.App"))
+            .ToList();
+
+        Assert.True(offending.Count == 0, $"{assembly} must not reference: {string.Join(", ", offending)}");
+    }
+
+    /// <summary>The whole list of what an interface may reference inside Sholto. Sholto.Music is on it by decision: it
+    /// carries nothing to or from the app (<see cref="MusicLayerTests"/>), so the bus stays the only way through.</summary>
+    [Theory]
+    [InlineData("Sholto.Interface.Controller")]
+    [InlineData("Sholto.Interface.Controller.Mappings")]
+    [InlineData("Sholto.Interface.Faceplate")]
+    [InlineData("Sholto.Interface.Faceplate.Devices")]
+    [InlineData("Sholto.Interface.Keyboard")]
+    [InlineData("Sholto.Interface.MainUI")]
+    [InlineData("Sholto.Interface.Mcp")]
+    public void InterfaceAssemblyReferencesOnlyDataMusicAndInterfaces(string assembly)
+    {
+        var offending = _references.Of(assembly)
+            .Where(reference => _references.IsUnder(reference, "Sholto")
+                && reference is not ("Sholto.Data" or "Sholto.Music")
+                && !_references.IsUnder(reference, "Sholto.Interface"))
             .ToList();
 
         Assert.True(offending.Count == 0, $"{assembly} must not reference: {string.Join(", ", offending)}");

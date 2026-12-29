@@ -21,6 +21,14 @@
     <Using Include="Sholto.TestSupport.Logging" />
   </ItemGroup>
 
+  <!-- The whole MCP adapter over a real bus, app thread and socket, shared with the MCP tests, which reference no App project. -->
+  <ItemGroup>
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\PumpedAdapter.cs" Link="Mcp\PumpedAdapter.cs" />
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\PumpedAppThread.cs" Link="Mcp\PumpedAppThread.cs" />
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\TogglePlayDouble.cs" Link="Mcp\TogglePlayDouble.cs" />
+    <Compile Include="..\Sholto.Interface.Mcp.Tests\Doubles\RecordingFailureSink.cs" Link="Mcp\RecordingFailureSink.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Sholto.TestSupport.Logging\Sholto.TestSupport.Logging.csproj" />
     <ProjectReference Include="..\Sholto.TestSupport\Sholto.TestSupport.csproj" />
@@ -28,10 +36,6 @@
     <ProjectReference Include="..\..\src\Sholto.Host\Sholto.Host.csproj" />
     <!-- The real bridge, for the test that goes through it; Sholto.Host itself never references it. -->
     <ProjectReference Include="..\..\src\Sholto.McpBridge\Sholto.McpBridge.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="..\Sholto.Interface.Mcp.Tests\EndToEnd\PumpedAppThread.cs" Link="AssistantAccess\PumpedAppThread.cs" />
   </ItemGroup>
 
 </Project>

@@ -113,4 +113,26 @@ public sealed class MidiManagerTests : IDisposable
         Assert.Null(manager.Mapping);
         Assert.Equal(["FAKE-DEVICE", "OTHER-DEVICE"], opener.Requested);
     }
+
+    [Fact]
+    public void A_port_that_dies_while_it_is_being_connected_is_not_taken_for_a_live_one()
+    {
+        using var manager = new MidiManager(new MappingRegistry([_mapping]), new FakeMidiPortOpener(new MortalPort()), new RecordingLogFactory());
+
+        manager.Connect();
+
+        Assert.False(manager.IsConnected);   // so the next look for a controller goes ahead
+    }
+
+    [Fact]
+    public void The_port_is_started_only_when_everything_listens()
+    {
+        var started = true;
+        _manager.Connected += () => started = _port.IsStarted;
+
+        _manager.Connect();
+
+        Assert.False(started);
+        Assert.True(_port.IsStarted);
+    }
 }

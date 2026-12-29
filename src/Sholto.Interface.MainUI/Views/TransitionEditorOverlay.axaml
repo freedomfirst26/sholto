@@ -1,0 +1,170 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pt="using:Sholto.Interface.MainUI.PhraseTransitions"
+             x:Class="Sholto.Interface.MainUI.Views.TransitionEditorOverlay"
+             x:DataType="pt:TransitionEditorViewModel"
+             Focusable="False">
+    <!-- The body only: ModalShell supplies the scrim, panel, title, buttons and hint. On top, how long the transition lasts;
+         under it, how stems move and which stems each deck keeps. The headings wear their deck's own colour. Nothing about
+         volume or EQ: those are the DJ's. -->
+    <UserControl.Resources>
+        <!-- A stem chip as on the decks, a little larger: filled when it plays, hollow when it does not. Background is the
+             stem's colour. -->
+        <ControlTheme x:Key="StemToggle" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Width="56" Height="21" Background="Transparent">
+                        <Path x:Name="Filled" Data="M 8 0 L 56 0 L 48 21 L 0 21 Z" Fill="{TemplateBinding Background}" IsVisible="False"/>
+                        <Path Data="M 8 0 L 56 0 L 48 21 L 0 21 Z" Stroke="{TemplateBinding Background}" StrokeThickness="1"/>
+                        <ContentPresenter x:Name="Off" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Background}" Opacity="0.7"
+                                          FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter x:Name="On" Content="{TemplateBinding Content}" Foreground="{DynamicResource SholtoStemChipForeground}"
+                                          FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:checked /template/ Path#Filled"><Setter Property="IsVisible" Value="True"/></Style>
+            <Style Selector="^:checked /template/ ContentPresenter#On"><Setter Property="IsVisible" Value="True"/></Style>
+            <Style Selector="^:checked /template/ ContentPresenter#Off"><Setter Property="IsVisible" Value="False"/></Style>
+            <Style Selector="^.waiting"><Setter Property="Opacity" Value="0.35"/></Style>
+        </ControlTheme>
+        <DataTemplate x:Key="Column" x:DataType="pt:TransitionColumnViewModel">
+            <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+                <ToggleButton x:Name="VOX" Theme="{StaticResource StemToggle}" Content="VOX" IsChecked="{Binding Vocals, Mode=TwoWay}"
+                              Background="{DynamicResource SholtoStemVocals}" IsEnabled="{Binding StemsAvailable}" Classes.waiting="{Binding !StemsAvailable}"/>
+                <ToggleButton x:Name="INST" Theme="{StaticResource StemToggle}" Content="INST" IsChecked="{Binding Instrumental, Mode=TwoWay}"
+                              Background="{DynamicResource SholtoStemInstrumental}" IsEnabled="{Binding StemsAvailable}" Classes.waiting="{Binding !StemsAvailable}"/>
+                <ToggleButton x:Name="DRMS" Theme="{StaticResource StemToggle}" Content="DRMS" IsChecked="{Binding Drums, Mode=TwoWay}"
+                              Background="{DynamicResource SholtoStemDrums}" IsEnabled="{Binding StemsAvailable}" Classes.waiting="{Binding !StemsAvailable}"/>
+                </StackPanel>
+                <TextBlock x:Name="Hint" Text="{Binding Hint}" FontSize="11" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource SholtoTextMuted}"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.card">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Background" Value="{DynamicResource SholtoSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="Button.card:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="Button.card:disabled"><Setter Property="Opacity" Value="0.4"/></Style>
+        <Style Selector="Button.card.chosen /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoAccent}"/>
+        </Style>
+        <Style Selector="TextBlock.name">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
+        </Style>
+        <Style Selector="TextBlock.sub">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="TextBlock.group">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="LetterSpacing" Value="1.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="LetterSpacing" Value="1.5"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoLoadDeck1}"/>
+        </Style>
+        <Style Selector="TextBlock.heading.deck2"><Setter Property="Foreground" Value="{DynamicResource SholtoLoadDeck2}"/></Style>
+        <Style Selector="StackPanel.column:disabled"><Setter Property="Opacity" Value="0.35"/></Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="8" Margin="0,12,0,0">
+        <TextBlock Classes="group" Text="LENGTH, FROM IN TO OUT"/>
+        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+            <Button x:Name="LengthAuto" Grid.Column="0" Classes="card" Classes.chosen="{Binding IsAuto}" Command="{Binding SelectAuto}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="Sholto picks the length, so both tracks' phrases finish together">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="Auto"/>
+                    <TextBlock Classes="sub" Text="{Binding AutoBars}"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Length4" Grid.Column="1" Classes="card" Classes.chosen="{Binding IsFour}" Command="{Binding SelectFour}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="4 bars from IN to OUT">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="4"/>
+                    <TextBlock Classes="sub" Text="bars"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Length8" Grid.Column="2" Classes="card" Classes.chosen="{Binding IsEight}" Command="{Binding SelectEight}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="8 bars from IN to OUT">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="8"/>
+                    <TextBlock Classes="sub" Text="bars"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Length16" Grid.Column="3" Classes="card" Classes.chosen="{Binding IsSixteen}" Command="{Binding SelectSixteen}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="16 bars from IN to OUT">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="16"/>
+                    <TextBlock Classes="sub" Text="bars"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Length32" Grid.Column="4" Classes="card" Classes.chosen="{Binding IsThirtyTwo}" Command="{Binding SelectThirtyTwo}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="32 bars from IN to OUT">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="32"/>
+                    <TextBlock Classes="sub" Text="bars"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+        <TextBlock Classes="group" Text="STEMS" Margin="0,8,0,0"/>
+        <Grid ColumnDefinitions="120,*,*" ColumnSpacing="14">
+        <StackPanel Grid.Column="0" Spacing="8">
+            <Button x:Name="StemSwitch" Classes="card" Classes.chosen="{Binding IsSwitch}" Command="{Binding SelectSwitch}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="The outgoing deck's unlit stems go off at IN, the incoming deck's come on at OUT">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="Switch"/>
+                    <TextBlock Classes="sub" Text="on or off"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="StemRide" Classes="card" Classes.chosen="{Binding IsRide}" Command="{Binding SelectRide}" IsEnabled="{Binding IsEditable}"
+                    Focusable="False" ToolTip.Tip="Unlit stems fade from IN to OUT: out on the outgoing deck, in on the incoming one">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="name" Text="Ride"/>
+                    <TextBlock Classes="sub" Text="a steady fade"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <StackPanel x:Name="OutColumn" Grid.Column="1" Classes="column" Spacing="14" IsEnabled="{Binding Out.IsEnabled}" VerticalAlignment="Center">
+            <TextBlock Classes="heading" Classes.deck2="{Binding Out.IsDeck2}" Text="OUTGOING"/>
+            <ContentControl Content="{Binding Out}" ContentTemplate="{StaticResource Column}" HorizontalContentAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel x:Name="InColumn" Grid.Column="2" Classes="column" Spacing="14" IsEnabled="{Binding In.IsEnabled}" VerticalAlignment="Center">
+            <TextBlock Classes="heading" Classes.deck2="{Binding In.IsDeck2}" Text="INCOMING"/>
+            <ContentControl Content="{Binding In}" ContentTemplate="{StaticResource Column}" HorizontalContentAlignment="Stretch"/>
+        </StackPanel>
+        </Grid>
+        <TextBlock x:Name="StemsNote" Text="{Binding StemsNote}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
+                   IsVisible="{Binding StemsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   Foreground="{DynamicResource SholtoStatusWarn}"/>
+        <TextBlock Text="Volume, crossfader, EQ and filter stay in your hands." FontSize="11" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource SholtoTextMuted}"/>
+    </StackPanel>
+</UserControl>

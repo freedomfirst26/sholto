@@ -1,10 +1,10 @@
 using Sholto.App.Audio.Decoding;
+using Sholto.Music;
 
 namespace Sholto.App.Audio.Decks;
 
 public static class DeckLoopingExtensions
 {
-    private const int BeatsPerBar = 4;
     // Halving a bar this many times reaches 1/1024 of a beat; nothing a pad asks for is shorter.
     private const int MaxHalvings = 12;
     // A ratio of 2^12 or more is further than any two pad lengths (1/4 to 32 beats) apart.
@@ -19,15 +19,15 @@ public static class DeckLoopingExtensions
     public static void EnableBeatLoopBeats(this IDeckLooping looping, double beats)
     {
         if (!(beats > 0)) return;
-        if (beats >= BeatsPerBar)
+        if (beats >= CommonTime.BeatsPerBar)
         {
-            var bars = beats / BeatsPerBar;
+            var bars = beats / CommonTime.BeatsPerBar;
             if (bars == Math.Floor(bars) && bars <= int.MaxValue) looping.EnableBeatLoop((int)bars);
             return;
         }
 
         var halvings = 0;
-        double length = BeatsPerBar;
+        double length = CommonTime.BeatsPerBar;
         while (length > beats && halvings < MaxHalvings)
         {
             length /= 2;

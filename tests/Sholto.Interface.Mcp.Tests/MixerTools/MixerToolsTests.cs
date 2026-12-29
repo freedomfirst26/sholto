@@ -49,25 +49,21 @@ public sealed class MixerToolsTests
     [InlineData("low", 0)]
     [InlineData("mid", 1)]
     [InlineData("high", 2)]
-    public void Eq_maps_the_band_name_and_remembers_the_value(string name, int band)
+    public void Eq_maps_the_band_name(string name, int band)
     {
         var outcome = Call("set_eq", $$"""{"deck":2,"band":"{{name}}","value":0.2}""");
 
         Assert.Equal([new SetEq(1, band, 0.2, Origin("set_eq", 1))], _sender.Sent);
-        Assert.Equal(0.2, _snapshot.Deck(1).EqSent[band]);
-        Assert.NotNull(outcome.Result);
-        Assert.Equal(["deck:1:eq sent; Sholto does not report EQ back, the value shown is the one sent"], _replies.Calls);
+        AssertSettles(outcome, "deck:1");
     }
 
     [Fact]
-    public void Filter_remembers_the_position()
+    public void Filter_sends_the_position()
     {
         var outcome = Call("set_filter", """{"deck":1,"position":0.8}""");
 
         Assert.Equal([new SetFilter(0, 0.8, Origin("set_filter", 0))], _sender.Sent);
-        Assert.Equal(0.8, _snapshot.Deck(0).FilterSent);
-        Assert.NotNull(outcome.Result);
-        Assert.Equal(["deck:0:filter sent; Sholto does not report the filter back"], _replies.Calls);
+        AssertSettles(outcome, "deck:0");
     }
 
     [Theory]

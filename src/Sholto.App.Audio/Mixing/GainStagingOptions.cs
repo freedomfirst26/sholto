@@ -1,10 +1,9 @@
 namespace Sholto.App.Audio.Mixing;
 
 /// <summary>
-/// The output's gain staging: one deliberate headroom gain and the bus limiters, all applied once in the router.
+/// The output's gain staging: one deliberate headroom gain and the bus limiters, all applied once in the sound engine.
 ///
-/// Every SoundFlow component's own centre pan (-3 dB each) is cancelled to exactly unity (see
-/// <see cref="SoundComponentUnityGainExtensions"/>), so a deck reaches the router at the level its trim and EQ leave it.
+/// A deck reaches the bus at the level its trim and EQ leave it: there is no pan loss on the way.
 /// <see cref="HeadroomDb"/> is then the only fixed gain between a deck and the device: a track mastered to 0 dBFS, at Trim
 /// centre, fader up and crossfader on its side, peaks at <see cref="HeadroomDb"/> on master (and on the phones when cued).
 /// </summary>

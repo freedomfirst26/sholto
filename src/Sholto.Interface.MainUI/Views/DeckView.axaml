@@ -369,6 +369,22 @@
                                            Foreground="{DynamicResource SholtoTextBright}"/>
                             </StackPanel>
                         </Border>
+                        <!-- PLAY was pressed while the track loads: the deck starts it the moment it lands. The disc ring blinks
+                             with the controller's PLAY light meanwhile. Pressing PLAY again takes it back. -->
+                        <Border x:Name="PlayWaitingChip"
+                                IsVisible="{Binding PlayWaiting}"
+                                ToolTip.Tip="Starts as soon as it has loaded; press PLAY again to cancel"
+                                AutomationProperties.Name="Plays when loaded"
+                                MinHeight="21" CornerRadius="6" Padding="5,1,7,1"
+                                BorderThickness="1" BorderBrush="{DynamicResource SholtoAccent}"
+                                Background="{DynamicResource SholtoSurfaceRaised}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Path Width="9" Height="10" Stretch="Uniform" VerticalAlignment="Center"
+                                      Fill="{DynamicResource SholtoAccent}" Data="M4,2 L14,8 L4,14Z"/>
+                                <TextBlock Text="plays when loaded" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

@@ -11,7 +11,6 @@ public sealed class NoUnobservedFireAndForgetTests
         "CratePickerViewModel.RefreshAsync",
         "LibrarySession.FileIntoAllTracksAsync",
         "MidiManager.SuperviseAsync",
-        "OutputDeviceChooser.ChangeOutputDeviceAsync",
         "TagEditorViewModel.RefreshSuggestionsAsync",
         "TrackActionsCoordinator.OpenCratePickerAsync",
         "TrackActionsCoordinator.OpenTagEditorAsync",

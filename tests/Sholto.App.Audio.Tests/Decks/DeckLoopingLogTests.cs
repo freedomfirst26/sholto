@@ -18,15 +18,12 @@ public class DeckLoopingLogTests
     public void Exiting_a_loop_logs_loop_OFF_at_Info_under_the_Deck_tag()
     {
         var logs = new RecordingLogFactory();
-        var silence = new float[Frames * 2];
-        var stems = new StemMixDataProvider(new StemSamples(silence, silence, silence, silence), SampleRate,
-            Options.Create(new LoopOptions()));
         var analysis = new TrackAnalysis();
         double[] beats = Enumerable.Range(0, 20).Select(i => i * 0.5).ToArray();
         double[] downbeats = beats.Where((_, i) => i % 4 == 0).ToArray();
         analysis.Set(new BasicAnalysis(null!, 120, beats, downbeats));
         var looping = new DeckLooping(
-            stemProvider: () => stems,
+            playback: new RecordingDeckPlayback(hasStems: true),
             analysis: () => analysis,
             positionFrames: () => 0,
             sampleCount: () => Frames,

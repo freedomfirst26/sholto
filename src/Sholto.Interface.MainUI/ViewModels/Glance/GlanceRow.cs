@@ -12,6 +12,7 @@ public sealed class GlanceRow(TrackRow row, RankedTrack ranked, bool isInTrackLi
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    private readonly double _inListKeyOpacity = inListKeyOpacity;
     private bool _isInTrackList = isInTrackList;
 
     public TrackRow Row { get; } = row;
@@ -28,7 +29,7 @@ public sealed class GlanceRow(TrackRow row, RankedTrack ranked, bool isInTrackLi
     public string AddKeyTip => IsInTrackList ? "Already in Track List" : "Add to the Track List";
 
     /// <summary>How faint the Track List key is drawn: full while the song can be added, the faint level once it is in.</summary>
-    public double AddKeyOpacity => IsInTrackList ? inListKeyOpacity : 1;
+    public double AddKeyOpacity => IsInTrackList ? _inListKeyOpacity : 1;
 
     public bool IsReference { get; } = ranked.IsReference;
 

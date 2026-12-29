@@ -19,14 +19,18 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <see cref="SetBackspinDistance"/> / <see cref="SetAssistantAccess"/>; the App's echo then matches it and changes
 /// nothing.</remarks>
 public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
-    IEventHandler<BackspinDistanceChanged>, IEventHandler<AssistantAccessChanged>, INotifyPropertyChanged, IModalContent
+    IEventHandler<BackspinDistanceChanged>, IEventHandler<AssistantAccessChanged>,
+    INotifyPropertyChanged, IModalContent
 {
+    // Where the keys are: the two knobs, then the switch.
+    private const int AssistantStop = 2;
     private bool _isOpen;
     private readonly ICommandSender _sender;
     private readonly Origin _assistantOrigin = new(InterfaceIds.MainUI, "settings.assistant", "flip");
     private KnobSettingViewModel? _activeKnob;
     private bool _assistantOn;
     private string? _assistantProblem;
+    private int _stop;
 
     public SettingsViewModel(IEventSubscriber subscriber, ICommandSender sender, IKnobScaleFactory scales)
     {
@@ -90,9 +94,8 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
 
     public void Confirm() { }
 
-    /// <summary>Tab goes backspin time, backspin distance, AI assistant switch, and Shift+Tab goes back. On a knob ← ↓ step
-    /// it down, → ↑ step it up, Home / End jump it to its ends; on the switch Space or Enter flips it and those keys do
-    /// nothing. Esc is the router's.</summary>
+    /// <summary>Tab goes backspin time, backspin distance, AI assistant switch, and Shift+Tab goes back. On a knob ← ↓ step it down, → ↑ step it up, Home / End jump it to its ends; on the
+    /// switch Space or Enter flips it and those keys do nothing. Esc is the router's.</summary>
     public bool HandleKey(Key key, KeyModifiers modifiers)
     {
         switch (key)
@@ -109,9 +112,15 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
 
     private void MoveOn(bool back)
     {
-        KnobSettingViewModel?[] order = [Time, Distance, null];
-        var next = Array.IndexOf(order, _activeKnob) + (back ? order.Length - 1 : 1);
-        ActiveKnob = order[next % order.Length];
+        const int stops = AssistantStop + 1;
+        MoveTo((_stop + (back ? stops - 1 : 1)) % stops);
+    }
+
+    private void MoveTo(int stop)
+    {
+        _stop = stop;
+        ActiveKnob = stop switch { 0 => Time, 1 => Distance, _ => null };
+        Notify(nameof(IsAssistantActive));
     }
 
     /// <summary>The AI assistant switch. Setting it shows it at once and sends the command.</summary>
@@ -131,14 +140,14 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
 
     public bool HasAssistantProblem => _assistantProblem is not null;
 
-    /// <summary>The keys move the AI assistant switch, not a knob.</summary>
-    public bool IsAssistantActive => _activeKnob is null;
+    /// <summary>The keys move the AI assistant switch.</summary>
+    public bool IsAssistantActive => _stop == AssistantStop;
 
     public KnobSettingViewModel Time { get; }
 
     public KnobSettingViewModel Distance { get; }
 
-    /// <summary>The knob the keys move; null while they are on the AI assistant switch.</summary>
+    /// <summary>The knob the keys move; null while they are on the switch.</summary>
     public KnobSettingViewModel? ActiveKnob
     {
         get => _activeKnob;
@@ -149,7 +158,6 @@ public sealed class SettingsViewModel : IEventHandler<BackspinTimeChanged>,
             _activeKnob = value;
             if (value is not null) value.IsActive = true;
             Notify(nameof(ActiveKnob));
-            Notify(nameof(IsAssistantActive));
         }
     }
 

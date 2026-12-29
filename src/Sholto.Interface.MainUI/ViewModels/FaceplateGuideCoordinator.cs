@@ -4,8 +4,8 @@ using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The controller guide's mount, open state and dock. Raises only <c>Faceplate</c>, <c>Mount</c> and
-/// <c>IsFaceplateOpen</c>, names the main view model also has, so it relays them verbatim.</summary>
+/// <summary>The controller guide's mount, open state and dock. Raises only <c>Faceplate</c>, <c>Mount</c>,
+/// <c>IsFaceplateOpen</c> and <c>IsGuideAvailable</c>, names the main view model also has, so it relays them verbatim.</summary>
 public sealed class FaceplateGuideCoordinator(ICollapseToIconSequence faceplateDock) : IFaceplateGuideCoordinator
 {
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -46,6 +46,7 @@ public sealed class FaceplateGuideCoordinator(ICollapseToIconSequence faceplateD
         set
         {
             if (_mount == value) return;
+            if (value != Sholto.Interface.Faceplate.FaceplateMount.Hidden && !IsGuideAvailable) return;
             var wasOpen = _mount != Sholto.Interface.Faceplate.FaceplateMount.Hidden;
             _mount = value;
             var isOpen = _mount != Sholto.Interface.Faceplate.FaceplateMount.Hidden;
@@ -82,6 +83,20 @@ public sealed class FaceplateGuideCoordinator(ICollapseToIconSequence faceplateD
             if (IsFaceplateOpen == value) return;
             Mount = value ? Sholto.Interface.Faceplate.FaceplateMount.Full : Sholto.Interface.Faceplate.FaceplateMount.Hidden;
         }
+    }
+
+    private string? _deviceName;
+
+    public bool IsGuideAvailable => _deviceName is null || Faceplate is null || Faceplate.Describes(_deviceName);
+
+    public void FollowDevice(string? deviceName)
+    {
+        if (_deviceName == deviceName) return;
+        var wasAvailable = IsGuideAvailable;
+        _deviceName = deviceName;
+        if (IsGuideAvailable == wasAvailable) return;
+        Notify(nameof(IsGuideAvailable));
+        if (!IsGuideAvailable) IsFaceplateOpen = false;
     }
 
     private void Notify([CallerMemberName] string? name = null) =>

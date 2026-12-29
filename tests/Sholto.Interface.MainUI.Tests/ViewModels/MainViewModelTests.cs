@@ -228,6 +228,26 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void An_experimental_controller_is_named_as_such_while_connected()
+    {
+        Assert.True(rig.Vm.IsControllerLabelShown);
+
+        rig.Bus.Publish(new DeviceConnectionChanged(true, "DDJ-FLX4"));
+        Assert.Equal("Controller", rig.Vm.ControllerStatusText);
+        Assert.False(rig.Vm.IsControllerLabelShown);
+
+        rig.Changed.Clear();
+        rig.Bus.Publish(new DeviceConnectionChanged(true, "DDJ-400", IsExperimental: true));
+        Assert.Equal("DDJ-400 (experimental)", rig.Vm.ControllerStatusText);
+        Assert.True(rig.Vm.IsControllerLabelShown);
+        Assert.Contains(nameof(MainViewModel.ControllerStatusText), rig.Changed);
+        Assert.Contains(nameof(MainViewModel.IsControllerLabelShown), rig.Changed);
+
+        rig.Bus.Publish(new DeviceConnectionChanged(false, "DDJ-400", IsExperimental: true));
+        Assert.Equal("Reconnect USB", rig.Vm.ControllerStatusText);
+    }
+
+    [Fact]
     public void The_same_connection_state_again_notifies_nothing()
     {
         rig.Bus.Publish(new DeviceConnectionChanged(true));

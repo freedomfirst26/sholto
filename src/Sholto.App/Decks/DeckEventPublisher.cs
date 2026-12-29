@@ -11,13 +11,14 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Stems;
 using Sholto.Data.VocalClash;
 using Sholto.App.Browsing;
+using Sholto.App.Decks.Readiness;
 
 namespace Sholto.App.Decks;
 
 /// <summary>Turns one deck session's <see cref="IDeckSession.Changed"/> into the state events an interface
 /// follows: content (<see cref="DeckContentChanged"/>), tempo, Key lock, loop, editing,
 /// markers, volume and the per-frame <see cref="DeckFrame"/>. The session already publishes the transport
-/// phase, the stem mutes and the echo itself; cue routing publishes the headphone cue. Everything here runs
+/// phase, the stem mutes, the EQ, filter and trim and the echo itself; cue routing publishes the headphone cue. Everything here runs
 /// on the app thread (the session raises <c>Changed</c> there), and the per-frame path allocates nothing:
 /// a switch on an enum, then a struct handed to the bus.</summary>
 public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher publisher)
@@ -107,7 +108,8 @@ public sealed class DeckEventPublisher(IDeckSession session, IEventPublisher pub
 
     private void PublishContent() =>
         _publisher.Publish(new DeckContentChanged(
-            _session.Index, Project(_session.LoadedTrack), _session.LoadState, _session.IsLoaded,
+            _session.Index, Project(_session.LoadedTrack), _session.LoadState,
+            _session.Contents is DeckContents.Loaded or DeckContents.LoadingOverOld,
             Project(_session.Analysis)));
 
     private DeckTrack? Project(Track? t) =>

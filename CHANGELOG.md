@@ -7,6 +7,46 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.6.0 — 2026-12-29
+
+### New
+
+- **The Pioneer DDJ-400 can be tried out (experimental).** It is built from the maker's published MIDI list and not yet confirmed on a real unit, so try it at home first. It has no on-screen guide and its level meters stay dark. If you own one, a [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works. Nothing changes on the DDJ-FLX4.
+- **Nine more Pioneer controllers can be tried out (experimental).** The DDJ-SB3, SR2, SX3, FLX10, 1000, 1000SRT, FLX6, 800 and 200 now move the decks, mixer and pads. Like the DDJ-400 they are built from the maker's published MIDI lists and nobody has confirmed them on a real unit: try one at home first. They play in stereo with no headphone cue, and only decks 1 and 2 work. If you own one, the same [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works.
+- **A timed start with IN and OUT markers for your mix, now on for everyone.** Press SHIFT + PLAY (or T for Deck 1, Shift + T for Deck 2) on the paused deck and it starts on the playing track's next phrase, in time. Both waveforms show an IN marker, where it starts, and an OUT marker, by when your mix should be done, with the bars counted down to each. Sholto picks 4, 8, 16 or 32 bars so both tracks' phrases finish together; the pencil on the countdown lets you set the length yourself, and pick stems to leave the old track or arrive on the new one. The mix is yours: Sholto never moves the volume, crossfader, EQ or filter, and it doesn't stop the old track. If you'd rather have SHIFT + PLAY start the deck at once, put `{ "Features": { "PhraseTransitions": false } }` in `~/.config/sholto/settings.json` and restart Sholto.
+- **Seven Hercules and Numark controllers can be tried out (experimental).** The Hercules DJControl Inpulse 200, 300, 500 and Starlight, and the Numark Mixtrack Pro FX, Mixtrack Platinum FX and Party Mix, now move the decks and mixer, with hot cues on the pads. Their numbers come from the maker's list or from Mixxx's mapping, and nobody has confirmed them on a real unit: try one at home first, with [what to expect and the 15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md). The MK2 versions are not covered.
+- **Save a problem report.** Settings ▸ Save a problem report… puts the recent logs, any crash logs and a few lines about your computer in one zip in your Downloads folder, ready to attach to an issue. Your user name and home folder are replaced, but the names of tracks you used are in the logs. Nothing is sent by itself.
+- **Set lists, built by talking to your AI assistant.** Ask for a set and your assistant picks songs that fit, plans the bar each one leaves and enters on, how many bars you have for the mix and which stems move, and saves the running order. The switch at the top left of the Track List shows the set: drag a song to move it, click a join to change it by hand. Press START when you play and Sholto keeps track of where you are; **LOAD NEXT** puts the next song on the free deck, and SHIFT + PLAY brings it in on its planned bar, with the same IN and OUT markers, countdown and editor as any timed start. Nothing plays, loads or fades by itself: you do the mix. They are on from the start; [connect your assistant](https://github.com/freedomfirst26/sholto/blob/main/docs/install.md#connect-an-ai-assistant-optional) to build one.
+
+### Improved
+
+- **Sholto has a new sound engine.** It replaces the old one, so there is nothing to switch on.
+- **Songs ending in .aac are found when Sholto scans your music folders.** They used to be left out.
+- **The sync strip no longer shows the gap between the decks as a millisecond number.** The phase gauge between the
+  decks still shows how far apart they are and which way to nudge.
+- **You can't miss the warning before a playing song is replaced.** Loading onto a deck that is playing puts a bright frame
+  and a large message across that deck: "Deck 2 is playing. Press again to replace it." Before, it was a small line at the
+  bottom of the window.
+
+### Fixed
+
+- **PLAY pressed while a track loads now starts the new track.** PLAY blinks and the deck says "plays when loaded" until it lands; press again to cancel. Before, the old track could start under the new title.
+- **Buttons the deck isn't ready for say so.** Loops, cues, jumps and grid edits on an empty or loading deck change nothing and show a short message, like "Deck 1 is still loading". Before, a loop could carry over to the next track, and a grid reset could wipe the correction saved for the one before.
+- **A track that won't load no longer takes the deck with it.** The deck goes back to the track it had, still playing if it was, with its own title, cues and grid.
+- **Nothing stays held when the controller drops out or you open the controller guide.** A hand on the platter, CUE, a hot cue or a pad effect is let go. Releasing a pad or CUE while SHIFT is down also counts now.
+- **Echo is in time from the first press.** It ran at 128 BPM until you moved the tempo.
+- **PLAY and hot cues work with a record that is stopping or held.** Press PLAY with a hand on a stopped record and it plays when you lift it. A hot cue pressed while the deck brakes plays on instead of stopping, and CUE and a held hot cue no longer fight over the deck.
+- **Stems you mute, solo or turn down before they are ready stay that way when they arrive.** MASTER CUE switched on before the sound starts works too.
+- **Loops hold after a scratch.** Changing a loop while your hand is on the platter no longer pulls the record away from under it.
+- **Smaller ones.** Quick changes to the Track List or theme are saved in the order you made them, the sound output question comes up once at a time, the controller reconnects after a shaky cable, and a track no longer shows as analysing for ever after you load another over it.
+- **Your AI assistant sees your EQ and filter knobs.** Ask it what is on a deck and it tells you the EQ and filter the deck is really playing with, also after you turned a knob or loaded a track. Before, it knew only the last value it had set itself.
+- **½ on the BPM corrects the number and no longer slows the music.** A 128 track set to ½ showed 32 and played at half speed. Now it shows 64 and plays as it should, and ×2 works the same way. BEAT SYNC, Magnalock, the phase meter and the time left in the warning over a playing track now go by the right tempo. Songs you corrected before keep their correction and now play at normal speed.
+- **Crashes leave a trace now.** When Sholto dies of an error, what it was is kept (a crash deep inside a system library can still leave nothing). The next time you open it, the error is in the crash log and Sholto offers once to save a problem report. The log also starts with what your computer is: Linux version, processor, graphics and sound.
+
+### Housekeeping
+
+- FLAC files now need ffmpeg.
+
 ## v1.5.1 — 2026-12-24
 
 ### Fixed

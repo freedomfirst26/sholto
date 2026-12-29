@@ -17,7 +17,7 @@ internal sealed class SocketApp : IDisposable
     {
         _appThread = new PumpedAppThread(_clock);
         Rig = new SwitchRig(new LateAdapterFactory(() => new McpAdapterFactory(Rig!.Bus, Rig.Bus, Rig.Bus, _appThread, _clock,
-            Options.Create(new McpOptions { SocketPath = socketPath }), Rig.Logs, TimeProvider.System, phraseTransitions: false)),
+            Options.Create(new McpOptions { SocketPath = socketPath }), Rig.Logs, TimeProvider.System, phraseTransitions: false, setLists: false, screenshots: false)),
             saved, settingsJson, _appThread);
         _appThread.Run(Rig.Switch.Start);
     }

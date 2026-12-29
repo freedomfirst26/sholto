@@ -3,10 +3,12 @@ namespace Sholto.Interface.Controller.Midi;
 /// <summary>
 /// One open MIDI connection to a controller, independent of how the OS exposes it:
 /// parsed channel messages in, raw bytes out, and a signal when the device goes away.
-/// Opened by an <see cref="IMidiPortOpener"/> and owned by <see cref="MidiManager"/>.
+/// Opened by an <see cref="IMidiPortOpener"/> and owned by <see cref="MidiManager"/>, which subscribes and then calls
+/// <see cref="Start"/>.
 ///
 /// Contract every implementation keeps:
 /// <list type="bullet">
+/// <item>Nothing fires before <see cref="Start"/>: a device that dies while it is being connected is still reported.</item>
 /// <item><see cref="MessageReceived"/> and <see cref="Disconnected"/> may fire on any
 /// background thread; the consumer marshals them itself.</item>
 /// <item><see cref="Disconnected"/> fires at most once, and only for a real loss of
@@ -24,6 +26,9 @@ public interface IRawMidiPort : IDisposable
 
     /// <summary>Fired once when the device goes away mid-session. Not fired on Dispose.</summary>
     event Action? Disconnected;
+
+    /// <summary>Begin listening to the device. Called once, by the owner, after it has subscribed.</summary>
+    void Start();
 
     /// <summary>Write raw MIDI bytes to the controller (LED updates, device startup
     /// init, etc.). Never throws; a failure is logged and the bytes dropped.</summary>

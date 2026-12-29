@@ -18,7 +18,7 @@ public sealed class FaceplateOverlayFactory(
 
     public FaceplateOverlay Create(IDeviceFaceplate device)
     {
-        var viewModel = new FaceplateViewModel(_docLoader.Load(device), _sender);
+        var viewModel = new FaceplateViewModel(_docLoader.Load(device), _sender, device.DeviceKey);
         // The guide lives as long as the app, so the subscriptions are never disposed.
         _subscriber.Subscribe<CommandReceived>(viewModel);
         _subscriber.Subscribe<InspectModeChanged>(viewModel);

@@ -23,7 +23,7 @@ public sealed class DailyLogFileTests : IDisposable
         var logs = Path.Combine(_root, "sholto", "logs");
         var console = new StringWriter();
         var time = new FixedTime(new DateTimeOffset(2026, 12, 20, 22, 15, 30, 250, TimeSpan.FromHours(-3)));
-        var file = new DailyLogFile(new CrashLogLocator(logs), time, new DailyLogNames());
+        var file = new DailyLogFile(new CrashLogLocator(logs), time, new DailyLogNames(), 41);
         var factory = new TeeLogFactory(new ConsoleLogFactory(console), file);
 
         factory.Create("Dropout").Info("late callback 12.3 ms");
@@ -34,9 +34,9 @@ public sealed class DailyLogFileTests : IDisposable
         var path = Path.Combine(logs, "sholto-2026-12-21.log");
         Assert.Equal(
         [
-            "2026-12-21T01:15:30.250Z [Dropout] late callback 12.3 ms",
-            "2026-12-21T01:15:30.250Z [Magnet] snapped to bar 17",
-            "2026-12-21T01:15:30.250Z untagged",
+            "2026-12-21T01:15:30.250Z #41 [Dropout] late callback 12.3 ms",
+            "2026-12-21T01:15:30.250Z #41 [Magnet] snapped to bar 17",
+            "2026-12-21T01:15:30.250Z #41 untagged",
         ], File.ReadAllLines(path));
         Assert.Equal(
             ["[Dropout] late callback 12.3 ms", "[Magnet] snapped to bar 17", "untagged"],
@@ -46,13 +46,13 @@ public sealed class DailyLogFileTests : IDisposable
     [Fact]
     public void A_later_session_the_same_day_appends_and_the_next_utc_day_starts_a_new_file()
     {
-        var day1 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero)), new DailyLogNames());
+        var day1 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero)), new DailyLogNames(), 41);
         day1.Append("[A] first");
         day1.Dispose();
-        var again = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 23, 0, 0, TimeSpan.Zero)), new DailyLogNames());
+        var again = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 20, 23, 0, 0, TimeSpan.Zero)), new DailyLogNames(), 41);
         again.Append("[A] second");
         again.Dispose();
-        var day2 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 21, 0, 0, 1, TimeSpan.Zero)), new DailyLogNames());
+        var day2 = new DailyLogFile(new CrashLogLocator(_root), new FixedTime(new DateTimeOffset(2026, 12, 21, 0, 0, 1, TimeSpan.Zero)), new DailyLogNames(), 41);
         day2.Append("[A] third");
         day2.Dispose();
 

@@ -45,6 +45,7 @@ public sealed class DeckViewModel :
     IEventHandler<DeckCuePointChanged>,
     IEventHandler<DeckMixChanged>,
     IEventHandler<DeckPlayStateChanged>,
+    IEventHandler<DeckPlayWaitingChanged>,
     IEventHandler<StemMuteChanged>,
     IEventHandler<StemLevelChanged>,
     IEventHandler<EchoChanged>,
@@ -110,6 +111,8 @@ public sealed class DeckViewModel :
 
     private PlayPhase _playState = PlayPhase.Stopped;
     private bool _endFlashOn;
+    private bool _playWaiting;
+    private bool _waitFlashOn;
     private double _playPosition;
     private double _playbackSeconds;
     // The audio callback's stamp for the position above (see DeckFrame), and the clock + extrapolator that carry the platter
@@ -183,6 +186,7 @@ public sealed class DeckViewModel :
         _discPlayhead = discPlayhead ?? new PlayheadExtrapolator(0.05, 0.02, _monotonic.Frequency);
         _memory = memory;
         _transitionWindows = transitionWindows;
+        _transitionWindows.Changed += UpdateTransitionWindow;
         _rideAlong = rideAlong;
         DevicePixelsPerDetailColumn = devicePixelsPerDetailColumn;
         MinifyAboveColumnsPerDevicePixel = minifyAboveColumnsPerDevicePixel;
@@ -213,6 +217,7 @@ public sealed class DeckViewModel :
         subscriber.Subscribe<DeckCuePointChanged>(this);
         subscriber.Subscribe<DeckMixChanged>(this);
         subscriber.Subscribe<DeckPlayStateChanged>(this);
+        subscriber.Subscribe<DeckPlayWaitingChanged>(this);
         subscriber.Subscribe<StemMuteChanged>(this);
         subscriber.Subscribe<StemLevelChanged>(this);
         subscriber.Subscribe<EchoChanged>(this);
@@ -544,6 +549,18 @@ public sealed class DeckViewModel :
         UpdateRideAlong();
     }
 
+    void IEventHandler<DeckPlayWaitingChanged>.Handle(in DeckPlayWaitingChanged e)
+    {
+        if (e.Deck != _deck) return;
+        var changed = e.Waiting != _playWaiting;
+        _playWaiting = e.Waiting;
+        _waitFlashOn = e.FlashOn;
+        Notify(nameof(DiscRingOpacity));
+        if (!changed) return;
+        Notify(nameof(PlayWaiting));
+        Notify(nameof(InfoOpacity));
+    }
+
     void IEventHandler<StemMuteChanged>.Handle(in StemMuteChanged e)
     {
         if (e.Deck != _deck) return;
@@ -703,10 +720,16 @@ public sealed class DeckViewModel :
     public PlayPhase PlayState => _playState;
 
     /// <summary>Disc-ring opacity: solid (1.0) normally; flashes 1.0 / 0.35 in sync with the controller
-    /// light while the track is Ending (both follow the App's frame-clock flash phase, carried on
-    /// <see cref="DeckPlayStateChanged"/>). Bound by the DiscRing in the view.</summary>
+    /// light while the track is Ending, and while the deck waits for its track to start it (all follow the App's frame-clock flash
+    /// phase, carried on <see cref="DeckPlayStateChanged"/> and <see cref="DeckPlayWaitingChanged"/>). Bound by the DiscRing in the view.</summary>
     public double DiscRingOpacity =>
-        _playState == PlayPhase.Ending ? (_endFlashOn ? 1.0 : 0.35) : 1.0;
+        (_playWaiting && !_waitFlashOn) || (_playState == PlayPhase.Ending && !_endFlashOn) ? DimRingOpacity : 1.0;
+
+    /// <summary>The dark half of the disc ring's flash.</summary>
+    private const double DimRingOpacity = 0.35;
+
+    /// <summary>PLAY was pressed while the track loads: it starts the moment it lands. Shows the "plays when loaded" chip.</summary>
+    public bool PlayWaiting => _playWaiting;
 
     /// <summary>Playhead as a fraction of the track, 0 to 1. While this deck is the paused incoming deck of a queued
     /// phrase transition it is the ride-along's position instead (picture only: the deck has not moved).</summary>
@@ -854,10 +877,10 @@ public sealed class DeckViewModel :
     /// <summary>This deck's phrase-transition window on the waveform; null with none queued or running.</summary>
     public WaveformTransitionWindow? TransitionWindow => _transitionWindow;
 
-    /// <summary>The phrase line in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    /// <summary>The IN marker in this deck's track seconds, for the minimap bracket; null with no window.</summary>
     public double? TransitionLineSec => _transitionWindow?.LineSec;
 
-    /// <summary>The window's end in this deck's track seconds, for the minimap bracket; null with no window.</summary>
+    /// <summary>The OUT marker in this deck's track seconds, for the minimap bracket; null with no window.</summary>
     public double? TransitionEndSec => _transitionWindow?.EndSec;
 
     // ---- Song sections (see IDeckSectionMap) --------------------------------------------------
@@ -892,7 +915,7 @@ public sealed class DeckViewModel :
     public bool GridTuneActive => _editOpen;
 
     /// <summary>Live playback speed multiplier (1.0 = unity). Bound to the waveform so its visual width
-    /// compresses/stretches with the tempo fader and the half/double button.</summary>
+    /// compresses/stretches with the tempo fader.</summary>
     public double PlaybackSpeed => _playbackSpeed;
 
     /// <summary>Device pixels one waveform detail column is drawn across (from the waveform style options; fixed for the run).</summary>
@@ -908,9 +931,9 @@ public sealed class DeckViewModel :
     public DeckLoadState LoadState => _loadState;
 
     /// <summary>Opacity for the deck's Info component (disc, title, BPM, key, stem chips): dimmed while
-    /// the track is still loading, full once <see cref="DeckLoadState.Loaded"/>. The waveform component
-    /// stays at full opacity throughout.</summary>
-    public double InfoOpacity => LoadState == DeckLoadState.Loaded ? 1.0 : LoadingInfoOpacity;
+    /// the track is still loading, full once <see cref="DeckLoadState.Loaded"/>, or at once when the deck is waiting to
+    /// play it. The waveform component stays at full opacity throughout.</summary>
+    public double InfoOpacity => LoadState == DeckLoadState.Loaded || _playWaiting ? 1.0 : LoadingInfoOpacity;
 
     /// <summary>Info opacity while a track is loading/idle (0.3 = 70% transparent).</summary>
     private const double LoadingInfoOpacity = 0.3;

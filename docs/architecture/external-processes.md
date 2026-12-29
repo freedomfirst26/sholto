@@ -20,7 +20,7 @@ Work that runs outside the main process: the stem worker, ffmpeg and the PipeWir
 
 ## Threads and processes
 
-`sholto-stems` is a separate process. ffmpeg and the PipeWire tools (`pw-link`, `pw-top`, `pw-dump`, `pactl`), `busctl` (rtkit), `systemd-run`, `chrt` and `ionice` are called as commands.
+`sholto-stems` is a separate process. ffmpeg and the PipeWire tools (`pw-link`, `pw-top`, `pw-dump`, `pactl`), `busctl` (rtkit), `systemd-run`, `chrt` and `ionice` are called as commands. When Sholto is started from a terminal, `Sholto.Host` starts one `tail` that copies the error output file back to it and ends when Sholto does.
 
 - `Sholto.App.ExternalTools`: Called from background tasks; it spawns child processes.
 - `Sholto.StemWorker`: Its own process. CUDA when the optional GPU pack is installed, CPU otherwise.

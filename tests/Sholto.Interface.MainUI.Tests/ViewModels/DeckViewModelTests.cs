@@ -443,4 +443,26 @@ public class DeckViewModelTests
         Assert.True(late.IsScrubbing);
         Assert.Equal(5.0, late.MagneticGlowSec);
     }
+
+    [Fact]
+    public void A_deck_waiting_to_play_its_track_blinks_its_ring_and_shows_it_at_full_strength()
+    {
+        rig.Bus.Publish(new DeckPlayWaitingChanged(1, true, false));   // the other deck
+        Assert.False(rig.Deck.PlayWaiting);
+
+        rig.Bus.Publish(new DeckPlayWaitingChanged(0, true, true));
+        Assert.True(rig.Deck.PlayWaiting);
+        Assert.Equal(1.0, rig.Deck.DiscRingOpacity);
+        Assert.Equal(1.0, rig.Deck.InfoOpacity);
+        Assert.Contains(nameof(DeckViewModel.PlayWaiting), rig.Changed);
+        Assert.Contains(nameof(DeckViewModel.InfoOpacity), rig.Changed);
+
+        rig.Bus.Publish(new DeckPlayWaitingChanged(0, true, false));
+        Assert.Equal(0.35, rig.Deck.DiscRingOpacity);
+
+        rig.Bus.Publish(new DeckPlayWaitingChanged(0, false, false));
+        Assert.False(rig.Deck.PlayWaiting);
+        Assert.Equal(1.0, rig.Deck.DiscRingOpacity);
+        Assert.Equal(0.3, rig.Deck.InfoOpacity);
+    }
 }

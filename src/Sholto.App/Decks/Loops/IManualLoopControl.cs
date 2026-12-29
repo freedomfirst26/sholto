@@ -20,6 +20,10 @@ public interface IManualLoopControl
     /// with a loop running, jump to its start.</summary>
     void Reloop(int deck);
 
+    /// <summary>RELOOP / EXIT on one button: end the running loop; with none running, the same as
+    /// <see cref="Reloop"/>.</summary>
+    void ReloopOrExit(int deck);
+
     /// <summary>IN ADJUST / OUT ADJUST on or off (only with a loop running): the same edge again ends it, the other
     /// edge switches to it.</summary>
     void ToggleAdjust(int deck, LoopEdge edge);

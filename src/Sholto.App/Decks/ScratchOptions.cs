@@ -81,11 +81,8 @@ public sealed class ScratchOptions
     /// <summary>Tempo used by the Glance view to turn beats into seconds when the track has no analysed BPM.</summary>
     public double FallbackBpm { get; set; } = 120.0;
 
-    /// <summary>Vinyl brake only: below this speed-gap to rest, the brake switches from
-    /// constant friction to an exponential glide, so it draws out instead of stopping on a dime.</summary>
-    public double CoastKnee { get; set; } = 2.0;
-
-    /// <summary>Time constant of the vinyl brake's dying tail.</summary>
+    /// <summary>Time constant of the vinyl brake (pause while playing): it eases exponentially to rest, about 0.7 s from normal
+    /// speed.</summary>
     public double CoastTailTauSec { get; set; } = 0.175;
 
     // --- Diagnostics and recency ---------------------------------------------------
@@ -99,10 +96,4 @@ public sealed class ScratchOptions
     /// "actively being adjusted right now" (the IsScrubbing window, and the
     /// both-decks-jogging check the magnet uses).</summary>
     public TimeSpan ActiveJogWindow { get; set; } = TimeSpan.FromMilliseconds(250);
-
-    // --- Brake ----------------------------------------------------------------------
-
-    /// <summary>How long the vinyl brake (pause while playing) takes to spin a
-    /// deck at unity down to a stop.</summary>
-    public double BrakeSeconds { get; set; } = 0.45;
 }

@@ -52,7 +52,8 @@ public sealed class SetTempoTool(ICommandSender sender, IAppSnapshot snapshot, I
 
         if (IncomingRefusal(deck) is { } refusal) return new ToolOutcome(_replies.Error(refusal));
 
-        var neutral = NeutralBpm(tempo);
+        // The BPM with the fader in the middle.
+        var neutral = tempo.SourceBpm * tempo.BpmMultiplier;
         var lowest = neutral * (1 - tempo.TempoRange);
         var highest = neutral * (1 + tempo.TempoRange);
         // The ends of the range are reachable: rounding must not push them out.
@@ -81,16 +82,5 @@ public sealed class SetTempoTool(ICommandSender sender, IAppSnapshot snapshot, I
                 $"deck {deck + 1} is coming in on deck {2 - deck} and takes its tempo: wait for the transition to finish, or set deck {2 - deck}'s tempo",
             _ => null,
         };
-    }
-
-    /// <summary>The deck's BPM with the fader in the middle. Taken from the BPM the app reports now, with the fader's
-    /// share of the playback speed divided out: with a half/double override on, the app counts the multiplier in both
-    /// the speed and the BPM, so SourceBpm x multiplier is not the BPM the deck shows.</summary>
-    private double NeutralBpm(in DeckTempoChanged tempo)
-    {
-        var multiplier = tempo.BpmMultiplier > 0 ? tempo.BpmMultiplier : 1;
-        return tempo.EffectiveBpm > 0 && tempo.PlaybackSpeed > 0
-            ? tempo.EffectiveBpm / (tempo.PlaybackSpeed / multiplier)
-            : tempo.SourceBpm * multiplier;
     }
 }

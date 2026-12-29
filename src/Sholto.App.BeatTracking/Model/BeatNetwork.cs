@@ -11,33 +11,22 @@ namespace Sholto.App.BeatTracking.Model;
 
 /// <summary>The network: stem, three front-end blocks, a linear projection, six rotary transformer blocks, and a
 /// two-output head. Weights are shared and read-only, so concurrent windows are safe.</summary>
-public sealed class BeatNetwork : IBeatNetwork
+public sealed class BeatNetwork(BeatModelWeights weights, FrontendBlock[] blocks, PartialAttention[] attention,
+    FeedForward[] feedForward, IGemm gemm, IVectorMath math, int maxFrames) : IBeatNetwork
 {
     public const int Mels = 128;
     private const int Dim = 512;
     private const int StemBins = 32;
 
-    private readonly BeatModelWeights _weights;
-    private readonly FrontendBlock[] _blocks;
-    private readonly PartialAttention[] _attention;
-    private readonly FeedForward[] _feedForward;
-    private readonly IGemm _gemm;
-    private readonly IVectorMath _math;
+    private readonly BeatModelWeights _weights = weights;
+    private readonly FrontendBlock[] _blocks = blocks;
+    private readonly PartialAttention[] _attention = attention;
+    private readonly FeedForward[] _feedForward = feedForward;
+    private readonly IGemm _gemm = gemm;
+    private readonly IVectorMath _math = math;
     private readonly ActivationArena _arena = new();
 
-    public BeatNetwork(BeatModelWeights weights, FrontendBlock[] blocks, PartialAttention[] attention,
-        FeedForward[] feedForward, IGemm gemm, IVectorMath math, int maxFrames)
-    {
-        _weights = weights;
-        _blocks = blocks;
-        _attention = attention;
-        _feedForward = feedForward;
-        _gemm = gemm;
-        _math = math;
-        MaxFrames = maxFrames;
-    }
-
-    public int MaxFrames { get; }
+    public int MaxFrames { get; } = maxFrames;
 
     public void TrimMemory() => _arena.Clear();
 

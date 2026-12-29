@@ -16,4 +16,7 @@ public interface ILoadUndo
     /// <summary>Take the undoable load if it is still within the window, clearing it; null when there is none
     /// or it has lapsed.</summary>
     LoadRecord? Take();
+
+    /// <summary>The load on this deck failed and the deck is back as it was: there is nothing left to undo there.</summary>
+    void Forget(int deck);
 }

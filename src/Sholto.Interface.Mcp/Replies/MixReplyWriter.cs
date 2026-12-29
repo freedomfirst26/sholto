@@ -26,6 +26,11 @@ internal sealed class MixReplyWriter
         json.WriteLower("stage", transition.Stage);
         json.WriteDeckNumber("from_deck", idle ? NoDeck : transition.FromDeck);
         json.WriteDeckNumber("to_deck", idle ? NoDeck : transition.ToDeck);
+        json.WriteNumber("length_bars", transition.LengthBars);
+        // The marker bars_to_go and beats_to_go count to.
+        if (transition.Stage is TransitionStage.Armed or TransitionStage.PreRoll) json.WriteString("next_marker", "in");
+        else if (transition.Stage == TransitionStage.Running) json.WriteString("next_marker", "out");
+        else json.WriteNull("next_marker");
         json.WriteNumber("bars_to_go", transition.BarsToGo);
         json.WriteNumber("beats_to_go", transition.BeatsToGo);
         json.WriteLower("refusal", transition.Why);

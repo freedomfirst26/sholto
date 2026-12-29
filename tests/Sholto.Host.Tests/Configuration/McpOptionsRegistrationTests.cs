@@ -43,6 +43,14 @@ public sealed class McpOptionsRegistrationTests
         Assert.Equal(50, options.SearchLimitMax);
         Assert.Equal(0.05, options.SeekToleranceSeconds);
         Assert.Equal(0.05, options.TempoToleranceBpm);
+        Assert.Equal(10, options.MaxSongDetails);
+        Assert.Equal(50, options.MaxAnalyzeSongs);
+        Assert.Equal(100, options.MaxSetSongs);
+        Assert.Equal(20, options.SetListWaitSeconds);
+        Assert.Equal("screenshots", options.ScreenshotFolder);
+        Assert.Equal("sholto-", options.ScreenshotPrefix);
+        Assert.Equal(10, options.ScreenshotsKept);
+        Assert.Equal(10, options.ScreenshotWaitSeconds);
         Assert.EndsWith("mcp.sock", options.SocketPath);
     }
 }

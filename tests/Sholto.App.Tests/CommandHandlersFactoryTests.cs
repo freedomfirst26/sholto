@@ -1,5 +1,6 @@
 using Sholto.App.Tests.Decks;
 using Sholto.App.Tests.Performance;
+using Sholto.App.Tests.SetLists;
 using Sholto.App.Tests.TestDoubles;
 using Sholto.Data.Decks;
 using Sholto.Data.Folders;
@@ -16,9 +17,9 @@ namespace Sholto.App.Tests;
 
 public class CommandHandlersFactoryTests
 {
-    private static (RecordingCommandRegistry Registry, DataBus Bus) RegisterAll(bool rekordboxImport = true)
+    private static (RecordingCommandRegistry Registry, DataBus Bus) RegisterAll(bool rekordboxImport = true, bool setLists = true)
     {
-        var rig = new PerformanceRig(rekordboxImport: rekordboxImport);
+        var rig = new PerformanceRig(rekordboxImport: rekordboxImport, setLists: setLists);
         var bus = new DataBus(new ThrowingFailureSink());
         var cue = new CueRouting(rig.Core.Decks, new RecordingMasterCueOutput(), bus);
         var registry = new RecordingCommandRegistry();
@@ -26,7 +27,8 @@ public class CommandHandlersFactoryTests
         new CommandHandlersFactory(new ImmediateAppThread(), bus, new Sholto.App.Lifecycle.NullHintCounter(), Microsoft.Extensions.Options.Options.Create(new GlanceOptions()), new RecordingLogFactory(),
             Microsoft.Extensions.Options.Options.Create(new Sholto.App.Decks.BeatJumpOptions()),
             new Sholto.App.Recording.NullMixRecording()).Register(
-            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null);
+            registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle(), transition: null,
+            setPlayer: setLists ? new IdleSetPlayer() : null);
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new F9FakeMagnetSnap());
         // So is the chosen BPM, for the same reason (InputStackRegistrationTests in Sholto.Host.Tests covers the real one).
@@ -37,8 +39,15 @@ public class CommandHandlersFactoryTests
         registry.Register<SetMixRecordingFolder>(new IgnoredMixRecordingFolder());
         // The AI assistant switch is the host's own, registered beside it (AssistantAccessRegistrationTests in Sholto.Host.Tests).
         registry.Register<Sholto.Data.Assistant.SetAssistantAccess>(new IgnoredAssistantAccess());
+        // Problem reports are written by the App's handler, which the host registers on the bus with the logs folder (ProblemReportRegistrationTests in Sholto.Host.Tests).
+        registry.Register<Sholto.Data.ProblemReports.SaveProblemReport>(new Sholto.App.ProblemReports.ProblemReportHandler(
+            new ProblemReports.ScriptedReportWriter(), bus, new ImmediateAppThread(), new RecordingLogFactory()));
         // The phrase transition's command exists before its handler (plan Task 1 vs Task 9, which registers it in the input stack).
         registry.Register<Sholto.Data.Transitions.QueueTransition>(new PendingTransitionHandler());
+        // Its settings too: the host registers them with the queue command, from the performance stack.
+        registry.Register<Sholto.Data.Transitions.ChangeTransitionSettings>(new Sholto.App.Transitions.ChangeTransitionSettingsCommandHandler(
+            new Sholto.App.Transitions.TransitionSettingsStore(new Sholto.App.Transitions.TransitionSettingsFactory(
+                Microsoft.Extensions.Options.Options.Create(new Sholto.App.Transitions.TransitionOptions())), bus)));
         return (registry, bus);
     }
 
@@ -61,7 +70,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(108, commands.Count);
+        Assert.Equal(118, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

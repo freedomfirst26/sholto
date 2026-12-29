@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Test doubles and rigs shared by more than one test project (App.Tests, MainUI.Tests). -->
+  <!-- Test doubles and rigs shared by more than one test project (App.Tests, MainUI.Tests, Host.Tests). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -24,6 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Sholto.TestSupport.Logging\Sholto.TestSupport.Logging.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
+    <!-- OfflineEngine: the sound engine library itself, rendered with no sound card. -->
+    <ProjectReference Include="..\..\src\Sholto.App.Audio.Native\Sholto.App.Audio.Native.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
   </ItemGroup>
 

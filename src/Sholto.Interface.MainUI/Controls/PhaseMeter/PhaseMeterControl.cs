@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Sholto.Music;
 
 namespace Sholto.Interface.MainUI.Controls.PhaseMeter;
 
@@ -26,7 +27,7 @@ public sealed class PhaseMeterControl : Control
     private const double MinBeatsForTempo = 0.002;
 
     /// <summary>Beats in a bar, which sets the gauge's full scale.</summary>
-    public static readonly StyledProperty<int> BeatsPerBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(BeatsPerBar), 4);
+    public static readonly StyledProperty<int> BeatsPerBarProperty = AvaloniaProperty.Register<PhaseMeterControl, int>(nameof(BeatsPerBar), CommonTime.BeatsPerBar);
     public static readonly StyledProperty<bool> HasOffsetProperty = AvaloniaProperty.Register<PhaseMeterControl, bool>(nameof(HasOffset));
     public static readonly StyledProperty<double> OffsetBeatsProperty = AvaloniaProperty.Register<PhaseMeterControl, double>(nameof(OffsetBeats));
     public static readonly StyledProperty<double> OffsetMsProperty = AvaloniaProperty.Register<PhaseMeterControl, double>(nameof(OffsetMs));

@@ -138,7 +138,9 @@ public class ControllerModelTests
         var pressed = Assert.IsType<ControllerEvent.TransportCuePressed>(evt);
         Assert.Equal(expectedDeck, pressed.Deck);
         Assert.True(pressed.Shifted);
-        Assert.Null(mapping.Translate(new NoteEvent(channel, 0x48, 0, IsDown: false)));
+        // Its release is reported too: a CUE pressed before SHIFT and let go during it ends on this note.
+        Assert.Equal(new ControllerEvent.TransportCuePressed(expectedDeck, Shifted: true, Pressed: false),
+            mapping.Translate(new NoteEvent(channel, 0x48, 0, IsDown: false)));
     }
 
     // Captured on hardware 2026-09-05: lifting a hand off the platter top sends

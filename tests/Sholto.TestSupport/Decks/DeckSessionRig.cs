@@ -12,8 +12,10 @@ namespace Sholto.TestSupport.Decks;
 /// bus, built through the production <see cref="DeckSessionFactory"/>.</summary>
 internal sealed class DeckSessionRig
 {
-    public DeckSessionRig(IDeckPorts ports, int index = 0)
+    /// <param name="bus">The bus the session publishes on, to put both decks on one; null makes its own.</param>
+    public DeckSessionRig(IDeckPorts ports, int index = 0, DataBus? bus = null)
     {
+        Bus = bus ?? new DataBus(new ThrowingFailureSink());
         Ports = ports;
         Session = new DeckSessionFactory(
             new FixedDeckFactory(ports), new PhraseSectionAnalyzer(new BarFeatureExtractor(new PhraseSectionOptions()), new PhraseSectionLabeler(new PhraseSectionOptions()), new PhraseSectionOptions()), Clock, new ImmediateAppThread(), Bus, new RecordingLogFactory(), new NullAudioCallbackStamp()).Create(index);
@@ -23,7 +25,7 @@ internal sealed class DeckSessionRig
 
     public SettableFrameClock Clock { get; } = new();
 
-    public DataBus Bus { get; } = new(new ThrowingFailureSink());
+    public DataBus Bus { get; }
 
     public IDeckSession Session { get; }
 }

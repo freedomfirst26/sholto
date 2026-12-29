@@ -19,7 +19,6 @@ public sealed class DeckHotCues(
     private readonly HotCueOptions _options = options.Value;
     private readonly HotCue?[][] _cues = [new HotCue?[PadCount], new HotCue?[PadCount]];
     private readonly bool[] _cuesLoaded = new bool[IDecks.Count];
-    private readonly int[] _previewPad = [-1, -1];
     private readonly double[] _previewSec = new double[IDecks.Count];
     private IHotCueStore? _store;
 
@@ -45,13 +44,6 @@ public sealed class DeckHotCues(
         if (!session.IsLoaded || !_cuesLoaded[deck]) return;
         if (_cues[deck][pad] is { } cue) Jump(deck, pad, cue, session);
         else Set(deck, pad, session);
-    }
-
-    public bool LatchPreview(int deck)
-    {
-        if (_previewPad[deck] < 0) return false;
-        _previewPad[deck] = -1;   // the release now finds no preview: the deck plays on
-        return true;
     }
 
     public void Delete(int deck, int pad)
@@ -80,7 +72,8 @@ public sealed class DeckHotCues(
         var trackId = _saves.TrackIdOf(deck);
         var cue = old with { Mode = mode };
         _cues[deck][pad] = cue;
-        if (mode == HotCueTriggerMode.Play && _previewPad[deck] == pad) _previewPad[deck] = -1;   // no held preview left to undo
+        var preview = _decks.DeckFor(deck).Preview;
+        if (mode == HotCueTriggerMode.Play && preview.IsPad(pad)) preview.End();   // no held preview left to undo
         Publish(deck);
         if (trackId != Guid.Empty) _saves.Persist("mode", () => store.SetAsync(trackId, cue));
         MirrorToOtherDeck(deck, trackId);
@@ -131,16 +124,23 @@ public sealed class DeckHotCues(
 
     private void Jump(int deck, int pad, HotCue cue, IDeckSession session)
     {
+        // Still braking to a stop: the pad starts it again from the cue, as it does a deck that has stopped.
+        bool stopping = session.IsStopping;
+        if (stopping) session.EndScratch(keepPlaying: true);
         session.Transport.SeekRelative(cue.PositionSec - session.PlaybackSeconds);
         if (!session.IsPlaying)
         {
             session.TogglePlay();
             if (!session.IsPlaying) return;   // refused: not playable yet
         }
-        else if (_previewPad[deck] < 0) return;   // was playing: keep playing
-        // Play mode: the deck plays on, so there is no held preview for the release to undo.
-        if (cue.Mode == HotCueTriggerMode.Play) { _previewPad[deck] = -1; return; }
-        _previewPad[deck] = pad;
+        else if (!stopping && !session.Preview.IsOn) return;   // was playing: keep playing
+        // Play mode: the deck plays on, so there is no held preview for a release to undo.
+        if (cue.Mode == HotCueTriggerMode.Play)
+        {
+            session.Preview.End();
+            return;
+        }
+        session.Preview.TakeForPad(pad);
         _previewSec[deck] = cue.PositionSec;
     }
 
@@ -148,8 +148,8 @@ public sealed class DeckHotCues(
 
     private void Release(int deck, int pad, IDeckSession session)
     {
-        if (_previewPad[deck] != pad) return;
-        _previewPad[deck] = -1;
+        if (!session.Preview.IsPad(pad)) return;   // nothing previewed, or PLAY, CUE or another pad took the deck over
+        session.Preview.End();
         if (session.IsPlaying) session.TogglePlay();
         session.Transport.SeekRelative(_previewSec[deck] - session.PlaybackSeconds);
     }
@@ -170,7 +170,6 @@ public sealed class DeckHotCues(
     {
         _cuesLoaded[deck] = false;
         Array.Clear(_cues[deck]);
-        _previewPad[deck] = -1;
         Publish(deck);
     }
 

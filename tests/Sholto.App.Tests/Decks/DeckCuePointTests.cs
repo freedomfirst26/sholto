@@ -61,7 +61,7 @@ public class DeckCuePointTests
         _rig.Load(HotCueRig.Alpha, playheadSec: 0);
         _rig.CuePoint.Press(0, true);
 
-        Assert.True(_rig.CuePoint.LatchPreview(0));
+        Assert.True(_rig.Deck1.Preview.Latch());
         _rig.Park(5);
         _rig.CuePoint.Press(0, false);
 
@@ -102,13 +102,13 @@ public class DeckCuePointTests
         SetCueAt(10);
         _rig.CuePoint.Press(0, true);
 
-        Assert.True(_rig.CuePoint.LatchPreview(0));
+        Assert.True(_rig.Deck1.Preview.Latch());
         _rig.Park(12.3);
         _rig.CuePoint.Press(0, false);
 
         Assert.True(_rig.Deck1.IsPlaying);
         Assert.Equal(12.3, _rig.Deck1.PlaybackSeconds, 6);
-        Assert.False(_rig.CuePoint.LatchPreview(0));
+        Assert.False(_rig.Deck1.Preview.Latch());
     }
 
     [Fact]

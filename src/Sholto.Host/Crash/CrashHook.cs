@@ -6,6 +6,9 @@ namespace Sholto.Host.Crash;
 /// AppDomain handler too; the second sighting of the same exception object is not logged again.</summary>
 public sealed class CrashHook(ICrashSources sources, ICrashLogWriter writer, TextWriter console)
 {
+    private const string AppDomainSource = "AppDomain";
+    private const string UiThreadSource = "UI thread";
+
     private readonly ICrashSources _sources = sources;
     private readonly ICrashLogWriter _writer = writer;
     private readonly TextWriter _console = console;
@@ -13,10 +16,18 @@ public sealed class CrashHook(ICrashSources sources, ICrashLogWriter writer, Tex
 
     public void Install()
     {
-        _sources.AppDomainUnhandled += e => Log("AppDomain", e);
+        _sources.AppDomainUnhandled += e => Log(AppDomainSource, e);
         _sources.TaskUnobserved += e => Log("Background task", e);
-        _sources.UiThreadUnhandled += e => Log("UI thread", e);
+        _sources.UiThreadUnhandled += e => Log(UiThreadSource, e);
     }
+
+    /// <summary>True when <paramref name="line"/> is what the hook prints after it wrote the entry for an exception that
+    /// ends the process. (An unobserved task exception is written too, but the app carries on.)</summary>
+    public bool SaysFatalWasWritten(string line) =>
+        line.StartsWith(WrittenLine(AppDomainSource), StringComparison.Ordinal)
+        || line.StartsWith(WrittenLine(UiThreadSource), StringComparison.Ordinal);
+
+    private string WrittenLine(string source) => $"Sholto crashed ({source}); crash log written to ";
 
     private void Log(string source, Exception exception)
     {
@@ -25,7 +36,7 @@ public sealed class CrashHook(ICrashSources sources, ICrashLogWriter writer, Tex
             if (ReferenceEquals(Interlocked.Exchange(ref _lastLogged, exception), exception))
                 return;
             var path = _writer.Write(source, exception);
-            _console.WriteLine($"Sholto crashed ({source}); crash log written to {path}");
+            _console.WriteLine(WrittenLine(source) + path);
         }
         catch (Exception failure)
         {

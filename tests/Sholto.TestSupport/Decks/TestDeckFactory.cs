@@ -1,5 +1,5 @@
-using Sholto.App.Analysis.Stems;
 using Microsoft.Extensions.Options;
+using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Keys;
@@ -7,11 +7,12 @@ using Sholto.App.Analysis.Analyzers.Vocals;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stages;
+using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
-using Sholto.App.Audio.Effects;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.Data.Timing;
@@ -23,32 +24,26 @@ namespace Sholto.TestSupport.Decks;
 /// SholtoStackFactory wires it, except that every collaborator that would reach a
 /// subprocess, the database or a basic-analysis run is its inert stand-in
 /// (<see cref="NullExternalTool"/>, the Null* stores, an analysis provider that throws).
-/// The tests using it never run analysis, so none of those is reached. A test that loads a
-/// track (attached to an engine) can hand in its own <see cref="IPlaybackProviderFactory"/> to
-/// see the providers the deck builds.</summary>
+/// The tests using it never run analysis, so none of those is reached. Its decks play through the engine of an
+/// <see cref="OfflineEngine"/>: a test that loads a track hands one in and starts it.</summary>
 internal sealed class TestDeckFactory : IDeckFactory
 {
-    private readonly IPlaybackProviderFactory _providers;
-    private readonly bool _liveChain;
+    private readonly IDeckPlaybackFactory _playbacks;
 
-    /// <summary>Decks whose providers are the real ones at default options.</summary>
+    /// <summary>Decks whose output is not there: they can be asked for anything but a load.</summary>
     public TestDeckFactory()
-        : this(new PlaybackProviderFactoryBuilder().Build())
+        : this(new OfflineEngine())
     {
     }
 
-    public TestDeckFactory(IPlaybackProviderFactory providers)
+    /// <summary>Decks over a playback the test supplies.</summary>
+    public TestDeckFactory(IDeckPlaybackFactory playbacks)
     {
-        _providers = providers;
+        _playbacks = playbacks;
     }
 
-    /// <param name="liveChain">True builds the deck with the app's own chain (<see cref="DeckEffectFactory.DeckChain"/>: TRIM
-    /// first, as SholtoStackFactory wires it); false the bare effect chain, as before.</param>
-    public TestDeckFactory(IPlaybackProviderFactory providers, bool liveChain)
-    {
-        _providers = providers;
-        _liveChain = liveChain;
-    }
+    /// <summary>What basic analysis finds in a track these decks load; null (the default) makes it throw, as a deck that is never analysed does.</summary>
+    public Func<DecodedTrack, BasicAnalysis>? Finds { get; init; }
 
     public IDeckPorts Create()
     {
@@ -62,10 +57,11 @@ internal sealed class TestDeckFactory : IDeckFactory
             new FixedStemDevice(StemDevice.Cpu), new SemaphoreStemGate());
         var decks = new DeckFactory(
             decoder, stemStage, reporter,
-            new AnalysisProvider((_, _) =>
-                throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
+            new AnalysisProvider((track, _) => Finds is { } finds
+                ? Task.FromResult(finds(track))
+                : throw new NotImplementedException("TestDeckFactory decks never run basic analysis.")),
             new NullKeyAnalysisStore(), new NullVocalRegionEditStore(), new NullGridAdjustmentStore(), new KeyAnalyzer(Options.Create(new KeyAnalysisOptions())), new BeatgridFactory(),
-            _liveChain ? new DeckEffectFactoryBuilder().Build().DeckChain : new DeckEffectFactoryBuilder().Build().Chain, _providers,
+            _playbacks,
             new ImmediateAppThread(), Options.Create(new LoopOptions()), Options.Create(new KeyLockOptions()),
             Options.Create(new StemMixtureOptions()),
             new RecordingLogFactory());

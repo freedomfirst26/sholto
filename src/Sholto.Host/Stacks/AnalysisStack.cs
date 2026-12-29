@@ -28,11 +28,13 @@ public sealed class AnalysisStack(
     IAnalysisProvider provider,
     IKeyAnalysisStore keyStore,
     IVocalRegionEditStore vocalRegionEdits,
+    IVocalDetectionStore vocalDetections,
     IGridAdjustmentStore gridStore,
     IWaveformPeakAnalyzer peaks,
     IKeyFactory keyFactory,
     IKeyAnalyzer keyAnalyzer,
     IPhraseSectionAnalyzer songSegments,
+    IBarFeatureExtractor barFeatures,
     IVocalRegionAnalyzer vocalRegions,
     IBeatgridFactory beatgridFactory)
 {
@@ -41,11 +43,15 @@ public sealed class AnalysisStack(
     public IKeyAnalysisStore KeyStore { get; } = keyStore;
     /// <summary>Deferred store of the DJ's hand edits of the green vocal bars.</summary>
     public IVocalRegionEditStore VocalRegionEdits { get; } = vocalRegionEdits;
+    /// <summary>Deferred store of the vocal bars the stem step found.</summary>
+    public IVocalDetectionStore VocalDetections { get; } = vocalDetections;
     public IGridAdjustmentStore GridStore { get; } = gridStore;
     public IWaveformPeakAnalyzer Peaks { get; } = peaks;
     public IKeyFactory KeyFactory { get; } = keyFactory;
     public IKeyAnalyzer KeyAnalyzer { get; } = keyAnalyzer;
     public IPhraseSectionAnalyzer SongSegments { get; } = songSegments;
+    /// <summary>The per-bar features <see cref="SongSegments"/> is built on, for a song's energy per section.</summary>
+    public IBarFeatureExtractor BarFeatures { get; } = barFeatures;
     public IVocalRegionAnalyzer VocalRegions { get; } = vocalRegions;
     public IBeatgridFactory BeatgridFactory { get; } = beatgridFactory;
 }

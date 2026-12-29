@@ -119,7 +119,7 @@ public sealed class WaveformControl : Control
     public static readonly StyledProperty<bool> ClashNowProperty =
         AvaloniaProperty.Register<WaveformControl, bool>(nameof(ClashNow));
 
-    /// <summary>The phrase transition as this deck sees it (line, window, countdown), drawn over the clash layer in the
+    /// <summary>The phrase transition as this deck sees it (IN and OUT markers, countdown), drawn over the clash layer in the
     /// theme's transition colour; null draws nothing.</summary>
     public static readonly StyledProperty<WaveformTransitionWindow?> TransitionWindowProperty =
         AvaloniaProperty.Register<WaveformControl, WaveformTransitionWindow?>(nameof(TransitionWindow));

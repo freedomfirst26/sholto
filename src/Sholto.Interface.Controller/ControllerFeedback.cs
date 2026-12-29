@@ -12,7 +12,7 @@ namespace Sholto.Interface.Controller;
 
 /// <summary>Maps App state events to the controller's LEDs, and keeps the last value of each so the
 /// lights can be repainted. Which LED shows what lives here: play state is the PLAY LED (solid
-/// while playing, blinking with the end-of-track flash), IN and OUT are lit while a loop is engaged (IN blinks
+/// while playing, blinking with the end-of-track flash, and blinking on a deck that starts as soon as its track has loaded), IN and OUT are lit while a loop is engaged (IN blinks
 /// alone while a loop-in is pending, and the edge being adjusted with the jog blinks while the other stays lit), PLAY
 /// on the deck queued for a phrase transition blinks with the transition's blink phase until the line (then returns
 /// to the deck's play state), the track-loaded light follows the deck holding a track, each channel meter follows the deck's post-fader level, the cue buttons light with headphone/master
@@ -29,7 +29,8 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
       IEventHandler<HeadphoneCueChanged>, IEventHandler<MasterCueChanged>, IEventHandler<PadPageChanged>,
       IEventHandler<InspectModeChanged>, IEventHandler<DeckHotCuesChanged>,
       IEventHandler<DeckCueLightChanged>, IEventHandler<DeckLoopChanged>, IEventHandler<DeckContentChanged>,
-      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>
+      IEventHandler<DeckLevelChanged>, IEventHandler<TransitionChanged>, IEventHandler<DeckKeyLockChanged>,
+      IEventHandler<DeckPlayWaitingChanged>
 {
     private const int Decks = 2;
     private const int PadsPerPage = 8;
@@ -63,6 +64,9 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     // The deck whose PLAY blinks because it is queued for a phrase transition (-1 = none), and the blink phase.
     private int _queuedDeck = -1;
     private bool _queueFlashOn;
+    // Decks that start when their track lands, and the blink phase of each.
+    private readonly bool[] _waiting = new bool[Decks];
+    private readonly bool[] _waitFlashOn = new bool[Decks];
     private bool _inspecting;
     private readonly List<IDisposable> _subscriptions = [];
 
@@ -70,6 +74,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
     {
         Unsubscribe();
         _subscriptions.Add(_subscriber.Subscribe<DeckPlayStateChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckPlayWaitingChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StemMuteChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<HeadphoneCueChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<MasterCueChanged>(this));
@@ -145,8 +150,17 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         var previous = _queuedDeck;
         _queuedDeck = queued;
         _queueFlashOn = e.FlashOn;
-        if (previous >= 0 && previous != queued) _surface.SetPlayLight(previous, _play[previous]);
+        if (previous >= 0 && previous != queued) _surface.SetPlayLight(previous, PlayLight(previous));
         if (queued >= 0) _surface.SetPlayLight(queued, _queueFlashOn);
+    }
+
+    /// <summary>PLAY was pressed while the deck's track loads: PLAY blinks until the track lands and starts.</summary>
+    public void Handle(in DeckPlayWaitingChanged e)
+    {
+        if (!InRange(e.Deck)) return;
+        _waiting[e.Deck] = e.Waiting;
+        _waitFlashOn[e.Deck] = e.FlashOn;
+        _surface.SetPlayLight(e.Deck, PlayLight(e.Deck));
     }
 
     public void Handle(in DeckLoopChanged e)
@@ -284,8 +298,10 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         _subscriptions.Clear();
     }
 
-    /// <summary>PLAY's light: the queue blink on the queued deck, else the deck's play state.</summary>
-    private bool PlayLight(int deck) => deck == _queuedDeck ? _queueFlashOn : _play[deck];
+    /// <summary>PLAY's light: the blink of a deck waiting for its track, else the queue blink on the queued deck, else the deck's
+    /// play state.</summary>
+    private bool PlayLight(int deck) =>
+        _waiting[deck] ? _waitFlashOn[deck] : deck == _queuedDeck ? _queueFlashOn : _play[deck];
 
     private bool InRange(int deck) => deck is >= 0 and < Decks;
 }

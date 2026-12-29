@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Sholto.App.Analysis.Pooling;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Timing;
@@ -12,10 +14,14 @@ using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.ToolBoundary;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
+using Sholto.Data.ProblemReports;
 using Sholto.Data.Recording;
+using Sholto.Data.Surface;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.App.Audio.Dropouts;
+using Sholto.App.Audio.Native;
+using Sholto.Data.Health;
 using Sholto.App.Audio.Recording;
 using Sholto.App.ExternalTools.Discovery;
 using Sholto.App.ExternalTools.Processes;
@@ -24,15 +30,19 @@ using Sholto.App.Storage.Backup;
 using Sholto.Interface.Controller.Midi;
 using Sholto.Interface.Keyboard;
 using Sholto.App;
+using Sholto.App.Decks;
 using Sholto.App.Lifecycle;
 using Sholto.App.Lifecycle.Folders;
 using Sholto.App.Mixer;
 using Sholto.App.Performance;
+using Sholto.App.ProblemReports;
 using Sholto.App.Recording;
+using Sholto.App.SetLists;
 using Sholto.App.Settings;
 using Sholto.App.Storage.Database;
 using Sholto.App.SystemResources;
 using Sholto.Interface.Mcp;
+using Sholto.Interface.MainUI.Capture;
 using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Lifecycle;
 using Sholto.Interface.MainUI.Theming;
@@ -47,15 +57,31 @@ using Sholto.Host.Logging;
 namespace Sholto.Host.Stacks;
 
 /// <summary>Builds the app. <paramref name="logsFolder"/> is the data folder's logs directory, where the daily log
-/// file is written beside the crash logs.</summary>
-public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFactory
+/// file is written beside the crash logs. <paramref name="start"/> is what <c>Main</c> found out before; null in tests
+/// that compose the app without it.</summary>
+public sealed class AppStackFactory(ICrashLogLocator logsFolder, StartFacts? start = null,
+    IEngineLibraryFileFactory? engineLibrary = null) : IAppStackFactory
 {
     private const string SettingsFolderName = "sholto";
     private const string SettingsFileName = "settings.json";
 
     private readonly ICrashLogLocator _logsFolder = logsFolder;
+    private readonly StartFacts _start = start ?? new StartFacts("unknown", "unknown", new LastRun(false, []));
+    // The library beside the program; a test hands in another to make it missing.
+    private readonly IEngineLibraryFileFactory _engineLibrary =
+        engineLibrary ?? new EngineLibraryFileFactory(AppContext.BaseDirectory);
 
-    public AppStack Create()
+    /// <summary>What Avalonia runs: the app, or, without a usable sound engine, the window that says so. That is
+    /// decided before the database and the controller are opened.</summary>
+    public IApplicationStartup CreateStartup() => Compose() is { } app
+        ? new SholtoStartup(app)
+        : new SoundEngineMissingStartup(new ThemeStackFactory(new ConsoleLogFactory(Console.Out)), new ThemeBrushesFactory());
+
+    /// <exception cref="InvalidOperationException">The sound engine cannot be used.</exception>
+    public AppStack Create() =>
+        Compose() ?? throw new InvalidOperationException("the sound engine cannot be used; the log says why");
+
+    private AppStack? Compose()
     {
         // One KeyFactory, shared by the analysis stack and the storage's
         // database factory (which builds the key serializer).
@@ -63,7 +89,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // The app's one log factory: every logging assembly's entry type below gets it. Each line goes to the console
         // and, UTC-stamped, to today's sholto-<date>.log in the logs folder (written off-thread; flushed at exit).
         var logNames = new DailyLogNames();
-        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System, logNames);
+        var logFile = new DailyLogFile(_logsFolder, TimeProvider.System, logNames, Environment.ProcessId);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => logFile.Dispose();
         var logs = new TeeLogFactory(new ConsoleLogFactory(Console.Out), logFile);
         var options = new SholtoOptions(logs, new FeatureOptionsReader(logs, new FeatureOptionsFactory(), Path.Combine(
@@ -71,6 +97,21 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Old daily log files go in the background, so start-up never waits on the disk.
         var logRetention = new LogFileRetention(_logsFolder, TimeProvider.System, logNames, options.LogFile);
         _ = Task.Run(logRetention.Prune);
+        // What Sholto runs on, and what became of the last run: first in the log, read off the start-up path.
+        var systemSummary = new LinuxSystemSummary(_start.Version, _start.Renderers, "/", Environment.GetEnvironmentVariable);
+        var systemLog = logs.Create("System");
+        foreach (var note in _start.LastRun.Notes)
+            systemLog.Warn(note);
+        _ = Task.Run(() =>
+        {
+            foreach (var line in systemSummary.Lines())
+                systemLog.Info(line);
+        });
+        // The sound engine, before anything is opened: there is no app without it.
+        var native = new NativeAudioFactory(options.GainStaging, options.Varispeed, options.KeyLock, options.Loop, options.Trim,
+            options.EffectDrive, options.PadEffect, options.AudioTiming, options.MixRecording, _engineLibrary.Create(), logs)
+            .Create();
+        if (native.Audio is not { } sound) return null;
         // The app thread (the UI thread), shared by the decks, the entities and the input stack.
         var appThread = new AvaloniaAppThread();
         var toolOutcomes = new ToolOutcomeFactory();
@@ -90,10 +131,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.BackgroundWork, linux ? new LinuxBackgroundToolProbe(Environment.GetEnvironmentVariable) : new NoBackgroundToolProbe());
         var batchPauser = new BatchProcessPauser(playbackActivity, batchContext,
             linux ? new LinuxProcessTreeSignaller() : new NullProcessTreeSignaller(), options.BackgroundWork, logs.Create("Batch"));
-        var audioPromoter = new AudioThreadPromoter(threadScheduling,
-            linux ? new RtkitRealtimeKit() : new NullRealtimeKit(), options.AudioPriority, logs.Create("AudioPriority"));
-        // One stamp: the audio callback writes it, the deck sessions read it to anchor the playhead in time.
-        var callbackStamp = new AudioCallbackStamp();
+        IRealtimeKit realtimeKit = linux ? new RtkitRealtimeKit() : new NullRealtimeKit();
         // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
         var gpuPack = new GpuPackFolderFactory().Create();
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
@@ -102,6 +140,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // One pool of track-sized sample arrays for the app's life: the track loader and the stem decoder rent from it, the
         // decks hand arrays back when a track comes off, so loading does not make the GC pause the playing deck.
         var samplePool = new BufferPool<float>(options.BufferPool);
+        var storage = new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs);
         var stackFactory = new SholtoStackFactory(
             new ExternalToolStackFactory(
                 new ExternalToolFinderFactory(),
@@ -115,23 +154,38 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
                 batchPauser),
             new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, options.VocalRegion, backgroundWork, logs),
             beatTracking.Analyzer,
-            new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs),
+            storage,
             appThread,
             options.Loop,
-            options.Varispeed,
             options.KeyLock,
             options.StemMixture,
-            options.PadEffect,
-            options.Trim,
-            options.EffectDrive,
             backgroundWork,
             batchContext,
             backgroundCommands,
             logs,
-            samplePool);
+            samplePool,
+            options.Feature.Value.SetLists,
+            sound.Decks,
+            sound.Outputs);
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
+        // Settings ▸ Save a problem report…: a zip of the logs, made only when the DJ asks and never sent.
+        if (_start.LastRun.Crashed)
+            bus.Publish(new LastRunCrashed());
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        bus.Register(new ProblemReportHandler(
+            new ProblemReportWriter(
+                new ProblemReportFiles(_logsFolder.LogsFolder,
+                [
+                    new LogFileKind(logNames.SearchPattern, options.ProblemReport.Value.DailyLogs),
+                    new LogFileKind(CrashLogNotice.SearchPattern, options.ProblemReport.Value.CrashLogs),
+                    new LogFileKind(new RunErrorFileNames().SearchPattern, options.ProblemReport.Value.ErrorOutputs),
+                ]),
+                systemSummary, new PersonalDetailsFilter(home, Environment.UserName),
+                new ReportFolders(home, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)),
+                TimeProvider.System, options.ProblemReport),
+            bus, appThread, logs));
         // The hint count is asked while the window is being built (the faceplate dock's hint policy), before the
         // input stack registers the other handlers, so it is answered from here.
         var hintCounter = new HintCounter(stack.LibraryDatabase, logs);
@@ -143,10 +197,8 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
         // Its frame clock, shared by the entities and the input stack.
         var frameClock = new DispatcherFrameClock();
         // MASTER CUE reaches the audio engine through this once the engine exists.
-        var masterCueOutput = new MasterCueOutput(new EqualPowerCrossfade());
-        // The mix recording's master tap: one for the app's life, so every router the engine builds (one per
-        // output-device switch) feeds the same recording.
-        var mixRecorder = new MixRecorder();
+        var crossfade = new EqualPowerCrossfade();
+        var masterCueOutput = new MasterCueOutput(crossfade);
         // Where recordings go: the DJ's chosen folder (remembered), else the default; it answers SetMixRecordingFolder.
         var mixRecordingPaths = new MixRecordingPaths(options.MixRecording);
         var mixRecordingFolder = new MixRecordingFolder(
@@ -154,15 +206,18 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             mixRecordingPaths, bus, appThread, logs);
         bus.Register<SetMixRecordingFolder>(mixRecordingFolder);
         mixRecordingFolder.Start();
+        // SHOLTO_ASSISTANT_SCREENSHOTS=1 → the assistant has a screenshot tool, for working on Sholto itself.
+        bool assistantScreenshots = Environment.GetEnvironmentVariable("SHOLTO_ASSISTANT_SCREENSHOTS") == "1";
         // The AI assistant switch: it answers SetAssistantAccess and owns the MCP adapter. It listens to nobody until
         // SholtoStartup starts it.
         var assistantAccess = new AssistantAccessSwitch(
-            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions),
+            new McpAdapterFactory(bus, bus, bus, appThread, frameClock, options.Mcp, logs, TimeProvider.System, options.Feature.Value.PhraseTransitions,
+                options.Feature.Value.SetLists, assistantScreenshots),
             stack.LibraryDatabase,
             new PersistedSwitch(new PersistedChoice(new SettingPreference(stack.LibraryDatabase, SettingsKeys.AssistantAccess), appThread, logs.Create("AssistantAccess"))),
             options.Feature.Value.Mcp, bus, logs.Create("AssistantAccess"));
         bus.Register(assistantAccess);
-        var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
+        var mixRecording = new MixRecording(sound.MixRecorder, sound.RecordingRings,
             mixRecordingPaths, mixRecordingFolder, new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
         // CPU and memory headroom for the top bar's resources dot. Only Linux can be read; elsewhere the null sampler never
@@ -187,7 +242,7 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             : new NoPipeWireXrunMonitor();
         // The audio callback timing: logged once a minute, watched for late callbacks, and readable on demand (the system report asks).
         var timingReporter = new AudioTimingSourceReporter(new DropoutWatchingTimingReporter(
-            new AudioTimingReporter(options.AudioTiming, logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
+            new AudioTimingReporter(options.AudioTiming, new RuntimeStopWatcher(), logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
         bus.Register<GetAudioTiming, AudioTimingReading>(new AudioTimingQueryHandler(timingReporter));
         var coreFactory = new CoreFactory(
             stack.TrackScanner, stack.AnalysisStack.KeyStore, stack.ToolStack.StemCache, stack.AnalysisStack.Reporter,
@@ -196,6 +251,9 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             options.ManualLoop, options.MemoryCue,
             // Behind Features.RekordboxImport: off, the core builds no import, so nothing handles its command.
             options.Feature.Value.RekordboxImport ? options.RekordboxImport : null, options.AutoGain, options.Magnetism, samplePool,
+            // Behind Features.SetLists: off, the core builds no set list stack, so nothing handles its commands.
+            options.Feature.Value.SetLists ? options.SetList : null, options.Transition,
+            new SectionLayoutFactory(stack.AnalysisStack.SongSegments, logs.Create("SongProfiles")), stack.AnalysisStack.BarFeatures, TimeProvider.System,
             new BatchScheduling(backgroundWork, playbackActivity, batchContext, options.BackgroundWork), playbackActivity);
         var lifecycleFactory = new AppLifecycleFactory(
             stack.LibraryDatabase, stack.ThemePreference, stack.MusicDirPreference, stack.AnalysisDirPreference,
@@ -203,23 +261,28 @@ public sealed class AppStackFactory(ICrashLogLocator logsFolder) : IAppStackFact
             new FolderCheck(options.AnalysisFolder), stack.OutputDevicePreference,
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
-            stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, options.GainStaging, audioPromoter, callbackStamp), logs, mixRecorder,
-                options.AudioOutput, timingReporter),
-                [stack.FlacStrategy],
-            stack.PipeWireRouter, stack.DeckFormat, masterCueOutput, stack.ToolStack.Check, appThread, bus,
+            stack.OutputEnumerator, sound.CreateEngineFactory(options.AudioOutput, options.AudioTiming, timingReporter, options.AudioPriority,
+                threadScheduling, realtimeKit, frameClock, appThread, bus),
+            stack.PipeWireRouter, masterCueOutput, stack.ToolStack.Check, appThread, bus,
             // The two environment overrides and the legacy default stem root, read here and nowhere else.
             Environment.GetEnvironmentVariable("SHOLTO_MUSIC_DIR"),
             Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable),
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).Linux().CacheRoot,
             logs);
+        // The MCP screenshot tool's picture of the window. Not behind Features.Mcp: the AI assistant switch can let an assistant in later.
+        if (assistantScreenshots)
+            bus.Register<CaptureMainWindow, Task<WindowPicture?>>(new MainWindowCapture(
+                () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow));
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs, callbackStamp);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, options.ModalBlur, logs,
+            sound.CallbackStamp);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording),
                 new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
+                new SetPlayerFactory(), logs),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs),
             assistantAccess, logs);
     }

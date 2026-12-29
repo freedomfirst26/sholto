@@ -41,4 +41,12 @@ public class RideAlongProjectorTests
         Assert.Null(_projector.Project(Changed(TransitionStage.Armed), 1, 20, new DeckBarClock(0, 0), _outgoing));
         Assert.Null(_projector.Project(Changed(TransitionStage.Armed), 1, 20, _incoming, new DeckBarClock(0, 0)));
     }
+
+    /// <summary>A set list's planned join can be a hundred bars away: until it is near the deck shows its own playhead.</summary>
+    [Fact]
+    public void No_projection_while_a_planned_join_is_still_far()
+    {
+        Assert.Null(_projector.Project(Changed(TransitionStage.Armed) with { BarsToGo = 34 }, 1, 20, _incoming, _outgoing));
+        Assert.NotNull(_projector.Project(Changed(TransitionStage.Armed) with { BarsToGo = 33 }, 1, 20, _incoming, _outgoing));
+    }
 }

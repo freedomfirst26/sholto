@@ -17,8 +17,6 @@ public class TransitionIconsTests
     [InlineData("TransitionClockIcon")]
     [InlineData("TransitionMixIcon")]
     [InlineData("TransitionPencilIcon")]
-    [InlineData("TransitionBlendIcon")]
-    [InlineData("TransitionCutIcon")]
     [InlineData("TransitionRefusedIcon")]
     public void Every_icon_resolves(string key)
     {

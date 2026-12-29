@@ -17,9 +17,11 @@ using Sholto.Data.Tracklist;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.PhraseTransitions;
+using Sholto.Interface.MainUI.SetLists;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
+using Sholto.Interface.MainUI.ViewModels.ProblemReports;
 using Sholto.Interface.MainUI.ViewModels.RekordboxImport;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -43,7 +45,9 @@ public sealed class MainViewModel :
     IEventHandler<TrackAddedToCrate>,
     IEventHandler<TrackListSavedAsCrate>,
     IEventHandler<TrackLoadFailed>,
+    IEventHandler<DeckNotReady>,
     IEventHandler<SystemCheckReported>,
+    IEventHandler<AudioEngineNotice>,
     IEventHandler<TrackListAnalysisProgressChanged>,
     IEventHandler<AutoGainChanged>
 {
@@ -89,6 +93,19 @@ public sealed class MainViewModel :
     /// <summary>The load warning on the main window: shown only while the overlay is closed, since the
     /// overlay carries its own copy.</summary>
     public bool ShowLoadWarning => LoadFeedback.HasWarning && !Glance.IsOpen;
+
+    /// <summary>The load warning lies across the deck it is about.</summary>
+    public bool ShowLoadWarningOnDeck1 => ShowLoadWarning && LoadFeedback.WarningDeck == 0;
+
+    /// <summary>See <see cref="ShowLoadWarningOnDeck1"/>.</summary>
+    public bool ShowLoadWarningOnDeck2 => ShowLoadWarning && LoadFeedback.WarningDeck == 1;
+
+    private void NotifyLoadWarning()
+    {
+        Notify(nameof(ShowLoadWarning));
+        Notify(nameof(ShowLoadWarningOnDeck1));
+        Notify(nameof(ShowLoadWarningOnDeck2));
+    }
 
     /// <summary>Load the currently-selected library row into the given deck. Used by Enter in the search
     /// overlay AND by the 1 / 2 hotkeys / FLX-4 LOAD buttons (which send the same command): the headless
@@ -144,6 +161,12 @@ public sealed class MainViewModel :
         set => _faceplate.IsFaceplateOpen = value;
     }
 
+    /// <summary>False while the controller in use has no picture in the guide.</summary>
+    public bool IsGuideAvailable => _faceplate.IsGuideAvailable;
+
+    /// <summary>The guide button's hover text.</summary>
+    public string GuideTooltip => IsGuideAvailable ? "Controller guide" : $"No picture of the {_controllerName} yet";
+
     /// <summary>Brief confirmation text (e.g. "Added to Warmup Set"); null = hidden.</summary>
     public string? Toast => _toast.Toast;
     public bool HasToast => _toast.HasToast;
@@ -180,6 +203,23 @@ public sealed class MainViewModel :
     /// <summary>A track could not be loaded: the deck stays usable; say so.</summary>
     void IEventHandler<TrackLoadFailed>.Handle(in TrackLoadFailed e) =>
         _toast.Show($"Couldn't load {e.Title} · Deck {e.Deck + 1}");
+
+    /// <summary>A press the deck was not ready for: say what is missing, once while it shows (a turned knob asks many times).</summary>
+    void IEventHandler<DeckNotReady>.Handle(in DeckNotReady e)
+    {
+        var text = e.Reason switch
+        {
+            DeckNotReadyReason.Empty => $"Deck {e.Deck + 1} is empty",
+            DeckNotReadyReason.LoadFailed => $"Deck {e.Deck + 1} has no song: it couldn't be loaded",
+            DeckNotReadyReason.NoStems => $"Deck {e.Deck + 1} has no stems yet: loops need them",
+            _ => $"Deck {e.Deck + 1} is still loading",
+        };
+        if (_toast.Toast != text) _toast.Show(text);
+    }
+
+    /// <summary>Something about the sound engine: say it, and offer the Settings panel, which keeps it.</summary>
+    void IEventHandler<AudioEngineNotice>.Handle(in AudioEngineNotice e) =>
+        _toast.Show(e.Message, "Open Settings", OpenSettings);
 
     /// <summary>The top bar's record button and elapsed time.</summary>
     public MixRecordingViewModel MixRecording { get; }
@@ -275,6 +315,35 @@ public sealed class MainViewModel :
     /// half empty and half full.</summary>
     public bool ShowTrackListEmpty => TrackList.IsEmpty && Tracks.Count == 0;
 
+    private readonly SetListViewModel? _setLists;
+
+    /// <summary>The set lists; null while <c>Features.SetLists</c> is off, and then nothing of them is on screen.</summary>
+    public SetListViewModel? SetLists
+    {
+        get => _setLists;
+        init
+        {
+            _setLists = value;
+            if (value is null) return;
+            value.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(SetListViewModel.IsShown)) return;
+                Notify(nameof(ShowSetList));
+                Notify(nameof(ShowTrackListRows));
+            };
+            value.Notice += text => _toast.Show(text);
+            value.EditJoinRequested += join => TransitionEditor.OpenJoin(new JoinEdit(join.SongsText, join.Settings, join.Window.LengthBars, join.Choose));
+        }
+    }
+
+    public bool HasSetLists => SetLists is not null;
+
+    /// <summary>The list area shows a set, not the Track List.</summary>
+    public bool ShowSetList => SetLists is { IsShown: true };
+
+    /// <summary>The Track List with its strip, column headers and watermark: it is not empty and no set covers it.</summary>
+    public bool ShowTrackListRows => !ShowTrackListEmpty && !ShowSetList;
+
     public bool LibraryUnreachableVisible => !string.IsNullOrEmpty(_libraryUnreachablePath);
 
     void IEventHandler<LibraryUnreachableChanged>.Handle(in LibraryUnreachableChanged e)
@@ -289,20 +358,39 @@ public sealed class MainViewModel :
     /// supervisor keeps trying, so "Reconnect USB" is a prompt to unplug/replug
     /// when auto-recovery can't (device fully gone from the bus).</summary>
     private bool _controllerConnected;
+    private string? _controllerName;
+    private bool _controllerExperimental;
     public bool ControllerConnected => _controllerConnected;
 
     void IEventHandler<DeviceConnectionChanged>.Handle(in DeviceConnectionChanged e)
     {
+        if (_controllerName != e.DeviceName || _controllerExperimental != e.IsExperimental)
+        {
+            _controllerName = e.DeviceName;
+            _controllerExperimental = e.IsExperimental;
+            _faceplate.FollowDevice(e.DeviceName);
+            Notify(nameof(GuideTooltip));
+            Notify(nameof(ControllerStatusText));
+            Notify(nameof(IsControllerLabelShown));
+        }
         if (_controllerConnected == e.Connected) return;
         _controllerConnected = e.Connected;
         Notify(nameof(ControllerConnected));
         Notify(nameof(ControllerStatusText));
+        Notify(nameof(IsControllerLabelShown));
         // Red outranks amber: a dropped USB is urgent and fixable in seconds,
         // a missing tool needs an install and a restart. So the amber flag has
         // to be re-evaluated whenever the controller flips.
         Notify(nameof(SystemDegraded));
     }
-    public string ControllerStatusText => _controllerConnected ? "Controller" : "Reconnect USB";
+    public string ControllerStatusText =>
+        !_controllerConnected ? "Reconnect USB"
+        : _controllerExperimental ? $"{_controllerName} (experimental)"
+        : "Controller";
+
+    /// <summary>Connected is just the green dot; words appear to ask for a reconnect, or to say that support for this
+    /// controller is experimental.</summary>
+    public bool IsControllerLabelShown => !_controllerConnected || _controllerExperimental;
 
     // ---- Boot-time tool check: amber dot + system report ------------------------
 
@@ -354,19 +442,22 @@ public sealed class MainViewModel :
     /// and shows what came across.</summary>
     public RekordboxImportViewModel RekordboxImport { get; }
 
+    /// <summary>The "Save a problem report" modal (Settings ▸ Save a problem report…, or the toast after a crash).</summary>
+    public ProblemReportViewModel ProblemReport { get; }
+
     /// <summary>Whether Settings lists Import rekordbox library… (<c>Features.RekordboxImport</c>, off by default). It is
     /// the import's only way in: off, no import runs, so <see cref="RekordboxImport"/> never opens.</summary>
     public bool ShowRekordboxImport { get; init; }
 
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
-    /// picker, system report, layout wizard, settings, folders, rekordbox import, track actions, and last the tour menu when there is a
+    /// picker, system report, layout wizard, settings, folders, rekordbox import, problem report, transition editor, track actions, and last the tour menu when there is a
     /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
     /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(10) { OutputPicker };
+            var modals = new List<IModal>(12) { OutputPicker };
             if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
@@ -374,6 +465,8 @@ public sealed class MainViewModel :
             modals.Add(Settings);
             modals.Add(Folders);
             modals.Add(RekordboxImport);
+            modals.Add(ProblemReport);
+            modals.Add(TransitionEditor);
             modals.Add(TrackActions);
             if (Tutorial is not null) modals.Add(Tutorial.Menu);
             return modals;
@@ -458,6 +551,7 @@ public sealed class MainViewModel :
                          SettingsViewModel settings,
                          FoldersViewModel folders,
                          RekordboxImportViewModel rekordboxImport,
+                         ProblemReportViewModel problemReport,
                          TrackListViewModel trackList,
                          IToastViewModel toast,
                          MixRecordingViewModel mixRecording,
@@ -468,22 +562,26 @@ public sealed class MainViewModel :
                          IFaceplateGuideCoordinator faceplate,
                          PhaseMeterViewModel phaseMeter,
                          VocalClashViewModel vocalClash,
-                         TransitionChipViewModel transitionChip)
+                         TransitionChipViewModel transitionChip,
+                         TransitionEditorViewModel transitionEditor)
     {
         TransitionChip = transitionChip;
+        TransitionEditor = transitionEditor;
+        TransitionChip.EditRequested += TransitionEditor.Open;
         PhaseMeter = phaseMeter;
         VocalClash = vocalClash;
         TrackList = trackList;
         TrackList.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(TrackListViewModel.IsEmpty)) Notify(nameof(ShowTrackListEmpty));
+            if (e.PropertyName == nameof(TrackListViewModel.IsEmpty)) NotifyTrackListEmpty();
         };
-        rows.Items.CollectionChanged += (_, _) => Notify(nameof(ShowTrackListEmpty));
+        rows.Items.CollectionChanged += (_, _) => NotifyTrackListEmpty();
         WaveformStyle = waveformStyle;
         LayoutWizard = layoutWizard;
         Settings = settings;
         Folders = folders;
         RekordboxImport = rekordboxImport;
+        ProblemReport = problemReport;
         _themes = themes;
         _sender = sender;
         _rows = rows;
@@ -522,11 +620,11 @@ public sealed class MainViewModel :
         {
             if (e.PropertyName != nameof(GlanceViewModel.IsOpen)) return;
             Notify(nameof(IsSearchOpen));
-            Notify(nameof(ShowLoadWarning));
+            NotifyLoadWarning();
         };
         LoadFeedback.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(LoadFeedbackViewModel.HasWarning)) Notify(nameof(ShowLoadWarning));
+            if (e.PropertyName == nameof(LoadFeedbackViewModel.HasWarning)) NotifyLoadWarning();
         };
         WireOutputPicker();
 
@@ -548,7 +646,9 @@ public sealed class MainViewModel :
         subscriber.Subscribe<TrackAddedToCrate>(this);
         subscriber.Subscribe<TrackListSavedAsCrate>(this);
         subscriber.Subscribe<TrackLoadFailed>(this);
+        subscriber.Subscribe<DeckNotReady>(this);
         subscriber.Subscribe<SystemCheckReported>(this);
+        subscriber.Subscribe<AudioEngineNotice>(this);
         subscriber.Subscribe<TrackListAnalysisProgressChanged>(this);
     }
 
@@ -561,6 +661,12 @@ public sealed class MainViewModel :
         set => _themes.Choose(value);
     }
 
+    private void NotifyTrackListEmpty()
+    {
+        Notify(nameof(ShowTrackListEmpty));
+        Notify(nameof(ShowTrackListRows));
+    }
+
     private void OnThemeShown()
     {
         Notify(nameof(Theme));
@@ -570,6 +676,7 @@ public sealed class MainViewModel :
         _rows.RefreshThemeBindings();
         Deck1.RefreshThemeBindings();
         Deck2.RefreshThemeBindings();
+        SetLists?.RefreshThemeBindings();
     }
 
     /// <summary>Apply the theme saved last time, if the catalog still has one of that name. Not a user
@@ -700,6 +807,9 @@ public sealed class MainViewModel :
 
     /// <summary>The phrase-transition countdown chip in the sync strip.</summary>
     public TransitionChipViewModel TransitionChip { get; }
+
+    /// <summary>How the queued phrase transition sounds; the chip's pencil opens it.</summary>
+    public TransitionEditorViewModel TransitionEditor { get; }
 
     /// <summary>Notifying mirrors of the magnet link the App publishes (<see cref="MagnetLinkChanged"/>). XAML binds to these
     /// so the chain icon between the decks can show open (eligible) or closed (locked) via style-class transitions.</summary>

@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Decoding;
 using Avalonia.Threading;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Mixer;
@@ -41,6 +42,7 @@ namespace Sholto.Interface.MainUI.Harness.Ui;
 /// <param name="controllerThread">The immediate app thread controller input is posted on.</param>
 /// <param name="masterCueOutput">Where MASTER CUE takes effect (nowhere, here).</param>
 /// <param name="lifecycle">The do-nothing lifecycle: no database, audio device or pickers.</param>
+/// <param name="decoder">Decodes the tracks a "load" step puts on a deck.</param>
 /// <param name="showcase">Handed to each driver, for "analyse" steps.</param>
 /// <param name="keys">Handed to each driver, for Camelot codes.</param>
 /// <param name="publisher">Handed to each driver, for "controller" steps.</param>
@@ -59,12 +61,15 @@ public sealed class UiHost(
     IAppThread controllerThread,
     IMasterCueOutput masterCueOutput,
     IAppLifecycle lifecycle,
+    IAudioFileDecoder decoder,
     IShowcaseAnalysisFactory showcase,
     IKeyFactory keys,
     IEventPublisher publisher,
     IDemoLibrary demoLibrary,
-    ITransitionWatch transition) : IUiHost
+    ITransitionWatch transition,
+    DemoSetLists? setLists = null) : IUiHost
 {
+    private readonly DemoSetLists? _setLists = setLists;
     private readonly IBenchAppFactory _appFactory = appFactory;
     private readonly IDeckAdvance _deckAdvance = deckAdvance;
     private readonly IGestureHostFactory _gestureHostFactory = gestureHostFactory;
@@ -77,6 +82,7 @@ public sealed class UiHost(
     private readonly IAppThread _controllerThread = controllerThread;
     private readonly IMasterCueOutput _masterCueOutput = masterCueOutput;
     private readonly IAppLifecycle _lifecycle = lifecycle;
+    private readonly IAudioFileDecoder _decoder = decoder;
     private readonly IShowcaseAnalysisFactory _showcase = showcase;
     private readonly IKeyFactory _keys = keys;
     private readonly IEventPublisher _publisher = publisher;
@@ -88,9 +94,10 @@ public sealed class UiHost(
         var (app, driver) = Mount();
 
         var decks = new Dictionary<int, Deck> { [1] = app.Deck1, [2] = app.Deck2 };
-        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade)
+        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade, _decoder)
         {
             OnUiAction = driver.Handle,
+            Sessions = app.Core.Decks,
         };
         runner.Run(scenario);
 
@@ -119,7 +126,7 @@ public sealed class UiHost(
         var settler = new UiSettler(gestures.Clock, app.UiClock);
         var driver = new UiScenarioDriver(app.Window, app.Vm, gestures, app.Core, [app.Deck1, app.Deck2],
             _gestureFactory, _snapshot, _diff, _showcase, _keys, _publisher, _demoLibrary, _transition,
-            settler, new DemoStateSeeder(_publisher, app.Vm, app.Deck1, app.Deck2, settler), new TourDriver(app.Window, app.Vm, settler));
+            settler, new DemoStateSeeder(_publisher, app.Vm, app.Deck1, app.Deck2, settler), new TourDriver(app.Window, app.Vm, settler), _setLists);
         return (app, driver);
     }
 }

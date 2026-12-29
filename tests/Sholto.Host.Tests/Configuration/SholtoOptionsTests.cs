@@ -6,8 +6,8 @@ namespace Sholto.Host.Tests.Configuration;
 public class SholtoOptionsTests
 {
     [Fact]
-    public void Phrase_transitions_are_off_by_default() =>
-        Assert.False(new Sholto.Interface.MainUI.Configuration.FeatureOptions().PhraseTransitions);
+    public void Phrase_transitions_are_on_by_default() =>
+        Assert.True(new Sholto.Interface.MainUI.Configuration.FeatureOptions().PhraseTransitions);
 
     [Fact]
     public void The_feature_flag_is_read_from_settings_json_without_a_rebuild()
@@ -15,11 +15,11 @@ public class SholtoOptionsTests
         var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
         try
         {
-            Assert.False(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
-            File.WriteAllText(path, "{ \"Features\": { \"PhraseTransitions\": true } }");
             Assert.True(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
-            File.WriteAllText(path, "not json");
+            File.WriteAllText(path, "{ \"Features\": { \"PhraseTransitions\": false } }");
             Assert.False(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
+            File.WriteAllText(path, "not json");
+            Assert.True(new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path).Read().PhraseTransitions);
         }
         finally { File.Delete(path); }
     }
@@ -40,7 +40,22 @@ public class SholtoOptionsTests
             Assert.False(reader.Read().RekordboxImport);
             File.WriteAllText(path, "{ \"Features\": { \"RekordboxImport\": true } }");
             Assert.True(reader.Read().RekordboxImport);
-            Assert.False(reader.Read().PhraseTransitions);
+            Assert.True(reader.Read().PhraseTransitions);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Set_lists_are_on_by_default_and_switched_off_from_settings_json()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"sholto-features-{Guid.NewGuid():N}.json");
+        try
+        {
+            var reader = new FeatureOptionsReader(new RecordingLogFactory(), new FeatureOptionsFactory(), path);
+            Assert.True(reader.Read().SetLists);
+            File.WriteAllText(path, "{ \"Features\": { \"SetLists\": false } }");
+            Assert.False(reader.Read().SetLists);
+            Assert.True(reader.Read().PhraseTransitions);   // on by default, and following a set needs it
         }
         finally { File.Delete(path); }
     }

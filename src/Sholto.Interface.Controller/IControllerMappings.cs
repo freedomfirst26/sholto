@@ -16,7 +16,7 @@ public interface IControllerMappings
     /// <summary>The configured mapping set — one entry per supported device.</summary>
     IReadOnlyList<IControllerMapping> Mappings { get; }
 
-    /// <summary>Find the mapping that matches a connected device by name (substring
-    /// match), or null if no supported device matches.</summary>
+    /// <summary>Find the mapping that matches a connected device by its whole model
+    /// name, or null if no supported device matches.</summary>
     IControllerMapping? FindForDevice(string deviceName);
 }

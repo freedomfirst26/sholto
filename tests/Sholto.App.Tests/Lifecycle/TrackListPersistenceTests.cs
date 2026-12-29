@@ -242,4 +242,26 @@ public class TrackListPersistenceTests
         Assert.Single(rig.Logs.Lines,
             l => l.Tag == "TrackList" && l.Level == LogLevel.Warn && l.Message.StartsWith("saved list unreadable"));
     }
+
+    [Fact]
+    public async Task Two_quick_changes_are_saved_in_the_order_they_were_made()
+    {
+        var rig = new AppLifecycleRig(musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.TrackList, SavedSongs(rig, AlphaPath, BravoPath));
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.TrackList.Entries.Count == 2);
+        await rig.OnAppThreadAsync(() => { });
+        await Task.Delay(100);   // whatever start-up saves has landed
+        var first = rig.Settings.HoldNextWrite(SettingsKeys.TrackList);
+        var landed = rig.Settings.WritesOf(SettingsKeys.TrackList);
+
+        await rig.OnAppThreadAsync(() => rig.TrackList.Handle(new RemoveFromTrackList(AlphaPath, Answer)));
+        await Task.Delay(50);   // the first write is under way
+        await rig.OnAppThreadAsync(() => rig.TrackList.Handle(new RemoveFromTrackList(BravoPath, Answer)));
+        await Task.Delay(100);
+        first.SetResult();
+
+        await Eventually(() => rig.Settings.WritesOf(SettingsKeys.TrackList) == landed + 2);
+        Assert.Empty(SavedPaths(rig));
+    }
 }

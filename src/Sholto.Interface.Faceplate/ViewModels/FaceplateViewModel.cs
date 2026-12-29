@@ -23,6 +23,7 @@ public sealed class FaceplateViewModel
     private const string ShiftReleaseId = "shift.release";
 
     private readonly ICommandSender _sender;
+    private readonly string? _deviceKey;
 
     private readonly Dictionary<string, ControlDoc> _byId;
     private readonly HashSet<string> _implemented;
@@ -38,10 +39,11 @@ public sealed class FaceplateViewModel
     // first control listed in the document wins.
     private readonly Dictionary<string, string> _controlByGesture = new(StringComparer.Ordinal);
 
-    public FaceplateViewModel(FaceplateDoc doc, ICommandSender sender)
+    public FaceplateViewModel(FaceplateDoc doc, ICommandSender sender, string? deviceKey = null)
     {
         Doc = doc;
         _sender = sender;
+        _deviceKey = deviceKey;
         foreach (var control in doc.Controls)
             foreach (var gesture in control.Gestures)
                 _controlByGesture.TryAdd(gesture.Id, control.Id);
@@ -57,6 +59,11 @@ public sealed class FaceplateViewModel
             .SelectMany(c => c.Gestures.Select(g => (Control: c, Gesture: g)))
             .ToList();
     }
+
+    /// <summary>Whether this guide describes the controller named <paramref name="deviceName"/>. A guide built without
+    /// a device key describes any.</summary>
+    public bool Describes(string deviceName) =>
+        _deviceKey is null || string.Equals(_deviceKey, deviceName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The loaded guide. Read-only to the view.</summary>
     public FaceplateDoc Doc { get; }

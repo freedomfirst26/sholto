@@ -17,11 +17,9 @@ public class StemControlLevelTests
         var drums = new float[Frames * 2];
         Array.Fill(drums, 1f);
         var silent = new float[Frames * 2];
-        var provider = new StemMixDataProvider(new StemSamples(drums, silent, silent, silent), 48000, Options.Create(new LoopOptions()));
-        new StemControl(() => provider).SetStemGroupLevel(0, level);
-        var buffer = new float[64];
-        provider.ReadBytes(buffer);
-        return buffer[10];
+        using var live = new OfflineStems().Load(new StemSamples(drums, silent, silent, silent));
+        new StemControl(live.Playback).SetStemGroupLevel(0, level);
+        return live.Play(64)[10];
     }
 
     [Fact]

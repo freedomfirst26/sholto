@@ -28,7 +28,7 @@ public class SeekDeckTests
         var other = new DeckSessionRig(new ScriptedPorts(new TestDeckFactory().Create()));
         var pair = new DeckPair(_rig.Session, other.Session);
         var cuePoint = new NullDeckCuePoint();
-        _handlers = new TransportCommandHandlers(pair, new PlaybackRequests(pair, new RecordingDeckHotCues(), cuePoint),
+        _handlers = new TransportCommandHandlers(pair, new PlaybackRequests(pair),
             new CueRouting(pair, new RecordingMasterCueOutput(), _rig.Bus), cuePoint);
     }
 

@@ -16,6 +16,8 @@ public sealed class FakeRawMidiPort : IRawMidiPort
     public event Action<byte, byte, byte>? MessageReceived;
     public event Action? Disconnected;
 
+    public bool IsStarted { get; private set; }
+    public void Start() => IsStarted = true;
     public void Send(byte[] bytes) => Sent.Add(bytes);
     public void Receive(byte status, byte data1, byte data2) => MessageReceived?.Invoke(status, data1, data2);
     public void Lose() => Disconnected?.Invoke();

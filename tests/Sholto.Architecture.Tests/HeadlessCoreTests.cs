@@ -10,6 +10,7 @@ public sealed class HeadlessCoreTests
     [InlineData("Sholto.App")]
     [InlineData("Sholto.App.Analysis")]
     [InlineData("Sholto.App.Audio")]
+    [InlineData("Sholto.App.Audio.Native")]
     [InlineData("Sholto.App.BeatTracking")]
     [InlineData("Sholto.App.Dsp")]
     [InlineData("Sholto.App.ExternalTools")]

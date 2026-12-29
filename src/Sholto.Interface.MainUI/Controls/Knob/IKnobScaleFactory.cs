@@ -1,6 +1,6 @@
 namespace Sholto.Interface.MainUI.Controls.Knob;
 
-/// <summary>Names the knob sweeps the Settings overlay uses, so no call site spells out tick lists.</summary>
+/// <summary>Names the knob sweeps the overlays use, so no call site spells out tick lists.</summary>
 public interface IKnobScaleFactory
 {
     /// <summary>Backspin time, in seconds: ticks 0, 0.5, 1, 2, 3, steps of 0.05.</summary>

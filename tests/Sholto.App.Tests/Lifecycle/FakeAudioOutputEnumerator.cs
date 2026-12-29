@@ -11,9 +11,13 @@ internal sealed class FakeAudioOutputEnumerator(params AudioDevice[] devices) : 
 
     public int Calls => Volatile.Read(ref _calls);
 
+    /// <summary>When set, listing takes until this is set.</summary>
+    public ManualResetEventSlim? Listing { get; set; }
+
     public IReadOnlyList<AudioDevice> EnumerateOutputs()
     {
         Interlocked.Increment(ref _calls);
+        Listing?.Wait(TimeSpan.FromSeconds(10));
         return _devices;
     }
 }

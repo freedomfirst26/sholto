@@ -1,3 +1,5 @@
+using Sholto.Music;
+
 namespace Sholto.Interface.MainUI.Controls;
 
 /// <summary>
@@ -119,7 +121,7 @@ internal sealed class WaveformBeatGridLayout : IWaveformBeatGridLayout
             double bt = beats![i];
             _isDownbeat[i] = downbeats is { Length: > 0 }
                 ? (_downbeatsSorted ? NearSorted(downbeats, bt) : NearAny(downbeats, bt))
-                : (i % 4) == 0;
+                : (i % CommonTime.BeatsPerBar) == 0;
         }
     }
 

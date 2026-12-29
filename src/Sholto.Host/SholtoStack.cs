@@ -8,7 +8,6 @@ using Sholto.Interface.MainUI.ViewModels;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Lifecycle;
-using SoundFlow.Structs;
 using Sholto.Host.Platform;
 using Sholto.Host.Stacks;
 
@@ -41,7 +40,6 @@ namespace Sholto.Host;
 /// </summary>
 public sealed class SholtoStack(
     ExternalToolStack toolStack,
-    FlacDecodeStrategy flacStrategy,
     IAudioFileDecoder decoder,
     IAudioOutputEnumerator outputEnumerator,
     IPipeWireRouter pipeWireRouter,
@@ -49,7 +47,6 @@ public sealed class SholtoStack(
     ITrackScanner trackScanner,
     AnalysisStack analysisStack,
     IDeckFactory deckFactory,
-    AudioFormat deckFormat,
     ITagRecency tagRecency,
     ICrossfadeCurve crossfade,
     ILibrarySearch librarySearch,
@@ -66,7 +63,6 @@ public sealed class SholtoStack(
     IStemGate stemGate)
 {
     public ExternalToolStack ToolStack { get; } = toolStack;
-    public FlacDecodeStrategy FlacStrategy { get; } = flacStrategy;
     public IAudioFileDecoder Decoder { get; } = decoder;
     public IAudioOutputEnumerator OutputEnumerator { get; } = outputEnumerator;
     public IPipeWireRouter PipeWireRouter { get; } = pipeWireRouter;
@@ -74,7 +70,6 @@ public sealed class SholtoStack(
     public ITrackScanner TrackScanner { get; } = trackScanner;
     public AnalysisStack AnalysisStack { get; } = analysisStack;
     public IDeckFactory DeckFactory { get; } = deckFactory;
-    public AudioFormat DeckFormat { get; } = deckFormat;
     public ITagRecency TagRecency { get; } = tagRecency;
     public ICrossfadeCurve Crossfade { get; } = crossfade;
     public ILibrarySearch LibrarySearch { get; } = librarySearch;

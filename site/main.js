@@ -7,13 +7,14 @@
   var targets = [
     ['Drop the vocal. Keep the drums.','#stems','stems'],
     ['Bring your own AI','#ai','ai assistant mcp'],
-    ['Talk your set into shape','#set-lists','ai assistant set list, coming soon'],
+    ['Talk your set into shape','#set-lists','ai assistant set list'],
     ['Search that fits your mix','#search','Space'],
     ['Build tonight’s set while you search','#tracklist','track list crate'],
     ['See the whole song, phrase by phrase','#sections','DROP 16 waveform 3-band'],
     ['Scratch and backspin like vinyl','#platter','jog backspin'],
     ['Magnalock: beats that snap together, and stay','#snap','magnalock sync bpm phase magnet'],
     ['Your controller, drawn on screen','#controller','FLX4'],
+    ['Supported devices','#devices','controllers DDJ-FLX4 DDJ-400'],
     ['Make it yours','#themes','themes'],
     ['One command','#install','install linux'],
     ['Before you install','#faq','faq']

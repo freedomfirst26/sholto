@@ -42,6 +42,8 @@ public sealed class TutorialStage : ITutorialStage
 
     public bool IsFaceplateOpen => _faceplate.IsFaceplateOpen;
 
+    public bool IsControllerGuideAvailable => _faceplate.IsGuideAvailable;
+
     public ITutorialFaceplate? Faceplate { get; private set; }
 
     public event Action? Changed;
@@ -60,6 +62,7 @@ public sealed class TutorialStage : ITutorialStage
     {
         if (e.PropertyName == nameof(IFaceplateGuideCoordinator.Faceplate)) BuildFaceplate();
         if (e.PropertyName is nameof(IFaceplateGuideCoordinator.IsFaceplateOpen)
+            or nameof(IFaceplateGuideCoordinator.IsGuideAvailable)
             or nameof(IFaceplateGuideCoordinator.Faceplate)) Changed?.Invoke();
     }
 

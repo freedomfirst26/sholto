@@ -1,8 +1,9 @@
+using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Output;
-using Sholto.App.Audio.Recording;
 using Microsoft.Extensions.Options;
 using Sholto.App.Decks;
 using Sholto.App.Analysis.Stems;
+using Sholto.App.Library;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 
@@ -24,18 +25,19 @@ namespace Sholto.Interface.Bench.Scratch;
 /// <param name="meter">Measures how steadily the output moved.</param>
 /// <param name="scratch">The platter mapping (ticks per revolution, seconds per revolution).</param>
 /// <param name="options">The probe's window and thresholds.</param>
-public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFactory routers, IBenchDeckFactory deckFactory,
+public sealed class ScratchProbe(IHeadlessHostFactory hosts, IBenchDeckFactory deckFactory,
     IPositionRamp ramp, IHandScriptFactory handScripts, IScratchMeter meter,
     IOptions<ScratchOptions> scratch, IOptions<ScratchProbeOptions> options) : IScratchProbe
 {
     private readonly IHeadlessHostFactory _hosts = hosts;
-    private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
     private readonly IPositionRamp _ramp = ramp;
     private readonly IHandScriptFactory _handScripts = handScripts;
     private readonly IScratchMeter _meter = meter;
     private readonly ScratchOptions _scratch = scratch.Value;
     private readonly ScratchProbeOptions _options = options.Value;
+
+    private const string ProbeTrack = "scratch-probe";
 
     // Fixed seed: a jittered run is the same every time.
     private const int JitterSeed = 20261220;
@@ -49,9 +51,12 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         var track = _ramp.Build(trackFrames);
 
         var render = _hosts.Create().OpenRender();
+        // Declared first, so it goes after the session has unloaded its decks.
+        using var engine = render.Engine;
         using var session = render.Session;
         var deck = session.Deck1;
-        deck.Load("scratch-probe", track, rate);
+        // Through the deck session, as a real load goes: the core works the platter only on a track it knows of.
+        session.Core.Decks.Deck1.LoadTrack(new Track(ProbeTrack, ProbeTrack, "", TimeSpan.FromSeconds(_options.TrackSeconds)), ProbeTrack, track);
         if (wind.Stems)
         {
             var silent = new float[track.Length];
@@ -65,7 +70,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
         deck.Play();
         float playSpeed = deck.PlaybackSpeed;
 
-        var router = _routers.Create(render.Engine, format, [session.Deck1, session.Deck2], masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        var bus = engine.Output;
         var gestures = session.Gestures;
         var clock = gestures.Clock;
         var start = clock.Now;
@@ -111,8 +116,7 @@ public sealed class ScratchProbe(IHeadlessHostFactory hosts, ICueOutputRouterFac
             }
             else
             {
-                Array.Clear(buffer);
-                router.Process(buffer, channels);
+                bus.Render(buffer, channels);
                 for (int f = 0; f < wind.AudioBufferFrames; f++) output.Add(buffer[f * channels]);
                 nextAudio += bufferMs;
             }

@@ -4,6 +4,7 @@ using Sholto.Data.Health;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
+using Sholto.Data.SetLists;
 using Sholto.Data.Stems;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tests.Doubles;
@@ -54,6 +55,21 @@ public sealed class AppSnapshotTests : IDisposable
         Assert.True(_snapshot.Deck(1).StemMuted[2]);
         Assert.Equal([false, false, false], _snapshot.Deck(0).StemMuted);
         Assert.Equal([1, 0.4, 1], _snapshot.Deck(0).StemLevel);
+    }
+
+    [Fact]
+    public void Eq_filter_and_trim_land_on_their_deck_and_an_earlier_event_is_replayed()
+    {
+        var before = new DeckChannelChanged(1, 0, 0.5, 0.5, 0.8, 0.4);
+        _bus.Publish(before);
+
+        _snapshot.Start();
+
+        Assert.Equal(before, _snapshot.Deck(1).Channel);
+        Assert.Null(_snapshot.Deck(0).Channel);
+
+        _bus.Publish(before with { Low = 0.3 });
+        Assert.Equal(0.3, _snapshot.Deck(1).Channel?.Low);
     }
 
     [Fact]
@@ -129,6 +145,18 @@ public sealed class AppSnapshotTests : IDisposable
         _bus.Publish(new StartupSettled());
 
         Assert.True(_snapshot.Mix.StartupSettled);
+    }
+
+    [Fact]
+    public void The_playing_set_is_remembered()
+    {
+        _snapshot.Start();
+        Assert.Equal(SetPlayStage.Off, _snapshot.SetPlay.Stage);
+        var playing = new SetPlayChanged(Guid.NewGuid(), SetPlayStage.Armed, SetPlayReason.None, Guid.NewGuid(), 0, Guid.NewGuid(), 1, 12);
+
+        _bus.Publish(playing);
+
+        Assert.Equal(playing, _snapshot.SetPlay);
     }
 
     [Fact]

@@ -3,11 +3,7 @@ using Sholto.App.Audio.Effects;
 namespace Sholto.App.Audio.Tempo;
 
 /// <summary>
-/// Stateless tempo-derived arithmetic shared by effects that need a beat
-/// count converted to a sample count (e.g. <see cref="EchoEffect"/> and
-/// <see cref="BeatRepeatEffect"/>). Control-thread only: called from a
-/// <c>SetTempo</c> / <c>Beats</c>-setter pair, never from <c>Process</c>. Pure function — callers own publication (e.g.
-/// <c>Volatile.Write</c>) of the result themselves.
+/// Stateless tempo-derived arithmetic: a beat count converted to a sample count. Pure function.
 /// </summary>
 public sealed class TempoMath : ITempoMath
 {

@@ -32,6 +32,16 @@ public class FaceplateViewModelTests
         vm.Handle(new CommandReceived(new Origin(InterfaceIds.Controller, controlId, gesture, deck), commandName));
 
     [Fact]
+    public void A_guide_describes_only_its_own_controller()
+    {
+        var device = new DdjFlx4Faceplate();
+        var guide = new FaceplateViewModel(new FaceplateDocLoader(new FaceplateDocFactory()).Load(device), _sender, device.DeviceKey);
+
+        Assert.True(guide.Describes("DDJ-FLX4"));
+        Assert.False(guide.Describes("DDJ-400"));
+    }
+
+    [Fact]
     public void The_panel_starts_closed_so_the_drawing_has_the_full_width()
     {
         Assert.False(New().IsPanelOpen);

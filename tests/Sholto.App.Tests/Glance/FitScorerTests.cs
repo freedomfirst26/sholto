@@ -25,6 +25,21 @@ public class FitScorerTests
     [Fact] public void Two_steps_is_usable_at_1_percent() => Assert.Equal(FitLevel.Usable, Score("10A", 128 * 1.01).Level);
     [Fact] public void Diagonal_is_clash() => Assert.Equal(FitLevel.Clash, Score("9B", 128).Level);
 
+    // At the reference's own tempo the score is the key's points plus 2. 12 and 1 are neighbours on the wheel. The
+    // diagonal (11B, 1B) scores nothing here, although Key.Compatibility counts it as a mix.
+    [Theory]
+    [InlineData("12A", 5)]
+    [InlineData("12B", 4)]
+    [InlineData("1A", 4)]
+    [InlineData("11A", 4)]
+    [InlineData("2A", 3)]
+    [InlineData("3A", 2)]
+    [InlineData("6A", 2)]
+    [InlineData("1B", 2)]
+    [InlineData("11B", 2)]
+    public void Key_points_follow_the_short_way_round_the_wheel(string candidate, int score) =>
+        Assert.Equal(score, _scorer.Score(_b.Track("t", candidate, 128), new GlanceReference(0, _b.Key("12A"), 128, "/m/ref.mp3")).Score);
+
     [Theory]
     [InlineData(64.2)]
     [InlineData(256.5)]

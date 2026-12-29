@@ -30,8 +30,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.Music\Sholto.Music.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App\Sholto.App.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Audio\Sholto.App.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.App.Audio.Native\Sholto.App.Audio.Native.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.BeatTracking\Sholto.App.BeatTracking.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Dsp\Sholto.App.Dsp.csproj" />
@@ -39,13 +41,6 @@
     <ProjectReference Include="..\..\src\Sholto.App.Storage\Sholto.App.Storage.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller\Sholto.Interface.Controller.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller.Mappings\Sholto.Interface.Controller.Mappings.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Needed directly to construct the SoundFlow engine/format for offline
-         rendering (Bench builds its own deck format in BenchDeckFactory.DeckFormat,
-         so it needs SoundFlow's types directly). Version pinned to match Sholto.App.Audio. -->
-    <PackageReference Include="SoundFlow" Version="1.4.2" />
   </ItemGroup>
 
 </Project>

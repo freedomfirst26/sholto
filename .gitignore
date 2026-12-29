@@ -28,3 +28,6 @@ graphify-out/
 # htdemucs weights are Meta's, never committed or shipped: the generated fp32 file and the downloaded checkpoint
 *.weights
 *.th
+
+# Rust build output (native/, and the standalone crates under it)
+native/**/target/

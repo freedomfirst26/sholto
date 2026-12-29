@@ -35,8 +35,8 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
 
     public double SourceBpm => _loading.Analysis.Basic?.Bpm ?? 0;
 
-    /// <summary>User-applied multiplier: drives BOTH the displayed BPM and the playback speed of the deck.
-    /// Half slows the track to match a corrected reading, double the opposite.</summary>
+    /// <summary>The user's half/double correction of the analysed BPM. It changes the number only: the audio keeps its
+    /// speed and the beat grid keeps its beats.</summary>
     public double BpmMultiplier
     {
         get => _bpmMultiplier;
@@ -44,7 +44,6 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         {
             if (Math.Abs(_bpmMultiplier - value) < 0.0001) return;
             _bpmMultiplier = value;
-            _tempo.BpmMultiplier = value;   // also halve/double the actual audio
             Changed?.Invoke(DeckChange.BpmMultiplier);
         }
     }
@@ -79,15 +78,16 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
     public void RestoreMultiplier(double multiplier)
     {
         _bpmMultiplier = multiplier;
-        _tempo.BpmMultiplier = multiplier;
         Changed?.Invoke(DeckChange.BpmMultiplier);
     }
 
     /// <summary>A new track, or none: no magnet touched it. The tempo itself survives a load, so soft takeover does too.</summary>
     public void ClearMagnet() => WasMagnetAdjusted = false;
 
-    /// <summary>Source BPM x user multiplier x current playback speed: what the user actually hears.</summary>
-    public double EffectiveBpm => SourceBpm * _bpmMultiplier * _tempo.PlaybackSpeed;
+    public double GridBpm => SourceBpm * _tempo.PlaybackSpeed;
+
+    /// <summary>The BPM the deck shows: <see cref="GridBpm"/> x the half/double correction.</summary>
+    public double EffectiveBpm => GridBpm * _bpmMultiplier;
 
     /// <summary>True only when the tempo FADER has moved off-centre. The half/double override doesn't
     /// trigger this: it is a correction to the analysed source, not a live performance shift.</summary>
@@ -143,12 +143,8 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
     /// and arms soft takeover there. The physical fader has not moved, so its last reading is left alone. False with no range.</summary>
     private bool MoveTempoTo(double targetBpm, double current)
     {
-        // Work in PlaybackSpeed-space to dodge any subtlety in how SourceBpm / BpmMultiplier compose.
         // EffectiveBpm scales linearly with PlaybackSpeed, so the ratio is what we need.
-        double desiredPlaybackSpeed = _tempo.PlaybackSpeed * (targetBpm / current);
-
-        double mult = _bpmMultiplier > 0 ? _bpmMultiplier : 1.0;
-        double desiredFader = desiredPlaybackSpeed / mult;
+        double desiredFader = _tempo.PlaybackSpeed * (targetBpm / current);
 
         double range = _tempo.TempoRange;
         if (range <= 0) return false;

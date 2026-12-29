@@ -3,25 +3,23 @@ using Sholto.App.Analysis.Analyzers.Beats;
 using Microsoft.Extensions.Options;
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Decoding;
-using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Output;
 using Sholto.App.Audio.PipeWire;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.Tempo;
+using Sholto.App.Audio.TimeStretch;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Analysis.Stages;
 using Sholto.App.Analysis.Stems;
 using Sholto.Interface.MainUI.Models;
-using Sholto.App.Audio.TimeStretch;
 using Sholto.App.Dsp;
 using Sholto.App.Library;
 using Sholto.App.Settings;
 using Sholto.App.Storage;
 using Sholto.App.Lifecycle;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 using Sholto.Host.Platform;
 using Sholto.Host.Stacks;
 
@@ -43,18 +41,20 @@ public sealed class SholtoStackFactory(
     ISholtoStorage storage,
     IAppThread appThread,
     IOptions<LoopOptions> loopOptions,
-    IOptions<VarispeedOptions> varispeedOptions,
     IOptions<KeyLockOptions> keyLockOptions,
     IOptions<StemMixtureOptions> stemMixtureOptions,
-    IOptions<PadEffectOptions> padEffectOptions,
-    IOptions<TrimOptions> trimOptions,
-    IOptions<EffectDriveOptions> effectDriveOptions,
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
     ILogFactory logs,
-    IBufferPool<float> samplePool) : ISholtoStackFactory
+    IBufferPool<float> samplePool,
+    bool setLists,
+    IDeckPlaybackFactory decks,
+    IAudioOutputEnumerator outputs) : ISholtoStackFactory
 {
+    private readonly bool _setLists = setLists;
+    private readonly IDeckPlaybackFactory _decks = decks;
+    private readonly IAudioOutputEnumerator _outputs = outputs;
     // Track and stem decodes reuse these arrays (shared with the track loader), so loads stop feeding the GC.
     private readonly IBufferPool<float> _samplePool = samplePool;
     private readonly IBackgroundWork _background = background;
@@ -66,12 +66,8 @@ public sealed class SholtoStackFactory(
     private readonly ISholtoStorage _storage = storage;
     private readonly IAppThread _appThread = appThread;
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
-    private readonly IOptions<VarispeedOptions> _varispeedOptions = varispeedOptions;
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
     private readonly IOptions<StemMixtureOptions> _stemMixtureOptions = stemMixtureOptions;
-    private readonly IOptions<PadEffectOptions> _padEffectOptions = padEffectOptions;
-    private readonly IOptions<TrimOptions> _trimOptions = trimOptions;
-    private readonly IOptions<EffectDriveOptions> _effectDriveOptions = effectDriveOptions;
     private readonly ILogFactory _logs = logs;
     private readonly ILog _log = logs.Create("Tools");
 
@@ -94,23 +90,12 @@ public sealed class SholtoStackFactory(
 
         // Composition root for audio decoding: the strategy list is built once
         // here rather than hardcoded inside AudioFileDecoder, so this is the only
-        // place that needs to know the decoder lineup. FlacDecodeStrategy is kept
-        // out separately so StartAudioAsync can hand it the SoundFlow engine once
-        // AudioEngine creates it — see AttachEngine there.
+        // place that needs to know the decoder lineup.
         var naudioDecoding = new NAudioDecoding();
-        // The one deck format (48 kHz stereo F32): FLAC decodes straight to it, and
-        // AudioEngine attaches every deck with it — carried on the stack for both.
-        var deckFormat = new AudioFormat
-        {
-            SampleRate = AudioFileDecoder.TargetSampleRate,
-            Channels = 2,
-            Format = SampleFormat.F32,
-        };
-        var flacStrategy = new FlacDecodeStrategy(deckFormat);
         var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext);
         // ffmpeg first for MP3, WAV/AIFF and FLAC (stems included), in-process decoders as
-        // fallbacks; see AudioDecoderFactory for the lineup and why.
-        var decoder = new AudioDecoderFactory().Create(ffmpegStrategy, flacStrategy, naudioDecoding);
+        // fallbacks for MP3 and WAV/AIFF; see AudioDecoderFactory for the lineup and why.
+        var decoder = new AudioDecoderFactory().Create(ffmpegStrategy, naudioDecoding);
 
         // Stems: the raw step (runs stem worker unconditionally) and the cache
         // (pure filesystem query, same StemWorkspaceFor) are separate
@@ -132,8 +117,10 @@ public sealed class SholtoStackFactory(
 
         // One slot for every stem worker run: the deck stage below and the re-analysis separator share it.
         var stemGate = new SemaphoreStemGate();
-        var stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
+        IStemStage stemAnalysisStage = new StemAnalysisStage(stemStep, new StemDecoder(decoder, _background, _samplePool, new StemManifestFile()), analysisStack.Peaks, analysisStack.VocalRegions, analysisStack.Reporter,
             toolStack.StemDevice, stemGate);
+        // Set lists plan joins around the vocals of songs that are on no deck, so with them on the found bars are kept.
+        if (_setLists) stemAnalysisStage = new VocalSavingStemStage(stemAnalysisStage, analysisStack.VocalDetections, _logs.Create("Vocals"));
 
         var deckFactory = new DeckFactory(
             decoder, stemAnalysisStage, analysisStack.Reporter,
@@ -143,12 +130,7 @@ public sealed class SholtoStackFactory(
             analysisStack.GridStore,
             analysisStack.KeyAnalyzer,
             analysisStack.BeatgridFactory,
-            // The ordered post-mix effect chain is decided here at the
-            // composition root, not inside Deck/DeckFactory. See DeckEffectFactory.
-            new DeckEffectFactory(new TempoMath(), _trimOptions, _effectDriveOptions, _padEffectOptions).DeckChain,
-            // One Key lock stretcher factory: every provider either deck loads gets its own stretcher from it.
-            new PlaybackProviderFactory(_loopOptions, _varispeedOptions,
-                new KeyLockStretcherFactory(_keyLockOptions), _keyLockOptions),
+            _decks,
             _appThread,
             _loopOptions,
             _keyLockOptions,
@@ -159,17 +141,13 @@ public sealed class SholtoStackFactory(
         // here rather than reached through a static type name from wherever
         // they're needed.
         return new SholtoStack(
-            toolStack,
-            flacStrategy,
-            decoder,
-            new MiniAudioOutputEnumerator(),
+            toolStack,decoder,
+            _outputs,
             new PipeWireRouter(new PipeWireOwnPorts(), Environment.ProcessId, OperatingSystem.IsLinux(), new LibcProcessEnvironment(OperatingSystem.IsLinux()), _logs),
             libraryDatabase,
             new TrackScanner(new FileRatingScale()),
             analysisStack,
-            deckFactory,
-            deckFormat,
-            new TagRecency(),
+            deckFactory,new TagRecency(),
             new EqualPowerCrossfade(),
             new LibrarySearch(),
             new ProcessStats(),

@@ -9,7 +9,7 @@ namespace Sholto.Interface.Controller.Midi;
 /// OS-specific transport lives behind that seam.
 /// </summary>
 /// <param name="mappings">The configured device mapping set, composed once at
-/// bootstrap (carries the DDJ-FLX4's wire numbers).</param>
+/// bootstrap (carries each controller's wire numbers).</param>
 /// <param name="opener">Finds and opens the MIDI port for a mapping's device name.</param>
 /// <param name="logs">Makes the <c>MIDI</c> log (connect/disconnect) and the <c>MIDI raw</c> log (every message,
 /// only while <see cref="LogAllMessages"/> is on).</param>
@@ -68,14 +68,17 @@ public sealed class MidiManager(IControllerMappings mappings, IMidiPortOpener op
             var raw = _opener.Open(mapping.DeviceNameMatch);
             if (raw is null) continue;
 
+            // Everything is in place before the port may speak: a loss reported by a port that is not recorded yet would
+            // leave a dead one recorded as live, and nothing would ever retry.
             _mapping = mapping;
+            _port = raw;
             raw.MessageReceived += OnRawMidi;
             raw.Disconnected += OnDeviceLost;
-            _port = raw;
             _log.Write(LogLevel.Info, $"connected to {mapping.DeviceNameMatch} (mapping: {mapping.GetType().Name})");
             var init = mapping.StartupInit();
             if (init is not null) raw.Send(init);
             Connected?.Invoke();
+            raw.Start();
             return true;
         }
         return false;

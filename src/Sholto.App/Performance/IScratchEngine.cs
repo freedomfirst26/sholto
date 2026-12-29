@@ -1,11 +1,7 @@
-using Sholto.Data.Messaging;
-using Sholto.Data.Surface;
-
 namespace Sholto.App.Performance;
 
-/// <summary>The platter physics: grab, move, fling, coast, brake, and the repair of a touch that Inspect
-/// stranded. Leaving Inspect (<see cref="InspectModeChanged"/> off) releases stranded touches.</summary>
-public interface IScratchEngine : IEventHandler<InspectModeChanged>, IDisposable
+/// <summary>The platter physics: grab, move, fling, coast and brake.</summary>
+public interface IScratchEngine : IDisposable
 {
     /// <summary>The engine's state for a deck (0 or 1).</summary>
     ScratchState StateOf(int deck);
@@ -19,8 +15,4 @@ public interface IScratchEngine : IEventHandler<InspectModeChanged>, IDisposable
 
     /// <summary>One frame for one deck: turn accumulated ticks into a varispeed rate, or coast and release.</summary>
     void Tick(int deck, DateTime now);
-
-    /// <summary>Repairs a platter grab that Inspect mode stranded: the lift never arrived, so clear
-    /// <see cref="ScratchState.Touching"/> on every active deck and let the normal release decay take over.</summary>
-    void ReleaseStrandedTouches();
 }

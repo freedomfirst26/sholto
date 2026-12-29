@@ -1,0 +1,80 @@
+{
+  "actions": [
+    {
+      "action": "click",
+      "target": "Named:ShowSetListButton"
+    },
+    {
+      "action": "click",
+      "target": "SetLists"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-start.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:LoadNext"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-load-next.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:Planned"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-planned.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:Armed"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-armed.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:Running"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-running.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:ByHand/TookOver"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-by-hand.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:Loading"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-loading.png",
+      "scale": 1
+    },
+    {
+      "action": "click",
+      "target": "SetPlay:Finished"
+    },
+    {
+      "action": "screenshot",
+      "out": "set-finished.png",
+      "scale": 1
+    }
+  ]
+}

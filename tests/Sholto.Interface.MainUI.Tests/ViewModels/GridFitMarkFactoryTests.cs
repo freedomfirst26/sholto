@@ -27,6 +27,15 @@ public class GridFitMarkFactoryTests
     }
 
     [Fact]
+    public void Beats_before_the_first_downbeat_belong_to_no_bar()
+    {
+        // Every beat is 30 ms late, but the two bars start at 4 s.
+        var marks = _factory.Create(Beats(_ => 0.030), 4, 2, 2, 0.020);
+
+        Assert.Equal([(4.0, 6.0), (6.0, 8.0)], marks);
+    }
+
+    [Fact]
     public void No_beats_or_no_grid_marks_nothing()
     {
         Assert.Empty(_factory.Create([], 0, 2, 8, 0.020));

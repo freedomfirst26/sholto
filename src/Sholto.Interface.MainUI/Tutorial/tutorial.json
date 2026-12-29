@@ -206,7 +206,7 @@
         "keys": ["Space", "1", "2", "P", "M", "C", "G", "Ctrl+Z", "Delete", "Alt+0…5", "F11", "F1"] }
     ] },
 
-  { "id": "controller", "title": "Your controller", "icon": "TourControllerGlyph", "essential": true, "need": "none",
+  { "id": "controller", "title": "Your controller", "icon": "TourControllerGlyph", "essential": true, "need": "controllerGuide",
     "steps": [
       { "id": "controller.open", "target": "topbar.faceplate",
         "title": "Your DDJ-FLX4",

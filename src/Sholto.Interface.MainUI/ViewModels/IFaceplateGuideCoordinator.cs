@@ -20,4 +20,12 @@ public interface IFaceplateGuideCoordinator : INotifyPropertyChanged
 
     /// <summary>Whether the controller guide overlay is showing: a bool view over <see cref="Mount"/>.</summary>
     bool IsFaceplateOpen { get; set; }
+
+    /// <summary>False while the controller in use is one the guide does not describe: the guide then stays shut,
+    /// because it would name the wrong buttons.</summary>
+    bool IsGuideAvailable { get; }
+
+    /// <summary>The controller in use changed (null: none has been connected yet). Shuts the guide if it does not
+    /// describe that controller.</summary>
+    void FollowDevice(string? deviceName);
 }

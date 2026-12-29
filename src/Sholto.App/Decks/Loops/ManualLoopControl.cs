@@ -105,6 +105,13 @@ public sealed class ManualLoopControl : IManualLoopControl
         if (looping.ActiveLoopStartSec() is { } engaged) session.Transport.SeekRelative(engaged - session.PlaybackSeconds);
     }
 
+    public void ReloopOrExit(int deck)
+    {
+        var looping = _decks.DeckFor(deck).Looping;
+        if (looping.ActiveLoop is null) Reloop(deck);
+        else looping.ExitLoop();
+    }
+
     public void ToggleAdjust(int deck, LoopEdge edge)
     {
         var looping = _decks.DeckFor(deck).Looping;

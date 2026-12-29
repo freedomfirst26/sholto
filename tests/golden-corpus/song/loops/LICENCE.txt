@@ -1,0 +1,12 @@
+These four loops are CC0 1.0 (public domain dedication): free to use, copy and change, with no credit needed.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: the pack "Royalty free game music loops!",
+https://opengameart.org/content/royalty-free-game-music-loops
+
+Changed here: mixed down to mono and resampled from 44.1 kHz to 48 kHz, 16-bit.
+
+  dnb-a.wav      DarkDnB_1            174 BPM
+  dnb-b.wav      DarkDnB_5            174 BPM
+  electro-a.wav  DirtyElectroHouse_4  130 BPM
+  electro-b.wav  DirtyElectroHouse_2  130 BPM

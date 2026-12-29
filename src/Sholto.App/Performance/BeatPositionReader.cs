@@ -1,11 +1,11 @@
 using Sholto.App.Decks;
+using Sholto.Music;
 
 namespace Sholto.App.Performance;
 
 /// <summary>See <see cref="IBeatPositionReader"/>. Allocates nothing.</summary>
 public sealed class BeatPositionReader : IBeatPositionReader
 {
-    private const int DefaultBeatsPerBar = 4;
     private const int MaxBeatsPerBar = 8;
     private const double DownbeatMatchSec = 0.005;
 
@@ -32,7 +32,7 @@ public sealed class BeatPositionReader : IBeatPositionReader
         if (j < 0) return default;
 
         var grid = deck.SectionGrid;
-        int perBar = grid.IsEmpty ? DefaultBeatsPerBar : Math.Clamp(grid.BeatsPerBar, 1, MaxBeatsPerBar);
+        int perBar = grid.IsEmpty ? CommonTime.BeatsPerBar : Math.Clamp(grid.BeatsPerBar, 1, MaxBeatsPerBar);
         int inBar = (((i - j) % perBar) + perBar) % perBar + 1;
         return new BeatPosition(true, inBar, perBar, fraction);
     }

@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Analysis.Samples;
 using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
@@ -65,8 +66,8 @@ internal sealed class TrackAnalysisRun(
     IAppThread appThread,
     Action<BasicAnalysis> setDetectedBasic,
     Action<long> setSampleCount,
-    Func<StemSamples, StemMixDataProvider> buildStemProvider,
-    Action<StemMixDataProvider, StemSamples> onStemsReady,
+    Func<StemSamples, IPreparedStems> buildStemProvider,
+    Action<IPreparedStems, StemSamples> onStemsReady,
     IStemMixtureBalancer stemMixture,
     ILog log) : ITrackAnalysisRun
 {
@@ -99,8 +100,8 @@ internal sealed class TrackAnalysisRun(
 
     private readonly Action<BasicAnalysis> _setDetectedBasic = setDetectedBasic;
     private readonly Action<long> _setSampleCount = setSampleCount;
-    private readonly Func<StemSamples, StemMixDataProvider> _buildStemProvider = buildStemProvider;
-    private readonly Action<StemMixDataProvider, StemSamples> _onStemsReady = onStemsReady;
+    private readonly Func<StemSamples, IPreparedStems> _buildStemProvider = buildStemProvider;
+    private readonly Action<IPreparedStems, StemSamples> _onStemsReady = onStemsReady;
     private readonly IStemMixtureBalancer _stemMixture = stemMixture;
 
     /// <inheritdoc/>
@@ -138,6 +139,17 @@ internal sealed class TrackAnalysisRun(
 
     private Task<IBasicAnalysisRequest> BeginBasic(string filePath, CancellationToken ct) =>
         Task.Run(() => AnalysisProvider.Begin(filePath, ct));
+
+    /// <inheritdoc/>
+    public AnalysisSnapshot TakeSnapshot() => new(_analysis, _detectedVocals, _vocalsPath);
+
+    /// <inheritdoc/>
+    public void Restore(AnalysisSnapshot before)
+    {
+        Analysis = before.Analysis;
+        _detectedVocals = before.DetectedVocals;
+        _vocalsPath = before.VocalsPath;
+    }
 
     /// <summary>Starts the stem run now if stems may overlap basic analysis; null means they follow basic.</summary>
     private async Task<Task<StemAnalysis>?> StartStemsIfOverlapAsync(string filePath, CancellationToken ct)
@@ -503,7 +515,7 @@ internal sealed class TrackAnalysisRun(
     private async Task ApplyStemsAsync(Task<StemAnalysis> run, string filePath, ReadOnlyMemory<float>? mixture, int generation, CancellationToken ct)
     {
         StemSamples? samples = null;
-        StemMixDataProvider? provider = null;
+        IPreparedStems? provider = null;
         try
         {
             var r = await run;

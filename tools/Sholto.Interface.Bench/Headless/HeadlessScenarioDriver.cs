@@ -3,6 +3,7 @@ using Sholto.App.Audio.Decks;
 using Sholto.Data.Loading;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Controller;
+using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Controller.Midi;
 
@@ -23,9 +24,13 @@ namespace Sholto.Interface.Bench.Headless;
 /// <param name="gestureFactory">Turns a "gesture" step into the <c>ControllerEvent</c> it names.</param>
 /// <param name="snapshot">Reads the observable fields.</param>
 /// <param name="diff">Finds which of them changed.</param>
+/// <param name="deckAdvance">Moves the decks while a vinyl brake runs out. Null for a render, whose brake is heard in the WAV
+/// over the waits that follow.</param>
 public sealed class HeadlessScenarioDriver(CoreStack core, GestureHost gestures, IReadOnlyList<Deck> decks,
-    IScenarioGestureFactory gestureFactory, ICoreSnapshot snapshot, IStateDiff diff)
+    IScenarioGestureFactory gestureFactory, ICoreSnapshot snapshot, IStateDiff diff, IDeckAdvance? deckAdvance)
 {
+    private readonly IDeckAdvance? _deckAdvance = deckAdvance;
+    private readonly TimeSpan BrakeStep = TimeSpan.FromMilliseconds(16);
     private readonly CoreStack _core = core;
     private readonly GestureHost _gestures = gestures;
     private readonly IScenarioGestureFactory _gestureFactory = gestureFactory;
@@ -80,6 +85,7 @@ public sealed class HeadlessScenarioDriver(CoreStack core, GestureHost gestures,
         var before = _snapshot.Take(_core, Decks);
         _gestures.SendGesture(evt);
         AwaitLoadsSettled();
+        AwaitBrake(evt);
         var after = _snapshot.Take(_core, Decks);
         return new GestureOutcome
         {
@@ -108,6 +114,20 @@ public sealed class HeadlessScenarioDriver(CoreStack core, GestureHost gestures,
         }
     }
 
+    /// <summary>PLAY on a playing deck brakes it like a turntable rather than stopping it at once; run the brake out (bounded,
+    /// as a hand may still hold the platter) so the "after" snapshot sees the deck stopped.</summary>
+    private void AwaitBrake(ControllerEvent evt)
+    {
+        if (_deckAdvance is null || evt is not ControllerEvent.PlayPressed) return;
+        var deadline = DateTime.UtcNow + LoadSettleTimeout;
+        while ((_core.Decks.DeckFor(0).IsScratching || _core.Decks.DeckFor(1).IsScratching) && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(BrakeStep);
+            _deckAdvance.Advance(Decks, BrakeStep);
+            _gestures.Pump();
+        }
+    }
+
     /// <summary>Translate the raw note/CC through the FLX-4 mapping — one layer above
     /// <see cref="Gesture"/> — and, if it resolved, send the result through the same pipeline.
     /// <see cref="GestureOutcome.ControllerEvent"/> is null when the wire number is unmapped, same as
@@ -118,6 +138,7 @@ public sealed class HeadlessScenarioDriver(CoreStack core, GestureHost gestures,
         ControllerEvent? evt = a.Note is { } note
             ? _gestures.SendMidiNote(a.MidiChannel!.Value, note, a.Velocity ?? (a.IsDown ?? true ? 127 : 0), a.IsDown ?? true)
             : _gestures.SendMidiCc(a.MidiChannel!.Value, a.Cc!.Value, a.CcValue!.Value);
+        if (evt is not null) AwaitBrake(evt);
         var after = _snapshot.Take(_core, Decks);
         string what = a.Note is { } n ? $"note 0x{n:X2}" : $"cc 0x{a.Cc:X2}={a.CcValue}";
         return new GestureOutcome

@@ -10,7 +10,8 @@ public interface IPlaybackRequests
 {
     void OnPlayPressed(int deck);
 
-    /// <summary>Raised when a scratch-capable deck's PAUSE is pressed — the scratch engine
-    /// turns this into a vinyl-brake coast-to-stop instead of cutting to silence.</summary>
+    /// <summary>Raised when PLAY is pressed on a scratch-capable deck that is playing, or that a hand has hold of — the scratch
+    /// engine turns this into a vinyl-brake coast-to-stop instead of cutting to silence, or remembers it for when the hand
+    /// lifts.</summary>
     event Action<int>? BrakePauseRequested;
 }

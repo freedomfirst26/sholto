@@ -1,17 +1,17 @@
 using Sholto.App.Audio.Decks;
-using Sholto.Interface.Bench.Rendering;
+using Sholto.Interface.Bench.Engines;
 
 namespace Sholto.Interface.Bench.Headless;
 
 /// <summary>
-/// Wraps <see cref="BenchDeckFactory"/> and remembers each <see cref="Deck"/> it
+/// Wraps the engine's decks and remembers each <see cref="Deck"/> it
 /// builds, in creation order. The view model only exposes typed ports, but Bench
 /// is a composition root and still needs the concrete Deck for internal members
-/// (<c>CurrentFilePath</c>, <c>StemsLoaded</c>) and for <c>AttachEngine</c>.
+/// (<c>CurrentFilePath</c>, <c>StemsLoaded</c>) and for attaching it.
 /// The deck session factory creates Deck1 first, then Deck2, so index 0 is Deck1.
 /// </summary>
-/// <param name="inner">The factory that actually builds each deck.</param>
-public sealed class CapturingDeckFactory(IBenchDeckFactory inner) : IDeckFactory
+/// <param name="engine">The engine that builds each deck.</param>
+public sealed class CapturingDeckFactory(IBenchEngine engine) : IDeckFactory
 {
     private readonly List<Deck> _created = [];
 
@@ -20,7 +20,7 @@ public sealed class CapturingDeckFactory(IBenchDeckFactory inner) : IDeckFactory
 
     public IDeckPorts Create()
     {
-        var deck = inner.CreateDeck();
+        var deck = engine.CreateDeck();
         _created.Add(deck);
         return new DeckPorts(deck);
     }

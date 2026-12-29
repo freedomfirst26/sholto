@@ -35,10 +35,12 @@ public sealed class PerformanceFactory(ILogFactory logs, IEventPublisher publish
             new VocalClashForecaster(vocalClashOptions), _publisher, vocalClashOptions);
         var bars = new DeckBars(decks);
         var plans = new TransitionPlanFactory(decks, bars, new PhraseLines(decks, transitionOptions), transitionOptions);
-        var automation = new GateAutomation(decks);
-        var transition = new TransitionConductor(decks, bars, plans, automation, magnet, new TakeOverWatch(decks, recency, clock),
-            new TransitionChangedFactory(bars, automation, transitionOptions), clock, _publisher, transitionOptions, _logs.Create("Transition"));
+        var transitionSettings = new TransitionSettingsStore(new TransitionSettingsFactory(transitionOptions), _publisher);
+        var stems = new TransitionStems(decks, transitionSettings, new StemTouchWatcher(decks, transitionOptions), transitionOptions);
+        var plannedJoins = new PlannedJoins();
+        var transition = new TransitionConductor(decks, bars, plans, plannedJoins, new TransitionLengths(decks, new AutoLength(transitionOptions)), stems, transitionSettings, magnet,
+            new TakeOverWatch(decks, recency, clock, transitionOptions), new TransitionChangedFactory(bars, transitionOptions), clock, _publisher, transitionOptions, _logs.Create("Transition"));
         _ = new ActiveLoopArming(decks, memory, new SavedLoopBeats(), transition, clock);
-        return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition);
+        return new PerformanceStack(platter, scratch, magnet, tick, phaseMeter, vocalClash, transition, transitionSettings, plannedJoins);
     }
 }

@@ -122,4 +122,28 @@ public class DeckPlayPhaseTests
 
         Assert.True(result.AllocatingWindows <= 1, result.ToString());
     }
+
+    [Fact]
+    public void A_deck_waiting_for_its_track_blinks_like_the_end_flash_until_it_stops_waiting()
+    {
+        var seen = new RecordingHandler<DeckPlayWaitingChanged>();
+        _bus.Subscribe(seen);
+        var start = _clock.Now;
+
+        _phase.Waiting = true;
+        _clock.Now = start.AddMilliseconds(399);
+        _phase.UpdateFlash();
+        _clock.Now = start.AddMilliseconds(400);
+        _phase.UpdateFlash();
+        _clock.Now = start.AddMilliseconds(800);
+        _phase.UpdateFlash();
+        _phase.Waiting = false;
+        _clock.Now = start.AddMilliseconds(1200);
+        _phase.UpdateFlash();
+
+        Assert.Equal(
+            [new(0, true, true), new(0, true, false), new(0, true, true), new(0, false, false)],
+            seen.Received);
+        Assert.Equal(PlayPhase.Stopped, _phase.PlayState);
+    }
 }

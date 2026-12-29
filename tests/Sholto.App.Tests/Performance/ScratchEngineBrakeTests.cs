@@ -48,11 +48,13 @@ public class ScratchEngineBrakeTests
 
         Assert.True(st.Active);
         Assert.True(st.PauseAtEnd);
+        Assert.True(_rig.Core.Decks.DeckFor(0).IsBraking);
         Assert.Equal(_rig.Core.Decks.DeckFor(0).Tempo.PlaybackSpeed, st.Velocity);
 
         var frames = TickToRest(st);
         // Unity is inside the 2.0 knee, so the brake is the exponential tail: ln(1/0.02) × 0.175 s ≈ 0.68 s.
         Assert.InRange(frames, 36, 46);
         Assert.False(st.PauseAtEnd);
+        Assert.False(_rig.Core.Decks.DeckFor(0).IsBraking);
     }
 }

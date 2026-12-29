@@ -3,7 +3,7 @@ using Sholto.App.Analysis.Stores;
 namespace Sholto.App.Storage.Entities;
 
 /// <summary>One hand edit of a track's green vocal bars: a span of track seconds to erase from (or add to) what the
-/// detector found. The detected bars themselves are never stored.</summary>
+/// detector found. What it found is kept apart, in <see cref="VocalDetection"/>.</summary>
 internal sealed class VocalRegionEdit
 {
     public int Id { get; set; }

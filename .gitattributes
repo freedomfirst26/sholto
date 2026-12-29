@@ -1,0 +1,2 @@
+# The sound engine library CI built, committed so that no PC needs Rust.
+native/prebuilt/linux-x64/libsholto_engine.so binary

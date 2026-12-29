@@ -17,6 +17,10 @@ public interface IDeckAnalysisEvents
     /// start-up and after each load, because the player swaps in a fresh analysis per track.</summary>
     void Rebind();
 
+    /// <summary>Raise again what the current analysis has already found, and lay its sections out afresh: the deck went back to a
+    /// track whose analysis landed long ago.</summary>
+    void Refresh();
+
     /// <summary>Drop the section layout (a new track is loading) and raise <see cref="DeckChange.Sections"/>.</summary>
     void ClearLayout();
 }

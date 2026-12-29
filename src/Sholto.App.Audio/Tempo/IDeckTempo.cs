@@ -4,8 +4,7 @@ namespace Sholto.App.Audio.Tempo;
 
 /// <summary>
 /// A deck's tempo-fader model: the ± range the fader spans, the fader's
-/// own position, the half/double BPM-click multiplier, and the resulting live
-/// playback-speed multiplier. See <see cref="DeckTempo"/> for the
+/// own position, and the resulting live playback-speed multiplier. See <see cref="DeckTempo"/> for the
 /// implementation moved out of <c>Deck</c>.
 ///
 /// Tempo and pitch are separate things. With <see cref="KeyLock"/> off the deck
@@ -27,13 +26,8 @@ public interface IDeckTempo
     /// position is then below 0 or above 1).</summary>
     double RescaleRange(double range);
 
-    /// <summary>Half / double / unity playback multiplier driven by the
-    /// BPM-click override on the deck. Compounds with the live tempo fader.</summary>
-    double BpmMultiplier { get; set; }
-
-    /// <summary>Live playback-speed multiplier (1.0 = unity), already
-    /// factoring in both the fader's ±range shift and the BPM-click
-    /// override.</summary>
+    /// <summary>Live playback-speed multiplier (1.0 = unity): the fader's
+    /// ±range shift and nothing else.</summary>
     float PlaybackSpeed { get; }
 
     /// <summary>Key lock: change the tempo without changing the key. A deck starts at

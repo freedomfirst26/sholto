@@ -1,8 +1,10 @@
 # Installing Sholto
 
 Sholto runs on **64-bit Linux**. The
-installers support **Ubuntu, Mint, Pop!_OS and Debian**. More controllers
-are on the way.
+installers support **Ubuntu, Mint, Pop!_OS and Debian**.
+
+Made for the Pioneer DDJ-FLX4 <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. [Seventeen more from Pioneer, Hercules and Numark](ddj-400.md) <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part.
+[Supported devices](devices.md) says what to expect from each.
 
 - [Linux](#linux) — three ways to get it. Pick one.
 - [Run it](#run-it) — how to start Sholto after it is installed.
@@ -87,7 +89,8 @@ Sholto's system report (the status dot) has a **Real-time audio** line with the 
 
 The archive holds the `Sholto` program, `sholto-setup` (the installer), `sholto-stems` (the stem
 separator), `sholto-mcp` (what an AI assistant starts to reach Sholto), the `models/` folder, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`,
-`THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon).
+`THIRD-PARTY-NOTICES.md`, `docs/license.md` and `sholto.png` (the app-menu icon). It also holds `libsholto_engine.so`,
+the sound engine, which must stay beside `Sholto`.
 
 ### Option 3 — build from source
 
@@ -100,7 +103,8 @@ dotnet run -c Release --project src/Sholto.Host
 
 `install.sh` installs .NET, builds Sholto, its stem separator and `sholto-setup` into
 `dist/linux-x64`, then hands over to `sholto-setup` for everything else. It is safe to re-run and
-works on modern Ubuntu, Mint, Pop!_OS, and Debian.
+works on modern Ubuntu, Mint, Pop!_OS, and Debian, on 64-bit Intel or AMD computers only. The sound engine comes ready
+built, so you do not need Rust.
 
 ## Run it
 
@@ -132,14 +136,26 @@ folder…**). Highlight a track and press **1** or **2** on the keyboard, or
 **LOAD 1** / **LOAD 2** on the controller, to load it onto a deck. See
 [the guide](README.md) for everything on screen.
 
-**Your controller** — a **Pioneer DDJ-FLX4** is picked up automatically when you
+**Your controller** — a **Pioneer DDJ-FLX4** <img src="../pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> is picked up automatically when you
 plug it in; a green dot in the top bar means it's connected (red means reconnect
-the USB), and it reconnects on its own if it drops. Mixing needs it: without one, the
-mouse and keyboard search, load, play, set cues and loop, but there are no faders, EQ, filter or stem controls on screen yet.
+the USB), and it reconnects on its own if it drops. Mixing needs a controller: without one, the
+mouse and keyboard search, load, play, set cues and loop, but there are no on-screen faders,
+crossfader, EQ, filter, stem levels or pad effects yet.
 
-**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`,
-beside any `crash-<date>.log`; the last 14 days are kept. Attach
-them when you report a problem.
+**Seventeen more controllers** from Pioneer, Hercules and Numark <img src="../pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> — built from the maker's published MIDI list or from the numbers in
+Mixxx's mapping, not yet confirmed on a real unit. See
+[ddj-400.md](ddj-400.md) before you plug one in. Any other controller doesn't work: [Supported devices](devices.md).
+
+**Logs** — Sholto keeps a log of each day in `~/.local/share/sholto/logs/sholto-<date>.log`
+(the last 14 days are kept), beside a `crash-<date>.log` for any day it crashed. If Sholto closes by itself
+without a word, start it again: it then writes down what it found out about the crash. A small
+`errors-….log` beside them belongs to the Sholto that is running now.
+
+**Reporting a problem** — choose **Settings ▸ Save a problem report…**. Sholto puts the recent logs, the crash
+logs and a short description of your computer in one zip in your Downloads folder (your home folder if there is none).
+Your user name and home folder are replaced, and your library, cues and music files stay out, but **the names of
+tracks and folders you used are in the logs**. Nothing is sent: open an issue at
+<https://github.com/freedomfirst26/sholto/issues> and drag the zip into it. Issues are public.
 
 ## What it needs
 
@@ -149,7 +165,7 @@ them when you report a problem.
 **Required**
 - **ffmpeg** — decodes your audio for playback, the beat detector and stems, keeping the
   top end of 44.1 kHz files intact. Without it M4A/AAC files won't load, and MP3, WAV, AIFF
-  and FLAC fall back to built-in decoders that soften the highest treble slightly.
+  fall back to built-in decoders that soften the highest treble slightly. FLAC files need ffmpeg.
 - **.NET 10** — only to build and run Sholto from source (`install.sh` installs it). The prebuilt
   download does not need it.
 - **The beat model** (built in) — Sholto finds beats itself, with no extra program to
@@ -201,7 +217,7 @@ one is missing or broken, Sholto keeps working and you lose only that feature.
 
 | Program | What it does for you | Without it |
 |---|---|---|
-| **ffmpeg** | The universal audio translator. Turns every file (and the stems) into something Sholto can play, with the treble intact, and prepares audio for the beat detector. | M4A/AAC files won't load; other formats use built-in decoders with slightly softer treble. |
+| **ffmpeg** | The universal audio translator. Turns every file (and the stems) into something Sholto can play, with the treble intact, and prepares audio for the beat detector. | M4A/AAC and FLAC files won't load; other formats use built-in decoders with slightly softer treble. |
 
 **Libraries built into Sholto** — code compiled into the app itself. You never
 install these separately; they arrive with it.
@@ -209,8 +225,7 @@ install these separately; they arrive with it.
 | Library | What it does for you |
 |---|---|
 | **Avalonia** | Draws the entire interface — decks, waveforms, library, every control. It's what lets Sholto look the same on any Linux desktop. |
-| **SoundFlow** | Pushes audio out to your speakers, and is what makes the pitch and tempo changes sound right rather than chipmunky. |
-| **NAudio** + **NLayer** | Read WAV, FLAC and MP3 files and turn them into the samples the decks play. |
+| **NAudio** + **NLayer** | Read WAV, AIFF and MP3 files when ffmpeg cannot and turn them into the samples the decks play. |
 | **z440.atl.core** | Reads the artist, title, album and artwork embedded in your files, so the library list isn't just filenames. |
 | **SQLite** + **Entity Framework Core** | Remember everything between sessions — your analysed tracks, cue points, crates, tags and ratings. |
 | **Demucs (htdemucs)** + **ONNX Runtime** | Splits a finished track back into four separate recordings — drums, bass, vocals, everything else — so you can drop the vocal out of one track while keeping its drums. Sholto's own code runs the network; the weights are Meta's and are downloaded on your computer, never bundled. Credit: Rouard, Massa and Défossez, Hybrid Transformers for Music Source Separation (ICASSP 2023), https://github.com/adefossez/demucs. |

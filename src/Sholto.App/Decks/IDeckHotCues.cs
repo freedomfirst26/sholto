@@ -14,14 +14,9 @@ public interface IDeckHotCues
 
     /// <summary>A hot-cue pad (0-7) went down or up. Down on an empty pad saves a cue at the playhead; down on a
     /// saved pad jumps to it and plays on (Play mode, the default), or, in Hold mode when paused, plays while held and pauses back on the cue at release (unless
-    /// <see cref="LatchPreview"/> took the preview over first). Nothing happens with no track loaded.</summary>
+    /// PLAY or another cue button took the deck over first: see <see cref="Previews.IDeckPreview"/>). A deck still braking to a stop counts as
+    /// paused: it goes to the cue and plays. Nothing happens with no track loaded.</summary>
     void Press(int deck, int pad, bool pressed);
-
-    /// <summary>PLAY was pressed on the deck. While a hot-cue preview is in progress (a pad held on a deck that was
-    /// paused) this ends the preview without stopping it: the deck keeps playing, and the pad's release no longer
-    /// pauses or seeks back to the cue. Returns true when it did, so PLAY does nothing else; false when the deck had
-    /// no preview in progress, so PLAY behaves as usual.</summary>
-    bool LatchPreview(int deck);
 
     /// <summary>Save a cue on an empty pad at the playhead (snapped when snapping is on), as an empty pad press
     /// does. Nothing happens when the pad is set, no track is loaded or the cues were not read yet.</summary>

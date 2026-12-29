@@ -56,10 +56,7 @@ gh api 'repos/freedomfirst26/sholto/pulls?base=main&head=freedomfirst26:develop&
   dotnet test --solution Sholto.slnx -c Release --no-build
   ```
   No test is known to fail every time: the three gesture and guide tests this file used to excuse now pass, so a
-  failure there blocks the release. One is known to fail now and then on a busy machine:
-  `SincVarispeedQualityTests.A_callback_costs_under_5_percent_of_its_budget` (CPU time, mostly stems at speed 8). Run its
-  class again alone (`dotnet test --project tests/Sholto.App.Audio.Tests -c Release --no-build --filter-class "*SincVarispeedQualityTests"`);
-  it only counts as flaky if it passes there.
+  failure there blocks the release.
 
   Any other failure blocks the release. A flaky failure in CI still turns the required check red: re-run the failed
   job (section 4), never skip the test.
@@ -143,13 +140,12 @@ Without an RC, skip the two `git diff` lines.
 
 # 6. After the release is published
 
-**Website: start it by hand, from `main`.** `pages.yml` is meant to run when a release is published, but it did not for
-v1.4.0, v1.4.1 or v1.4.2: `release.yml` publishes with GitHub's own workflow token, and GitHub starts no other
-workflow from that. A run from any other branch is skipped.
+**Website: it publishes itself.** The last job of `release.yml` starts `pages.yml` on `main` after a full release. Look that
+it went green; start it by hand if it did not run. A run from any other branch is skipped.
 
 ```bash
-gh run list --workflow pages.yml --limit 3    # did it start by itself this time?
-gh workflow run pages.yml --ref main          # if not
+gh run list --workflow pages.yml --limit 3    # started by the release?
+gh workflow run pages.yml --ref main          # only if not
 gh run watch                                  # then open https://freedomfirst26.github.io/sholto/ and check it
 ```
 

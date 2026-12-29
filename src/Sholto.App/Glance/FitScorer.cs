@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.App.Analysis.Harmony;
 using Sholto.Data.Library;
 using Sholto.Data.Mixer;
+using Sholto.Music;
 
 namespace Sholto.App.Glance;
 
@@ -47,13 +48,11 @@ public sealed class FitScorer(IOptions<GlanceOptions> options) : IFitScorer
     {
         var a = new Key(reference.PitchClass, reference.IsMajor);
         var b = new Key(candidate.PitchClass, candidate.IsMajor);
-        int na = a.CamelotNumber;
-        int nb = b.CamelotNumber;
-        if (na == nb)
+        int steps = new CamelotPosition(a.CamelotNumber).StepsTo(new CamelotPosition(b.CamelotNumber));
+        if (steps == 0)
             return a.IsMajor == b.IsMajor ? 3 : 2;
         if (a.IsMajor != b.IsMajor)
             return 0;
-        int d = Math.Min((na - nb + 12) % 12, (nb - na + 12) % 12);
-        return d == 1 ? 2 : d == 2 ? 1 : 0;
+        return steps == 1 ? 2 : steps == 2 ? 1 : 0;
     }
 }

@@ -5,6 +5,7 @@ using Sholto.Data.Messaging;
 using Sholto.Data.Surface;
 using Sholto.Interface.Mcp.Snapshot;
 using Sholto.Interface.Mcp.Tooling;
+using Sholto.Music;
 
 namespace Sholto.Interface.Mcp.DeckTools;
 
@@ -49,12 +50,13 @@ public sealed class SeekTool(ICommandSender sender, IAppSnapshot snapshot, ITool
 
         var state = _snapshot.Deck(deck);
         if (!state.IsLoaded) return Refuse($"deck {deck + 1} has no track loaded");
-        if (bar is not null && state.Sections.BarPeriodSec <= 0) return Refuse($"deck {deck + 1} has no beat grid yet");
+        var bars = new BarGrid(state.Sections.FirstDownbeatSec, state.Sections.BarPeriodSec);
+        if (bar is not null && !bars.HasGrid) return Refuse($"deck {deck + 1} has no beat grid yet");
         var playing = state.IsPlaying;
         if (playing && !whilePlaying)
             return Refuse($"deck {deck + 1} is playing; pass while_playing: true to move the audible playhead");
 
-        var asked = seconds ?? state.Sections.FirstDownbeatSec + bar!.Value * state.Sections.BarPeriodSec;
+        var asked = seconds ?? bars.SecondsAt(bar!.Value);
         // A file whose tags give no length still seeks: the app clamps to the audio it decoded.
         var end = state.DurationSeconds > 0 ? state.DurationSeconds : double.MaxValue;
         var target = Math.Clamp(asked, 0, end);

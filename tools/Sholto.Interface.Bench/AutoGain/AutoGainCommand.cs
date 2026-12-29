@@ -1,3 +1,4 @@
+using Sholto.Data.Effects;
 using System.Globalization;
 using System.Text.Json;
 using Sholto.App.Analysis.Analyzers.Loudness;
@@ -6,8 +7,6 @@ using Sholto.App.Audio.Effects;
 using Sholto.App.Decks;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Sound;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
 
 namespace Sholto.Interface.Bench.AutoGain;
 
@@ -79,8 +78,8 @@ public sealed class AutoGainCommand(
         var deck = _benchDeck.LoadAndPlay(engine, track, 1f);
         try
         {
-            ((IDeckEffects)deck).SetParam(TrimEffect.EffectKey, TrimEffect.AutoGainParamId, autoGainDb);
-            var format = new AudioFormat { SampleRate = AudioFileDecoder.TargetSampleRate, Channels = AudioFileDecoder.TargetChannels, Format = SampleFormat.F32 };
+            ((IDeckEffects)deck).SetParam(DeckEffectIds.Trim, DeckEffectIds.TrimAutoGainParam, autoGainDb);
+            var format = new BenchFormat(AudioFileDecoder.TargetSampleRate, AudioFileDecoder.TargetChannels);
             _renderer.Render([deck], engine, format, TimeSpan.FromSeconds(seconds), wavPath);
         }
         finally { deck.Unload(); }

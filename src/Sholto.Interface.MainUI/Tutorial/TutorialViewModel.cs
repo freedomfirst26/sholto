@@ -126,6 +126,9 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
 
     public TimeSpan PulsePeriod { get; }
 
+    public bool IsAvailable(TutorialChapter chapter) =>
+        chapter.Need != TutorialNeed.ControllerGuide || _stage.IsControllerGuideAvailable;
+
     public void StartEssentials()
     {
         var essentials = EssentialChapters();
@@ -139,7 +142,8 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
             && _progress.StepId is { } saved
             && _stepIndex.TryGetValue(saved, out var savedIndex)
             && _script.Chapters[_chapterOfStep[savedIndex]] is { IsEssential: true } savedChapter
-            && !IsDone(savedChapter))
+            && !IsDone(savedChapter)
+            && IsAvailable(savedChapter))
         {
             EnterAt(savedIndex);
             return;
@@ -151,7 +155,7 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
 
     public void StartChapter(string chapterId)
     {
-        if (!_chapterIndex.TryGetValue(chapterId, out var chapter))
+        if (!_chapterIndex.TryGetValue(chapterId, out var chapter) || !IsAvailable(_script.Chapters[chapter]))
             return;
 
         _essentialRun = false;
@@ -318,7 +322,7 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
         }
     }
 
-    private List<TutorialChapter> EssentialChapters() => _script.Chapters.Where(c => c.IsEssential).ToList();
+    private List<TutorialChapter> EssentialChapters() => _script.Chapters.Where(c => c.IsEssential && IsAvailable(c)).ToList();
 
     private bool IsDone(TutorialChapter chapter) => _done.Contains(chapter.Id, StringComparer.Ordinal);
 
@@ -393,7 +397,7 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
         for (var c = chapter + 1; c < _script.Chapters.Count; c++)
         {
             var candidate = _script.Chapters[c];
-            if (candidate.IsEssential && (!_skipDone || !IsDone(candidate)))
+            if (candidate.IsEssential && IsAvailable(candidate) && (!_skipDone || !IsDone(candidate)))
                 return c;
         }
 
@@ -441,6 +445,13 @@ public sealed class TutorialViewModel : ITutorialViewModel, IFrameTickHandler, I
 
         if (!_isShowing || CurrentStep is not { } step)
             return;
+
+        // A controller the guide does not describe was plugged in during its chapter.
+        if (CurrentChapter is { } chapter && !IsAvailable(chapter))
+        {
+            Pause();
+            return;
+        }
 
         var seen = step.Advance switch
         {

@@ -63,21 +63,21 @@ public class DdjFlx4MappingPadTests
     }
 
     [Fact]
-    public void Shift_hot_cue_pads_send_the_press_marked_shifted_and_no_release()
+    public void Shift_hot_cue_pads_send_both_edges_marked_shifted()
     {
         Assert.Equal(new ControllerEvent.HotCuePad(1, 3, true, true), Down(11, 0x03));
-        Assert.Null(Up(11, 0x03));
+        Assert.Equal(new ControllerEvent.HotCuePad(1, 3, true, false), Up(11, 0x03));
     }
 
     [Theory]
     [InlineData(9, 0)]
     [InlineData(11, 1)]
-    public void Every_shift_hot_cue_pad_on_either_deck_is_a_shifted_press(int channel, int deck)
+    public void Every_shift_hot_cue_pad_on_either_deck_is_a_shifted_pad(int channel, int deck)
     {
         for (var pad = 0; pad < 8; pad++)
         {
             Assert.Equal(new ControllerEvent.HotCuePad(deck, pad, Shifted: true, Pressed: true), Down(channel, 0x00 + pad));
-            Assert.Null(Up(channel, 0x00 + pad));
+            Assert.Equal(new ControllerEvent.HotCuePad(deck, pad, Shifted: true, Pressed: false), Up(channel, 0x00 + pad));
         }
     }
 

@@ -27,6 +27,6 @@ public sealed class DeckVocalSnapshotReader(IOptions<VocalClashOptions> options)
         return new DeckVocalSnapshot(
             deck.PlaybackSeconds, deck.Tempo.PlaybackSpeed, deck.LoadedTrack?.Duration.TotalSeconds ?? 0,
             loopStart, loopEnd, deck.Analysis.Get<IReadOnlyList<VocalRegion>>(), audible,
-            deck.IsPlaying, deck.IsScrubbing || deck.IsScratching, deck.EffectiveBpm);
+            deck.IsPlaying, deck.IsScrubbing || deck.IsScratching, deck.GridBpm);
     }
 }

@@ -1,0 +1,47 @@
+name: I tried Sholto (testers)
+description: Tell us how it went, or which controller you have. A few words are plenty.
+title: "Tester: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying it. Skip anything you don't know. **This page is public**, so leave out anything private.
+        If Sholto crashed or did something wrong, "Something went wrong" is the better form.
+  - type: input
+    id: controller
+    attributes:
+      label: Which controller do you have?
+      placeholder: Pioneer DDJ-FLX4, or none
+    validations:
+      required: true
+  - type: dropdown
+    id: got-to
+    attributes:
+      label: How far did you get?
+      options:
+        - I haven't tried it yet
+        - I got stuck installing it
+        - It opened, but I didn't mix
+        - I mixed two songs
+        - I use it regularly
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: What worked well?
+    validations:
+      required: false
+  - type: textarea
+    id: bad
+    attributes:
+      label: What got in the way, or what do you miss?
+    validations:
+      required: false
+  - type: input
+    id: computer
+    attributes:
+      label: Which Linux, and which version of Sholto?
+      placeholder: Ubuntu 24.04, v1.5.1
+    validations:
+      required: false

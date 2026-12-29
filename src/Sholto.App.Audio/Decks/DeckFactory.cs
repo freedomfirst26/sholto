@@ -8,14 +8,12 @@ using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Stems;
 using Sholto.App.Analysis.Stores;
 using Sholto.App.Audio.Decoding;
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Scratching;
 using Sholto.App.Audio.Stems;
 using Sholto.App.Audio.TimeStretch;
 using Sholto.Data.Logging;
 using Sholto.Data.Timing;
-using SoundFlow.Abstracts;
-using SoundFlow.Structs;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Decks;
 
@@ -50,8 +48,7 @@ public sealed class DeckFactory(
     IGridAdjustmentStore gridStore,
     IKeyAnalyzer keyAnalyzer,
     IBeatgridFactory beatgrids,
-    IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> effectFactories,
-    IPlaybackProviderFactory playbackProviders,
+    IDeckPlaybackFactory playbacks,
     IAppThread appThread,
     IOptions<LoopOptions> loopOptions,
     IOptions<KeyLockOptions> keyLockOptions,
@@ -67,12 +64,9 @@ public sealed class DeckFactory(
     private readonly IGridAdjustmentStore _gridStore = gridStore;
     private readonly IKeyAnalyzer _keyAnalyzer = keyAnalyzer;
     private readonly IBeatgridFactory _beatgrids = beatgrids;
-    // Ordered post-mix effect chain, handed in rather than defaulted here so
-    // the true composition root (App.axaml.cs) decides it — see
-    // DeckEffectFactory's doc for why order matters and how a 4th effect
-    // is added without touching this factory.
-    private readonly IReadOnlyList<Func<SfEngine, AudioFormat, SoundModifier>> _effectFactories = effectFactories;
-    private readonly IPlaybackProviderFactory _playbackProviders = playbackProviders;
+    private readonly IDeckPlaybackFactory _playbacks = playbacks;
+    // Which deck the next Create builds.
+    private int _created;
     private readonly IAppThread _appThread = appThread;
     private readonly IOptions<LoopOptions> _loopOptions = loopOptions;
     private readonly IOptions<KeyLockOptions> _keyLockOptions = keyLockOptions;
@@ -83,5 +77,5 @@ public sealed class DeckFactory(
     private readonly IDeckScratchFactory _scratches = new DeckScratchFactory();
     private readonly IStemsStatusFactory _stemsStatus = new StemsStatusFactory();
 
-    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _vocalEdits, _gridStore, _keyAnalyzer, _beatgrids, _effectFactories, _playbackProviders, _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _stemMixture, _logs.Create("Deck")));
+    public IDeckPorts Create() => new DeckPorts(new Deck(_decoder, _stemStage, _reporter, _analysisProvider, _keyStore, _vocalEdits, _gridStore, _keyAnalyzer, _beatgrids, _playbacks.Create(_created++), _appThread, _loopOptions, _keyLockOptions, _scratches, _stemsStatus, _stemMixture, _logs.Create("Deck")));
 }

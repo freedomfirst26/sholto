@@ -39,7 +39,7 @@
       CI has no sound card; in CI the same measurements run on Bench's offline render.
 
 - [ ] **Audit class cohesion and propose a folder structure (run LAST, after the refactor).**
-      `src/Sholto.Audio/` (~25 root files) and `src/Sholto.App/` (~35) are flat; Bench's
+      `src/Sholto.App/` and `src/Sholto.App.Audio/` have area folders now; look at the other projects. Bench's
       purpose-named folders are the model. Group by cohesion, name for purpose, list what is
       already well-placed, flag any cross-project move as an onion question, and respect
       port/adapter boundaries (licensing arm's length). Deliverable is a proposal in
@@ -51,8 +51,7 @@
       callbacks over it (must stay 0) and late wake-ups. It is read when the report opens; the
       `[AudioTiming]` log line says the same once a minute and at exit. Next, as 20-minute A/Bs on the
       same set (compare over-deadline, p99.9, max): `PublishReadyToRun=true`, then
-      `GCSettings.LatencyMode = SustainedLowLatency`. Biggest exposure: SoundFlow rents
-      `ArrayPool<float>.Shared` per `Process` (one per deck per buffer in `CueOutputRouter`). Full analysis,
+      `GCSettings.LatencyMode = SustainedLowLatency`. Full analysis,
       including the "do not do" list (NoGCRegion, TieredCompilation off, TieredPGO off,
       PublishTrimmed, Native AOT): `~/.claude/plans/sholto.md`, "Analysis — .NET runtime &
       packaging for real-time audio".

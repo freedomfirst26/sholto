@@ -7,7 +7,7 @@ namespace Sholto.Data.Loops;
 /// (greater than zero): then it is that many beats, which may be a fraction of a beat (the BEAT LOOP pads go
 /// down to 1/4 beat), and a press with a loop of another length running resizes that loop to it, while a
 /// press matching the running loop's length exits it.</summary>
-public readonly record struct ToggleBeatLoop(int Deck, int Bars, Origin Origin, double Beats = 0) : ICommand
+public readonly record struct ToggleBeatLoop(int Deck, int Bars, Origin Origin, double Beats = 0) : IDeckCommand
 {
     /// <summary>A bar is four beats (the glossary's bar).</summary>
     private const int BeatsPerBar = 4;

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "crush-and-filter-sweep",
+  "description": "The two pad effects that call the maths library.",
+  "level": "maths",
+  "decks": 1,
+  "channels": 2,
+  "block_frames": 512,
+  "sources": {
+    "a": {"kind": "tones", "seed": 1, "frames": 144000, "partials": [{"hz": 110, "amp": 0.22}, {"hz": 1200, "amp": 0.18}, {"hz": 7500, "amp": 0.1}], "noise": 0.01}
+  },
+  "steps": [
+    {"op": "load_track", "deck": 0, "track": "a"},
+    {"op": "play", "deck": 0, "playing": true},
+    {"op": "set_effect_tempo", "deck": 0, "bpm": 128.0},
+    {"op": "render", "frames": 2400},
+    {"op": "set_effect_param", "deck": 0, "effect": "crush", "param": 1, "value": 0.8},
+    {"op": "set_effect_param", "deck": 0, "effect": "crush", "param": 0, "value": 1},
+    {"op": "render", "frames": 12000},
+    {"op": "set_effect_param", "deck": 0, "effect": "crush", "param": 0, "value": 0},
+    {"op": "set_effect_param", "deck": 0, "effect": "filtersweep", "param": 1, "value": 1.0},
+    {"op": "set_effect_param", "deck": 0, "effect": "filtersweep", "param": 0, "value": 1},
+    {"op": "render", "frames": 24000},
+    {"op": "set_effect_param", "deck": 0, "effect": "filtersweep", "param": 0, "value": 0},
+    {"op": "render", "frames": 4800}
+  ]
+}

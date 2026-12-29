@@ -2,18 +2,13 @@ using Sholto.App.Analysis;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Reporting;
 using Sholto.App.Analysis.Samples;
-using SoundFlow.Structs;
 using Sholto.App.Audio.Decks;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
 
 namespace Sholto.App.Audio.Loading;
 
 /// <summary>
-/// Load a track onto a deck, tear it down again, and wire the SoundFlow graph
-/// (mixer + post-mix effect chain) that carries it. Extracted out of
-/// <see cref="Deck"/> — see <see cref="TrackLoading"/> for the implementation
-/// and, in particular, why it owns the live <c>SoundPlayer</c>/data-provider
-/// state that other Deck components only ever see through an accessor.
+/// Load a track onto a deck and take it off again. Extracted out of
+/// <see cref="Deck"/> — see <see cref="TrackLoading"/> for the implementation.
 /// </summary>
 public interface ITrackLoading
 {
@@ -26,17 +21,10 @@ public interface ITrackLoading
     /// may overlap) so it runs while the file decodes.</summary>
     void BeginLoad(string filePath);
 
-    /// <summary>
-    /// Start playback from <paramref name="filePath"/> via SoundFlow's
-    /// <c>ChunkedDataProvider</c>. Audio is playable within ~100 ms (file
-    /// open + first chunk decode) regardless of track length. The full file is
-    /// then decoded once in the background — solely for analysis (BPM, beats,
-    /// key, waveform peaks). Analysis results land via the per-type
-    /// <see cref="TrackAnalysis"/> events some seconds later.
-    /// Memory footprint while playing: a couple of chunks worth of native
-    /// PCM inside ChunkedDataProvider, no full mixed buffer.
-    /// </summary>
-    void LoadStreaming(string filePath);
+    /// <summary>The track <see cref="BeginLoad"/> announced is not coming. When the previous track is still in the player it is the
+    /// deck's again, with its analysis and beatgrid as they were, and this returns true; its sound is never touched. False, and
+    /// nothing changes, when there is no such track.</summary>
+    bool CancelLoad();
 
     /// <summary>
     /// Synchronous load (audio starts immediately). Beat analysis is kicked off in
@@ -50,11 +38,6 @@ public interface ITrackLoading
 
     /// <summary>Eject the current track: stop playback, detach the SoundPlayer, clear analysis.</summary>
     void Unload();
-
-    /// <summary>Build the deck's own mixer and the ordered post-mix effect
-    /// chain (EQ → filter → echo) on top of it. Must be called once before
-    /// <see cref="LoadStreaming"/>/<see cref="Load"/> will accept a track.</summary>
-    void AttachEngine(SfEngine engine, AudioFormat format);
 
     /// <summary>
     /// Layered analysis cache (memory → db → compute). Constructor-injected —
@@ -70,7 +53,7 @@ public interface ITrackLoading
 
     /// <summary>The current track's live analysis (peaks, BPM, key, stems, …).
     /// Reassigned to a fresh, empty instance by <see cref="BeginLoad"/>,
-    /// <see cref="LoadStreaming"/>, <see cref="Load"/> and <see cref="Unload"/>;
+    /// <see cref="Load"/> and <see cref="Unload"/>;
     /// filled in place as each analysis stage lands.</summary>
     TrackAnalysis Analysis { get; }
 

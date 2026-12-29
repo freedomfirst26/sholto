@@ -20,10 +20,11 @@ internal sealed class TutorialRig
 {
     public static readonly DateTime Start = new(2026, 12, 19, 12, 0, 0, DateTimeKind.Utc);
 
-    public TutorialRig(TutorialProgress? saved = null, bool offer = true, bool reducedMotion = false, int pulseMs = 1100)
+    public TutorialRig(TutorialProgress? saved = null, bool offer = true, bool reducedMotion = false, int pulseMs = 1100,
+        TutorialScript? script = null)
     {
         Asker = new FakeAsker(saved ?? new TutorialProgress(TutorialStatus.NotStarted, null, []));
-        Tour = new TutorialViewModel(NewScript(), Stage, Sender, Asker, Bus, new ImmediateAppThread(), Clock,
+        Tour = new TutorialViewModel(script ?? NewScript(), Stage, Sender, Asker, Bus, new ImmediateAppThread(), Clock,
             new FixedMotionPreference(reducedMotion),
             Options.Create(new TutorialOptions { OfferOnFirstRun = offer }),
             Options.Create(new GuideOptions { PulsePeriodMs = pulseMs }),
@@ -96,6 +97,10 @@ internal sealed class TutorialRig
         public bool IsFaceplateOpen { get => _faceplateOpen; set { _faceplateOpen = value; Changed?.Invoke(); } }
 
         public ITutorialFaceplate? Faceplate { get => _faceplate; set { _faceplate = value; Changed?.Invoke(); } }
+
+        private bool _guideAvailable = true;
+
+        public bool IsControllerGuideAvailable { get => _guideAvailable; set { _guideAvailable = value; Changed?.Invoke(); } }
 
         public bool IsTunerOpen(int deck) => _tuners[deck];
 

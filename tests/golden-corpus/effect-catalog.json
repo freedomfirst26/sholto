@@ -1,0 +1,294 @@
+{
+  "effects": [
+    {
+      "id": "trim",
+      "params": [
+        {
+          "id": 1,
+          "name": "Position",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "curve": "Linear"
+        },
+        {
+          "id": 2,
+          "name": "AutoGain",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "eq3",
+      "params": [
+        {
+          "id": 0,
+          "name": "Low",
+          "min": 0,
+          "max": 2,
+          "default": 1,
+          "curve": "Linear"
+        },
+        {
+          "id": 1,
+          "name": "Mid",
+          "min": 0,
+          "max": 2,
+          "default": 1,
+          "curve": "Linear"
+        },
+        {
+          "id": 2,
+          "name": "High",
+          "min": 0,
+          "max": 2,
+          "default": 1,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Beats",
+          "min": 0.125,
+          "max": 4,
+          "default": 0.5,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "roll",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Beats",
+          "min": 0.0625,
+          "max": 4,
+          "default": 0.25,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "crush",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Amount",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "trans",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Beats",
+          "min": 0.0625,
+          "max": 1,
+          "default": 0.25,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "reverb",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Beats",
+          "min": 1,
+          "max": 16,
+          "default": 4,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "flanger",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Beats",
+          "min": 1,
+          "max": 32,
+          "default": 16,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "filtersweep",
+      "params": [
+        {
+          "id": 0,
+          "name": "Enabled",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "curve": "Boolean"
+        },
+        {
+          "id": 1,
+          "name": "Beats",
+          "min": 1,
+          "max": 32,
+          "default": 8,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "params": [
+        {
+          "id": 0,
+          "name": "Position",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "curve": "Linear"
+        },
+        {
+          "id": 100,
+          "name": "Mix",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "curve": "Linear"
+        }
+      ]
+    }
+  ]
+}

@@ -59,5 +59,5 @@ internal sealed class StemRoundTripRig : IDisposable
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     private IAudioFileDecoder Lineup() => new AudioDecoderFactory().Create(
-        new FfmpegDecodeStrategy("ffmpeg"), new FlacDecodeStrategy(new SoundFlow.Structs.AudioFormat()), new NAudioDecoding());
+        new FfmpegDecodeStrategy("ffmpeg"), new NAudioDecoding());
 }

@@ -376,11 +376,12 @@ public class GestureCommandTranslatorTests
     }
 
     [Fact]
-    public void A_shifted_hot_cue_pad_press_deletes_the_cue_and_its_release_sends_nothing()
+    public void A_shifted_hot_cue_pad_press_deletes_the_cue_and_a_shifted_release_lets_go_of_the_pad()
     {
         var delete = Assert.IsType<DeleteHotCue>(Run(new ControllerEvent.HotCuePad(0, 6, true, true)));
         Assert.Equal((0, 6, "pad.hotcue.delete"), (delete.Deck, delete.Pad, delete.Origin.GestureName));
-        Assert.Null(Run(new ControllerEvent.HotCuePad(0, 6, true, false)));
+        // The release of a pad that was pressed before SHIFT went down. (That of the deleting press is dropped by HeldControls.)
+        Assert.False(Assert.IsType<PressHotCue>(Run(new ControllerEvent.HotCuePad(0, 6, true, false))).Pressed);
     }
 
     [Fact]

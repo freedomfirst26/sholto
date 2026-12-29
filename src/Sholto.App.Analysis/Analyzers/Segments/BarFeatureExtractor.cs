@@ -23,9 +23,7 @@ public sealed class BarFeatureExtractor(PhraseSectionOptions options) : IBarFeat
 
         double spp = peaks.SamplesPerPeak / (double)sampleRate;
         double trackSec = cols * spp;
-        double barSec = grid.BarPeriodSec;
-        double first = grid.FirstDownbeatSec;
-        int bars = (int)Math.Floor((trackSec - first) / barSec + 1e-3);
+        int bars = (int)Math.Floor(grid.Bars.BarAt(trackSec) + 1e-3);
         if (bars < 1) return Empty();
 
         int Col(double sec) => Math.Clamp((int)Math.Round(sec / spp), 0, cols);

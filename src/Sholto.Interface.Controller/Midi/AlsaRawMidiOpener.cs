@@ -8,19 +8,20 @@ namespace Sholto.Interface.Controller.Midi;
 public sealed class AlsaRawMidiOpener(ILogFactory logs) : IMidiPortOpener
 {
     private readonly ILog _log = logs.Create("MIDI");
+    private readonly ModelNameMatcher _names = new();
 
     public IRawMidiPort? Open(string deviceName)
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return null;
 
-        // Walk /proc/asound/cards and find the card whose name contains `deviceName`.
+        // Walk /proc/asound/cards and find the card named `deviceName` (as a whole name).
         var cardLines = File.Exists("/proc/asound/cards")
             ? File.ReadAllLines("/proc/asound/cards")
             : [];
         for (int i = 0; i < cardLines.Length; i++)
         {
             var line = cardLines[i];
-            if (!line.Contains(deviceName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!_names.Matches(line, deviceName)) continue;
 
             // Format: " <N> [name           ]: driver - description"
             var trimmed = line.TrimStart();

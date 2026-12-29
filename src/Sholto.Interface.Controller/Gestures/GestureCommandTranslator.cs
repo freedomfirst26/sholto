@@ -196,7 +196,8 @@ internal sealed class GestureCommandTranslator(ICommandSender sender, IGestureRe
                         By("deck.beatloop.toggle", g.Id, deck)));
                 break;
             case GestureIds.Reloop:
-                _sender.Send(new Reloop(deck, By("deck.beatloop.toggle", g.Id, deck)));
+                _sender.Send(new Reloop(deck, By("deck.beatloop.toggle", g.Id, deck),
+                    ((ControllerEvent.Reloop)g.Source).ExitsRunningLoop));
                 break;
             case GestureIds.LoopIn:
                 _sender.Send(new PressLoopIn(deck, By("deck.loop.in", g.Id, deck)));

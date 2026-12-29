@@ -1,5 +1,7 @@
+using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Decks;
 using Sholto.App.Library;
+using Sholto.Data.Appearance;
 using Sholto.Data.Decks;
 using Sholto.Data.Loading;
 using Sholto.Data.Messaging;
@@ -105,6 +107,30 @@ public class LoadGuardAndUndoTests
         Assert.Equal(Alpha, deck.LoadedTrack);
         Assert.True(deck.IsPlaying);
         Assert.Empty(accepted.Received);
+    }
+
+    [Theory]
+    [InlineData(1.0, 0.5, 1.0)]
+    [InlineData(0.5, 0.5, 1.0)]
+    [InlineData(2.0, 0.5, 1.0)]
+    [InlineData(0.5, 1.0, 1.06)]
+    public async Task The_time_left_in_the_warning_follows_the_fader_and_not_a_half_or_double_correction(
+        double multiplier, double fader, double speed)
+    {
+        var rig = NewRig();
+        var deck = await PlayingAlphaAsync(rig);
+        deck.Analysis.Set(new BasicAnalysis(
+            new WaveformPeaks(Min: [-0.5f], Max: [0.5f], Low: [0.1f], Mid: [0.2f], High: [0.3f], SamplesPerPeak: 1024, SampleRate: 48000),
+            Bpm: 128, BeatTimes: [], DownbeatTimes: []));
+        if (multiplier < 1) deck.HalveBpm();
+        if (multiplier > 1) deck.DoubleBpm();
+        deck.SetTempoPosition(fader);
+        var pending = Record<LoadConfirmPending>(rig);
+
+        Load(rig, Bravo, 0);
+
+        double left = Alpha.Duration.TotalSeconds - deck.PlaybackSeconds;
+        Assert.Equal(left / speed, Assert.Single(pending.Received).RemainingSeconds, 2);
     }
 
     [Fact]

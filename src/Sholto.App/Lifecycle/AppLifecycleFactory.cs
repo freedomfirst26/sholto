@@ -11,7 +11,6 @@ using Sholto.App.Settings;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
-using SoundFlow.Structs;
 
 namespace Sholto.App.Lifecycle;
 
@@ -39,9 +38,7 @@ public sealed class AppLifecycleFactory(
     ISavedTrackListCodec trackListCodec,
     IAudioOutputEnumerator outputEnumerator,
     IAudioEngineFactory audioEngineFactory,
-    IReadOnlyList<INeedsAudioEngine> engineDependents,
     IPipeWireRouter pipeWireRouter,
-    AudioFormat deckFormat,
     IMasterCueEngineSink masterCue,
     SystemCheck systemCheck,
     IAppThread appThread,
@@ -69,9 +66,7 @@ public sealed class AppLifecycleFactory(
     private readonly ISavedTrackListCodec _trackListCodec = trackListCodec;
     private readonly IAudioOutputEnumerator _outputEnumerator = outputEnumerator;
     private readonly IAudioEngineFactory _audioEngineFactory = audioEngineFactory;
-    private readonly IReadOnlyList<INeedsAudioEngine> _engineDependents = engineDependents;
     private readonly IPipeWireRouter _pipeWireRouter = pipeWireRouter;
-    private readonly AudioFormat _deckFormat = deckFormat;
     private readonly IMasterCueEngineSink _masterCue = masterCue;
     private readonly SystemCheck _systemCheck = systemCheck;
     private readonly IAppThread _appThread = appThread;
@@ -83,16 +78,17 @@ public sealed class AppLifecycleFactory(
     public IAppLifecycle Create(CoreStack core, IControllerSoundCard controllerSoundCard)
     {
         var audio = new AudioOutput(
-            _audioEngineFactory, _engineDependents, _pipeWireRouter, controllerSoundCard, _deckFormat,
+            _audioEngineFactory, _pipeWireRouter, controllerSoundCard,
             core.Decks, _masterCue, _logs.Create(""), _logs.Create("Audio"));
         var trackListPersistence = new TrackListPersistence(
             _database, core.Library, _trackListPreference, _legacyShortlistPreference, core.TrackList, _trackListCodec, _appThread,
             _logs.Create("TrackList"), _logs.Create("Shortlist"));
         return new AppLifecycle(
-            _database, core.Library, core.Memory, core.HotCues, core.CuePoint, core.GridFollower, core.RekordboxImport,
+            _database, core.Library, core.Memory, core.HotCues, core.CuePoint, core.GridFollower, core.RekordboxImport, core.SetLists?.Stores,
             new SettingsRestorer(
-                _database, _themePreference, _waveformStylePreference, _backspinTimePreference, _backspinDistancePreference,
-                core.BackspinFeel, _appThread, _publisher, _logs),
+                SavedChoice(_themePreference, "Theme"), SavedChoice(_waveformStylePreference, "WaveformStyle"),
+                SavedChoice(_backspinTimePreference, "BackspinTime"), SavedChoice(_backspinDistancePreference, "BackspinDistance"),
+                core.BackspinFeel, _publisher),
             new KeyLockSettings(core.Decks, [.. Enumerable.Range(0, IDecks.Count).Select(KeyLockSwitch)]),
             new AutoGainSettings(core.AutoGain, SavedSwitch(SettingsKeys.AutoGain, "AutoGain")),
             new MagnalockSettings(core.Magnalock, SavedSwitch(SettingsKeys.Magnalock, "Magnalock")),
@@ -109,5 +105,8 @@ public sealed class AppLifecycleFactory(
         SavedSwitch(SettingsKeys.KeyLockDeckPrefix + deck.ToString(CultureInfo.InvariantCulture), "KeyLock");
 
     private IPersistedSwitch SavedSwitch(string key, string logName) =>
-        new PersistedSwitch(new PersistedChoice(new SettingPreference(_database, key), _appThread, _logs.Create(logName)));
+        new PersistedSwitch(SavedChoice(new SettingPreference(_database, key), logName));
+
+    private IPersistedChoice SavedChoice(ISettingPreference preference, string logName) =>
+        new PersistedChoice(preference, _appThread, _logs.Create(logName));
 }

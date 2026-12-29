@@ -56,7 +56,7 @@ public class TransitionPlanFactoryTests
         var sim = new TransitionSim();
         sim.PlaceA(10.0);
         sim.PlaceB(0);
-        sim.PortsB.ScriptedLoading.IsLoaded = false;
+        sim.B.Unload();
         AssertRefused(sim, TransitionRefusal.NotLoaded);
     }
 
@@ -106,6 +106,28 @@ public class TransitionPlanFactoryTests
         sim.PlaceA(10.0);
         sim.PlaceB(0);
         AssertRefused(sim, TransitionRefusal.TempoOutOfReach);
+    }
+
+    // Both read 62 BPM, but a bar of deck A's grid lasts half a bar of deck B's, so "bar for bar" means nothing.
+    [Fact]
+    public void Refuses_when_only_one_deck_has_a_half_correction()
+    {
+        var sim = new TransitionSim(bpmA: 124, bpmB: 62);
+        sim.A.HalveBpm();
+        sim.PlaceA(10.0);
+        sim.PlaceB(0);
+        AssertRefused(sim, TransitionRefusal.TempoOutOfReach);
+    }
+
+    [Fact]
+    public void Two_decks_with_the_same_correction_plan_as_without_it()
+    {
+        var sim = new TransitionSim();
+        sim.A.HalveBpm();
+        sim.B.HalveBpm();
+        sim.PlaceA(10.0);
+        sim.PlaceB(0);
+        Assert.Equal(new TransitionPlan(0, 1, 16, 0), Plan(sim).Plan);
     }
 
     [Fact]

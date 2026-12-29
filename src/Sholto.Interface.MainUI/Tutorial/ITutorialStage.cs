@@ -11,6 +11,9 @@ public interface ITutorialStage
 
     bool IsFaceplateOpen { get; }
 
+    /// <summary>False while the controller in use is one the controller guide does not describe.</summary>
+    bool IsControllerGuideAvailable => true;
+
     /// <summary>Null until the controller guide's view model is attached.</summary>
     ITutorialFaceplate? Faceplate { get; }
 

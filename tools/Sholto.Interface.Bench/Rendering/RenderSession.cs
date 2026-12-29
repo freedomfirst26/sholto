@@ -1,9 +1,7 @@
 using Sholto.App.Audio.Decks;
 using Sholto.App.Audio.Mixing;
 using Sholto.App.Audio.Output;
-using Sholto.App.Audio.Recording;
-using SfEngine = SoundFlow.Abstracts.AudioEngine;
-using SoundFlow.Structs;
+using Sholto.Interface.Bench.Engines;
 
 namespace Sholto.Interface.Bench.Rendering;
 
@@ -19,22 +17,21 @@ namespace Sholto.Interface.Bench.Rendering;
 /// router-plus-writer session those two methods already build internally, so
 /// a caller can hold it open and mutate its own decks between
 /// <see cref="Advance"/> calls, while every frame still comes from the same
-/// <c>CueOutputRouter.Process</c> per-buffer pull the real audio device
-/// callback makes (see <see cref="OfflineRenderer"/>'s class doc).
+/// bus the offline renderer uses (see <see cref="OfflineRenderer"/>).
 /// </summary>
 public sealed class RenderSession : IDisposable
 {
     private readonly IOfflineRenderer _renderer;
-    private readonly CueOutputRouter _router;
+    private readonly IBenchOutput _output;
     private readonly WavWriter _writer;
     private readonly int _sampleRate;
     private readonly int _channels;
     private bool _disposed;
 
-    public RenderSession(IOfflineRenderer renderer, ICueOutputRouterFactory routerFactory, IReadOnlyList<IMixSource> sources, SfEngine engine, AudioFormat deviceFormat, string outWavPath)
+    public RenderSession(IOfflineRenderer renderer, IBenchEngine engine, BenchFormat deviceFormat, string outWavPath)
     {
         _renderer = renderer;
-        _router = routerFactory.Create(engine, deviceFormat, sources, masterCueActive: false, new NullMasterTap(), headphoneMix: null);
+        _output = engine.Output;
         _writer = new WavWriter(outWavPath, deviceFormat.SampleRate, deviceFormat.Channels);
         _sampleRate = deviceFormat.SampleRate;
         _channels = deviceFormat.Channels;
@@ -51,7 +48,7 @@ public sealed class RenderSession : IDisposable
     public TimeSpan Advance(TimeSpan span)
     {
         long frames = (long)(span.TotalSeconds * _sampleRate);
-        _renderer.RenderFrames(_router, _writer, frames, _channels);
+        _renderer.RenderFrames(_output, _writer, frames, _channels);
         return TimeSpan.FromSeconds((double)frames / _sampleRate);
     }
 

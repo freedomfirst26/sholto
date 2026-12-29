@@ -1,4 +1,5 @@
 using Sholto.App.Audio.Decks;
+using Sholto.App.Audio.Decoding;
 using Sholto.App.Audio.Output;
 using Sholto.App.Dsp;
 using Sholto.Data.Timing;
@@ -25,9 +26,9 @@ namespace Sholto.Interface.Bench.Headless;
 /// <param name="snapshot">Handed to each driver.</param>
 /// <param name="diff">Handed to each driver.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
-/// <param name="renderer">Pulls frames through the router into the WAV for a headless render.</param>
-/// <param name="routers">Builds the router a render session pulls the decks' mix through.</param>
-/// <param name="deckFactory">Supplies the device format the render session writes in.</param>
+/// <param name="renderer">Pulls frames through the engine into the WAV for a headless render.</param>
+/// <param name="deckFactory">$1
+/// <param name="decoder">Decodes the tracks a scenario loads.</param>
 public sealed class HeadlessHost(
     IHeadlessCoreFactory coreFactory,
     IGestureHostFactory gestureHostFactory,
@@ -39,8 +40,8 @@ public sealed class HeadlessHost(
     IStateDiff diff,
     ICrossfadeCurve crossfade,
     IOfflineRenderer renderer,
-    ICueOutputRouterFactory routers,
-    IBenchDeckFactory deckFactory) : IHeadlessHost
+    IBenchDeckFactory deckFactory,
+    IAudioFileDecoder decoder) : IHeadlessHost
 {
     private readonly IHeadlessCoreFactory _coreFactory = coreFactory;
     private readonly IGestureHostFactory _gestureHostFactory = gestureHostFactory;
@@ -52,17 +53,18 @@ public sealed class HeadlessHost(
     private readonly IStateDiff _diff = diff;
     private readonly ICrossfadeCurve _crossfade = crossfade;
     private readonly IOfflineRenderer _renderer = renderer;
-    private readonly ICueOutputRouterFactory _routers = routers;
     private readonly IBenchDeckFactory _deckFactory = deckFactory;
+    private readonly IAudioFileDecoder _decoder = decoder;
 
     public HeadlessSession RunScenario(BenchScenario scenario)
     {
         var session = Open();
 
         var decks = new Dictionary<int, Deck> { [1] = session.Deck1, [2] = session.Deck2 };
-        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade)
+        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade, _decoder)
         {
             OnUiAction = session.Driver.Handle,
+            Sessions = session.Core.Decks,
         };
         runner.Run(scenario);
 
@@ -72,35 +74,36 @@ public sealed class HeadlessHost(
     public HeadlessSession RunScenario(BenchScenario scenario, string outWavPath)
     {
         var gestures = _gestureHostFactory.CreateForRender();
-        var (headless, session) = OpenCore(gestures);
+        var (headless, session) = OpenCore(gestures, brakeAdvance: null);
 
-        using var render = new RenderSession(_renderer, _routers, [headless.Deck1, headless.Deck2], headless.Engine, _deckFactory.DeckFormat, outWavPath);
+        using var render = new RenderSession(_renderer, headless.Engine, _deckFactory.DeckFormat, outWavPath);
         var decks = new Dictionary<int, Deck> { [1] = session.Deck1, [2] = session.Deck2 };
         // The gesture clock moves by exactly what was rendered, before the wait's Pump, so the scratch
         // engine and recognizer see the WAV's time, not how fast the render ran.
-        var runner = new ScenarioRunner(decks, advance: span => gestures.Clock.Advance(render.Advance(span)), _crossfade)
+        var runner = new ScenarioRunner(decks, advance: span => gestures.Clock.Advance(render.Advance(span)), _crossfade, _decoder)
         {
             OnUiAction = session.Driver.Handle,
+            Sessions = session.Core.Decks,
         };
         runner.Run(scenario);
 
         return session;
     }
 
-    public HeadlessSession Open() => OpenCore(_gestureHostFactory.Create()).Session;
+    public HeadlessSession Open() => OpenCore(_gestureHostFactory.Create(), _deckAdvance).Session;
 
     public HeadlessRender OpenRender()
     {
-        var (headless, session) = OpenCore(_gestureHostFactory.CreateForRender());
+        var (headless, session) = OpenCore(_gestureHostFactory.CreateForRender(), brakeAdvance: null);
         return new HeadlessRender(session, headless.Engine);
     }
 
-    private (HeadlessCore Core, HeadlessSession Session) OpenCore(GestureHost gestures)
+    private (HeadlessCore Core, HeadlessSession Session) OpenCore(GestureHost gestures, IDeckAdvance? brakeAdvance)
     {
         var headless = _coreFactory.Build();
         _stackFactory.Build(headless.Core, gestures, _appThread);
         var driver = new HeadlessScenarioDriver(
-            headless.Core, gestures, [headless.Deck1, headless.Deck2], _gestureFactory, _snapshot, _diff);
+            headless.Core, gestures, [headless.Deck1, headless.Deck2], _gestureFactory, _snapshot, _diff, brakeAdvance);
         return (headless, new HeadlessSession(headless.Core, headless.Deck1, headless.Deck2, gestures, driver));
     }
 }

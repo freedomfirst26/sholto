@@ -29,8 +29,33 @@ public sealed class OutputDeviceChooser(
     private TaskCompletionSource<string?>? _deviceAnswer;
     // The device master really plays on, from the last route the audio output reported (app thread only). Null until the engine starts.
     private string? _masterDevice;
+    // The last device choice in line (app thread only). One at a time, from listing the devices until the answer has been
+    // applied: listing takes a while before anything is asked, so the startup sequence and the menu could otherwise overlap.
+    private Task _lastChoice = Task.CompletedTask;
+    // The menu's latest change (app thread only): a second click while it runs adds nothing.
+    private Task _change = Task.CompletedTask;
 
-    public async Task StartAudioAsync(Task beforeAsking)
+    public Task StartAudioAsync(Task beforeAsking) => InTurnAsync(() => ChooseAndStartAsync(beforeAsking));
+
+    /// <summary>Joins the line on the app thread, waits for the choice before it, then runs its own.</summary>
+    private async Task InTurnAsync(Func<Task> choice)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var before = await _appThread.InvokeAsync(() =>
+        {
+            var last = _lastChoice;
+            _lastChoice = done.Task;
+            return last;
+        }).ConfigureAwait(false);
+        try
+        {
+            await before.ConfigureAwait(false);
+            await choice().ConfigureAwait(false);
+        }
+        finally { done.SetResult(); }
+    }
+
+    private async Task ChooseAndStartAsync(Task beforeAsking)
     {
         // P7: the devices are listed before the database is awaited.
         var allDevices = await Task.Run(() => _outputEnumerator.EnumerateOutputs()).ConfigureAwait(false);
@@ -71,22 +96,33 @@ public sealed class OutputDeviceChooser(
 
     /// <summary>Menu entry point: ask which device master should play through and switch to it. Nothing
     /// happens if the user cancels or picks the device already in use. The controller's card, when connected,
-    /// is offered first; if it is the only device connected there is nothing to offer and master stays on it.</summary>
-    public void Handle(in ChangeOutputDevice command) => _ = ChangeOutputDeviceAsync();
+    /// is offered first; if it is the only device connected there is nothing to offer and master stays on it. When the
+    /// engine has stopped (a fault, a card pulled out) every device is offered and any choice starts it again. Ignored while a
+    /// question is open or the last click is still being handled; while audio is starting it waits its turn.</summary>
+    public void Handle(in ChangeOutputDevice command)
+    {
+        if (_deviceAnswer is not null || !_change.IsCompleted) return;
+        _change = ChangeOutputDeviceAsync();
+    }
 
     private async Task ChangeOutputDeviceAsync()
     {
-        if (_deviceAnswer is not null) return;  // already asking
+        try { await InTurnAsync(ChooseAndSwitchAsync).ConfigureAwait(false); }
+        catch (Exception ex) { _log.Error($"changing the output device failed: {ex.Message}"); }
+    }
 
+    private async Task ChooseAndSwitchAsync()
+    {
         // The controller's sound card first — see StartAudioAsync's comment.
         var allDevices = await Task.Run(() => _outputEnumerator.EnumerateOutputs()).ConfigureAwait(false);
         var devices = ControllerFirst(allDevices);
-        if (!devices.Any(d => !_controllerSoundCard.Matches(d.Name))) return;
+        var stopped = _audioOutput.HasStopped;
+        if (devices.Count == 0 || (!stopped && !devices.Any(d => !_controllerSoundCard.Matches(d.Name)))) return;
 
         // Where master really plays (not the saved wish), if it is one of the devices on offer. A failed route
         // leaves it on the controller: then the controller reads as in use and the speakers can be picked again.
         var masterDevice = await _appThread.InvokeAsync(() => _masterDevice).ConfigureAwait(false);
-        var currentName = devices.Any(d => d.Name == masterDevice) ? masterDevice : null;
+        var currentName = !stopped && devices.Any(d => d.Name == masterDevice) ? masterDevice : null;
         var chosen = await RequestDeviceAsync(devices, currentName).ConfigureAwait(false);
         if (chosen is null || chosen.Name == currentName) return;
 
@@ -122,7 +158,7 @@ public sealed class OutputDeviceChooser(
     /// <summary>The devices with the controller's own sound card (if connected) moved to the front, the rest in
     /// the order the system lists them.</summary>
     private List<AudioDevice> ControllerFirst(IReadOnlyList<AudioDevice> devices) =>
-        devices.Where(d => _controllerSoundCard.Matches(d.Name))
+        devices.Where(d => _controllerSoundCard.Matches(d.Name)).OrderBy(d => _controllerSoundCard.Rank(d.Name))
             .Concat(devices.Where(d => !_controllerSoundCard.Matches(d.Name)))
             .ToList();
 }

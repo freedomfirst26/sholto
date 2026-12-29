@@ -14,13 +14,17 @@ public interface IDeckPlayPhase
 
     PlayPhase PlayState { get; }
 
+    /// <summary>PLAY was pressed for a track that has not landed yet. Published as <see cref="DeckPlayWaitingChanged"/>, which
+    /// blinks with the same period as the end-of-track flash.</summary>
+    bool Waiting { get; set; }
+
     bool EndFlashOn { get; }
 
     double PlayPosition { get; set; }
 
-    /// <summary>Advance the end-of-track flash from the frame clock. Allocation-free.</summary>
+    /// <summary>Advance the end-of-track flash and the waiting blink from the frame clock. Allocation-free.</summary>
     void UpdateFlash();
 
-    /// <summary>Publish the current phase so a subscriber that joins later is replayed it.</summary>
+    /// <summary>Publish the current phase, and whether the deck waits, so a subscriber that joins later is replayed it.</summary>
     void PublishCurrent();
 }

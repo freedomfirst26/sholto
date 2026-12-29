@@ -12,10 +12,10 @@ public sealed class FeatureOptions
     public bool ShowSectionMap { get; set; } = true;
 
     /// <summary>Phrase transitions (SHIFT + PLAY / T queues the paused deck onto the playing deck's next
-    /// phrase line): the conductor, the gesture, the countdown chip between the decks and the guide entry. Off
-    /// by default; switch it on with <c>{ "Features": { "PhraseTransitions": true } }</c> in <c>settings.json</c>
+    /// phrase line; the DJ does the mix): the conductor, the gesture, the countdown chip between the decks and the guide entry. On
+    /// by default; switch it off with <c>{ "Features": { "PhraseTransitions": false } }</c> in <c>settings.json</c>
     /// in the user config folder (<c>~/.config/sholto</c>, <c>%APPDATA%\sholto</c>), then restart.</summary>
-    public bool PhraseTransitions { get; set; }
+    public bool PhraseTransitions { get; set; } = true;
 
     /// <summary>The rekordbox library import (Settings ▸ Import rekordbox library…): the menu item, its modal and the
     /// command behind it. Off by default until it has been tried on a real library; switch it on with
@@ -28,4 +28,9 @@ public sealed class FeatureOptions
     /// counts and this is ignored. On by default; <c>{ "Features": { "Mcp": false } }</c> in <c>settings.json</c> starts it
     /// off. Off means nothing listens.</summary>
     public bool Mcp { get; set; } = true;
+
+    /// <summary>Set lists: named running orders with a planned join between each two songs. On by default; switch it
+    /// off with <c>{ "Features": { "SetLists": false } }</c> in <c>settings.json</c>, then restart.
+    /// Playing a set also needs <see cref="PhraseTransitions"/> on; building one does not.</summary>
+    public bool SetLists { get; set; } = true;
 }

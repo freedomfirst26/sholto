@@ -39,5 +39,29 @@ coverage:
 run:
     dotnet run --project src/Sholto.Host/Sholto.Host.csproj
 
+# Build, then make sure what is on disk really is the new code (before `dotnet run --no-build` or a screenshot)
+fresh:
+    dotnet build src/Sholto.Host/Sholto.Host.csproj -nologo
+    python3 tools/dev/check_fresh.py
+
+# The rules of the code base, checked: layers, naming, options, colours, documents. Read the failure: it says what to do.
+rules:
+    dotnet test --project tests/Sholto.Architecture.Tests -c Release
+
+# Is this branch ready to land? Run before the final push.
+ready:
+    python3 tools/ship/check_branch.py
+
 watch:
     dotnet watch --project src/Sholto.Host/Sholto.Host.csproj run
+
+# Build the Rust sound engine yourself and build the app with it, instead of the committed library
+native config="Debug":
+    cargo build --release --manifest-path native/Cargo.toml -p sholto-engine
+    dotnet build src/Sholto.Host/Sholto.Host.csproj -c {{config}} -p:SholtoEngineLibrary={{justfile_directory()}}/native/target/release/libsholto_engine.so
+
+# The Rust side's checks: format, lints (warnings fail) and tests
+native-test:
+    cargo fmt --all --manifest-path native/Cargo.toml --check
+    cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
+    cargo test --manifest-path native/Cargo.toml --workspace

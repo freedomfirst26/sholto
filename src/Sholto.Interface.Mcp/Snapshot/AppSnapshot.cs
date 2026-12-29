@@ -7,6 +7,7 @@ using Sholto.Data.Loops;
 using Sholto.Data.Messaging;
 using Sholto.Data.Mixer;
 using Sholto.Data.Recording;
+using Sholto.Data.SetLists;
 using Sholto.Data.Stems;
 using Sholto.Data.Transitions;
 
@@ -16,20 +17,23 @@ namespace Sholto.Interface.Mcp.Snapshot;
 /// as <see cref="Start"/> returns. An event for a deck or stem that does not exist is ignored.</summary>
 public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransitions) : IAppSnapshot, IAppSnapshotFeed,
     IEventHandler<DeckContentChanged>, IEventHandler<DeckFrame>, IEventHandler<DeckPlayStateChanged>,
-    IEventHandler<DeckTempoChanged>, IEventHandler<DeckMixChanged>, IEventHandler<DeckKeyLockChanged>,
+    IEventHandler<DeckTempoChanged>, IEventHandler<DeckMixChanged>, IEventHandler<DeckChannelChanged>, IEventHandler<DeckKeyLockChanged>,
     IEventHandler<DeckLoopChanged>, IEventHandler<DeckCuePointChanged>, IEventHandler<DeckSectionsChanged>,
     IEventHandler<DeckHotCuesChanged>, IEventHandler<DeckMemoryChanged>, IEventHandler<StemMuteChanged>, IEventHandler<StemLevelChanged>,
     IEventHandler<HeadphoneCueChanged>, IEventHandler<LoadAccepted>, IEventHandler<TrackLoadFailed>,
     IEventHandler<TrackAlreadyOnDeck>,
     IEventHandler<CrossfaderChanged>, IEventHandler<TransitionChanged>,
     IEventHandler<LoadConfirmPending>, IEventHandler<MagnetLinkChanged>, IEventHandler<MixRecordingChanged>,
-    IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>
+    IEventHandler<SelectionChanged>, IEventHandler<StartupSettled>,
+    IEventHandler<SetPlayChanged>
 {
     private readonly IEventSubscriber _subscriber = subscriber;
     private readonly DeckSnapshot[] _decks = [new(0), new(1)];
     private readonly List<IDisposable> _subscriptions = [];
 
     public MixSnapshot Mix { get; } = new() { PhraseTransitionsOn = phraseTransitions };
+
+    public SetPlayChanged SetPlay { get; private set; }
 
     public DeckSnapshot Deck(int deck) => _decks[deck];
 
@@ -40,6 +44,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<DeckPlayStateChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckTempoChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckMixChanged>(this));
+        _subscriptions.Add(_subscriber.Subscribe<DeckChannelChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckKeyLockChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckLoopChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<DeckCuePointChanged>(this));
@@ -59,6 +64,7 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
         _subscriptions.Add(_subscriber.Subscribe<MixRecordingChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<SelectionChanged>(this));
         _subscriptions.Add(_subscriber.Subscribe<StartupSettled>(this));
+        _subscriptions.Add(_subscriber.Subscribe<SetPlayChanged>(this));
     }
 
     public void Dispose()
@@ -90,6 +96,11 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     void IEventHandler<DeckMixChanged>.Handle(in DeckMixChanged e)
     {
         if (Find(e.Deck) is { } deck) deck.Volume = e;
+    }
+
+    void IEventHandler<DeckChannelChanged>.Handle(in DeckChannelChanged e)
+    {
+        if (Find(e.Deck) is { } deck) deck.Channel = e;
     }
 
     void IEventHandler<DeckKeyLockChanged>.Handle(in DeckKeyLockChanged e)
@@ -166,6 +177,8 @@ public sealed class AppSnapshot(IEventSubscriber subscriber, bool phraseTransiti
     void IEventHandler<SelectionChanged>.Handle(in SelectionChanged e) => Mix.Selection = e;
 
     void IEventHandler<StartupSettled>.Handle(in StartupSettled e) => Mix.StartupSettled = true;
+
+    void IEventHandler<SetPlayChanged>.Handle(in SetPlayChanged e) => SetPlay = e;
 
     private DeckSnapshot? Find(int deck) => deck >= 0 && deck < _decks.Length ? _decks[deck] : null;
 

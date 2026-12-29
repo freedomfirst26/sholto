@@ -218,6 +218,43 @@ public class OutputDeviceChooserTests
     }
 
     [Fact]
+    public async Task When_the_engine_has_stopped_choosing_the_device_in_use_starts_it_again()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, "Speakers");
+        rig.Library.Bus.Subscribe(new ActionEventHandler<OutputDeviceNeeded>(
+            _ => rig.Lifecycle.Handle(new ChooseOutputDevice("Speakers", Answer))));
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+        rig.DeviceAsked.Received.Clear();
+        rig.Audio.HasStopped = true;
+
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+
+        await Eventually(() => rig.Audio.SwitchedTo is not null);
+        Assert.Equal("Speakers", rig.Audio.SwitchedTo);
+        Assert.Null(rig.DeviceAsked.Received[0].CurrentName);
+    }
+
+    [Fact]
+    public async Task When_the_engine_has_stopped_the_controllers_card_alone_is_offered_and_starts_it_again()
+    {
+        var rig = new AppLifecycleRig(devices: [ControllerCard], musicDirOverride: NewMusicDir());
+        rig.Library.Bus.Subscribe(new ActionEventHandler<OutputDeviceNeeded>(
+            _ => rig.Lifecycle.Handle(new ChooseOutputDevice(AppLifecycleRig.ControllerCard, Answer))));
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.Started);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+        rig.Audio.HasStopped = true;
+
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+
+        await Eventually(() => rig.Audio.SwitchedTo is not null);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Audio.SwitchedTo);
+    }
+
+    [Fact]
     public async Task The_menu_switches_master_back_onto_the_controllers_card_and_saves_it()
     {
         var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
@@ -277,4 +314,78 @@ public class OutputDeviceChooserTests
 
     private static readonly MasterRoute FailedRoute =
         new(AppLifecycleRig.ControllerCard, "route to 'Speakers' failed");
+
+    // ---- One question at a time -------------------------------------------------------------------
+
+    [Fact]
+    public async Task The_menu_used_twice_before_the_picker_opens_asks_once()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, "Speakers");
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.Started);
+        await Task.Delay(100);   // the start-up question is settled
+        var listing = rig.Enumerator.Listing = new ManualResetEventSlim(false);
+
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        listing.Set();
+        await Eventually(() => rig.DeviceAsked.Received.Count > 0);
+        await Task.Delay(100);
+
+        Assert.Single(rig.DeviceAsked.Received);
+        rig.Lifecycle.Handle(new ChooseOutputDevice("Headphones", Answer));
+        await Eventually(() => rig.Audio.SwitchedTo == "Headphones");
+    }
+
+    [Fact]
+    public async Task The_menu_used_while_the_startup_question_is_open_does_not_ask_again()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.DeviceAsked.Received.Count > 0);
+
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        await Task.Delay(100);
+
+        Assert.Single(rig.DeviceAsked.Received);
+        rig.Lifecycle.Handle(new ChooseOutputDevice("Speakers", Answer));
+        await Eventually(() => rig.Audio.StartedOn == "Speakers");
+    }
+
+    [Fact]
+    public async Task The_menu_asks_again_once_the_last_question_was_cancelled()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, "Speakers");
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.Started);
+        await Task.Delay(100);
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        await Eventually(() => rig.DeviceAsked.Received.Count == 1);
+        rig.Lifecycle.Handle(new ChooseOutputDevice(null, Answer));
+
+        // Clicked until the cancelled change is over; a click while a question is open adds none.
+        await Eventually(() =>
+        {
+            if (rig.DeviceAsked.Received.Count < 2) rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+            return rig.DeviceAsked.Received.Count == 2;
+        });
+    }
+
+    [Fact]
+    public async Task The_menu_used_while_audio_is_starting_asks_once_it_has_started()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, "Speakers");
+        var listing = rig.Enumerator.Listing = new ManualResetEventSlim(false);
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Enumerator.Calls == 1);
+
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        listing.Set();
+
+        await Eventually(() => rig.DeviceAsked.Received.Count == 1);
+        Assert.Equal("Speakers", rig.Audio.StartedOn);
+    }
 }

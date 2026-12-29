@@ -1,3 +1,4 @@
+using Sholto.App.Audio.Playback;
 using Sholto.App.Audio.Effects;
 using Sholto.App.Audio.Loading;
 using Sholto.App.Audio.Scratching;
@@ -24,5 +25,5 @@ public sealed class DeckPorts(Deck deck) : IDeckPorts
     public IDeckScratch Scratch { get; } = deck;
     public IDeckPlayhead Playhead { get; } = deck;
     public IDeckReset Reset { get; } = deck;
-    public IEngineDeck Engine { get; } = deck;
+    public IDeckPlayback Playback { get; } = deck.Playback;
 }

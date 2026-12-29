@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Sholto.Data.Cues;
 using Sholto.Data.Loops;
 using Sholto.Interface.MainUI.ViewModels.CuePane;
+using Sholto.Music;
 
 namespace Sholto.Interface.MainUI.ViewModels.Memory;
 
@@ -11,8 +12,6 @@ namespace Sholto.Interface.MainUI.ViewModels.Memory;
 /// points are the App's, set by the deck view model from <see cref="DeckMemoryChanged"/>.</summary>
 public sealed class MemoryListViewModel(IMemoryCommands commands, IBarBeatFormatter positions) : INotifyPropertyChanged
 {
-    private const int BeatsPerBar = 4;
-
     private readonly IMemoryCommands _commands = commands;
     private readonly IBarBeatFormatter _positions = positions;
     private readonly Dictionary<int, MemoryRowViewModel> _rowsById = [];
@@ -88,7 +87,7 @@ public sealed class MemoryListViewModel(IMemoryCommands commands, IBarBeatFormat
     public void MoveLoopEdge(LoopEdge edge, double sec) => _commands.MoveLoopEdge(edge, sec, "drag");
 
     private double? LengthBeatsOf(MemoryPoint p) =>
-        p.EndSec is double end && _barPeriodSec > 0 ? (end - p.StartSec) / (_barPeriodSec / BeatsPerBar) : null;
+        p.EndSec is double end && _barPeriodSec > 0 ? (end - p.StartSec) / (_barPeriodSec / CommonTime.BeatsPerBar) : null;
 
     private void Rebuild()
     {

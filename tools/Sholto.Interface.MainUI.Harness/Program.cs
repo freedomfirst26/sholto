@@ -11,10 +11,12 @@ using Sholto.App.Storage.Backup;
 using Sholto.App.Performance;
 using Sholto.Data.Logging;
 using Sholto.Data.Messaging;
+using Sholto.Data.SetLists;
 using Sholto.Data.Timing;
 using Sholto.Data.Tutorial;
 using Sholto.Host;
 using Sholto.Interface.Bench.Controller;
+using Sholto.Interface.Bench.Engines;
 using Sholto.Interface.Bench.Headless;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
@@ -24,6 +26,7 @@ using Sholto.Interface.MainUI.Dispatching;
 using Sholto.Interface.MainUI.Harness.Ui;
 using Sholto.Interface.MainUI.Harness.Showcase;
 using Sholto.Interface.MainUI.Harness.State;
+using Sholto.Interface.MainUI.Theming;
 using Sholto.App.Analysis.Harmony;
 using Sholto.App.Storage.Database;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
@@ -47,18 +50,33 @@ internal static class Program
     {
         // The one console log factory: every logging collaborator below gets it.
         var logs = new ConsoleLogFactory(Console.Out);
-        var options = new SholtoOptions(logs, new FeatureOptions());
+        // Set lists are behind an off-by-default flag, as in the app; SHOLTO_HARNESS_SETLISTS=1 turns them on, with made-up sets.
+        // SHOLTO_HARNESS_PHRASES=1 turns the phrase transitions on, as Features.PhraseTransitions does in the app; following a set
+        // needs them, so SHOLTO_HARNESS_SETLISTS=1 does too.
+        var setListsOn = Environment.GetEnvironmentVariable("SHOLTO_HARNESS_SETLISTS") == "1";
+        var features = new FeatureOptions
+        {
+            SetLists = setListsOn,
+            PhraseTransitions = setListsOn || Environment.GetEnvironmentVariable("SHOLTO_HARNESS_PHRASES") == "1",
+        };
+        var options = new SholtoOptions(logs, features);
         var decoder = new NoOpAudioFileDecoder();
         var stemStep = new NoOpStemAnalysisStep();
         var analysisProvider = new AnalysisProvider(
             compute: (_, _) => throw new NotSupportedException(
-                "The MainUI harness renders via Deck.LoadStreaming, which never reaches AnalysisProvider."));
+                "The MainUI harness does no beat analysis on the tracks it loads."));
         var appThread = new AvaloniaAppThread();
         var deckFactory = new BenchDeckFactory(decoder, stemStep, analysisProvider, options.WaveformBands, appThread, logs,
             new NullKeyAnalysisStore());
-        var benchDeck = new BenchDeck(deckFactory);
+        // The track loader and the scenarios' load steps decode for real, so a library track loads onto a deck the way
+        // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC. The deck's own decode port stays the no-op one
+        // above.
+        var naudioDecoding = new NAudioDecoding();
+        var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
+        var engines = new NativeBenchEngineFactory(deckFactory, logs);
+        var benchDeck = new BenchDeck(engines, loaderDecoder);
         var crossfade = new EqualPowerCrossfade();
-        var deckAdvance = new DeckAdvance(deckFactory);
+        var deckAdvance = new NativeDeckAdvance(engines);
 
         // Avalonia allows its headless setup once per process: this is the ONE
         // BenchHeadlessApp, handed to the factory the UI host uses. A second
@@ -73,12 +91,19 @@ internal static class Program
         var tutorialProgress = new MemoryTutorialProgressStore();
         bus.Register<SaveTutorialProgress>(tutorialProgress);
         bus.Register<GetTutorialProgress, Task<TutorialProgress>>(tutorialProgress);
-        // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
-        // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays
-        // the no-op one above.
-        var naudioDecoding = new NAudioDecoding();
-        var loaderDecoder = new AudioFileDecoder([new Mp3DecodeStrategy(naudioDecoding), new WavDecodeStrategy(naudioDecoding)]);
-        var coreFactory = new HeadlessCoreFactory(benchDeck, deckFactory, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
+        var setLists = features.SetLists ? new DemoSetLists(bus, appThread) : null;
+        if (setLists is not null)
+        {
+            bus.Register<GetSetLists, Task<IReadOnlyList<SetListSummary>>>(setLists);
+            bus.Register<GetSetList, Task<SetListDetail?>>(setLists);
+            bus.Register<GetSongOverview, Task<SongOverview?>>(setLists);
+            bus.Register<SaveSetList>(setLists);
+            bus.Register<StartSetList>(setLists);
+            bus.Register<StopSetList>(setLists);
+            bus.Register<LoadNextSetSong>(setLists);
+            bus.Register<SetJoins>(setLists);
+        }
+        var coreFactory = new HeadlessCoreFactory(benchDeck, loaderDecoder, bus, new ManualFrameClock(), appThread, logs);
         // Disposed when Main returns: deletes the temp library database the scans filled.
         using var demoLibrary = new DemoLibrary(new SholtoStorage(new DatabaseStackFactory(new KeyFactory(), logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), new LibraryLocation(), logs));
         var uiHost = new UiHost(
@@ -91,17 +116,22 @@ internal static class Program
             crossfade,
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, new NullHintCounter(), options.Glance, logs, options.BeatJump,
                     new Sholto.App.Recording.NullMixRecording()), new PerformanceFactory(logs, bus),
-                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions)),
+                new ControllerInputFactory(logs, options.Feature.Value.PhraseTransitions), new KeyboardInputFactory(options.Feature.Value.PhraseTransitions),
+                new Sholto.App.SetLists.SetPlayerFactory(), logs),
             options,
             new ImmediateAppThread(),
             new MasterCueOutput(crossfade),
             new NullAppLifecycle(),
+            loaderDecoder,
             new ShowcaseAnalysisFactory(new DemoWaveformFactory()),
             new KeyFactory(),
             bus,
             demoLibrary,
-            new TransitionWatch(bus));
+            new TransitionWatch(bus),
+            setLists);
 
-        return new HarnessCli(new ScenarioFactory(), uiHost).Run(args);
+        var missingSound = new MissingSoundShot(headlessApp, new ThemeStackFactory(logs), new ThemeBrushesFactory());
+
+        return new HarnessCli(new ScenarioFactory(), uiHost, missingSound).Run(args);
     }
 }
