@@ -378,8 +378,8 @@ next time you start it.
 
 The strip between the two decks shows how well they line up. In the middle a marker shows how far apart the two decks' beats are: a green circle on
 the centre tick means in time, a yellow triangle pointing at the deck that is ahead
-means a little off, and a red triangle with a bar means well off. The offset in
-milliseconds sits to the right. It needs a beat grid on both decks.
+means a little off, and a red triangle with a bar means well off. Hover the gauge
+to see which way to nudge, and by how many milliseconds. It needs a beat grid on both decks.
 
 ## Section map
 
