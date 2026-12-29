@@ -7,6 +7,8 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.6.0 — 2026-12-29
+
 ### New
 
 - **The Pioneer DDJ-400 can be tried out (experimental).** It is built from the maker's published MIDI list and not yet confirmed on a real unit, so try it at home first. It has no on-screen guide and its level meters stay dark. If you own one, a [15-minute test](https://github.com/freedomfirst26/sholto/blob/main/docs/ddj-400.md) tells us what works. Nothing changes on the DDJ-FLX4.
@@ -19,6 +21,7 @@ changed at the decks, not which class moved.
 ### Improved
 
 - **Sholto has a new sound engine.** It replaces the old one, so there is nothing to switch on.
+- **Songs ending in .aac are found when Sholto scans your music folders.** They used to be left out.
 - **The sync strip no longer shows the gap between the decks as a millisecond number.** The phase gauge between the
   decks still shows how far apart they are and which way to nudge.
 - **You can't miss the warning before a playing song is replaced.** Loading onto a deck that is playing puts a bright frame
