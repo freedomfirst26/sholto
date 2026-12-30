@@ -127,6 +127,22 @@ claude mcp add --transport stdio --scope user sholto -- "$HOME/sholto/sholto-mcp
 - Installed Sholto somewhere else? Put that folder in place of `$HOME/sholto`.
 - Registered a build from source before? Run `claude mcp remove --scope user sholto` first.
 
+Using another MCP client? Give it a stdio MCP server that runs `sholto-mcp` — the same program Claude Code starts. The installer puts it at `$HOME/sholto/sholto-mcp`. If you built the bridge yourself (see [Driving Sholto from Claude Code](developers.md#driving-sholto-from-claude-code-mcp)), it is at `$HOME/.local/share/sholto/mcp/sholto-mcp`. For example, add this to `~/.config/opencode/opencode.json` for [opencode](https://opencode.ai), with `/home/you` replaced by your home folder:
+
+```json
+{
+  "mcp": {
+    "sholto": {
+      "type": "local",
+      "command": ["/home/you/.local/share/sholto/mcp/sholto-mcp"],
+      "enabled": true
+    }
+  }
+}
+```
+
+Point `command` at the full path to your `sholto-mcp` (opencode does not expand `~`). Other clients use their own configuration file, but the program and arguments are the same.
+
 What to ask it, and how to switch it off: [Bring your own AI](bring-your-own-ai.md).
 
 ## First run

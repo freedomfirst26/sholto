@@ -192,7 +192,23 @@ With an installed Sholto it is one command: see [Connect an AI assistant](instal
    claude mcp add --transport stdio --scope user sholto -- "$HOME/.local/share/sholto/mcp/sholto-mcp"
    ```
 
-4. Start a new Claude Code session. `/mcp` shows `sholto` connected. Try "In Sholto, load a track on deck 2, set a hot cue at the drop, and bring it in."
+4. Or register it with another MCP client. Every client needs the same thing: a stdio MCP server whose command is the `sholto-mcp` program. For [opencode](https://opencode.ai), add this to `~/.config/opencode/opencode.json`, with `/home/you` replaced by your home folder:
+
+   ```json
+   {
+     "mcp": {
+       "sholto": {
+         "type": "local",
+         "command": ["/home/you/.local/share/sholto/mcp/sholto-mcp"],
+         "enabled": true
+       }
+     }
+   }
+   ```
+
+   An installed Sholto keeps the bridge at `$HOME/sholto/sholto-mcp`; use that full path in `command` instead (opencode does not expand `~`). Other clients have their own configuration syntax, but the program is the same and takes no arguments.
+
+5. Start a new session. In Claude Code, `/mcp` shows `sholto` connected. Try "In Sholto, load a track on deck 2, set a hot cue at the drop, and bring it in."
 
 To try the app's side without Claude, run `python3 tools/mcp-demo/demo.py "<part of a track title>"` with Sholto open. It drives the real decks, so not during a set.
 
