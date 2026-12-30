@@ -178,7 +178,8 @@ public sealed class LiveEntities(
             new SearchColumnWidths(l.SearchColumns), tour, new FaceplateStepDriverFactory(),
             new ToastDelay(l.Toast), folderOpener, l.AutoGainChip,
             l.CuePane, l.Features, motion,
-            l.Features.Value.SetLists ? new SetListViewModelFactory(_sender, _asker, _subscriber, _appThread, l.Theme, _logs, setPlay, setOnDecks) : null).Create();
+            l.Features.Value.SetLists ? new SetListViewModelFactory(_sender, _asker, _subscriber, _appThread, l.Theme, _logs, setPlay, setOnDecks) : null,
+            l.McpActivity).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

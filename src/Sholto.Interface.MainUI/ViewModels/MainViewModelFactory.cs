@@ -30,7 +30,7 @@ public sealed class MainViewModelFactory(
     ITutorialViewModelFactory? tutorial, IFaceplateStepDriverFactory stepDrivers,
     IToastDelay toastDelay, IFolderOpener folderOpener,
     IAutoGainChipStore? autoGainChip, IOptions<CuePaneOptions> cuePane, IOptions<FeatureOptions> features,
-    IMotionPreference motion, ISetListViewModelFactory? setLists = null)
+    IMotionPreference motion, ISetListViewModelFactory? setLists = null, IOptions<McpActivityOptions>? mcpActivity = null)
     : IMainViewModelFactory
 {
     private readonly IToastDelay _toastDelay = toastDelay;
@@ -65,6 +65,7 @@ public sealed class MainViewModelFactory(
     private readonly IOptions<FeatureOptions> _features = features;
     private readonly IMotionPreference _motion = motion;
     private readonly ISetListViewModelFactory? _setLists = setLists;
+    private readonly IOptions<McpActivityOptions>? _mcpActivity = mcpActivity;
 
     /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
     /// the same search, decks and faceplate coordinator the window shows.</summary>
@@ -94,6 +95,7 @@ public sealed class MainViewModelFactory(
             ShowRekordboxImport = _features.Value.RekordboxImport,
             SetLists = _setLists?.Create(_trackList),
             Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, _stepDrivers)),
+            McpActivity = new McpActivityViewModel(_subscriber, _appThread, TimeProvider.System, _mcpActivity ?? Options.Create(new McpActivityOptions())),
         };
     }
 

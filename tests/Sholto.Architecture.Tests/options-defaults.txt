@@ -327,6 +327,8 @@ Sholto.Interface.MainUI.Configuration.GlanceViewOptions.KeyboardShortcutsEnabled
 Sholto.Interface.MainUI.Configuration.GlanceViewOptions.LowTimeSeconds = 45
 Sholto.Interface.MainUI.Configuration.GlanceViewOptions.TagRailLimit = 10
 Sholto.Interface.MainUI.Configuration.GlanceViewOptions.TrackListLandedFlashMs = 900
+Sholto.Interface.MainUI.Configuration.McpActivityOptions.Hold = 00:00:02
+Sholto.Interface.MainUI.Configuration.McpActivityOptions.RefreshInterval = 00:00:00.2500000
 Sholto.Interface.MainUI.Configuration.ModalBlurOptions.BlurRadius = 14
 Sholto.Interface.MainUI.Configuration.ModalBlurOptions.FadeMilliseconds = 150
 Sholto.Interface.MainUI.Configuration.ModalBlurOptions.ScrimOpacity = 0.5

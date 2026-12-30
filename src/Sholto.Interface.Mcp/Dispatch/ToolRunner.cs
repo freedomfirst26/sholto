@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using Sholto.Data.Assistant;
 using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Interface.Mcp.Tooling;
 
@@ -10,7 +12,7 @@ namespace Sholto.Interface.Mcp.Dispatch;
 /// <summary>Hops a call onto the app thread and polls its outcome on the frame clock. The caller waits off the app
 /// thread, under a hard ceiling, so a stalled app thread or frame clock still ends in an answer.</summary>
 public sealed class ToolRunner(IToolCatalog catalog, IAppThread appThread, IFrameClock clock, IToolReplies replies,
-    IOptions<McpOptions> options, TimeProvider time, ILog log) : IToolRunner, IFrameTickHandler
+    IOptions<McpOptions> options, TimeProvider time, ILog log, IEventPublisher? publisher = null) : IToolRunner, IFrameTickHandler
 {
     /// <summary>After the app core (0 to 99) has acted on the tick, and after the first interfaces (100).</summary>
     private const int FrameOrder = 150;
@@ -25,6 +27,8 @@ public sealed class ToolRunner(IToolCatalog catalog, IAppThread appThread, IFram
     private readonly McpOptions _options = options.Value;
     private readonly TimeProvider _time = time;
     private readonly ILog _log = log;
+    private readonly IEventPublisher? _publisher = publisher;
+    private int _activeCalls;
 
     // App thread only.
     private readonly List<ToolCall> _pending = [];
@@ -38,6 +42,7 @@ public sealed class ToolRunner(IToolCatalog catalog, IAppThread appThread, IFram
 
         // Cloned before the hop: the caller may dispose its document as soon as it has the task.
         var call = new ToolCall(name, arguments.Clone());
+        ActivityStarted();
         _appThread.Post(() => Begin(call));
         try
         {
@@ -56,7 +61,23 @@ public sealed class ToolRunner(IToolCatalog catalog, IAppThread appThread, IFram
             call.Abandon();
             return _replies.Error(Cancelled);
         }
+        finally
+        {
+            ActivityStopped();
+        }
     }
+
+    private void ActivityStarted() =>
+        _appThread.Post(() =>
+        {
+            if (++_activeCalls == 1) _publisher?.Publish(new McpActivityChanged(true));
+        });
+
+    private void ActivityStopped() =>
+        _appThread.Post(() =>
+        {
+            if (--_activeCalls == 0) _publisher?.Publish(new McpActivityChanged(false));
+        });
 
     public void OnFrame(DateTime now)
     {
