@@ -194,7 +194,7 @@ public class SetListWindowTests
     }
 
     [Fact]
-    public async Task With_no_sets_only_the_large_picture_shows()
+    public async Task With_no_sets_the_hint_explains_that_sets_are_added_through_mcp()
     {
         var rig = await TrackListDragRig.CreateAsync(features: new FeatureOptions { SetLists = true });
         rig.Vm.SetLists!.IsShown = true;
@@ -204,6 +204,9 @@ public class SetListWindowTests
             rig.Window.Settle();
 
             Assert.True(rig.Window.GetVisualDescendants().OfType<Viewbox>().Single(v => v.Name == "NoSets").IsEffectivelyVisible);
+            var hint = rig.Window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "NoSetsHint");
+            Assert.True(hint.IsEffectivelyVisible);
+            Assert.Contains("MCP", hint.Text);
             Assert.False(Songs(rig.Window).IsEffectivelyVisible);
             Assert.DoesNotContain(rig.Window.GetVisualDescendants().OfType<Control>(), c => c.Name == "SetNameButton" && c.IsEffectivelyVisible);
         }
