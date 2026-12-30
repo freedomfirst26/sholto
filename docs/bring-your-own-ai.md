@@ -67,7 +67,7 @@ Handy for repeating a bug or checking a build. All the tools are listed in [For 
 
 ## Connecting your assistant
 
-Your assistant has to speak MCP and run on the same computer as Sholto. The steps below are for [Claude Code](https://claude.com/claude-code). Other assistants have their own way to add an MCP program; we haven't tried them with Sholto yet.
+Your assistant has to speak MCP and run on the same computer as Sholto. The steps below are for [Claude Code](https://claude.com/claude-code). Any MCP client can connect: register the `sholto-mcp` program as a stdio MCP server. For an installed Sholto it is `$HOME/sholto/sholto-mcp`; if you built the bridge yourself it is `$HOME/.local/share/sholto/mcp/sholto-mcp`. See [Connect an AI assistant](install.md#connect-an-ai-assistant-optional) for an opencode example.
 
 1. **Tell Claude Code about Sholto,** once, in a terminal. If you installed Sholto somewhere else, use that folder.
 
