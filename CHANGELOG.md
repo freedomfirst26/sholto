@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Improved
+
+- **Songs ending in .mp4 are found when Sholto scans your music folders.** They used to be left out.
+
 ## v1.6.0 — 2026-12-29
 
 ### New
