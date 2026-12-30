@@ -32,6 +32,16 @@ public sealed class CrashHookTests
     }
 
     [Fact]
+    public void A_missing_app_menu_registrar_is_not_logged()
+    {
+        var e = new AggregateException(new InvalidOperationException(
+            "org.freedesktop.DBus.Error.ServiceUnknown: The name com.canonical.AppMenu.Registrar was not provided by any .service files"));
+        _sources.RaiseTask(e);
+
+        Assert.Empty(_writer.Entries);
+    }
+
+    [Fact]
     public void A_ui_thread_exception_is_one_entry()
     {
         var e = new InvalidOperationException("ui");
