@@ -146,6 +146,9 @@ public sealed class SholtoOptions
     /// <summary>How the top-bar dropout indicator and the waveform ticks behave.</summary>
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; }
 
+    /// <summary>How the top-bar MCP activity robot lights and lingers.</summary>
+    public IOptions<McpActivityOptions> McpActivity { get; }
+
     /// <summary>How the tour's amber ring pulses and fades.</summary>
     public IOptions<GuideOptions> Guide { get; }
 
@@ -231,6 +234,7 @@ public sealed class SholtoOptions
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());
+        McpActivity = Options.Create(new McpActivityOptions());
         Guide = Options.Create(new GuideOptions());
         Tutorial = Options.Create(new TutorialOptions());
         PadEffect = Options.Create(new PadEffectOptions());

@@ -26,6 +26,8 @@
                 <!-- Dropout: a lightning bolt, the tear in the audio. -->
                 <StreamGeometry x:Key="TopBarTearGlyph">F0 M9.5,1 L3,9 H7 L6,15 L13,6.5 H9 Z</StreamGeometry>
                 <StreamGeometry x:Key="TopBarChipGlyph">F0 M4,4H12V12H4Z M6,6V10H10V6Z M6,1.5H7V4H6Z M9,1.5H10V4H9Z M6,12H7V14.5H6Z M9,12H10V14.5H9Z M1.5,6H4V7H1.5Z M1.5,9H4V10H1.5Z M12,6H14.5V7H12Z M12,9H14.5V10H12Z</StreamGeometry>
+                <!-- MCP activity: a robot head, dim when idle and bright while an assistant is calling. -->
+                <StreamGeometry x:Key="TopBarRobotGlyph">M7.5,1H8.5V3H7.5Z M6.5,0.5H9.5V1.5H6.5Z M3,3.5H13V4.5H3Z M2,4H3V13H2Z M13,4H14V13H13Z M3,12.5H13V13.5H3Z M5,6H7V8H5Z M9,6H11V8H9Z M5,10H11V11H5Z M0.5,7H2V10H0.5Z M14,7H15.5V10H14Z</StreamGeometry>
             </DockPanel.Resources>
             <!-- Help: the "?" at the far right opens the tour's menu, the same handler as Settings > Tour... (F1
                  reaches the same menu through the tour's own keys). Hidden when the app was built without a tour.
@@ -46,6 +48,20 @@
                        Foreground="{DynamicResource SholtoTextMuted}"
                        VerticalAlignment="Center"
                        Margin="0,0,12,0"/>
+        <!-- MCP activity: the robot is dim when no assistant is calling and lit while one is, then for a moment after. -->
+        <Border x:Name="McpActivityIndicator" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                CornerRadius="10" Padding="8,3"
+                Classes.lit="{Binding McpActivity.IsLit, FallbackValue=False}"
+                ToolTip.Tip="{Binding McpActivity.Tooltip, FallbackValue='AI assistant off'}">
+            <Border.Styles>
+                <Style Selector="Border"><Setter Property="Background" Value="Transparent"/></Style>
+                <Style Selector="Border.lit"><Setter Property="Background" Value="{DynamicResource SholtoStatusOkTint}"/></Style>
+                <Style Selector="Path.robot"><Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/><Setter Property="Opacity" Value="0.45"/></Style>
+                <Style Selector="Border.lit Path.robot"><Setter Property="Fill" Value="{DynamicResource SholtoStatusOk}"/><Setter Property="Opacity" Value="1"/></Style>
+            </Border.Styles>
+            <Path Classes="robot" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                  Data="{StaticResource TopBarRobotGlyph}"/>
+        </Border>
         <!-- Resources dot: CPU and memory headroom. Green fine, amber busy or low memory, red nearly out. Hidden until
              the App reports a reading (Linux only today); the hover shows the numbers; a click opens the System Report. Sits right beside the controller dot. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,4,0"

@@ -22,6 +22,7 @@ public sealed class ViewModelStack(
     IOptions<FeatureOptions> features,
     IOptions<DeckViewOptions> deckView,
     IOptions<DropoutDisplayOptions> dropoutDisplay,
+    IOptions<McpActivityOptions> mcpActivity,
     IOptions<GlanceViewOptions> glanceView,
     IOptions<WaveformStyleOptions> waveformStyle,
     IOptions<FoldersPanelOptions> foldersPanel,
@@ -42,6 +43,7 @@ public sealed class ViewModelStack(
     public IOptions<FeatureOptions> Features { get; } = features;
     public IOptions<DeckViewOptions> DeckView { get; } = deckView;
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; } = dropoutDisplay;
+    public IOptions<McpActivityOptions> McpActivity { get; } = mcpActivity;
     public IOptions<GlanceViewOptions> GlanceView { get; } = glanceView;
     public IOptions<WaveformStyleOptions> WaveformStyle { get; } = waveformStyle;
     public IOptions<FoldersPanelOptions> FoldersPanel { get; } = foldersPanel;
