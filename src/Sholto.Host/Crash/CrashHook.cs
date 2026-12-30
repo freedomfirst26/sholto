@@ -8,6 +8,7 @@ public sealed class CrashHook(ICrashSources sources, ICrashLogWriter writer, Tex
 {
     private const string AppDomainSource = "AppDomain";
     private const string UiThreadSource = "UI thread";
+    private const string AppMenuRegistrar = "com.canonical.AppMenu.Registrar";
 
     private readonly ICrashSources _sources = sources;
     private readonly ICrashLogWriter _writer = writer;
@@ -17,7 +18,11 @@ public sealed class CrashHook(ICrashSources sources, ICrashLogWriter writer, Tex
     public void Install()
     {
         _sources.AppDomainUnhandled += e => Log(AppDomainSource, e);
-        _sources.TaskUnobserved += e => Log("Background task", e);
+        _sources.TaskUnobserved += e =>
+        {
+            if (!IsMissingAppMenuRegistrar(e))
+                Log("Background task", e);
+        };
         _sources.UiThreadUnhandled += e => Log(UiThreadSource, e);
     }
 
@@ -28,6 +33,23 @@ public sealed class CrashHook(ICrashSources sources, ICrashLogWriter writer, Tex
         || line.StartsWith(WrittenLine(UiThreadSource), StringComparison.Ordinal);
 
     private string WrittenLine(string source) => $"Sholto crashed ({source}); crash log written to ";
+
+    /// <summary>The desktop's AppMenu service is absent on many Linux sessions; Avalonia's failed attempt to register
+    /// surfaces as an unobserved task exception, but nothing is wrong and it happens on every start.</summary>
+    private static bool IsMissingAppMenuRegistrar(Exception exception)
+    {
+        if (exception is AggregateException aggregate)
+        {
+            foreach (var inner in aggregate.InnerExceptions)
+            {
+                if (IsMissingAppMenuRegistrar(inner))
+                    return true;
+            }
+            return false;
+        }
+        return exception.Message.Contains(AppMenuRegistrar, StringComparison.Ordinal)
+            || (exception.InnerException is { } nested && IsMissingAppMenuRegistrar(nested));
+    }
 
     private void Log(string source, Exception exception)
     {
