@@ -50,10 +50,16 @@
         <Style Selector="Button.join:pointerover /template/ ContentPresenter, Button.join:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
     </UserControl.Styles>
     <Panel Background="{DynamicResource SholtoSurface}">
-        <!-- No sets yet: only the picture. -->
-        <Viewbox Name="NoSets" Width="140" Height="140" Opacity="0.25" IsVisible="{Binding HasNoSets}" IsHitTestVisible="False">
-            <Panel Width="24" Height="24"><Path Data="{StaticResource SetListIcon}" Fill="{DynamicResource SholtoLoadTrackList}"/></Panel>
-        </Viewbox>
+        <!-- No sets yet: the picture and why the list is empty. -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14"
+                    IsVisible="{Binding HasNoSets}" IsHitTestVisible="False">
+            <Viewbox Name="NoSets" Width="140" Height="140" Opacity="0.25">
+                <Panel Width="24" Height="24"><Path Data="{StaticResource SetListIcon}" Fill="{DynamicResource SholtoLoadTrackList}"/></Panel>
+            </Viewbox>
+            <TextBlock Name="NoSetsHint" MaxWidth="380" TextAlignment="Center" TextWrapping="Wrap"
+                       FontSize="13" Foreground="{DynamicResource SholtoTextMuted}"
+                       Text="Set lists are added through MCP for now. Connect an AI assistant and ask it to build one."/>
+        </StackPanel>
 
         <ListBox Name="SetSongs" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
                  IsVisible="{Binding HasSet}" Background="Transparent" BorderThickness="0" Padding="0">

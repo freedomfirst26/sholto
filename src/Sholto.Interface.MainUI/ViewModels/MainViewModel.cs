@@ -230,6 +230,9 @@ public sealed class MainViewModel :
     /// <summary>The top bar's dropout indicator (the audio tore).</summary>
     public DropoutViewModel Dropouts { get; }
 
+    /// <summary>The top bar's MCP activity robot (an AI assistant is calling Sholto).</summary>
+    public McpActivityViewModel? McpActivity { get; init; }
+
 
     private bool _isAutoGainOn;
     /// <summary>Auto gain, as the App last said (Settings ▸ Auto gain). Setting it asks the App; the App's answer is what

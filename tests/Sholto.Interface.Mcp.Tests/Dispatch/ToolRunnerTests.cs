@@ -1,7 +1,9 @@
 using Sholto.TestSupport.Allocation;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using Sholto.Data.Assistant;
 using Sholto.Data.Logging;
+using Sholto.Data.Messaging;
 using Sholto.Data.Timing;
 using Sholto.Interface.Mcp.Dispatch;
 using Sholto.Interface.Mcp.Tests.Doubles;
@@ -320,5 +322,35 @@ public sealed class ToolRunnerTests
         var result = new AllocationWindows(1000).Measure(() => runner.OnFrame(now));
 
         Assert.Equal(0, result.AllocatingWindows);
+    }
+
+    [Fact]
+    public async Task A_call_publishes_activity_true_then_false()
+    {
+        var publisher = new RecordingPublisher();
+        using var runner = new ToolRunner(new ToolCatalog([new StubTool("now", _ => new ToolOutcome(_answer))]),
+            _appThread, _clock, _replies, Options.Create(_options), TimeProvider.System, _logs.Create("Mcp"), publisher);
+        runner.Start();
+
+        var call = Run(runner, "now");
+        Assert.Empty(publisher.Activity);
+
+        _appThread.Drain();
+        Assert.Equal([true], publisher.Activity);
+
+        await Answer(call);
+        _appThread.Drain();
+
+        Assert.Equal([true, false], publisher.Activity);
+    }
+
+    private sealed class RecordingPublisher : IEventPublisher
+    {
+        public List<bool> Activity { get; } = [];
+
+        public void Publish<T>(in T e) where T : struct, IEvent
+        {
+            if (e is McpActivityChanged change) Activity.Add(change.Active);
+        }
     }
 }

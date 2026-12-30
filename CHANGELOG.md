@@ -10,6 +10,7 @@ changed at the decks, not which class moved.
 ### Improved
 
 - **The red level line is gone from the waveforms.** It moved with the channel fader and crossfader and got in the way while scratching. The red wash on a silenced deck stays.
+- **Songs ending in .mp4 are found when Sholto scans your music folders.** They used to be left out.
 
 ### Fixed
 

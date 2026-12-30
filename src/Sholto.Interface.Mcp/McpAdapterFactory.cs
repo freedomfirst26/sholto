@@ -57,7 +57,7 @@ public sealed class McpAdapterFactory(
             .. _setLists ? new SongToolsFactory(_sender, _asker, snapshot, replies, _options).Create() : [],
             .. setListReplies is not null ? new SetListToolsFactory(_sender, _asker, setListReplies, snapshot, replies, _options).Create() : [],
         ]);
-        var runner = new ToolRunner(catalog, _appThread, _clock, replies, _options, _time, log);
+        var runner = new ToolRunner(catalog, _appThread, _clock, replies, _options, _time, log, _subscriber as IEventPublisher);
         var endpoint = new SocketEndpoint(catalog, runner, new WireCodec(), _options, log);
         return new McpAdapter(snapshot, runner, endpoint, setListReplies);
     }
