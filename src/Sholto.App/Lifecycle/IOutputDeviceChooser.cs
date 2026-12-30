@@ -11,4 +11,7 @@ public interface IOutputDeviceChooser : ICommandHandler<ChangeOutputDevice>, ICo
     /// <param name="beforeAsking">Awaited before the user is asked for a device (not when the saved device is
     /// still there): the folders question, so the two pickers are never open together.</param>
     Task StartAudioAsync(Task beforeAsking);
+
+    /// <summary>Stops the background device watch (app shutdown).</summary>
+    void Stop();
 }

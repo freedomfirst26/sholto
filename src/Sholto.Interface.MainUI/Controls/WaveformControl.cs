@@ -153,15 +153,6 @@ public sealed class WaveformControl : Control
     public static readonly StyledProperty<double> MinifyAboveColumnsPerDevicePixelProperty =
         AvaloniaProperty.Register<WaveformControl, double>(nameof(MinifyAboveColumnsPerDevicePixel), 1.5);
 
-    public static readonly StyledProperty<double> GainOverlayProperty =
-        AvaloniaProperty.Register<WaveformControl, double>(nameof(GainOverlay), 1.0);
-
-    // Whether the channel gain has actually been measured. Until the FLX-4 fader is
-    // touched we don't know it, so the gain line is not drawn (we never render an
-    // unmeasured value). Default false.
-    public static readonly StyledProperty<bool> GainKnownProperty =
-        AvaloniaProperty.Register<WaveformControl, bool>(nameof(GainKnown), false);
-
     public static readonly StyledProperty<double> MagneticGlowSecProperty =
         AvaloniaProperty.Register<WaveformControl, double>(nameof(MagneticGlowSec), -1.0);
 
@@ -243,8 +234,6 @@ public sealed class WaveformControl : Control
         AffectsRender<WaveformControl>(PlaybackSpeedProperty);
         AffectsRender<WaveformControl>(DevicePixelsPerDetailColumnProperty);
         AffectsRender<WaveformControl>(MinifyAboveColumnsPerDevicePixelProperty);
-        AffectsRender<WaveformControl>(GainOverlayProperty);
-        AffectsRender<WaveformControl>(GainKnownProperty);
         AffectsRender<WaveformControl>(MagneticGlowSecProperty);
         AffectsRender<WaveformControl>(IsScrubbingProperty);
         PeaksProperty.Changed.AddClassHandler<WaveformControl>((c, _) => c.Rebake());
@@ -468,18 +457,6 @@ public sealed class WaveformControl : Control
         return speed * (peaksPerSecond / columnsPerSecond) * renderScaling / devicePerColumn;
     }
 
-    public double GainOverlay
-    {
-        get => GetValue(GainOverlayProperty);
-        set => SetValue(GainOverlayProperty, value);
-    }
-
-    public bool GainKnown
-    {
-        get => GetValue(GainKnownProperty);
-        set => SetValue(GainKnownProperty, value);
-    }
-
     public double MagneticGlowSec
     {
         get => GetValue(MagneticGlowSecProperty);
@@ -604,10 +581,9 @@ public sealed class WaveformControl : Control
         if (wantHeight > 0 && wantHeight != _bakeTargetHeight && Peaks is not null) ScheduleRebake();
         var bgColor       = _paletteSync.ToSk(p.Background);
         var downbeatColor = _paletteSync.ToSk(p.Downbeat);
-        var gainColor     = _paletteSync.ToSk(p.Gain);
         var loopColor     = _paletteSync.LoopColour(p, IsGridNudged);
         var live = _paletteSync.LiveColours(p);
-        _blit.Update(new WaveformBlitFrame(new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, GainOverlay, GainKnown, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, gainColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
+        _blit.Update(new WaveformBlitFrame(new Rect(Bounds.Size), _baked, _bakedFor, GridPeaks, PlayPosition, PeaksPerPixel(), MinifyAboveColumnsPerDevicePixel, MagneticGlowSec, IsScrubbing, BeatTimes, DownbeatTimes, LoopStartSec, LoopEndSec, downbeatColor, loopColor, _vocalRegions, VocalsActive, bgColor, live, CuePointSec, GridFitMarks,
             new WaveformClashLayer(ClashSpans, ClashNow, live.VocalClash, Environment.TickCount64 / 1000.0),
             new WaveformMemoryLayer(_gesture.WithPreview(MemoryPoints), HotCues, PendingLoopInSec, LoopStartSec, LoopEndSec, RunningSavedLoopId,
                 _paletteSync.CueColours(p), loopColor, bgColor, live.Edge),

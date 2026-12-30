@@ -273,16 +273,6 @@ internal sealed class WaveformBlitOperation(WaveformPaints paints, IWaveformScro
         canvas.DrawLine(headX, 0, headX, dstH, _paints.HeadHalo);
         canvas.DrawLine(headX, 0, headX, dstH, _paints.Head);
 
-        // Gain overlay: a thin horizontal line where Y = 0 means 100% (top) and
-        // Y = dstH means 0%. So gain=1 → top, gain=0 → bottom. Drawn only once the
-        // channel fader has been measured — an unmeasured level is not rendered.
-        if (f.GainKnown)
-        {
-            float gainY = (float)((1.0 - Math.Clamp(f.Gain, 0, 1)) * dstH);
-            _paints.Gain.Color = f.GainColor;
-            canvas.DrawLine(0, gainY, dstW, gainY, _paints.Gain);
-        }
-
         // Time-mapping reference for every live overlay below. Prefer GridPeaks
         // (the always-on basic peaks) so the beatgrid keeps scrolling when every
         // stem is muted and the stem body has gone empty. Fall back to body peaks

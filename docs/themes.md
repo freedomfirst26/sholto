@@ -37,7 +37,7 @@ Borgir, Aphex Twin, and The Prodigy.
 - The section map — the strip above each waveform: its backdrop, its playhead,
   the dividers, and a colour per section type (intro, build, drop, and so on).
 - The waveform — the bass and mid bands, the downbeat lines, the beat ticks, the
-  playhead, markers, the gain line, and the loop band.
+  playhead, markers, and the loop band.
 
 ## What a theme does *not* control
 
@@ -121,7 +121,7 @@ those keys out gets section colours derived from its accent, primary and mint.
 `mid` and `high` (the inner band), `rgbLow`, `rgbMid` and `rgbHigh` (the three
 colours the RGB style mixes), `threeBandLow`, `threeBandLowMid`, `threeBandMid` and
 `threeBandHigh` (the 3-BAND style's blue, brown, amber and white), plus `downbeat`, `beatTick`, `playhead`,
-`marker`, `gain` (the fader line), `loop` (the loop band), `vocal` and
+`marker`, `gain` (kept for older theme files; the fader line it coloured was removed), `loop` (the loop band), `vocal` and
 `vocalInactive` (the vocal lane, on and muted), `snapGlow` (the beat-snap glow),
 `gridEdit` (the tint once a grid has been nudged) and `edge` (the outline).
 

@@ -3,11 +3,14 @@ using Sholto.App.Audio.Output;
 
 namespace Sholto.App.Tests.Lifecycle;
 
-/// <summary>Lists the devices it was given and counts how often it was asked.</summary>
+/// <summary>Lists the devices it was given and counts how often it was asked. <see cref="Devices"/> is
+/// replaceable so a test can unplug and replug a device mid-run.</summary>
 internal sealed class FakeAudioOutputEnumerator(params AudioDevice[] devices) : IAudioOutputEnumerator
 {
-    private readonly AudioDevice[] _devices = devices;
+    private AudioDevice[] _devices = devices;
     private int _calls;
+
+    public AudioDevice[] Devices { get => _devices; set => _devices = value; }
 
     public int Calls => Volatile.Read(ref _calls);
 

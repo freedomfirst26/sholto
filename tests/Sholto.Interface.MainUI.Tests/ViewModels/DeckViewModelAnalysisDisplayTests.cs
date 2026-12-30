@@ -8,6 +8,7 @@ using Sholto.Data.Loading;
 using Sholto.Data.VocalClash;
 using Sholto.Interface.MainUI.Theming;
 using Sholto.Interface.MainUI.ViewModels;
+using Sholto.Data.Stems;
 
 namespace Sholto.Interface.MainUI.Tests.ViewModels;
 
@@ -58,6 +59,17 @@ public class DeckViewModelAnalysisDisplayTests
 
         Assert.True(rig.Deck.HasStems);
         Assert.Contains(nameof(DeckViewModel.HasStems), rig.Changed);
+    }
+
+    [Fact]
+    public void In_progress_stem_status_shows_the_percent_and_notifies()
+    {
+        rig.Bus.Publish(rig.Content(0, DeckLoadState.Loaded, true,
+            rig.AnalysisWithBasic() with { Stems = new StemsStatus(StemsState.Separating, 40) }, rig.SomeTrack));
+
+        Assert.True(rig.Deck.StemsSeparating);
+        Assert.Equal("Processing stems 40%", rig.Deck.StemsStatusText);
+        Assert.Contains(nameof(DeckViewModel.StemsStatusText), rig.Changed);
     }
 
     [Fact]

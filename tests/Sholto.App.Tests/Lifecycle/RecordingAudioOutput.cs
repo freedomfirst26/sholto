@@ -19,6 +19,9 @@ internal sealed class RecordingAudioOutput : IAudioOutput
     /// <summary>What <see cref="IAudioOutput.HasStopped"/> answers: the engine faulted or lost its card.</summary>
     public bool HasStopped { get; set; }
 
+    /// <summary>How many switches were asked for, so a test can tell one switch from two.</summary>
+    public int SwitchCount { get; private set; }
+
     /// <summary>What the next start or switch reports instead of the default, e.g. a failed route.</summary>
     public MasterRoute? NextRoute { get; set; }
 
@@ -36,6 +39,7 @@ internal sealed class RecordingAudioOutput : IAudioOutput
     public Task<MasterRoute> SwitchAsync(string deviceName)
     {
         SwitchedTo = deviceName;
+        SwitchCount++;
         return Task.FromResult(Route(deviceName));
     }
 

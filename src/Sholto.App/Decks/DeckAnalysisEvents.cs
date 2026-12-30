@@ -10,13 +10,24 @@ namespace Sholto.App.Decks;
 
 /// <summary>See <see cref="IDeckAnalysisEvents"/>. Analysis events arrive on worker threads and are posted
 /// onto the app thread through <see cref="IAppThread"/> before anything is raised.</summary>
-public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFactory sectionLayouts, IAppThread appThread) : IDeckAnalysisEvents
+public sealed class DeckAnalysisEvents : IDeckAnalysisEvents
 {
-    private readonly ITrackLoading _loading = loading;
-    private readonly ISectionLayoutFactory _sectionLayouts = sectionLayouts;
-    private readonly IAppThread _appThread = appThread;
+    private readonly ITrackLoading _loading;
+    private readonly ISectionLayoutFactory _sectionLayouts;
+    private readonly IAppThread _appThread;
 
-    private SectionLayout _layout = sectionLayouts.Empty();
+    public DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFactory sectionLayouts, IAppThread appThread)
+    {
+        _loading = loading;
+        _sectionLayouts = sectionLayouts;
+        _appThread = appThread;
+        _layout = sectionLayouts.Empty();
+        // The per-type events live on the TrackAnalysis instance, which is swapped per load (see Rebind);
+        // this one lives on the loading instance itself, which never changes, so one subscription is enough.
+        _loading.AnalysisUpdated += OnAnalysisUpdated;
+    }
+
+    private SectionLayout _layout;
     // The TrackAnalysis instance we are subscribed to, so we can unsubscribe when Loading.Analysis is
     // replaced (each BeginLoad creates a fresh TrackAnalysis on the player).
     private TrackAnalysis? _subscribedAnalysis;
@@ -82,4 +93,9 @@ public sealed class DeckAnalysisEvents(ITrackLoading loading, ISectionLayoutFact
     private void RaiseKeyReady() => Raise(DeckChange.KeyReady);
     private void RaiseStemsReady() => Raise(DeckChange.StemsReady);
     private void RaiseVocalRegionsReady() => Raise(DeckChange.VocalRegionsReady);
+
+    // Progress within a run (the stems ticker) has no per-type event, so the loading-level relay is the
+    // only thing that carries it; republish the content so the in-progress status reaches the interface.
+    private void OnAnalysisUpdated() => _appThread.Post(RaiseAnalysisUpdated);
+    private void RaiseAnalysisUpdated() => Raise(DeckChange.AnalysisUpdated);
 }

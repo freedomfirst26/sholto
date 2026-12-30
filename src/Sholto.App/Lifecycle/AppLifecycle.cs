@@ -145,6 +145,7 @@ public sealed class AppLifecycle(
 
     public void Stop()
     {
+        _outputDevice.Stop();
         _audioOutput.Stop();
     }
 

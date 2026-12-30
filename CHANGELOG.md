@@ -9,7 +9,13 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **The red level line is gone from the waveforms.** It moved with the channel fader and crossfader and got in the way while scratching. The red wash on a silenced deck stays.
 - **Songs ending in .mp4 are found when Sholto scans your music folders.** They used to be left out.
+
+### Fixed
+
+- **The stem percentage moves while a track's stems are being made.** It used to stay at 0% until they were done.
+- **Plug your audio interface back in and the sound returns to it.** Unplugging the output you chose moves the sound to the system's default; reconnecting it moves it back without asking.
 
 ## v1.6.0 — 2026-12-29
 

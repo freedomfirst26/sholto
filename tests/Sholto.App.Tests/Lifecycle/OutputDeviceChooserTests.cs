@@ -312,6 +312,197 @@ public class OutputDeviceChooserTests
         Assert.Equal(AppLifecycleRig.ControllerCard, rig.DeviceAsked.Received[0].CurrentName);
     }
 
+    [Fact]
+    public async Task An_unplugged_device_falls_master_back_to_the_default_and_a_replug_reverts_onto_it()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // Unplug the device master plays on: it falls back to the system default, and the saved wish survives.
+        rig.Enumerator.Devices = [Speakers];
+        await Eventually(() => rig.Audio.SwitchedTo is not null);
+        Assert.Equal("Speakers", rig.Audio.SwitchedTo);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Settings.Peek(SettingsKeys.OutputDevice));
+
+        // Plug it back in under the same name: master is routed back onto it without asking, exactly once.
+        rig.Enumerator.Devices = [Speakers, ControllerCard];
+        await Eventually(() => rig.Audio.SwitchedTo == AppLifecycleRig.ControllerCard);
+        Assert.Equal(2, rig.Audio.SwitchCount);  // the fallback and the restore, no repeats
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Settings.Peek(SettingsKeys.OutputDevice));
+    }
+
+    [Fact]
+    public async Task While_the_device_picker_is_open_the_watch_does_not_switch()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // Open the menu's picker and leave it unanswered: the watcher must stay out of the way.
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        await Eventually(() => rig.DeviceAsked.Received.Count == 1);
+
+        rig.Enumerator.Devices = [Speakers];  // unplug the device master plays on
+        await Task.Delay(2600);               // at least one watch tick (2 s interval)
+        Assert.Equal(0, rig.Audio.SwitchCount);
+
+        // Answering the picker routes as it always did.
+        rig.Lifecycle.Handle(new ChooseOutputDevice("Speakers", Answer));
+        await Eventually(() => rig.Audio.SwitchedTo == "Speakers");
+        Assert.Equal(1, rig.Audio.SwitchCount);
+    }
+
+    [Fact]
+    public async Task An_only_device_pulled_and_plugged_back_in_reopens_the_engine_on_it()
+    {
+        var rig = new AppLifecycleRig(devices: [ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // The only output goes: there is nothing to fall back to, so master stays put and the engine stops.
+        rig.Enumerator.Devices = [];
+        await Eventually(() => rig.Enumerator.Calls >= 2);  // one watch tick with no devices
+        await Task.Delay(100);
+        Assert.Equal(0, rig.Audio.SwitchCount);
+
+        // It comes back: the watch starts the engine on it again without asking.
+        rig.Audio.HasStopped = true;
+        rig.Enumerator.Devices = [ControllerCard];
+        await Eventually(() => rig.Audio.SwitchCount == 1);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Audio.SwitchedTo);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Settings.Peek(SettingsKeys.OutputDevice));
+    }
+
+    [Fact]
+    public async Task Choosing_a_device_while_the_old_one_is_unplugged_cancels_the_route_back()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, Headphones, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+        rig.Library.Bus.Subscribe(new ActionEventHandler<OutputDeviceNeeded>(
+            _ => rig.Lifecycle.Handle(new ChooseOutputDevice("Headphones", Answer))));
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // Unplug the controller: master falls back to the default.
+        rig.Enumerator.Devices = [Speakers, Headphones];
+        await Eventually(() => rig.Audio.SwitchedTo == "Speakers");
+
+        // The DJ picks Headphones instead: that is the device they want now.
+        rig.Lifecycle.Handle(new ChangeOutputDevice(Answer));
+        await Eventually(() => rig.Audio.SwitchedTo == "Headphones");
+
+        // Plug the controller back in: the DJ's later choice stays, master is not switched back.
+        var calls = rig.Enumerator.Calls;
+        rig.Enumerator.Devices = [Speakers, Headphones, ControllerCard];
+        await Eventually(() => rig.Enumerator.Calls >= calls + 1);  // one watch tick with it back
+        await Task.Delay(100);
+        Assert.Equal("Headphones", rig.Audio.SwitchedTo);
+        Assert.Equal(2, rig.Audio.SwitchCount);
+        Assert.Equal("Headphones", rig.Settings.Peek(SettingsKeys.OutputDevice));
+    }
+
+    [Fact]
+    public async Task A_failed_route_back_is_tried_again_on_the_next_tick()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        rig.Enumerator.Devices = [Speakers];
+        await Eventually(() => rig.Audio.SwitchedTo == "Speakers");
+
+        // The card comes back, but the first route onto it fails (master stays on the fallback).
+        rig.Audio.NextRoute = new MasterRoute("Speakers", "route to 'DDJ-FLX4 Analog' failed");
+        rig.Enumerator.Devices = [Speakers, ControllerCard];
+        await Eventually(() => rig.Audio.SwitchCount == 2);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Audio.SwitchedTo);
+
+        // The next tick tries again now the route works, and then stops.
+        await Eventually(() => rig.Audio.SwitchCount == 3);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Audio.SwitchedTo);
+        var calls = rig.Enumerator.Calls;
+        await Eventually(() => rig.Enumerator.Calls >= calls + 1);
+        await Task.Delay(100);
+        Assert.Equal(3, rig.Audio.SwitchCount);
+    }
+
+    [Fact]
+    public async Task Replugging_the_master_device_restarts_the_engine_even_when_the_saved_wish_is_still_absent()
+    {
+        var rig = new AppLifecycleRig(devices: [ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, "Interface");
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.Started);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // The controller card (the only output) goes; the saved device is still not here.
+        rig.Enumerator.Devices = [];
+        await Eventually(() => rig.Enumerator.Calls >= 2);  // one watch tick with no devices
+        rig.Audio.HasStopped = true;
+
+        // The controller card comes back: the engine must start on it again, not stay silent.
+        rig.Enumerator.Devices = [ControllerCard];
+        await Eventually(() => rig.Audio.SwitchCount == 1);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Audio.SwitchedTo);
+        Assert.Equal("Interface", rig.Settings.Peek(SettingsKeys.OutputDevice));
+    }
+
+    [Fact]
+    public async Task Stop_keeps_a_watch_tick_that_is_already_running_from_switching()
+    {
+        var rig = new AppLifecycleRig(devices: [Speakers, ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, AppLifecycleRig.ControllerCard);
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.StartedOn is not null);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // Hold the next watch tick inside the device listing, then shut down.
+        using var listing = new ManualResetEventSlim(false);
+        rig.Enumerator.Listing = listing;
+        rig.Enumerator.Devices = [Speakers];  // unplug the device master plays on
+        await Eventually(() => rig.Enumerator.Calls >= 2);
+        rig.Lifecycle.Stop();
+        listing.Set();
+        await Task.Delay(300);
+
+        Assert.True(rig.Audio.Stopped);
+        Assert.Equal(0, rig.Audio.SwitchCount);
+    }
+
+    [Fact]
+    public async Task A_failed_restart_on_the_masters_own_device_is_tried_again_on_the_next_tick()
+    {
+        var rig = new AppLifecycleRig(devices: [ControllerCard], musicDirOverride: NewMusicDir());
+        await rig.Settings.SetAsync(SettingsKeys.OutputDevice, "Interface");
+        rig.Lifecycle.Start();
+        await Eventually(() => rig.Audio.Started);
+        await Task.Delay(100);  // the route is recorded just after the engine starts
+
+        // The only device goes; the saved wish is a different device that is still absent.
+        rig.Enumerator.Devices = [];
+        await Eventually(() => rig.Enumerator.Calls >= 2);  // one watch tick with no devices
+        rig.Audio.HasStopped = true;
+
+        // The card comes back but the first restart fails the way the real audio output reports it:
+        // no device routed. Master must keep its name so the next tick tries again.
+        rig.Audio.NextRoute = new MasterRoute(null, "the audio engine failed to start: device busy");
+        rig.Enumerator.Devices = [ControllerCard];
+        await Eventually(() => rig.Audio.SwitchCount == 1);
+        await Eventually(() => rig.Audio.SwitchCount == 2);
+        Assert.Equal(AppLifecycleRig.ControllerCard, rig.Audio.SwitchedTo);
+    }
+
     private static readonly MasterRoute FailedRoute =
         new(AppLifecycleRig.ControllerCard, "route to 'Speakers' failed");
 

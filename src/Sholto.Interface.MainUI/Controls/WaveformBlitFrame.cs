@@ -20,8 +20,6 @@ internal readonly record struct WaveformBlitFrame(
     double PlayPosition,   // at AnchorTicks; the operation extrapolates it to the draw instant
     double PeaksPerPixel,
     double MinifyAboveColsPerDevicePx,
-    double Gain,
-    bool GainKnown,
     double MagneticGlowSec,
     bool IsScrubbing,
     double[]? Beats,
@@ -29,7 +27,6 @@ internal readonly record struct WaveformBlitFrame(
     double? LoopStartSec,
     double? LoopEndSec,
     SKColor DownbeatColor,
-    SKColor GainColor,
     SKColor LoopColor,
     (double Start, double End)[]? VocalRegions,
     bool VocalsActive,

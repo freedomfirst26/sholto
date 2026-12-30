@@ -989,15 +989,15 @@ public sealed class DeckViewModel :
     /// <summary>Channel fader 0..1, or null until the fader is measured.</summary>
     public double? ChannelGain => _mix.GainKnown ? _mix.ChannelGain : null;
 
-    /// <summary>False until the channel fader has been measured. The waveform hides the gain line and the
-    /// mute tint until then: we don't render a value we haven't measured.</summary>
+    /// <summary>False until the channel fader has been measured. The mute tint stays off until then:
+    /// we don't render a value we haven't measured.</summary>
     public bool GainKnown => _mix.GainKnown;
 
     /// <summary>Headphone cue (PFL) membership.</summary>
     public bool CueActive => _cueActive;
 
-    /// <summary>Combined channel x crossfade gain, 0..1 (0 when unmeasured). Used to draw the gain line on
-    /// the waveform, but only when <see cref="GainKnown"/>.</summary>
+    /// <summary>Combined channel x crossfade gain, 0..1 (0 when unmeasured). Zero once measured feeds
+    /// <see cref="IsMuted"/>, the full-deck red wash.</summary>
     public double EffectiveGain => _mix.EffectiveGain;
 
     /// <summary>The deck's beat-synced echo on/off state.</summary>
