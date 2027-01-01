@@ -25,7 +25,7 @@ public sealed class NAudioDecoding : INAudioDecoding
             var samples = new float[estimatedSamples];
             int filled = 0;
             int read;
-            while ((read = provider.Read(samples, filled, Math.Min(ReadBlockSamples, samples.Length - filled))) > 0)
+            while ((read = provider.Read(samples.AsSpan(filled, Math.Min(ReadBlockSamples, samples.Length - filled)))) > 0)
             {
                 filled += read;
                 if (filled == samples.Length)
@@ -52,7 +52,7 @@ public sealed class NAudioDecoding : INAudioDecoding
             {
                 int filled = 0;
                 int read;
-                while ((read = provider.Read(buffer.Segment.Array!, filled, Math.Min(ReadBlockSamples, buffer.Length - filled))) > 0)
+                while ((read = provider.Read(buffer.Span.Slice(filled, Math.Min(ReadBlockSamples, buffer.Length - filled)))) > 0)
                 {
                     filled += read;
                     if (filled < buffer.Length) continue;
