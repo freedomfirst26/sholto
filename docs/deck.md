@@ -30,9 +30,9 @@ The glow in the middle of the disc is the track's three bands (bass, mid, high) 
 
 Stems are built in. The first time, Sholto downloads Meta's htdemucs weights (84 MB). The first
 analysis of a track takes a few seconds on an NVIDIA graphics card (with the optional GPU pack)
-or a minute or two on the processor; after that it's instant. The four files are
+or from half a minute to a few minutes on the processor; after that it's instant. The four files are
 cached under `~/.local/share/sholto/stems/` and are uncompressed — budget around
-250 MB a track. Beat loops need them too, so a very fresh track won't loop for
+175 MB a track. Beat loops need them too, so a very fresh track won't loop for
 the first few seconds.
 
 With all the stems up you hear the original track, exactly. Mute the drums and they are gone: before it
