@@ -436,6 +436,7 @@ The tests are xUnit v3 on Microsoft.Testing.Platform: `global.json` switches `do
 - CI (`.github/workflows/ci.yml`) runs the same `dotnet test --solution` twice: everything but the Timing category, then the Timing category alone with `--max-parallel-test-modules 1 --parallel none`. TRX reports land in `TestResults/` and `TestResults/timing/`.
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
 - `just test-fast` runs every test project except the slow Golden and BeatTracking ones, and leaves out tests tagged `[Trait("Category", "Timing")]` (they assert wall-clock time, so CI runs them alone in their own step).
+- `DecodeGoldenTests` in `Sholto.App.Audio.Tests` compare the in-process MP3/WAV/AIFF/AIF decoders (NLayer and NAudio, the fallbacks behind ffmpeg) with the fingerprints in `tests/Sholto.App.Audio.Tests/Fixtures/Decoding/decode-golden.json`. A dependency bump that moves the decode fails there; if the move is intended, re-capture the file (see that folder's README) and say so in the changelog. `SupportedFormatDecodeTests`, beside it, decode one fixture of every supported type (including ffmpeg-only FLAC, M4A, AAC and MP4) through the real decoder lineup and fail if a supported type has no fixture (needs ffmpeg; skips without it).
 
 ## Testing the installer
 
