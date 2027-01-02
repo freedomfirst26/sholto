@@ -16,7 +16,8 @@ namespace Sholto.Interface.Controller;
 /// alone while a loop-in is pending, and the edge being adjusted with the jog blinks while the other stays lit), PLAY
 /// on the deck queued for a phrase transition blinks with the transition's blink phase until the line (then returns
 /// to the deck's play state), the track-loaded light follows the deck holding a track, each channel meter follows the deck's post-fader level, the cue buttons light with headphone/master
-/// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), and the
+/// cue, the transport CUE button's light follows the App (lit at the cue point, blinking away from it), a playing
+/// deck's IN, OUT and BEAT SYNC lights flash in sequence while no loop is showing, and the
 /// pad page lights its page light and puts the hardware into the same pad mode. Pad
 /// lights are on/off only (the cue colours are shown on screen). Each page's pads: HOT CUE lights each
 /// pad with a saved cue; PAD FX1 pads 1-7 are always lit and pad 8 stays dark;
@@ -105,7 +106,6 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
         for (var deck = 0; deck < Decks; deck++)
         {
             _surface.SetPlayLight(deck, PlayLight(deck));
-            _surface.SetBeatSyncLight(deck, _play[deck]);
             _loopLights.Reapply(deck);
             _surface.SetTrackLoadedLight(deck, _loaded[deck]);
             PaintHotCuePads(deck);
@@ -139,7 +139,7 @@ public sealed class ControllerFeedback(IControlSurface surface, IEventSubscriber
             _ => false,
         };
         _surface.SetPlayLight(e.Deck, PlayLight(e.Deck));
-        _surface.SetBeatSyncLight(e.Deck, _play[e.Deck]);
+        _loopLights.SetPlaying(e.Deck, e.Phase is PlayPhase.Playing or PlayPhase.Ending);
     }
 
     /// <summary>While a deck is queued (Armed, or PreRoll before the line) its PLAY blinks with

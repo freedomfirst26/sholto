@@ -9,6 +9,7 @@ changed at the decks, not which class moved.
 
 ### Improved
 
+- **A playing deck shows which one it is on the FLX4.** Its loop IN, then OUT, then BEAT SYNC lights flash in turn. A loop running on the deck still uses the IN and OUT lights.
 - **The red level line is gone from the waveforms.** It moved with the channel fader and crossfader and got in the way while scratching. The red wash on a silenced deck stays.
 - **Songs ending in .mp4 are found when Sholto scans your music folders.** They used to be left out.
 
