@@ -73,6 +73,21 @@ public sealed class DecodeGoldenTests
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
+    /// <summary>Every extension the in-process decoders handle (NLayer: mp3; NAudio: wav/aiff/aif) needs at least
+    /// one fixture and one golden fingerprint, so a new format or a renamed fixture cannot quietly drop out.</summary>
+    [Fact]
+    public void Every_in_process_extension_has_a_fixture_and_a_golden_fingerprint()
+    {
+        string[] required = [".aif", ".aiff", ".mp3", ".wav"];
+        string[] fixtures = FixtureFiles().Select(Extension).Distinct().Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(required, fixtures);
+
+        string[] golden = Environment.GetEnvironmentVariable(UpdateVariable) == "1"
+            ? fixtures
+            : JsonSerializer.Deserialize<Golden>(File.ReadAllText(GoldenPath), Json)!.Fixtures.Select(f => Extension(f.File)).Distinct().Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(required, golden);
+    }
+
     [Fact]
     public void Pooled_and_plain_decode_hold_the_same_samples()
     {
@@ -100,6 +115,8 @@ public sealed class DecodeGoldenTests
 
     private static bool IsFixture(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is ".mp3" or ".wav" or ".aiff" or ".aif";
+
+    private static string Extension(string path) => Path.GetExtension(path).ToLowerInvariant();
 
     private static IAudioDecodeStrategy StrategyFor(string path)
     {
