@@ -20,4 +20,9 @@ public interface IAudioFileDecoder
     /// decoded at; the caller owns the one reference it gets back. A decoder that cannot decode into a pool
     /// decodes as usual and lets the pool adopt the result (<see cref="IBufferPool{T}.Adopt"/>).</summary>
     AudioSamples DecodeInto(string filePath, IBufferPool<float> pool);
+
+    /// <summary>Like <see cref="DecodeInto(string, IBufferPool{float})"/>, calling <paramref name="onSamples"/> with the number of
+    /// float samples written so far after each read block. The default cannot report progress and just calls the two-argument overload.</summary>
+    AudioSamples DecodeInto(string filePath, IBufferPool<float> pool, Action<long>? onSamples) =>
+        DecodeInto(filePath, pool);
 }

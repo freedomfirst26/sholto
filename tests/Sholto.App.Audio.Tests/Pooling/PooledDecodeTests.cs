@@ -59,6 +59,25 @@ public sealed class PooledDecodeTests : IDisposable
     }
 
     [Fact]
+    public void A_wav_decode_reports_its_samples_through_NAudio()
+    {
+        var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
+        var reported = new List<long>();
+
+        var audio = _decoder.DecodeInto(_wav, pool, reported.Add);
+
+        try
+        {
+            Assert.NotEmpty(reported);
+            Assert.Equal((long)audio.Samples.Length, reported[^1]);
+        }
+        finally
+        {
+            audio.Samples.Release();
+        }
+    }
+
+    [Fact]
     public void Once_the_pool_holds_an_array_a_decode_allocates_no_track_sized_array()
     {
         var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));

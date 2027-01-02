@@ -32,6 +32,9 @@ public sealed class AudioFileDecoder(IAudioDecodeStrategy[] strategies) : IAudio
     public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool) =>
         new(StrategyFor(filePath).DecodeInto(filePath, pool), TargetSampleRate, TargetChannels);
 
+    public AudioSamples DecodeInto(string filePath, IBufferPool<float> pool, Action<long>? onSamples) =>
+        new(StrategyFor(filePath).DecodeInto(filePath, pool, onSamples), TargetSampleRate, TargetChannels);
+
     private IAudioDecodeStrategy StrategyFor(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();

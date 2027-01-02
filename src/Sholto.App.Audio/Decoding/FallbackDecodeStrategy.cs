@@ -25,15 +25,18 @@ public sealed class FallbackDecodeStrategy(IAudioDecodeStrategy preferred, IAudi
         }
     }
 
-    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool)
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) =>
+        DecodeInto(filePath, pool, null);
+
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool, Action<long>? onSamples)
     {
         try
         {
-            return _preferred.DecodeInto(filePath, pool);
+            return _preferred.DecodeInto(filePath, pool, onSamples);
         }
         catch (Exception)
         {
-            return _fallback.DecodeInto(filePath, pool);
+            return _fallback.DecodeInto(filePath, pool, onSamples);
         }
     }
 }

@@ -39,7 +39,10 @@ public sealed class NAudioDecoding : INAudioDecoding
 
     /// <summary>Decodes into a pooled buffer: the estimate (length + 1 s) is rented up front, so the usual case fills it once and
     /// just sets the length, with no trim copy; a stream longer than its estimate moves to a bigger rented buffer.</summary>
-    public PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool)
+    public PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool) =>
+        ReadNAudioInto(waveStream, pool, null);
+
+    public PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool, Action<long>? onSamples)
     {
         using (waveStream)
         {
@@ -55,6 +58,7 @@ public sealed class NAudioDecoding : INAudioDecoding
                 while ((read = provider.Read(buffer.Span.Slice(filled, Math.Min(ReadBlockSamples, buffer.Length - filled)))) > 0)
                 {
                     filled += read;
+                    onSamples?.Invoke(filled);
                     if (filled < buffer.Length) continue;
                     var bigger = pool.Rent(buffer.Length + buffer.Length / 2);
                     buffer.Span.CopyTo(bigger.Span); // full: filled == Length here

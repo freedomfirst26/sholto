@@ -73,6 +73,17 @@ public class DeckViewModelAnalysisDisplayTests
     }
 
     [Fact]
+    public void Loading_stem_status_shows_the_percent_and_notifies()
+    {
+        rig.Bus.Publish(rig.Content(0, DeckLoadState.Loaded, true,
+            rig.AnalysisWithBasic() with { Stems = new StemsStatus(StemsState.Loading, 40) }, rig.SomeTrack));
+
+        Assert.True(rig.Deck.StemsLoading);
+        Assert.Equal("Loading stems 40%", rig.Deck.StemsStatusText);
+        Assert.Contains(nameof(DeckViewModel.StemsStatusText), rig.Changed);
+    }
+
+    [Fact]
     public void Landed_vocal_regions_reach_VocalRegions()
     {
         Assert.Null(rig.Deck.VocalRegions);

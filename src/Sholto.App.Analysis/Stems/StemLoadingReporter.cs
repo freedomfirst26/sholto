@@ -25,7 +25,7 @@ public sealed class StemLoadingReporter(IAnalysisReporter inner) : IAnalysisRepo
     public void Complete(string filePath, string stepName, string? message = null)
     {
         if (stepName == AnalysisSteps.Stems)
-            _inner.Running(filePath, stepName, 1.0, AnalysisSteps.StemsLoadingMessage);
+            _inner.Running(filePath, stepName, 0.0, AnalysisSteps.StemsLoadingMessage);
         else
             _inner.Complete(filePath, stepName, message);
     }

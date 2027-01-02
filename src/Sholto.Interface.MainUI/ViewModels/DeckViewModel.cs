@@ -781,7 +781,7 @@ public sealed class DeckViewModel :
     {
         { State: StemsState.Queued } => "queued",
         { State: StemsState.Separating, Percent: var p } => $"Processing stems {p}%",
-        { State: StemsState.Loading } => "loading",
+        { State: StemsState.Loading, Percent: var p } => $"Loading stems {p}%",
         { State: StemsState.Failed } => "failed",
         { State: StemsState.NotInstalled } => "not installed",
         _ => "",
@@ -790,7 +790,7 @@ public sealed class DeckViewModel :
     {
         { State: StemsState.Queued } => "Stems: waiting to start",
         { State: StemsState.Separating, Percent: var p } => $"Processing stems {p}%",
-        { State: StemsState.Loading } => "Stems: loading the stem files",
+        { State: StemsState.Loading, Percent: var p } => $"Loading stems {p}%",
         { State: StemsState.Failed, Detail: { Length: > 0 } d } => $"Stems failed: {d}",
         { State: StemsState.Failed } => "Stems failed",
         { State: StemsState.NotInstalled } => "Stems: the stem worker is not installed",

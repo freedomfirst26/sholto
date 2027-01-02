@@ -67,8 +67,9 @@ public sealed class StemAnalysisStage(
         try
         {
             // Cached stems skip the worker, so say it here: the files are what is left to do.
-            _reporter.Running(filePath, AnalysisSteps.Stems, 1.0, AnalysisSteps.StemsLoadingMessage);
-            var samples = await _stemDecoder.DecodeAsync(paths, ct);
+            _reporter.Running(filePath, AnalysisSteps.Stems, 0.0, AnalysisSteps.StemsLoadingMessage);
+            var samples = await _stemDecoder.DecodeAsync(paths, ct,
+                p => _reporter.Running(filePath, AnalysisSteps.Stems, p, AnalysisSteps.StemsLoadingMessage));
             IReadOnlyList<Sholto.Data.VocalClash.VocalRegion> regions;
             try
             {

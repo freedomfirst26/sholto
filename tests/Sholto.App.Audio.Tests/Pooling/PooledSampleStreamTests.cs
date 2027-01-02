@@ -44,6 +44,20 @@ public class PooledSampleStreamTests
     }
 
     [Fact]
+    public void Samples_reports_how_many_samples_are_read_after_each_block()
+    {
+        var samples = Ramp(150_000);
+        using var stream = new RecordingSampleStream(samples, chunkBytes: 65_536);
+        var reported = new List<long>();
+
+        var read = stream.ReadSamplesInto(Pool(3_000_000), reported.Add);
+
+        Assert.NotEmpty(reported);
+        Assert.True(reported.SequenceEqual(reported.OrderBy(x => x)), "progress went backwards");
+        Assert.Equal((long)read.Length, reported[^1]);
+    }
+
+    [Fact]
     public void A_track_that_fits_the_pool_limit_grows_into_an_array_the_pool_keeps()
     {
         var pool = Pool(1_400_000); // the growth step after 1 << 20 is 1 572 864

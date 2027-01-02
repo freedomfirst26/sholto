@@ -42,10 +42,11 @@ public class DeckViewStemStatusXamlTests
     }
 
     [Fact]
-    public void Loading_the_made_stems_does_not_mention_separating()
+    public void Loading_the_made_stems_shows_its_percent_and_does_not_mention_separating()
     {
-        StemsAt(new StemsStatus(StemsState.Loading));
+        StemsAt(new StemsStatus(StemsState.Loading, 40));
 
-        Assert.Equal("Stems: loading the stem files", _rig.Deck.StemsStatusTip);
+        Assert.Equal("Loading stems 40%", _rig.Deck.StemsStatusText);
+        Assert.Equal("Loading stems 40%", _rig.Deck.StemsStatusTip);
     }
 }
