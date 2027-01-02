@@ -10,11 +10,6 @@
       little robot icon in the top right of the window; gray it out (disabled) when there is no
       MCP activity, so you can see at a glance that the AI connection is live and when it's idle.
 
-- [ ] **Document how to register Sholto's MCP server with non-Claude-Code clients.** The MCP docs
-      (`docs/developers.md` ▸ "Driving Sholto from Claude Code") only cover Claude Code. Add brief
-      instructions for other MCP clients — e.g. the opencode `mcp` config entry pointing at
-      `~/.local/share/sholto/mcp/sholto-mcp` — so any client can connect, not just Claude Code.
-
 - [ ] **Set list can currently only be added to via MCP.** When the set list is opened, it should
       say so — tell the user that set lists are added through MCP for now, rather than leaving an
       apparently empty list with no explanation.
@@ -46,9 +41,6 @@
 
 - [ ] **Decide whether the library scan should include .mp4.** `TrackScanner.cs:10` omits
       it although the decoder handles it.
-
-- [ ] **Third-party audit of the analysis code.** Read `src/Sholto.App.Analysis`, BeatTracking and
-      StemWorker for ported algorithms/models (htdemucs, Beat This!) and check licences and notices.
 
 - [ ] **CI follow-ups.** Cache the beat model by sha and key the NuGet cache on packages (cache at
       6.3/10 GB); smoke-run the published binary on rc tags; harden wall-clock-risk tests
