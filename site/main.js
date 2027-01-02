@@ -5,19 +5,25 @@
 
   // The jump box: substring or initials, like Sholto's own search.
   var targets = [
+    ['Two singers. One knob.','#vocal-clash','vocal clash warning'],
     ['Drop the vocal. Keep the drums.','#stems','stems'],
-    ['Bring your own AI','#ai','ai assistant mcp'],
-    ['Talk your set into shape','#set-lists','ai assistant set list'],
-    ['Search that fits your mix','#search','Space'],
-    ['Build tonight’s set while you search','#tracklist','track list crate'],
-    ['See the whole song, phrase by phrase','#sections','DROP 16 waveform 3-band'],
-    ['Scratch and backspin like vinyl','#platter','jog backspin'],
+    ['Your FLX4, drawn on screen','#controller','controller'],
+    ['See the drop coming','#sections','DROP 16 waveform 3-band'],
+    ['What goes with this one?','#search','Space search track list crate tag stars'],
     ['Magnalock: beats that snap together, and stay','#snap','magnalock sync bpm phase magnet'],
-    ['Your controller, drawn on screen','#controller','FLX4'],
-    ['Supported devices','#devices','controllers DDJ-FLX4 DDJ-400'],
-    ['Make it yours','#themes','themes'],
+    ['Start on the phrase','#phrase','SHIFT PLAY in out markers transition'],
+    ['Cues and loops that stay with the track','#cues','hot cue memory cue saved loop'],
+    ['Scratch and backspin like vinyl','#platter','jog backspin'],
+    ['Keep it safe','#safe','undo load problem report'],
+    ['Key lock and auto gain','#bring-it-in','key lock auto gain trim'],
+    ['EQ, filter and pad effects','#play','eq filter headphone cue effects fx'],
     ['One command','#install','install linux'],
-    ['Before you install','#faq','faq']
+    ['Talk to your decks','#ai','ai assistant mcp'],
+    ['Talk your set into shape','#set-lists','ai assistant set list'],
+    ['Make it yours','#themes','themes tour files mp3 flac bpm key'],
+    ['Record your mix','#record','record'],
+    ['Before you install','#faq','faq'],
+    ['Supported devices','#devices','controllers DDJ-FLX4 DDJ-400']
   ];
   var input = document.getElementById('jump'), hits = document.getElementById('hits'), sel = 0, shown = [];
   function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,''); }
@@ -59,15 +65,6 @@
     }); },{rootMargin:'200px 0px'});
     lazy.forEach(function(v){ vio.observe(v); });
   }
-
-  // Theme picker: swap the one big image.
-  var timg=document.getElementById('themeimg');
-  document.querySelectorAll('.tchip').forEach(function(b){
-    b.addEventListener('click',function(){
-      document.querySelectorAll('.tchip').forEach(function(o){o.setAttribute('aria-selected','false');});
-      b.setAttribute('aria-selected','true'); timg.src=b.dataset.src; timg.alt='Two decks playing in the '+b.textContent+' theme';
-    });
-  });
 
   // Copy an install command: each button copies its <pre>'s text, minus the prompt.
   document.querySelectorAll('.copybtn[data-copy]').forEach(function(btn){

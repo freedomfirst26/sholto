@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stems on Linux: a DJ app that splits your tracks itself</title>
-<meta name="description" content="Sholto is the Linux DJ app with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
+<meta name="description" content="Sholto is a DJ app for Linux with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
 <link rel="canonical" href="https://freedomfirst26.github.io/sholto/linux-dj-stems.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sholto">
 <meta property="og:title" content="Stems on Linux: a DJ app that splits your tracks itself">
-<meta property="og:description" content="Sholto is the Linux DJ app with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
+<meta property="og:description" content="Sholto is a DJ app for Linux with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
 <meta property="og:url" content="https://freedomfirst26.github.io/sholto/linux-dj-stems.html">
 <meta property="og:image" content="https://freedomfirst26.github.io/sholto/assets/social-card.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sholto: the Linux DJ app with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
+<meta property="og:image:alt" content="Sholto: a DJ app for Linux with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Stems on Linux: a DJ app that splits your tracks itself">
-<meta name="twitter:description" content="Sholto is the Linux DJ app with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
+<meta name="twitter:description" content="Sholto is a DJ app for Linux with stems built in: it splits your own mp3, FLAC and WAV files into vocals, instrumental and drums on your computer, and warns you before two vocals clash. Free and open source.">
 <meta name="twitter:image" content="https://freedomfirst26.github.io/sholto/assets/social-card.jpg">
-<meta name="twitter:image:alt" content="Sholto: the Linux DJ app with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
+<meta name="twitter:image:alt" content="Sholto: a DJ app for Linux with stems built in. Two decks playing, with section maps, 3-band waveforms and the vocal, instrumental and drum stem chips.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@800&family=JetBrains+Mono:wght@500;700&family=Saira+Semi+Condensed:wght@600;700;800&display=swap">
@@ -43,7 +43,7 @@
       <div>
         <div class="eyebrow"><span class="kc">STEMS</span> on Linux</div>
         <h1 class="split">Stem separation on Linux, built into the decks</h1>
-        <p class="lede">Sholto is the Linux DJ app with stems built in. It splits every track you load into vocals, instrumental and drums, on your own computer, from the files you already have. <em>No stem files to buy, no cloud.</em></p>
+        <p class="lede">Sholto is a DJ app for Linux with stems built in. It splits every track you load into vocals, instrumental and drums, on your own computer, from the files you already have. <em>No stem files to buy, no cloud.</em></p>
         <div class="ctas">
           <a class="lk" href="./#install"><span>⤓ Install</span></a>
           <a class="lk ghost" href="https://github.com/freedomfirst26/sholto"><span>Source on GitHub</span></a>
@@ -85,7 +85,7 @@
     <article class="feat" id="speed" style="display:block">
       <div class="eyebrow"><span class="kc">CPU</span><span class="kc">GPU</span> How long it takes</div>
       <h2 class="split">Do I need a graphics card for stems?</h2>
-      <p>No. Separation runs on the processor and takes from half a minute to a few minutes per track, once; after that the stems load instantly. With an NVIDIA card and the optional GPU pack (about 2.1&nbsp;GB, offered by the installer when it finds the card) it takes seconds.</p>
+      <p>No. Separation runs on the processor and takes from half a minute to a few minutes per track, once; after that the stems load instantly. With an NVIDIA card and the optional GPU pack (about 2.1&nbsp;GB, which the installer downloads by itself when it finds the card; <code>--no-gpu</code> skips it) it takes seconds.</p>
       <p>Sholto uses htdemucs, Meta’s open separation model, run through ONNX Runtime. Its weights (84&nbsp;MB) download the first time you need them. Stems take about 175&nbsp;MB of disk per track, and Settings ▸ Folders… can put them on another drive.</p>
     </article>
   </div>
@@ -94,7 +94,7 @@
       <div class="eyebrow"><span class="kc">?</span> Questions</div>
       <h2 class="split">Questions people ask</h2>
       <div class="faq">
-        <details><summary>Which Linux DJ apps do stems?</summary><div><p>Sholto makes stems itself from ordinary tracks. Recent versions of <a href="https://mixxx.org/">Mixxx</a> play ready-made stem files (.stem.mp4), which you make or buy elsewhere. See <a href="sholto-vs-mixxx.html">Sholto and Mixxx</a>.</p></div></details>
+        <details><summary>Which Linux DJ apps do stems?</summary><div><p>Sholto makes stems itself from ordinary tracks. Recent versions of <a href="https://mixxx.org/">Mixxx</a> play ready-made stem files (.stem.mp4), which you make or buy elsewhere. <a href="https://github.com/stemdeckapp/stemdeck">StemDeck</a>, a free open-source app, also splits your own tracks and has an experimental DJ mode. See <a href="sholto-vs-mixxx.html">Sholto and Mixxx</a>.</p></div></details>
         <details><summary>Which formats can it split?</summary><div><p>Anything Sholto plays: mp3, FLAC, WAV, AIFF and M4A/AAC.</p></div></details>
         <details><summary>How many stems?</summary><div><p>Three you can control: vocals, instrumental and drums.</p></div></details>
         <details><summary>Can I control stems without a controller?</summary><div><p>Not yet. Muting and soloing stems is done from a controller today, such as the DDJ-FLX4: SHIFT and the EQ knobs, or the SAMPLER pads. Without one Sholto still makes the stems and shows the vocal clash warning, but there is no on-screen stem control yet.</p></div></details>

@@ -1,14 +1,172 @@
-<img src="pictures/sholto-icon.svg" width="120" align="right" alt="Sholto"/>
+<img src="pictures/sholto-icon.svg" width="96" align="right" alt="Sholto"/>
 
 # Sholto
 
-DJ software for mixing your own music — a free alternative to Rekordbox and Serato.
+**A free DJ app for Linux, made for the Pioneer DDJ-FLX4.**
 
-[![Download the latest release](https://img.shields.io/github/v/release/freedomfirst26/sholto?label=Download&style=for-the-badge)](https://github.com/freedomfirst26/sholto/releases/latest) [![Website](https://img.shields.io/badge/Website-freedomfirst26.github.io%2Fsholto-1f6feb?style=for-the-badge)](https://freedomfirst26.github.io/sholto/)
+Plug in your FLX4 and mix your own music. Sholto splits your tracks into vocals, instrumental and drums, puts them on your EQ knobs, and warns you before two vocals clash.
 
-**▶ [See Sholto in action on its website](https://freedomfirst26.github.io/sholto/)**
+[**Install**](#install) · [**See it in action**](https://freedomfirst26.github.io/sholto/) · [What it doesn't do yet](#what-it-doesnt-do-yet)
 
-[![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
+Ubuntu, Mint, Pop!_OS or Debian, 64-bit · You need a controller to mix · Free and open source, paid gigs included
+
+## A new way to work the decks
+
+Tell your decks what to do in plain words. See two vocals about to clash, bars before you hear it. Then drop one singer out with a single knob. Sholto is pioneering new ways to mix, and they're free.
+
+### Talk to your decks
+
+![A chat with an assistant beside Sholto's two decks. "What goes with this one?" is answered with three songs from the library; "Midnight Circuit. Load it on deck 2 and sync it" puts it on deck 2 at 128; "Put a hot cue on the drop and call it Drop" adds hot cue 1, named Drop](pictures/own-ai.webp)
+
+"Load Midnight Circuit on deck 2 and sync it." "Put a hot cue on the drop." Say what you want in plain words and it happens on your decks.
+
+You pick the songs and you do the mixing. It doesn't make music. Bring your own AI: it works through an assistant you already use, like Claude Code. It's optional: Sholto has none built in, nothing connects until you connect it, and a switch in Settings turns it off. [What you can ask, and how to set it up](docs/bring-your-own-ai.md)
+
+### A warning before two vocals clash
+
+![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and a red "VOCAL CLASH IN 2 BARS" badge between the decks](pictures/vocal-clash.webp)
+
+*Two bars until both singers come in. Made-up songs.*
+
+You've got a vocal running and the next track is about to start singing too. Sholto marks that stretch in red on both waveforms and counts the bars down to it. Hold SHIFT and turn down the top EQ knob (HI) on one deck: its vocal drops out, the beat keeps going, and the warning clears.
+
+It needs both tracks split into stems first, so load tonight's tracks once at home. [How it works](docs/deck.md#vocal-clash)
+
+### Stems on your EQ knobs
+
+![SHIFT held: HI fades the vocals, LOW fades the drums](pictures/stem-eq.webp)
+
+Hold SHIFT and the EQ knobs fade the vocals, the instrumental and the drums. Or mute and solo them on the SAMPLER pads. They're made from the files you already own, on your own computer. The first split takes seconds on an NVIDIA card, or up to a few minutes without one. After that they load straight away. [Stems](docs/deck.md#stems)
+
+## Find the next track
+
+![Search results beside a song in 8A at 128: three songs with a green bar fit it, one in 11A has a grey bar and clashes](pictures/search-ranked.webp)
+
+*Green fits the song on the other deck. Grey clashes.*
+
+Press Space. Your library is already sorted by what fits the other deck, by key and tempo: green fits, amber is usable, grey clashes. Type a name, or just the initials, and narrow it by BPM, key, tag or crate. You choose. [Search](docs/search.md)
+
+- **Crates, tags and stars.** Group tracks into crates, label them with tags and rate them out of five.
+- **Set lists.** Pick your songs, put them in order and mark where each one comes in and goes out. You set the list up through your own assistant, then drag songs and change joins by hand. On the night you load, queue and mix every one.
+
+## Bring it in
+
+### See the drop coming
+
+![A song drawn as coloured sections: build, drop, break, outro](pictures/waveform-sections.webp)
+
+The **section map** lays the whole song out above the waveform: intro, build, drop, break, each with its length in bars, and phrase lines every 8, 16 and 32. The same colours run along the top of the waveform, so you watch the drop roll towards you. The **3-BAND waveform** under it is blue for bass, amber for mids and white for highs, so every kick stands out.
+
+<table>
+<thead>
+<tr>
+<th width="50%">Start on the phrase</th>
+<th width="50%">Magnalock and BEAT SYNC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="pictures/phrase-start.webp" alt="Deck 2 has just come in on deck 1's phrase: IN and OUT markers on the waveforms, the mix between them shaded pink, and OUT in 4 bars counting down between the decks"></td>
+<td><img src="pictures/magnalock.webp" alt="Two decks on the same downbeat, the chain between them closed on a green disc"></td>
+</tr>
+<tr>
+<td>Press SHIFT + PLAY and the next track starts on the phrase, in time. IN and OUT markers count down your mix. The faders are yours.</td>
+<td>Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Rather do it by hand? Click the chain and it stays out of your way.</td>
+</tr>
+</tbody>
+</table>
+
+- **Key lock.** Move the tempo and the track stays in its key, so the singer still sounds like the singer.
+- **Auto gain.** Loud masters and quiet ones play at the same loudness, so you don't ride TRIM on each new track.
+
+## Play with it
+
+### Your FLX4, drawn on screen
+
+![The DDJ-FLX4 on screen with the jog wheel selected and its uses listed](pictures/sholto-faceplate.webp)
+
+Plug it in and it works. Not sure what a button does? Open the guide and press it: Sholto lights it up and tells you, SHIFT moves included, and your decks stay as they are. Got a different controller? [Seventeen more are experimental](#controllers).
+
+### Cues and loops that stay with the track
+
+![Deck 1 with hot cues, memory cues and a running loop on the waveform, and the list of them slid out on the right, with names and colours](pictures/memory-cues.webp)
+
+- **Hot cues.** Eight a track, on the pads. Name them and colour them in the list that slides out of the deck. Each pad plays on, or plays only while you hold it.
+- **Memory cues.** Mark as many spots as you like and jump between them.
+- **Loops.** Loop on the beat and halve or double it, or set your own with LOOP IN and LOOP OUT. Save the good ones with the track.
+
+### Scratch and backspin
+
+![A backspin on deck 1: the platter spins back, the waveform rewinds and the track plays on](pictures/backspin.webp)
+
+The sound follows your hand on the jog wheel, like vinyl. Spin it back and the music rewinds as far as your hand did.
+
+- **EQ, filter and headphone cue.** Three EQ bands that cut to silence, a filter knob, and headphones to check the next track, on each deck.
+- **Seven pad effects.** Echo, crush, roll, trans, reverb, flanger and filter, on the FLX4's PAD FX1 page. Hold the pad, let go and it ends.
+
+## Keep it safe
+
+- **No loading accidents.** Sholto asks before you replace a playing song. Loaded the wrong one? Ctrl + Z within 10 seconds puts the last track back, paused where it was.
+- **Problem reports.** If something goes wrong, Settings ▸ Save a problem report… puts the logs in one zip for you to send. Nothing is sent by itself.
+- **Record your mix.** One click records it to a WAV file, in your Music folder or a folder you choose.<br><br>![The top bar while recording: the red record dot and 1:02:03 recorded](pictures/record-mix.webp)
+
+## Also in there
+
+- **Beat, tempo and key.** Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer.
+- **Your files.** Plays mp3, FLAC, WAV, AIFF, M4A and AAC.
+- **Guided tour.** Shows you each part of the screen and lets you try the moves. Replay it any time with F1.
+
+[Everything Sholto does](docs/features.md)
+
+### Themes
+
+Eleven colour themes. Try any of them on the whole app in the Layout Wizard before you keep it. The little waveform on each picture is the theme’s preview: on your decks the 3-BAND waveform keeps its blue, amber and white. Or [write your own](docs/themes.md).
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-classic.webp" alt="Classic theme colours"><br><sub>Classic</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-serato.webp" alt="Serato theme colours"><br><sub>Serato</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-front-line-assembly.webp" alt="Front Line Assembly theme colours"><br><sub>Front Line Assembly</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-silence-groove.webp" alt="Silence Groove theme colours"><br><sub>Silence Groove</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-jeremy-soule.webp" alt="Jeremy Soule theme colours"><br><sub>Jeremy Soule</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-type-o-negative.webp" alt="Type O Negative theme colours"><br><sub>Type O Negative</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-birthday-massacre.webp" alt="The Birthday Massacre theme colours"><br><sub>The Birthday Massacre</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-pantera.webp" alt="Pantera theme colours"><br><sub>Pantera</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-dimmu-borgir.webp" alt="Dimmu Borgir theme colours"><br><sub>Dimmu Borgir</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-aphex-twin.webp" alt="Aphex Twin theme colours"><br><sub>Aphex Twin</sub></td>
+<td align="center" valign="top" width="33%"><img src="pictures/theme-list-prodigy.webp" alt="The Prodigy theme colours"><br><sub>The Prodigy</sub></td>
+<td></td>
+</tr>
+</table>
+
+## Install
+
+**You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
+
+**One command** — downloads the latest release into `~/sholto`, installs the tools it
+needs (asks for your password once), adds Sholto to your app menu and starts it.
+Run it again to update.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
+```
+
+It downloads about 450 MB and asks for your password once, to install ffmpeg and a few libraries. If you have an NVIDIA card it also fetches about 2.1 GB to make stems faster; add `-s -- --no-gpu` after `bash` to skip that. Stems take about 175 MB of disk per track. Want to read the script first? [Here it is](get-sholto.sh).
+
+More options, what gets installed, and how to check it all works: [docs/install.md](docs/install.md).
+
+## What it doesn't do yet
+
+- **Mix without a controller.** There are no faders, EQ or stem controls on screen.
+- **Follow a live drummer.** Each track gets one steady tempo, so disco, funk and rock can drift.
+- **Read your rekordbox library.** Your files come across. Your cues and playlists don't.
+- **Run on Windows or Mac.** Linux only.
 
 ## Controllers
 
@@ -19,7 +177,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **Hercules** Inpulse 200, 300, 500, Starlight | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
 | **Numark** Mixtrack Pro FX, Mixtrack Platinum FX, Party Mix | <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> |
 
-Experimental means nobody has confirmed it on a real unit yet, and it needs a version newer than v1.5.1.
+Experimental means nobody has confirmed it on a real unit yet.
 [What works on each, and how to test yours](docs/devices.md).
 
 ## Testers wanted
@@ -29,150 +187,6 @@ Experimental means nobody has confirmed it on a real unit yet, and it needs a ve
 
 Have a different controller? Only the FLX4 is confirmed on a real unit; 17 others are in the download as experimental and need testers. [Tell us which one you have](https://github.com/freedomfirst26/sholto/issues/new?template=tester.yml) so we know what to test next.
 
-## Features
-
-| Feature | What it does |
-|---|---|
-| **Stems, built in** | Splits each track into vocals, instrumental and drums. Two ways to play them: press the SAMPLER pads to switch each stem on and off, or hold SHIFT and turn the EQ knobs to fade them. |
-| **Bring your own AI** | Ask the AI assistant you already use for songs of yours that fit, a track on deck 2 in sync, or a hot cue on the drop, and it does it in the open app. You choose and you play. Nothing connects until you connect it, with one command; a switch in Settings turns it off. Made with MCP. [Connect yours](docs/bring-your-own-ai.md) Or pick your songs and tell it how the set should run: it lays out the order and plans the joins; you change what you like and play it. |
-| **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
-| **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars; the same colours run along the top of the waveform. |
-| **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
-| **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. Key lock keeps each track in its key when the tempo moves. |
-| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> and it works; the on-screen guide explains every control. Seventeen more from Pioneer, Hercules and Numark <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part, with no on-screen guide. [Supported devices](docs/devices.md) |
-| **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
-| **Hot cues and memory cues** | A tab on each deck's right edge shows which hot cues are set, in their colours, and slides out a list to set, name, recolour, jump to and delete them. Each cue's pad either plays on or plays only while held. A switch at the top shows the track's memory cues and saved loops. |
-| **Mixing** | 3-band EQ, a filter knob and headphone cue on each deck. Seven pad effects (echo, crush, roll, trans, reverb, flanger, filter) on the FLX4's PAD FX1 page. Start the next track on the phrase, in time, with markers that count down your mix. |
-| **Loops** | Beat loops you can halve and double, or set your own with LOOP IN and LOOP OUT and save them with the track. |
-| **Vocal clash warning** | Marks in red where both decks' vocals will overlap and counts the bars down to it. |
-| **Set lists** | A saved running order with every join planned: ask your AI assistant for one, adjust it on screen, then play it. You load, queue and mix each song; Sholto starts it on its planned bar. |
-| **Record your mix** | One click records your mix to a WAV file, in your Music folder or a folder you choose. |
-| **Auto gain** | Every track plays at the same loudness, loud masters and quiet ones alike, so you don't ride TRIM on each new track. |
-| **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
-| **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
-| **Problem reports** | If something goes wrong, Settings ▸ Save a problem report… puts the logs in one zip for you to send. Nothing is sent by itself. |
-| **Guided tour** | Shows you each part of the screen and lets you try the moves. Replay it any time with F1 or the "?" at the top right. |
-
-**[Everything Sholto does →](docs/features.md)**
-
-## Install
-
-**You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
-Mixing also needs a controller: the crossfader, channel faders, EQ, filter, stem levels and pad effects are not on the screen yet. Without one, the mouse and keyboard search, load, play, set cues and loop.
-
-Made for the Pioneer DDJ-FLX4 <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. Seventeen more from Pioneer, Hercules and Numark <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part. Any other controller doesn't work. [Supported devices](docs/devices.md).
-
-### Linux
-
-#### Step 1: Install
-
-**One command** — downloads the latest release into `~/sholto`, installs the tools it
-needs (asks for your password once), adds Sholto to your app menu and starts it.
-Run it again to update.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
-```
-
-**Or by hand** — download `sholto-vX.Y.Z-linux-x64.tar.gz` from the
-[latest release](https://github.com/freedomfirst26/sholto/releases/latest), then:
-
-```bash
-mkdir -p ~/sholto
-tar -xzf ~/Downloads/sholto-*-linux-x64.tar.gz -C ~/sholto
-cd ~/sholto
-./sholto-setup
-./Sholto
-```
-
-`./sholto-setup` installs the tools Sholto needs; run it again any time to re-check them.
-
-#### Step 2: Run it
-
-Open **Sholto** from your app menu, or run it in a terminal:
-
-```bash
-~/sholto/Sholto
-```
-
-(Installed by hand? The app-menu entry is only added by the one-command install.)
-
-No .NET needed — the download is self-contained. If the music drops out when your
-computer is busy, the installer will offer to add you to the PipeWire real-time group
-(then log out and back in); see [docs/install.md](docs/install.md).
-
-**GPU pack (optional, NVIDIA only):** on a PC with an NVIDIA card (driver 580 or newer) the installer also downloads about 2.1 GB (CUDA and cuDNN; skip it with `--no-gpu`) that makes stem separation and beat finding much faster. Without it everything still works on the processor. Stems run natively (htdemucs through ONNX Runtime); Meta's weights are downloaded the first time you split a track.
-
-**Or build from source:**
-
-```bash
-git clone https://github.com/freedomfirst26/sholto.git
-cd sholto
-bash install.sh
-dotnet run -c Release --project src/Sholto.Host
-```
-
-More options, what gets installed, and how to check it all works: [docs/install.md](docs/install.md).
-
-## Bring your own AI
-
-![A chat with an assistant beside Sholto's two decks. "What goes with this one?" is answered with three songs from the library; "Midnight Circuit. Load it on deck 2 and sync it" puts it on deck 2 at 128; "Put a hot cue on the drop and call it Drop" adds hot cue 1, named Drop](pictures/own-ai.webp)
-
-Ask in plain words, and the assistant you already use does it in the Sholto you have open. You choose the songs and you play them. It works the app, not your controller, and it can't hear the music. Nothing connects until you connect it, and a switch in Settings turns it off. [What to ask, and how to connect yours](docs/bring-your-own-ai.md).
-
-## Make it yours
-
-![The same track list and deck in six themes, each named on its own accent colour: The Birthday Massacre (pink on purple), Silence Groove (gold on navy), The Prodigy (neon green on grey), Aphex Twin (orange on teal), Serato (blue on grey) and Dimmu Borgir (red on black)](pictures/themes-montage.webp)
-
-Six of the eleven themes. Each recolours the track list, the selected row, the key chips and the decks; the waveform keeps its colours. Or [write your own](docs/themes.md).
-
-![The Layout Wizard trying on all eleven themes, one after another: the panel and the track list behind it change colour each time](pictures/theme-tryon.webp)
-
-Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizard…**
-
-## The 3-BAND waveform
-
-![A track in the 3-BAND waveform: blue kicks with hard fronts, amber mids, white highs](pictures/waveform-3band.webp)
-
-Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block with a hard front. [More](docs/waveforms.md).
-
-## Magnalock: beats that snap together
-
-![Two tracks on the same downbeat: the phase meter centred and the chain closed on a green disc between the decks](pictures/magnet-snap.webp)
-
-Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm, and one click on the chain between the decks turns it off. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
-
-**Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
-
-## Stems on the EQ knobs
-
-![Deck 1 with SHIFT held: turning HI fades the vocals out and back, turning LOW fades the drums out and back, and the chips under the disc follow](pictures/stem-eq.webp)
-
-Every track is split into vocals, instrumental and drums. Hold **SHIFT** and the deck's EQ knobs become stem faders: HI rides the vocals, MID the instrumental, LOW the drums. Centre is full level, all the way left is silent. [Stems](docs/deck.md#stems).
-
-## Vocal clash warning
-
-![Both decks playing, their vocals about to overlap: the stretch hatched in red on both waveforms, and a red "VOCAL CLASH IN 2 BARS" badge between the decks](pictures/vocal-clash.webp)
-
-Two vocals about to sing over each other? Sholto hatches the stretch in red on both waveforms and counts the bars down to it. It only warns when you can hear both singers, so drop one vocal and the warning clears. [Vocal clash](docs/deck.md#vocal-clash).
-
-## Your controller, drawn on screen
-
-![The controller guide — the DDJ-FLX4 drawn on screen with the jog wheel selected, and a panel explaining every way of using it](pictures/sholto-faceplate.webp)
-
-Plug in a **Pioneer DDJ-FLX4** <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported"> and it just works. Click any control, or press it on the real thing, to see what it does.
-
-Got **another Pioneer, a Hercules or a Numark controller** <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental">? Seventeen can be tried. They have no drawing yet, and parts may not work. [Try it and tell us what happens](docs/devices.md).
-
-## And the rest
-
-Beat, tempo and key detection · stem separation, built in (drop the vocal, keep the drums) ·
-vocal clash warnings between the decks ·
-[search](docs/search.md) by name, initials, BPM, key, tag or crate · key lock, loops, EQ, filter, headphone cue · mp3, FLAC,
-WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
-
-Runs on **Linux** (64-bit). Made for the **DDJ-FLX4** <img src="pictures/chip-supported.svg" height="20" align="absmiddle" alt="Supported">. **Seventeen more controllers** from Pioneer, Hercules and Numark <img src="pictures/chip-experimental.svg" height="20" align="absmiddle" alt="Experimental"> may work in part. [Supported devices](docs/devices.md).
-
 ## Documentation
 
 [The guide](docs/README.md) — every part of the screen and every key ·
@@ -180,18 +194,17 @@ Runs on **Linux** (64-bit). Made for the **DDJ-FLX4** <img src="pictures/chip-su
 [Waveforms](docs/waveforms.md) · [Decks](docs/deck.md) · [Library](docs/library.md) ·
 [What's new](CHANGELOG.md)
 
+## How it's made
+
+Sholto is made by a DJ, with a lot of help from AI coding tools, and the FLX4 support is checked on a real FLX4. The code is all here to read.
+
 ## Licence
 
 From v1.4.0 Sholto is free and open source under the
 [GNU GPL, version 3 or later](LICENSE) (GPL-3.0-or-later), and **free for everyone**,
 including paid gigs, streaming, teaching, and clubs or bars running it for their DJs.
-If you want to ship it, or something built from it, without following the GPL, a
-commercial licence is available: open a GitHub issue or discussion titled "Commercial licence" at
-<https://github.com/freedomfirst26/sholto/issues>. Earlier releases keep the licence they
-shipped with (v1.1.0 to v1.3.0: PolyForm Shield 1.0.0; v0.1.0 and v0.2.0: PolyForm Noncommercial 1.0.0 with a free grant for
-individuals; v0.3.0 and v1.0.0: Business Source License 1.1). Copyright notice: [NOTICE](NOTICE). In plain words:
-[docs/license.md](docs/license.md). Name and logo: [TRADEMARKS.md](TRADEMARKS.md). Beats are found by [Beat This!](https://github.com/CPJKU/beat_this) (Foscarin, Schlüter and Widmer, ISMIR 2024), whose code and
-model weights are MIT, so paid gigs are fine. Sholto runs it inside the app with its own C# code and the MIT-licensed weights. Third-party components and their licences:
+In plain words:
+[docs/license.md](docs/license.md). Name and logo: [TRADEMARKS.md](TRADEMARKS.md). Third-party components and their licences:
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
