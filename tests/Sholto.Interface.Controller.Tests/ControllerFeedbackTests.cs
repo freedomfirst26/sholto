@@ -27,17 +27,81 @@ public class ControllerFeedbackTests
     }
 
     [Fact]
-    public void Playing_lights_beat_sync_with_play_and_stopped_clears_it()
+    public void A_playing_deck_flashes_in_out_then_beat_sync_and_stopping_clears_them()
     {
         using var _ = Make();
         _bus.Publish(new DeckPlayStateChanged(1, PlayPhase.Playing, false));
         Assert.True(_surface.Play[1]);
-        Assert.False(_surface.Play[0]);
+        Assert.True(_surface.LoopIn[1]);
+        Assert.False(_surface.LoopOut[1]);
+        Assert.False(_surface.BeatSync[1]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[1]);
+        Assert.True(_surface.LoopOut[1]);
+        Assert.False(_surface.BeatSync[1]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[1]);
+        Assert.False(_surface.LoopOut[1]);
         Assert.True(_surface.BeatSync[1]);
-        Assert.False(_surface.BeatSync[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopIn[1]);
+        Assert.False(_surface.BeatSync[1]);
+
         _bus.Publish(new DeckPlayStateChanged(1, PlayPhase.Stopped, false));
         Assert.False(_surface.Play[1]);
+        Assert.False(_surface.LoopIn[1]);
+        Assert.False(_surface.LoopOut[1]);
         Assert.False(_surface.BeatSync[1]);
+    }
+
+    [Fact]
+    public void A_loop_keeps_the_in_and_out_lights_and_beat_sync_stays_lit_while_playing()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Playing, false));
+        _bus.Publish(new DeckLoopChanged(0, true, 1.0, 2.0));
+        Assert.True(_surface.LoopIn[0]);
+        Assert.True(_surface.LoopOut[0]);
+        Assert.True(_surface.BeatSync[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopIn[0]);
+        Assert.True(_surface.LoopOut[0]);
+        Assert.True(_surface.BeatSync[0]);
+
+        _bus.Publish(new DeckLoopChanged(0, false, 0, 0));
+        Assert.False(_surface.LoopIn[0]);
+        Assert.True(_surface.LoopOut[0]);
+        Assert.False(_surface.BeatSync[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.False(_surface.LoopIn[0]);
+        Assert.False(_surface.LoopOut[0]);
+        Assert.True(_surface.BeatSync[0]);
+    }
+
+    [Fact]
+    public void The_playing_deck_indicator_keeps_running_while_ending()
+    {
+        using var _ = Make();
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Ending, true));
+        Assert.True(_surface.LoopIn[0]);
+        Assert.False(_surface.BeatSync[0]);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(400));
+        _clock.Tick();
+        Assert.True(_surface.LoopOut[0]);
+
+        _bus.Publish(new DeckPlayStateChanged(0, PlayPhase.Ending, false));
+        Assert.True(_surface.LoopOut[0]);
     }
 
     [Fact]

@@ -436,8 +436,8 @@ bars and the red clash hatching come from the track's stem analysis — see
 
 The disc turns once per bar, in time with the track. Its outer ring is your
 progress: **green** at the start, through yellow and orange, to **red** at the
-end, flashing over the last tenth — the deck's **BEAT SYNC** light on the
-controller flashes with it. Behind the number, three soft glows in your theme's waveform colours (bass bottom-left, mids right, highs on top) brighten with whatever is playing under the playhead. The number in the middle is the live BPM; click it
+end, flashing over the last tenth — the deck's **PLAY** light on the
+controller flashes with it. On the controller, a playing deck's **IN**, **OUT** and **BEAT SYNC** lights also flash in turn while no loop is showing; a loop keeps the **IN** and **OUT** lights for itself. Behind the number, three soft glows in your theme's waveform colours (bass bottom-left, mids right, highs on top) brighten with whatever is playing under the playhead. The number in the middle is the live BPM; click it
 to open the tempo and beatgrid tuner.
 
 ## Key chip and Camelot

@@ -45,7 +45,7 @@ public class ControllerFeedbackTransitionTests
         _bus.Publish(Stage(TransitionStage.PreRoll, flashOn: false));
         _bus.Publish(new DeckPlayStateChanged(1, PlayPhase.Playing, false));
         Assert.False(_surface.Play[1]);
-        Assert.True(_surface.BeatSync[1]);   // BEAT SYNC still follows the play state
+        Assert.True(_surface.LoopIn[1]);   // the playing-deck indicator follows the play state
         _bus.Publish(Stage(TransitionStage.PreRoll, flashOn: true));
         Assert.True(_surface.Play[1]);
     }
