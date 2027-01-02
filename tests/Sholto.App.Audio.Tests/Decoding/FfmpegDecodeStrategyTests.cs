@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Options;
+using Sholto.App.Analysis.Pooling;
 using Sholto.App.Analysis.Scheduling;
 using Xunit;
 using Sholto.App.Audio.Decoding;
@@ -123,6 +125,39 @@ public class FfmpegDecodeStrategyTests
         var ex = Assert.Throws<InvalidOperationException>(
             () => decoder.Decode("/tmp/sholto_does_not_exist_xyz.m4a"));
         Assert.Contains("ffmpeg", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void DecodeInto_reports_progress_up_to_the_final_sample_count()
+    {
+        if (!FfmpegAvailable)
+        {
+            return;
+        }
+
+        string fixturePath = CreateSineM4aFixture();
+        try
+        {
+            var pool = new BufferPool<float>(Options.Create(new BufferPoolOptions()));
+            var strategy = new FfmpegDecodeStrategy("ffmpeg");
+            var reported = new List<long>();
+
+            var buffer = strategy.DecodeInto(fixturePath, pool, reported.Add);
+            try
+            {
+                Assert.NotEmpty(reported);
+                Assert.True(reported.SequenceEqual(reported.OrderBy(x => x)), "progress went backwards");
+                Assert.Equal((long)buffer.Length, reported[^1]);
+            }
+            finally
+            {
+                buffer.Release();
+            }
+        }
+        finally
+        {
+            File.Delete(fixturePath);
+        }
     }
 
     private static string CreateSineM4aFixture()

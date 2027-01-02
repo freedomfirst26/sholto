@@ -16,7 +16,7 @@ internal static class PooledSampleStreamExtensions
 
     /// <summary>Reads to the end of the stream. The buffer grows by half when full, stopping once at the longest array the pool
     /// keeps, so a track that fits the pool's limit always ends in an array that can be reused.</summary>
-    public static PooledBuffer<float> ReadSamplesInto(this Stream samples, IBufferPool<float> pool)
+    public static PooledBuffer<float> ReadSamplesInto(this Stream samples, IBufferPool<float> pool, Action<long>? onSamples = null)
     {
         var buffer = pool.Rent(0);
         buffer.SetLength(buffer.Capacity); // the whole array is ours to fill until the real length is known
@@ -40,6 +40,7 @@ internal static class PooledSampleStreamExtensions
                 partialBytes += read;
                 filled += partialBytes / sizeof(float);
                 partialBytes %= sizeof(float);
+                onSamples?.Invoke(filled);
             }
             // A whole number of floats; a stray trailing byte or three is dropped, as Decode does.
             buffer.SetLength(filled);

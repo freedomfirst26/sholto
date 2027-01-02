@@ -17,6 +17,7 @@ changed at the decks, not which class moved.
 
 - **The fingerprints that watch what your music sounds like when it load were re-captured.** The fallback decoder library (NAudio) moved to a new major version and decodes a touch differently, so the saved reference moved with it.
 - **The stem percentage moves while a track's stems are being made.** It used to stay at 0% until they were done.
+- **A deck loading its saved stems says how far along it is.** It reads "Loading stems 40%" while the four stem files are read.
 - **Plug your audio interface back in and the sound returns to it.** Unplugging the output you chose moves the sound to the system's default; reconnecting it moves it back without asking.
 
 ## v1.6.0 — 2026-12-29

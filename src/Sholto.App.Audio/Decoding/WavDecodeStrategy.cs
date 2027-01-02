@@ -18,4 +18,7 @@ public sealed class WavDecodeStrategy(INAudioDecoding decoding) : IAudioDecodeSt
 
     public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) =>
         _decoding.ReadNAudioInto(new AudioFileReader(filePath), pool);
+
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool, Action<long>? onSamples) =>
+        _decoding.ReadNAudioInto(new AudioFileReader(filePath), pool, onSamples);
 }

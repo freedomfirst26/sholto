@@ -13,4 +13,10 @@ public interface INAudioDecoding
 
     /// <summary>Like <see cref="ReadNAudioToFloats"/>, into a buffer from <paramref name="pool"/>.</summary>
     PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool);
+
+    /// <summary>Like <see cref="ReadNAudioInto(WaveStream, IBufferPool{float})"/>, calling <paramref name="onSamples"/> with the
+    /// number of float samples written so far after each read block. The default cannot report progress and just calls the
+    /// two-argument overload.</summary>
+    PooledBuffer<float> ReadNAudioInto(WaveStream waveStream, IBufferPool<float> pool, Action<long>? onSamples) =>
+        ReadNAudioInto(waveStream, pool);
 }

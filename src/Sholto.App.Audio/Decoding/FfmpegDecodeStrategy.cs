@@ -49,7 +49,12 @@ public sealed class FfmpegDecodeStrategy(
     /// <summary>Reads ffmpeg's output straight into a pooled buffer: no MemoryStream doubling and no final copy, so once the
     /// pool holds arrays as long as the library's tracks a decode allocates nothing big at all.</summary>
     public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool) =>
-        Run(filePath, stdout => stdout.ReadSamplesInto(pool), release: buffer => buffer.Release());
+        DecodeInto(filePath, pool, null);
+
+    /// <summary>Like the two-argument overload, reporting how many float samples have been written after each block read from
+    /// ffmpeg's stdout.</summary>
+    public PooledBuffer<float> DecodeInto(string filePath, IBufferPool<float> pool, Action<long>? onSamples) =>
+        Run(filePath, stdout => stdout.ReadSamplesInto(pool, onSamples), release: buffer => buffer.Release());
 
     private T Run<T>(string filePath, Func<Stream, T> readStdout, Action<T> release)
     {
